@@ -1,5 +1,5 @@
 /** fetch JSON ke API internal. Melempar Error berisi pesan dari server bila status bukan 2xx. */
-export async function http(method, url, body) {
+async function http(method, url, body) {
   const hasBody = body !== undefined;
   const r = await fetch(url, {
     method,
@@ -15,7 +15,7 @@ export async function http(method, url, body) {
   return d;
 }
 
-export const qs = (o) =>
-  new URLSearchParams(
-    Object.entries(o || {}).filter(([, v]) => v !== undefined && v !== "" && v !== null)
-  ).toString();
+const qs = (o) =>
+  new URLSearchParams(Object.entries(o || {}).filter(([, v]) => v !== undefined && v !== "" && v !== null)).toString();
+
+export { http, qs };

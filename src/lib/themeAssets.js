@@ -11,8 +11,14 @@
  */
 
 const hexToRgb = (hex) => {
-  let h = String(hex || '').trim().replace('#', '');
-  if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+  let h = String(hex || "")
+    .trim()
+    .replace("#", "");
+  if (h.length === 3)
+    h = h
+      .split("")
+      .map((c) => c + c)
+      .join("");
   if (!/^[0-9a-f]{6}$/i.test(h)) return [0, 0, 0];
   const n = parseInt(h, 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
@@ -23,8 +29,8 @@ const rgba = (hex, a) => {
 };
 
 /** Logo Wudysoft sebagai SVG berwarna tema. `size` mengisi width/height (dibutuhkan saat dirender ke canvas). */
-export function brandSvg(c, size) {
-  const dim = size ? ` width="${size}" height="${size}"` : '';
+function brandSvg(c, size) {
+  const dim = size ? ` width="${size}" height="${size}"` : "";
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"${dim}>` +
     `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c.a2}"/><stop offset=".55" stop-color="${c.a1}"/><stop offset="1" stop-color="${c.a3}"/></linearGradient>` +
@@ -38,28 +44,30 @@ export function brandSvg(c, size) {
   );
 }
 
-export const faviconDataUri = (c) => `data:image/svg+xml,${encodeURIComponent(brandSvg(c))}`;
+const faviconDataUri = (c) => `data:image/svg+xml,${encodeURIComponent(brandSvg(c))}`;
 
 /* ---------- helper DOM ---------- */
 function setMeta(name, content) {
   const all = document.querySelectorAll(`meta[name="${name}"]`);
   let el = all[0];
   if (!el) {
-    el = document.createElement('meta');
-    el.setAttribute('name', name);
+    el = document.createElement("meta");
+    el.setAttribute("name", name);
     document.head.appendChild(el);
   }
   for (let i = 1; i < all.length; i += 1) all[i].remove(); // satu tag saja agar tidak bentrok
-  if (el.getAttribute('content') !== content) el.setAttribute('content', content);
+  if (el.getAttribute("content") !== content) el.setAttribute("content", content);
 }
 
 function setLink(selector, attrs) {
   let el = document.querySelector(selector);
   if (!el) {
-    el = document.createElement('link');
+    el = document.createElement("link");
     document.head.appendChild(el);
   }
-  Object.entries(attrs).forEach(([k, v]) => { if (el.getAttribute(k) !== v) el.setAttribute(k, v); });
+  Object.entries(attrs).forEach(([k, v]) => {
+    if (el.getAttribute(k) !== v) el.setAttribute(k, v);
+  });
   return el;
 }
 
@@ -74,16 +82,20 @@ const svgImage = (svg) =>
 
 /** Ikon aplikasi: latar gradien tema + glow aksen + logo. `ratio` = porsi logo (maskable memakai zona aman). */
 async function iconPng(c, size, ratio) {
-  const cv = document.createElement('canvas');
+  const cv = document.createElement("canvas");
   cv.width = size;
   cv.height = size;
-  const g = cv.getContext('2d');
+  const g = cv.getContext("2d");
   const bg = g.createLinearGradient(0, 0, size, size);
   bg.addColorStop(0, c.bg2);
   bg.addColorStop(1, c.bg1);
   g.fillStyle = bg;
   g.fillRect(0, 0, size, size);
-  [[0.15, 0.1, 0.65, c.a1], [0.9, 0.95, 0.6, c.a3], [0.8, 0.1, 0.45, c.a2]].forEach(([x, y, r, col]) => {
+  [
+    [0.15, 0.1, 0.65, c.a1],
+    [0.9, 0.95, 0.6, c.a3],
+    [0.8, 0.1, 0.45, c.a2],
+  ].forEach(([x, y, r, col]) => {
     const rg = g.createRadialGradient(size * x, size * y, 0, size * x, size * y, size * r);
     rg.addColorStop(0, rgba(col, col === c.a2 ? 0.16 : 0.34));
     rg.addColorStop(1, rgba(col, 0));
@@ -93,26 +105,31 @@ async function iconPng(c, size, ratio) {
   const img = await svgImage(brandSvg(c, 256));
   const m = size * ratio;
   g.drawImage(img, (size - m) / 2, (size - m) / 2, m, m);
-  return cv.toDataURL('image/png');
+  return cv.toDataURL("image/png");
 }
 
-let lastKey = '';
+let lastKey = "";
 let timer = null;
-let blobUrl = '';
+let blobUrl = "";
 
 async function buildPngAssets(c, key) {
   try {
     const [i180, i192, i512, mask] = await Promise.all([
-      iconPng(c, 180, 0.78), iconPng(c, 192, 0.78), iconPng(c, 512, 0.78), iconPng(c, 512, 0.6),
+      iconPng(c, 180, 0.78),
+      iconPng(c, 192, 0.78),
+      iconPng(c, 512, 0.78),
+      iconPng(c, 512, 0.6),
     ]);
     if (key !== lastKey) return; // tema berubah lagi saat dirender
-    setLink('link[rel="apple-touch-icon"]', { rel: 'apple-touch-icon', sizes: '180x180', href: i180 });
-    setMeta('msapplication-TileImage', i192);
+    setLink('link[rel="apple-touch-icon"]', { rel: "apple-touch-icon", sizes: "180x180", href: i180 });
+    setMeta("msapplication-TileImage", i192);
 
-    const base = await fetch('/manifest.json', { cache: 'force-cache' }).then((r) => r.json()).catch(() => null);
+    const base = await fetch("/manifest.json", { cache: "force-cache" })
+      .then((r) => r.json())
+      .catch(() => null);
     if (!base || key !== lastKey) return;
     const o = location.origin;
-    const abs = (u) => (u && u.startsWith('/') ? o + u : u);
+    const abs = (u) => (u && u.startsWith("/") ? o + u : u);
     const manifest = {
       ...base,
       id: `${o}/`,
@@ -121,15 +138,15 @@ async function buildPngAssets(c, key) {
       background_color: c.bg1,
       theme_color: c.a1,
       icons: [
-        { src: faviconDataUri(c), sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
-        { src: i192, sizes: '192x192', type: 'image/png', purpose: 'any' },
-        { src: i512, sizes: '512x512', type: 'image/png', purpose: 'any' },
-        { src: mask, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        { src: faviconDataUri(c), sizes: "any", type: "image/svg+xml", purpose: "any" },
+        { src: i192, sizes: "192x192", type: "image/png", purpose: "any" },
+        { src: i512, sizes: "512x512", type: "image/png", purpose: "any" },
+        { src: mask, sizes: "512x512", type: "image/png", purpose: "maskable" },
       ],
       shortcuts: (base.shortcuts || []).map((s) => ({ ...s, url: abs(s.url) })),
     };
-    const url = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
-    setLink('link[rel="manifest"]', { rel: 'manifest', href: url });
+    const url = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
+    setLink('link[rel="manifest"]', { rel: "manifest", href: url });
     if (blobUrl) URL.revokeObjectURL(blobUrl);
     blobUrl = url;
   } catch {
@@ -141,22 +158,22 @@ async function buildPngAssets(c, key) {
  * Terapkan meta + aset sesuai warna tema. `c` = hasil resolveColors() (a1,a2,a3,bg1,bg2,light).
  * Mengembalikan data URI favicon agar bisa disimpan di boot script (tanpa kedip favicon lama).
  */
-export function applyThemeAssets(c) {
-  if (typeof document === 'undefined') return null;
-  const scheme = c.light ? 'light' : 'dark';
+function applyThemeAssets(c) {
+  if (typeof document === "undefined") return null;
+  const scheme = c.light ? "light" : "dark";
   const fav = faviconDataUri(c);
 
-  setMeta('theme-color', c.bg1);
-  setMeta('color-scheme', scheme);
-  setMeta('supported-color-schemes', scheme);
-  setMeta('msapplication-TileColor', c.a1);
-  setMeta('msapplication-navbutton-color', c.bg1);
-  setMeta('apple-mobile-web-app-status-bar-style', c.light ? 'default' : 'black-translucent');
-  setLink('link[rel="icon"][type="image/svg+xml"]', { rel: 'icon', type: 'image/svg+xml', href: fav });
-  setLink('link[rel="mask-icon"]', { rel: 'mask-icon', href: fav, color: c.a1 });
+  setMeta("theme-color", c.bg1);
+  setMeta("color-scheme", scheme);
+  setMeta("supported-color-schemes", scheme);
+  setMeta("msapplication-TileColor", c.a1);
+  setMeta("msapplication-navbutton-color", c.bg1);
+  setMeta("apple-mobile-web-app-status-bar-style", c.light ? "default" : "black-translucent");
+  setLink('link[rel="icon"][type="image/svg+xml"]', { rel: "icon", type: "image/svg+xml", href: fav });
+  setLink('link[rel="mask-icon"]', { rel: "mask-icon", href: fav, color: c.a1 });
 
   // PNG + manifest lebih berat: tunda & lewati bila warna sama
-  const key = [c.a1, c.a2, c.a3, c.bg1, c.bg2].join('|');
+  const key = [c.a1, c.a2, c.a3, c.bg1, c.bg2].join("|");
   if (key !== lastKey) {
     lastKey = key;
     clearTimeout(timer);
@@ -164,3 +181,5 @@ export function applyThemeAssets(c) {
   }
   return fav;
 }
+
+export { brandSvg, faviconDataUri, applyThemeAssets };

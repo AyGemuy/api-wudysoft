@@ -1,10 +1,10 @@
 import { LRUCache } from "lru-cache";
-import apiConfig from "@/configs/apiConfig";
+import * as cfg from "@/config/api";
 
-const defaultTtlMs = Math.max(1000, (Number(apiConfig.LIMIT_DURATION) || 60) * 1000);
-const defaultLimit = Math.max(1, Number(apiConfig.LIMIT_POINTS) || 30);
+const defaultTtlMs = Math.max(1000, (Number(cfg.LIMIT_DURATION) || 60) * 1000);
+const defaultLimit = Math.max(1, Number(cfg.LIMIT_POINTS) || 30);
 
-export const rateLimitStore =
+const store =
   globalThis.__lruRateLimitStore ||
   (globalThis.__lruRateLimitStore = new LRUCache({
     max: 10000,
@@ -13,7 +13,9 @@ export const rateLimitStore =
   }));
 
 function normalizeIp(raw) {
-  const ip = String(raw || "").split(",")[0].trim();
+  const ip = String(raw || "")
+    .split(",")[0]
+    .trim();
   if (!ip) return "";
   return ip.startsWith("::ffff:") ? ip.slice(7) : ip;
 }
@@ -24,7 +26,7 @@ function readHeader(req, name) {
   return req.headers[name] || req.headers[name.toLowerCase()] || "";
 }
 
-export const clientIp = (req) => {
+const who = (req) => {
   const candidates = [
     readHeader(req, "x-nf-client-connection-ip"),
     readHeader(req, "cf-connecting-ip"),
@@ -42,17 +44,17 @@ export const clientIp = (req) => {
   return "127.0.0.1";
 };
 
-export function checkRateLimit(key, limit = defaultLimit, windowMs = defaultTtlMs) {
+function check(key, limit = defaultLimit, windowMs = defaultTtlMs) {
   const safeLimit = Math.max(1, Number(limit) || defaultLimit);
   const safeWindow = Math.max(1000, Number(windowMs) || defaultTtlMs);
   const now = Date.now();
-  let record = rateLimitStore.get(key);
+  let record = store.get(key);
   if (!record || record.reset <= now) {
     record = { count: 0, reset: now + safeWindow };
   }
   record.count += 1;
   const ttlRemaining = Math.max(1, record.reset - now);
-  rateLimitStore.set(key, record, { ttl: ttlRemaining });
+  store.set(key, record, { ttl: ttlRemaining });
   const remaining = Math.max(0, safeLimit - record.count);
   const resetSec = Math.max(1, Math.ceil(ttlRemaining / 1000));
   return {
@@ -63,10 +65,7 @@ export function checkRateLimit(key, limit = defaultLimit, windowMs = defaultTtlM
   };
 }
 
-export function withRateLimit(
-  handler,
-  { limit = defaultLimit, windowMs = defaultTtlMs, skip } = {}
-) {
+function limit(handler, { limit = defaultLimit, windowMs = defaultTtlMs, skip } = {}) {
   if (typeof handler !== "function") return handler;
   if (handler.__wudysoftRateLimited) return handler;
 
@@ -76,9 +75,9 @@ export function withRateLimit(
     }
     try {
       const route = String(req?.url || "").split("?")[0] || "/";
-      const ip = clientIp(req);
+      const ip = who(req);
       const key = `route::${route}::${ip}`;
-      const r = checkRateLimit(key, limit, windowMs);
+      const r = check(key, limit, windowMs);
       if (!res.headersSent) {
         res.setHeader("X-RateLimit-Limit", String(r.limit));
         res.setHeader("X-RateLimit-Remaining", String(r.remaining));
@@ -104,4 +103,4 @@ export function withRateLimit(
   return wrapped;
 }
 
-export default withRateLimit;
+export { store, who, check, limit };

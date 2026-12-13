@@ -4,7 +4,7 @@
  * - Menolak /auth* dan /api/* supaya tidak terjadi redirect loop
  * Aman dipakai di Edge (middleware) maupun di client.
  */
-export function safeNext(raw, fallback = "/") {
+function safeNext(raw, fallback = "/") {
   const v = Array.isArray(raw) ? raw[0] : raw;
   if (typeof v !== "string") return fallback;
   const s = v.trim();
@@ -21,4 +21,4 @@ export function safeNext(raw, fallback = "/") {
   }
 }
 
-export default safeNext;
+export { safeNext, safeNext as default };

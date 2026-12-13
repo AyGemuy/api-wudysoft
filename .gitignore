@@ -1,0 +1,8 @@
+node_modules/
+.next/
+.data/
+*.db
+*.db-journal
+*.log
+.DS_Store
+.env*

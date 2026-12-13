@@ -1,0 +1,102 @@
+/**
+ * Wudysoft // Central API Configuration (SERVER ONLY)
+ * 100% HARDCODED — tidak ada process.env / .env / dotenv yang dibaca.
+ * Ubah nilai langsung di file ini. JANGAN impor file ini dari kode klien (berisi rahasia).
+ * ESM murni, dipakai bersama oleh server custom (src/server), logger, dan route Next.js.
+ */
+import * as site from "./site.js";
+
+const api = {
+  // Credential Admin
+  PASSWORD: "wudysoft",
+
+  // Database Turso (libSQL): semua data akun, profil, chat, game, dan log live-stats disimpan di sini.
+  // Boleh ditimpa lewat environment variable TURSO_DATABASE_URL / TURSO_AUTH_TOKEN bila ada.
+  turso: {
+    // Cadangan lokal (SQLite) bila Turso tak terjangkau; folder .data/ diabaikan git.
+    fallback: process.env.DB_FALLBACK_FILE || "./.data/wudysoft.db",
+    url: process.env.TURSO_DATABASE_URL || "libsql://bot-aygemuy.aws-us-west-2.turso.io",
+    token:
+      process.env.TURSO_AUTH_TOKEN ||
+      "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTA3MTE2MjQsImlkIjoiMDFhMGVlYTItZmMwMS03YThjLWJkMzktNmRjYmEyNzRkZDNkIiwia2lkIjoielozRDc2NjBJb2dEMnFockswbWRIZ1ctdjBodVdwOUp5V0pJWEYxVkxyRSIsInJpZCI6Ijg0MTc2NzQxLWQ4NTYtNDdmYi05MjE4LWI4MDU2NGVkYzY5NyJ9.QIfB6KdJa7wW30dmFD9qV4zdeoo4CjARa_B7PJI_xwtH3mCfT3khxBFQpxZYRvK6iJZZYOkdcM5wzr0B-0XuCA",
+  },
+
+  // Domain & URL publik
+  DOMAIN_URL: site.DOMAIN_URL,
+  DOMAIN_KOYEB: "wudysoft.koyeb.app",
+  DOMAIN_VERCEL: "koyeb-api-ebon.vercel.app",
+  EMAIL: "wudysoft@mail.com",
+  PORT: site.PORT,
+
+  // Rate Limiter
+  LIMIT_POINTS: 30,
+  LIMIT_DURATION: 60,
+
+  // Rahasia JWT / NextAuth
+  JWT_SECRET:
+    "eyJhbGciOiJIUzI1NiJ9.eyJwYXNzd29yZCI6Ind1ZHlzb2Z0Iiwid2ViIjoid3VkeXNvZnQueHl6IiwiZW1haWwiOiJ3dWR5c29mdEBtYWlsLmNvbSJ9.D-KTApxg5_Ta36D7Mxv6sir4Zk6EHPMpFC4rMhIm82Y",
+
+  // Origin kanonik yang terdaftar di Google Cloud Console & GitHub OAuth App.
+  // Menghindari redirect_uri_mismatch saat diakses lewat www., Netlify, Koyeb, Vercel, atau localhost.
+  // Kosongkan "" jika ingin selalu memakai host request saat ini langsung tanpa bridge.
+  OAUTH_CALLBACK_ORIGIN: "https://wudysoft.my.id",
+
+  // OAuth Google
+  GOOGLE_CLIENT_ID: "944945631984-bo92nme2or2biuns93i8ai9j4g2gj34c.apps.googleusercontent.com",
+  GOOGLE_CLIENT_SECRET: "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",
+
+  // OAuth GitHub (jika GITHUB_SECRET kosong, tombol GitHub otomatis disembunyikan)
+  GITHUB_ID: "Ov23litwcoA0MkgF5vLW",
+  GITHUB_SECRET: "8a82a0c5cd7dfc35a2c43a65ec6adcc25eec940d",
+
+  // Notifikasi admin saat ada user baru bergabung (opsional, kosongkan "" untuk mematikan).
+  // Isi dengan URL webhook Discord (https://discord.com/api/webhooks/...) atau URL lain yang
+  // menerima POST JSON {content, text}. Nomor WA tidak bisa dikirimi pesan tanpa gateway pihak ketiga.
+  JOIN_WEBHOOK_URL: "",
+
+  // External Keys
+  SONIVA_KEY: "tn15hejzwk27li3xmk7zslbypzc6a2zx8ihvalpc2js700938k7a4g9b9i0dgc9f",
+  SUNOAPI_KEY: "977ca7b8be925e1bf426e5290c3c7fbc",
+};
+
+const {
+  PASSWORD,
+  turso,
+  DOMAIN_URL,
+  DOMAIN_KOYEB,
+  DOMAIN_VERCEL,
+  EMAIL,
+  PORT,
+  LIMIT_POINTS,
+  LIMIT_DURATION,
+  JWT_SECRET,
+  OAUTH_CALLBACK_ORIGIN,
+  GOOGLE_CLIENT_ID,
+  GOOGLE_CLIENT_SECRET,
+  GITHUB_ID,
+  GITHUB_SECRET,
+  JOIN_WEBHOOK_URL,
+  SONIVA_KEY,
+  SUNOAPI_KEY,
+} = api;
+
+export {
+  PASSWORD,
+  turso,
+  DOMAIN_URL,
+  DOMAIN_KOYEB,
+  DOMAIN_VERCEL,
+  EMAIL,
+  PORT,
+  LIMIT_POINTS,
+  LIMIT_DURATION,
+  JWT_SECRET,
+  OAUTH_CALLBACK_ORIGIN,
+  GOOGLE_CLIENT_ID,
+  GOOGLE_CLIENT_SECRET,
+  GITHUB_ID,
+  GITHUB_SECRET,
+  JOIN_WEBHOOK_URL,
+  SONIVA_KEY,
+  SUNOAPI_KEY,
+};

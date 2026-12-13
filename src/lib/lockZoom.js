@@ -6,7 +6,7 @@
  * - Ctrl + scroll / pinch trackpad di desktop diblok
  * Mengembalikan fungsi cleanup.
  */
-export function lockZoom() {
+function lockZoom() {
   if (typeof window === "undefined") return () => {};
 
   const stop = (e) => e.preventDefault();
@@ -41,4 +41,4 @@ export function lockZoom() {
   };
 }
 
-export default lockZoom;
+export { lockZoom, lockZoom as default };

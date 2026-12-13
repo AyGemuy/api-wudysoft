@@ -1,12 +1,13 @@
 /** Helper bersama untuk penyimpanan media chat (/api/media). Aman dipakai di klien & server. */
 
-export const MEDIA_URL_RE = /^\/api\/media\/[0-9a-f]{24}$/i;
+const MEDIA_URL_RE = /^\/api\/media\/[0-9a-f]{24}$/i;
 
 /** Hanya tipe yang aman ditampilkan inline; selain itu (SVG, HTML, dst.) dipaksa unduh. */
-const INLINE = /^(image\/(png|jpe?g|gif|webp|avif|bmp)|video\/(mp4|webm|quicktime|ogg)|audio\/(mpeg|mp3|ogg|wav|x-wav|aac|mp4|x-m4a|webm|flac|opus)|application\/pdf|text\/plain)$/i;
-export const isInlineSafe = (mime = "") => INLINE.test(String(mime));
+const INLINE =
+  /^(image\/(png|jpe?g|gif|webp|avif|bmp)|video\/(mp4|webm|quicktime|ogg)|audio\/(mpeg|mp3|ogg|wav|x-wav|aac|mp4|x-m4a|webm|flac|opus)|application\/pdf|text\/plain)$/i;
+const isInlineSafe = (mime = "") => INLINE.test(String(mime));
 
-export function kindFromMime(mime = "", name = "") {
+function kindFromMime(mime = "", name = "") {
   const m = String(mime).toLowerCase();
   if (m.startsWith("image/") && m !== "image/svg+xml") return "image";
   if (m.startsWith("video/")) return "video";
@@ -19,7 +20,9 @@ export function kindFromMime(mime = "", name = "") {
 }
 
 /** ID lampiran milik kita dari sebuah URL relatif/absolut, atau null. */
-export function ownMediaId(url = "") {
+function ownMediaId(url = "") {
   const m = /(?:^|\/)api\/media\/([0-9a-f]{24})(?:[?#].*)?$/i.exec(String(url));
   return m ? m[1] : null;
 }
+
+export { MEDIA_URL_RE, isInlineSafe, kindFromMime, ownMediaId };

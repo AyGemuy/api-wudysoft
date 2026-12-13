@@ -8,49 +8,151 @@
  *   52..56   = lorong menuju rumah (5 petak)
  *   57       = sudah sampai rumah (selesai)
  */
-export const FINISH = 57;
-export const PIECES = ['a', 'b', 'c', 'd'];
+const FINISH = 57;
+const PIECES = ["a", "b", "c", "d"];
 
 // Jalur 52 petak searah jarum jam, [kolom, baris] pada grid 15×15. Indeks 0 = petak start merah.
-export const TRACK = [
-  [1, 6], [2, 6], [3, 6], [4, 6], [5, 6],
-  [6, 5], [6, 4], [6, 3], [6, 2], [6, 1], [6, 0],
-  [7, 0], [8, 0],
-  [8, 1], [8, 2], [8, 3], [8, 4], [8, 5],
-  [9, 6], [10, 6], [11, 6], [12, 6], [13, 6], [14, 6],
-  [14, 7], [14, 8],
-  [13, 8], [12, 8], [11, 8], [10, 8], [9, 8],
-  [8, 9], [8, 10], [8, 11], [8, 12], [8, 13], [8, 14],
-  [7, 14], [6, 14],
-  [6, 13], [6, 12], [6, 11], [6, 10], [6, 9],
-  [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8],
-  [0, 7], [0, 6],
+const TRACK = [
+  [1, 6],
+  [2, 6],
+  [3, 6],
+  [4, 6],
+  [5, 6],
+  [6, 5],
+  [6, 4],
+  [6, 3],
+  [6, 2],
+  [6, 1],
+  [6, 0],
+  [7, 0],
+  [8, 0],
+  [8, 1],
+  [8, 2],
+  [8, 3],
+  [8, 4],
+  [8, 5],
+  [9, 6],
+  [10, 6],
+  [11, 6],
+  [12, 6],
+  [13, 6],
+  [14, 6],
+  [14, 7],
+  [14, 8],
+  [13, 8],
+  [12, 8],
+  [11, 8],
+  [10, 8],
+  [9, 8],
+  [8, 9],
+  [8, 10],
+  [8, 11],
+  [8, 12],
+  [8, 13],
+  [8, 14],
+  [7, 14],
+  [6, 14],
+  [6, 13],
+  [6, 12],
+  [6, 11],
+  [6, 10],
+  [6, 9],
+  [5, 8],
+  [4, 8],
+  [3, 8],
+  [2, 8],
+  [1, 8],
+  [0, 8],
+  [0, 7],
+  [0, 6],
 ];
 
 // 4 kursi di papan: merah (kiri-atas), hijau (kanan-atas), kuning (kanan-bawah), biru (kiri-bawah)
-export const SEATS = [
-  { id: 'red', name: 'Merah', color: '#ef4444', dark: '#b91c1c', start: 0, quad: [0, 0], home: [[1, 7], [2, 7], [3, 7], [4, 7], [5, 7], [6, 7]] },
-  { id: 'green', name: 'Hijau', color: '#22c55e', dark: '#15803d', start: 13, quad: [9, 0], home: [[7, 1], [7, 2], [7, 3], [7, 4], [7, 5], [7, 6]] },
-  { id: 'yellow', name: 'Kuning', color: '#eab308', dark: '#a16207', start: 26, quad: [9, 9], home: [[13, 7], [12, 7], [11, 7], [10, 7], [9, 7], [8, 7]] },
-  { id: 'blue', name: 'Biru', color: '#3b82f6', dark: '#1d4ed8', start: 39, quad: [0, 9], home: [[7, 13], [7, 12], [7, 11], [7, 10], [7, 9], [7, 8]] },
+const SEATS = [
+  {
+    id: "red",
+    name: "Merah",
+    color: "#ef4444",
+    dark: "#b91c1c",
+    start: 0,
+    quad: [0, 0],
+    home: [
+      [1, 7],
+      [2, 7],
+      [3, 7],
+      [4, 7],
+      [5, 7],
+      [6, 7],
+    ],
+  },
+  {
+    id: "green",
+    name: "Hijau",
+    color: "#22c55e",
+    dark: "#15803d",
+    start: 13,
+    quad: [9, 0],
+    home: [
+      [7, 1],
+      [7, 2],
+      [7, 3],
+      [7, 4],
+      [7, 5],
+      [7, 6],
+    ],
+  },
+  {
+    id: "yellow",
+    name: "Kuning",
+    color: "#eab308",
+    dark: "#a16207",
+    start: 26,
+    quad: [9, 9],
+    home: [
+      [13, 7],
+      [12, 7],
+      [11, 7],
+      [10, 7],
+      [9, 7],
+      [8, 7],
+    ],
+  },
+  {
+    id: "blue",
+    name: "Biru",
+    color: "#3b82f6",
+    dark: "#1d4ed8",
+    start: 39,
+    quad: [0, 9],
+    home: [
+      [7, 13],
+      [7, 12],
+      [7, 11],
+      [7, 10],
+      [7, 9],
+      [7, 8],
+    ],
+  },
 ];
-export const SAFE_TRACK = new Set([0, 13, 26, 39, 8, 21, 34, 47]);
+const SAFE_TRACK = new Set([0, 13, 26, 39, 8, 21, 34, 47]);
 
 /** Pemain ke-n (1..total) duduk di kursi mana. 2 pemain berhadapan. */
-export const seatIndex = (player, total) => ({ 2: [0, 2], 3: [0, 1, 2], 4: [0, 1, 2, 3] }[total] || [0, 1, 2, 3])[player - 1];
-export const seatOf = (player, total) => SEATS[seatIndex(player, total)];
+const seatIndex = (player, total) =>
+  (({ 2: [0, 2], 3: [0, 1, 2], 4: [0, 1, 2, 3] })[total] || [0, 1, 2, 3])[player - 1];
+const seatOf = (player, total) => SEATS[seatIndex(player, total)];
 
-export const newState = (total) => {
+const newState = (total) => {
   const st = {};
   for (let i = 1; i <= 4; i++) st[`p${i}`] = i <= total ? { a: 0, b: 0, c: 0, d: 0 } : null;
   return st;
 };
 
 /** Indeks petak jalur utama untuk posisi relatif 1..51, atau -1 bila bukan di jalur utama. */
-export const trackIndex = (player, total, rel) => (rel >= 1 && rel <= 51 ? (SEATS[seatIndex(player, total)].start + rel - 1) % 52 : -1);
+const trackIndex = (player, total, rel) =>
+  rel >= 1 && rel <= 51 ? (SEATS[seatIndex(player, total)].start + rel - 1) % 52 : -1;
 
 /** Koordinat pusat (satuan petak, 0..15) sebuah bidak. */
-export function cellCenter(player, total, piece, rel) {
+function cellCenter(player, total, piece, rel) {
   const seat = seatOf(player, total);
   if (rel === 0) {
     const k = PIECES.indexOf(piece);
@@ -60,10 +162,10 @@ export function cellCenter(player, total, piece, rel) {
   return [cell[0] + 0.5, cell[1] + 0.5];
 }
 
-export const isFinished = (state, p) => PIECES.every((k) => state[`p${p}`]?.[k] === FINISH);
+const isFinished = (state, p) => PIECES.every((k) => state[`p${p}`]?.[k] === FINISH);
 
 /** Bidak mana saja yang boleh jalan dengan dadu tertentu. */
-export function legalMoves(state, p, dice) {
+function legalMoves(state, p, dice) {
   const mine = state[`p${p}`];
   if (!mine || !dice) return [];
   return PIECES.filter((k) => {
@@ -78,7 +180,7 @@ export function legalMoves(state, p, dice) {
  * Jalankan langkah. Mengembalikan state baru + info: captured (bidak lawan yang termakan),
  * reachedHome, extra (dapat giliran tambahan: dadu 6 / memakan / sampai rumah).
  */
-export function applyMove(state, p, piece, dice, total) {
+function applyMove(state, p, piece, dice, total) {
   const next = JSON.parse(JSON.stringify(state));
   const from = next[`p${p}`][piece];
   const to = from === 0 ? 1 : from + dice;
@@ -90,7 +192,10 @@ export function applyMove(state, p, piece, dice, total) {
       if (q === p) continue;
       for (const k of PIECES) {
         const r = next[`p${q}`][k];
-        if (trackIndex(q, total, r) === ti) { next[`p${q}`][k] = 0; captured.push({ p: q, piece: k }); }
+        if (trackIndex(q, total, r) === ti) {
+          next[`p${q}`][k] = 0;
+          captured.push({ p: q, piece: k });
+        }
       }
     }
   }
@@ -99,7 +204,7 @@ export function applyMove(state, p, piece, dice, total) {
 }
 
 /** Giliran berikutnya (melewati pemain yang sudah selesai). 0 bila semua kecuali satu selesai. */
-export function nextTurn(state, current, total) {
+function nextTurn(state, current, total) {
   for (let i = 1; i <= total; i++) {
     const q = ((current - 1 + i) % total) + 1;
     if (!isFinished(state, q)) return q;
@@ -107,4 +212,23 @@ export function nextTurn(state, current, total) {
   return current;
 }
 
-export const finishedPlayers = (state, total) => Array.from({ length: total }, (_, i) => i + 1).filter((p) => isFinished(state, p));
+const finishedPlayers = (state, total) =>
+  Array.from({ length: total }, (_, i) => i + 1).filter((p) => isFinished(state, p));
+
+export {
+  FINISH,
+  PIECES,
+  TRACK,
+  SEATS,
+  SAFE_TRACK,
+  seatIndex,
+  seatOf,
+  newState,
+  trackIndex,
+  cellCenter,
+  isFinished,
+  legalMoves,
+  applyMove,
+  nextTurn,
+  finishedPlayers,
+};
