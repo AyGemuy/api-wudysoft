@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 class AniWatch {
   async parseData() {
     try {
@@ -85,40 +83,48 @@ class AniWatch {
     }
   }
 }
-async function handler(req, res) {
-  const { action, query, page = 1, genre, date, id, epId, srcId } = req.method === "GET" ? req.query : req.body;
-  const aniWatch = new AniWatch();
-  try {
-    let result;
-    if (action === "parse") {
-      result = await aniWatch.parseData();
-    } else if (action === "search" && query && page) {
-      result = await aniWatch.search(query, page);
-    } else if (action === "genre" && genre && page) {
-      result = await aniWatch.getGenre(genre, page);
-    } else if (action === "schedule" && date) {
-      result = await aniWatch.getSchedule(date);
-    } else if (action === "related" && id) {
-      result = await aniWatch.getRelated(id);
-    } else if (action === "mix" && query && page) {
-      result = await aniWatch.getMix(query, page);
-    } else if (action === "episode" && id) {
-      result = await aniWatch.getEpisode(id);
-    } else if (action === "server" && epId) {
-      result = await aniWatch.getServer(epId);
-    } else if (action === "src-server" && srcId) {
-      result = await aniWatch.getSrcServer(srcId);
-    } else {
-      return res.status(400).json({
-        error: "Invalid action or missing parameters",
+export default {
+  name: "aniwatch-v1",
+  aliases: [],
+  description: "Aniwatch V1 (sumber: aniwatch-api-v1-0.onrender.com)",
+  category: "anime",
+  example: "/api/anime/aniwatch/v1",
+  required: [],
+  optional: ["action", "query", "page", "genre", "date", "id", "epId", "srcId"],
+  methods: ["GET", "POST"],
+  path: "/api/anime/aniwatch/v1",
+  async execute({ action, query, page = 1, genre, date, id, epId, srcId, req, res }) {
+    const aniWatch = new AniWatch();
+    try {
+      let result;
+      if (action === "parse") {
+        result = await aniWatch.parseData();
+      } else if (action === "search" && query && page) {
+        result = await aniWatch.search(query, page);
+      } else if (action === "genre" && genre && page) {
+        result = await aniWatch.getGenre(genre, page);
+      } else if (action === "schedule" && date) {
+        result = await aniWatch.getSchedule(date);
+      } else if (action === "related" && id) {
+        result = await aniWatch.getRelated(id);
+      } else if (action === "mix" && query && page) {
+        result = await aniWatch.getMix(query, page);
+      } else if (action === "episode" && id) {
+        result = await aniWatch.getEpisode(id);
+      } else if (action === "server" && epId) {
+        result = await aniWatch.getServer(epId);
+      } else if (action === "src-server" && srcId) {
+        result = await aniWatch.getSrcServer(srcId);
+      } else {
+        return res.status(400).json({
+          error: "Invalid action or missing parameters",
+        });
+      }
+      return res.status(200).json(result);
+    } catch (err) {
+      res.status(500).json({
+        error: err.message,
       });
     }
-    return res.status(200).json(result);
-  } catch (err) {
-    res.status(500).json({
-      error: err.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

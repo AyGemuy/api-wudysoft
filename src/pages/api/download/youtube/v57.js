@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class YTUtil {
@@ -125,22 +123,30 @@ class YTUtil {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    if (!params.url) {
-      return res.status(400).json({
-        error: "No URL",
+export default {
+  name: "youtube-v57",
+  aliases: [],
+  description: "Youtube V57 (sumber: s.gets-top.com)",
+  category: "download",
+  example: "/api/download/youtube/v57",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/v57",
+  async execute({ req, res }) {
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      if (!params.url) {
+        return res.status(400).json({
+          error: "No URL",
+        });
+      }
+      const yt = new YTUtil();
+      const result = await yt.fetchInfo(params);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
     }
-    const yt = new YTUtil();
-    const result = await yt.fetchInfo(params);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

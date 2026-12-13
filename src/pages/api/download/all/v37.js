@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class EveryVideo {
   constructor() {
@@ -123,23 +121,30 @@ class EveryVideo {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.url) {
-    return res.status(400).json({
-      error: "Parameter 'url' diperlukan",
-    });
-  }
-  const api = new EveryVideo();
-  try {
-    const data = await api.download(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "all-v37",
+  aliases: [],
+  description: "All V37 (sumber: api.everyvideo.app)",
+  category: "download",
+  example: "/api/download/all/v37?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/all/v37",
+  async execute({ req, res, ...params }) {
+    if (!params.url) {
+      return res.status(400).json({
+        error: "Parameter 'url' diperlukan",
+      });
+    }
+    const api = new EveryVideo();
+    try {
+      const data = await api.download(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

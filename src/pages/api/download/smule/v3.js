@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class SmuleDownloader {
@@ -224,22 +222,29 @@ class SmuleDownloader {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.url)
-    return res.status(400).json({
-      error: "Missing required field: url",
-    });
-  const downloader = new SmuleDownloader();
-  try {
-    const result = await downloader.download(params);
-    return res.status(200).json(result);
-  } catch (err) {
-    res.status(500).json({
-      error: "Internal Server Error",
-      message: err.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "smule-v3",
+  aliases: [],
+  description: "Smule V3 (sumber: smule.com)",
+  category: "download",
+  example: "/api/download/smule/v3?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/smule/v3",
+  async execute({ req, res, ...params }) {
+    if (!params.url)
+      return res.status(400).json({
+        error: "Missing required field: url",
+      });
+    const downloader = new SmuleDownloader();
+    try {
+      const result = await downloader.download(params);
+      return res.status(200).json(result);
+    } catch (err) {
+      res.status(500).json({
+        error: "Internal Server Error",
+        message: err.message,
+      });
+    }
+  },
+};

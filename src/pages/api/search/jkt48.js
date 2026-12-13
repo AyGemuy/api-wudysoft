@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as log_ from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
 import * as cheerio from "cheerio";
@@ -133,40 +131,50 @@ class Jkt48Scraper {
     };
   }
 }
-async function handler(req, res) {
-  const scraper = new Jkt48Scraper();
-  const { action, url } = req.method === "GET" ? req.query : req.body;
-  try {
-    switch (action) {
-      case "latest-news":
-        res.json(await scraper.getLatestNews());
-        break;
-      case "events":
-        res.json(await scraper.getEvents());
-        break;
-      case "members":
-        res.json(await scraper.getMembers());
-        break;
-      case "news-list":
-        res.json(await scraper.getNewsList());
-        break;
-      case "calendar":
-        res.json(await scraper.getCalendarEvents());
-        break;
-      case "member-detail":
-        if (!url) throw new Error("URL parameter is required");
-        res.json(await scraper.getMemberDetails(url));
-        break;
-      default:
-        res.status(400).json({
-          error: "Invalid action",
-        });
-    }
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
+export default {
+  name: "jkt48",
+  aliases: [],
+  description: "Jkt48 (sumber: jkt48.com)",
+  category: "search",
+  example: "/api/search/jkt48",
+  required: [],
+  optional: ["action", "url"],
+  options: { action: ["latest-news", "events", "members", "news-list", "calendar", "member-detail"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/jkt48",
+  async execute({ action, url, req, res }) {
+    const scraper = new Jkt48Scraper();
 
-export default log_.wrap(rl.limit(handler));
+    try {
+      switch (action) {
+        case "latest-news":
+          res.json(await scraper.getLatestNews());
+          break;
+        case "events":
+          res.json(await scraper.getEvents());
+          break;
+        case "members":
+          res.json(await scraper.getMembers());
+          break;
+        case "news-list":
+          res.json(await scraper.getNewsList());
+          break;
+        case "calendar":
+          res.json(await scraper.getCalendarEvents());
+          break;
+        case "member-detail":
+          if (!url) throw new Error("URL parameter is required");
+          res.json(await scraper.getMemberDetails(url));
+          break;
+        default:
+          res.status(400).json({
+            error: "Invalid action",
+          });
+      }
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

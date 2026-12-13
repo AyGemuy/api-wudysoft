@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class ImageLabs {
   constructor() {
@@ -138,50 +136,59 @@ class ImageLabs {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "txt2img | reprompt",
-      },
-    });
-  }
-  const imglab = new ImageLabs();
-  try {
-    let result;
-    switch (action) {
-      case "reprompt":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required field: prompt (required for ${action})`,
-          });
-        }
-        result = await imglab[action](params);
-        break;
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required field: prompt (required for ${action})`,
-          });
-        }
-        result = await imglab[action](params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: txt2img | reprompt`,
-        });
+export default {
+  name: "txt2img-imagelabs",
+  aliases: [],
+  description: "Txt2img Imagelabs (sumber: editor.imagelabs.net)",
+  category: "ai",
+  example: "/api/ai/txt2img/imagelabs?action=reprompt",
+  required: ["action"],
+  optional: ["prompt"],
+  options: { action: ["reprompt", "txt2img"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/imagelabs",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "txt2img | reprompt",
+        },
+      });
     }
-    return res.status(200).json({
-      success: true,
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const imglab = new ImageLabs();
+    try {
+      let result;
+      switch (action) {
+        case "reprompt":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field: prompt (required for ${action})`,
+            });
+          }
+          result = await imglab[action](params);
+          break;
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field: prompt (required for ${action})`,
+            });
+          }
+          result = await imglab[action](params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: txt2img | reprompt`,
+          });
+      }
+      return res.status(200).json({
+        success: true,
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

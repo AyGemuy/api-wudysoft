@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class SkuyAPI {
@@ -375,137 +373,163 @@ class SkuyAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = [
-    "login",
-    "spotlight",
-    "genres",
-    "latest",
-    "popular",
-    "upcoming",
-    "short_drama",
-    "movies",
-    "manga_popular",
-    "search",
-    "search_manga",
-    "anime_detail",
-    "episodes",
-    "stream",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/skuy?action=search&query=one piece",
-      },
-    });
-  }
-  const api = new SkuyAPI();
-  try {
-    let response;
-    switch (action) {
-      case "login":
-        response = await api.guestLogin();
-        break;
-      case "spotlight":
-        response = await api.spotlight();
-        break;
-      case "genres":
-        response = await api.genres();
-        break;
-      case "latest":
-        response = await api.latestUpdate(params);
-        break;
-      case "popular":
-        response = await api.popular(params);
-        break;
-      case "upcoming":
-        response = await api.upcoming(params);
-        break;
-      case "short_drama":
-        response = await api.shortDrama(params);
-        break;
-      case "movies":
-        response = await api.movies(params);
-        break;
-      case "manga_popular":
-        response = await api.mangaPopular(params);
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "search_manga":
-        if (!params.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk action 'search_manga'.",
-          });
-        }
-        response = await api.searchManga(params);
-        break;
-      case "anime_detail":
-        if (!params.animeId) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'animeId' wajib diisi untuk action 'anime_detail'.",
-            example: "girl-meets-girl",
-          });
-        }
-        response = await api.animeDetail(params);
-        break;
-      case "episodes":
-        if (!params.animeId) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'animeId' wajib diisi untuk action 'episodes'.",
-          });
-        }
-        response = await api.animeEpisodes(params);
-        break;
-      case "stream":
-        if (!params.animeId || !params.episodeNumber) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'animeId' dan 'episodeNumber' wajib diisi untuk action 'stream'.",
-            example: {
-              animeId: "girl-meets-girl",
-              episodeNumber: 1,
-              quality: "sd",
-            },
-          });
-        }
-        response = await api.getEpisodeStream(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
+export default {
+  name: "skuy",
+  aliases: [],
+  description: "Skuy (sumber: api.skuy.co.id)",
+  category: "anime",
+  example: "/api/anime/skuy?action=login",
+  required: ["action"],
+  optional: ["query", "animeId", "episodeNumber"],
+  options: {
+    action: [
+      "login",
+      "spotlight",
+      "genres",
+      "latest",
+      "popular",
+      "upcoming",
+      "short_drama",
+      "movies",
+      "manga_popular",
+      "search",
+      "search_manga",
+      "anime_detail",
+      "episodes",
+      "stream",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/anime/skuy",
+  async execute({ action, req, res, ...params }) {
+    const validActions = [
+      "login",
+      "spotlight",
+      "genres",
+      "latest",
+      "popular",
+      "upcoming",
+      "short_drama",
+      "movies",
+      "manga_popular",
+      "search",
+      "search_manga",
+      "anime_detail",
+      "episodes",
+      "stream",
+    ];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/skuy?action=search&query=one piece",
+        },
+      });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new SkuyAPI();
+    try {
+      let response;
+      switch (action) {
+        case "login":
+          response = await api.guestLogin();
+          break;
+        case "spotlight":
+          response = await api.spotlight();
+          break;
+        case "genres":
+          response = await api.genres();
+          break;
+        case "latest":
+          response = await api.latestUpdate(params);
+          break;
+        case "popular":
+          response = await api.popular(params);
+          break;
+        case "upcoming":
+          response = await api.upcoming(params);
+          break;
+        case "short_drama":
+          response = await api.shortDrama(params);
+          break;
+        case "movies":
+          response = await api.movies(params);
+          break;
+        case "manga_popular":
+          response = await api.mangaPopular(params);
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "search_manga":
+          if (!params.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk action 'search_manga'.",
+            });
+          }
+          response = await api.searchManga(params);
+          break;
+        case "anime_detail":
+          if (!params.animeId) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'animeId' wajib diisi untuk action 'anime_detail'.",
+              example: "girl-meets-girl",
+            });
+          }
+          response = await api.animeDetail(params);
+          break;
+        case "episodes":
+          if (!params.animeId) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'animeId' wajib diisi untuk action 'episodes'.",
+            });
+          }
+          response = await api.animeEpisodes(params);
+          break;
+        case "stream":
+          if (!params.animeId || !params.episodeNumber) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'animeId' dan 'episodeNumber' wajib diisi untuk action 'stream'.",
+              example: {
+                animeId: "girl-meets-girl",
+                episodeNumber: 1,
+                quality: "sd",
+              },
+            });
+          }
+          response = await api.getEpisodeStream(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
+          });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

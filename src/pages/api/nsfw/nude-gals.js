@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class NudeGals {
@@ -399,143 +397,154 @@ class NudeGals {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = [
-    "latest",
-    "photoshoot",
-    "search",
-    "model",
-    "archive",
-    "videos",
-    "models",
-    "topten",
-    "magazines",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          latest: "/?action=latest",
-          search: "/?action=search&word=eva",
-          photoshoot: "/?action=photoshoot&id=123",
-          model: "/?action=model&id=456",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new NudeGals();
-  try {
-    let response;
-    switch (action) {
-      case "latest":
-        response = await api.latest(params);
-        break;
-      case "photoshoot":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi untuk action 'photoshoot'.",
-          });
-        }
-        response = await api.photoshoot({
-          id: params.id,
-          ...params,
-        });
-        break;
-      case "search":
-        if (!params.word) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'word' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search({
-          word: params.word,
-          ...params,
-        });
-        break;
-      case "model":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi untuk action 'model'.",
-          });
-        }
-        response = await api.model({
-          id: params.id,
-          ...params,
-        });
-        break;
-      case "archive":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi untuk action 'archive'.",
-          });
-        }
-        response = await api.archive({
-          id: params.id,
-          ...params,
-        });
-        break;
-      case "videos":
-        response = await api.videos({
-          page: params.page,
-          ...params,
-        });
-        break;
-      case "models":
-        response = await api.models({
-          letter: params.letter,
-          country: params.country,
-          order: params.order,
-          ...params,
-        });
-        break;
-      case "topten":
-        response = await api.topten(params);
-        break;
-      case "magazines":
-        response = await api.magazines(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak dikenali: '${action}'.`,
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "nude-gals",
+  aliases: [],
+  description: "Nude Gals (sumber: nude-gals.com)",
+  category: "nsfw",
+  example: "/api/nsfw/nude-gals?action=latest",
+  required: ["action"],
+  optional: ["id", "word", "page", "letter", "country", "order"],
+  options: {
+    action: ["latest", "photoshoot", "search", "model", "archive", "videos", "models", "topten", "magazines"],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/nsfw/nude-gals",
+  async execute({ action, req, res, ...params }) {
+    const validActions = [
+      "latest",
+      "photoshoot",
+      "search",
+      "model",
+      "archive",
+      "videos",
+      "models",
+      "topten",
+      "magazines",
+    ];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action: action,
-        error: "Tidak menerima respons yang valid dari server target.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            latest: "/?action=latest",
+            search: "/?action=search&word=eva",
+            photoshoot: "/?action=photoshoot&id=123",
+            model: "/?action=model&id=456",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server atau target website.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new NudeGals();
+    try {
+      let response;
+      switch (action) {
+        case "latest":
+          response = await api.latest(params);
+          break;
+        case "photoshoot":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi untuk action 'photoshoot'.",
+            });
+          }
+          response = await api.photoshoot({
+            id: params.id,
+            ...params,
+          });
+          break;
+        case "search":
+          if (!params.word) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'word' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search({
+            word: params.word,
+            ...params,
+          });
+          break;
+        case "model":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi untuk action 'model'.",
+            });
+          }
+          response = await api.model({
+            id: params.id,
+            ...params,
+          });
+          break;
+        case "archive":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi untuk action 'archive'.",
+            });
+          }
+          response = await api.archive({
+            id: params.id,
+            ...params,
+          });
+          break;
+        case "videos":
+          response = await api.videos({
+            page: params.page,
+            ...params,
+          });
+          break;
+        case "models":
+          response = await api.models({
+            letter: params.letter,
+            country: params.country,
+            order: params.order,
+            ...params,
+          });
+          break;
+        case "topten":
+          response = await api.topten(params);
+          break;
+        case "magazines":
+          response = await api.magazines(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak dikenali: '${action}'.`,
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: "Tidak menerima respons yang valid dari server target.",
+        });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server atau target website.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

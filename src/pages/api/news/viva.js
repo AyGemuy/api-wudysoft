@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class VivaNews {
@@ -74,17 +72,24 @@ class VivaNews {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const viva = new VivaNews();
-  try {
-    const data = await viva.getNews(params);
-    return res.status(200).json(data);
-  } catch (err) {
-    res.status(500).json({
-      error: err.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "viva",
+  aliases: [],
+  description: "Viva (sumber: viva.co.id)",
+  category: "news",
+  example: "/api/news/viva",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/news/viva",
+  async execute({ req, res, ...params }) {
+    const viva = new VivaNews();
+    try {
+      const data = await viva.getNews(params);
+      return res.status(200).json(data);
+    } catch (err) {
+      res.status(500).json({
+        error: err.message,
+      });
+    }
+  },
+};

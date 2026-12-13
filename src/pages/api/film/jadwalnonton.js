@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class JadwalNonton {
@@ -289,25 +287,33 @@ class JadwalNonton {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const location = params.location ? (isNaN(params.location) ? params.location : parseInt(params.location)) : null;
-  const theater = params.theater ? (isNaN(params.theater) ? params.theater : parseInt(params.theater)) : null;
-  const detail = params.detail ? (isNaN(params.detail) ? params.detail : parseInt(params.detail)) : null;
-  const jn = new JadwalNonton();
-  try {
-    const result = await jn.search({
-      location: location,
-      theater: theater,
-      detail: detail,
-    });
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "jadwalnonton",
+  aliases: [],
+  description: "Jadwalnonton (sumber: jadwalnonton.com)",
+  category: "film",
+  example: "/api/film/jadwalnonton",
+  required: [],
+  optional: ["location", "theater", "detail"],
+  methods: ["GET", "POST"],
+  path: "/api/film/jadwalnonton",
+  async execute({ req, res, ...params }) {
+    const location = params.location ? (isNaN(params.location) ? params.location : parseInt(params.location)) : null;
+    const theater = params.theater ? (isNaN(params.theater) ? params.theater : parseInt(params.theater)) : null;
+    const detail = params.detail ? (isNaN(params.detail) ? params.detail : parseInt(params.detail)) : null;
+    const jn = new JadwalNonton();
+    try {
+      const result = await jn.search({
+        location: location,
+        theater: theater,
+        detail: detail,
+      });
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

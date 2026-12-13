@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
@@ -100,23 +98,30 @@ class SologoAI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.title) {
-    return res.status(400).json({
-      error: "Title parameter is required",
-    });
-  }
-  try {
-    const sologo = new SologoAI();
-    const data = await sologo.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      error: "Failed to fetchi",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "sologo",
+  aliases: [],
+  description: "Sologo (sumber: sologo.ai)",
+  category: "maker",
+  example: "/api/maker/sologo?title=test",
+  required: ["title"],
+  methods: ["GET", "POST"],
+  path: "/api/maker/sologo",
+  async execute({ req, res, ...params }) {
+    if (!params.title) {
+      return res.status(400).json({
+        error: "Title parameter is required",
+      });
+    }
+    try {
+      const sologo = new SologoAI();
+      const data = await sologo.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        error: "Failed to fetchi",
+      });
+    }
+  },
+};

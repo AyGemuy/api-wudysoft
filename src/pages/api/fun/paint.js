@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 class PaintByText {
   constructor() {
     this.url = "https://paintbytext.chat/api/predictions";
@@ -41,28 +39,35 @@ class PaintByText {
     }
   }
 }
-async function handler(req, res) {
-  const { imageUrl, prompt } = req.method === "GET" ? req.query : req.body;
-  if (!imageUrl || !prompt) {
-    return res.status(400).json({
-      error: "Paramenter 'imageUrl' dan 'prompt' diperlukan",
-    });
-  }
-  try {
-    const response = await fetch(imageUrl);
-    if (!response.ok) throw new Error(`Gagal mengambil gambar dari URL: ${response.status}`);
-    const buffer = await response.arrayBuffer();
-    const paintByText = new PaintByText();
-    const result = await paintByText.create(Buffer.from(buffer), prompt);
-    return res.status(200).json({
-      status: "success",
-      data: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "paint",
+  aliases: [],
+  description: "Paint (sumber: paintbytext.chat)",
+  category: "fun",
+  example: "/api/fun/paint?imageUrl=https%3A%2F%2Fexample.com&prompt=halo",
+  required: ["imageUrl", "prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/fun/paint",
+  async execute({ imageUrl, prompt, req, res }) {
+    if (!imageUrl || !prompt) {
+      return res.status(400).json({
+        error: "Paramenter 'imageUrl' dan 'prompt' diperlukan",
+      });
+    }
+    try {
+      const response = await fetch(imageUrl);
+      if (!response.ok) throw new Error(`Gagal mengambil gambar dari URL: ${response.status}`);
+      const buffer = await response.arrayBuffer();
+      const paintByText = new PaintByText();
+      const result = await paintByText.create(Buffer.from(buffer), prompt);
+      return res.status(200).json({
+        status: "success",
+        data: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

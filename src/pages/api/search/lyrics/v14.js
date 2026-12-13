@@ -1,6 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
-
 const NOISE =
   /(^|\s|\()(cover|tribute|karaoke|remix|acoustic|piano|instrumental|reprise|sampler|edit)(\s|\)|$)|(^|-|\()\s*(live|demo)\b/i;
 
@@ -433,106 +430,115 @@ class MusixmatchClient {
   }
 }
 
-async function handler(req, res) {
-  const { action, ...params } =
-    req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
+export default {
+  name: "lyrics-v14",
+  aliases: [],
+  description: "Lyrics V14 (sumber: apic-appmobile.musixmatch.com)",
+  category: "search",
+  example: "/api/search/lyrics/v14?action=reg_dev",
+  required: ["action"],
+  options: { action: ["reg_dev", "search", "lyrics", "request"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/lyrics/v14",
+  async execute({ req, res }) {
+    const { action, ...params } =
+      req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
 
-  const valid_actions = ["reg_dev", "search", "lyrics", "request"];
+    const valid_actions = ["reg_dev", "search", "lyrics", "request"];
 
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: valid_actions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          reg_dev: "/?action=reg_dev",
-          search: "/?action=search&q=Fix+You&artist=Coldplay&limit=10&prefer_original=true",
-          lyrics_by_query: "/?action=lyrics&q=Coldplay+Yellow&prefer_original=true",
-          lyrics_by_id: "/?action=lyrics&track_id=15953433&richsync=true",
-          request: "/?action=request&path=chart.tracks.get&page=1&page_size=10&country=id",
-        },
-      },
-    });
-  }
-
-  if (!valid_actions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions,
-    });
-  }
-
-  const api = new MusixmatchClient();
-  try {
-    let response;
-    switch (action) {
-      case "reg_dev":
-        response = await api.reg_dev(params);
-        break;
-      case "search": {
-        const hasSearch = params.q ?? params.query ?? params.track ?? params.artist ?? params.album ?? params.lyrics;
-        if (!hasSearch) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'q', 'track', 'artist', 'album', atau 'lyrics' wajib diisi.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      }
-      case "lyrics": {
-        const hasTarget = params.trackId || params.track_id || params.id || params.track || params.q || params.query;
-        if (!hasTarget) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'track_id', 'track', atau 'q' wajib diisi.",
-          });
-        }
-        response = await api.lyrics(params);
-        break;
-      }
-      case "request": {
-        if (!params.path && !params.endpoint) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'path' wajib diisi.",
-          });
-        }
-        response = await api.request(params);
-        break;
-      }
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-
-    if (!response || response.status === false) {
-      return res.status(502).json({
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action,
-        error: response?.result?.error || "Gagal memproses request pada server Musixmatch.",
-        result: response?.result || null,
-        state: response?.state || null,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: valid_actions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            reg_dev: "/?action=reg_dev",
+            search: "/?action=search&q=Fix+You&artist=Coldplay&limit=10&prefer_original=true",
+            lyrics_by_query: "/?action=lyrics&q=Coldplay+Yellow&prefer_original=true",
+            lyrics_by_id: "/?action=lyrics&track_id=15953433&richsync=true",
+            request: "/?action=request&path=chart.tracks.get&page=1&page_size=10&country=id",
+          },
+        },
       });
     }
 
-    return res.status(200).json({
-      action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API HANDLER ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada Serverless Handler.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
+    if (!valid_actions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions,
+      });
+    }
 
-export default lg.wrap(rl.limit(handler));
+    const api = new MusixmatchClient();
+    try {
+      let response;
+      switch (action) {
+        case "reg_dev":
+          response = await api.reg_dev(params);
+          break;
+        case "search": {
+          const hasSearch = params.q ?? params.query ?? params.track ?? params.artist ?? params.album ?? params.lyrics;
+          if (!hasSearch) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'q', 'track', 'artist', 'album', atau 'lyrics' wajib diisi.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        }
+        case "lyrics": {
+          const hasTarget = params.trackId || params.track_id || params.id || params.track || params.q || params.query;
+          if (!hasTarget) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'track_id', 'track', atau 'q' wajib diisi.",
+            });
+          }
+          response = await api.lyrics(params);
+          break;
+        }
+        case "request": {
+          if (!params.path && !params.endpoint) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'path' wajib diisi.",
+            });
+          }
+          response = await api.request(params);
+          break;
+        }
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+
+      if (!response || response.status === false) {
+        return res.status(502).json({
+          status: false,
+          action,
+          error: response?.result?.error || "Gagal memproses request pada server Musixmatch.",
+          result: response?.result || null,
+          state: response?.state || null,
+        });
+      }
+
+      return res.status(200).json({
+        action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API HANDLER ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada Serverless Handler.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

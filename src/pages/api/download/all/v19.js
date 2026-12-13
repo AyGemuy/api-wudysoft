@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import SpoofHead from "@/lib/spoof-head";
@@ -138,53 +136,62 @@ class Downloader {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "download | status",
-      },
-    });
-  }
-  try {
-    const dldr = new Downloader();
-    let result;
-    switch (action) {
-      case "download":
-        if (!params.url) {
-          return res.status(400).json({
-            error: `Missing required field: url (required for ${action})`,
-          });
-        }
-        result = await dldr.download({
-          url: params.url,
-          quality: params.quality,
-          consent: params.consent === "true" || params.consent === true,
-        });
-        break;
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: `Missing required field: task_id (required for ${action})`,
-          });
-        }
-        result = await dldr.status({
-          task_id: params.task_id,
-        });
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: download | status`,
-        });
+export default {
+  name: "all-v19",
+  aliases: [],
+  description: "All V19 (sumber: socialdldr.com)",
+  category: "download",
+  example: "/api/download/all/v19?action=download",
+  required: ["action"],
+  optional: ["url", "quality", "consent", "task_id"],
+  options: { action: ["download", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/download/all/v19",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "download | status",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      const dldr = new Downloader();
+      let result;
+      switch (action) {
+        case "download":
+          if (!params.url) {
+            return res.status(400).json({
+              error: `Missing required field: url (required for ${action})`,
+            });
+          }
+          result = await dldr.download({
+            url: params.url,
+            quality: params.quality,
+            consent: params.consent === "true" || params.consent === true,
+          });
+          break;
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: `Missing required field: task_id (required for ${action})`,
+            });
+          }
+          result = await dldr.status({
+            task_id: params.task_id,
+          });
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: download | status`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

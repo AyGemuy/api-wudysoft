@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
 class UstadzGen {
@@ -325,24 +323,31 @@ class UstadzGen {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.text) {
-    return res.status(400).json({
-      error: "Parameter 'text' diperlukan",
-    });
-  }
-  try {
-    const api = new UstadzGen();
-    const result = await api.generate(params);
-    res.setHeader("Content-Type", result.contentType);
-    return res.status(200).send(result.buffer);
-  } catch (error) {
-    console.error("Terjadi kesalahan di handler API:", error.message);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "fansign-ustadz",
+  aliases: [],
+  description: "Fansign Ustadz (sumber: iili.io)",
+  category: "maker",
+  example: "/api/maker/fansign/ustadz?text=halo",
+  required: ["text"],
+  methods: ["GET", "POST"],
+  path: "/api/maker/fansign/ustadz",
+  async execute({ req, res, ...params }) {
+    if (!params.text) {
+      return res.status(400).json({
+        error: "Parameter 'text' diperlukan",
+      });
+    }
+    try {
+      const api = new UstadzGen();
+      const result = await api.generate(params);
+      res.setHeader("Content-Type", result.contentType);
+      return res.status(200).send(result.buffer);
+    } catch (error) {
+      console.error("Terjadi kesalahan di handler API:", error.message);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

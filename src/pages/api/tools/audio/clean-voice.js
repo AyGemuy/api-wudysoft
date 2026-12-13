@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class CleanvoiceAI {
   constructor() {
@@ -291,22 +289,29 @@ class CleanvoiceAI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.audioUrl) {
-    return res.status(400).json({
-      error: "audioUrl are required",
-    });
-  }
-  try {
-    const cleanvoice = new CleanvoiceAI();
-    const response = await cleanvoice.denoiseAudio(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "audio-clean-voice",
+  aliases: [],
+  description: "Audio Clean Voice (sumber: upload.cleanvoice.ai)",
+  category: "tools",
+  example: "/api/tools/audio/clean-voice?audioUrl=https%3A%2F%2Fexample.com",
+  required: ["audioUrl"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/audio/clean-voice",
+  async execute({ req, res, ...params }) {
+    if (!params.audioUrl) {
+      return res.status(400).json({
+        error: "audioUrl are required",
+      });
+    }
+    try {
+      const cleanvoice = new CleanvoiceAI();
+      const response = await cleanvoice.denoiseAudio(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

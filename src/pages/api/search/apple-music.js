@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
 import * as cheerio from "cheerio";
@@ -61,39 +59,47 @@ class ScraperClass {
       .get();
   }
 }
-async function handler(req, res) {
-  try {
-    const { action, query, url } = req.query;
-    let result = [];
-    const Scraper = new ScraperClass();
-    switch (action) {
-      case "search":
-        if (!query)
+export default {
+  name: "apple-music",
+  aliases: [],
+  description: "Apple Music (sumber: music.apple.com)",
+  category: "search",
+  example: "/api/search/apple-music",
+  required: [],
+  methods: ["GET"],
+  path: "/api/search/apple-music",
+  async execute({ req, res }) {
+    try {
+      const { action, query, url } = req.query;
+      let result = [];
+      const Scraper = new ScraperClass();
+      switch (action) {
+        case "search":
+          if (!query)
+            return res.status(400).json({
+              error: "Query parameter is required",
+            });
+          result = await Scraper.search(query);
+          break;
+        case "tracks":
+          if (!url)
+            return res.status(400).json({
+              error: "URL parameter is required",
+            });
+          result = await Scraper.track(url);
+          break;
+        default:
           return res.status(400).json({
-            error: "Query parameter is required",
+            error: "Invalid action",
           });
-        result = await Scraper.search(query);
-        break;
-      case "tracks":
-        if (!url)
-          return res.status(400).json({
-            error: "URL parameter is required",
-          });
-        result = await Scraper.track(url);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action",
-        });
+      }
+      return res.status(200).json({
+        result: result,
+      });
+    } catch {
+      return res.status(500).json({
+        error: "Internal Server Error",
+      });
     }
-    return res.status(200).json({
-      result: result,
-    });
-  } catch {
-    return res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

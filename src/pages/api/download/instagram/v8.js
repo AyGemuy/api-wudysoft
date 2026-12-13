@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class InDown {
@@ -117,23 +115,30 @@ class InDown {
         };
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.url)
-    return res.status(400).json({
-      message: "No url provided",
-    });
-  const indown = new InDown();
-  try {
-    const result = await indown.download(params);
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("Error during media download:", error);
-    return res.status(500).json({
-      message: "Error during media download",
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "instagram-v8",
+  aliases: [],
+  description: "Instagram V8 (sumber: indown.io)",
+  category: "download",
+  example: "/api/download/instagram/v8?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/instagram/v8",
+  async execute({ req, res, ...params }) {
+    if (!params.url)
+      return res.status(400).json({
+        message: "No url provided",
+      });
+    const indown = new InDown();
+    try {
+      const result = await indown.download(params);
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("Error during media download:", error);
+      return res.status(500).json({
+        message: "Error during media download",
+        error: error.message,
+      });
+    }
+  },
+};

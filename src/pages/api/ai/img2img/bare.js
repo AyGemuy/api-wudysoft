@@ -1,10 +1,9 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 import * as cfg from "@/config/api";
-const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+import { delay } from "@/utils/time";
+
 class BareClubGenerator {
   constructor() {
     this.client = axios.create({
@@ -296,23 +295,31 @@ class BareClubGenerator {
     throw new Error(`Polling generation timed out for WID ${wishId} after maximum attempts.`);
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  try {
-    if (!params.imageUrl) {
-      return res.status(400).json({
-        error: "imageUrl is required",
+export default {
+  name: "img2img-bare",
+  aliases: [],
+  description: "Img2img Bare (sumber: bare.club)",
+  category: "ai",
+  example: "/api/ai/img2img/bare",
+  required: [],
+  optional: ["imageUrl"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/img2img/bare",
+  async execute({ req, res, ...params }) {
+    try {
+      if (!params.imageUrl) {
+        return res.status(400).json({
+          error: "imageUrl is required",
+        });
+      }
+      const generator = new BareClubGenerator();
+      const data = await generator.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: "Error during image generation request",
+        details: error.message || error,
       });
     }
-    const generator = new BareClubGenerator();
-    const data = await generator.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: "Error during image generation request",
-      details: error.message || error,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class NoopMail {
@@ -74,52 +72,61 @@ class NoopMail {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const noopMail = new NoopMail();
-  try {
-    switch (action) {
-      case "list":
-        try {
-          return res.json(noopMail.getDomainList());
-        } catch {
-          return res.status(500).json({
-            error: "Failed to retrieve domain list.",
-          });
-        }
-      case "create":
-        try {
-          const email = noopMail.create(params);
-          return res.json(email);
-        } catch {
-          return res.status(500).json({
-            error: "Failed to create email.",
-          });
-        }
-      case "message":
-        try {
-          if (!params.email) {
-            return res.status(400).json({
-              error: "Missing 'email' parameter. Example: { email: 'example@mail.com' }",
+export default {
+  name: "v6",
+  aliases: [],
+  description: "V6 (sumber: noopmail.org)",
+  category: "mails",
+  example: "/api/mails/v6",
+  required: [],
+  optional: ["action", "email"],
+  options: { action: ["list", "create", "message"] },
+  methods: ["GET", "POST"],
+  path: "/api/mails/v6",
+  async execute({ action, req, res, ...params }) {
+    const noopMail = new NoopMail();
+    try {
+      switch (action) {
+        case "list":
+          try {
+            return res.json(noopMail.getDomainList());
+          } catch {
+            return res.status(500).json({
+              error: "Failed to retrieve domain list.",
             });
           }
-          const messages = await noopMail.message(params);
-          return res.json(messages);
-        } catch {
-          return res.status(500).json({
-            error: "Failed to retrieve messages.",
+        case "create":
+          try {
+            const email = noopMail.create(params);
+            return res.json(email);
+          } catch {
+            return res.status(500).json({
+              error: "Failed to create email.",
+            });
+          }
+        case "message":
+          try {
+            if (!params.email) {
+              return res.status(400).json({
+                error: "Missing 'email' parameter. Example: { email: 'example@mail.com' }",
+              });
+            }
+            const messages = await noopMail.message(params);
+            return res.json(messages);
+          } catch {
+            return res.status(500).json({
+              error: "Failed to retrieve messages.",
+            });
+          }
+        default:
+          return res.status(400).json({
+            error: "Invalid action. Use 'list', 'create', or 'message'.",
           });
-        }
-      default:
-        return res.status(400).json({
-          error: "Invalid action. Use 'list', 'create', or 'message'.",
-        });
+      }
+    } catch {
+      return res.status(500).json({
+        error: "Internal Server Error",
+      });
     }
-  } catch {
-    return res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

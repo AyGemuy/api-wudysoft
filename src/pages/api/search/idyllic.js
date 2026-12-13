@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class IdyllicSearchClient {
   constructor() {
@@ -23,22 +21,29 @@ class IdyllicSearchClient {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "Prompt are required",
-    });
-  }
-  try {
-    const gemini = new IdyllicSearchClient();
-    const response = await idyllicSearchClient.search(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "idyllic",
+  aliases: [],
+  description: "Idyllic (sumber: api.idyllic.app)",
+  category: "search",
+  example: "/api/search/idyllic?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/search/idyllic",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "Prompt are required",
+      });
+    }
+    try {
+      const gemini = new IdyllicSearchClient();
+      const response = await idyllicSearchClient.search(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

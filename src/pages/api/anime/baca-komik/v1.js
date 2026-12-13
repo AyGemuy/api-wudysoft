@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class BacaKomik {
@@ -136,33 +134,41 @@ class BacaKomik {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    const komik = new BacaKomik();
-    let data;
-    switch (params.action) {
-      case "search":
-        data = await komik.search(params.query);
-        break;
-      case "detail":
-        data = await komik.detail(params.url);
-        break;
-      case "download":
-        data = await komik.download(params.url);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action parameter",
-        });
+export default {
+  name: "baca-komik-v1",
+  aliases: [],
+  description: "Baca Komik V1 (sumber: bacakomik.one)",
+  category: "anime",
+  example: "/api/anime/baca-komik/v1",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/anime/baca-komik/v1",
+  async execute({ req, res }) {
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      const komik = new BacaKomik();
+      let data;
+      switch (params.action) {
+        case "search":
+          data = await komik.search(params.query);
+          break;
+        case "detail":
+          data = await komik.detail(params.url);
+          break;
+        case "download":
+          data = await komik.download(params.url);
+          break;
+        default:
+          return res.status(400).json({
+            error: "Invalid action parameter",
+          });
+      }
+      return res.status(200).json(data);
+    } catch (error) {
+      console.error("Handler error:", error);
+      return res.status(500).json({
+        error: error.message,
+      });
     }
-    return res.status(200).json(data);
-  } catch (error) {
-    console.error("Handler error:", error);
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

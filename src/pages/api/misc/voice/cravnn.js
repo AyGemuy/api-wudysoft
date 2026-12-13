@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import FormData from "form-data";
@@ -1519,376 +1517,399 @@ class DazedVoice {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } =
-    req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
-  const valid_actions = [
-    "reg_dev",
-    "get_bal",
-    "auto_claim",
-    "list_voice",
-    "voice_prev",
-    "up_voice",
-    "del_voice",
-    "tts",
-    "clone",
-    "chk_task",
-    "wait_task",
-    "cancel_gen",
-    "del_hist",
-    "fav_hist",
-    "fix_txt",
-    "chat_ai",
-    "gen_story",
-    "gen_song",
-    "gen_lyr",
-    "song_hist",
-    "ref_code",
-    "claim_ref",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: valid_actions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          reg_dev: "/?action=reg_dev",
-          get_bal: "/?action=get_bal&state=BASE64_STATE",
-          auto_claim: "/?action=auto_claim&state=BASE64_STATE",
-          list_voice: "/?action=list_voice&search=Santa",
-          voice_prev: "/?action=voice_prev",
-          up_voice: {
-            url: "/?action=up_voice",
-            body: {
-              name: "Suara Baru",
-              audio: "https://.../sample.wav atau base64",
-            },
-          },
-          del_voice: "/?action=del_voice&upload_id=UPLOAD_ID",
-          tts: "/?action=tts&text=Halo+Dunia&preset_id=7256b304-3e46-41a0-9378-226bf03fb0e5",
-          clone: {
-            url: "/?action=clone",
-            body: {
-              text: "Yooo!",
-              audio: "https://.../audio.wav (auto upload & clone)",
-            },
-          },
-          chk_task: "/?action=chk_task&task_id=TASK_ID",
-          wait_task: "/?action=wait_task&task_id=TASK_ID",
-          cancel_gen: "/?action=cancel_gen&gen_id=GEN_ID",
-          del_hist: "/?action=del_hist&gen_id=GEN_ID",
-          fav_hist: "/?action=fav_hist&gen_id=GEN_ID&fav=true",
-          fix_txt: "/?action=fix_txt&text=gw+mau+makan",
-          chat_ai: {
-            url: "/?action=chat_ai",
-            body: {
-              prompt: "Tulis naskah iklan 30 detik",
-            },
-          },
-          gen_story: {
-            url: "/?action=gen_story",
-            body: {
-              premise: "Penjaga mercusuar menemukan pintu rahasia",
-              genre: "fantasy",
-            },
-          },
-          gen_song: {
-            url: "/?action=gen_song",
-            body: {
-              lyrics: "[Verse]\nHello world\n[Chorus]\nLa la la",
-              tags: "pop,lofi",
-            },
-          },
-          gen_lyr: "/?action=gen_lyr&theme=pantai+senja&genre=lo-fi",
-          song_hist: "/?action=song_hist&limit=10&offset=0",
-          ref_code: "/?action=ref_code",
-          claim_ref: "/?action=claim_ref&code=AB3K",
-        },
-      },
-    });
-  }
-  if (!valid_actions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: valid_actions,
-    });
-  }
-  const api = new DazedVoice();
-  try {
-    let response;
-    switch (action) {
-      case "reg_dev":
-        response = await api.reg_dev(params);
-        break;
-      case "get_bal":
-        response = await api.get_bal(params);
-        break;
-      case "auto_claim":
-        response = await api.auto_claim(params);
-        break;
-      case "list_voice":
-        response = await api.list_voice(params);
-        break;
-      case "voice_prev":
-        response = await api.voice_prev(params);
-        break;
-      case "up_voice": {
-        const { audio, name } = params;
-        if (!audio || !name) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'audio' (URL/Base64/Buffer) dan 'name' wajib diisi.",
-          });
-        }
-        response = await api.up_voice(params);
-        break;
-      }
-      case "del_voice": {
-        const upload_id = params.upload_id || params.id;
-        if (!upload_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'upload_id' (atau 'id') wajib diisi.",
-          });
-        }
-        response = await api.del_voice({
-          upload_id: upload_id,
-          ...params,
-        });
-        break;
-      }
-      case "tts": {
-        const text = params.text;
-        const preset_id = params.preset_id || params.voice_id || params.id;
-        if (!text || !preset_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'text' dan 'preset_id' wajib diisi.",
-          });
-        }
-        response = await api.tts({
-          text: text,
-          preset_id: preset_id,
-          ...params,
-        });
-        break;
-      }
-      case "clone": {
-        const text = params.text;
-        const audio = params.audio;
-        const upload_id = params.upload_id || params.id;
-        if (!text || (!audio && !target_upload_id && !upload_id)) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'text' serta salah satu dari 'audio' (URL/Base64/Buffer) atau 'upload_id' wajib diisi.",
-          });
-        }
-        response = await api.clone({
-          text: text,
-          audio: audio,
-          upload_id: upload_id,
-          ...params,
-        });
-        break;
-      }
-      case "chk_task": {
-        const task_id = params.task_id || params.id;
-        if (!task_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'task_id' (atau 'id') wajib diisi.",
-          });
-        }
-        response = await api.chk_task({
-          task_id: task_id,
-          ...params,
-        });
-        break;
-      }
-      case "wait_task": {
-        const task_id = params.task_id || params.id;
-        if (!task_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'task_id' (atau 'id') wajib diisi.",
-          });
-        }
-        response = await api.wait_task({
-          task_id: task_id,
-          ...params,
-        });
-        break;
-      }
-      case "cancel_gen": {
-        const gen_id = params.gen_id || params.id;
-        if (!gen_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'gen_id' (atau 'id') wajib diisi.",
-          });
-        }
-        response = await api.cancel_gen({
-          gen_id: gen_id,
-          ...params,
-        });
-        break;
-      }
-      case "del_hist": {
-        const gen_id = params.gen_id || params.id;
-        if (!gen_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'gen_id' (atau 'id') wajib diisi.",
-          });
-        }
-        response = await api.del_hist({
-          gen_id: gen_id,
-          ...params,
-        });
-        break;
-      }
-      case "fav_hist": {
-        const gen_id = params.gen_id || params.id;
-        if (!gen_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'gen_id' (atau 'id') wajib diisi.",
-          });
-        }
-        response = await api.fav_hist({
-          gen_id: gen_id,
-          ...params,
-        });
-        break;
-      }
-      case "fix_txt": {
-        const text = params.text;
-        if (!text) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'text' wajib diisi.",
-          });
-        }
-        response = await api.fix_txt({
-          text: text,
-          ...params,
-        });
-        break;
-      }
-      case "chat_ai": {
-        let messages = params.messages;
-        if (!messages && (params.prompt || params.text)) {
-          messages = [
-            {
-              role: "user",
-              content: params.prompt || params.text,
-            },
-          ];
-        }
-        if (!messages) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'messages' (Array) atau 'prompt' (String) wajib diisi.",
-          });
-        }
-        response = await api.chat_ai({
-          messages: messages,
-          ...params,
-        });
-        break;
-      }
-      case "gen_story": {
-        const premise = params.premise || params.prompt || params.text;
-        if (!premise) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'premise' (ide cerita) wajib diisi.",
-          });
-        }
-        response = await api.gen_story({
-          premise: premise,
-          ...params,
-        });
-        break;
-      }
-      case "gen_song": {
-        const lyrics = params.lyrics || params.text;
-        if (!lyrics) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'lyrics' wajib diisi.",
-          });
-        }
-        response = await api.gen_song({
-          lyrics: lyrics,
-          ...params,
-        });
-        break;
-      }
-      case "gen_lyr": {
-        const theme = params.theme || params.topic || params.prompt;
-        if (!theme) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'theme' wajib diisi.",
-          });
-        }
-        response = await api.gen_lyr({
-          theme: theme,
-          ...params,
-        });
-        break;
-      }
-      case "song_hist":
-        response = await api.song_hist(params);
-        break;
-      case "ref_code":
-        response = await api.ref_code(params);
-        break;
-      case "claim_ref": {
-        const code = params.code;
-        if (!code) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'code' (kode referral) wajib diisi.",
-          });
-        }
-        response = await api.claim_ref({
-          code: code,
-          ...params,
-        });
-        break;
-      }
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response || response?.status === false) {
-      return res.status(502).json({
+export default {
+  name: "voice-cravnn",
+  aliases: [],
+  description: "Voice Cravnn (sumber: api.cravnn.com)",
+  category: "misc",
+  example: "/api/misc/voice/cravnn?action=reg_dev",
+  required: ["action"],
+  options: {
+    action: [
+      "reg_dev",
+      "get_bal",
+      "auto_claim",
+      "list_voice",
+      "voice_prev",
+      "up_voice",
+      "del_voice",
+      "tts",
+      "clone",
+      "chk_task",
+      "wait_task",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/misc/voice/cravnn",
+  async execute({ req, res }) {
+    const { action, ...params } =
+      req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
+    const valid_actions = [
+      "reg_dev",
+      "get_bal",
+      "auto_claim",
+      "list_voice",
+      "voice_prev",
+      "up_voice",
+      "del_voice",
+      "tts",
+      "clone",
+      "chk_task",
+      "wait_task",
+      "cancel_gen",
+      "del_hist",
+      "fav_hist",
+      "fix_txt",
+      "chat_ai",
+      "gen_story",
+      "gen_song",
+      "gen_lyr",
+      "song_hist",
+      "ref_code",
+      "claim_ref",
+    ];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action: action,
-        error: response?.result?.error || "Gagal memproses request pada server Cravnn.",
-        result: response?.result || null,
-        state: response?.state || null,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: valid_actions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            reg_dev: "/?action=reg_dev",
+            get_bal: "/?action=get_bal&state=BASE64_STATE",
+            auto_claim: "/?action=auto_claim&state=BASE64_STATE",
+            list_voice: "/?action=list_voice&search=Santa",
+            voice_prev: "/?action=voice_prev",
+            up_voice: {
+              url: "/?action=up_voice",
+              body: {
+                name: "Suara Baru",
+                audio: "https://.../sample.wav atau base64",
+              },
+            },
+            del_voice: "/?action=del_voice&upload_id=UPLOAD_ID",
+            tts: "/?action=tts&text=Halo+Dunia&preset_id=7256b304-3e46-41a0-9378-226bf03fb0e5",
+            clone: {
+              url: "/?action=clone",
+              body: {
+                text: "Yooo!",
+                audio: "https://.../audio.wav (auto upload & clone)",
+              },
+            },
+            chk_task: "/?action=chk_task&task_id=TASK_ID",
+            wait_task: "/?action=wait_task&task_id=TASK_ID",
+            cancel_gen: "/?action=cancel_gen&gen_id=GEN_ID",
+            del_hist: "/?action=del_hist&gen_id=GEN_ID",
+            fav_hist: "/?action=fav_hist&gen_id=GEN_ID&fav=true",
+            fix_txt: "/?action=fix_txt&text=gw+mau+makan",
+            chat_ai: {
+              url: "/?action=chat_ai",
+              body: {
+                prompt: "Tulis naskah iklan 30 detik",
+              },
+            },
+            gen_story: {
+              url: "/?action=gen_story",
+              body: {
+                premise: "Penjaga mercusuar menemukan pintu rahasia",
+                genre: "fantasy",
+              },
+            },
+            gen_song: {
+              url: "/?action=gen_song",
+              body: {
+                lyrics: "[Verse]\nHello world\n[Chorus]\nLa la la",
+                tags: "pop,lofi",
+              },
+            },
+            gen_lyr: "/?action=gen_lyr&theme=pantai+senja&genre=lo-fi",
+            song_hist: "/?action=song_hist&limit=10&offset=0",
+            ref_code: "/?action=ref_code",
+            claim_ref: "/?action=claim_ref&code=AB3K",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API HANDLER ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada Serverless Handler.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!valid_actions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: valid_actions,
+      });
+    }
+    const api = new DazedVoice();
+    try {
+      let response;
+      switch (action) {
+        case "reg_dev":
+          response = await api.reg_dev(params);
+          break;
+        case "get_bal":
+          response = await api.get_bal(params);
+          break;
+        case "auto_claim":
+          response = await api.auto_claim(params);
+          break;
+        case "list_voice":
+          response = await api.list_voice(params);
+          break;
+        case "voice_prev":
+          response = await api.voice_prev(params);
+          break;
+        case "up_voice": {
+          const { audio, name } = params;
+          if (!audio || !name) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'audio' (URL/Base64/Buffer) dan 'name' wajib diisi.",
+            });
+          }
+          response = await api.up_voice(params);
+          break;
+        }
+        case "del_voice": {
+          const upload_id = params.upload_id || params.id;
+          if (!upload_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'upload_id' (atau 'id') wajib diisi.",
+            });
+          }
+          response = await api.del_voice({
+            upload_id: upload_id,
+            ...params,
+          });
+          break;
+        }
+        case "tts": {
+          const text = params.text;
+          const preset_id = params.preset_id || params.voice_id || params.id;
+          if (!text || !preset_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'text' dan 'preset_id' wajib diisi.",
+            });
+          }
+          response = await api.tts({
+            text: text,
+            preset_id: preset_id,
+            ...params,
+          });
+          break;
+        }
+        case "clone": {
+          const text = params.text;
+          const audio = params.audio;
+          const upload_id = params.upload_id || params.id;
+          if (!text || (!audio && !target_upload_id && !upload_id)) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'text' serta salah satu dari 'audio' (URL/Base64/Buffer) atau 'upload_id' wajib diisi.",
+            });
+          }
+          response = await api.clone({
+            text: text,
+            audio: audio,
+            upload_id: upload_id,
+            ...params,
+          });
+          break;
+        }
+        case "chk_task": {
+          const task_id = params.task_id || params.id;
+          if (!task_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'task_id' (atau 'id') wajib diisi.",
+            });
+          }
+          response = await api.chk_task({
+            task_id: task_id,
+            ...params,
+          });
+          break;
+        }
+        case "wait_task": {
+          const task_id = params.task_id || params.id;
+          if (!task_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'task_id' (atau 'id') wajib diisi.",
+            });
+          }
+          response = await api.wait_task({
+            task_id: task_id,
+            ...params,
+          });
+          break;
+        }
+        case "cancel_gen": {
+          const gen_id = params.gen_id || params.id;
+          if (!gen_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'gen_id' (atau 'id') wajib diisi.",
+            });
+          }
+          response = await api.cancel_gen({
+            gen_id: gen_id,
+            ...params,
+          });
+          break;
+        }
+        case "del_hist": {
+          const gen_id = params.gen_id || params.id;
+          if (!gen_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'gen_id' (atau 'id') wajib diisi.",
+            });
+          }
+          response = await api.del_hist({
+            gen_id: gen_id,
+            ...params,
+          });
+          break;
+        }
+        case "fav_hist": {
+          const gen_id = params.gen_id || params.id;
+          if (!gen_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'gen_id' (atau 'id') wajib diisi.",
+            });
+          }
+          response = await api.fav_hist({
+            gen_id: gen_id,
+            ...params,
+          });
+          break;
+        }
+        case "fix_txt": {
+          const text = params.text;
+          if (!text) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'text' wajib diisi.",
+            });
+          }
+          response = await api.fix_txt({
+            text: text,
+            ...params,
+          });
+          break;
+        }
+        case "chat_ai": {
+          let messages = params.messages;
+          if (!messages && (params.prompt || params.text)) {
+            messages = [
+              {
+                role: "user",
+                content: params.prompt || params.text,
+              },
+            ];
+          }
+          if (!messages) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'messages' (Array) atau 'prompt' (String) wajib diisi.",
+            });
+          }
+          response = await api.chat_ai({
+            messages: messages,
+            ...params,
+          });
+          break;
+        }
+        case "gen_story": {
+          const premise = params.premise || params.prompt || params.text;
+          if (!premise) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'premise' (ide cerita) wajib diisi.",
+            });
+          }
+          response = await api.gen_story({
+            premise: premise,
+            ...params,
+          });
+          break;
+        }
+        case "gen_song": {
+          const lyrics = params.lyrics || params.text;
+          if (!lyrics) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'lyrics' wajib diisi.",
+            });
+          }
+          response = await api.gen_song({
+            lyrics: lyrics,
+            ...params,
+          });
+          break;
+        }
+        case "gen_lyr": {
+          const theme = params.theme || params.topic || params.prompt;
+          if (!theme) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'theme' wajib diisi.",
+            });
+          }
+          response = await api.gen_lyr({
+            theme: theme,
+            ...params,
+          });
+          break;
+        }
+        case "song_hist":
+          response = await api.song_hist(params);
+          break;
+        case "ref_code":
+          response = await api.ref_code(params);
+          break;
+        case "claim_ref": {
+          const code = params.code;
+          if (!code) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'code' (kode referral) wajib diisi.",
+            });
+          }
+          response = await api.claim_ref({
+            code: code,
+            ...params,
+          });
+          break;
+        }
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response || response?.status === false) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: response?.result?.error || "Gagal memproses request pada server Cravnn.",
+          result: response?.result || null,
+          state: response?.state || null,
+        });
+      }
+      return res.status(200).json({
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API HANDLER ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada Serverless Handler.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

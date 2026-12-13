@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 async function DoppleAi(prompt) {
   const url = "https://beta.dopple.ai/api/messages/send";
   const headers = {
@@ -30,16 +28,23 @@ async function DoppleAi(prompt) {
     console.error("Error:", error);
   }
 }
-async function handler(req, res) {
-  const { prompt } = req.method === "GET" ? req.query : req.body;
-  if (!prompt)
-    return res.status(400).json({
-      message: "No prompt provided",
+export default {
+  name: "doppleai",
+  aliases: [],
+  description: "Doppleai (sumber: beta.dopple.ai)",
+  category: "ai",
+  example: "/api/ai/doppleai?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/doppleai",
+  async execute({ prompt, req, res }) {
+    if (!prompt)
+      return res.status(400).json({
+        message: "No prompt provided",
+      });
+    const result = await DoppleAi(prompt);
+    return res.status(200).json({
+      result: typeof result === "object" ? result : result,
     });
-  const result = await DoppleAi(prompt);
-  return res.status(200).json({
-    result: typeof result === "object" ? result : result,
-  });
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

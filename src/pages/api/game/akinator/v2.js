@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as $db from "@/db";
 import * as gm from "@/db/repos/games";
 const akiSession = gm.akinatorV2;
@@ -172,56 +170,66 @@ class Akinator {
     };
   }
 }
-async function handler(req, res) {
-  await $db.open();
-  const { action, id, lang = "id", mode = "true", answer } = req.method === "GET" ? req.query : req.body;
-  try {
-    let data;
-    const akinator = new Akinator(id, lang);
-    switch (action) {
-      case "start":
-        if (!lang)
+export default {
+  name: "akinator-v2",
+  aliases: [],
+  description: "Endpoint Akinator V2",
+  category: "game",
+  example: "/api/game/akinator/v2",
+  required: [],
+  optional: ["action", "id", "lang", "mode", "answer"],
+  options: { action: ["start", "step", "back", "detail", "delete"] },
+  methods: ["GET", "POST"],
+  path: "/api/game/akinator/v2",
+  async execute({ action, id, lang = "id", mode = "true", answer, req, res }) {
+    await $db.open();
+
+    try {
+      let data;
+      const akinator = new Akinator(id, lang);
+      switch (action) {
+        case "start":
+          if (!lang)
+            return res.status(400).json({
+              success: false,
+              error: "Paramenter lang diperlukan.",
+            });
+          data = await akinator.start(mode);
+          break;
+        case "step":
+          data = await akinator.step(answer);
+          break;
+        case "back":
+          data = await akinator.back();
+          break;
+        case "detail":
+          data = await akinator.loadSession();
+          break;
+        case "delete":
+          data = await Akinator.delete(id);
+          break;
+        default:
           return res.status(400).json({
             success: false,
-            error: "Paramenter lang diperlukan.",
+            error: "Aksi tidak valid.",
           });
-        data = await akinator.start(mode);
-        break;
-      case "step":
-        data = await akinator.step(answer);
-        break;
-      case "back":
-        data = await akinator.back();
-        break;
-      case "detail":
-        data = await akinator.loadSession();
-        break;
-      case "delete":
-        data = await Akinator.delete(id);
-        break;
-      default:
-        return res.status(400).json({
-          success: false,
-          error: "Aksi tidak valid.",
-        });
+      }
+      return res.status(200).json({
+        success: true,
+        data: data,
+      });
+    } catch (error) {
+      let statusCode = 500;
+      if (error.message.includes("diperlukan")) {
+        statusCode = 400;
+      } else if (error.message.includes("tidak ditemukan")) {
+        statusCode = 404;
+      }
+      console.error(error);
+      return res.status(statusCode).json({
+        success: false,
+        error: error.message,
+      });
     }
-    return res.status(200).json({
-      success: true,
-      data: data,
-    });
-  } catch (error) {
-    let statusCode = 500;
-    if (error.message.includes("diperlukan")) {
-      statusCode = 400;
-    } else if (error.message.includes("tidak ditemukan")) {
-      statusCode = 404;
-    }
-    console.error(error);
-    return res.status(statusCode).json({
-      success: false,
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

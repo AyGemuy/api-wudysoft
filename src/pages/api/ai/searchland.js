@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData } from "formdata-node";
+import { FormData } from "@/utils/form";
 import * as cheerio from "cheerio";
 class ChatRequest {
   constructor() {
@@ -105,39 +103,46 @@ class ChatRequest {
     }
   }
 }
-async function handler(req, res) {
-  const { prompt = "hai", action = "chat", ...params } = req.method === "GET" ? req.query : req.body;
-  if (!prompt || !action) {
-    return res.status(400).json({
-      message: "Prompt and action are required",
-    });
-  }
-  const chatRequest = new ChatRequest();
-  try {
-    if (action === "chat") {
-      const result = await chatRequest.sendChat(prompt, params);
-      return res.status(200).json({
-        success: true,
-        result: result,
-      });
-    } else if (action === "image") {
-      const result = await chatRequest.generateImage(prompt, params);
-      return res.status(200).json({
-        success: true,
-        result: result,
-      });
-    } else {
+export default {
+  name: "searchland",
+  aliases: [],
+  description: "Searchland (sumber: searchengineland.com)",
+  category: "ai",
+  example: "/api/ai/searchland?prompt=halo&action=test",
+  required: ["prompt", "action"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/searchland",
+  async execute({ prompt = "hai", action = "chat", req, res, ...params }) {
+    if (!prompt || !action) {
       return res.status(400).json({
-        message: "Invalid action",
+        message: "Prompt and action are required",
       });
     }
-  } catch (error) {
-    console.error("Error in handler:", error);
-    return res.status(500).json({
-      error: "Failed to process the request",
-      details: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const chatRequest = new ChatRequest();
+    try {
+      if (action === "chat") {
+        const result = await chatRequest.sendChat(prompt, params);
+        return res.status(200).json({
+          success: true,
+          result: result,
+        });
+      } else if (action === "image") {
+        const result = await chatRequest.generateImage(prompt, params);
+        return res.status(200).json({
+          success: true,
+          result: result,
+        });
+      } else {
+        return res.status(400).json({
+          message: "Invalid action",
+        });
+      }
+    } catch (error) {
+      console.error("Error in handler:", error);
+      return res.status(500).json({
+        error: "Failed to process the request",
+        details: error.message,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import crypto from "crypto";
@@ -146,22 +144,29 @@ class ImageGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.imageUrl) {
-    return res.status(400).json({
-      error: "imageUrl are required",
-    });
-  }
-  try {
-    const api = new ImageGenerator();
-    const response = await api.generate(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "img2img-gen-v3",
+  aliases: [],
+  description: "Img2img Gen V3 (sumber: ai-apps.codergautam.dev)",
+  category: "ai",
+  example: "/api/ai/img2img/gen/v3?imageUrl=https%3A%2F%2Fexample.com",
+  required: ["imageUrl"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/img2img/gen/v3",
+  async execute({ req, res, ...params }) {
+    if (!params.imageUrl) {
+      return res.status(400).json({
+        error: "imageUrl are required",
+      });
+    }
+    try {
+      const api = new ImageGenerator();
+      const response = await api.generate(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

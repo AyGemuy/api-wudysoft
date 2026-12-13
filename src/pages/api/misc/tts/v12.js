@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class TextToSpeech {
@@ -92,31 +90,41 @@ class TextToSpeech {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const tts = new TextToSpeech();
-  try {
-    switch (action) {
-      case "model":
-        const voices = await tts.getVoices();
-        return res.status(200).json(voices);
-      case "create":
-        if (!params.text)
+export default {
+  name: "tts-v12",
+  aliases: [],
+  description: "Tts V12 (sumber: texttospeech.online)",
+  category: "misc",
+  example: "/api/misc/tts/v12",
+  required: [],
+  optional: ["action", "text"],
+  options: { action: ["model", "create"] },
+  methods: ["GET", "POST"],
+  auth: true,
+  path: "/api/misc/tts/v12",
+  async execute({ action, req, res, ...params }) {
+    const tts = new TextToSpeech();
+    try {
+      switch (action) {
+        case "model":
+          const voices = await tts.getVoices();
+          return res.status(200).json(voices);
+        case "create":
+          if (!params.text)
+            return res.status(400).json({
+              error: "Text is required",
+            });
+          const data = await tts.generateSpeech(params);
+          return res.status(200).json(data);
+        default:
           return res.status(400).json({
-            error: "Text is required",
+            error: "Invalid action",
           });
-        const data = await tts.generateSpeech(params);
-        return res.status(200).json(data);
-      default:
-        return res.status(400).json({
-          error: "Invalid action",
-        });
+      }
+    } catch {
+      res.status(500).json({
+        error: "Error processing request",
+      });
     }
-  } catch {
-    res.status(500).json({
-      error: "Error processing request",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

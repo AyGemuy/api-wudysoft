@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const CONFIG = {
   API_KEY: "7a56ed7a117d0b58f841f827314fa95d927kdjn0okdkndjaebdndwkamvnfjdltdk",
@@ -160,161 +158,192 @@ class DramaQueenApi {
     return await this._req("GET", "/search", "DONGHUA", params);
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const valid_actions = [
-    "upcoming",
-    "list",
-    "by_genre",
-    "recommend",
-    "actors",
-    "detail",
-    "ep_detail",
-    "related",
-    "actor_detail",
-    "history",
-    "popular",
-    "search",
-    "filter",
-    "stats",
-    "dh_list",
-    "dh_detail",
-    "dh_popular",
-    "dh_ep",
-    "dh_search",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      actions: valid_actions,
-    });
-  }
-  const api = new DramaQueenApi();
-  try {
-    let response;
-    console.log(`[HANDLER] Action: ${action}`);
-    switch (action) {
-      case "upcoming":
-        response = await api.upcoming(params);
-        break;
-      case "list":
-        response = await api.list(params);
-        break;
-      case "by_genre":
-        if (!params.genre) {
-          return res.status(400).json({
-            error: "Parameter 'genre' wajib.",
-          });
-        }
-        response = await api.by_genre(params);
-        break;
-      case "recommend":
-        response = await api.recommend();
-        break;
-      case "actors":
-        response = await api.actors(params);
-        break;
-      case "detail":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Parameter 'id' wajib.",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      case "ep_detail":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Parameter 'id' wajib.",
-          });
-        }
-        response = await api.ep_detail(params);
-        break;
-      case "related":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Parameter 'id' wajib.",
-          });
-        }
-        response = await api.related(params);
-        break;
-      case "actor_detail":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Parameter 'id' wajib.",
-          });
-        }
-        response = await api.actor_detail(params);
-        break;
-      case "history":
-        if (!params.user_id) {
-          return res.status(400).json({
-            error: "Parameter 'user_id' wajib.",
-          });
-        }
-        response = await api.history(params);
-        break;
-      case "popular":
-        response = await api.popular();
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Parameter 'query' wajib.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "filter":
-        response = await api.filter(params);
-        break;
-      case "stats":
-        response = await api.stats();
-        break;
-      case "dh_list":
-        response = await api.dh_list(params);
-        break;
-      case "dh_detail":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Parameter 'id' wajib.",
-          });
-        }
-        response = await api.dh_detail(params);
-        break;
-      case "dh_popular":
-        response = await api.dh_popular();
-        break;
-      case "dh_ep":
-        if (!params.id || !params.ep) {
-          return res.status(400).json({
-            error: "Parameter 'id' dan 'ep' wajib.",
-          });
-        }
-        response = await api.dh_ep(params);
-        break;
-      case "dh_search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Parameter 'query' wajib.",
-          });
-        }
-        response = await api.dh_search(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: valid_actions,
-        });
+export default {
+  name: "dramaqueen",
+  aliases: [],
+  description: "Dramaqueen (sumber: service-drama.apistpdrama.my.id)",
+  category: "film",
+  example: "/api/film/dramaqueen?action=upcoming",
+  required: ["action"],
+  optional: ["genre", "id", "user_id", "query", "ep"],
+  options: {
+    action: [
+      "upcoming",
+      "list",
+      "by_genre",
+      "recommend",
+      "actors",
+      "detail",
+      "ep_detail",
+      "related",
+      "actor_detail",
+      "history",
+      "popular",
+      "search",
+      "filter",
+      "stats",
+      "dh_list",
+      "dh_detail",
+      "dh_popular",
+      "dh_ep",
+      "dh_search",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/film/dramaqueen",
+  async execute({ action, req, res, ...params }) {
+    const valid_actions = [
+      "upcoming",
+      "list",
+      "by_genre",
+      "recommend",
+      "actors",
+      "detail",
+      "ep_detail",
+      "related",
+      "actor_detail",
+      "history",
+      "popular",
+      "search",
+      "filter",
+      "stats",
+      "dh_list",
+      "dh_detail",
+      "dh_popular",
+      "dh_ep",
+      "dh_search",
+    ];
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        actions: valid_actions,
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      error: error?.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new DramaQueenApi();
+    try {
+      let response;
+      console.log(`[HANDLER] Action: ${action}`);
+      switch (action) {
+        case "upcoming":
+          response = await api.upcoming(params);
+          break;
+        case "list":
+          response = await api.list(params);
+          break;
+        case "by_genre":
+          if (!params.genre) {
+            return res.status(400).json({
+              error: "Parameter 'genre' wajib.",
+            });
+          }
+          response = await api.by_genre(params);
+          break;
+        case "recommend":
+          response = await api.recommend();
+          break;
+        case "actors":
+          response = await api.actors(params);
+          break;
+        case "detail":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Parameter 'id' wajib.",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        case "ep_detail":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Parameter 'id' wajib.",
+            });
+          }
+          response = await api.ep_detail(params);
+          break;
+        case "related":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Parameter 'id' wajib.",
+            });
+          }
+          response = await api.related(params);
+          break;
+        case "actor_detail":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Parameter 'id' wajib.",
+            });
+          }
+          response = await api.actor_detail(params);
+          break;
+        case "history":
+          if (!params.user_id) {
+            return res.status(400).json({
+              error: "Parameter 'user_id' wajib.",
+            });
+          }
+          response = await api.history(params);
+          break;
+        case "popular":
+          response = await api.popular();
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Parameter 'query' wajib.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "filter":
+          response = await api.filter(params);
+          break;
+        case "stats":
+          response = await api.stats();
+          break;
+        case "dh_list":
+          response = await api.dh_list(params);
+          break;
+        case "dh_detail":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Parameter 'id' wajib.",
+            });
+          }
+          response = await api.dh_detail(params);
+          break;
+        case "dh_popular":
+          response = await api.dh_popular();
+          break;
+        case "dh_ep":
+          if (!params.id || !params.ep) {
+            return res.status(400).json({
+              error: "Parameter 'id' dan 'ep' wajib.",
+            });
+          }
+          response = await api.dh_ep(params);
+          break;
+        case "dh_search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Parameter 'query' wajib.",
+            });
+          }
+          response = await api.dh_search(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: valid_actions,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        error: error?.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

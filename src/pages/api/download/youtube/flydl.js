@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 import * as cfg from "@/config/api";
 class VideoDownloader {
   constructor() {
@@ -128,22 +126,29 @@ class VideoDownloader {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.url) {
-    return res.status(400).json({
-      error: "Url is required",
-    });
-  }
-  const downloader = new VideoDownloader();
-  try {
-    const data = await downloader.youtube(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "youtube-flydl",
+  aliases: [],
+  description: "Youtube Flydl (sumber: m8.fly.dev)",
+  category: "download",
+  example: "/api/download/youtube/flydl?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/flydl",
+  async execute({ req, res, ...params }) {
+    if (!params.url) {
+      return res.status(400).json({
+        error: "Url is required",
+      });
+    }
+    const downloader = new VideoDownloader();
+    try {
+      const data = await downloader.youtube(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

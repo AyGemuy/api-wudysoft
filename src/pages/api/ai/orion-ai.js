@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { randomUUID } from "crypto";
 const BASE = "https://us-central1-orion-ai-chatbot.cloudfunctions.net/api";
@@ -580,18 +578,25 @@ class OrionAI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const api = new OrionAI();
-  try {
-    const data = await api.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "orion-ai",
+  aliases: [],
+  description: "Orion Ai (sumber: us-central1-orion-ai-chatbot.cloudfunctions.net)",
+  category: "ai",
+  example: "/api/ai/orion-ai",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/orion-ai",
+  async execute({ req, res, ...params }) {
+    const api = new OrionAI();
+    try {
+      const data = await api.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

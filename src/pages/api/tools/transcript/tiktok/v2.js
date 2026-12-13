@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import * as cheerio from "cheerio";
@@ -132,22 +130,29 @@ class TiktokTrans {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.url) {
-    return res.status(400).json({
-      error: "Url are required",
-    });
-  }
-  try {
-    const api = new TiktokTrans();
-    const response = await api.generate(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "transcript-tiktok-v2",
+  aliases: [],
+  description: "Transcript Tiktok V2 (sumber: transcriptik.com)",
+  category: "tools",
+  example: "/api/tools/transcript/tiktok/v2?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/transcript/tiktok/v2",
+  async execute({ req, res, ...params }) {
+    if (!params.url) {
+      return res.status(400).json({
+        error: "Url are required",
+      });
+    }
+    try {
+      const api = new TiktokTrans();
+      const response = await api.generate(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

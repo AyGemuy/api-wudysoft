@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { createHmac, randomBytes } from "crypto";
@@ -2316,674 +2314,721 @@ class SongGPT {
     }
   }
 }
-async function handler(req, res) {
-  const { action, token, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = [
-    "app_config",
-    "guest_info",
-    "confirm_email_web",
-    "confirm_email",
-    "send_verification_otp",
-    "send_forgot_otp",
-    "verify_email_otp",
-    "register",
-    "login",
-    "google_login",
-    "reset_password",
-    "change_password",
-    "get_profile",
-    "update_profile",
-    "onboarding_info",
-    "update_onboarding_lang",
-    "update_fcm_token",
-    "generate",
-    "status",
-    "sessions",
-    "delete_session",
-    "conversations",
-    "latest_songs",
-    "featured_songs",
-    "trending_songs",
-    "user_songs",
-    "song_details",
-    "search_songs",
-    "my_search_songs",
-    "liked_songs",
-    "like_song",
-    "unlike_song",
-    "play_song",
-    "share_song",
-    "get_song_share",
-    "toggle_song_visibility",
-    "edit_song",
-    "delete_song",
-    "genres",
-    "songs_by_genre",
-    "top_artists",
-    "artist_songs",
-    "playlists",
-    "playlist_details",
-    "create_playlist",
-    "update_playlist",
-    "delete_playlist",
-    "add_playlist_song",
-    "remove_playlist_song",
-    "trending_playlists",
-    "toggle_playlist_visibility",
-    "playlist_share_link",
-    "comments",
-    "add_comment",
-    "update_comment",
-    "delete_comment",
-    "toggle_comment_like",
-    "follow",
-    "unfollow",
-    "following",
-    "followers",
-    "follow_stats",
-    "follow_status",
-    "all_stems",
-    "stem_status",
-    "separate_stems",
-    "clone_ref",
-    "create_cover",
-    "cloned_songs",
-    "generate_video",
-    "deepgram_key",
-    "credits",
-    "active_subscription",
-    "credit_history",
-    "subscription_history",
-    "cancel_subscription",
-    "notify_cancellation",
-    "claim_voucher",
-    "claim_reward",
-    "referral_code",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' is required",
-      valid_actions: validActions,
-    });
-  }
-  const api = new SongGPT();
-  const requireParams = (requiredList) => {
-    const missing = requiredList.filter((k) => params[k] === undefined || params[k] === null || params[k] === "");
-    if (missing.length > 0) {
-      res.status(400).json({
+export default {
+  name: "music-v37",
+  aliases: [],
+  description: "Music V37 (sumber: be.songgpt.com)",
+  category: "ai",
+  example: "/api/ai/music/v37?action=app_config",
+  required: ["action"],
+  optional: [
+    "token",
+    "email",
+    "username",
+    "name",
+    "artist",
+    "description",
+    "profile_image",
+    "cover_image",
+    "query",
+    "q",
+    "artist_id",
+    "id",
+    "audio_url",
+    "audio",
+    "song_id",
+    "voucher_code",
+    "user_id",
+  ],
+  options: {
+    action: [
+      "app_config",
+      "guest_info",
+      "confirm_email_web",
+      "confirm_email",
+      "send_verification_otp",
+      "send_forgot_otp",
+      "verify_email_otp",
+      "register",
+      "login",
+      "google_login",
+      "reset_password",
+      "change_password",
+      "get_profile",
+      "update_profile",
+      "onboarding_info",
+      "update_onboarding_lang",
+      "update_fcm_token",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/v37",
+  async execute({ action, token, req, res, ...params }) {
+    const validActions = [
+      "app_config",
+      "guest_info",
+      "confirm_email_web",
+      "confirm_email",
+      "send_verification_otp",
+      "send_forgot_otp",
+      "verify_email_otp",
+      "register",
+      "login",
+      "google_login",
+      "reset_password",
+      "change_password",
+      "get_profile",
+      "update_profile",
+      "onboarding_info",
+      "update_onboarding_lang",
+      "update_fcm_token",
+      "generate",
+      "status",
+      "sessions",
+      "delete_session",
+      "conversations",
+      "latest_songs",
+      "featured_songs",
+      "trending_songs",
+      "user_songs",
+      "song_details",
+      "search_songs",
+      "my_search_songs",
+      "liked_songs",
+      "like_song",
+      "unlike_song",
+      "play_song",
+      "share_song",
+      "get_song_share",
+      "toggle_song_visibility",
+      "edit_song",
+      "delete_song",
+      "genres",
+      "songs_by_genre",
+      "top_artists",
+      "artist_songs",
+      "playlists",
+      "playlist_details",
+      "create_playlist",
+      "update_playlist",
+      "delete_playlist",
+      "add_playlist_song",
+      "remove_playlist_song",
+      "trending_playlists",
+      "toggle_playlist_visibility",
+      "playlist_share_link",
+      "comments",
+      "add_comment",
+      "update_comment",
+      "delete_comment",
+      "toggle_comment_like",
+      "follow",
+      "unfollow",
+      "following",
+      "followers",
+      "follow_stats",
+      "follow_status",
+      "all_stems",
+      "stem_status",
+      "separate_stems",
+      "clone_ref",
+      "create_cover",
+      "cloned_songs",
+      "generate_video",
+      "deepgram_key",
+      "credits",
+      "active_subscription",
+      "credit_history",
+      "subscription_history",
+      "cancel_subscription",
+      "notify_cancellation",
+      "claim_voucher",
+      "claim_reward",
+      "referral_code",
+    ];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        error: `Parameter berikut wajib diisi: ${missing.join(", ")}`,
+        error: "Parameter 'action' is required",
+        valid_actions: validActions,
       });
-      return false;
     }
-    return true;
-  };
-  try {
-    let result;
-    switch (action) {
-      case "app_config":
-        result = await api.appCfg(params);
-        break;
-      case "guest_info":
-        result = await api.guest(params);
-        break;
-      case "confirm_email_web":
-        if (!requireParams(["email"])) return;
-        result = await api.confirmEmailWeb(params);
-        break;
-      case "confirm_email":
-        if (!requireParams(["email"])) return;
-        result = await api.getConfirmEmail(params);
-        break;
-      case "send_verification_otp":
-        if (!requireParams(["email"])) return;
-        result = await api.sendVerificationOtp(params);
-        break;
-      case "send_forgot_otp":
-        if (!requireParams(["email"])) return;
-        result = await api.sendOtpForgotPassword(params);
-        break;
-      case "verify_email_otp":
-        if (!requireParams(["email", "otp"])) return;
-        result = await api.verifyEmailOtp(params);
-        break;
-      case "register":
-        if (!requireParams(["email", "password", "name"])) return;
-        result = await api.register(params);
-        break;
-      case "login":
-        if (!params.email && !params.username) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'email' atau 'username' wajib diisi",
-          });
-        }
-        if (!requireParams(["password"])) return;
-        result = await api.login(params);
-        break;
-      case "google_login":
-        if (!requireParams(["email", "name"])) return;
-        result = await api.handleGoogleCallback(params);
-        break;
-      case "reset_password":
-        if (!requireParams(["email", "otp", "new_password"])) return;
-        result = await api.resetPassword(params);
-        break;
-      case "change_password":
-        if (!requireParams(["current_password", "new_password"])) return;
-        result = await api.changePassword({
-          token: token,
-          ...params,
-        });
-        break;
-      case "get_profile":
-        result = await api.getUserDetails({
-          token: token,
-          ...params,
-        });
-        break;
-      case "update_profile":
-        if (!params.name && !params.artist && !params.description && !params.profile_image && !params.cover_image) {
-          return res.status(400).json({
-            status: false,
-            error: "Setidaknya salah satu field profil wajib diisi untuk update",
-          });
-        }
-        result = await api.updateUserDetails({
-          token: token,
-          ...params,
-        });
-        break;
-      case "onboarding_info":
-        result = await api.getOnboardingInfo({
-          token: token,
-          ...params,
-        });
-        break;
-      case "update_onboarding_lang":
-        if (!requireParams(["language"])) return;
-        result = await api.updateOnboardingLanguage({
-          token: token,
-          ...params,
-        });
-        break;
-      case "update_fcm_token":
-        if (!requireParams(["fcm_token"])) return;
-        result = await api.updateFCMToken({
-          token: token,
-          ...params,
-        });
-        break;
-      case "generate":
-        if (!requireParams(["prompt"])) return;
-        result = await api.generate({
-          token: token,
-          ...params,
-        });
-        break;
-      case "status":
-        if (!requireParams(["session_id"])) return;
-        result = await api.checkSongStatusWithAgent({
-          token: token,
-          ...params,
-        });
-        break;
-      case "sessions":
-        result = await api.getSessions({
-          token: token,
-          ...params,
-        });
-        break;
-      case "delete_session":
-        if (!requireParams(["session_id"])) return;
-        result = await api.deleteSession({
-          token: token,
-          ...params,
-        });
-        break;
-      case "conversations":
-        if (!requireParams(["session_id"])) return;
-        result = await api.getConversationHistory({
-          token: token,
-          ...params,
-        });
-        break;
-      case "latest_songs":
-        result = await api.getNewSongs({
-          token: token,
-          ...params,
-        });
-        break;
-      case "featured_songs":
-        result = await api.getFeaturedSongs({
-          token: token,
-          ...params,
-        });
-        break;
-      case "trending_songs":
-        result = await api.getTrendingSongs({
-          token: token,
-          ...params,
-        });
-        break;
-      case "user_songs":
-        result = await api.getUserSongs({
-          token: token,
-          ...params,
-        });
-        break;
-      case "song_details":
-        if (!requireParams(["song_id"])) return;
-        result = await api.getSongById({
-          token: token,
-          ...params,
-        });
-        break;
-      case "search_songs":
-        if (!params.query && !params.q) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' atau 'q' wajib diisi",
-          });
-        }
-        result = await api.searchSongs({
-          token: token,
-          ...params,
-        });
-        break;
-      case "my_search_songs":
-        if (!params.query && !params.q) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' atau 'q' wajib diisi",
-          });
-        }
-        result = await api.mySearchSongs({
-          token: token,
-          ...params,
-        });
-        break;
-      case "liked_songs":
-        result = await api.getLikedSongs({
-          token: token,
-          ...params,
-        });
-        break;
-      case "like_song":
-        if (!requireParams(["song_id"])) return;
-        result = await api.updateLikeCount({
-          token: token,
-          ...params,
-        });
-        break;
-      case "unlike_song":
-        if (!requireParams(["song_id"])) return;
-        result = await api.unlikeSong({
-          token: token,
-          ...params,
-        });
-        break;
-      case "play_song":
-        if (!requireParams(["song_id"])) return;
-        result = await api.updatePlayCount({
-          token: token,
-          ...params,
-        });
-        break;
-      case "share_song":
-        if (!requireParams(["song_id"])) return;
-        result = await api.updateShareCount({
-          token: token,
-          ...params,
-        });
-        break;
-      case "get_song_share":
-        if (!requireParams(["song_id"])) return;
-        result = await api.getSongShare({
-          token: token,
-          ...params,
-        });
-        break;
-      case "toggle_song_visibility":
-        if (!requireParams(["song_id"])) return;
-        result = await api.toggleSongVisibility({
-          token: token,
-          ...params,
-        });
-        break;
-      case "edit_song":
-        if (!requireParams(["song_id", "title"])) return;
-        result = await api.editSong({
-          token: token,
-          ...params,
-        });
-        break;
-      case "delete_song":
-        if (!requireParams(["song_id"])) return;
-        result = await api.deleteSong({
-          token: token,
-          ...params,
-        });
-        break;
-      case "genres":
-        result = await api.getGenres({
-          token: token,
-          ...params,
-        });
-        break;
-      case "songs_by_genre":
-        if (!requireParams(["genre"])) return;
-        result = await api.getSongsByGenre({
-          token: token,
-          ...params,
-        });
-        break;
-      case "top_artists":
-        result = await api.getTopArtists({
-          token: token,
-          ...params,
-        });
-        break;
-      case "artist_songs":
-        if (!params.artist_id && !params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'artist_id' atau 'id' wajib diisi",
-          });
-        }
-        result = await api.getArtistSongs({
-          token: token,
-          ...params,
-        });
-        break;
-      case "playlists":
-        result = await api.getPlaylists({
-          token: token,
-          ...params,
-        });
-        break;
-      case "playlist_details":
-        if (!requireParams(["playlist_id"])) return;
-        result = await api.getPlaylistSongs({
-          token: token,
-          ...params,
-        });
-        break;
-      case "create_playlist":
-        if (!requireParams(["name"])) return;
-        result = await api.createPlaylist({
-          token: token,
-          ...params,
-        });
-        break;
-      case "update_playlist":
-        if (!requireParams(["playlist_id", "name"])) return;
-        result = await api.updatePlaylist({
-          token: token,
-          ...params,
-        });
-        break;
-      case "delete_playlist":
-        if (!requireParams(["playlist_id"])) return;
-        result = await api.deletePlaylist({
-          token: token,
-          ...params,
-        });
-        break;
-      case "add_playlist_song":
-        if (!requireParams(["playlist_id", "song_id"])) return;
-        result = await api.addSongToPlaylist({
-          token: token,
-          ...params,
-        });
-        break;
-      case "remove_playlist_song":
-        if (!requireParams(["playlist_id", "song_id"])) return;
-        result = await api.removeSongFromPlaylist({
-          token: token,
-          ...params,
-        });
-        break;
-      case "trending_playlists":
-        result = await api.getTrendingPlaylists({
-          token: token,
-          ...params,
-        });
-        break;
-      case "toggle_playlist_visibility":
-        if (!requireParams(["playlist_id"])) return;
-        result = await api.togglePlaylistVisibility({
-          token: token,
-          ...params,
-        });
-        break;
-      case "playlist_share_link":
-        if (!requireParams(["playlist_id"])) return;
-        result = await api.getPlaylistShareLink({
-          token: token,
-          ...params,
-        });
-        break;
-      case "comments":
-        if (!requireParams(["song_id"])) return;
-        result = await api.getComments({
-          token: token,
-          ...params,
-        });
-        break;
-      case "add_comment":
-        if (!requireParams(["song_id", "content"])) return;
-        result = await api.addComment({
-          token: token,
-          ...params,
-        });
-        break;
-      case "update_comment":
-        if (!requireParams(["comment_id", "content"])) return;
-        result = await api.updateComment({
-          token: token,
-          ...params,
-        });
-        break;
-      case "delete_comment":
-        if (!requireParams(["comment_id"])) return;
-        result = await api.deleteComment({
-          token: token,
-          ...params,
-        });
-        break;
-      case "toggle_comment_like":
-        if (!requireParams(["comment_id"])) return;
-        result = await api.toggleCommentLike({
-          token: token,
-          ...params,
-        });
-        break;
-      case "follow":
-        if (!requireParams(["user_id"])) return;
-        result = await api.followUser({
-          token: token,
-          ...params,
-        });
-        break;
-      case "unfollow":
-        if (!requireParams(["user_id"])) return;
-        result = await api.unfollowUser({
-          token: token,
-          ...params,
-        });
-        break;
-      case "following":
-        if (!requireParams(["user_id"])) return;
-        result = await api.getFollowingList({
-          token: token,
-          ...params,
-        });
-        break;
-      case "followers":
-        if (!requireParams(["user_id"])) return;
-        result = await api.getFollowersList({
-          token: token,
-          ...params,
-        });
-        break;
-      case "follow_stats":
-        if (!requireParams(["user_id"])) return;
-        result = await api.getFollowersAndFollowingStats({
-          token: token,
-          ...params,
-        });
-        break;
-      case "follow_status":
-        if (!requireParams(["user_id"])) return;
-        result = await api.getFollowerAndFollowingStatus({
-          token: token,
-          ...params,
-        });
-        break;
-      case "all_stems":
-        result = await api.getAllStems({
-          token: token,
-          ...params,
-        });
-        break;
-      case "stem_status":
-        if (!requireParams(["stem_id"])) return;
-        result = await api.getStemStatus({
-          token: token,
-          ...params,
-        });
-        break;
-      case "separate_stems":
-        if (!params.audio_url && !params.audio && !params.song_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Setidaknya salah satu parameter 'audio_url', 'audio', atau 'song_id' wajib diisi",
-          });
-        }
-        result = await api.separateStems({
-          token: token,
-          ...params,
-        });
-        break;
-      case "clone_ref":
-        if (!params.audio_url && !params.audio) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'audio_url' atau 'audio' wajib diisi",
-          });
-        }
-        result = await api.generateCoverSongReference({
-          token: token,
-          ...params,
-        });
-        break;
-      case "create_cover":
-        if (!requireParams(["ref_id"])) return;
-        result = await api.createCoverSong({
-          token: token,
-          ...params,
-        });
-        break;
-      case "cloned_songs":
-        result = await api.getClonedSongs({
-          token: token,
-          ...params,
-        });
-        break;
-      case "generate_video":
-        if (!requireParams(["audio_url", "image_url"])) return;
-        result = await api.generateVideo({
-          token: token,
-          ...params,
-        });
-        break;
-      case "deepgram_key":
-        result = await api.getDeepgramApiKey({
-          token: token,
-          ...params,
-        });
-        break;
-      case "credits":
-        result = await api.getUserCredits({
-          token: token,
-          ...params,
-        });
-        break;
-      case "active_subscription":
-        result = await api.getActiveSubscription({
-          token: token,
-          ...params,
-        });
-        break;
-      case "credit_history":
-        result = await api.getSubscriptionCreditHistory({
-          token: token,
-          ...params,
-        });
-        break;
-      case "subscription_history":
-        result = await api.getSubscriptionHistoryNew({
-          token: token,
-          ...params,
-        });
-        break;
-      case "cancel_subscription":
-        result = await api.cancelSubscription({
-          token: token,
-          ...params,
-        });
-        break;
-      case "notify_cancellation":
-        if (!requireParams(["email", "plan_type", "reason"])) return;
-        result = await api.notifySubscriptionCancellation({
-          token: token,
-          ...params,
-        });
-        break;
-      case "claim_voucher":
-        if (!requireParams(["voucher_code"])) return;
-        const vToken = await api.ensure({
-          token: token,
-        });
-        result = await api.autoClaim({
-          token: vToken,
-          voucherCode: params.voucher_code,
-          ...params,
-        });
-        break;
-      case "claim_reward":
-        if (!requireParams(["user_id"])) return;
-        const rToken = await api.ensure({
-          token: token,
-        });
-        result = await api.autoClaim({
-          token: rToken,
-          userId: params.user_id,
-          ...params,
-        });
-        break;
-      case "referral_code":
-        result = await api.getReferralCode({
-          token: token,
-          ...params,
-        });
-        break;
-      default:
-        return res.status(400).json({
+    const api = new SongGPT();
+    const requireParams = (requiredList) => {
+      const missing = requiredList.filter((k) => params[k] === undefined || params[k] === null || params[k] === "");
+      if (missing.length > 0) {
+        res.status(400).json({
           status: false,
-          error: `Action '${action}' is not supported`,
-          valid_actions: validActions,
+          error: `Parameter berikut wajib diisi: ${missing.join(", ")}`,
         });
+        return false;
+      }
+      return true;
+    };
+    try {
+      let result;
+      switch (action) {
+        case "app_config":
+          result = await api.appCfg(params);
+          break;
+        case "guest_info":
+          result = await api.guest(params);
+          break;
+        case "confirm_email_web":
+          if (!requireParams(["email"])) return;
+          result = await api.confirmEmailWeb(params);
+          break;
+        case "confirm_email":
+          if (!requireParams(["email"])) return;
+          result = await api.getConfirmEmail(params);
+          break;
+        case "send_verification_otp":
+          if (!requireParams(["email"])) return;
+          result = await api.sendVerificationOtp(params);
+          break;
+        case "send_forgot_otp":
+          if (!requireParams(["email"])) return;
+          result = await api.sendOtpForgotPassword(params);
+          break;
+        case "verify_email_otp":
+          if (!requireParams(["email", "otp"])) return;
+          result = await api.verifyEmailOtp(params);
+          break;
+        case "register":
+          if (!requireParams(["email", "password", "name"])) return;
+          result = await api.register(params);
+          break;
+        case "login":
+          if (!params.email && !params.username) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'email' atau 'username' wajib diisi",
+            });
+          }
+          if (!requireParams(["password"])) return;
+          result = await api.login(params);
+          break;
+        case "google_login":
+          if (!requireParams(["email", "name"])) return;
+          result = await api.handleGoogleCallback(params);
+          break;
+        case "reset_password":
+          if (!requireParams(["email", "otp", "new_password"])) return;
+          result = await api.resetPassword(params);
+          break;
+        case "change_password":
+          if (!requireParams(["current_password", "new_password"])) return;
+          result = await api.changePassword({
+            token: token,
+            ...params,
+          });
+          break;
+        case "get_profile":
+          result = await api.getUserDetails({
+            token: token,
+            ...params,
+          });
+          break;
+        case "update_profile":
+          if (!params.name && !params.artist && !params.description && !params.profile_image && !params.cover_image) {
+            return res.status(400).json({
+              status: false,
+              error: "Setidaknya salah satu field profil wajib diisi untuk update",
+            });
+          }
+          result = await api.updateUserDetails({
+            token: token,
+            ...params,
+          });
+          break;
+        case "onboarding_info":
+          result = await api.getOnboardingInfo({
+            token: token,
+            ...params,
+          });
+          break;
+        case "update_onboarding_lang":
+          if (!requireParams(["language"])) return;
+          result = await api.updateOnboardingLanguage({
+            token: token,
+            ...params,
+          });
+          break;
+        case "update_fcm_token":
+          if (!requireParams(["fcm_token"])) return;
+          result = await api.updateFCMToken({
+            token: token,
+            ...params,
+          });
+          break;
+        case "generate":
+          if (!requireParams(["prompt"])) return;
+          result = await api.generate({
+            token: token,
+            ...params,
+          });
+          break;
+        case "status":
+          if (!requireParams(["session_id"])) return;
+          result = await api.checkSongStatusWithAgent({
+            token: token,
+            ...params,
+          });
+          break;
+        case "sessions":
+          result = await api.getSessions({
+            token: token,
+            ...params,
+          });
+          break;
+        case "delete_session":
+          if (!requireParams(["session_id"])) return;
+          result = await api.deleteSession({
+            token: token,
+            ...params,
+          });
+          break;
+        case "conversations":
+          if (!requireParams(["session_id"])) return;
+          result = await api.getConversationHistory({
+            token: token,
+            ...params,
+          });
+          break;
+        case "latest_songs":
+          result = await api.getNewSongs({
+            token: token,
+            ...params,
+          });
+          break;
+        case "featured_songs":
+          result = await api.getFeaturedSongs({
+            token: token,
+            ...params,
+          });
+          break;
+        case "trending_songs":
+          result = await api.getTrendingSongs({
+            token: token,
+            ...params,
+          });
+          break;
+        case "user_songs":
+          result = await api.getUserSongs({
+            token: token,
+            ...params,
+          });
+          break;
+        case "song_details":
+          if (!requireParams(["song_id"])) return;
+          result = await api.getSongById({
+            token: token,
+            ...params,
+          });
+          break;
+        case "search_songs":
+          if (!params.query && !params.q) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' atau 'q' wajib diisi",
+            });
+          }
+          result = await api.searchSongs({
+            token: token,
+            ...params,
+          });
+          break;
+        case "my_search_songs":
+          if (!params.query && !params.q) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' atau 'q' wajib diisi",
+            });
+          }
+          result = await api.mySearchSongs({
+            token: token,
+            ...params,
+          });
+          break;
+        case "liked_songs":
+          result = await api.getLikedSongs({
+            token: token,
+            ...params,
+          });
+          break;
+        case "like_song":
+          if (!requireParams(["song_id"])) return;
+          result = await api.updateLikeCount({
+            token: token,
+            ...params,
+          });
+          break;
+        case "unlike_song":
+          if (!requireParams(["song_id"])) return;
+          result = await api.unlikeSong({
+            token: token,
+            ...params,
+          });
+          break;
+        case "play_song":
+          if (!requireParams(["song_id"])) return;
+          result = await api.updatePlayCount({
+            token: token,
+            ...params,
+          });
+          break;
+        case "share_song":
+          if (!requireParams(["song_id"])) return;
+          result = await api.updateShareCount({
+            token: token,
+            ...params,
+          });
+          break;
+        case "get_song_share":
+          if (!requireParams(["song_id"])) return;
+          result = await api.getSongShare({
+            token: token,
+            ...params,
+          });
+          break;
+        case "toggle_song_visibility":
+          if (!requireParams(["song_id"])) return;
+          result = await api.toggleSongVisibility({
+            token: token,
+            ...params,
+          });
+          break;
+        case "edit_song":
+          if (!requireParams(["song_id", "title"])) return;
+          result = await api.editSong({
+            token: token,
+            ...params,
+          });
+          break;
+        case "delete_song":
+          if (!requireParams(["song_id"])) return;
+          result = await api.deleteSong({
+            token: token,
+            ...params,
+          });
+          break;
+        case "genres":
+          result = await api.getGenres({
+            token: token,
+            ...params,
+          });
+          break;
+        case "songs_by_genre":
+          if (!requireParams(["genre"])) return;
+          result = await api.getSongsByGenre({
+            token: token,
+            ...params,
+          });
+          break;
+        case "top_artists":
+          result = await api.getTopArtists({
+            token: token,
+            ...params,
+          });
+          break;
+        case "artist_songs":
+          if (!params.artist_id && !params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'artist_id' atau 'id' wajib diisi",
+            });
+          }
+          result = await api.getArtistSongs({
+            token: token,
+            ...params,
+          });
+          break;
+        case "playlists":
+          result = await api.getPlaylists({
+            token: token,
+            ...params,
+          });
+          break;
+        case "playlist_details":
+          if (!requireParams(["playlist_id"])) return;
+          result = await api.getPlaylistSongs({
+            token: token,
+            ...params,
+          });
+          break;
+        case "create_playlist":
+          if (!requireParams(["name"])) return;
+          result = await api.createPlaylist({
+            token: token,
+            ...params,
+          });
+          break;
+        case "update_playlist":
+          if (!requireParams(["playlist_id", "name"])) return;
+          result = await api.updatePlaylist({
+            token: token,
+            ...params,
+          });
+          break;
+        case "delete_playlist":
+          if (!requireParams(["playlist_id"])) return;
+          result = await api.deletePlaylist({
+            token: token,
+            ...params,
+          });
+          break;
+        case "add_playlist_song":
+          if (!requireParams(["playlist_id", "song_id"])) return;
+          result = await api.addSongToPlaylist({
+            token: token,
+            ...params,
+          });
+          break;
+        case "remove_playlist_song":
+          if (!requireParams(["playlist_id", "song_id"])) return;
+          result = await api.removeSongFromPlaylist({
+            token: token,
+            ...params,
+          });
+          break;
+        case "trending_playlists":
+          result = await api.getTrendingPlaylists({
+            token: token,
+            ...params,
+          });
+          break;
+        case "toggle_playlist_visibility":
+          if (!requireParams(["playlist_id"])) return;
+          result = await api.togglePlaylistVisibility({
+            token: token,
+            ...params,
+          });
+          break;
+        case "playlist_share_link":
+          if (!requireParams(["playlist_id"])) return;
+          result = await api.getPlaylistShareLink({
+            token: token,
+            ...params,
+          });
+          break;
+        case "comments":
+          if (!requireParams(["song_id"])) return;
+          result = await api.getComments({
+            token: token,
+            ...params,
+          });
+          break;
+        case "add_comment":
+          if (!requireParams(["song_id", "content"])) return;
+          result = await api.addComment({
+            token: token,
+            ...params,
+          });
+          break;
+        case "update_comment":
+          if (!requireParams(["comment_id", "content"])) return;
+          result = await api.updateComment({
+            token: token,
+            ...params,
+          });
+          break;
+        case "delete_comment":
+          if (!requireParams(["comment_id"])) return;
+          result = await api.deleteComment({
+            token: token,
+            ...params,
+          });
+          break;
+        case "toggle_comment_like":
+          if (!requireParams(["comment_id"])) return;
+          result = await api.toggleCommentLike({
+            token: token,
+            ...params,
+          });
+          break;
+        case "follow":
+          if (!requireParams(["user_id"])) return;
+          result = await api.followUser({
+            token: token,
+            ...params,
+          });
+          break;
+        case "unfollow":
+          if (!requireParams(["user_id"])) return;
+          result = await api.unfollowUser({
+            token: token,
+            ...params,
+          });
+          break;
+        case "following":
+          if (!requireParams(["user_id"])) return;
+          result = await api.getFollowingList({
+            token: token,
+            ...params,
+          });
+          break;
+        case "followers":
+          if (!requireParams(["user_id"])) return;
+          result = await api.getFollowersList({
+            token: token,
+            ...params,
+          });
+          break;
+        case "follow_stats":
+          if (!requireParams(["user_id"])) return;
+          result = await api.getFollowersAndFollowingStats({
+            token: token,
+            ...params,
+          });
+          break;
+        case "follow_status":
+          if (!requireParams(["user_id"])) return;
+          result = await api.getFollowerAndFollowingStatus({
+            token: token,
+            ...params,
+          });
+          break;
+        case "all_stems":
+          result = await api.getAllStems({
+            token: token,
+            ...params,
+          });
+          break;
+        case "stem_status":
+          if (!requireParams(["stem_id"])) return;
+          result = await api.getStemStatus({
+            token: token,
+            ...params,
+          });
+          break;
+        case "separate_stems":
+          if (!params.audio_url && !params.audio && !params.song_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Setidaknya salah satu parameter 'audio_url', 'audio', atau 'song_id' wajib diisi",
+            });
+          }
+          result = await api.separateStems({
+            token: token,
+            ...params,
+          });
+          break;
+        case "clone_ref":
+          if (!params.audio_url && !params.audio) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'audio_url' atau 'audio' wajib diisi",
+            });
+          }
+          result = await api.generateCoverSongReference({
+            token: token,
+            ...params,
+          });
+          break;
+        case "create_cover":
+          if (!requireParams(["ref_id"])) return;
+          result = await api.createCoverSong({
+            token: token,
+            ...params,
+          });
+          break;
+        case "cloned_songs":
+          result = await api.getClonedSongs({
+            token: token,
+            ...params,
+          });
+          break;
+        case "generate_video":
+          if (!requireParams(["audio_url", "image_url"])) return;
+          result = await api.generateVideo({
+            token: token,
+            ...params,
+          });
+          break;
+        case "deepgram_key":
+          result = await api.getDeepgramApiKey({
+            token: token,
+            ...params,
+          });
+          break;
+        case "credits":
+          result = await api.getUserCredits({
+            token: token,
+            ...params,
+          });
+          break;
+        case "active_subscription":
+          result = await api.getActiveSubscription({
+            token: token,
+            ...params,
+          });
+          break;
+        case "credit_history":
+          result = await api.getSubscriptionCreditHistory({
+            token: token,
+            ...params,
+          });
+          break;
+        case "subscription_history":
+          result = await api.getSubscriptionHistoryNew({
+            token: token,
+            ...params,
+          });
+          break;
+        case "cancel_subscription":
+          result = await api.cancelSubscription({
+            token: token,
+            ...params,
+          });
+          break;
+        case "notify_cancellation":
+          if (!requireParams(["email", "plan_type", "reason"])) return;
+          result = await api.notifySubscriptionCancellation({
+            token: token,
+            ...params,
+          });
+          break;
+        case "claim_voucher":
+          if (!requireParams(["voucher_code"])) return;
+          const vToken = await api.ensure({
+            token: token,
+          });
+          result = await api.autoClaim({
+            token: vToken,
+            voucherCode: params.voucher_code,
+            ...params,
+          });
+          break;
+        case "claim_reward":
+          if (!requireParams(["user_id"])) return;
+          const rToken = await api.ensure({
+            token: token,
+          });
+          result = await api.autoClaim({
+            token: rToken,
+            userId: params.user_id,
+            ...params,
+          });
+          break;
+        case "referral_code":
+          result = await api.getReferralCode({
+            token: token,
+            ...params,
+          });
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action '${action}' is not supported`,
+            valid_actions: validActions,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (e) {
+      return res.status(500).json({
+        status: false,
+        error: e?.response?.data || e?.message || "Internal Server Error",
+      });
     }
-    return res.status(200).json(result);
-  } catch (e) {
-    return res.status(500).json({
-      status: false,
-      error: e?.response?.data || e?.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,17 +1,23 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
-async function handler(req, res) {
-  try {
-    const src = await (
-      await fetch("https://raw.githubusercontent.com/BochilTeam/database/master/games/family100.json")
-    ).json();
-    const json = src[Math.floor(Math.random() * src.length)];
-    return res.status(200).json(json);
-  } catch {
-    res.status(500).json({
-      error: "Failed to fetch data",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "family100",
+  aliases: [],
+  description: "Family100 (sumber: raw.githubusercontent.com)",
+  category: "game",
+  example: "/api/game/family100",
+  required: [],
+  methods: ["GET"],
+  path: "/api/game/family100",
+  async execute({ req, res }) {
+    try {
+      const src = await (
+        await fetch("https://raw.githubusercontent.com/BochilTeam/database/master/games/family100.json")
+      ).json();
+      const json = src[Math.floor(Math.random() * src.length)];
+      return res.status(200).json(json);
+    } catch {
+      res.status(500).json({
+        error: "Failed to fetch data",
+      });
+    }
+  },
+};

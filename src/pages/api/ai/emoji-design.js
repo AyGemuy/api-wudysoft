@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import * as cfg from "@/config/api";
@@ -274,23 +272,30 @@ class EmojiGen {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.image) {
-    return res.status(400).json({
-      error: "Parameter 'image' diperlukan",
-    });
-  }
-  const api = new EmojiGen();
-  try {
-    const data = await api.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "emoji-design",
+  aliases: [],
+  description: "Emoji Design (sumber: emoji.design)",
+  category: "ai",
+  example: "/api/ai/emoji-design?image=test",
+  required: ["image"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/emoji-design",
+  async execute({ req, res, ...params }) {
+    if (!params.image) {
+      return res.status(400).json({
+        error: "Parameter 'image' diperlukan",
+      });
+    }
+    const api = new EmojiGen();
+    try {
+      const data = await api.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

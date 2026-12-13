@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class TikApi {
   constructor(opts = {}) {
@@ -529,196 +527,240 @@ class TikApi {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = [
-    "guest",
-    "search",
-    "video_recomendation",
-    "video_info",
-    "videos_info",
-    "popular_videos",
-    "next_videos",
-    "read_video",
-    "share_video",
-    "recent_videos",
-    "best_slide",
-    "video_comments",
-    "comment_replies",
-    "explore_page_data",
-    "related_videos",
-    "related_tag_videos",
-    "initial_profile_related_videos",
-    "profile_related_videos",
-    "user_rating_videos",
-    "user_uploaded_videos",
-    "user_following_data",
-    "user_by_slug",
-    "live_cams_by_slug",
-    "live_cam_by_slug",
-    "live_cam_3fold",
-    "live_cam_online",
-    "top_pornstars",
-    "pornstar_by_slug",
-    "top_producers",
-    "producer_by_slug",
-    "action_list",
-    "top_actions",
-    "action_by_slug",
-    "tag_list",
-    "top_tags",
-    "tag_by_slug",
-    "metadata",
-    "following_info",
-    "mentions_data",
-    "profile_faqs",
-    "profile_schema_data",
-    "initial_listing",
-    "listing_search",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      actions: validActions,
-    });
-  }
-  const api = new TikApi();
-  try {
-    let response;
-    switch (action) {
-      case "guest":
-        response = await api.guest(params);
-        break;
-      case "search":
-        if (!params.s && !params.q && !params.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 's', 'q', atau 'query' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "listing_search":
-        if (!params.q && !params.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'q' wajib diisi untuk action 'listing_search'.",
-          });
-        }
-        response = await api.listing_search(params);
-        break;
-      case "video_info":
-      case "related_videos":
-      case "video_comments":
-      case "read_video":
-      case "share_video": {
-        const id = params.videoid || params.video_id;
-        if (!id) {
-          return res.status(400).json({
-            status: false,
-            error: `Parameter 'videoid' atau 'video_id' wajib diisi untuk action '${action}'.`,
-          });
-        }
-        response = await api[action]({
-          videoid: id,
-          video_id: id,
-          ...params,
-        });
-        break;
-      }
-      case "videos_info":
-        if (!params.video_ids) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'video_ids' wajib diisi untuk action 'videos_info'.",
-          });
-        }
-        response = await api.videos_info(params);
-        break;
-      case "comment_replies":
-        if (!params.comment_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'comment_id' wajib diisi untuk action 'comment_replies'.",
-          });
-        }
-        response = await api.comment_replies(params);
-        break;
-      case "related_tag_videos":
-        if (!params.tagid && !params.tag_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'tagid' atau 'tag_id' wajib diisi untuk action 'related_tag_videos'.",
-          });
-        }
-        response = await api.related_tag_videos(params);
-        break;
-      case "user_uploaded_videos":
-        if (!params.user_id && !params.userid) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'user_id' wajib diisi untuk action 'user_uploaded_videos'.",
-          });
-        }
-        response = await api.user_uploaded_videos(params);
-        break;
-      case "user_by_slug":
-      case "pornstar_by_slug":
-      case "producer_by_slug":
-      case "tag_by_slug":
-      case "action_by_slug":
-      case "live_cams_by_slug":
-      case "live_cam_by_slug":
-        if (!params.slug) {
-          return res.status(400).json({
-            status: false,
-            error: `Parameter 'slug' wajib diisi untuk action '${action}'.`,
-          });
-        }
-        response = await api[action](params);
-        break;
-      case "next_videos":
-      case "popular_videos":
-      case "recent_videos":
-      case "best_slide":
-      case "top_pornstars":
-      case "top_producers":
-      case "top_actions":
-      case "top_tags":
-      case "action_list":
-      case "tag_list":
-      case "metadata":
-      case "following_info":
-      case "mentions_data":
-      case "profile_faqs":
-      case "profile_schema_data":
-      case "initial_listing":
-      case "video_recomendation":
-      case "explore_page_data":
-      case "initial_profile_related_videos":
-      case "profile_related_videos":
-      case "user_rating_videos":
-      case "user_following_data":
-      case "live_cam_3fold":
-      case "live_cam_online":
-        response = await api[action](params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
+export default {
+  name: "tik-porn",
+  aliases: [],
+  description: "Tik Porn (sumber: apiv2.tik.porn)",
+  category: "nsfw",
+  example: "/api/nsfw/tik-porn?action=guest",
+  required: ["action"],
+  optional: [
+    "s",
+    "q",
+    "query",
+    "videoid",
+    "video_id",
+    "video_ids",
+    "comment_id",
+    "tagid",
+    "tag_id",
+    "user_id",
+    "userid",
+    "slug",
+  ],
+  options: {
+    action: [
+      "guest",
+      "search",
+      "listing_search",
+      "video_info",
+      "related_videos",
+      "video_comments",
+      "read_video",
+      "share_video",
+      "videos_info",
+      "comment_replies",
+      "related_tag_videos",
+      "user_uploaded_videos",
+      "user_by_slug",
+      "pornstar_by_slug",
+      "producer_by_slug",
+      "tag_by_slug",
+      "action_by_slug",
+      "live_cams_by_slug",
+      "live_cam_by_slug",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/nsfw/tik-porn",
+  async execute({ action, req, res, ...params }) {
+    const validActions = [
+      "guest",
+      "search",
+      "video_recomendation",
+      "video_info",
+      "videos_info",
+      "popular_videos",
+      "next_videos",
+      "read_video",
+      "share_video",
+      "recent_videos",
+      "best_slide",
+      "video_comments",
+      "comment_replies",
+      "explore_page_data",
+      "related_videos",
+      "related_tag_videos",
+      "initial_profile_related_videos",
+      "profile_related_videos",
+      "user_rating_videos",
+      "user_uploaded_videos",
+      "user_following_data",
+      "user_by_slug",
+      "live_cams_by_slug",
+      "live_cam_by_slug",
+      "live_cam_3fold",
+      "live_cam_online",
+      "top_pornstars",
+      "pornstar_by_slug",
+      "top_producers",
+      "producer_by_slug",
+      "action_list",
+      "top_actions",
+      "action_by_slug",
+      "tag_list",
+      "top_tags",
+      "tag_by_slug",
+      "metadata",
+      "following_info",
+      "mentions_data",
+      "profile_faqs",
+      "profile_schema_data",
+      "initial_listing",
+      "listing_search",
+    ];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        actions: validActions,
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new TikApi();
+    try {
+      let response;
+      switch (action) {
+        case "guest":
+          response = await api.guest(params);
+          break;
+        case "search":
+          if (!params.s && !params.q && !params.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 's', 'q', atau 'query' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "listing_search":
+          if (!params.q && !params.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'q' wajib diisi untuk action 'listing_search'.",
+            });
+          }
+          response = await api.listing_search(params);
+          break;
+        case "video_info":
+        case "related_videos":
+        case "video_comments":
+        case "read_video":
+        case "share_video": {
+          const id = params.videoid || params.video_id;
+          if (!id) {
+            return res.status(400).json({
+              status: false,
+              error: `Parameter 'videoid' atau 'video_id' wajib diisi untuk action '${action}'.`,
+            });
+          }
+          response = await api[action]({
+            videoid: id,
+            video_id: id,
+            ...params,
+          });
+          break;
+        }
+        case "videos_info":
+          if (!params.video_ids) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'video_ids' wajib diisi untuk action 'videos_info'.",
+            });
+          }
+          response = await api.videos_info(params);
+          break;
+        case "comment_replies":
+          if (!params.comment_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'comment_id' wajib diisi untuk action 'comment_replies'.",
+            });
+          }
+          response = await api.comment_replies(params);
+          break;
+        case "related_tag_videos":
+          if (!params.tagid && !params.tag_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'tagid' atau 'tag_id' wajib diisi untuk action 'related_tag_videos'.",
+            });
+          }
+          response = await api.related_tag_videos(params);
+          break;
+        case "user_uploaded_videos":
+          if (!params.user_id && !params.userid) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'user_id' wajib diisi untuk action 'user_uploaded_videos'.",
+            });
+          }
+          response = await api.user_uploaded_videos(params);
+          break;
+        case "user_by_slug":
+        case "pornstar_by_slug":
+        case "producer_by_slug":
+        case "tag_by_slug":
+        case "action_by_slug":
+        case "live_cams_by_slug":
+        case "live_cam_by_slug":
+          if (!params.slug) {
+            return res.status(400).json({
+              status: false,
+              error: `Parameter 'slug' wajib diisi untuk action '${action}'.`,
+            });
+          }
+          response = await api[action](params);
+          break;
+        case "next_videos":
+        case "popular_videos":
+        case "recent_videos":
+        case "best_slide":
+        case "top_pornstars":
+        case "top_producers":
+        case "top_actions":
+        case "top_tags":
+        case "action_list":
+        case "tag_list":
+        case "metadata":
+        case "following_info":
+        case "mentions_data":
+        case "profile_faqs":
+        case "profile_schema_data":
+        case "initial_listing":
+        case "video_recomendation":
+        case "explore_page_data":
+        case "initial_profile_related_videos":
+        case "profile_related_videos":
+        case "user_rating_videos":
+        case "user_following_data":
+        case "live_cam_3fold":
+        case "live_cam_online":
+          response = await api[action](params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import crypto from "crypto";
@@ -829,118 +827,127 @@ class GeminiGenAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["profile", "history", "status", "delete", "generate", "redeem", "report"];
-  if (!action) {
-    return res.status(400).json({
-      success: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          profile: "/api/gemini?action=profile&authToken=TOKEN_OPSIONAL",
-          history: "/api/gemini?action=history&limit=10&page=1&filter=landscape&authToken=TOKEN_OPSIONAL",
-          status: "/api/gemini?action=status&id=ID_RIWAYAT&authToken=TOKEN_OPSIONAL",
-          delete: "/api/gemini?action=delete&id=ID_RIWAYAT&authToken=TOKEN_OPSIONAL",
-          redeem: "/api/gemini?action=redeem&code=KODE_GIFT_CARD&authToken=TOKEN_OPSIONAL",
-          report: "/api/gemini?action=report&uuid=UUID_RIWAYAT&reason=Alasan_Laporan&authToken=TOKEN_OPSIONAL",
-          generate: {
-            endpoint: "/api/gemini?action=generate",
-            method: "POST",
-            body: {
-              authToken: "TOKEN_OPSIONAL",
-              mode: "free",
-              prompt: "Kucing futuristik di luar angkasa",
-              image: "URL_ATAU_BASE64_GAMBAR_OPSIONAL",
+export default {
+  name: "genv",
+  aliases: [],
+  description: "Genv (sumber: api.geminigen.ai)",
+  category: "ai",
+  example: "/api/ai/genv?action=profile",
+  required: ["action"],
+  optional: ["id", "code", "uuid", "reason"],
+  options: { action: ["profile", "history", "status", "delete", "redeem", "report", "generate"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/genv",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["profile", "history", "status", "delete", "generate", "redeem", "report"];
+    if (!action) {
+      return res.status(400).json({
+        success: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            profile: "/api/gemini?action=profile&authToken=TOKEN_OPSIONAL",
+            history: "/api/gemini?action=history&limit=10&page=1&filter=landscape&authToken=TOKEN_OPSIONAL",
+            status: "/api/gemini?action=status&id=ID_RIWAYAT&authToken=TOKEN_OPSIONAL",
+            delete: "/api/gemini?action=delete&id=ID_RIWAYAT&authToken=TOKEN_OPSIONAL",
+            redeem: "/api/gemini?action=redeem&code=KODE_GIFT_CARD&authToken=TOKEN_OPSIONAL",
+            report: "/api/gemini?action=report&uuid=UUID_RIWAYAT&reason=Alasan_Laporan&authToken=TOKEN_OPSIONAL",
+            generate: {
+              endpoint: "/api/gemini?action=generate",
+              method: "POST",
+              body: {
+                authToken: "TOKEN_OPSIONAL",
+                mode: "free",
+                prompt: "Kucing futuristik di luar angkasa",
+                image: "URL_ATAU_BASE64_GAMBAR_OPSIONAL",
+              },
             },
           },
         },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      success: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new GeminiGenAPI();
-  try {
-    let response;
-    console.log(`[Next.js API] Executing action: '${action}'`);
-    switch (action) {
-      case "profile":
-        response = await api.me(params);
-        break;
-      case "history":
-        response = await api.history(params);
-        break;
-      case "status":
-        if (!params.id) {
-          return res.status(400).json({
-            success: false,
-            error: "Parameter 'id' wajib diisi untuk memeriksa status pembuatan.",
-          });
-        }
-        response = await api.status(params);
-        break;
-      case "delete":
-        if (!params.id) {
-          return res.status(400).json({
-            success: false,
-            error: "Parameter 'id' wajib diisi untuk menghapus item riwayat.",
-          });
-        }
-        response = await api.del(params);
-        break;
-      case "redeem":
-        if (!params.code) {
-          return res.status(400).json({
-            success: false,
-            error: "Parameter 'code' (kode gift card) wajib diisi.",
-          });
-        }
-        response = await api.redeem(params);
-        break;
-      case "report":
-        if (!params.uuid || !params.reason) {
-          return res.status(400).json({
-            success: false,
-            error: "Parameter 'uuid' dan 'reason' wajib disertakan untuk membuat laporan.",
-          });
-        }
-        response = await api.report(params);
-        break;
-      case "generate":
-        response = await api.gen(params);
-        break;
-      default:
-        return res.status(400).json({
-          success: false,
-          error: "Aksi tidak dikenali oleh sistem API.",
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
-        success: false,
-        error: "Koneksi ke server hulu API gagal atau data kosong.",
       });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on action '${action}':`, error);
-    return res.status(500).json({
-      success: false,
-      message: "Terjadi kesalahan sistem internal pada API Next.js.",
-      error: error.message || "Unknown Error Exception",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        success: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new GeminiGenAPI();
+    try {
+      let response;
+      console.log(`[Next.js API] Executing action: '${action}'`);
+      switch (action) {
+        case "profile":
+          response = await api.me(params);
+          break;
+        case "history":
+          response = await api.history(params);
+          break;
+        case "status":
+          if (!params.id) {
+            return res.status(400).json({
+              success: false,
+              error: "Parameter 'id' wajib diisi untuk memeriksa status pembuatan.",
+            });
+          }
+          response = await api.status(params);
+          break;
+        case "delete":
+          if (!params.id) {
+            return res.status(400).json({
+              success: false,
+              error: "Parameter 'id' wajib diisi untuk menghapus item riwayat.",
+            });
+          }
+          response = await api.del(params);
+          break;
+        case "redeem":
+          if (!params.code) {
+            return res.status(400).json({
+              success: false,
+              error: "Parameter 'code' (kode gift card) wajib diisi.",
+            });
+          }
+          response = await api.redeem(params);
+          break;
+        case "report":
+          if (!params.uuid || !params.reason) {
+            return res.status(400).json({
+              success: false,
+              error: "Parameter 'uuid' dan 'reason' wajib disertakan untuk membuat laporan.",
+            });
+          }
+          response = await api.report(params);
+          break;
+        case "generate":
+          response = await api.gen(params);
+          break;
+        default:
+          return res.status(400).json({
+            success: false,
+            error: "Aksi tidak dikenali oleh sistem API.",
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          success: false,
+          error: "Koneksi ke server hulu API gagal atau data kosong.",
+        });
+      }
+      return res.status(200).json({
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on action '${action}':`, error);
+      return res.status(500).json({
+        success: false,
+        message: "Terjadi kesalahan sistem internal pada API Next.js.",
+        error: error.message || "Unknown Error Exception",
+      });
+    }
+  },
+};

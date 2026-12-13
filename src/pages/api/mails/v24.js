@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 const randomStr = (len = 12) =>
   Math.random()
     .toString(36)
@@ -82,93 +80,102 @@ class TempMailClient {
     });
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const api = new TempMailClient();
-  try {
-    let result;
-    let status = 200;
-    switch (action) {
-      case "create":
-        result = await api.create();
-        status = 201;
-        break;
-      case "custom":
-        if (!params.alias || typeof params.alias !== "string") {
+export default {
+  name: "v24",
+  aliases: [],
+  description: "V24 (sumber: api.internal.temp-mail.io)",
+  category: "mails",
+  example: "/api/mails/v24",
+  required: [],
+  optional: ["action", "alias", "domain", "email", "messageId"],
+  options: { action: ["create", "custom", "messages", "domains", "source", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/mails/v24",
+  async execute({ action, req, res, ...params }) {
+    const api = new TempMailClient();
+    try {
+      let result;
+      let status = 200;
+      switch (action) {
+        case "create":
+          result = await api.create();
+          status = 201;
+          break;
+        case "custom":
+          if (!params.alias || typeof params.alias !== "string") {
+            return res.status(400).json({
+              success: false,
+              error: "Missing or invalid 'alias' (must be string)",
+            });
+          }
+          const customDomain =
+            typeof params.domain === "string" && params.domain.includes(".") ? params.domain.trim() : undefined;
+          result = await api.create({
+            name: params.alias.trim(),
+            domain: customDomain,
+          });
+          status = 201;
+          break;
+        case "messages":
+          if (!params.email || typeof params.email !== "string") {
+            return res.status(400).json({
+              success: false,
+              error: "Missing or invalid 'email'",
+            });
+          }
+          result = await api.messages({
+            email: params.email.trim(),
+          });
+          break;
+        case "domains":
+          result = await api.domains();
+          break;
+        case "source":
+          if (!params.messageId) {
+            return res.status(400).json({
+              success: false,
+              error: "Missing 'messageId'",
+            });
+          }
+          result = await api.source({
+            messageId: params.messageId,
+          });
+          break;
+        case "download":
+          if (!params.messageId) {
+            return res.status(400).json({
+              success: false,
+              error: "Missing 'messageId'",
+            });
+          }
+          const buffer = await api.download({
+            messageId: params.messageId,
+          });
+          result = {
+            filename: `${params.messageId}.eml`,
+            content: buffer.toString("base64"),
+            encoding: "base64",
+            size: buffer.length,
+          };
+          break;
+        default:
           return res.status(400).json({
             success: false,
-            error: "Missing or invalid 'alias' (must be string)",
+            error: "Invalid action. Available: create, custom, messages, domains, source, download",
           });
-        }
-        const customDomain =
-          typeof params.domain === "string" && params.domain.includes(".") ? params.domain.trim() : undefined;
-        result = await api.create({
-          name: params.alias.trim(),
-          domain: customDomain,
-        });
-        status = 201;
-        break;
-      case "messages":
-        if (!params.email || typeof params.email !== "string") {
-          return res.status(400).json({
-            success: false,
-            error: "Missing or invalid 'email'",
-          });
-        }
-        result = await api.messages({
-          email: params.email.trim(),
-        });
-        break;
-      case "domains":
-        result = await api.domains();
-        break;
-      case "source":
-        if (!params.messageId) {
-          return res.status(400).json({
-            success: false,
-            error: "Missing 'messageId'",
-          });
-        }
-        result = await api.source({
-          messageId: params.messageId,
-        });
-        break;
-      case "download":
-        if (!params.messageId) {
-          return res.status(400).json({
-            success: false,
-            error: "Missing 'messageId'",
-          });
-        }
-        const buffer = await api.download({
-          messageId: params.messageId,
-        });
-        result = {
-          filename: `${params.messageId}.eml`,
-          content: buffer.toString("base64"),
-          encoding: "base64",
-          size: buffer.length,
-        };
-        break;
-      default:
-        return res.status(400).json({
-          success: false,
-          error: "Invalid action. Available: create, custom, messages, domains, source, download",
-        });
+      }
+      return res.status(status).json({
+        success: true,
+        data: result,
+      });
+    } catch (error) {
+      console.error("TempMail API Error:", error.message);
+      const httpStatus = error.message.includes("HTTP 4") ? 400 : 500;
+      return res.status(httpStatus).json({
+        success: false,
+        error: error.message,
+        timestamp: Date.now(),
+      });
     }
-    return res.status(status).json({
-      success: true,
-      data: result,
-    });
-  } catch (error) {
-    console.error("TempMail API Error:", error.message);
-    const httpStatus = error.message.includes("HTTP 4") ? 400 : 500;
-    return res.status(httpStatus).json({
-      success: false,
-      error: error.message,
-      timestamp: Date.now(),
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

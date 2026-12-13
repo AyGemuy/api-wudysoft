@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import FormData from "form-data";
@@ -232,44 +230,53 @@ class Lucida {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required.",
-    });
-  }
-  const client = new Lucida();
-  try {
-    let response;
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "query is required for search.",
-          });
-        }
-        response = await client.search(params);
-        return res.status(200).json(response);
-      case "download":
-        if (!params.ids) {
-          return res.status(400).json({
-            error: "ids is required for download.",
-          });
-        }
-        response = await client.download(params);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Supported actions are 'search', and 'download'.`,
-        });
+export default {
+  name: "lucida",
+  aliases: [],
+  description: "Lucida (sumber: lucida.to)",
+  category: "download",
+  example: "/api/download/lucida?action=search",
+  required: ["action"],
+  optional: ["query", "ids"],
+  options: { action: ["search", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/download/lucida",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action is required.",
+      });
     }
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const client = new Lucida();
+    try {
+      let response;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "query is required for search.",
+            });
+          }
+          response = await client.search(params);
+          return res.status(200).json(response);
+        case "download":
+          if (!params.ids) {
+            return res.status(400).json({
+              error: "ids is required for download.",
+            });
+          }
+          response = await client.download(params);
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Supported actions are 'search', and 'download'.`,
+          });
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

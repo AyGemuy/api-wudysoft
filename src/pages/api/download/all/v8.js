@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
@@ -57,29 +55,37 @@ class AllDownloader {
     }
   }
 }
-async function handler(req, res) {
-  const { url, host } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "URL parameter is required",
-    });
-  }
-  const hostInt = host ? parseInt(host) : 1;
-  const downloader = new AllDownloader(hostInt);
-  if (hostInt < 1 || hostInt > downloader.totalHosts) {
-    return res.status(400).json({
-      error: `Host must be between 1 of ${downloader.totalHosts}.`,
-    });
-  }
-  try {
-    const result = await downloader.download(url);
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "all-v8",
+  aliases: [],
+  description: "All V8 (sumber: steptodown.com)",
+  category: "download",
+  example: "/api/download/all/v8?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  optional: ["host"],
+  methods: ["GET", "POST"],
+  path: "/api/download/all/v8",
+  async execute({ url, host, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "URL parameter is required",
+      });
+    }
+    const hostInt = host ? parseInt(host) : 1;
+    const downloader = new AllDownloader(hostInt);
+    if (hostInt < 1 || hostInt > downloader.totalHosts) {
+      return res.status(400).json({
+        error: `Host must be between 1 of ${downloader.totalHosts}.`,
+      });
+    }
+    try {
+      const result = await downloader.download(url);
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

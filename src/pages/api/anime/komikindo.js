@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 class Komikindo {
   constructor(baseUrl = "https://komikindo.wtf/?s=") {
@@ -113,38 +111,46 @@ class Komikindo {
     }
   }
 }
-async function handler(req, res) {
-  const { method, query } = req;
-  const komikindo = new Komikindo();
-  if (method === "GET") {
-    try {
-      const { action, searchQuery, url } = query;
-      if (action === "search" && searchQuery) {
-        const results = await Komikindo.search(searchQuery);
-        return res.status(200).json(results);
+export default {
+  name: "komikindo",
+  aliases: [],
+  description: "Komikindo (sumber: komikindo.wtf)",
+  category: "anime",
+  example: "/api/anime/komikindo",
+  required: [],
+  methods: ["GET"],
+  path: "/api/anime/komikindo",
+  async execute({ req, res }) {
+    const { method, query } = req;
+    const komikindo = new Komikindo();
+    if (method === "GET") {
+      try {
+        const { action, searchQuery, url } = query;
+        if (action === "search" && searchQuery) {
+          const results = await Komikindo.search(searchQuery);
+          return res.status(200).json(results);
+        }
+        if (action === "detail" && url) {
+          const details = await Komikindo.detail(url);
+          return res.status(200).json(details);
+        }
+        if (action === "download" && url) {
+          const download = await Komikindo.download(url);
+          return res.status(200).json(download);
+        }
+        return res.status(400).json({
+          message: "Invalid action or parameters",
+        });
+      } catch (error) {
+        console.error("Error handling request:", error);
+        return res.status(500).json({
+          message: "Internal Server Error",
+        });
       }
-      if (action === "detail" && url) {
-        const details = await Komikindo.detail(url);
-        return res.status(200).json(details);
-      }
-      if (action === "download" && url) {
-        const download = await Komikindo.download(url);
-        return res.status(200).json(download);
-      }
-      return res.status(400).json({
-        message: "Invalid action or parameters",
-      });
-    } catch (error) {
-      console.error("Error handling request:", error);
-      return res.status(500).json({
-        message: "Internal Server Error",
+    } else {
+      return res.status(405).json({
+        message: "Method Not Allowed",
       });
     }
-  } else {
-    return res.status(405).json({
-      message: "Method Not Allowed",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

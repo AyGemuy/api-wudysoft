@@ -1,8 +1,6 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import CryptoJS from "crypto-js";
-import { FormData } from "formdata-node";
+import { FormData } from "@/utils/form";
 class NoiseRemoval {
   constructor() {
     this.api = {
@@ -255,25 +253,33 @@ class NoiseRemoval {
     }
   }
 }
-async function handler(req, res) {
-  const { url, mode } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "Paramenter 'url' is required",
-    });
-  }
-  try {
-    const remover = new NoiseRemoval();
-    const result = await remover.removeNoise(url, mode);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    console.error("Error processing request:", error);
-    return res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "audio-noise-removal",
+  aliases: [],
+  description: "Audio Noise Removal (sumber: noiseremoval.net)",
+  category: "tools",
+  example: "/api/tools/audio/noise-removal?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  optional: ["mode"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/audio/noise-removal",
+  async execute({ url, mode, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "Paramenter 'url' is required",
+      });
+    }
+    try {
+      const remover = new NoiseRemoval();
+      const result = await remover.removeNoise(url, mode);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      console.error("Error processing request:", error);
+      return res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

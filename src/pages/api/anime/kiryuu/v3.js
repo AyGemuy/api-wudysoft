@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class KiryuuScraper {
@@ -661,108 +659,117 @@ class KiryuuScraper {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["home", "search", "detail", "download"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          home: "/?action=home",
-          search: "/?action=search&query=martial-peak",
-          detail: "/?action=detail&url=manga/martial-peak",
-          download: "/?action=download&url=https://v7.kiryuu.to/martial-peak-chapter-3600/",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new KiryuuScraper();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.home(params);
-        break;
-      case "search":
-        const searchQuery = params.query || params.keyword || params.q;
-        if (!searchQuery) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk melakukan pencarian.",
-          });
-        }
-        response = await api.search({
-          query: searchQuery,
-          ...params,
-        });
-        break;
-      case "detail":
-        const targetDetail = params.url || params.slug;
-        if (!targetDetail) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' atau 'slug' wajib diisi untuk melihat detail.",
-          });
-        }
-        response = await api.detail({
-          url: targetDetail,
-          ...params,
-        });
-        break;
-      case "download":
-        const targetDownload = params.url || params.slug;
-        if (!targetDownload) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' atau 'slug' wajib diisi untuk mengambil gambar chapter.",
-          });
-        }
-        response = await api.download({
-          url: targetDownload,
-          ...params,
-        });
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "kiryuu-v3",
+  aliases: [],
+  description: "Kiryuu V3 (sumber: v7.kiryuu.to)",
+  category: "anime",
+  example: "/api/anime/kiryuu/v3?action=home",
+  required: ["action"],
+  optional: ["query", "keyword", "q", "url", "slug"],
+  options: { action: ["home", "search", "detail", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/anime/kiryuu/v3",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["home", "search", "detail", "download"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        error: "Server target tidak memberikan respon atau data kosong.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            home: "/?action=home",
+            search: "/?action=search&query=martial-peak",
+            detail: "/?action=detail&url=manga/martial-peak",
+            download: "/?action=download&url=https://v7.kiryuu.to/martial-peak-chapter-3600/",
+          },
+        },
       });
     }
-    if (response.status === false) {
-      return res.status(422).json({
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new KiryuuScraper();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.home(params);
+          break;
+        case "search":
+          const searchQuery = params.query || params.keyword || params.q;
+          if (!searchQuery) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk melakukan pencarian.",
+            });
+          }
+          response = await api.search({
+            query: searchQuery,
+            ...params,
+          });
+          break;
+        case "detail":
+          const targetDetail = params.url || params.slug;
+          if (!targetDetail) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' atau 'slug' wajib diisi untuk melihat detail.",
+            });
+          }
+          response = await api.detail({
+            url: targetDetail,
+            ...params,
+          });
+          break;
+        case "download":
+          const targetDownload = params.url || params.slug;
+          if (!targetDownload) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' atau 'slug' wajib diisi untuk mengambil gambar chapter.",
+            });
+          }
+          response = await api.download({
+            url: targetDownload,
+            ...params,
+          });
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          error: "Server target tidak memberikan respon atau data kosong.",
+        });
+      }
+      if (response.status === false) {
+        return res.status(422).json({
+          action: action,
+          ...response,
+        });
+      }
+      return res.status(200).json({
         action: action,
         ...response,
       });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error.message || "Unknown Error",
+      });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { url as PROXY } from "@/config/proxy";
 const proxy = PROXY.url();
@@ -52,63 +50,72 @@ class MusicGateway {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["search", "detail"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/?action=search&query=hello",
-      },
-    });
-  }
-  const api = new MusicGateway();
-  try {
-    let response;
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "detail":
-        if (!params.slug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'slug' wajib diisi untuk action 'detail'.",
-            example: "adelle/hello",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
+export default {
+  name: "musicgateway",
+  aliases: [],
+  description: "Musicgateway (sumber: musicgateway.com)",
+  category: "search",
+  example: "/api/search/musicgateway?action=search",
+  required: ["action"],
+  optional: ["query", "slug"],
+  options: { action: ["search", "detail"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/musicgateway",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["search", "detail"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/?action=search&query=hello",
+        },
+      });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server atau target website.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new MusicGateway();
+    try {
+      let response;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "detail":
+          if (!params.slug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'slug' wajib diisi untuk action 'detail'.",
+              example: "adelle/hello",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
+          });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server atau target website.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

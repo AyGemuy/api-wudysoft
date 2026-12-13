@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { randomUUID } from "crypto";
 import * as cx from "@/lib/encoder";
@@ -225,41 +223,49 @@ class LipSync {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "action is required",
-      available_actions: ["create", "status"],
-    });
-  }
-  const api = new LipSync();
-  try {
-    let result;
-    switch (action) {
-      case "create":
-        result = await api.generate(params);
-        break;
-      case "status":
-        result = await api.status(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: "invalid action",
-          available_actions: ["create", "status"],
-        });
+export default {
+  name: "lipsync",
+  aliases: [],
+  description: "Lipsync (sumber: lipsync.video)",
+  category: "ai",
+  example: "/api/ai/lipsync?action=create",
+  required: ["action"],
+  options: { action: ["create", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/lipsync",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "action is required",
+        available_actions: ["create", "status"],
+      });
     }
-    if (result?.error) {
-      const statusCode = result.error.includes("required") || result.error.includes("invalid") ? 400 : 500;
-      return res.status(statusCode).json(result);
+    const api = new LipSync();
+    try {
+      let result;
+      switch (action) {
+        case "create":
+          result = await api.generate(params);
+          break;
+        case "status":
+          result = await api.status(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: "invalid action",
+            available_actions: ["create", "status"],
+          });
+      }
+      if (result?.error) {
+        const statusCode = result.error.includes("required") || result.error.includes("invalid") ? 400 : 500;
+        return res.status(statusCode).json(result);
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("[API Error]", error.message);
+      return res.status(500).json({
+        error: error.message || "internal server error",
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("[API Error]", error.message);
-    return res.status(500).json({
-      error: error.message || "internal server error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

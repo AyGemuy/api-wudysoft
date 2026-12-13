@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
 class PlaywrightAPI {
@@ -60,23 +58,31 @@ class PlaywrightAPI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "POST" ? req.body : req.query;
-  if (!params.code) {
-    return res.status(400).json({
-      error: "Parameter 'code' diperlukan",
-    });
-  }
-  try {
-    const playwright = new PlaywrightAPI();
-    const result = await playwright.execute(params);
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error(`[Handler] Error catch:`, error.message);
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "playwright",
+  aliases: [],
+  description: "Endpoint Playwright",
+  category: "tools",
+  example: "/api/tools/playwright?code=test",
+  required: ["code"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/playwright",
+  async execute({ req, res }) {
+    const params = req.method === "POST" ? req.body : req.query;
+    if (!params.code) {
+      return res.status(400).json({
+        error: "Parameter 'code' diperlukan",
+      });
+    }
+    try {
+      const playwright = new PlaywrightAPI();
+      const result = await playwright.execute(params);
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error(`[Handler] Error catch:`, error.message);
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

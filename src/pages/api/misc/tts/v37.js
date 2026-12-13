@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class VoiceAIService {
   constructor() {
@@ -83,42 +81,51 @@ class VoiceAIService {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      action: ["voice_list", "generate"],
-    });
-  }
-  const api = new VoiceAIService();
-  try {
-    switch (action) {
-      case "voice_list":
-        const voices = await api.voice_list(params);
-        return res.status(200).json(voices);
-      case "generate":
-        if (!params.text) {
-          return res.status(400).json({
-            error: "Parameter 'text' wajib diisi",
-          });
-        }
-        const result = await api.generate(params);
-        res.setHeader("Content-Type", result.contentType);
-        res.setHeader("Content-Disposition", 'inline; filename="play-voice-ai.mp3"');
-        return res.status(200).send(result.audio);
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-          action: ["voice_list", "generate"],
-        });
+export default {
+  name: "tts-v37",
+  aliases: [],
+  description: "Tts V37 (sumber: us-central1-play-voice-ai.cloudfunctions.net)",
+  category: "misc",
+  example: "/api/misc/tts/v37?action=voice_list",
+  required: ["action"],
+  optional: ["text"],
+  options: { action: ["voice_list", "generate"] },
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v37",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        action: ["voice_list", "generate"],
+      });
     }
-  } catch (error) {
-    console.error(`[Gen] Error pada action '${action}':`, error.message);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan server",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new VoiceAIService();
+    try {
+      switch (action) {
+        case "voice_list":
+          const voices = await api.voice_list(params);
+          return res.status(200).json(voices);
+        case "generate":
+          if (!params.text) {
+            return res.status(400).json({
+              error: "Parameter 'text' wajib diisi",
+            });
+          }
+          const result = await api.generate(params);
+          res.setHeader("Content-Type", result.contentType);
+          res.setHeader("Content-Disposition", 'inline; filename="play-voice-ai.mp3"');
+          return res.status(200).send(result.audio);
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+            action: ["voice_list", "generate"],
+          });
+      }
+    } catch (error) {
+      console.error(`[Gen] Error pada action '${action}':`, error.message);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan server",
+      });
+    }
+  },
+};

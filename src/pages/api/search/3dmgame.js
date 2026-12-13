@@ -1,36 +1,44 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
-async function handler(req, res) {
-  const { action, query, id } = req.method === "GET" ? req.query : req.body;
-  if (action === "search" && query) {
-    try {
-      const searchResults = await sogame(query);
-      return res.status(200).json({
-        results: searchResults,
-      });
-    } catch (error) {
-      console.error("Error searching for game:", error);
-      return res.status(500).json({
-        error: "Failed to fetch search results",
-      });
+export default {
+  name: "3dmgame",
+  aliases: [],
+  description: "3dmgame (sumber: so.3dmgame.com)",
+  category: "search",
+  example: "/api/search/3dmgame",
+  required: [],
+  optional: ["action", "query", "id"],
+  methods: ["GET", "POST"],
+  path: "/api/search/3dmgame",
+  async execute({ action, query, id, req, res }) {
+    if (action === "search" && query) {
+      try {
+        const searchResults = await sogame(query);
+        return res.status(200).json({
+          results: searchResults,
+        });
+      } catch (error) {
+        console.error("Error searching for game:", error);
+        return res.status(500).json({
+          error: "Failed to fetch search results",
+        });
+      }
     }
-  }
-  if (action === "detail" && id) {
-    try {
-      const modData = await getModData(id);
-      return res.status(200).json(modData);
-    } catch (error) {
-      console.error("Error fetching mod data:", error);
-      return res.status(500).json({
-        error: "Failed to fetch mod data",
-      });
+    if (action === "detail" && id) {
+      try {
+        const modData = await getModData(id);
+        return res.status(200).json(modData);
+      } catch (error) {
+        console.error("Error fetching mod data:", error);
+        return res.status(500).json({
+          error: "Failed to fetch mod data",
+        });
+      }
     }
-  }
-  return res.status(400).json({
-    error: "Invalid action or missing query/id",
-  });
-}
+    return res.status(400).json({
+      error: "Invalid action or missing query/id",
+    });
+  },
+};
 async function sogame(query) {
   try {
     const res = await fetch(`https://so.3dmgame.com/?keyword=${query}&subsearch=1&type=5`);
@@ -90,5 +98,3 @@ async function getModData(id) {
     throw error;
   }
 }
-
-export default lg.wrap(rl.limit(handler));

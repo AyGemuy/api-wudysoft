@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 class StickerCloud {
   constructor() {
     this.api = "https://api.stickers.cloud/v1/packs";
@@ -65,14 +63,22 @@ const pack = async (slug) => {
     throw error;
   }
 };
-async function handler(req, res) {
-  const { url, type } = req.method === "GET" ? req.query : req.body;
-  if (!(url || type))
-    return res.status(400).json({
-      message: "No url, type provided",
-    });
-  const result = type && type === "pack" ? await pack(url) : await search(url);
-  return res.status(200).json(typeof result === "object" ? result : result);
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "stickercloud",
+  aliases: [],
+  description: "Stickercloud (sumber: api.stickers.cloud)",
+  category: "download",
+  example: "/api/download/stickercloud",
+  required: [],
+  optional: ["url", "type"],
+  methods: ["GET", "POST"],
+  path: "/api/download/stickercloud",
+  async execute({ url, type, req, res }) {
+    if (!(url || type))
+      return res.status(400).json({
+        message: "No url, type provided",
+      });
+    const result = type && type === "pack" ? await pack(url) : await search(url);
+    return res.status(200).json(typeof result === "object" ? result : result);
+  },
+};

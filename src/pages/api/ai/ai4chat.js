@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class AI4chat {
   constructor() {
@@ -48,47 +46,56 @@ class AI4chat {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "chat | image",
-      },
-    });
-  }
-  const ai4chat = new AI4chat();
-  try {
-    let result;
-    switch (action) {
-      case "chat":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required field: prompt (required for ${action})`,
-          });
-        }
-        result = await ai4chat[action](params);
-        break;
-      case "image":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required field: prompt (required for ${action})`,
-          });
-        }
-        result = await ai4chat[action](params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: chat | image`,
-        });
+export default {
+  name: "ai4chat",
+  aliases: [],
+  description: "Ai4chat (sumber: yw85opafq6.execute-api.us-east-1.amazonaws.com)",
+  category: "ai",
+  example: "/api/ai/ai4chat?action=chat",
+  required: ["action"],
+  optional: ["prompt"],
+  options: { action: ["chat", "image"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/ai4chat",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "chat | image",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const ai4chat = new AI4chat();
+    try {
+      let result;
+      switch (action) {
+        case "chat":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field: prompt (required for ${action})`,
+            });
+          }
+          result = await ai4chat[action](params);
+          break;
+        case "image":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field: prompt (required for ${action})`,
+            });
+          }
+          result = await ai4chat[action](params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: chat | image`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

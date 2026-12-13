@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import https from "https";
@@ -244,18 +242,25 @@ class SportsApi {
     };
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const api = new SportsApi();
-  try {
-    const data = await api.live(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "live-sport-v1",
+  aliases: [],
+  description: "Live Sport V1 (sumber: idn259.livesports055.com)",
+  category: "info",
+  example: "/api/info/live-sport/v1",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/info/live-sport/v1",
+  async execute({ req, res, ...params }) {
+    const api = new SportsApi();
+    try {
+      const data = await api.live(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData } from "formdata-node";
+import { FormData } from "@/utils/form";
 import { EventSource } from "eventsource";
 class ImageProcessor {
   constructor() {
@@ -135,33 +133,40 @@ class ImageProcessor {
     }
   }
 }
-async function handler(req, res) {
-  const { url, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "Image URL is required",
-    });
-  }
-  const defaultParams = {
-    pre_face: true,
-    bg_enhance: true,
-    face_upsample: true,
-    scale: 2,
-    quality: 0.5,
-  };
-  try {
-    const processor = new ImageProcessor();
-    const result = await processor.process(url, {
-      ...defaultParams,
-      ...params,
-    });
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(Buffer.from(result));
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "upscale-v8",
+  aliases: [],
+  description: "Upscale V8 (sumber: sczhou-codeformer.hf.space)",
+  category: "tools",
+  example: "/api/tools/upscale/v8?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/upscale/v8",
+  async execute({ url, req, res, ...params }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "Image URL is required",
+      });
+    }
+    const defaultParams = {
+      pre_face: true,
+      bg_enhance: true,
+      face_upsample: true,
+      scale: 2,
+      quality: 0.5,
+    };
+    try {
+      const processor = new ImageProcessor();
+      const result = await processor.process(url, {
+        ...defaultParams,
+        ...params,
+      });
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(Buffer.from(result));
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

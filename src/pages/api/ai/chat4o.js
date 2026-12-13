@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
 import * as cx from "@/lib/encoder";
@@ -481,56 +479,65 @@ class Chat4oClient {
     return result;
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "chat | image | status",
-      },
-    });
-  }
-  const client = new Chat4oClient();
-  try {
-    let result;
-    switch (action) {
-      case "chat":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required fields for 'chat': prompt`,
-          });
-        }
-        result = await client.chat(params);
-        break;
-      case "image":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required fields for 'image': prompt`,
-          });
-        }
-        result = await client.image(params);
-        break;
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: `Missing required field for 'status': task_id`,
-          });
-        }
-        result = await client.status(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed actions are: chat, image, status.`,
-        });
+export default {
+  name: "chat4o",
+  aliases: [],
+  description: "Chat4o (sumber: chat4o.ai)",
+  category: "ai",
+  example: "/api/ai/chat4o?action=chat",
+  required: ["action"],
+  optional: ["prompt", "task_id"],
+  options: { action: ["chat", "image", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/chat4o",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "chat | image | status",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error(`API Error for action ${action}:`, error.message);
-    return res.status(500).json({
-      error: `Processing error for action '${action}': ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const client = new Chat4oClient();
+    try {
+      let result;
+      switch (action) {
+        case "chat":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required fields for 'chat': prompt`,
+            });
+          }
+          result = await client.chat(params);
+          break;
+        case "image":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required fields for 'image': prompt`,
+            });
+          }
+          result = await client.image(params);
+          break;
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: `Missing required field for 'status': task_id`,
+            });
+          }
+          result = await client.status(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed actions are: chat, image, status.`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error(`API Error for action ${action}:`, error.message);
+      return res.status(500).json({
+        error: `Processing error for action '${action}': ${error.message}`,
+      });
+    }
+  },
+};

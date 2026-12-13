@@ -1,26 +1,33 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 import { fileTypeFromBuffer } from "file-type";
 import { createHash } from "crypto";
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "Missing URL parameter",
-    });
-  }
-  try {
-    const result = await Barbie(url);
-    res.setHeader("Content-Type", "image/jpeg");
-    return res.status(200).send(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.response ? error.response.data : error.message,
-    });
-  }
-}
+export default {
+  name: "barbie",
+  aliases: [],
+  description: "Barbie (sumber: barbieselfie.ai)",
+  category: "ai",
+  example: "/api/ai/barbie?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/barbie",
+  async execute({ url, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "Missing URL parameter",
+      });
+    }
+    try {
+      const result = await Barbie(url);
+      res.setHeader("Content-Type", "image/jpeg");
+      return res.status(200).send(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.response ? error.response.data : error.message,
+      });
+    }
+  },
+};
 async function Barbie(input) {
   try {
     const data = Buffer.isBuffer(input)
@@ -65,5 +72,3 @@ async function Barbie(input) {
     throw error;
   }
 }
-
-export default lg.wrap(rl.limit(handler));

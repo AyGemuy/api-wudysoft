@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 const CFG = {
@@ -178,66 +176,75 @@ class Cartoona {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["styles", "generate"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new Cartoona();
-  try {
-    let response;
-    switch (action) {
-      case "styles":
-        response = await api.styles(params);
-        break;
-      case "generate":
-        if (!params.image) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'image' wajib diisi untuk action 'generate'.",
-          });
-        }
-        response = await api.generate(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak dikenali: '${action}'.`,
-          valid_actions: validActions,
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "cartoona",
+  aliases: [],
+  description: "Cartoona (sumber: rhwrxjwopakjvhffdded.supabase.co)",
+  category: "ai",
+  example: "/api/ai/cartoona?action=styles",
+  required: ["action"],
+  optional: ["image"],
+  options: { action: ["styles", "generate"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/cartoona",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["styles", "generate"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action: action,
-        error: "Tidak ada respons dari server AnimeKill. Coba lagi nanti.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
       });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      result: response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server atau target website.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new Cartoona();
+    try {
+      let response;
+      switch (action) {
+        case "styles":
+          response = await api.styles(params);
+          break;
+        case "generate":
+          if (!params.image) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'image' wajib diisi untuk action 'generate'.",
+            });
+          }
+          response = await api.generate(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak dikenali: '${action}'.`,
+            valid_actions: validActions,
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: "Tidak ada respons dari server AnimeKill. Coba lagi nanti.",
+        });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        result: response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server atau target website.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

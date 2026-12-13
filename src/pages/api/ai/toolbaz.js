@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import qs from "qs";
@@ -244,36 +242,45 @@ class ToolbazAI {
     ];
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const toolbaz = new ToolbazAI();
-  try {
-    let result;
-    switch (action) {
-      case "chat":
-        if (!params.prompt) {
+export default {
+  name: "toolbaz",
+  aliases: [],
+  description: "Toolbaz (sumber: toolbaz.com)",
+  category: "ai",
+  example: "/api/ai/toolbaz",
+  required: [],
+  optional: ["action", "prompt"],
+  options: { action: ["chat", "model"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/toolbaz",
+  async execute({ action, req, res, ...params }) {
+    const toolbaz = new ToolbazAI();
+    try {
+      let result;
+      switch (action) {
+        case "chat":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Missing required parameters: prompt",
+            });
+          }
+          result = await toolbaz.chat(params);
+          break;
+        case "model":
+          result = toolbaz.models();
+          break;
+        default:
           return res.status(400).json({
-            error: "Missing required parameters: prompt",
+            error: "Invalid action",
           });
-        }
-        result = await toolbaz.chat(params);
-        break;
-      case "model":
-        result = toolbaz.models();
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action",
-        });
+      }
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: `Request failed: ${error.message}`,
+      });
     }
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: `Request failed: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

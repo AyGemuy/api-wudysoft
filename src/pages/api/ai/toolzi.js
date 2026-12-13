@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { URLSearchParams } from "url";
 import { CookieJar } from "tough-cookie";
@@ -511,62 +509,71 @@ class MusicGen {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const gen = new MusicGen();
-  try {
-    let result;
-    switch (action) {
-      case "suno":
-        if (!params.lyrics) {
+export default {
+  name: "toolzi",
+  aliases: [],
+  description: "Toolzi (sumber: tooliz.pro)",
+  category: "ai",
+  example: "/api/ai/toolzi",
+  required: [],
+  optional: ["action", "lyrics", "taskId", "prompt"],
+  options: { action: ["suno", "status", "lyrics", "txt2img"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/toolzi",
+  async execute({ action, req, res, ...params }) {
+    const gen = new MusicGen();
+    try {
+      let result;
+      switch (action) {
+        case "suno":
+          if (!params.lyrics) {
+            return res.status(400).json({
+              success: false,
+              message: "Missing required parameters: lyrics",
+            });
+          }
+          result = await gen.suno(params);
+          break;
+        case "status":
+          if (!params.taskId) {
+            return res.status(400).json({
+              success: false,
+              message: "No taskId provided",
+            });
+          }
+          result = await gen.getTaskStatus(params);
+          break;
+        case "lyrics":
+          if (!params.prompt) {
+            return res.status(400).json({
+              success: false,
+              message: "Missing required parameters: prompt",
+            });
+          }
+          result = await gen.lyrics(params);
+          break;
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              success: false,
+              message: "Missing required parameters: prompt",
+            });
+          }
+          result = await gen.txt2img(params);
+          break;
+        default:
           return res.status(400).json({
             success: false,
-            message: "Missing required parameters: lyrics",
+            error: "Invalid action. Use ?action=suno, ?action=status, ?action=lyrics, ?action=txt2img",
           });
-        }
-        result = await gen.suno(params);
-        break;
-      case "status":
-        if (!params.taskId) {
-          return res.status(400).json({
-            success: false,
-            message: "No taskId provided",
-          });
-        }
-        result = await gen.getTaskStatus(params);
-        break;
-      case "lyrics":
-        if (!params.prompt) {
-          return res.status(400).json({
-            success: false,
-            message: "Missing required parameters: prompt",
-          });
-        }
-        result = await gen.lyrics(params);
-        break;
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            success: false,
-            message: "Missing required parameters: prompt",
-          });
-        }
-        result = await gen.txt2img(params);
-        break;
-      default:
-        return res.status(400).json({
-          success: false,
-          error: "Invalid action. Use ?action=suno, ?action=status, ?action=lyrics, ?action=txt2img",
-        });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("LitMedia API Error:", error.message);
+      return res.status(500).json({
+        success: false,
+        error: error.message || "Internal Server Error",
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("LitMedia API Error:", error.message);
-    return res.status(500).json({
-      success: false,
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 const getToken = async () => {
@@ -32,26 +30,34 @@ const downloadVideoData = async (link, token) => {
     throw new Error(`Gagal mengunduh data video: ${error.response?.data || error.message}`);
   }
 };
-async function handler(req, res) {
-  try {
-    const { url: link } = req.method === "GET" ? req.query : req.body;
-    if (!link) {
-      return res.status(400).json({
-        error: 'Paramenter "url" wajib diisi.',
+export default {
+  name: "all-v4",
+  aliases: [],
+  description: "All V4 (sumber: hddownloaders.com)",
+  category: "download",
+  example: "/api/download/all/v4",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/all/v4",
+  async execute({ req, res }) {
+    try {
+      const { url: link } = req.method === "GET" ? req.query : req.body;
+      if (!link) {
+        return res.status(400).json({
+          error: 'Paramenter "url" wajib diisi.',
+        });
+      }
+      const token = await getToken();
+      const videoData = await downloadVideoData(link, token);
+      return res.status(200).json({
+        success: true,
+        data: videoData,
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        error: error.message,
       });
     }
-    const token = await getToken();
-    const videoData = await downloadVideoData(link, token);
-    return res.status(200).json({
-      success: true,
-      data: videoData,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

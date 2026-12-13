@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class Genora {
@@ -264,18 +262,25 @@ class Genora {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const api = new Genora();
-  try {
-    const data = await api.chat(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "genora",
+  aliases: [],
+  description: "Genora (sumber: generic.mindlinktechnology.com)",
+  category: "ai",
+  example: "/api/ai/genora",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/genora",
+  async execute({ req, res, ...params }) {
+    const api = new Genora();
+    try {
+      const data = await api.chat(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

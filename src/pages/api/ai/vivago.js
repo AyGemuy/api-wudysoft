@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
 import * as cx from "@/lib/encoder";
@@ -550,56 +548,65 @@ class VivagoAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required.",
-    });
-  }
-  const vivagoAPI = new VivagoAPI();
-  try {
-    let response;
-    switch (action) {
-      case "img2vid":
-        if (!params.prompt || !params.imageUrl) {
-          return res.status(400).json({
-            error: "Prompt and imageUrl are required for img2vid.",
-          });
-        }
-        const img2vid_task_id = await vivagoAPI.img2vid(params);
-        return res.status(200).json({
-          task_id: img2vid_task_id,
-        });
-      case "txt2vid":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt is required for txt2vid.",
-          });
-        }
-        const txt2vid_task_id = await vivagoAPI.txt2vid(params);
-        return res.status(200).json({
-          task_id: txt2vid_task_id,
-        });
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "task_id is required for status.",
-          });
-        }
-        response = await vivagoAPI.status(params);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Supported actions are 'img2vid', 'txt2vid', and 'status'.`,
-        });
+export default {
+  name: "vivago",
+  aliases: [],
+  description: "Vivago (sumber: vivago.ai)",
+  category: "ai",
+  example: "/api/ai/vivago?action=img2vid",
+  required: ["action"],
+  optional: ["prompt", "imageUrl", "task_id"],
+  options: { action: ["img2vid", "txt2vid", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/vivago",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action is required.",
+      });
     }
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const vivagoAPI = new VivagoAPI();
+    try {
+      let response;
+      switch (action) {
+        case "img2vid":
+          if (!params.prompt || !params.imageUrl) {
+            return res.status(400).json({
+              error: "Prompt and imageUrl are required for img2vid.",
+            });
+          }
+          const img2vid_task_id = await vivagoAPI.img2vid(params);
+          return res.status(200).json({
+            task_id: img2vid_task_id,
+          });
+        case "txt2vid":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt is required for txt2vid.",
+            });
+          }
+          const txt2vid_task_id = await vivagoAPI.txt2vid(params);
+          return res.status(200).json({
+            task_id: txt2vid_task_id,
+          });
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "task_id is required for status.",
+            });
+          }
+          response = await vivagoAPI.status(params);
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Supported actions are 'img2vid', 'txt2vid', and 'status'.`,
+          });
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

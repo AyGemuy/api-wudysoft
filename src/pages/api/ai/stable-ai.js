@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import FormData from "form-data";
@@ -399,74 +397,83 @@ class Dalle4AI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
-  const validActions = ["generate", "claim", "status", "models", "profile"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          generate_text_to_image: "/?action=generate&prompt=A+cute+anime+cat+in+cyberpunk+city&style=Ghibli+Anime",
-          generate_image_to_image:
-            "/?action=generate&prompt=Turn+into+action+figure&image=https://example.com/photo.jpg&model=internal_actionfigure",
-          claim: "/?action=claim&coins=10&android_id=0666b2e8da418dfa",
-          status: "/?action=status&job_id=2210f77a-d5eb-449a-b7d7-abeb151ed793",
-          models: "/?action=models",
-          profile: "/?action=profile&android_id=0666b2e8da418dfa",
-        },
-      },
-    });
-  }
-  const api = new Dalle4AI();
-  try {
-    let response;
-    switch (action) {
-      case "generate":
-        response = await api.generate(params);
-        break;
-      case "claim":
-        response = await api.claim(params);
-        break;
-      case "status":
-        response = await api.status(params);
-        break;
-      case "models":
-        response = await api.models(params);
-        break;
-      case "profile":
-        response = await api.profile(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: '${action}'.`,
-          valid_actions: validActions,
-        });
-    }
-    if (response && response.status === "error") {
+export default {
+  name: "stable-ai",
+  aliases: [],
+  description: "Stable Ai (sumber: api2.ashirwadinfotech.com)",
+  category: "ai",
+  example: "/api/ai/stable-ai?action=generate",
+  required: ["action"],
+  options: { action: ["generate", "claim", "status", "models", "profile"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/stable-ai",
+  async execute({ req, res }) {
+    const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
+    const validActions = ["generate", "claim", "status", "models", "profile"];
+    if (!action) {
       return res.status(400).json({
         status: false,
-        action: action,
-        error: response.message || "Gagal memproses request internal API.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            generate_text_to_image: "/?action=generate&prompt=A+cute+anime+cat+in+cyberpunk+city&style=Ghibli+Anime",
+            generate_image_to_image:
+              "/?action=generate&prompt=Turn+into+action+figure&image=https://example.com/photo.jpg&model=internal_actionfigure",
+            claim: "/?action=claim&coins=10&android_id=0666b2e8da418dfa",
+            status: "/?action=status&job_id=2210f77a-d5eb-449a-b7d7-abeb151ed793",
+            models: "/?action=models",
+            profile: "/?action=profile&android_id=0666b2e8da418dfa",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      action: action,
-      error: error?.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new Dalle4AI();
+    try {
+      let response;
+      switch (action) {
+        case "generate":
+          response = await api.generate(params);
+          break;
+        case "claim":
+          response = await api.claim(params);
+          break;
+        case "status":
+          response = await api.status(params);
+          break;
+        case "models":
+          response = await api.models(params);
+          break;
+        case "profile":
+          response = await api.profile(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: '${action}'.`,
+            valid_actions: validActions,
+          });
+      }
+      if (response && response.status === "error") {
+        return res.status(400).json({
+          status: false,
+          action: action,
+          error: response.message || "Gagal memproses request internal API.",
+        });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        action: action,
+        error: error?.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

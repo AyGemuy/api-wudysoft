@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 const fdroid = {
@@ -56,27 +54,35 @@ const fdroid = {
     };
   },
 };
-async function handler(req, res) {
-  const { type, q, url } = req.method === "GET" ? req.query : req.body;
-  try {
-    if (type === "search" && q) {
-      const searchResult = await fdroid.search(q);
-      return res.status(200).json(searchResult);
+export default {
+  name: "fdroid",
+  aliases: [],
+  description: "Fdroid (sumber: search.f-droid.org)",
+  category: "tools",
+  example: "/api/tools/fdroid",
+  required: [],
+  optional: ["type", "q", "url"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/fdroid",
+  async execute({ type, q, url, req, res }) {
+    try {
+      if (type === "search" && q) {
+        const searchResult = await fdroid.search(q);
+        return res.status(200).json(searchResult);
+      }
+      if (type === "package" && url) {
+        const packageDetails = await fdroid.package(url);
+        return res.status(200).json(packageDetails);
+      }
+      return res.status(400).json({
+        error:
+          "Invalid query parameters. Please specify 'type' as 'search' with 'q' parameter, or 'type' as 'package' with 'url' parameter.",
+      });
+    } catch (error) {
+      console.error("F-Droid API error:", error);
+      return res.status(500).json({
+        error: "Failed to fetch data from F-Droid service.",
+      });
     }
-    if (type === "package" && url) {
-      const packageDetails = await fdroid.package(url);
-      return res.status(200).json(packageDetails);
-    }
-    return res.status(400).json({
-      error:
-        "Invalid query parameters. Please specify 'type' as 'search' with 'q' parameter, or 'type' as 'package' with 'url' parameter.",
-    });
-  } catch (error) {
-    console.error("F-Droid API error:", error);
-    return res.status(500).json({
-      error: "Failed to fetch data from F-Droid service.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 const IdeaGenerator = async (prompt) => {
   try {
     const response = await fetch("https://www.ideagenerator.ai/api/generate", {
@@ -32,16 +30,23 @@ const IdeaGenerator = async (prompt) => {
     return "";
   }
 };
-async function handler(req, res) {
-  const { prompt } = req.method === "GET" ? req.query : req.body;
-  if (!prompt)
-    return res.status(400).json({
-      message: "No prompt provided",
+export default {
+  name: "idea-generator",
+  aliases: [],
+  description: "Idea Generator (sumber: ideagenerator.ai)",
+  category: "ai",
+  example: "/api/ai/idea-generator?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/idea-generator",
+  async execute({ prompt, req, res }) {
+    if (!prompt)
+      return res.status(400).json({
+        message: "No prompt provided",
+      });
+    const result = await IdeaGenerator(prompt);
+    return res.status(200).json({
+      result: typeof result === "object" ? result : result,
     });
-  const result = await IdeaGenerator(prompt);
-  return res.status(200).json({
-    result: typeof result === "object" ? result : result,
-  });
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

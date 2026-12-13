@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class TenMinuteMail {
@@ -146,56 +144,65 @@ class TenMinuteMail {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["create", "message"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/?action=create",
-      },
-    });
-  }
-  const api = new TenMinuteMail();
-  try {
-    let response;
-    switch (action) {
-      case "create":
-        response = await api.create(params);
-        break;
-      case "message":
-        if (!params.state) {
+export default {
+  name: "v32",
+  aliases: [],
+  description: "V32 (sumber: 10minutemail.com)",
+  category: "mails",
+  example: "/api/mails/v32?action=create",
+  required: ["action"],
+  optional: ["state"],
+  options: { action: ["create", "message"] },
+  methods: ["GET", "POST"],
+  path: "/api/mails/v32",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["create", "message"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/?action=create",
+        },
+      });
+    }
+    const api = new TenMinuteMail();
+    try {
+      let response;
+      switch (action) {
+        case "create":
+          response = await api.create(params);
+          break;
+        case "message":
+          if (!params.state) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'state' wajib diisi untuk action 'message'.",
+            });
+          }
+          response = await api.message(params);
+          break;
+        default:
           return res.status(400).json({
             status: false,
-            error: "Parameter 'state' wajib diisi untuk action 'message'.",
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
           });
-        }
-        response = await api.message(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
+      }
+      return res.status(200).json({
+        action: action,
+        status: true,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server atau target website.",
+        error: error.message || "Unknown Error",
+      });
     }
-    return res.status(200).json({
-      action: action,
-      status: true,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server atau target website.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

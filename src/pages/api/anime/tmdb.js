@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import ApiKey from "@/config/api-key";
 class TMDB {
@@ -374,101 +372,110 @@ class TMDB {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["search", "home", "discover", "trending", "detail", "stream"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          home: "/tmdb?action=home&type=movie",
-          search: "/tmdb?action=search&query=avengers&detail=true",
-          stream: "/tmdb?action=stream&type=tv&id=1399&season=1&episode=1",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new TMDB();
-  const parseBool = (val) => val === true || val === "true";
-  if (params.detail !== undefined) params.detail = parseBool(params.detail);
-  if (params.stream !== undefined) params.stream = parseBool(params.stream);
-  if (params.limit) params.limit = parseInt(params.limit, 10);
-  try {
-    let response;
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk search.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "home":
-        response = await api.home(params);
-        break;
-      case "discover":
-        response = await api.discover(params);
-        break;
-      case "trending":
-        response = await api.trending(params);
-        break;
-      case "detail":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi untuk melihat detail.",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      case "stream":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi untuk mendapatkan stream link.",
-          });
-        }
-        response = await api.stream(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (response?.error) {
-      return res.status(500).json({
+export default {
+  name: "tmdb",
+  aliases: [],
+  description: "Tmdb (sumber: api.themoviedb.org)",
+  category: "anime",
+  example: "/api/anime/tmdb?action=search",
+  required: ["action"],
+  optional: ["detail", "stream", "limit", "query", "id"],
+  options: { action: ["search", "home", "discover", "trending", "detail", "stream"] },
+  methods: ["GET", "POST"],
+  path: "/api/anime/tmdb",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["search", "home", "discover", "trending", "detail", "stream"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action: action,
-        message: response.message || "Gagal mengambil data dari TMDB.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            home: "/tmdb?action=home&type=movie",
+            search: "/tmdb?action=search&query=avengers&detail=true",
+            stream: "/tmdb?action=stream&type=tv&id=1399&season=1&episode=1",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      result: response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server api wrapper.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new TMDB();
+    const parseBool = (val) => val === true || val === "true";
+    if (params.detail !== undefined) params.detail = parseBool(params.detail);
+    if (params.stream !== undefined) params.stream = parseBool(params.stream);
+    if (params.limit) params.limit = parseInt(params.limit, 10);
+    try {
+      let response;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk search.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "home":
+          response = await api.home(params);
+          break;
+        case "discover":
+          response = await api.discover(params);
+          break;
+        case "trending":
+          response = await api.trending(params);
+          break;
+        case "detail":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi untuk melihat detail.",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        case "stream":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi untuk mendapatkan stream link.",
+            });
+          }
+          response = await api.stream(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (response?.error) {
+        return res.status(500).json({
+          status: false,
+          action: action,
+          message: response.message || "Gagal mengambil data dari TMDB.",
+        });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        result: response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server api wrapper.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

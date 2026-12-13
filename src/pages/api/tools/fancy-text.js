@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 class Lunicode {
   constructor() {
     for (var i in ((this.tools = {
@@ -3025,47 +3023,56 @@ function FontListV2() {
     },
   ];
 }
-async function handler(req, res) {
-  const { version = "2", text = "", type, action = "search" } = req.method === "GET" ? req.query : req.body;
-  try {
-    let result;
-    switch (action) {
-      case "list":
-        result = version === "2" ? await FontListV2() : await FontList(text);
-        break;
-      case "search":
-        if (!text || type === undefined) {
+export default {
+  name: "fancy-text",
+  aliases: [],
+  description: "Fancy Text (sumber: thefancytext.com)",
+  category: "tools",
+  example: "/api/tools/fancy-text",
+  required: [],
+  optional: ["version", "text", "type", "action"],
+  options: { action: ["list", "search"] },
+  methods: ["GET", "POST"],
+  path: "/api/tools/fancy-text",
+  async execute({ version = "2", text = "", type, action = "search", req, res }) {
+    try {
+      let result;
+      switch (action) {
+        case "list":
+          result = version === "2" ? await FontListV2() : await FontList(text);
+          break;
+        case "search":
+          if (!text || type === undefined) {
+            return res.status(400).json({
+              error: "Text and type are required for search action",
+            });
+          }
+          const typeNumber = parseInt(type, 10);
+          if (isNaN(typeNumber)) {
+            return res.status(400).json({
+              error: "Type must be a valid number",
+            });
+          }
+          result = version === "2" ? await FancyTextV2(text, typeNumber) : await FancyText(text, typeNumber);
+          break;
+        default:
           return res.status(400).json({
-            error: "Text and type are required for search action",
+            error: "Invalid action. Please specify 'search' or 'list'.",
           });
-        }
-        const typeNumber = parseInt(type, 10);
-        if (isNaN(typeNumber)) {
-          return res.status(400).json({
-            error: "Type must be a valid number",
-          });
-        }
-        result = version === "2" ? await FancyTextV2(text, typeNumber) : await FancyText(text, typeNumber);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action. Please specify 'search' or 'list'.",
-        });
+      }
+      return res.status(200).json({
+        result:
+          typeof result === "object"
+            ? result
+            : {
+                value: result,
+              },
+      });
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: "Internal Server Error",
+      });
     }
-    return res.status(200).json({
-      result:
-        typeof result === "object"
-          ? result
-          : {
-              value: result,
-            },
-    });
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

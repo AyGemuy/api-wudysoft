@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 async function fbdown(url) {
   try {
@@ -22,14 +20,21 @@ async function fbdown(url) {
     return (console.error("Error:", error.message), null);
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url)
-    return res.status(400).json({
-      message: "No url provided",
-    });
-  const result = await fbdown(url);
-  return res.status(200).json(typeof result === "object" ? result : result);
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "facebook-v3",
+  aliases: [],
+  description: "Facebook V3 (sumber: fdown.net)",
+  category: "download",
+  example: "/api/download/facebook/v3?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/facebook/v3",
+  async execute({ url, req, res }) {
+    if (!url)
+      return res.status(400).json({
+        message: "No url provided",
+      });
+    const result = await fbdown(url);
+    return res.status(200).json(typeof result === "object" ? result : result);
+  },
+};

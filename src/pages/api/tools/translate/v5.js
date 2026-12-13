@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class Transcat {
@@ -161,42 +159,50 @@ class Transcat {
     return this.languages;
   }
 }
-async function handler(req, res) {
-  const { action, text, sourceLang, targetLang } = req.query;
-  try {
-    const transcat = new Transcat();
-    switch (action) {
-      case "check":
-        if (!text) {
+export default {
+  name: "translate-v5",
+  aliases: [],
+  description: "Translate V5 (sumber: translatecat.com)",
+  category: "tools",
+  example: "/api/tools/translate/v5",
+  required: [],
+  methods: ["GET"],
+  path: "/api/tools/translate/v5",
+  async execute({ req, res }) {
+    const { action, text, sourceLang, targetLang } = req.query;
+    try {
+      const transcat = new Transcat();
+      switch (action) {
+        case "check":
+          if (!text) {
+            return res.status(400).json({
+              success: false,
+              error: "Teks diperlukan untuk terjemahan.",
+            });
+          }
+          const translation = await transcat.check(text, sourceLang, targetLang);
+          return res.status(200).json({
+            success: true,
+            translation: translation,
+          });
+        case "langs":
+          const langs = transcat.getLangs();
+          return res.status(200).json({
+            success: true,
+            langs: langs,
+          });
+        default:
           return res.status(400).json({
             success: false,
-            error: "Teks diperlukan untuk terjemahan.",
+            error: "Aksi tidak valid.",
           });
-        }
-        const translation = await transcat.check(text, sourceLang, targetLang);
-        return res.status(200).json({
-          success: true,
-          translation: translation,
-        });
-      case "langs":
-        const langs = transcat.getLangs();
-        return res.status(200).json({
-          success: true,
-          langs: langs,
-        });
-      default:
-        return res.status(400).json({
-          success: false,
-          error: "Aksi tidak valid.",
-        });
+      }
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        success: false,
+        error: error.message,
+      });
     }
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

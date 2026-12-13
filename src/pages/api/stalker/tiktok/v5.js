@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class TikTokLiveCount {
   constructor() {
@@ -43,22 +41,29 @@ class TikTokLiveCount {
     }
   }
 }
-async function handler(req, res) {
-  const { username } = req.method === "GET" ? req.query : req.body;
-  if (!username) {
-    return res.status(400).json({
-      error: "username is required",
-    });
-  }
-  try {
-    const downloader = new TikTokLiveCount();
-    const result = await downloader.search(username);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "tiktok-v5",
+  aliases: [],
+  description: "Tiktok V5 (sumber: tiktoklivecount.com)",
+  category: "stalker",
+  example: "/api/stalker/tiktok/v5?username=Wudysoft",
+  required: ["username"],
+  methods: ["GET", "POST"],
+  path: "/api/stalker/tiktok/v5",
+  async execute({ username, req, res }) {
+    if (!username) {
+      return res.status(400).json({
+        error: "username is required",
+      });
+    }
+    try {
+      const downloader = new TikTokLiveCount();
+      const result = await downloader.search(username);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

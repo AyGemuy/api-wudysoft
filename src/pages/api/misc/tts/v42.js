@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 const KEY = "0x4AAAAAABL7dEKVA5-OlS1S";
@@ -969,43 +967,52 @@ class VoiceClient {
     return find_voice(query, opts);
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' required",
-      actions: ["generate", "voice_list"],
-    });
-  }
-  const api = new VoiceClient();
-  try {
-    let result;
-    switch (action) {
-      case "generate":
-        if (!params.text) {
-          return res.status(400).json({
-            error: "Parameter 'text' required for action 'generate'",
-          });
-        }
-        result = await api.generate(params);
-        break;
-      case "voice_list":
-        result = api.voice_list(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}`,
-          valid_actions: ["generate", "voice_list"],
-        });
+export default {
+  name: "tts-v42",
+  aliases: [],
+  description: "Tts V42 (sumber: api.aivoicelab.net)",
+  category: "misc",
+  example: "/api/misc/tts/v42?action=generate",
+  required: ["action"],
+  optional: ["text"],
+  options: { action: ["generate", "voice_list"] },
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v42",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' required",
+        actions: ["generate", "voice_list"],
+      });
     }
-    return res.status(200).json(result);
-  } catch (e) {
-    console.error(`[API ERROR] Action '${action}':`, e?.message);
-    return res.status(500).json({
-      status: false,
-      error: e?.message || "Internal server error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new VoiceClient();
+    try {
+      let result;
+      switch (action) {
+        case "generate":
+          if (!params.text) {
+            return res.status(400).json({
+              error: "Parameter 'text' required for action 'generate'",
+            });
+          }
+          result = await api.generate(params);
+          break;
+        case "voice_list":
+          result = api.voice_list(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}`,
+            valid_actions: ["generate", "voice_list"],
+          });
+      }
+      return res.status(200).json(result);
+    } catch (e) {
+      console.error(`[API ERROR] Action '${action}':`, e?.message);
+      return res.status(500).json({
+        status: false,
+        error: e?.message || "Internal server error",
+      });
+    }
+  },
+};

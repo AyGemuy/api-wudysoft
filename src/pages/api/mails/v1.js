@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Inboxes {
   constructor() {
@@ -68,33 +66,42 @@ class Inboxes {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "POST" ? req.body : req.query;
-  if (!action)
-    return res.status(400).json({
-      error: "Action is required. Available actions: create, message",
-    });
-  try {
-    const inboxes = new Inboxes();
-    let result;
-    switch (action) {
-      case "create":
-        result = await inboxes.create(params);
-        break;
-      case "message":
-        result = await inboxes.message(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Action is required. Available actions: create, message",
-        });
+export default {
+  name: "v1",
+  aliases: [],
+  description: "V1 (sumber: inboxes.com)",
+  category: "mails",
+  example: "/api/mails/v1?action=create",
+  required: ["action"],
+  options: { action: ["create", "message"] },
+  methods: ["GET", "POST"],
+  path: "/api/mails/v1",
+  async execute({ req, res }) {
+    const { action, ...params } = req.method === "POST" ? req.body : req.query;
+    if (!action)
+      return res.status(400).json({
+        error: "Action is required. Available actions: create, message",
+      });
+    try {
+      const inboxes = new Inboxes();
+      let result;
+      switch (action) {
+        case "create":
+          result = await inboxes.create(params);
+          break;
+        case "message":
+          result = await inboxes.message(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: "Action is required. Available actions: create, message",
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

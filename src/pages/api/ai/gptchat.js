@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const FREE_MODELS = ["google/gemini-2.5-flash-lite", "google/gemma-3-27b-it", "google/gemma-3-27b-it:free"];
 const DEFAULT_MODEL = "google/gemini-2.5-flash-lite";
@@ -139,23 +137,30 @@ class GptChat {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "Parameter 'prompt' diperlukan",
-    });
-  }
-  const api = new GptChat();
-  try {
-    const data = await api.chat(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "gptchat",
+  aliases: [],
+  description: "Gptchat (sumber: damp-haze-65c3.malika-zahrane-1958.workers.dev)",
+  category: "ai",
+  example: "/api/ai/gptchat?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/gptchat",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "Parameter 'prompt' diperlukan",
+      });
+    }
+    const api = new GptChat();
+    try {
+      const data = await api.chat(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

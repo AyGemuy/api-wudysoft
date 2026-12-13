@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 class YolloAI {
@@ -435,69 +433,78 @@ class YolloAI {
     throw new Error("Timeout waiting for image generation");
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      actions: ["search", "chat", "upload", "status"],
-    });
-  }
-  const api = new YolloAI();
-  try {
-    let response;
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "chat":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'chat'.",
-          });
-        }
-        response = await api.chat(params);
-        break;
-      case "upload":
-        const mediaFile = params.image || params.media;
-        if (!mediaFile) {
-          return res.status(400).json({
-            error: "Parameter 'image' atau 'media' wajib diisi untuk action 'upload'.",
-          });
-        }
-        const url = await api.upload(mediaFile, params.token);
-        response = {
-          token: params.token || api.token,
-          data: url,
-        };
-        break;
-      case "status":
-        if (!params.taskId) {
-          return res.status(400).json({
-            error: "Parameter 'taskId' wajib diisi untuk action 'status'.",
-          });
-        }
-        response = await api.checkStatus(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: ["search", "chat", "upload", "status"],
-        });
+export default {
+  name: "yollo",
+  aliases: [],
+  description: "Yollo (sumber: yollo.ai)",
+  category: "ai",
+  example: "/api/ai/yollo?action=search",
+  required: ["action"],
+  optional: ["query", "prompt", "image", "media", "token", "taskId"],
+  options: { action: ["search", "chat", "upload", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/yollo",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        actions: ["search", "chat", "upload", "status"],
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new YolloAI();
+    try {
+      let response;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "chat":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'chat'.",
+            });
+          }
+          response = await api.chat(params);
+          break;
+        case "upload":
+          const mediaFile = params.image || params.media;
+          if (!mediaFile) {
+            return res.status(400).json({
+              error: "Parameter 'image' atau 'media' wajib diisi untuk action 'upload'.",
+            });
+          }
+          const url = await api.upload(mediaFile, params.token);
+          response = {
+            token: params.token || api.token,
+            data: url,
+          };
+          break;
+        case "status":
+          if (!params.taskId) {
+            return res.status(400).json({
+              error: "Parameter 'taskId' wajib diisi untuk action 'status'.",
+            });
+          }
+          response = await api.checkStatus(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: ["search", "chat", "upload", "status"],
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

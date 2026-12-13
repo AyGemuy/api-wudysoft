@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class MX {
   constructor(apiKey = "1fa457017b5da4afa11cec83fa21034d") {
@@ -370,54 +368,61 @@ class MX {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      success: false,
-      error: "Parameter 'action' wajib",
-    });
-  }
-  const api = new MX();
-  try {
-    const actions = {
-      match: () => api.match(params),
-      matchLyrics: () => api.matchLyrics(params),
-      matchSub: () => api.matchSub(params),
-      lyrics: () => api.lyrics(params),
-      track: () => api.track(params),
-      mood: () => api.mood(params),
-      sub: () => api.sub(params),
-      richsync: () => api.richsync(params),
-      snippet: () => api.snippet(params),
-      search: () => api.search(params),
-      transLyrics: () => api.transLyrics(params),
-      transSub: () => api.transSub(params),
-      artist: () => api.artist(params),
-      albums: () => api.albums(params),
-      searchArtist: () => api.searchArtist(params),
-      album: () => api.album(params),
-      albumTracks: () => api.albumTracks(params),
-      chartTracks: () => api.chartTracks(params),
-      chartArtists: () => api.chartArtists(params),
-      genres: () => api.genres(),
-    };
-    if (!actions[action]) {
+export default {
+  name: "musixmatch",
+  aliases: [],
+  description: "Musixmatch (sumber: api.musixmatch.com)",
+  category: "search",
+  example: "/api/search/musixmatch?action=test",
+  required: ["action"],
+  methods: ["GET", "POST"],
+  path: "/api/search/musixmatch",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
       return res.status(400).json({
         success: false,
-        error: `Action '${action}' tidak valid`,
-        available: Object.keys(actions),
+        error: "Parameter 'action' wajib",
       });
     }
-    const result = await actions[action]();
-    return res.status(result.success ? 200 : 400).json(result);
-  } catch (error) {
-    console.error(`[MX ERROR] ${action}:`, error);
-    return res.status(500).json({
-      success: false,
-      error: error.message || "Internal server error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new MX();
+    try {
+      const actions = {
+        match: () => api.match(params),
+        matchLyrics: () => api.matchLyrics(params),
+        matchSub: () => api.matchSub(params),
+        lyrics: () => api.lyrics(params),
+        track: () => api.track(params),
+        mood: () => api.mood(params),
+        sub: () => api.sub(params),
+        richsync: () => api.richsync(params),
+        snippet: () => api.snippet(params),
+        search: () => api.search(params),
+        transLyrics: () => api.transLyrics(params),
+        transSub: () => api.transSub(params),
+        artist: () => api.artist(params),
+        albums: () => api.albums(params),
+        searchArtist: () => api.searchArtist(params),
+        album: () => api.album(params),
+        albumTracks: () => api.albumTracks(params),
+        chartTracks: () => api.chartTracks(params),
+        chartArtists: () => api.chartArtists(params),
+        genres: () => api.genres(),
+      };
+      if (!actions[action]) {
+        return res.status(400).json({
+          success: false,
+          error: `Action '${action}' tidak valid`,
+          available: Object.keys(actions),
+        });
+      }
+      const result = await actions[action]();
+      return res.status(result.success ? 200 : 400).json(result);
+    } catch (error) {
+      console.error(`[MX ERROR] ${action}:`, error);
+      return res.status(500).json({
+        success: false,
+        error: error.message || "Internal server error",
+      });
+    }
+  },
+};

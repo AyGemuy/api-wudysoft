@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { wrapper } from "axios-cookiejar-support";
 import { CookieJar } from "tough-cookie";
@@ -204,24 +202,31 @@ class ImageUpscalingReImagine {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "Parameter 'prompt' diperlukan",
-    });
-  }
-  const api = new ImageUpscalingReImagine();
-  try {
-    const result = await api.generate(params);
-    res.setHeader("Content-Type", result.contentType);
-    return res.status(200).send(result.result);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "img2img-ghibli-v15",
+  aliases: [],
+  description: "Img2img Ghibli V15 (sumber: image-upscaling.net)",
+  category: "ai",
+  example: "/api/ai/img2img/ghibli/v15?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/img2img/ghibli/v15",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "Parameter 'prompt' diperlukan",
+      });
+    }
+    const api = new ImageUpscalingReImagine();
+    try {
+      const result = await api.generate(params);
+      res.setHeader("Content-Type", result.contentType);
+      return res.status(200).send(result.result);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

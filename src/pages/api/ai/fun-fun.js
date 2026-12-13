@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { wrapper } from "axios-cookiejar-support";
 import { CookieJar } from "tough-cookie";
@@ -509,59 +507,68 @@ class FunFunArt {
     });
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action (txt2img, img2img, or status) is required.",
-    });
-  }
-  const funfun = new FunFunArt();
-  try {
-    console.log("[API Route] Authenticating FunFunArt instance...");
-    await funfun.authenticate();
-    console.log("[API Route] FunFunArt instance authenticated.");
-    switch (action) {
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt is required for 'txt2img' action (text-to-image generation).",
-          });
-        }
-        console.log(`[API Route] Calling txt2img with prompt: "${params.prompt.substring(0, 50)}..."`);
-        const txt2imgResponse = await funfun.txt2img(params);
-        return res.status(200).json(txt2imgResponse);
-      case "img2img":
-        if (!params.imageUrl || !params.prompt) {
-          return res.status(400).json({
-            error: "imageUrl and prompt are required for 'img2img' action (image-to-image generation).",
-          });
-        }
-        console.log(
-          `[API Route] Calling img2img with imageUrl: "${params.imageUrl.substring(0, 50)}..." and prompt: "${params.prompt.substring(0, 50)}..."`
-        );
-        const img2imgResponse = await funfun.img2img(params);
-        return res.status(200).json(img2imgResponse);
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "task_id is required for 'status' action.",
-          });
-        }
-        console.log(`[API Route] Calling status for task_id: ${params.task_id.substring(0, 30)}...`);
-        const statusResponse = await funfun.status(params);
-        return res.status(200).json(statusResponse);
-      default:
-        return res.status(400).json({
-          error: "Invalid action. Supported actions are 'txt2img', 'img2img', and 'status'.",
-        });
+export default {
+  name: "fun-fun",
+  aliases: [],
+  description: "Fun Fun (sumber: funfun.art)",
+  category: "ai",
+  example: "/api/ai/fun-fun?action=txt2img",
+  required: ["action"],
+  optional: ["prompt", "imageUrl", "task_id"],
+  options: { action: ["txt2img", "img2img", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/fun-fun",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action (txt2img, img2img, or status) is required.",
+      });
     }
-  } catch (error) {
-    console.error("[API Route] Error during FunFunArt operation:", error);
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const funfun = new FunFunArt();
+    try {
+      console.log("[API Route] Authenticating FunFunArt instance...");
+      await funfun.authenticate();
+      console.log("[API Route] FunFunArt instance authenticated.");
+      switch (action) {
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt is required for 'txt2img' action (text-to-image generation).",
+            });
+          }
+          console.log(`[API Route] Calling txt2img with prompt: "${params.prompt.substring(0, 50)}..."`);
+          const txt2imgResponse = await funfun.txt2img(params);
+          return res.status(200).json(txt2imgResponse);
+        case "img2img":
+          if (!params.imageUrl || !params.prompt) {
+            return res.status(400).json({
+              error: "imageUrl and prompt are required for 'img2img' action (image-to-image generation).",
+            });
+          }
+          console.log(
+            `[API Route] Calling img2img with imageUrl: "${params.imageUrl.substring(0, 50)}..." and prompt: "${params.prompt.substring(0, 50)}..."`
+          );
+          const img2imgResponse = await funfun.img2img(params);
+          return res.status(200).json(img2imgResponse);
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "task_id is required for 'status' action.",
+            });
+          }
+          console.log(`[API Route] Calling status for task_id: ${params.task_id.substring(0, 30)}...`);
+          const statusResponse = await funfun.status(params);
+          return res.status(200).json(statusResponse);
+        default:
+          return res.status(400).json({
+            error: "Invalid action. Supported actions are 'txt2img', 'img2img', and 'status'.",
+          });
+      }
+    } catch (error) {
+      console.error("[API Route] Error during FunFunArt operation:", error);
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

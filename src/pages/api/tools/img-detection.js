@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 class SightEngineClient {
@@ -121,23 +119,30 @@ class SightEngineClient {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.image) {
-    return res.status(400).json({
-      error: "Parameter 'image' diperlukan",
-    });
-  }
-  const api = new SightEngineClient();
-  try {
-    const data = await api.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "img-detection",
+  aliases: [],
+  description: "Img Detection (sumber: api.sightengine.com)",
+  category: "tools",
+  example: "/api/tools/img-detection?image=test",
+  required: ["image"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/img-detection",
+  async execute({ req, res, ...params }) {
+    if (!params.image) {
+      return res.status(400).json({
+        error: "Parameter 'image' diperlukan",
+      });
+    }
+    const api = new SightEngineClient();
+    try {
+      const data = await api.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

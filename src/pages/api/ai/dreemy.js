@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 class DreemyAI {
@@ -463,107 +461,134 @@ class DreemyAI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["generate", "status", "search", "videos"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          generate: "/?action=generate&mode=image&prompt=Cute girl",
-          status: "/?action=status&mode=image&id=2968532",
-          search: "/?action=search&keyword=Spicy",
-          videos: "/?action=videos",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new DreemyAI();
-  try {
-    let response;
-    switch (action) {
-      case "generate":
-        response = await api.generate({
-          state: params.state,
-          mode: params.mode || "image",
-          prompt: params.prompt,
-          image: params.image,
-          ...params,
-        });
-        break;
-      case "status": {
-        const id = params.id || params.ids || params.resultIds || params.jobIds;
-        if (!id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' (atau 'resultIds'/'jobIds') wajib diisi untuk action 'status'.",
-          });
-        }
-        response = await api.status({
-          state: params.state,
-          mode: params.mode || "image",
-          id: id,
-          ...params,
-        });
-        break;
-      }
-      case "search":
-        response = await api.search_models({
-          state: params.state,
-          keyword: params.keyword || params.word || "",
-          page_no: params.page_no || params.page,
-          page_size: params.page_size,
-          sort_column: params.sort_column,
-          sort_type: params.sort_type,
-          category: params.category,
-          ...params,
-        });
-        break;
-      case "videos":
-        response = await api.get_my_videos({
-          state: params.state,
-          page_no: params.page_no || params.page,
-          page_size: params.page_size,
-          scene: params.scene,
-          ...params,
-        });
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak dikenali: '${action}'.`,
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "dreemy",
+  aliases: [],
+  description: "Dreemy (sumber: dreemy.ai)",
+  category: "ai",
+  example: "/api/ai/dreemy?action=generate",
+  required: ["action"],
+  optional: [
+    "state",
+    "mode",
+    "prompt",
+    "image",
+    "id",
+    "ids",
+    "resultIds",
+    "jobIds",
+    "keyword",
+    "word",
+    "page_no",
+    "page",
+    "page_size",
+    "sort_column",
+    "sort_type",
+    "category",
+    "scene",
+  ],
+  options: { action: ["generate", "status", "search", "videos"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/dreemy",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["generate", "status", "search", "videos"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action: action,
-        error: "Tidak menerima respons yang valid dari server target.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            generate: "/?action=generate&mode=image&prompt=Cute girl",
+            status: "/?action=status&mode=image&id=2968532",
+            search: "/?action=search&keyword=Spicy",
+            videos: "/?action=videos",
+          },
+        },
       });
     }
-    return res.status(response.status ? 200 : 400).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server atau target API.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new DreemyAI();
+    try {
+      let response;
+      switch (action) {
+        case "generate":
+          response = await api.generate({
+            state: params.state,
+            mode: params.mode || "image",
+            prompt: params.prompt,
+            image: params.image,
+            ...params,
+          });
+          break;
+        case "status": {
+          const id = params.id || params.ids || params.resultIds || params.jobIds;
+          if (!id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' (atau 'resultIds'/'jobIds') wajib diisi untuk action 'status'.",
+            });
+          }
+          response = await api.status({
+            state: params.state,
+            mode: params.mode || "image",
+            id: id,
+            ...params,
+          });
+          break;
+        }
+        case "search":
+          response = await api.search_models({
+            state: params.state,
+            keyword: params.keyword || params.word || "",
+            page_no: params.page_no || params.page,
+            page_size: params.page_size,
+            sort_column: params.sort_column,
+            sort_type: params.sort_type,
+            category: params.category,
+            ...params,
+          });
+          break;
+        case "videos":
+          response = await api.get_my_videos({
+            state: params.state,
+            page_no: params.page_no || params.page,
+            page_size: params.page_size,
+            scene: params.scene,
+            ...params,
+          });
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak dikenali: '${action}'.`,
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: "Tidak menerima respons yang valid dari server target.",
+        });
+      }
+      return res.status(response.status ? 200 : 400).json({
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server atau target API.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

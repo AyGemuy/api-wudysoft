@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class LineStickerSearch {
   constructor() {
@@ -34,21 +32,29 @@ class LineStickerSearch {
     }
   }
 }
-async function handler(req, res) {
-  const { query = "Bear", offset = 0, limit = 36 } = req.method === "GET" ? req.query : req.body;
-  const stickerSearch = new LineStickerSearch();
-  try {
-    const data = await stickerSearch.search({
-      query: query,
-      offset: offset,
-      limit: limit,
-    });
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "lines-v1",
+  aliases: [],
+  description: "Lines V1 (sumber: store.line.me)",
+  category: "sticker",
+  example: "/api/sticker/lines/v1",
+  required: [],
+  optional: ["query", "offset", "limit"],
+  methods: ["GET", "POST"],
+  path: "/api/sticker/lines/v1",
+  async execute({ query = "Bear", offset = 0, limit = 36, req, res }) {
+    const stickerSearch = new LineStickerSearch();
+    try {
+      const data = await stickerSearch.search({
+        query: query,
+        offset: offset,
+        limit: limit,
+      });
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import ApiKey from "@/config/api-key";
 class Perplexity {
@@ -271,68 +269,70 @@ class Perplexity {
     });
   }
 }
-async function handler(req, res) {
-  const {
-    action,
-    prompt,
-    messages,
-    model = "sonar",
-    temperature = 0.7,
-    stream = false,
-  } = req.method === "GET" ? req.query : req.body;
-  try {
-    const perplexity = new Perplexity();
-    switch (action) {
-      case "chat": {
-        const chatMessages = messages ?? [
-          {
-            role: "user",
-            content: prompt,
-          },
-        ];
-        if (!chatMessages || !Array.isArray(chatMessages) || chatMessages.length === 0) {
+export default {
+  name: "perplexity-v1",
+  aliases: [],
+  description: "Perplexity V1 (sumber: api.perplexity.ai)",
+  category: "ai",
+  example: "/api/ai/perplexity/v1",
+  required: [],
+  optional: ["action", "prompt", "messages", "model", "temperature", "stream"],
+  options: { action: ["chat", "models"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/perplexity/v1",
+  async execute({ action, prompt, messages, model = "sonar", temperature = 0.7, stream = false, req, res }) {
+    try {
+      const perplexity = new Perplexity();
+      switch (action) {
+        case "chat": {
+          const chatMessages = messages ?? [
+            {
+              role: "user",
+              content: prompt,
+            },
+          ];
+          if (!chatMessages || !Array.isArray(chatMessages) || chatMessages.length === 0) {
+            return res.status(400).json({
+              status: false,
+              message: "Messages atau prompt diperlukan",
+            });
+          }
+          if (stream) {
+            res.setHeader("Content-Type", "text/event-stream");
+            res.setHeader("Cache-Control", "no-cache");
+            res.setHeader("Connection", "keep-alive");
+            await perplexity.stream(chatMessages, model, temperature, (chunk) => {
+              res.write(
+                `data: ${JSON.stringify({
+                  chunk: chunk,
+                })}\n\n`
+              );
+            });
+            res.end();
+          } else {
+            const response = await perplexity.chat(chatMessages, model, temperature);
+            return res.status(200).json(response);
+          }
+          break;
+        }
+        case "models": {
+          const models = perplexity.getAvailableModels();
+          return res.status(200).json({
+            status: true,
+            models: models,
+          });
+        }
+        default:
           return res.status(400).json({
             status: false,
-            message: "Messages atau prompt diperlukan",
+            message: "Action tidak valid",
           });
-        }
-        if (stream) {
-          res.setHeader("Content-Type", "text/event-stream");
-          res.setHeader("Cache-Control", "no-cache");
-          res.setHeader("Connection", "keep-alive");
-          await perplexity.stream(chatMessages, model, temperature, (chunk) => {
-            res.write(
-              `data: ${JSON.stringify({
-                chunk: chunk,
-              })}\n\n`
-            );
-          });
-          res.end();
-        } else {
-          const response = await perplexity.chat(chatMessages, model, temperature);
-          return res.status(200).json(response);
-        }
-        break;
       }
-      case "models": {
-        const models = perplexity.getAvailableModels();
-        return res.status(200).json({
-          status: true,
-          models: models,
-        });
-      }
-      default:
-        return res.status(400).json({
-          status: false,
-          message: "Action tidak valid",
-        });
+    } catch (error) {
+      return res.status(error.code || 500).json({
+        status: false,
+        message: error.message || "Internal Server Error",
+      });
     }
-  } catch (error) {
-    return res.status(error.code || 500).json({
-      status: false,
-      message: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

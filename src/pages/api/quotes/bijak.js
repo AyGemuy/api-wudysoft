@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 async function katabijak() {
   try {
     const url =
@@ -10,25 +8,33 @@ async function katabijak() {
     return [];
   }
 }
-async function handler(req, res) {
-  try {
-    const quotes = await katabijak();
-    if (quotes.length > 0) {
-      const filteredQuotes = quotes.split("\n").slice(1, -1);
-      const randomQuote = filteredQuotes[Math.floor(Math.random() * filteredQuotes.length)].slice(1, -2);
-      return res.status(200).json({
-        quote: randomQuote,
-      });
-    } else {
-      res.status(404).json({
-        error: "No quotes found",
+export default {
+  name: "bijak",
+  aliases: [],
+  description: "Bijak (sumber: raw.githubusercontent.com)",
+  category: "quotes",
+  example: "/api/quotes/bijak",
+  required: [],
+  methods: ["GET"],
+  path: "/api/quotes/bijak",
+  async execute({ req, res }) {
+    try {
+      const quotes = await katabijak();
+      if (quotes.length > 0) {
+        const filteredQuotes = quotes.split("\n").slice(1, -1);
+        const randomQuote = filteredQuotes[Math.floor(Math.random() * filteredQuotes.length)].slice(1, -2);
+        return res.status(200).json({
+          quote: randomQuote,
+        });
+      } else {
+        res.status(404).json({
+          error: "No quotes found",
+        });
+      }
+    } catch {
+      res.status(500).json({
+        error: "Internal Server Error",
       });
     }
-  } catch {
-    res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import CryptoJS from "crypto-js";
 import axios from "axios";
 class Aiease {
@@ -345,53 +343,62 @@ class Aiease {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "txt2img | img2img | style",
-      },
-    });
-  }
-  const aiease = new Aiease({
-    debug: true,
-  });
-  try {
-    let result;
-    switch (action) {
-      case "txt2img":
-      case "img2img":
-        if (!params.input) {
-          return res.status(400).json({
-            error: `Missing required field: input (required for ${action})`,
-          });
-        }
-        result = await aiease[action](params);
-        break;
-      case "style":
-        if (!params.type) {
-          return res.status(400).json({
-            error: "Missing required field: type (required for style)",
-          });
-        }
-        result = await aiease.getStyle(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: txt2img | img2img | style`,
-        });
+export default {
+  name: "image-ai-filter",
+  aliases: [],
+  description: "Image Ai Filter (sumber: aiease.ai)",
+  category: "ai",
+  example: "/api/ai/image/ai-filter?action=txt2img",
+  required: ["action"],
+  optional: ["input", "type"],
+  options: { action: ["txt2img", "img2img", "style"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/image/ai-filter",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "txt2img | img2img | style",
+        },
+      });
     }
-    return res.status(200).json({
-      success: true,
-      result: result,
+    const aiease = new Aiease({
+      debug: true,
     });
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      let result;
+      switch (action) {
+        case "txt2img":
+        case "img2img":
+          if (!params.input) {
+            return res.status(400).json({
+              error: `Missing required field: input (required for ${action})`,
+            });
+          }
+          result = await aiease[action](params);
+          break;
+        case "style":
+          if (!params.type) {
+            return res.status(400).json({
+              error: "Missing required field: type (required for style)",
+            });
+          }
+          result = await aiease.getStyle(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: txt2img | img2img | style`,
+          });
+      }
+      return res.status(200).json({
+        success: true,
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

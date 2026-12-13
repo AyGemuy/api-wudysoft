@@ -1,8 +1,7 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import * as cfg from "@/config/api";
+import { sleep } from "@/utils/time";
 const wudysoftApiClient = axios.create({
   baseURL: `https://${cfg.DOMAIN_URL}/api`,
 });
@@ -97,7 +96,7 @@ class WudysoftAPI {
     }
   }
 }
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 class Shockvue {
   constructor() {
     this.api = axios.create({
@@ -355,51 +354,60 @@ class Shockvue {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Paramenter 'action' wajib diisi.",
-    });
-  }
-  const api = new Shockvue();
-  try {
-    let response;
-    switch (action) {
-      case "register":
-        response = await api.register();
-        break;
-      case "generate":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Paramenter 'prompt' wajib diisi untuk action 'generate'.",
-          });
-        }
-        response = await api.generate(params);
-        break;
-      case "list_key":
-        response = await api.list_key();
-        break;
-      case "del_key":
-        if (!params.key) {
-          return res.status(400).json({
-            error: "Paramenter 'key' wajib diisi untuk action 'del_key'.",
-          });
-        }
-        response = await api.del_key(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'register', 'generate', 'list_key', 'del_key'.`,
-        });
+export default {
+  name: "sockvue",
+  aliases: [],
+  description: "Sockvue (sumber: xwlraklganiikvvqujuk.supabase.co)",
+  category: "ai",
+  example: "/api/ai/sockvue?action=register",
+  required: ["action"],
+  optional: ["prompt", "key"],
+  options: { action: ["register", "generate", "list_key", "del_key"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/sockvue",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Paramenter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new Shockvue();
+    try {
+      let response;
+      switch (action) {
+        case "register":
+          response = await api.register();
+          break;
+        case "generate":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Paramenter 'prompt' wajib diisi untuk action 'generate'.",
+            });
+          }
+          response = await api.generate(params);
+          break;
+        case "list_key":
+          response = await api.list_key();
+          break;
+        case "del_key":
+          if (!params.key) {
+            return res.status(400).json({
+              error: "Paramenter 'key' wajib diisi untuk action 'del_key'.",
+            });
+          }
+          response = await api.del_key(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'register', 'generate', 'list_key', 'del_key'.`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

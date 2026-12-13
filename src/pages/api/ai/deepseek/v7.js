@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import ApiKey from "@/config/api-key";
 class DeepseekChat {
@@ -113,24 +111,32 @@ class DeepseekChat {
     };
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const hasPrompt = params.prompt && params.prompt.trim().length > 0;
-  const hasMessages = Array.isArray(params.messages) && params.messages.length > 0;
-  if (!hasPrompt && !hasMessages) {
-    return res.status(400).json({
-      error: "Please provide either a 'prompt' or 'messages' array.",
-    });
-  }
-  try {
-    const api = new DeepseekChat();
-    const response = await api.chat(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "deepseek-v7",
+  aliases: [],
+  description: "Deepseek V7 (sumber: api.deepseek.com)",
+  category: "ai",
+  example: "/api/ai/deepseek/v7",
+  required: [],
+  optional: ["prompt", "messages"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/deepseek/v7",
+  async execute({ req, res, ...params }) {
+    const hasPrompt = params.prompt && params.prompt.trim().length > 0;
+    const hasMessages = Array.isArray(params.messages) && params.messages.length > 0;
+    if (!hasPrompt && !hasMessages) {
+      return res.status(400).json({
+        error: "Please provide either a 'prompt' or 'messages' array.",
+      });
+    }
+    try {
+      const api = new DeepseekChat();
+      const response = await api.chat(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

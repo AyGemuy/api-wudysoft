@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { randomBytes } from "crypto";
 const BASE = "https://trendswapapi.ezcomicbox.com/api";
@@ -168,41 +166,49 @@ class TrendSwap {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      supportedActions: ["models", "chat"],
-    });
-  }
-  const api = new TrendSwap();
-  try {
-    let response;
-    switch (action) {
-      case "models":
-        response = await api.models(params);
-        return res.status(200).json(response);
-      case "chat":
-        response = await api.chat(params);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-          supportedActions: ["models", "chat"],
-        });
+export default {
+  name: "trendswap",
+  aliases: [],
+  description: "Trendswap (sumber: trendswapapi.ezcomicbox.com)",
+  category: "ai",
+  example: "/api/ai/trendswap?action=models",
+  required: ["action"],
+  options: { action: ["models", "chat"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/trendswap",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        supportedActions: ["models", "chat"],
+      });
     }
-  } catch (error) {
-    console.error(`[FATAL] Action '${action}' error:`, error?.message);
-    if (error?.response?.data) {
-      console.error("API Response:", error.response.data);
+    const api = new TrendSwap();
+    try {
+      let response;
+      switch (action) {
+        case "models":
+          response = await api.models(params);
+          return res.status(200).json(response);
+        case "chat":
+          response = await api.chat(params);
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+            supportedActions: ["models", "chat"],
+          });
+      }
+    } catch (error) {
+      console.error(`[FATAL] Action '${action}' error:`, error?.message);
+      if (error?.response?.data) {
+        console.error("API Response:", error.response.data);
+      }
+      return res.status(500).json({
+        success: false,
+        error: error?.message || "Terjadi kesalahan internal pada server.",
+        action: action,
+      });
     }
-    return res.status(500).json({
-      success: false,
-      error: error?.message || "Terjadi kesalahan internal pada server.",
-      action: action,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { randomUUID as uuidv4 } from "node:crypto";
 class PopTTS {
@@ -70,42 +68,51 @@ class PopTTS {
     return null;
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "list | create",
-      },
-    });
-  }
-  const mic = new PopTTS();
-  try {
-    let result;
-    switch (action) {
-      case "list":
-        result = await mic[action](params);
-        break;
-      case "create":
-        if (!params.text) {
-          return res.status(400).json({
-            error: `Missing required field: text (required for ${action})`,
-          });
-        }
-        result = await mic[action](params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: list | create`,
-        });
+export default {
+  name: "tts-v16",
+  aliases: [],
+  description: "Tts V16 (sumber: poppop.ai)",
+  category: "misc",
+  example: "/api/misc/tts/v16?action=list",
+  required: ["action"],
+  optional: ["text"],
+  options: { action: ["list", "create"] },
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v16",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "list | create",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const mic = new PopTTS();
+    try {
+      let result;
+      switch (action) {
+        case "list":
+          result = await mic[action](params);
+          break;
+        case "create":
+          if (!params.text) {
+            return res.status(400).json({
+              error: `Missing required field: text (required for ${action})`,
+            });
+          }
+          result = await mic[action](params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: list | create`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

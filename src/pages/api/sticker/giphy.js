@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import ApiKey from "@/config/api-key";
 class GiphySDK {
@@ -113,59 +111,74 @@ class GiphySDK {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi",
-      actions: ["trending_searches", "trending_stickers", "search_channels", "search_stickers", "detail_gif"],
-    });
-  }
-  const api = new GiphySDK();
-  try {
-    let result;
-    switch (action) {
-      case "trending_searches":
-        result = await api.trendingSearches();
-        break;
-      case "trending_stickers":
-        result = await api.stickerTrending(params);
-        break;
-      case "search_channels":
-        if (!params.q)
-          return res.status(400).json({
-            error: "Parameter 'q' required",
-          });
-        result = await api.searchChannels(params);
-        break;
-      case "search_stickers":
-        if (!params.q)
-          return res.status(400).json({
-            error: "Parameter 'q' required",
-          });
-        result = await api.searchStickers(params);
-        break;
-      case "detail_gif":
-        if (!params.id)
-          return res.status(400).json({
-            error: "Parameter 'id' required",
-          });
-        result = await api.getGifDetail(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-          valid_actions: ["trending_searches", "trending_stickers", "search_channels", "search_stickers", "detail_gif"],
-        });
+export default {
+  name: "giphy",
+  aliases: [],
+  description: "Giphy (sumber: api.giphy.com)",
+  category: "sticker",
+  example: "/api/sticker/giphy?action=trending_searches",
+  required: ["action"],
+  optional: ["q", "id"],
+  options: { action: ["trending_searches", "trending_stickers", "search_channels", "search_stickers", "detail_gif"] },
+  methods: ["GET", "POST"],
+  path: "/api/sticker/giphy",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi",
+        actions: ["trending_searches", "trending_stickers", "search_channels", "search_stickers", "detail_gif"],
+      });
     }
-    return res.status(200).json(result);
-  } catch (e) {
-    console.error(`[API ERROR] Action '${action}':`, e?.message);
-    return res.status(500).json({
-      status: false,
-      error: e?.message || "Terjadi kesalahan internal pada server",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new GiphySDK();
+    try {
+      let result;
+      switch (action) {
+        case "trending_searches":
+          result = await api.trendingSearches();
+          break;
+        case "trending_stickers":
+          result = await api.stickerTrending(params);
+          break;
+        case "search_channels":
+          if (!params.q)
+            return res.status(400).json({
+              error: "Parameter 'q' required",
+            });
+          result = await api.searchChannels(params);
+          break;
+        case "search_stickers":
+          if (!params.q)
+            return res.status(400).json({
+              error: "Parameter 'q' required",
+            });
+          result = await api.searchStickers(params);
+          break;
+        case "detail_gif":
+          if (!params.id)
+            return res.status(400).json({
+              error: "Parameter 'id' required",
+            });
+          result = await api.getGifDetail(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+            valid_actions: [
+              "trending_searches",
+              "trending_stickers",
+              "search_channels",
+              "search_stickers",
+              "detail_gif",
+            ],
+          });
+      }
+      return res.status(200).json(result);
+    } catch (e) {
+      console.error(`[API ERROR] Action '${action}':`, e?.message);
+      return res.status(500).json({
+        status: false,
+        error: e?.message || "Terjadi kesalahan internal pada server",
+      });
+    }
+  },
+};

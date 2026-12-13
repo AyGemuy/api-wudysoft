@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class BilibiliSearch {
@@ -34,22 +32,29 @@ class BilibiliSearch {
     }
   }
 }
-async function handler(req, res) {
-  const { query } = req.method === "GET" ? req.query : req.body;
-  if (!query) {
-    return res.status(400).json({
-      error: "Query parameter is required",
-    });
-  }
-  try {
-    const bilibiliSearch = new BilibiliSearch();
-    const results = await bilibiliSearch.search(query);
-    return res.status(200).json(results);
-  } catch (error) {
-    return res.status(500).json({
-      error: "Failed to fetch data from Bilibili",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "bilibili",
+  aliases: [],
+  description: "Bilibili (sumber: bilibili.tv)",
+  category: "search",
+  example: "/api/search/bilibili?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/search/bilibili",
+  async execute({ query, req, res }) {
+    if (!query) {
+      return res.status(400).json({
+        error: "Query parameter is required",
+      });
+    }
+    try {
+      const bilibiliSearch = new BilibiliSearch();
+      const results = await bilibiliSearch.search(query);
+      return res.status(200).json(results);
+    } catch (error) {
+      return res.status(500).json({
+        error: "Failed to fetch data from Bilibili",
+      });
+    }
+  },
+};

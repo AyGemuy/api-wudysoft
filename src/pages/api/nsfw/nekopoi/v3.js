@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class NekoPoi {
   constructor() {
@@ -412,141 +410,152 @@ class NekoPoi {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = [
-    "recent",
-    "latest",
-    "genre_list",
-    "comingsoon",
-    "all",
-    "indeks",
-    "genre",
-    "search",
-    "detail",
-    "series",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/api/nekopoi?action=search&query=shoujo",
-      },
-    });
-  }
-  const api = new NekoPoi();
-  try {
-    let rawResponse;
-    switch (action) {
-      case "recent":
-      case "latest":
-        rawResponse = await api.recent(params);
-        break;
-      case "genre_list":
-        rawResponse = await api.genreList(params);
-        break;
-      case "comingsoon":
-        rawResponse = await api.comingsoon(params);
-        break;
-      case "all":
-        if (!params.category) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'category' wajib diisi untuk action 'all'.",
-            example: "/api/nekopoi?action=all&category=2&page=1",
-          });
-        }
-        rawResponse = await api.all(params);
-        break;
-      case "indeks":
-        if (!params.letter || !params.type) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'letter' dan 'type' wajib diisi untuk action 'indeks'.",
-            example: "/api/nekopoi?action=indeks&letter=0-9&type=hentai&page=1",
-          });
-        }
-        rawResponse = await api.indeks(params);
-        break;
-      case "genre":
-        if (!params.genre) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'genre' wajib diisi untuk action 'genre'.",
-            example: "/api/nekopoi?action=genre&genre=big_oppai",
-          });
-        }
-        rawResponse = await api.genre(params);
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-            example: "/api/nekopoi?action=search&query=shoujo&page=1",
-          });
-        }
-        rawResponse = await api.search(params);
-        break;
-      case "detail":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi untuk action 'detail'.",
-            example: "/api/nekopoi?action=detail&id=36302",
-          });
-        }
-        rawResponse = await api.detail(params);
-        break;
-      case "series":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi untuk action 'series'.",
-            example: "/api/nekopoi?action=series&id=36299",
-          });
-        }
-        rawResponse = await api.series(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
-    }
-    if (rawResponse && rawResponse.status === false) {
+export default {
+  name: "nekopoi-v3",
+  aliases: [],
+  description: "Nekopoi V3 (sumber: api.explorethefrontierforlimitlessimaginationanddiscov.com)",
+  category: "nsfw",
+  example: "/api/nsfw/nekopoi/v3?action=recent",
+  required: ["action"],
+  optional: ["category", "letter", "type", "genre", "query", "id"],
+  options: {
+    action: ["recent", "latest", "genre_list", "comingsoon", "all", "indeks", "genre", "search", "detail", "series"],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/nsfw/nekopoi/v3",
+  async execute({ action, req, res, ...params }) {
+    const validActions = [
+      "recent",
+      "latest",
+      "genre_list",
+      "comingsoon",
+      "all",
+      "indeks",
+      "genre",
+      "search",
+      "detail",
+      "series",
+    ];
+    if (!action) {
       return res.status(400).json({
         status: false,
-        action: action,
-        message: rawResponse.message || "Gagal memproses permintaan.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/api/nekopoi?action=search&query=shoujo",
+        },
       });
     }
-    const formattedData = Array.isArray(rawResponse)
-      ? {
-          result: rawResponse,
-        }
-      : typeof rawResponse === "object" && rawResponse !== null
-        ? rawResponse
-        : {
+    const api = new NekoPoi();
+    try {
+      let rawResponse;
+      switch (action) {
+        case "recent":
+        case "latest":
+          rawResponse = await api.recent(params);
+          break;
+        case "genre_list":
+          rawResponse = await api.genreList(params);
+          break;
+        case "comingsoon":
+          rawResponse = await api.comingsoon(params);
+          break;
+        case "all":
+          if (!params.category) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'category' wajib diisi untuk action 'all'.",
+              example: "/api/nekopoi?action=all&category=2&page=1",
+            });
+          }
+          rawResponse = await api.all(params);
+          break;
+        case "indeks":
+          if (!params.letter || !params.type) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'letter' dan 'type' wajib diisi untuk action 'indeks'.",
+              example: "/api/nekopoi?action=indeks&letter=0-9&type=hentai&page=1",
+            });
+          }
+          rawResponse = await api.indeks(params);
+          break;
+        case "genre":
+          if (!params.genre) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'genre' wajib diisi untuk action 'genre'.",
+              example: "/api/nekopoi?action=genre&genre=big_oppai",
+            });
+          }
+          rawResponse = await api.genre(params);
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+              example: "/api/nekopoi?action=search&query=shoujo&page=1",
+            });
+          }
+          rawResponse = await api.search(params);
+          break;
+        case "detail":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi untuk action 'detail'.",
+              example: "/api/nekopoi?action=detail&id=36302",
+            });
+          }
+          rawResponse = await api.detail(params);
+          break;
+        case "series":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi untuk action 'series'.",
+              example: "/api/nekopoi?action=series&id=36299",
+            });
+          }
+          rawResponse = await api.series(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
+          });
+      }
+      if (rawResponse && rawResponse.status === false) {
+        return res.status(400).json({
+          status: false,
+          action: action,
+          message: rawResponse.message || "Gagal memproses permintaan.",
+        });
+      }
+      const formattedData = Array.isArray(rawResponse)
+        ? {
             result: rawResponse,
-          };
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...formattedData,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server atau target website.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+          }
+        : typeof rawResponse === "object" && rawResponse !== null
+          ? rawResponse
+          : {
+              result: rawResponse,
+            };
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...formattedData,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server atau target website.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

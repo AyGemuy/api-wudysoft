@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 import * as cheerio from "cheerio";
 class NewOCR {
   constructor() {
@@ -116,27 +114,35 @@ class NewOCR {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  !params.image &&
-    res.status(400).json({
-      error: "Image is required",
-    });
-  try {
-    const ocr = new NewOCR();
-    const data = await ocr.processImage(params.image, {
-      ...params,
-      contentType: params.contentType,
-      filename: params.filename,
-    });
-    return res.status(200).json({
-      text: data,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "ocr-v3",
+  aliases: [],
+  description: "Ocr V3 (sumber: newocr.com)",
+  category: "tools",
+  example: "/api/tools/ocr/v3",
+  required: [],
+  optional: ["image", "contentType", "filename"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/ocr/v3",
+  async execute({ req, res, ...params }) {
+    !params.image &&
+      res.status(400).json({
+        error: "Image is required",
+      });
+    try {
+      const ocr = new NewOCR();
+      const data = await ocr.processImage(params.image, {
+        ...params,
+        contentType: params.contentType,
+        filename: params.filename,
+      });
+      return res.status(200).json({
+        text: data,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

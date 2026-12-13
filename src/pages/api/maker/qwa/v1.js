@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Qwa {
   constructor() {
@@ -57,24 +55,31 @@ class Qwa {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.message) {
-    return res.status(400).json({
-      error: "Parameter 'message' diperlukan",
-    });
-  }
-  try {
-    const api = new Qwa();
-    const result = await api.generate(params);
-    res.setHeader("Content-Type", result.contentType);
-    return res.status(200).send(result.buffer);
-  } catch (error) {
-    console.error("Terjadi kesalahan di handler API:", error.message);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "qwa-v1",
+  aliases: [],
+  description: "Qwa V1 (sumber: qwa.eeq.my.id)",
+  category: "maker",
+  example: "/api/maker/qwa/v1?message=halo",
+  required: ["message"],
+  methods: ["GET", "POST"],
+  path: "/api/maker/qwa/v1",
+  async execute({ req, res, ...params }) {
+    if (!params.message) {
+      return res.status(400).json({
+        error: "Parameter 'message' diperlukan",
+      });
+    }
+    try {
+      const api = new Qwa();
+      const result = await api.generate(params);
+      res.setHeader("Content-Type", result.contentType);
+      return res.status(200).send(result.buffer);
+    } catch (error) {
+      console.error("Terjadi kesalahan di handler API:", error.message);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

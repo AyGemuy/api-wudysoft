@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import FormData from "form-data";
@@ -232,95 +230,104 @@ class LoqalClient {
     return this.chat(params);
   }
 }
-async function handler(req, res) {
-  const { action, ...params } =
-    req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
-  const valid_actions = ["chat", "generate", "init"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: valid_actions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          chat: "/?action=chat&prompt=Halo (POST: { prompt, state, media })",
-          generate: "/?action=generate&prompt=Analisa+gambar+ini (POST: { prompt, media })",
-          init: "/?action=init (Inisialisasi sesi baru)",
-        },
-      },
-    });
-  }
-  if (!valid_actions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: valid_actions,
-    });
-  }
-  const api = new LoqalClient();
-  try {
-    let response;
-    switch (action) {
-      case "chat":
-      case "generate": {
-        if (!params?.prompt || typeof params.prompt !== "string" || params.prompt.trim() === "") {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' wajib diisi string non-kosong.",
-          });
-        }
-        response = await api.chat({
-          state: params?.state,
-          prompt: params?.prompt,
-          media: params?.media,
-          ...params,
-        });
-        break;
-      }
-      case "init": {
-        const subscriberId = api.genSubId();
-        const emptySession = {
-          subscriber_id: subscriberId,
-          history: [],
-        };
-        response = {
-          status: true,
-          result: {
-            subscriber_id: subscriberId,
-            message: "Sesi baru berhasil dibuat.",
-          },
-          state: api.b64Enc(emptySession),
-        };
-        break;
-      }
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response || !response.status) {
-      return res.status(502).json({
+export default {
+  name: "loqal",
+  aliases: [],
+  description: "Loqal (sumber: crypto-watchlist-7q72.onrender.com)",
+  category: "ai",
+  example: "/api/ai/loqal?action=chat",
+  required: ["action"],
+  options: { action: ["chat", "generate", "init"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/loqal",
+  async execute({ req, res }) {
+    const { action, ...params } =
+      req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
+    const valid_actions = ["chat", "generate", "init"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action: action,
-        error: response?.result?.error || "Gagal memproses permintaan ke server target.",
-        result: response?.result || null,
-        state: response?.state || null,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: valid_actions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            chat: "/?action=chat&prompt=Halo (POST: { prompt, state, media })",
+            generate: "/?action=generate&prompt=Analisa+gambar+ini (POST: { prompt, media })",
+            init: "/?action=init (Inisialisasi sesi baru)",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!valid_actions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: valid_actions,
+      });
+    }
+    const api = new LoqalClient();
+    try {
+      let response;
+      switch (action) {
+        case "chat":
+        case "generate": {
+          if (!params?.prompt || typeof params.prompt !== "string" || params.prompt.trim() === "") {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' wajib diisi string non-kosong.",
+            });
+          }
+          response = await api.chat({
+            state: params?.state,
+            prompt: params?.prompt,
+            media: params?.media,
+            ...params,
+          });
+          break;
+        }
+        case "init": {
+          const subscriberId = api.genSubId();
+          const emptySession = {
+            subscriber_id: subscriberId,
+            history: [],
+          };
+          response = {
+            status: true,
+            result: {
+              subscriber_id: subscriberId,
+              message: "Sesi baru berhasil dibuat.",
+            },
+            state: api.b64Enc(emptySession),
+          };
+          break;
+        }
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response || !response.status) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: response?.result?.error || "Gagal memproses permintaan ke server target.",
+          result: response?.result || null,
+          state: response?.state || null,
+        });
+      }
+      return res.status(200).json({
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

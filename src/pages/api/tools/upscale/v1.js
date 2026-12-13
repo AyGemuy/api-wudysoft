@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { Blob, FormData } from "formdata-node";
+import { Blob, FormData } from "@/utils/form";
 import crypto from "crypto";
 import { randomUUID as uuidv4 } from "node:crypto";
 class AIUploader {
@@ -111,26 +109,34 @@ async function processImage({ url, scale = 2 }) {
     throw new Error(error.message);
   }
 }
-async function handler(req, res) {
-  try {
-    const { url, scale = 2 } = req.method === "GET" ? req.query : req.body;
-    if (!url) {
-      return res.status(400).json({
-        error: "Missing required parameters: url or scale",
+export default {
+  name: "upscale-v1",
+  aliases: [],
+  description: "Upscale V1 (sumber: ai-api.free-videoconverter.net)",
+  category: "tools",
+  example: "/api/tools/upscale/v1",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/tools/upscale/v1",
+  async execute({ req, res }) {
+    try {
+      const { url, scale = 2 } = req.method === "GET" ? req.query : req.body;
+      if (!url) {
+        return res.status(400).json({
+          error: "Missing required parameters: url or scale",
+        });
+      }
+      const result = await processImage({
+        url: url,
+        scale: scale,
+      });
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
     }
-    const result = await processImage({
-      url: url,
-      scale: scale,
-    });
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

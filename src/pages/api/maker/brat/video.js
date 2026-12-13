@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
 class BratService {
@@ -86,46 +84,54 @@ class BratService {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { text, host } = req.method === "GET" ? req.query : req.body;
-    if (!text) {
-      return res.status(400).json({
-        error: "Text parameter is required",
+export default {
+  name: "brat-video",
+  aliases: [],
+  description: "Brat Video (sumber: skyzxu-brat.hf.space)",
+  category: "maker",
+  example: "/api/maker/brat/video",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/maker/brat/video",
+  async execute({ req, res }) {
+    try {
+      const { text, host } = req.method === "GET" ? req.query : req.body;
+      if (!text) {
+        return res.status(400).json({
+          error: "Text parameter is required",
+        });
+      }
+      const downloader = new BratService(parseInt(host, 10) || 1);
+      let imageBuffer;
+      switch (downloader.host) {
+        case 1:
+          imageBuffer = await downloader.fetchImage(text);
+          break;
+        case 2:
+          imageBuffer = await downloader.processInput(text);
+          break;
+        case 3:
+          imageBuffer = await downloader.fetchImage(text);
+          break;
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+          imageBuffer = await downloader.fetchImage(text);
+          break;
+        default:
+          return res.status(400).json({
+            error: "Invalid host selected",
+          });
+      }
+      res.setHeader("Content-Type", "video/mp4");
+      return res.status(200).send(imageBuffer);
+    } catch (error) {
+      res.status(500).json({
+        error: `Failed to process the request: ${error.message}`,
       });
     }
-    const downloader = new BratService(parseInt(host, 10) || 1);
-    let imageBuffer;
-    switch (downloader.host) {
-      case 1:
-        imageBuffer = await downloader.fetchImage(text);
-        break;
-      case 2:
-        imageBuffer = await downloader.processInput(text);
-        break;
-      case 3:
-        imageBuffer = await downloader.fetchImage(text);
-        break;
-      case 4:
-      case 5:
-      case 6:
-      case 7:
-      case 8:
-      case 9:
-        imageBuffer = await downloader.fetchImage(text);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid host selected",
-        });
-    }
-    res.setHeader("Content-Type", "video/mp4");
-    return res.status(200).send(imageBuffer);
-  } catch (error) {
-    res.status(500).json({
-      error: `Failed to process the request: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

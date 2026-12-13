@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import FormData from "form-data";
@@ -421,101 +419,112 @@ class FantoraAI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-    });
-  }
-  const api = new FantoraAI();
-  try {
-    let response;
-    switch (action) {
-      case "tryon":
-        if (!params.prompt || !params.imageUrl) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' dan 'imageUrl' wajib diisi untuk action 'tryon'.",
-          });
-        }
-        response = await api.tryon(params);
-        break;
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'txt2img'.",
-          });
-        }
-        response = await api.txt2img(params);
-        break;
-      case "img2img":
-        if (!params.prompt || !params.imageUrl) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' dan 'imageUrl' wajib diisi untuk action 'img2img'.",
-          });
-        }
-        response = await api.img2img(params);
-        break;
-      case "imgedit":
-        if (!params.prompt || !params.imageUrl) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' dan 'imageUrl' wajib diisi untuk action 'imgedit'.",
-          });
-        }
-        response = await api.imgedit(params);
-        break;
-      case "txt2logo":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'txt2logo'.",
-          });
-        }
-        response = await api.txt2logo(params);
-        break;
-      case "txt2poster":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'txt2poster'.",
-          });
-        }
-        response = await api.txt2poster(params);
-        break;
-      case "img2poster":
-        if (!params.prompt || !params.imageUrl) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' dan 'imageUrl' wajib diisi untuk action 'img2poster'.",
-          });
-        }
-        response = await api.img2poster(params);
-        break;
-      case "faceswap":
-        if (!params.sourceImage || !params.targetImage) {
-          return res.status(400).json({
-            error: "Parameter 'sourceImage' dan 'targetImage' wajib diisi untuk action 'faceswap'.",
-          });
-        }
-        response = await api.faceswap(params);
-        break;
-      case "img2vid":
-        if (!params.prompt || !params.imageUrl) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' dan 'imageUrl' wajib diisi untuk action 'img2vid'.",
-          });
-        }
-        response = await api.img2vid(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'tryon', 'txt2img', 'img2img', 'imgedit', 'txt2logo', 'txt2poster', 'img2poster', 'faceswap', 'img2vid'.`,
-        });
+export default {
+  name: "fantoraai",
+  aliases: [],
+  description: "Fantoraai (sumber: fantoraai.com)",
+  category: "ai",
+  example: "/api/ai/fantoraai?action=tryon",
+  required: ["action"],
+  optional: ["prompt", "imageUrl", "sourceImage", "targetImage"],
+  options: {
+    action: ["tryon", "txt2img", "img2img", "imgedit", "txt2logo", "txt2poster", "img2poster", "faceswap", "img2vid"],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/ai/fantoraai",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new FantoraAI();
+    try {
+      let response;
+      switch (action) {
+        case "tryon":
+          if (!params.prompt || !params.imageUrl) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' dan 'imageUrl' wajib diisi untuk action 'tryon'.",
+            });
+          }
+          response = await api.tryon(params);
+          break;
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'txt2img'.",
+            });
+          }
+          response = await api.txt2img(params);
+          break;
+        case "img2img":
+          if (!params.prompt || !params.imageUrl) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' dan 'imageUrl' wajib diisi untuk action 'img2img'.",
+            });
+          }
+          response = await api.img2img(params);
+          break;
+        case "imgedit":
+          if (!params.prompt || !params.imageUrl) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' dan 'imageUrl' wajib diisi untuk action 'imgedit'.",
+            });
+          }
+          response = await api.imgedit(params);
+          break;
+        case "txt2logo":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'txt2logo'.",
+            });
+          }
+          response = await api.txt2logo(params);
+          break;
+        case "txt2poster":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'txt2poster'.",
+            });
+          }
+          response = await api.txt2poster(params);
+          break;
+        case "img2poster":
+          if (!params.prompt || !params.imageUrl) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' dan 'imageUrl' wajib diisi untuk action 'img2poster'.",
+            });
+          }
+          response = await api.img2poster(params);
+          break;
+        case "faceswap":
+          if (!params.sourceImage || !params.targetImage) {
+            return res.status(400).json({
+              error: "Parameter 'sourceImage' dan 'targetImage' wajib diisi untuk action 'faceswap'.",
+            });
+          }
+          response = await api.faceswap(params);
+          break;
+        case "img2vid":
+          if (!params.prompt || !params.imageUrl) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' dan 'imageUrl' wajib diisi untuk action 'img2vid'.",
+            });
+          }
+          response = await api.img2vid(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'tryon', 'txt2img', 'img2img', 'imgedit', 'txt2logo', 'txt2poster', 'img2poster', 'faceswap', 'img2vid'.`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

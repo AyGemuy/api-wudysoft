@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import https from "https";
 import SpoofHead from "@/lib/spoof-head";
@@ -152,33 +150,42 @@ class MusicMuseAPI {
     return response;
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const api = new MusicMuseAPI();
-  try {
-    let result;
-    switch (action) {
-      case "create":
-        result = await api.create(params);
-        break;
-      case "status":
-        result = await api.status(params);
-        break;
-      case "lyrics":
-        result = await api.getRandLyrics(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Action tidak valid. Gunakan ?action=create, ?action=status, atau ?action=lyrics",
-        });
+export default {
+  name: "music-v10",
+  aliases: [],
+  description: "Music V10 (sumber: musicmuse.ai)",
+  category: "ai",
+  example: "/api/ai/music/v10",
+  required: [],
+  optional: ["action"],
+  options: { action: ["create", "status", "lyrics"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/v10",
+  async execute({ action, req, res, ...params }) {
+    const api = new MusicMuseAPI();
+    try {
+      let result;
+      switch (action) {
+        case "create":
+          result = await api.create(params);
+          break;
+        case "status":
+          result = await api.status(params);
+          break;
+        case "lyrics":
+          result = await api.getRandLyrics(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: "Action tidak valid. Gunakan ?action=create, ?action=status, atau ?action=lyrics",
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("Error in handler:", error);
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("Error in handler:", error);
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

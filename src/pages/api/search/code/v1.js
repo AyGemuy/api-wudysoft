@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
@@ -44,22 +42,29 @@ class GitHubSearch {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.query) {
-    return res.status(400).json({
-      error: 'Paramenter "query" diperlukan',
-    });
-  }
-  const githubSearch = new GitHubSearch();
-  try {
-    const result = await githubSearch.search(params);
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "code-v1",
+  aliases: [],
+  description: "Code V1 (sumber: github.com)",
+  category: "search",
+  example: "/api/search/code/v1?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/search/code/v1",
+  async execute({ req, res, ...params }) {
+    if (!params.query) {
+      return res.status(400).json({
+        error: 'Paramenter "query" diperlukan',
+      });
+    }
+    const githubSearch = new GitHubSearch();
+    try {
+      const result = await githubSearch.search(params);
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

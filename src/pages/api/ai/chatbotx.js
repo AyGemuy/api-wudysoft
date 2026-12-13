@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const API_KEY = "AIzaSyBxKrGul3jgna-EpYYBf4nInHsuZHs2dnY";
 const URL_API = "https://us-central1-aichatbot-223a8.cloudfunctions.net/openAiStream";
@@ -109,23 +107,30 @@ class ChatBotx {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "Parameter 'prompt' diperlukan",
-    });
-  }
-  const api = new ChatBotx();
-  try {
-    const data = await api.chat(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "chatbotx",
+  aliases: [],
+  description: "Chatbotx (sumber: us-central1-aichatbot-223a8.cloudfunctions.net)",
+  category: "ai",
+  example: "/api/ai/chatbotx?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/chatbotx",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "Parameter 'prompt' diperlukan",
+      });
+    }
+    const api = new ChatBotx();
+    try {
+      const data = await api.chat(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

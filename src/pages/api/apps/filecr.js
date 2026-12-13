@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class FileCR {
@@ -472,106 +470,114 @@ class FileCR {
     }
   }
 }
-async function handler(req, res) {
-  const rawParams = req.method === "GET" ? req.query : req.body;
-  const { action, ...params } = rawParams;
-  const validActions = ["home", "search", "detail", "download"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          home: "/?action=home&category=windows&page=1",
-          search: "/?action=search&query=photoshop&limit=2&download=true",
-          detail: "/?action=detail&url=https://filecr.com/windows/adobe-photoshop-2024/&download=true&version=0",
-          download: "/?action=download&slug=ccleaner&categorySlug=windows&version=0",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const options = {
-    ...params,
-  };
-  if (options.page) options.page = parseInt(options.page, 10);
-  if (options.limit) options.limit = parseInt(options.limit, 10);
-  if (options.detail) options.detail = options.detail === "true";
-  if (options.download) options.download = options.download === "true";
-  if (options.version !== undefined && options.version !== null) {
-    if (options.version !== "all" && !isNaN(options.version)) {
-      options.version = parseInt(options.version, 10);
-    }
-  }
-  const api = new FileCR();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.home(options);
-        break;
-      case "search":
-        if (!options.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-            example: "/?action=search&query=office",
-          });
-        }
-        response = await api.search(options);
-        break;
-      case "detail":
-        if (!options.url && !options.slug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' atau 'slug' wajib diisi untuk action 'detail'.",
-          });
-        }
-        response = await api.detail(options);
-        break;
-      case "download":
-        if (!options.id && !options.linkId && !options.slug && !options.url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id', 'slug', atau 'url' wajib diisi untuk action 'download'.",
-          });
-        }
-        response = await api.download(options);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak dikenali: '${action}'.`,
-          valid_actions: validActions,
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "filecr",
+  aliases: [],
+  description: "Filecr (sumber: filecr.com)",
+  category: "apps",
+  example: "/api/apps/filecr?action=home",
+  required: ["action"],
+  options: { action: ["home", "search", "detail", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/apps/filecr",
+  async execute({ req, res, ...rawParams }) {
+    const { action, ...params } = rawParams;
+    const validActions = ["home", "search", "detail", "download"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action: action,
-        error: "Tidak ada respons dari FileCR. Coba lagi nanti.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            home: "/?action=home&category=windows&page=1",
+            search: "/?action=search&query=photoshop&limit=2&download=true",
+            detail: "/?action=detail&url=https://filecr.com/windows/adobe-photoshop-2024/&download=true&version=0",
+            download: "/?action=download&slug=ccleaner&categorySlug=windows&version=0",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server scraper.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const options = {
+      ...params,
+    };
+    if (options.page) options.page = parseInt(options.page, 10);
+    if (options.limit) options.limit = parseInt(options.limit, 10);
+    if (options.detail) options.detail = options.detail === "true";
+    if (options.download) options.download = options.download === "true";
+    if (options.version !== undefined && options.version !== null) {
+      if (options.version !== "all" && !isNaN(options.version)) {
+        options.version = parseInt(options.version, 10);
+      }
+    }
+    const api = new FileCR();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.home(options);
+          break;
+        case "search":
+          if (!options.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+              example: "/?action=search&query=office",
+            });
+          }
+          response = await api.search(options);
+          break;
+        case "detail":
+          if (!options.url && !options.slug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' atau 'slug' wajib diisi untuk action 'detail'.",
+            });
+          }
+          response = await api.detail(options);
+          break;
+        case "download":
+          if (!options.id && !options.linkId && !options.slug && !options.url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id', 'slug', atau 'url' wajib diisi untuk action 'download'.",
+            });
+          }
+          response = await api.download(options);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak dikenali: '${action}'.`,
+            valid_actions: validActions,
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: "Tidak ada respons dari FileCR. Coba lagi nanti.",
+        });
+      }
+      return res.status(200).json({
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server scraper.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

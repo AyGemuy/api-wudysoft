@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import ApiKey from "@/config/api-key";
 const BASE = "https://api.runware.ai/v1";
@@ -216,68 +214,77 @@ class RunWare {
     };
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["models", "generate", "status"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib disertakan.",
-      available_actions: validActions,
-    });
-  }
-  const api = new RunWare();
-  try {
-    let response;
-    const customKey = params.key || params.api_key || "";
-    switch (action) {
-      case "models":
-        response = await api.models(params);
-        break;
-      case "generate":
-        response = await api.generate({
-          ...params,
-          key: customKey,
-        });
-        break;
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'task_id' diperlukan untuk pengecekan status.",
-          });
-        }
-        response = await api.status({
-          ...params,
-          key: customKey,
-        });
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Aksi '${action}' tidak dikenal.`,
-          valid_actions: validActions,
-        });
-    }
-    if (response.status === "error") {
+export default {
+  name: "runware",
+  aliases: [],
+  description: "Runware (sumber: api.runware.ai)",
+  category: "ai",
+  example: "/api/ai/runware?action=models",
+  required: ["action"],
+  optional: ["key", "api_key", "task_id"],
+  options: { action: ["models", "generate", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/runware",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["models", "generate", "status"];
+    if (!action) {
       return res.status(400).json({
         status: false,
-        ...response,
+        error: "Parameter 'action' wajib disertakan.",
+        available_actions: validActions,
       });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] System Failure pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada struktur integrasi internal.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new RunWare();
+    try {
+      let response;
+      const customKey = params.key || params.api_key || "";
+      switch (action) {
+        case "models":
+          response = await api.models(params);
+          break;
+        case "generate":
+          response = await api.generate({
+            ...params,
+            key: customKey,
+          });
+          break;
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'task_id' diperlukan untuk pengecekan status.",
+            });
+          }
+          response = await api.status({
+            ...params,
+            key: customKey,
+          });
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Aksi '${action}' tidak dikenal.`,
+            valid_actions: validActions,
+          });
+      }
+      if (response.status === "error") {
+        return res.status(400).json({
+          status: false,
+          ...response,
+        });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] System Failure pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada struktur integrasi internal.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

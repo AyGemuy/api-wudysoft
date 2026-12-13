@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { parseStringPromise } from "xml2js";
@@ -69,18 +67,25 @@ class MLSound {
     return sounds[idx];
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  try {
-    const api = new MLSound();
-    const sound = await api.generate(params);
-    return res.status(200).json({
-      success: true,
-      sound: sound,
-    });
-  } catch (e) {
-    return res.status(500).json(JSON.parse(e.message));
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "ml",
+  aliases: [],
+  description: "Ml (sumber: mobile-legends.fandom.com)",
+  category: "sound",
+  example: "/api/sound/ml",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/sound/ml",
+  async execute({ req, res, ...params }) {
+    try {
+      const api = new MLSound();
+      const sound = await api.generate(params);
+      return res.status(200).json({
+        success: true,
+        sound: sound,
+      });
+    } catch (e) {
+      return res.status(500).json(JSON.parse(e.message));
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import * as cf from "@/config/api";
@@ -569,76 +567,85 @@ class EaseUS {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["config", "generate"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          config: "/?action=config",
-          generate: "/?action=generate&prompt=martial-peak",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new EaseUS();
-  try {
-    let response;
-    switch (action) {
-      case "config":
-        response = await api.config(params);
-        break;
-      case "generate":
-        if (!params.prompt) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' wajib diisi untuk melakukan generate.",
-          });
-        }
-        response = await api.generate(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "fixo",
+  aliases: [],
+  description: "Fixo (sumber: accounts.easeus.com)",
+  category: "ai",
+  example: "/api/ai/fixo?action=config",
+  required: ["action"],
+  optional: ["prompt"],
+  options: { action: ["config", "generate"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/fixo",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["config", "generate"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        error: "Server target tidak memberikan respon atau data kosong.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            config: "/?action=config",
+            generate: "/?action=generate&prompt=martial-peak",
+          },
+        },
       });
     }
-    if (response.status === false) {
-      return res.status(422).json({
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new EaseUS();
+    try {
+      let response;
+      switch (action) {
+        case "config":
+          response = await api.config(params);
+          break;
+        case "generate":
+          if (!params.prompt) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' wajib diisi untuk melakukan generate.",
+            });
+          }
+          response = await api.generate(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          error: "Server target tidak memberikan respon atau data kosong.",
+        });
+      }
+      if (response.status === false) {
+        return res.status(422).json({
+          action: action,
+          ...response,
+        });
+      }
+      return res.status(200).json({
         action: action,
         ...response,
       });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error.message || "Unknown Error",
+      });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

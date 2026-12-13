@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import crypto from "crypto";
@@ -260,82 +258,91 @@ class ToolversalTTS {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["create", "voice_list", "voices"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: [
-          "/?action=create&text=Konnichiwa&lang=ja-JP&voice=ja-JP-NanamiNeural",
-          "/?action=voice_list&lang=ja-JP",
-        ],
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: "${action}".`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new ToolversalTTS();
-  try {
-    let response;
-    switch (action) {
-      case "create": {
-        if (!params.text || !String(params.text).trim()) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'text' wajib diisi untuk action 'create'.",
-          });
-        }
-        response = await api.create({
-          text: params.text,
-          voice: params.voice,
-          lang: params.lang,
-          rate: params.rate ? parseFloat(params.rate) : 1,
-          pitch: params.pitch ? parseFloat(params.pitch) : 1,
-          style: params.style || "",
-          ...params,
-        });
-        break;
-      }
-      case "voice_list":
-      case "voices": {
-        response = await api.voice_list({
-          lang: params.lang,
-          ...params,
-        });
-        break;
-      }
-    }
-    if (response && response.status) {
-      return res.status(200).json({
-        status: true,
-        action: action,
-        result: response.result,
-      });
-    } else {
+export default {
+  name: "tts-v53",
+  aliases: [],
+  description: "Tts V53 (sumber: toolversal.com)",
+  category: "misc",
+  example: "/api/misc/tts/v53?action=create",
+  required: ["action"],
+  optional: ["text", "voice", "lang", "rate", "pitch", "style"],
+  options: { action: ["create", "voice_list", "voices"] },
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v53",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["create", "voice_list", "voices"];
+    if (!action) {
       return res.status(400).json({
         status: false,
-        action: action,
-        error: response?.result?.message || "Gagal memproses request ke Toolversal TTS.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: [
+            "/?action=create&text=Konnichiwa&lang=ja-JP&voice=ja-JP-NanamiNeural",
+            "/?action=voice_list&lang=ja-JP",
+          ],
+        },
       });
     }
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: "${action}".`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new ToolversalTTS();
+    try {
+      let response;
+      switch (action) {
+        case "create": {
+          if (!params.text || !String(params.text).trim()) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'text' wajib diisi untuk action 'create'.",
+            });
+          }
+          response = await api.create({
+            text: params.text,
+            voice: params.voice,
+            lang: params.lang,
+            rate: params.rate ? parseFloat(params.rate) : 1,
+            pitch: params.pitch ? parseFloat(params.pitch) : 1,
+            style: params.style || "",
+            ...params,
+          });
+          break;
+        }
+        case "voice_list":
+        case "voices": {
+          response = await api.voice_list({
+            lang: params.lang,
+            ...params,
+          });
+          break;
+        }
+      }
+      if (response && response.status) {
+        return res.status(200).json({
+          status: true,
+          action: action,
+          result: response.result,
+        });
+      } else {
+        return res.status(400).json({
+          status: false,
+          action: action,
+          error: response?.result?.message || "Gagal memproses request ke Toolversal TTS.",
+        });
+      }
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class HikaAPI {
@@ -181,21 +179,28 @@ class HikaAPI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  try {
-    const chatbot = new HikaAPI();
-    const response = await chatbot.chat(params);
-    return response
-      ? res.json(response)
-      : res.status(500).json({
-          error: response,
-        });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "hika",
+  aliases: [],
+  description: "Hika (sumber: api.hika.fyi)",
+  category: "ai",
+  example: "/api/ai/hika",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/hika",
+  async execute({ req, res, ...params }) {
+    try {
+      const chatbot = new HikaAPI();
+      const response = await chatbot.chat(params);
+      return response
+        ? res.json(response)
+        : res.status(500).json({
+            error: response,
+          });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class GeminiService {
   constructor(customKey = null) {
@@ -424,23 +422,30 @@ Make the prompts highly detailed, creative and ready to use for video creation.`
     };
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  try {
-    const api = new GeminiService();
-    const response = await api.generate(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[Handler ERROR] ${new Date().toISOString()}: Failed to process request`, {
-      error: error.message,
-      stack: error.stack,
-      params: params,
-    });
-    res.status(500).json({
-      result: null,
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "gemini-veo3-prompt",
+  aliases: [],
+  description: "Gemini Veo3 Prompt (sumber: generativelanguage.googleapis.com)",
+  category: "ai",
+  example: "/api/ai/gemini/veo3-prompt",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/gemini/veo3-prompt",
+  async execute({ req, res, ...params }) {
+    try {
+      const api = new GeminiService();
+      const response = await api.generate(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[Handler ERROR] ${new Date().toISOString()}: Failed to process request`, {
+        error: error.message,
+        stack: error.stack,
+        params: params,
+      });
+      res.status(500).json({
+        result: null,
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

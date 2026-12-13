@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class StableHorde {
   constructor({ apiKey = "" }) {
@@ -170,64 +168,73 @@ class StableHorde {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required.",
-    });
-  }
-  const api = new StableHorde();
-  try {
-    let response;
-    switch (action) {
-      case "image":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "prompt are required for image.",
-          });
-        }
-        response = await api.image(params);
-        return res.status(200).json(response);
-      case "chat":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "prompt are required for chat.",
-          });
-        }
-        response = await api.chat(params);
-        return res.status(200).json(response);
-      case "models":
-        response = await api.models();
-        return res.status(200).json(response);
-      case "styles":
-        response = await api.styles();
-        return res.status(200).json(response);
-      case "image_models":
-        response = await api.image_models();
-        return res.status(200).json(response);
-      case "text_models":
-        response = await api.text_models();
-        return res.status(200).json(response);
-      case "status":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "id is required for status.",
-          });
-        }
-        response = await api.status(params.id);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Supported actions are 'image', 'chat', 'models', 'styles', 'image_models', 'text_models', and 'status'.`,
-        });
+export default {
+  name: "stable-horde",
+  aliases: [],
+  description: "Stable Horde (sumber: stablehorde.net)",
+  category: "ai",
+  example: "/api/ai/stable-horde?action=image",
+  required: ["action"],
+  optional: ["prompt", "id"],
+  options: { action: ["image", "chat", "models", "styles", "image_models", "text_models", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/stable-horde",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action is required.",
+      });
     }
-  } catch (error) {
-    console.error("API Handler Error:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new StableHorde();
+    try {
+      let response;
+      switch (action) {
+        case "image":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "prompt are required for image.",
+            });
+          }
+          response = await api.image(params);
+          return res.status(200).json(response);
+        case "chat":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "prompt are required for chat.",
+            });
+          }
+          response = await api.chat(params);
+          return res.status(200).json(response);
+        case "models":
+          response = await api.models();
+          return res.status(200).json(response);
+        case "styles":
+          response = await api.styles();
+          return res.status(200).json(response);
+        case "image_models":
+          response = await api.image_models();
+          return res.status(200).json(response);
+        case "text_models":
+          response = await api.text_models();
+          return res.status(200).json(response);
+        case "status":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "id is required for status.",
+            });
+          }
+          response = await api.status(params.id);
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Supported actions are 'image', 'chat', 'models', 'styles', 'image_models', 'text_models', and 'status'.`,
+          });
+      }
+    } catch (error) {
+      console.error("API Handler Error:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

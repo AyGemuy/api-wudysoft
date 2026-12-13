@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Fix42HtmlToVideo {
   constructor() {
@@ -75,35 +73,43 @@ class Fix42HtmlToVideo {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params?.html) {
-    return res.status(400).json({
-      error: "Parameter 'html' diperlukan (dapat berupa string HTML mentah atau URL web)",
-    });
-  }
-  const api = new Fix42HtmlToVideo();
-  try {
-    const data = await api.generate(params);
-    if (!data?.status || !data?.buffer) {
+export default {
+  name: "html2vid-v2",
+  aliases: [],
+  description: "Html2vid V2 (sumber: backend.fix42.com)",
+  category: "tools",
+  example: "/api/tools/html2vid/v2",
+  required: [],
+  optional: ["html", "json"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/html2vid/v2",
+  async execute({ req, res, ...params }) {
+    if (!params?.html) {
+      return res.status(400).json({
+        error: "Parameter 'html' diperlukan (dapat berupa string HTML mentah atau URL web)",
+      });
+    }
+    const api = new Fix42HtmlToVideo();
+    try {
+      const data = await api.generate(params);
+      if (!data?.status || !data?.buffer) {
+        return res.status(500).json({
+          error: data?.error || "Gagal memproses video",
+        });
+      }
+      if (params.json === "true" || params.json === true) {
+        return res.status(200).json({
+          success: true,
+          data: data.base64,
+        });
+      }
+      res.setHeader("Content-Type", data.contentType || "video/mp4");
+      return res.status(200).send(data.buffer);
+    } catch (error) {
+      const errorMessage = error?.message || "Terjadi kesalahan saat memproses request";
       return res.status(500).json({
-        error: data?.error || "Gagal memproses video",
+        error: errorMessage,
       });
     }
-    if (params.json === "true" || params.json === true) {
-      return res.status(200).json({
-        success: true,
-        data: data.base64,
-      });
-    }
-    res.setHeader("Content-Type", data.contentType || "video/mp4");
-    return res.status(200).send(data.buffer);
-  } catch (error) {
-    const errorMessage = error?.message || "Terjadi kesalahan saat memproses request";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

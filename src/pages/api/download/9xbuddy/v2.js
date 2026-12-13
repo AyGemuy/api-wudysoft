@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
 import * as cheerio from "cheerio";
@@ -68,23 +66,30 @@ class MediaScraper {
     };
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "URL is required",
-    });
-  }
-  const scraper = new MediaScraper();
-  try {
-    const results = await scraper.scrapeData(url);
-    return res.status(200).json(results);
-  } catch (error) {
-    res.status(500).json({
-      error: "Internal Server Error",
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "9xbuddy-v2",
+  aliases: [],
+  description: "9xbuddy V2 (sumber: 9xbuddy.online)",
+  category: "download",
+  example: "/api/download/9xbuddy/v2?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/9xbuddy/v2",
+  async execute({ url, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "URL is required",
+      });
+    }
+    const scraper = new MediaScraper();
+    try {
+      const results = await scraper.scrapeData(url);
+      return res.status(200).json(results);
+    } catch (error) {
+      res.status(500).json({
+        error: "Internal Server Error",
+        message: error.message,
+      });
+    }
+  },
+};

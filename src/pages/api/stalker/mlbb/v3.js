@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { wrapper } from "axios-cookiejar-support";
@@ -91,23 +89,30 @@ class GameChecker {
     return result;
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.uid || !params.zone) {
-    return res.status(400).json({
-      error: "Parameter 'uid' dan 'zone' diperlukan",
-    });
-  }
-  const api = new GameChecker();
-  try {
-    const data = await api.check(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "mlbb-v3",
+  aliases: [],
+  description: "Mlbb V3 (sumber: mdnitems.com)",
+  category: "stalker",
+  example: "/api/stalker/mlbb/v3?uid=test&zone=test",
+  required: ["uid", "zone"],
+  methods: ["GET", "POST"],
+  path: "/api/stalker/mlbb/v3",
+  async execute({ req, res, ...params }) {
+    if (!params.uid || !params.zone) {
+      return res.status(400).json({
+        error: "Parameter 'uid' dan 'zone' diperlukan",
+      });
+    }
+    const api = new GameChecker();
+    try {
+      const data = await api.check(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class VlipsyClient {
@@ -316,93 +314,102 @@ class VlipsyClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["home", "category", "categories", "search", "detail"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          home: "/?action=home&limit=10",
-          category: "/?action=category&type=memes",
-          categories: "/?action=categories",
-          search: "/?action=search&query=laugh",
-          detail: "/?action=detail&url=https://vlipsy.com/clips/slug-atau-just-slug",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new VlipsyClient();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.home(params);
-        break;
-      case "categories":
-        response = await api.categories();
-        break;
-      case "category":
-        response = await api.category(params);
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-            example: "/?action=search&query=funny",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "detail":
-        if (!params.url && !params.slug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' atau 'slug' wajib diisi untuk action 'detail'.",
-            example: "/?action=detail&url=funny-clip-slug",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak dikenali: '${action}'.`,
-          valid_actions: validActions,
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "vlipsy",
+  aliases: [],
+  description: "Vlipsy (sumber: vlipsy.com)",
+  category: "fun",
+  example: "/api/fun/vlipsy?action=home",
+  required: ["action"],
+  optional: ["query", "url", "slug"],
+  options: { action: ["home", "categories", "category", "search", "detail"] },
+  methods: ["GET", "POST"],
+  path: "/api/fun/vlipsy",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["home", "category", "categories", "search", "detail"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action: action,
-        error: "Tidak ada respons dari server Vlipsy atau data kosong. Coba lagi nanti.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            home: "/?action=home&limit=10",
+            category: "/?action=category&type=memes",
+            categories: "/?action=categories",
+            search: "/?action=search&query=laugh",
+            detail: "/?action=detail&url=https://vlipsy.com/clips/slug-atau-just-slug",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      result: response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server atau kegagalan scraping website target.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new VlipsyClient();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.home(params);
+          break;
+        case "categories":
+          response = await api.categories();
+          break;
+        case "category":
+          response = await api.category(params);
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+              example: "/?action=search&query=funny",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "detail":
+          if (!params.url && !params.slug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' atau 'slug' wajib diisi untuk action 'detail'.",
+              example: "/?action=detail&url=funny-clip-slug",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak dikenali: '${action}'.`,
+            valid_actions: validActions,
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: "Tidak ada respons dari server Vlipsy atau data kosong. Coba lagi nanti.",
+        });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        result: response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server atau kegagalan scraping website target.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

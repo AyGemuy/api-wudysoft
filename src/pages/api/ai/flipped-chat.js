@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import WebSocket from "ws";
 import CryptoJS from "crypto-js";
@@ -321,58 +319,67 @@ class FlippedChat {
     this._log(`Karakter diset: ${botId}`);
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["search", "chat"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-    });
-  }
-  const api = new FlippedChat();
-  try {
-    let response;
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi salah satu untuk melakukan action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "chat":
-        if (!params.prompt) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' wajib diisi salah satu untuk melakukan action 'chat'.",
-          });
-        }
-        response = await api.chat(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
+export default {
+  name: "flipped-chat",
+  aliases: [],
+  description: "Flipped Chat (sumber: api.flipped.chat)",
+  category: "ai",
+  example: "/api/ai/flipped-chat?action=search",
+  required: ["action"],
+  optional: ["query", "prompt"],
+  options: { action: ["search", "chat"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/flipped-chat",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["search", "chat"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+      });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server OpenAI API.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new FlippedChat();
+    try {
+      let response;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi salah satu untuk melakukan action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "chat":
+          if (!params.prompt) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' wajib diisi salah satu untuk melakukan action 'chat'.",
+            });
+          }
+          response = await api.chat(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
+          });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server OpenAI API.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

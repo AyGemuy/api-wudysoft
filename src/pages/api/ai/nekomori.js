@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 import crypto from "crypto";
 class Nekomori {
@@ -172,52 +170,60 @@ class Nekomori {
     }
   }
 }
-async function handler(req, res) {
-  const { action, query, useTags, message, assistantId, tagIndex, byIndex, link } =
-    req.method === "GET" ? req.query : req.body;
-  const neko = new Nekomori();
-  try {
-    switch (action) {
-      case "search":
-        if (!query) {
-          return res.status(400).json({
-            error: "Query parameter is required for search",
+export default {
+  name: "nekomori",
+  aliases: [],
+  description: "Nekomori (sumber: nekomori.space)",
+  category: "ai",
+  example: "/api/ai/nekomori",
+  required: [],
+  optional: ["action", "query", "useTags", "message", "assistantId", "tagIndex", "byIndex", "link"],
+  options: { action: ["search", "chat", "tags", "getId"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/nekomori",
+  async execute({ action, query, useTags, message, assistantId, tagIndex, byIndex, link, req, res }) {
+    const neko = new Nekomori();
+    try {
+      switch (action) {
+        case "search":
+          if (!query) {
+            return res.status(400).json({
+              error: "Query parameter is required for search",
+            });
+          }
+          const searchResult = await neko.search(query, useTags === "true");
+          return res.status(200).json(searchResult);
+        case "chat":
+          if (!message) {
+            return res.status(400).json({
+              error: "Message parameter is required for chat",
+            });
+          }
+          const chatResult = await neko.chat(message, Number(assistantId) || 286);
+          return res.status(200).json(chatResult);
+        case "tags":
+          const tagsResult = await neko.tags(Number(tagIndex) || 0, Number(byIndex) || 5);
+          return res.status(200).json(tagsResult);
+        case "getId":
+          if (!link) {
+            return res.status(400).json({
+              error: "Link parameter is required for getId",
+            });
+          }
+          const idResult = await neko.getId(link);
+          return res.status(200).json({
+            id: idResult,
           });
-        }
-        const searchResult = await neko.search(query, useTags === "true");
-        return res.status(200).json(searchResult);
-      case "chat":
-        if (!message) {
+        default:
           return res.status(400).json({
-            error: "Message parameter is required for chat",
+            error: "Invalid action parameter",
           });
-        }
-        const chatResult = await neko.chat(message, Number(assistantId) || 286);
-        return res.status(200).json(chatResult);
-      case "tags":
-        const tagsResult = await neko.tags(Number(tagIndex) || 0, Number(byIndex) || 5);
-        return res.status(200).json(tagsResult);
-      case "getId":
-        if (!link) {
-          return res.status(400).json({
-            error: "Link parameter is required for getId",
-          });
-        }
-        const idResult = await neko.getId(link);
-        return res.status(200).json({
-          id: idResult,
-        });
-      default:
-        return res.status(400).json({
-          error: "Invalid action parameter",
-        });
+      }
+    } catch (error) {
+      console.error("Handler Error:", error);
+      return res.status(500).json({
+        error: "Internal server error",
+      });
     }
-  } catch (error) {
-    console.error("Handler Error:", error);
-    return res.status(500).json({
-      error: "Internal server error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

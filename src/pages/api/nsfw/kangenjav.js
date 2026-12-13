@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import qs from "qs";
@@ -533,101 +531,122 @@ class KangenJav {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = [
-    "home",
-    "popular",
-    "search",
-    "detail",
-    "actor_list",
-    "actor_detail",
-    "genre_list",
-    "year_list",
-    "list_jav",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/kangenjav?action=search&keyword=hatano",
-      },
-    });
-  }
-  const api = new KangenJav();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.home(params);
-        break;
-      case "popular":
-        response = await api.popular(params);
-        break;
-      case "search":
-        if (!params.keyword) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'keyword' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "detail":
-        if (!params.url) {
-          return res.status(400).json({
-            status: false,
-            error:
-              "Parameter 'url' wajib diisi untuk action 'detail'. Bisa berupa URL penuh atau slug (contoh: dldss-078-pembantu-seksi-suzume-mino).",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      case "actor_list":
-        response = await api.actorList(params);
-        break;
-      case "actor_detail":
-        if (!params.url) {
-          return res.status(400).json({
-            status: false,
-            error:
-              "Parameter 'url' wajib diisi untuk action 'actor_detail'. Bisa berupa URL penuh atau slug (contoh: actor/aki-sasaki/).",
-          });
-        }
-        response = await api.actorDetail(params);
-        break;
-      case "genre_list":
-        response = await api.genreList();
-        break;
-      case "year_list":
-        response = await api.yearList();
-        break;
-      case "list_jav":
-        response = await api.listJav(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
+export default {
+  name: "kangenjav",
+  aliases: [],
+  description: "Kangenjav (sumber: kangenjav.com)",
+  category: "nsfw",
+  example: "/api/nsfw/kangenjav?action=home",
+  required: ["action"],
+  optional: ["keyword", "url"],
+  options: {
+    action: [
+      "home",
+      "popular",
+      "search",
+      "detail",
+      "actor_list",
+      "actor_detail",
+      "genre_list",
+      "year_list",
+      "list_jav",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/nsfw/kangenjav",
+  async execute({ action, req, res, ...params }) {
+    const validActions = [
+      "home",
+      "popular",
+      "search",
+      "detail",
+      "actor_list",
+      "actor_detail",
+      "genre_list",
+      "year_list",
+      "list_jav",
+    ];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/kangenjav?action=search&keyword=hatano",
+        },
+      });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server atau target website.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new KangenJav();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.home(params);
+          break;
+        case "popular":
+          response = await api.popular(params);
+          break;
+        case "search":
+          if (!params.keyword) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'keyword' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "detail":
+          if (!params.url) {
+            return res.status(400).json({
+              status: false,
+              error:
+                "Parameter 'url' wajib diisi untuk action 'detail'. Bisa berupa URL penuh atau slug (contoh: dldss-078-pembantu-seksi-suzume-mino).",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        case "actor_list":
+          response = await api.actorList(params);
+          break;
+        case "actor_detail":
+          if (!params.url) {
+            return res.status(400).json({
+              status: false,
+              error:
+                "Parameter 'url' wajib diisi untuk action 'actor_detail'. Bisa berupa URL penuh atau slug (contoh: actor/aki-sasaki/).",
+            });
+          }
+          response = await api.actorDetail(params);
+          break;
+        case "genre_list":
+          response = await api.genreList();
+          break;
+        case "year_list":
+          response = await api.yearList();
+          break;
+        case "list_jav":
+          response = await api.listJav(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
+          });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server atau target website.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

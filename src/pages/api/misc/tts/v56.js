@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 
@@ -727,88 +725,96 @@ class NaturalReaders {
   }
 }
 
-async function handler(req, res) {
-  try {
-    const { action, ...params } = req.method === "GET" ? req.query : req.body;
-    const validActions = ["create", "voice_list", "voices"];
+export default {
+  name: "tts-v56",
+  aliases: [],
+  description: "Tts V56 (sumber: naturalreaders.com)",
+  category: "misc",
+  example: "/api/misc/tts/v56",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v56",
+  async execute({ req, res }) {
+    try {
+      const { action, ...params } = req.method === "GET" ? req.query : req.body;
+      const validActions = ["create", "voice_list", "voices"];
 
-    if (!action) {
-      return res.status(400).json({
-        status: false,
-        error: "Parameter 'action' wajib diisi.",
-        available_actions: validActions,
-        usage: {
-          method: "GET / POST",
-          examples: [
-            "/?action=create&text=Halo+dunia&voice=161&lang=id-ID",
-            "/?action=create&text=Hello+world&voice=Andrew&lang=en-US",
-            "/?action=voice_list&lang=en-US",
-          ],
-        },
-      });
-    }
+      if (!action) {
+        return res.status(400).json({
+          status: false,
+          error: "Parameter 'action' wajib diisi.",
+          available_actions: validActions,
+          usage: {
+            method: "GET / POST",
+            examples: [
+              "/?action=create&text=Halo+dunia&voice=161&lang=id-ID",
+              "/?action=create&text=Hello+world&voice=Andrew&lang=en-US",
+              "/?action=voice_list&lang=en-US",
+            ],
+          },
+        });
+      }
 
-    if (!validActions.includes(action)) {
-      return res.status(400).json({
-        status: false,
-        error: `Action tidak valid: "${action}".`,
-        valid_actions: validActions,
-      });
-    }
+      if (!validActions.includes(action)) {
+        return res.status(400).json({
+          status: false,
+          error: `Action tidak valid: "${action}".`,
+          valid_actions: validActions,
+        });
+      }
 
-    const api = new NaturalReaders();
-    let response;
+      const api = new NaturalReaders();
+      let response;
 
-    switch (action) {
-      case "create": {
-        if (!params.text || !String(params.text).trim()) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'text' wajib diisi untuk action 'create'.",
+      switch (action) {
+        case "create": {
+          if (!params.text || !String(params.text).trim()) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'text' wajib diisi untuk action 'create'.",
+            });
+          }
+          response = await api.create({
+            text: params.text,
+            voice: params.voice !== undefined ? params.voice : "161",
+            lang: params.lang || "id-ID",
+            speed: params.speed || "0",
+            engine: params.engine || "ms",
+            email: params.email || "user@naturalreaders.com",
+            ...params,
           });
+          break;
         }
-        response = await api.create({
-          text: params.text,
-          voice: params.voice !== undefined ? params.voice : "161",
-          lang: params.lang || "id-ID",
-          speed: params.speed || "0",
-          engine: params.engine || "ms",
-          email: params.email || "user@naturalreaders.com",
-          ...params,
-        });
-        break;
+        case "voice_list":
+        case "voices": {
+          response = await api.voice_list({
+            lang: params.lang,
+            ...params,
+          });
+          break;
+        }
       }
-      case "voice_list":
-      case "voices": {
-        response = await api.voice_list({
-          lang: params.lang,
-          ...params,
-        });
-        break;
-      }
-    }
 
-    if (response && response.status) {
-      return res.status(200).json({
-        status: true,
-        action: action,
-        result: response.result,
-      });
-    } else {
-      return res.status(400).json({
+      if (response && response.status) {
+        return res.status(200).json({
+          status: true,
+          action: action,
+          result: response.result,
+        });
+      } else {
+        return res.status(400).json({
+          status: false,
+          action: action,
+          error: response?.result?.message || "Gagal memproses request ke NaturalReaders.",
+        });
+      }
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada handler:`, error);
+      return res.status(500).json({
         status: false,
-        action: action,
-        error: response?.result?.message || "Gagal memproses request ke NaturalReaders.",
+        message: "Terjadi kesalahan internal pada server.",
+        error: error?.message || "Unknown Error",
       });
     }
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada handler:`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

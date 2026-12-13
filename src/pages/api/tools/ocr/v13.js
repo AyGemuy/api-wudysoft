@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class OcrClient {
   constructor() {
@@ -54,23 +52,30 @@ class OcrClient {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.image) {
-    return res.status(400).json({
-      error: "Parameter 'image' diperlukan",
-    });
-  }
-  const api = new OcrClient();
-  try {
-    const data = await api.read(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "ocr-v13",
+  aliases: [],
+  description: "Ocr V13 (sumber: staging-ai-image-ocr-266i.frontend.encr.app)",
+  category: "tools",
+  example: "/api/tools/ocr/v13?image=test",
+  required: ["image"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/ocr/v13",
+  async execute({ req, res, ...params }) {
+    if (!params.image) {
+      return res.status(400).json({
+        error: "Parameter 'image' diperlukan",
+      });
+    }
+    const api = new OcrClient();
+    try {
+      const data = await api.read(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

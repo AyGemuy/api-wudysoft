@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
@@ -7,62 +5,9 @@ import { randomBytes } from "crypto";
 import FormData from "form-data";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-async function logCookies(jar, url, label) {
-  try {
-    const cookies = await jar.getCookies(url);
-    console.log(`\n[COOKIES ${label}] URL: ${url}`);
-    if (cookies.length === 0) {
-      console.log("  - (Tidak ada cookie)");
-      return;
-    }
-    cookies.forEach((c) => {
-      const valuePreview = c.value ? c.value.substring(0, 80) : "(null)";
-      const ellipsis = c.value && c.value.length > 80 ? "..." : "";
-      console.log(`  - ${c.key} = ${valuePreview}${ellipsis}`);
-    });
-  } catch (e) {
-    console.error(`Gagal membaca cookie untuk ${url}: ${e.message}`);
-  }
-}
-async function followRedirects(client, url, headers, maxRedirects = 10) {
-  let currentUrl = url;
-  let redirectCount = 0;
-  while (redirectCount < maxRedirects) {
-    console.log(`\n[REQUEST ${redirectCount + 1}] ${currentUrl}`);
-    let response;
-    try {
-      response = await client.get(currentUrl, {
-        headers: headers,
-        maxRedirects: 0,
-        validateStatus: (status) => status >= 200 && status < 400,
-      });
-    } catch (error) {
-      if (error.response) {
-        response = error.response;
-      } else {
-        throw error;
-      }
-    }
-    console.log(`[RESPONSE ${redirectCount + 1}] Status: ${response.status}`);
-    await logCookies(client.defaults.jar, currentUrl, `after req ${redirectCount + 1}`);
-    if (response.status >= 300 && response.status < 400) {
-      const location = response.headers.location;
-      if (!location) {
-        throw new Error(`Status ${response.status} redirect tanpa header location.`);
-      }
-      const nextUrl = new URL(location, currentUrl);
-      console.log(`[REDIRECT ${redirectCount + 1}] -> ${nextUrl.href}`);
-      currentUrl = nextUrl.href;
-      redirectCount++;
-    } else {
-      return {
-        finalUrl: currentUrl,
-      };
-    }
-  }
-  throw new Error(`Terlalu banyak redirect (melebihi ${maxRedirects})`);
-}
+import { sleep } from "@/utils/time";
+import { logCookies, followRedirects } from "@/utils/http";
+
 class WudysoftAPI {
   constructor() {
     this.client = axios.create({
@@ -554,62 +499,71 @@ class NanoBananaAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-    });
-  }
-  const api = new NanoBananaAPI();
-  try {
-    let response;
-    switch (action) {
-      case "register":
-        response = await api.register();
-        break;
-      case "models":
-        response = await api.getModels(params);
-        break;
-      case "generate":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'generate'.",
-          });
-        }
-        response = await api.generate(params);
-        break;
-      case "status":
-        if (!params.key || !params.taskId) {
-          return res.status(400).json({
-            error: "Parameter 'key' dan 'taskId' wajib diisi untuk action 'status'.",
-          });
-        }
-        response = await api.getTask(params);
-        break;
-      case "list_key":
-        response = await api.list_key();
-        break;
-      case "del_key":
-        if (!params.key) {
-          return res.status(400).json({
-            error: "Parameter 'key' wajib diisi untuk action 'del_key'.",
-          });
-        }
-        response = await api.del_key(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'register', 'models', 'generate', 'status', 'list_key', 'del_key'.`,
-        });
+export default {
+  name: "nano-banana-v35",
+  aliases: [],
+  description: "Nano Banana V35 (sumber: nanobananai.pro)",
+  category: "ai",
+  example: "/api/ai/nano-banana/v35?action=register",
+  required: ["action"],
+  optional: ["prompt", "key", "taskId"],
+  options: { action: ["register", "models", "generate", "status", "list_key", "del_key"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/nano-banana/v35",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new NanoBananaAPI();
+    try {
+      let response;
+      switch (action) {
+        case "register":
+          response = await api.register();
+          break;
+        case "models":
+          response = await api.getModels(params);
+          break;
+        case "generate":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'generate'.",
+            });
+          }
+          response = await api.generate(params);
+          break;
+        case "status":
+          if (!params.key || !params.taskId) {
+            return res.status(400).json({
+              error: "Parameter 'key' dan 'taskId' wajib diisi untuk action 'status'.",
+            });
+          }
+          response = await api.getTask(params);
+          break;
+        case "list_key":
+          response = await api.list_key();
+          break;
+        case "del_key":
+          if (!params.key) {
+            return res.status(400).json({
+              error: "Parameter 'key' wajib diisi untuk action 'del_key'.",
+            });
+          }
+          response = await api.del_key(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'register', 'models', 'generate', 'status', 'list_key', 'del_key'.`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

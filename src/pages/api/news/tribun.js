@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class Tribun {
@@ -69,17 +67,24 @@ class Tribun {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  try {
-    const scraper = new Tribun();
-    const data = await scraper.getNews(params);
-    return res.status(200).json(data);
-  } catch (err) {
-    res.status(500).json({
-      error: err.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "tribun",
+  aliases: [],
+  description: "Tribun (sumber: m.tribunnews.com)",
+  category: "news",
+  example: "/api/news/tribun",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/news/tribun",
+  async execute({ req, res, ...params }) {
+    try {
+      const scraper = new Tribun();
+      const data = await scraper.getNews(params);
+      return res.status(200).json(data);
+    } catch (err) {
+      res.status(500).json({
+        error: err.message,
+      });
+    }
+  },
+};

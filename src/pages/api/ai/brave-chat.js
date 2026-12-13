@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { webcrypto } from "crypto";
 const BASE = "https://search.brave.com/api/tap/v1";
@@ -253,23 +251,30 @@ class BraveChat {
     });
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "Parameter 'prompt' diperlukan",
-    });
-  }
-  const api = new BraveChat();
-  try {
-    const data = await api.chat(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "brave-chat",
+  aliases: [],
+  description: "Brave Chat (sumber: search.brave.com)",
+  category: "ai",
+  example: "/api/ai/brave-chat?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/brave-chat",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "Parameter 'prompt' diperlukan",
+      });
+    }
+    const api = new BraveChat();
+    try {
+      const data = await api.chat(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

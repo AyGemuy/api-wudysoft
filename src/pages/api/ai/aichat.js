@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { randomUUID as uuid } from "node:crypto";
@@ -499,51 +497,59 @@ class AI {
     }
   };
 }
-async function handler(req, res) {
-  const { prompt, model = "aichat" } = req.method === "GET" ? req.query : req.body;
-  if (!prompt) {
-    return res.status(400).json({
-      error: "Paramenter 'prompt' diperlukan.",
-    });
-  }
-  const supportedModels = [
-    "CgtAi",
-    "GoodyAI",
-    "LetmeGpt",
-    "Simsimi",
-    "alicia",
-    "cairo",
-    "degreeguru",
-    "leptonAi",
-    "omniplexAi",
-    "ragbot",
-    "stoicai",
-    "stoicgpt",
-    "thinkany",
-    "useadrenaline",
-    "aichat",
-  ];
-  if (!supportedModels.includes(model)) {
-    return res.status(400).json({
-      error: `Model tidak valid. Pilih salah satu: ${supportedModels.join(", ")}.`,
-    });
-  }
-  try {
-    const ai = new AI();
-    if (typeof ai[model] !== "function") {
-      throw new Error(`Model ${model} tidak memiliki implementasi fungsi.`);
+export default {
+  name: "aichat",
+  aliases: [],
+  description: "Aichat (sumber: chat-gpt.org)",
+  category: "ai",
+  example: "/api/ai/aichat?prompt=halo",
+  required: ["prompt"],
+  optional: ["model"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/aichat",
+  async execute({ prompt, model = "aichat", req, res }) {
+    if (!prompt) {
+      return res.status(400).json({
+        error: "Paramenter 'prompt' diperlukan.",
+      });
     }
-    const result = await ai[model](prompt);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    console.error("Error processing request:", error.message);
-    return res.status(500).json({
-      error: "Terjadi kesalahan pada server.",
-      detail: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const supportedModels = [
+      "CgtAi",
+      "GoodyAI",
+      "LetmeGpt",
+      "Simsimi",
+      "alicia",
+      "cairo",
+      "degreeguru",
+      "leptonAi",
+      "omniplexAi",
+      "ragbot",
+      "stoicai",
+      "stoicgpt",
+      "thinkany",
+      "useadrenaline",
+      "aichat",
+    ];
+    if (!supportedModels.includes(model)) {
+      return res.status(400).json({
+        error: `Model tidak valid. Pilih salah satu: ${supportedModels.join(", ")}.`,
+      });
+    }
+    try {
+      const ai = new AI();
+      if (typeof ai[model] !== "function") {
+        throw new Error(`Model ${model} tidak memiliki implementasi fungsi.`);
+      }
+      const result = await ai[model](prompt);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      console.error("Error processing request:", error.message);
+      return res.status(500).json({
+        error: "Terjadi kesalahan pada server.",
+        detail: error.message,
+      });
+    }
+  },
+};

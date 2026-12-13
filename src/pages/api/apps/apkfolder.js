@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class SearchScraper {
@@ -73,42 +71,51 @@ class SearchScraper {
     }
   }
 }
-async function handler(req, res) {
-  const { action, query, url, limit } = req.method === "GET" ? req.query : req.body;
-  const apk = new SearchScraper();
-  if (!action) {
-    return res.status(400).json({
-      error: 'Paramenter "action" wajib diisi (search atau detail).',
-    });
-  }
-  try {
-    let result;
-    switch (action) {
-      case "search":
-        if (!query)
-          return res.status(400).json({
-            error: 'Paramenter "query" wajib diisi untuk pencarian.',
-          });
-        result = await apk.search(query, limit);
-        break;
-      case "detail":
-        if (!url)
-          return res.status(400).json({
-            error: 'Paramenter "url" wajib diisi untuk unduhan.',
-          });
-        result = await apk.detail(url);
-        break;
-      default:
-        return res.status(400).json({
-          error: 'Action tidak valid. Gunakan "search" atau "detail".',
-        });
+export default {
+  name: "apkfolder",
+  aliases: [],
+  description: "Apkfolder (sumber: apkfolder.io)",
+  category: "apps",
+  example: "/api/apps/apkfolder?action=search",
+  required: ["action"],
+  optional: ["query", "url", "limit"],
+  options: { action: ["search", "detail"] },
+  methods: ["GET", "POST"],
+  path: "/api/apps/apkfolder",
+  async execute({ action, query, url, limit, req, res }) {
+    const apk = new SearchScraper();
+    if (!action) {
+      return res.status(400).json({
+        error: 'Paramenter "action" wajib diisi (search atau detail).',
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      let result;
+      switch (action) {
+        case "search":
+          if (!query)
+            return res.status(400).json({
+              error: 'Paramenter "query" wajib diisi untuk pencarian.',
+            });
+          result = await apk.search(query, limit);
+          break;
+        case "detail":
+          if (!url)
+            return res.status(400).json({
+              error: 'Paramenter "url" wajib diisi untuk unduhan.',
+            });
+          result = await apk.detail(url);
+          break;
+        default:
+          return res.status(400).json({
+            error: 'Action tidak valid. Gunakan "search" atau "detail".',
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

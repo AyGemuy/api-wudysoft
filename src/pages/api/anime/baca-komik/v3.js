@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { url as PROXY } from "@/config/proxy";
@@ -230,76 +228,85 @@ class Komiku {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["home", "search", "detail", "download"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/?action=search&query=boruto",
-      },
-    });
-  }
-  const api = new Komiku();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.home(params);
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "detail":
-        if (!params.url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' wajib diisi untuk action 'detail'.",
-            example: "https://komiku.org/manga/boruto-id/",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      case "download":
-        if (!params.url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' wajib diisi untuk action 'download'.",
-            example: "https://komiku.org/boruto-chapter-2/",
-          });
-        }
-        response = await api.download(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
+export default {
+  name: "baca-komik-v3",
+  aliases: [],
+  description: "Baca Komik V3 (sumber: komiku.org)",
+  category: "anime",
+  example: "/api/anime/baca-komik/v3?action=home",
+  required: ["action"],
+  optional: ["query", "url"],
+  options: { action: ["home", "search", "detail", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/anime/baca-komik/v3",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["home", "search", "detail", "download"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/?action=search&query=boruto",
+        },
+      });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new Komiku();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.home(params);
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "detail":
+          if (!params.url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' wajib diisi untuk action 'detail'.",
+              example: "https://komiku.org/manga/boruto-id/",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        case "download":
+          if (!params.url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' wajib diisi untuk action 'download'.",
+              example: "https://komiku.org/boruto-chapter-2/",
+            });
+          }
+          response = await api.download(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
+          });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

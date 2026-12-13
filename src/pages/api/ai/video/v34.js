@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import PROMPT from "@/config/ai-prompt";
 class VideoApi {
@@ -149,64 +147,73 @@ class VideoApi {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-    });
-  }
-  const api = new VideoApi();
-  try {
-    let response;
-    switch (action) {
-      case "generate":
-        if (!params.imageUrl) {
-          console.log(`[AUTO] 'imageUrl' kosong pada action 'generate'.`);
-          return res.status(400).json({
-            message: "Parameter 'imageUrl' diperlukan untuk 'generate'.",
-            tip: "Gunakan prompt yang jelas untuk menghasilkan video.",
-            example: "Contoh: action=generate&imageUrl=https://example.com&prompt=a cute cat walking",
-          });
-        }
-        response = await api.generate(params);
-        break;
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "Parameter 'task_id' wajib untuk status.",
-          });
-        }
-        response = await api.status(params);
-        break;
-      case "chat":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib untuk chat.",
-          });
-        }
-        response = await api.chat(params);
-        break;
-      case "pexels":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Parameter 'query' wajib untuk pexels.",
-          });
-        }
-        response = await api.pexels(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Didukung: generate, status, chat, pexels`,
-        });
+export default {
+  name: "video-v34",
+  aliases: [],
+  description: "Video V34 (sumber: us-central1-speed-app-a69c3.cloudfunctions.net)",
+  category: "ai",
+  example: "/api/ai/video/v34?action=generate",
+  required: ["action"],
+  optional: ["imageUrl", "task_id", "prompt", "query"],
+  options: { action: ["generate", "status", "chat", "pexels"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/video/v34",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Action '${action}':`, error.message || error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new VideoApi();
+    try {
+      let response;
+      switch (action) {
+        case "generate":
+          if (!params.imageUrl) {
+            console.log(`[AUTO] 'imageUrl' kosong pada action 'generate'.`);
+            return res.status(400).json({
+              message: "Parameter 'imageUrl' diperlukan untuk 'generate'.",
+              tip: "Gunakan prompt yang jelas untuk menghasilkan video.",
+              example: "Contoh: action=generate&imageUrl=https://example.com&prompt=a cute cat walking",
+            });
+          }
+          response = await api.generate(params);
+          break;
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "Parameter 'task_id' wajib untuk status.",
+            });
+          }
+          response = await api.status(params);
+          break;
+        case "chat":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib untuk chat.",
+            });
+          }
+          response = await api.chat(params);
+          break;
+        case "pexels":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Parameter 'query' wajib untuk pexels.",
+            });
+          }
+          response = await api.pexels(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Didukung: generate, status, chat, pexels`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Action '${action}':`, error.message || error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal.",
+      });
+    }
+  },
+};

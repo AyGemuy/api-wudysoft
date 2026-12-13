@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 async function ArtiKata(input) {
   try {
@@ -27,24 +25,32 @@ async function ArtiKata(input) {
     return null;
   }
 }
-async function handler(req, res) {
-  if (req.method === "GET") {
-    const { text } = req.method === "GET" ? req.query : req.body;
-    if (!text) {
-      return res.status(400).json({
-        error: "Paramenter 'text' diperlukan",
-      });
+export default {
+  name: "artikata",
+  aliases: [],
+  description: "Artikata (sumber: artikata.com)",
+  category: "other",
+  example: "/api/other/artikata",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/other/artikata",
+  async execute({ req, res }) {
+    if (req.method === "GET") {
+      const { text } = req.method === "GET" ? req.query : req.body;
+      if (!text) {
+        return res.status(400).json({
+          error: "Paramenter 'text' diperlukan",
+        });
+      }
+      const result = await ArtiKata(text);
+      if (!result) {
+        return res.status(500).json({
+          error: "Gagal mengambil data dari artikata.com",
+        });
+      }
+      return res.status(200).json(result);
     }
-    const result = await ArtiKata(text);
-    if (!result) {
-      return res.status(500).json({
-        error: "Gagal mengambil data dari artikata.com",
-      });
-    }
-    return res.status(200).json(result);
-  }
-  res.setHeader("Allow", ["GET"]);
-  res.status(405).end(`Method ${req.method} Not Allowed`);
-}
-
-export default lg.wrap(rl.limit(handler));
+    res.setHeader("Allow", ["GET"]);
+    res.status(405).end(`Method ${req.method} Not Allowed`);
+  },
+};

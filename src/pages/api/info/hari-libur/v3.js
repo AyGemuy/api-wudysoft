@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 async function Calendar() {
@@ -23,15 +21,23 @@ async function Calendar() {
     throw new Error("Failed to fetch calendar data");
   }
 }
-async function handler(req, res) {
-  try {
-    const holidays = await Calendar();
-    return res.status(200).json(holidays);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "hari-libur-v3",
+  aliases: [],
+  description: "Hari Libur V3 (sumber: onlinealarmkur.com)",
+  category: "info",
+  example: "/api/info/hari-libur/v3",
+  required: [],
+  methods: ["GET"],
+  path: "/api/info/hari-libur/v3",
+  async execute({ req, res }) {
+    try {
+      const holidays = await Calendar();
+      return res.status(200).json(holidays);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

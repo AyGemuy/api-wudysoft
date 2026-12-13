@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import CryptoJS from "crypto-js";
@@ -186,22 +184,29 @@ class GdPlayerDownloader {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.url) {
-    return res.status(400).json({
-      error: "Url are required",
-    });
-  }
-  try {
-    const downloader = new GdPlayerDownloader();
-    const response = await downloader.getLinks(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "gdplayer",
+  aliases: [],
+  description: "Gdplayer (sumber: gdplayer.to)",
+  category: "download",
+  example: "/api/download/gdplayer?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/gdplayer",
+  async execute({ req, res, ...params }) {
+    if (!params.url) {
+      return res.status(400).json({
+        error: "Url are required",
+      });
+    }
+    try {
+      const downloader = new GdPlayerDownloader();
+      const response = await downloader.getLinks(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

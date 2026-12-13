@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import qs from "qs";
@@ -349,105 +347,114 @@ class NontonHentai {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["home", "search", "detail", "episode", "popular", "genres", "series_list"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/nontonhentai?action=search&keyword=kano",
-      },
-    });
-  }
-  const api = new NontonHentai();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.home();
-        break;
-      case "search":
-        if (!params.keyword) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'keyword' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search({
-          keyword: params.keyword,
-          page: parseInt(params.page, 10) || 1,
-          limit: parseInt(params.limit, 10) || 10,
-        });
-        break;
-      case "detail":
-        if (!params.url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' wajib diisi untuk action 'detail'.",
-            example: "https://nontonhentai.org/series/kanochi-x-netorare-kazoku-the-animation/",
-          });
-        }
-        response = await api.detail({
-          url: params.url,
-        });
-        break;
-      case "episode":
-        if (!params.url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' wajib diisi untuk action 'episode'.",
-            example: "https://nontonhentai.org/kanochi-x-netorare-kazoku-the-animation-episode-2-subtitle-indonesia/",
-          });
-        }
-        response = await api.episode({
-          url: params.url,
-        });
-        break;
-      case "popular":
-        const range = params.range || "weekly";
-        if (!["weekly", "monthly", "alltime"].includes(range)) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'range' harus salah satu dari: weekly, monthly, alltime.",
-          });
-        }
-        response = await api.popular({
-          range: range,
-        });
-        break;
-      case "genres":
-        response = await api.genres();
-        break;
-      case "series_list":
-        const page = parseInt(params.page, 10) || 1;
-        response = await api.seriesList({
-          page: page,
-        });
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
+export default {
+  name: "nekopoi-v4",
+  aliases: [],
+  description: "Nekopoi V4 (sumber: nontonhentai.org)",
+  category: "nsfw",
+  example: "/api/nsfw/nekopoi/v4?action=home",
+  required: ["action"],
+  optional: ["keyword", "page", "limit", "url", "range"],
+  options: { action: ["home", "search", "detail", "episode", "popular", "genres", "series_list"] },
+  methods: ["GET", "POST"],
+  path: "/api/nsfw/nekopoi/v4",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["home", "search", "detail", "episode", "popular", "genres", "series_list"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/nontonhentai?action=search&keyword=kano",
+        },
+      });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server atau target website.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new NontonHentai();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.home();
+          break;
+        case "search":
+          if (!params.keyword) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'keyword' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search({
+            keyword: params.keyword,
+            page: parseInt(params.page, 10) || 1,
+            limit: parseInt(params.limit, 10) || 10,
+          });
+          break;
+        case "detail":
+          if (!params.url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' wajib diisi untuk action 'detail'.",
+              example: "https://nontonhentai.org/series/kanochi-x-netorare-kazoku-the-animation/",
+            });
+          }
+          response = await api.detail({
+            url: params.url,
+          });
+          break;
+        case "episode":
+          if (!params.url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' wajib diisi untuk action 'episode'.",
+              example: "https://nontonhentai.org/kanochi-x-netorare-kazoku-the-animation-episode-2-subtitle-indonesia/",
+            });
+          }
+          response = await api.episode({
+            url: params.url,
+          });
+          break;
+        case "popular":
+          const range = params.range || "weekly";
+          if (!["weekly", "monthly", "alltime"].includes(range)) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'range' harus salah satu dari: weekly, monthly, alltime.",
+            });
+          }
+          response = await api.popular({
+            range: range,
+          });
+          break;
+        case "genres":
+          response = await api.genres();
+          break;
+        case "series_list":
+          const page = parseInt(params.page, 10) || 1;
+          response = await api.seriesList({
+            page: page,
+          });
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
+          });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server atau target website.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

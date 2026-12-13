@@ -1,10 +1,8 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
-import { FormData } from "formdata-node";
+import { FormData } from "@/utils/form";
 class Tmate {
   constructor() {
     this.jar = new CookieJar();
@@ -87,23 +85,30 @@ class Tmate {
     };
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "URL parameter is required",
-    });
-  }
-  try {
-    const tmate = new Tmate();
-    const data = await tmate.download(url);
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: "Internal Server Error",
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "tiktok-v3",
+  aliases: [],
+  description: "Tiktok V3 (sumber: tmate.cc)",
+  category: "download",
+  example: "/api/download/tiktok/v3?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/tiktok/v3",
+  async execute({ url, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "URL parameter is required",
+      });
+    }
+    try {
+      const tmate = new Tmate();
+      const data = await tmate.download(url);
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: "Internal Server Error",
+        message: error.message,
+      });
+    }
+  },
+};

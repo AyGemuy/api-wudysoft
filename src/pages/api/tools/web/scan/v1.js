@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class SucuriScanner {
   constructor() {
@@ -40,23 +38,30 @@ class SucuriScanner {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.url) {
-    return res.status(400).json({
-      error: "Parameter 'url' diperlukan",
-    });
-  }
-  const api = new SucuriScanner();
-  try {
-    const data = await api.check(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "web-scan-v1",
+  aliases: [],
+  description: "Web Scan V1 (sumber: sitecheck.sucuri.net)",
+  category: "tools",
+  example: "/api/tools/web/scan/v1?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/web/scan/v1",
+  async execute({ req, res, ...params }) {
+    if (!params.url) {
+      return res.status(400).json({
+        error: "Parameter 'url' diperlukan",
+      });
+    }
+    const api = new SucuriScanner();
+    try {
+      const data = await api.check(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

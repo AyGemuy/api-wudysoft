@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Yummy {
   constructor() {
@@ -240,51 +238,59 @@ class Yummy {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      message: "parameter 'action' is required",
-      available_actions: ["home", "search", "list", "detail", "comments", "related"],
-    });
-  }
-  const api = new Yummy();
-  try {
-    let result;
-    switch (action) {
-      case "home":
-        result = await api.home(params);
-        break;
-      case "search":
-        result = await api.search(params);
-        break;
-      case "list":
-        result = await api.list(params);
-        break;
-      case "detail":
-        result = await api.detail(params);
-        break;
-      case "comments":
-        result = await api.comments(params);
-        break;
-      case "related":
-        result = await api.related(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          message: `action '${action}' is not valid`,
-        });
+export default {
+  name: "resep-v4",
+  aliases: [],
+  description: "Resep V4 (sumber: yummy.co.id)",
+  category: "search",
+  example: "/api/search/resep/v4?action=home",
+  required: ["action"],
+  options: { action: ["home", "search", "list", "detail", "comments", "related"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/resep/v4",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        message: "parameter 'action' is required",
+        available_actions: ["home", "search", "list", "detail", "comments", "related"],
+      });
     }
-    const http_code = result.status ? 200 : 400;
-    return res.status(http_code).json(result);
-  } catch (e) {
-    return res.status(500).json({
-      status: false,
-      message: e?.message || "internal server error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new Yummy();
+    try {
+      let result;
+      switch (action) {
+        case "home":
+          result = await api.home(params);
+          break;
+        case "search":
+          result = await api.search(params);
+          break;
+        case "list":
+          result = await api.list(params);
+          break;
+        case "detail":
+          result = await api.detail(params);
+          break;
+        case "comments":
+          result = await api.comments(params);
+          break;
+        case "related":
+          result = await api.related(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            message: `action '${action}' is not valid`,
+          });
+      }
+      const http_code = result.status ? 200 : 400;
+      return res.status(http_code).json(result);
+    } catch (e) {
+      return res.status(500).json({
+        status: false,
+        message: e?.message || "internal server error",
+      });
+    }
+  },
+};

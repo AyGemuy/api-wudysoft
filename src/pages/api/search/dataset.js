@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as log_ from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class DataGoScraper {
@@ -642,22 +640,29 @@ class DataGoScraper {
     return detailedResults;
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.query) {
-    return res.status(400).json({
-      error: "query are required",
-    });
-  }
-  try {
-    const scraper = new DataGoScraper();
-    const response = await scraper.search(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default log_.wrap(rl.limit(handler));
+export default {
+  name: "dataset",
+  aliases: [],
+  description: "Dataset (sumber: data.go.id)",
+  category: "search",
+  example: "/api/search/dataset?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/search/dataset",
+  async execute({ req, res, ...params }) {
+    if (!params.query) {
+      return res.status(400).json({
+        error: "query are required",
+      });
+    }
+    try {
+      const scraper = new DataGoScraper();
+      const response = await scraper.search(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import crypto from "crypto";
 import axios from "axios";
 class TrackingService {
@@ -53,41 +51,50 @@ class TrackingService {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const api = new TrackingService();
-  try {
-    let data;
-    switch (action) {
-      case "check":
-        if (!params.resi) {
-          return res.status(400).json({
-            error: "Silakan masukkan nomor resi.",
-          });
-        }
-        if (!params.expedisi) {
+export default {
+  name: "cek-resi-v9",
+  aliases: [],
+  description: "Cek Resi V9 (sumber: spx.co.id)",
+  category: "tools",
+  example: "/api/tools/cek-resi/v9",
+  required: [],
+  optional: ["action", "resi", "expedisi"],
+  options: { action: ["check", "list"] },
+  methods: ["GET", "POST"],
+  path: "/api/tools/cek-resi/v9",
+  async execute({ action, req, res, ...params }) {
+    const api = new TrackingService();
+    try {
+      let data;
+      switch (action) {
+        case "check":
+          if (!params.resi) {
+            return res.status(400).json({
+              error: "Silakan masukkan nomor resi.",
+            });
+          }
+          if (!params.expedisi) {
+            data = api.getExpedisi();
+            return res.status(200).json({
+              message: "Ekspedisi tidak diisi, berikut adalah daftar ekspedisi:",
+              data: data,
+            });
+          }
+          data = await api.check(params);
+          return res.status(200).json(data);
+        case "list":
           data = api.getExpedisi();
-          return res.status(200).json({
-            message: "Ekspedisi tidak diisi, berikut adalah daftar ekspedisi:",
-            data: data,
+          return res.status(200).json(data);
+        default:
+          return res.status(400).json({
+            error: "Aksi yang diminta tidak valid.",
+            availableActions: ["check", "list"],
           });
-        }
-        data = await api.check(params);
-        return res.status(200).json(data);
-      case "list":
-        data = api.getExpedisi();
-        return res.status(200).json(data);
-      default:
-        return res.status(400).json({
-          error: "Aksi yang diminta tidak valid.",
-          availableActions: ["check", "list"],
-        });
+      }
+    } catch (error) {
+      return res.status(500).json({
+        error: "Terjadi kesalahan saat memproses permintaan.",
+      });
     }
-  } catch (error) {
-    return res.status(500).json({
-      error: "Terjadi kesalahan saat memproses permintaan.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

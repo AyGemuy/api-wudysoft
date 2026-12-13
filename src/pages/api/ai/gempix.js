@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
@@ -308,59 +306,68 @@ class Gempix {
     };
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi",
-      actions: ["generate", "status"],
-    });
-  }
-  const api = new Gempix();
-  try {
-    let result;
-    switch (action) {
-      case "generate":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'generate'",
-            example: {
-              action: "generate",
-              prompt: "xxxxxx",
-            },
-          });
-        }
-        result = await api.generate(params);
-        break;
-      case "status":
-        if (!params.session || !params.task_id || !params.model) {
-          return res.status(400).json({
-            error: "Parameter 'session' wajib diisi untuk action 'status'",
-            example: {
-              action: "status",
-              session: "xxxxxx",
-              task_id: "xxxxxx",
-              model: "xxxxxx",
-            },
-          });
-        }
-        result = await api.status(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-          valid_actions: ["generate", "status"],
-        });
+export default {
+  name: "gempix",
+  aliases: [],
+  description: "Gempix (sumber: gempix2img.org)",
+  category: "ai",
+  example: "/api/ai/gempix?action=generate",
+  required: ["action"],
+  optional: ["prompt", "session", "task_id", "model"],
+  options: { action: ["generate", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/gempix",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi",
+        actions: ["generate", "status"],
+      });
     }
-    return res.status(200).json(result);
-  } catch (e) {
-    console.error(`[API ERROR] Action '${action}':`, e?.message);
-    return res.status(500).json({
-      status: false,
-      error: e?.message || "Terjadi kesalahan internal pada server",
-      action: action,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new Gempix();
+    try {
+      let result;
+      switch (action) {
+        case "generate":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'generate'",
+              example: {
+                action: "generate",
+                prompt: "xxxxxx",
+              },
+            });
+          }
+          result = await api.generate(params);
+          break;
+        case "status":
+          if (!params.session || !params.task_id || !params.model) {
+            return res.status(400).json({
+              error: "Parameter 'session' wajib diisi untuk action 'status'",
+              example: {
+                action: "status",
+                session: "xxxxxx",
+                task_id: "xxxxxx",
+                model: "xxxxxx",
+              },
+            });
+          }
+          result = await api.status(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+            valid_actions: ["generate", "status"],
+          });
+      }
+      return res.status(200).json(result);
+    } catch (e) {
+      console.error(`[API ERROR] Action '${action}':`, e?.message);
+      return res.status(500).json({
+        status: false,
+        error: e?.message || "Terjadi kesalahan internal pada server",
+        action: action,
+      });
+    }
+  },
+};

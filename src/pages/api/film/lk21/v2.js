@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
 import * as cheerio from "cheerio";
@@ -146,81 +144,90 @@ class LK21 {
     };
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["search", "detail", "download"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          search: "/api?action=search&query=Hulk",
-          detail: "/api?action=detail&url=https://tv4.lk21official.life/some-movie-url",
-          download: "/api?action=download&url=https://tv4.lk21official.life/some-movie-url",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const scraper = new LK21();
-  try {
-    let response;
-    switch (action) {
-      case "search":
-        response = await scraper.search(params);
-        break;
-      case "detail":
-        if (!params.url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' wajib diisi.",
-          });
-        }
-        response = await scraper.detail(params);
-        break;
-      case "download":
-        if (!params.url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' wajib diisi.",
-          });
-        }
-        response = await scraper.download(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "lk21-v2",
+  aliases: [],
+  description: "Lk21 V2 (sumber: tv4.lk21official.life)",
+  category: "film",
+  example: "/api/film/lk21/v2?action=search",
+  required: ["action"],
+  optional: ["url"],
+  options: { action: ["search", "detail", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/film/lk21/v2",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["search", "detail", "download"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        error: "Server target tidak memberikan respon atau data kosong.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            search: "/api?action=search&query=Hulk",
+            detail: "/api?action=detail&url=https://tv4.lk21official.life/some-movie-url",
+            download: "/api?action=download&url=https://tv4.lk21official.life/some-movie-url",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      result: response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const scraper = new LK21();
+    try {
+      let response;
+      switch (action) {
+        case "search":
+          response = await scraper.search(params);
+          break;
+        case "detail":
+          if (!params.url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' wajib diisi.",
+            });
+          }
+          response = await scraper.detail(params);
+          break;
+        case "download":
+          if (!params.url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' wajib diisi.",
+            });
+          }
+          response = await scraper.download(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          error: "Server target tidak memberikan respon atau data kosong.",
+        });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        result: response,
+      });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

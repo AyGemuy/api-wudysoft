@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 
@@ -839,75 +837,83 @@ const VALID_ACTIONS = [
   "raw",
 ];
 
-async function handler(req, res) {
-  const { action, ...params } =
-    req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
+export default {
+  name: "simi",
+  aliases: [],
+  description: "Simi (sumber: kube-appserver.simsimi.com)",
+  category: "ai",
+  example: "/api/ai/simi?targetAction=test",
+  required: ["targetAction"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/simi",
+  async execute({ req, res }) {
+    const { action, ...params } =
+      req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
 
-  const hasChatMsg = Boolean(params.message ?? params.msg ?? params.prompt ?? params.text);
-  const targetAction = action || (hasChatMsg ? "chat" : "");
+    const hasChatMsg = Boolean(params.message ?? params.msg ?? params.prompt ?? params.text);
+    const targetAction = action || (hasChatMsg ? "chat" : "");
 
-  if (!targetAction) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' (atau 'message') wajib diisi.",
-      available_actions: VALID_ACTIONS,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          reg_dev: "/?action=reg_dev",
-          chat: "/?action=chat&message=halo+simsimi+apa+kabar",
-          chat_direct: "/?message=halo+simsimi",
-          greeting: "/?action=greeting&state=BASE64_STATE",
-          check_ban: "/?action=check_ban&state=BASE64_STATE",
-          hot_keyword: "/?action=hot_keyword",
-          fi_search: "/?action=fi_search&keyword=jakarta",
-          coin_info: "/?action=coin_info&state=BASE64_STATE",
-        },
-      },
-    });
-  }
-
-  if (!VALID_ACTIONS.includes(targetAction)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${targetAction}'.`,
-      valid_actions: VALID_ACTIONS,
-    });
-  }
-
-  if (targetAction === "chat" && !hasChatMsg) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'message' (atau 'prompt'/'text') wajib diisi.",
-    });
-  }
-
-  const api = new SimsimiClient();
-  try {
-    const response = await api.run(targetAction, params);
-
-    if (!response || response.status === false) {
-      return res.status(502).json({
+    if (!targetAction) {
+      return res.status(400).json({
         status: false,
-        action: targetAction,
-        error: response?.result?.error || "Gagal memproses request pada server SimSimi.",
-        result: response?.result || null,
-        state: response?.state || null,
+        error: "Parameter 'action' (atau 'message') wajib diisi.",
+        available_actions: VALID_ACTIONS,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            reg_dev: "/?action=reg_dev",
+            chat: "/?action=chat&message=halo+simsimi+apa+kabar",
+            chat_direct: "/?message=halo+simsimi",
+            greeting: "/?action=greeting&state=BASE64_STATE",
+            check_ban: "/?action=check_ban&state=BASE64_STATE",
+            hot_keyword: "/?action=hot_keyword",
+            fi_search: "/?action=fi_search&keyword=jakarta",
+            coin_info: "/?action=coin_info&state=BASE64_STATE",
+          },
+        },
       });
     }
 
-    return res.status(200).json({
-      action: targetAction,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API HANDLER ERROR] Exception on '${targetAction}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada Serverless Handler.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
+    if (!VALID_ACTIONS.includes(targetAction)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${targetAction}'.`,
+        valid_actions: VALID_ACTIONS,
+      });
+    }
 
-export default lg.wrap(rl.limit(handler));
+    if (targetAction === "chat" && !hasChatMsg) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'message' (atau 'prompt'/'text') wajib diisi.",
+      });
+    }
+
+    const api = new SimsimiClient();
+    try {
+      const response = await api.run(targetAction, params);
+
+      if (!response || response.status === false) {
+        return res.status(502).json({
+          status: false,
+          action: targetAction,
+          error: response?.result?.error || "Gagal memproses request pada server SimSimi.",
+          result: response?.result || null,
+          state: response?.state || null,
+        });
+      }
+
+      return res.status(200).json({
+        action: targetAction,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API HANDLER ERROR] Exception on '${targetAction}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada Serverless Handler.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

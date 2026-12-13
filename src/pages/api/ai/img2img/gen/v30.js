@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import PROMPT from "@/config/ai-prompt";
 class PhotonexAI {
@@ -212,24 +210,31 @@ class PhotonexAI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.image) {
-    return res.status(400).json({
-      error: "Parameter 'image' diperlukan",
-    });
-  }
-  const api = new PhotonexAI();
-  try {
-    const result = await api.generate(params);
-    res.setHeader("Content-Type", result.contentType);
-    return res.status(200).send(result.buffer);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "img2img-gen-v30",
+  aliases: [],
+  description: "Img2img Gen V30 (sumber: photonexai.com)",
+  category: "ai",
+  example: "/api/ai/img2img/gen/v30?image=test",
+  required: ["image"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/img2img/gen/v30",
+  async execute({ req, res, ...params }) {
+    if (!params.image) {
+      return res.status(400).json({
+        error: "Parameter 'image' diperlukan",
+      });
+    }
+    const api = new PhotonexAI();
+    try {
+      const result = await api.generate(params);
+      res.setHeader("Content-Type", result.contentType);
+      return res.status(200).send(result.buffer);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

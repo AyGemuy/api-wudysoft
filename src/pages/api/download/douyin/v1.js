@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { wrapper } from "axios-cookiejar-support";
 import { CookieJar } from "tough-cookie";
@@ -113,22 +111,29 @@ class SavetikAPI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.url) {
-    return res.status(400).json({
-      error: "Url is required",
-    });
-  }
-  const savetikApiInstance = new SavetikAPI();
-  try {
-    const data = await savetikApiInstance.download(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: "Error during request",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "douyin-v1",
+  aliases: [],
+  description: "Douyin V1 (sumber: savetik.co)",
+  category: "download",
+  example: "/api/download/douyin/v1?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/douyin/v1",
+  async execute({ req, res, ...params }) {
+    if (!params.url) {
+      return res.status(400).json({
+        error: "Url is required",
+      });
+    }
+    const savetikApiInstance = new SavetikAPI();
+    try {
+      const data = await savetikApiInstance.download(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: "Error during request",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
 import * as cx from "@/lib/encoder";
@@ -551,76 +549,85 @@ class LyndiumAPI {
     } catch (error) {}
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required.",
-    });
-  }
-  const api = new LyndiumAPI();
-  try {
-    let response;
-    switch (action) {
-      case "img2vid":
-        if (!params.prompt || !params.imageUrl) {
-          return res.status(400).json({
-            error: "Prompt and imageUrl are required for img2vid.",
-          });
-        }
-        response = await api.img2vid(params);
-        return res.status(200).json({
-          task_id: response,
-        });
-      case "txt2vid":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt is required for txt2vid.",
-          });
-        }
-        response = await api.txt2vid(params);
-        return res.status(200).json({
-          task_id: response,
-        });
-      case "img2img":
-        if (!params.prompt || !params.imageUrl) {
-          return res.status(400).json({
-            error: "Prompt and imageUrl are required for img2img.",
-          });
-        }
-        response = await api.img2img(params);
-        return res.status(200).json({
-          task_id: response,
-        });
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt is required for txt2img.",
-          });
-        }
-        response = await api.txt2img(params);
-        return res.status(200).json({
-          task_id: response,
-        });
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "task_id is required for status.",
-          });
-        }
-        response = await api.status(params);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Supported actions are 'img2vid', 'txt2vid', 'img2img', 'txt2img', and 'status'.`,
-        });
+export default {
+  name: "lyndium",
+  aliases: [],
+  description: "Lyndium (sumber: gkx01m812d.execute-api.ap-southeast-2.amazonaws.com)",
+  category: "ai",
+  example: "/api/ai/lyndium?action=img2vid",
+  required: ["action"],
+  optional: ["prompt", "imageUrl", "task_id"],
+  options: { action: ["img2vid", "txt2vid", "img2img", "txt2img", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/lyndium",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action is required.",
+      });
     }
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new LyndiumAPI();
+    try {
+      let response;
+      switch (action) {
+        case "img2vid":
+          if (!params.prompt || !params.imageUrl) {
+            return res.status(400).json({
+              error: "Prompt and imageUrl are required for img2vid.",
+            });
+          }
+          response = await api.img2vid(params);
+          return res.status(200).json({
+            task_id: response,
+          });
+        case "txt2vid":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt is required for txt2vid.",
+            });
+          }
+          response = await api.txt2vid(params);
+          return res.status(200).json({
+            task_id: response,
+          });
+        case "img2img":
+          if (!params.prompt || !params.imageUrl) {
+            return res.status(400).json({
+              error: "Prompt and imageUrl are required for img2img.",
+            });
+          }
+          response = await api.img2img(params);
+          return res.status(200).json({
+            task_id: response,
+          });
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt is required for txt2img.",
+            });
+          }
+          response = await api.txt2img(params);
+          return res.status(200).json({
+            task_id: response,
+          });
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "task_id is required for status.",
+            });
+          }
+          response = await api.status(params);
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Supported actions are 'img2vid', 'txt2vid', 'img2img', 'txt2img', and 'status'.`,
+          });
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

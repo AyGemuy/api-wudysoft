@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class RedirectDetective {
   constructor() {
@@ -134,17 +132,24 @@ class RedirectDetective {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const api = new RedirectDetective();
-  try {
-    const response = await api.checkRedirect(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "web-bypass-v1",
+  aliases: [],
+  description: "Web Bypass V1 (sumber: redirectdetective.com)",
+  category: "tools",
+  example: "/api/tools/web/bypass/v1",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/tools/web/bypass/v1",
+  async execute({ req, res, ...params }) {
+    const api = new RedirectDetective();
+    try {
+      const response = await api.checkRedirect(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Video3AI {
   constructor() {
@@ -591,64 +589,73 @@ class Video3AI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi",
-      actions: ["models", "templates", "generate", "status"],
-    });
-  }
-  const api = new Video3AI();
-  try {
-    let result;
-    switch (action) {
-      case "models":
-        result = api.models();
-        break;
-      case "templates":
-        result = api.templates();
-        break;
-      case "generate":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'generate'",
-            example: {
-              action: "generate",
-              prompt: "robot opening eyes",
-            },
-          });
-        }
-        result = await api.generate(params);
-        break;
-      case "status":
-        if (!params.token || !params.id) {
-          return res.status(400).json({
-            error: "Parameter 'token' dan 'id' wajib diisi untuk action 'status'",
-            example: {
-              action: "status",
-              id: "xxxxxxxxxx",
-              token: "eyJhxxxxxxxxxx",
-            },
-          });
-        }
-        result = await api.status(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-          valid_actions: ["models", "templates", "generate", "status"],
-        });
+export default {
+  name: "video3",
+  aliases: [],
+  description: "Video3 (sumber: us-central1-video3-ai.cloudfunctions.net)",
+  category: "ai",
+  example: "/api/ai/video3?action=models",
+  required: ["action"],
+  optional: ["prompt", "token", "id"],
+  options: { action: ["models", "templates", "generate", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/video3",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi",
+        actions: ["models", "templates", "generate", "status"],
+      });
     }
-    return res.status(200).json(result);
-  } catch (e) {
-    console.error(`[API ERROR] Action '${action}':`, e?.message);
-    return res.status(500).json({
-      status: false,
-      error: e?.message || "Terjadi kesalahan internal pada server",
-      action: action,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new Video3AI();
+    try {
+      let result;
+      switch (action) {
+        case "models":
+          result = api.models();
+          break;
+        case "templates":
+          result = api.templates();
+          break;
+        case "generate":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'generate'",
+              example: {
+                action: "generate",
+                prompt: "robot opening eyes",
+              },
+            });
+          }
+          result = await api.generate(params);
+          break;
+        case "status":
+          if (!params.token || !params.id) {
+            return res.status(400).json({
+              error: "Parameter 'token' dan 'id' wajib diisi untuk action 'status'",
+              example: {
+                action: "status",
+                id: "xxxxxxxxxx",
+                token: "eyJhxxxxxxxxxx",
+              },
+            });
+          }
+          result = await api.status(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+            valid_actions: ["models", "templates", "generate", "status"],
+          });
+      }
+      return res.status(200).json(result);
+    } catch (e) {
+      console.error(`[API ERROR] Action '${action}':`, e?.message);
+      return res.status(500).json({
+        status: false,
+        error: e?.message || "Terjadi kesalahan internal pada server",
+        action: action,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 const BASE = "https://www.liputan6.com";
@@ -184,17 +182,24 @@ class Liputan6Scraper {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  try {
-    const scraper = new Liputan6Scraper();
-    const data = await scraper.getNews(params);
-    return res.status(200).json(data);
-  } catch (err) {
-    res.status(500).json({
-      error: err.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "liputan6",
+  aliases: [],
+  description: "Liputan6 (sumber: liputan6.com)",
+  category: "news",
+  example: "/api/news/liputan6",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/news/liputan6",
+  async execute({ req, res, ...params }) {
+    try {
+      const scraper = new Liputan6Scraper();
+      const data = await scraper.getNews(params);
+      return res.status(200).json(data);
+    } catch (err) {
+      res.status(500).json({
+        error: err.message,
+      });
+    }
+  },
+};

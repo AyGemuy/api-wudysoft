@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData } from "formdata-node";
+import { FormData } from "@/utils/form";
 class Skybox {
   constructor() {
     this.baseUrl = "https://skybox.blockadelabs.com/api";
@@ -54,27 +52,34 @@ class Skybox {
     }
   }
 }
-async function handler(req, res) {
-  const { type, prompt, id, skyboxStyleId, skyboxStarterId, negativeText } =
-    req.method === "GET" ? req.query : req.body;
-  const skybox = new Skybox();
-  try {
-    let result;
-    if (type === "generate") {
-      result = await skybox.generateImage(prompt, skyboxStyleId, skyboxStarterId, negativeText);
-    } else if (type === "check" && id) {
-      result = await skybox.getImage(id);
-    } else {
-      return res.status(400).json({
-        error: "Invalid type or missing parameters",
+export default {
+  name: "txt2img-skybox",
+  aliases: [],
+  description: "Txt2img Skybox (sumber: skybox.blockadelabs.com)",
+  category: "ai",
+  example: "/api/ai/txt2img/skybox",
+  required: [],
+  optional: ["type", "prompt", "id", "skyboxStyleId", "skyboxStarterId", "negativeText"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/skybox",
+  async execute({ type, prompt, id, skyboxStyleId, skyboxStarterId, negativeText, req, res }) {
+    const skybox = new Skybox();
+    try {
+      let result;
+      if (type === "generate") {
+        result = await skybox.generateImage(prompt, skyboxStyleId, skyboxStarterId, negativeText);
+      } else if (type === "check" && id) {
+        result = await skybox.getImage(id);
+      } else {
+        return res.status(400).json({
+          error: "Invalid type or missing parameters",
+        });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
       });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

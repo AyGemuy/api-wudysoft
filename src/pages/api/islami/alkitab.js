@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class AlkitabClient {
@@ -316,85 +314,94 @@ class AlkitabClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["list", "detail", "search"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          list: "/?action=list",
-          detail: "/?action=detail&book=Kejadian&chapter=1",
-          search: "/?action=search&query=Manusia",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new AlkitabClient();
-  try {
-    let response;
-    switch (action) {
-      case "list":
-        response = await api.list();
-        break;
-      case "detail":
-        response = await api.detail(params);
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-            example: "/?action=search&query=Manusia",
-          });
-        }
-        response = await api.search(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak dikenali: '${action}'.`,
-          valid_actions: validActions,
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
-        status: false,
-        action: action,
-        error: "Tidak ada respons dari server Alkitab. Coba lagi nanti.",
-      });
-    }
-    if (response.status === false) {
+export default {
+  name: "alkitab",
+  aliases: [],
+  description: "Alkitab (sumber: alkitab.me)",
+  category: "islami",
+  example: "/api/islami/alkitab?action=list",
+  required: ["action"],
+  optional: ["query"],
+  options: { action: ["list", "detail", "search"] },
+  methods: ["GET", "POST"],
+  path: "/api/islami/alkitab",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["list", "detail", "search"];
+    if (!action) {
       return res.status(400).json({
         status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            list: "/?action=list",
+            detail: "/?action=detail&book=Kejadian&chapter=1",
+            search: "/?action=search&query=Manusia",
+          },
+        },
+      });
+    }
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new AlkitabClient();
+    try {
+      let response;
+      switch (action) {
+        case "list":
+          response = await api.list();
+          break;
+        case "detail":
+          response = await api.detail(params);
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+              example: "/?action=search&query=Manusia",
+            });
+          }
+          response = await api.search(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak dikenali: '${action}'.`,
+            valid_actions: validActions,
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: "Tidak ada respons dari server Alkitab. Coba lagi nanti.",
+        });
+      }
+      if (response.status === false) {
+        return res.status(400).json({
+          status: false,
+          action: action,
+          ...response,
+        });
+      }
+      return res.status(200).json({
+        status: true,
         action: action,
         ...response,
       });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server atau target website.",
+        error: error.message || "Unknown Error",
+      });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server atau target website.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

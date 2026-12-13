@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class BBCIndonesia {
@@ -76,17 +74,24 @@ class BBCIndonesia {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const scraper = new BBCIndonesia();
-  try {
-    const data = await scraper.getNews(params);
-    return res.status(200).json(data);
-  } catch (err) {
-    res.status(500).json({
-      error: err.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "bbc",
+  aliases: [],
+  description: "Bbc (sumber: bbc.com)",
+  category: "news",
+  example: "/api/news/bbc",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/news/bbc",
+  async execute({ req, res, ...params }) {
+    const scraper = new BBCIndonesia();
+    try {
+      const data = await scraper.getNews(params);
+      return res.status(200).json(data);
+    } catch (err) {
+      res.status(500).json({
+        error: err.message,
+      });
+    }
+  },
+};

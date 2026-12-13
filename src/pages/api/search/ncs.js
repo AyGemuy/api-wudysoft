@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class NCSScraper {
@@ -704,156 +702,181 @@ class NCSScraper {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      success: false,
-      error: "Paramenter 'action' wajib diisi.",
-      availableActions: [
-        "home",
-        "search",
-        "detail",
-        "getDownloadInfo",
-        "download",
-        "completeScraping",
-        "getGenres",
-        "getMoods",
-      ],
-    });
-  }
-  const scraper = new NCSScraper({
-    timeout: 3e4,
-    retryAttempts: 3,
-    retryDelay: 1e3,
-  });
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await scraper.home({
-          page: params.page ? parseInt(params.page) : 1,
-          display: params.display || "list",
-          limit: params.limit ? parseInt(params.limit) : undefined,
-        });
-        break;
-      case "search":
-        if (!params.q && !params.query) {
-          return res.status(400).json({
-            success: false,
-            error: "Paramenter 'q' atau 'query' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await scraper.search({
-          q: params.q || params.query,
-          genre: params.genre,
-          mood: params.mood,
-          page: params.page ? parseInt(params.page) : 1,
-          limit: params.limit ? parseInt(params.limit) : undefined,
-        });
-        break;
-      case "detail":
-        if (!params.slug && !params.url) {
-          return res.status(400).json({
-            success: false,
-            error: "Paramenter 'slug' atau 'url' wajib diisi untuk action 'detail'.",
-          });
-        }
-        response = await scraper.detail({
-          slug: params.slug,
-          url: params.url,
-        });
-        break;
-      case "getDownloadInfo":
-        if (!params.tid && !params.trackId) {
-          return res.status(400).json({
-            success: false,
-            error: "Paramenter 'tid' atau 'trackId' wajib diisi untuk action 'getDownloadInfo'.",
-          });
-        }
-        response = await scraper.getDownloadInfo({
-          tid: params.tid || params.trackId,
-        });
-        break;
-      case "download":
-        if (!params.tid && !params.trackId) {
-          return res.status(400).json({
-            success: false,
-            error: "Paramenter 'tid' atau 'trackId' wajib diisi untuk action 'download'.",
-          });
-        }
-        response = await scraper.download({
-          tid: params.tid || params.trackId,
-        });
-        break;
-      case "completeScraping":
-        if (!params.q && !params.query) {
-          return res.status(400).json({
-            success: false,
-            error: "Paramenter 'q' atau 'query' wajib diisi untuk action 'completeScraping'.",
-          });
-        }
-        response = await scraper.completeScraping({
-          q: params.q || params.query,
-          genre: params.genre,
-          mood: params.mood,
-          limit: params.limit ? parseInt(params.limit) : undefined,
-          delayMs: params.delayMs ? parseInt(params.delayMs) : 300,
-          stopOnError: params.stopOnError === "true" || params.stopOnError === true,
-        });
-        break;
-      case "getGenres":
-        const genres = await scraper.getGenres();
-        response = {
-          success: true,
-          genres: genres,
-          total: genres.length,
-        };
-        break;
-      case "getMoods":
-        const moods = await scraper.getMoods();
-        response = {
-          success: true,
-          moods: moods,
-          total: moods.length,
-        };
-        break;
-      default:
-        return res.status(400).json({
-          success: false,
-          error: `Action tidak valid: '${action}'.`,
-          availableActions: [
-            "home",
-            "search",
-            "detail",
-            "getDownloadInfo",
-            "download",
-            "completeScraping",
-            "getGenres",
-            "getMoods",
-          ],
-          examples: {
-            home: "/api/ncs?action=home&page=1&limit=10",
-            search: "/api/ncs?action=search&q=Royalty&genre=6&limit=5",
-            detail: "/api/ncs?action=detail&slug=BUSSIN_R",
-            getDownloadInfo: "/api/ncs?action=getDownloadInfo&tid=track-id",
-            download: "/api/ncs?action=download&tid=track-id",
-            completeScraping: "/api/ncs?action=completeScraping&q=Mortals&genre=26&limit=10",
-            getGenres: "/api/ncs?action=getGenres",
-            getMoods: "/api/ncs?action=getMoods",
-          },
-        });
+export default {
+  name: "ncs",
+  aliases: [],
+  description: "Ncs (sumber: ncs.io)",
+  category: "search",
+  example: "/api/search/ncs?action=home",
+  required: ["action"],
+  optional: [
+    "page",
+    "display",
+    "limit",
+    "q",
+    "query",
+    "genre",
+    "mood",
+    "slug",
+    "url",
+    "tid",
+    "trackId",
+    "delayMs",
+    "stopOnError",
+  ],
+  options: {
+    action: ["home", "search", "detail", "getDownloadInfo", "download", "completeScraping", "getGenres", "getMoods"],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/search/ncs",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        success: false,
+        error: "Paramenter 'action' wajib diisi.",
+        availableActions: [
+          "home",
+          "search",
+          "detail",
+          "getDownloadInfo",
+          "download",
+          "completeScraping",
+          "getGenres",
+          "getMoods",
+        ],
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      success: false,
-      error: error.message || "Terjadi kesalahan internal pada server.",
-      action: action,
-      timestamp: new Date().toISOString(),
+    const scraper = new NCSScraper({
+      timeout: 3e4,
+      retryAttempts: 3,
+      retryDelay: 1e3,
     });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await scraper.home({
+            page: params.page ? parseInt(params.page) : 1,
+            display: params.display || "list",
+            limit: params.limit ? parseInt(params.limit) : undefined,
+          });
+          break;
+        case "search":
+          if (!params.q && !params.query) {
+            return res.status(400).json({
+              success: false,
+              error: "Paramenter 'q' atau 'query' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await scraper.search({
+            q: params.q || params.query,
+            genre: params.genre,
+            mood: params.mood,
+            page: params.page ? parseInt(params.page) : 1,
+            limit: params.limit ? parseInt(params.limit) : undefined,
+          });
+          break;
+        case "detail":
+          if (!params.slug && !params.url) {
+            return res.status(400).json({
+              success: false,
+              error: "Paramenter 'slug' atau 'url' wajib diisi untuk action 'detail'.",
+            });
+          }
+          response = await scraper.detail({
+            slug: params.slug,
+            url: params.url,
+          });
+          break;
+        case "getDownloadInfo":
+          if (!params.tid && !params.trackId) {
+            return res.status(400).json({
+              success: false,
+              error: "Paramenter 'tid' atau 'trackId' wajib diisi untuk action 'getDownloadInfo'.",
+            });
+          }
+          response = await scraper.getDownloadInfo({
+            tid: params.tid || params.trackId,
+          });
+          break;
+        case "download":
+          if (!params.tid && !params.trackId) {
+            return res.status(400).json({
+              success: false,
+              error: "Paramenter 'tid' atau 'trackId' wajib diisi untuk action 'download'.",
+            });
+          }
+          response = await scraper.download({
+            tid: params.tid || params.trackId,
+          });
+          break;
+        case "completeScraping":
+          if (!params.q && !params.query) {
+            return res.status(400).json({
+              success: false,
+              error: "Paramenter 'q' atau 'query' wajib diisi untuk action 'completeScraping'.",
+            });
+          }
+          response = await scraper.completeScraping({
+            q: params.q || params.query,
+            genre: params.genre,
+            mood: params.mood,
+            limit: params.limit ? parseInt(params.limit) : undefined,
+            delayMs: params.delayMs ? parseInt(params.delayMs) : 300,
+            stopOnError: params.stopOnError === "true" || params.stopOnError === true,
+          });
+          break;
+        case "getGenres":
+          const genres = await scraper.getGenres();
+          response = {
+            success: true,
+            genres: genres,
+            total: genres.length,
+          };
+          break;
+        case "getMoods":
+          const moods = await scraper.getMoods();
+          response = {
+            success: true,
+            moods: moods,
+            total: moods.length,
+          };
+          break;
+        default:
+          return res.status(400).json({
+            success: false,
+            error: `Action tidak valid: '${action}'.`,
+            availableActions: [
+              "home",
+              "search",
+              "detail",
+              "getDownloadInfo",
+              "download",
+              "completeScraping",
+              "getGenres",
+              "getMoods",
+            ],
+            examples: {
+              home: "/api/ncs?action=home&page=1&limit=10",
+              search: "/api/ncs?action=search&q=Royalty&genre=6&limit=5",
+              detail: "/api/ncs?action=detail&slug=BUSSIN_R",
+              getDownloadInfo: "/api/ncs?action=getDownloadInfo&tid=track-id",
+              download: "/api/ncs?action=download&tid=track-id",
+              completeScraping: "/api/ncs?action=completeScraping&q=Mortals&genre=26&limit=10",
+              getGenres: "/api/ncs?action=getGenres",
+              getMoods: "/api/ncs?action=getMoods",
+            },
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        success: false,
+        error: error.message || "Terjadi kesalahan internal pada server.",
+        action: action,
+        timestamp: new Date().toISOString(),
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 async function step2down(link) {
@@ -26,14 +24,21 @@ async function step2down(link) {
     };
   }
 }
-async function handler(req, res) {
-  const { url: prompt } = req.method === "GET" ? req.query : req.body;
-  if (!prompt)
-    return res.status(400).json({
-      message: "No url provided",
-    });
-  const result = await step2down(prompt);
-  return res.status(200).json(typeof result === "object" ? result : result);
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "step2down",
+  aliases: [],
+  description: "Step2down (sumber: steptodown.com)",
+  category: "download",
+  example: "/api/download/step2down?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/download/step2down",
+  async execute({ url: prompt, req, res }) {
+    if (!prompt)
+      return res.status(400).json({
+        message: "No url provided",
+      });
+    const result = await step2down(prompt);
+    return res.status(200).json(typeof result === "object" ? result : result);
+  },
+};

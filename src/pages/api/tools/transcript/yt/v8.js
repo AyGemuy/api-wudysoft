@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { Parser } from "xml2js";
 class YouTubeTranscript {
@@ -111,21 +109,28 @@ class YouTubeTranscript {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.url)
-    return res.status(400).json({
-      message: "No url provided",
-    });
-  try {
-    const api = new YouTubeTranscript();
-    const result = await api.transcript(params);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "transcript-yt-v8",
+  aliases: [],
+  description: "Transcript Yt V8 (sumber: transcriptgenerator.org)",
+  category: "tools",
+  example: "/api/tools/transcript/yt/v8?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/transcript/yt/v8",
+  async execute({ req, res, ...params }) {
+    if (!params.url)
+      return res.status(400).json({
+        message: "No url provided",
+      });
+    try {
+      const api = new YouTubeTranscript();
+      const result = await api.transcript(params);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class AnichinScraper {
@@ -511,152 +509,161 @@ class AnichinScraper {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body || {};
-  const { action, ...rest } = params;
-  const validActions = ["home", "latest", "popular", "search", "detail", "episode", "schedule"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          home: "/?action=home&page=1",
-          latest: "/?action=latest&page=1",
-          popular: "/?action=popular",
-          search: "/?action=search&query=God&page=1",
-          detail: "/?action=detail&slug=tales-of-herding-gods",
-          episode: "/?action=episode&slug=tales-of-herding-gods-episode-01-subtitle-indonesia",
-          schedule: "/?action=schedule",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new AnichinScraper();
-  try {
-    let response;
-    switch (action) {
-      case "home": {
-        const page = Number(rest.page) || 1;
-        response = await api.home({
-          page: page,
-          ...rest,
-        });
-        break;
-      }
-      case "latest": {
-        const page = Number(rest.page) || 1;
-        const homeData = await api.home({
-          page: page,
-          ...rest,
-        });
-        response = homeData.status
-          ? {
-              status: true,
-              result: {
-                pagination: homeData.result.pagination,
-                donghua_list: homeData.result.latest_releases,
-              },
-            }
-          : homeData;
-        break;
-      }
-      case "popular": {
-        const homeData = await api.home(rest);
-        response = homeData.status
-          ? {
-              status: true,
-              result: {
-                today: homeData.result.popular_today,
-                rankings: homeData.result.sidebar.popular_rankings,
-              },
-            }
-          : homeData;
-        break;
-      }
-      case "search": {
-        const query = rest.query || rest.q || rest.s || rest.title;
-        if (!query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query', 'q', atau 's' wajib diisi untuk search.",
-          });
-        }
-        const page = Number(rest.page) || 1;
-        response = await api.search({
-          s: query,
-          page: page,
-          ...rest,
-        });
-        break;
-      }
-      case "detail": {
-        const slug = rest.slug || rest.id || rest.url;
-        if (!slug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'slug' atau 'url' wajib diisi untuk detail.",
-          });
-        }
-        response = await api.detail({
-          slug: slug,
-          url: slug,
-          ...rest,
-        });
-        break;
-      }
-      case "episode": {
-        const slug = rest.slug || rest.id || rest.url || rest.episodeSlug;
-        if (!slug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'slug' atau 'url' wajib diisi untuk episode.",
-          });
-        }
-        response = await api.episode({
-          slug: slug,
-          url: slug,
-          ...rest,
-        });
-        break;
-      }
-      case "schedule": {
-        response = await api.schedule(rest);
-        break;
-      }
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "anichin-v2",
+  aliases: [],
+  description: "Anichin V2 (sumber: anichin.co)",
+  category: "anime",
+  example: "/api/anime/anichin/v2?action=home",
+  required: ["action"],
+  options: { action: ["home", "latest", "popular", "search", "detail", "episode", "schedule"] },
+  methods: ["GET", "POST"],
+  path: "/api/anime/anichin/v2",
+  async execute({ req, res }) {
+    const params = req.method === "GET" ? req.query : req.body || {};
+    const { action, ...rest } = params;
+    const validActions = ["home", "latest", "popular", "search", "detail", "episode", "schedule"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        error: "Server target tidak memberikan respon atau data kosong.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            home: "/?action=home&page=1",
+            latest: "/?action=latest&page=1",
+            popular: "/?action=popular",
+            search: "/?action=search&query=God&page=1",
+            detail: "/?action=detail&slug=tales-of-herding-gods",
+            episode: "/?action=episode&slug=tales-of-herding-gods-episode-01-subtitle-indonesia",
+            schedule: "/?action=schedule",
+          },
+        },
       });
     }
-    return res.status(response.status ? 200 : 500).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal server API.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new AnichinScraper();
+    try {
+      let response;
+      switch (action) {
+        case "home": {
+          const page = Number(rest.page) || 1;
+          response = await api.home({
+            page: page,
+            ...rest,
+          });
+          break;
+        }
+        case "latest": {
+          const page = Number(rest.page) || 1;
+          const homeData = await api.home({
+            page: page,
+            ...rest,
+          });
+          response = homeData.status
+            ? {
+                status: true,
+                result: {
+                  pagination: homeData.result.pagination,
+                  donghua_list: homeData.result.latest_releases,
+                },
+              }
+            : homeData;
+          break;
+        }
+        case "popular": {
+          const homeData = await api.home(rest);
+          response = homeData.status
+            ? {
+                status: true,
+                result: {
+                  today: homeData.result.popular_today,
+                  rankings: homeData.result.sidebar.popular_rankings,
+                },
+              }
+            : homeData;
+          break;
+        }
+        case "search": {
+          const query = rest.query || rest.q || rest.s || rest.title;
+          if (!query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query', 'q', atau 's' wajib diisi untuk search.",
+            });
+          }
+          const page = Number(rest.page) || 1;
+          response = await api.search({
+            s: query,
+            page: page,
+            ...rest,
+          });
+          break;
+        }
+        case "detail": {
+          const slug = rest.slug || rest.id || rest.url;
+          if (!slug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'slug' atau 'url' wajib diisi untuk detail.",
+            });
+          }
+          response = await api.detail({
+            slug: slug,
+            url: slug,
+            ...rest,
+          });
+          break;
+        }
+        case "episode": {
+          const slug = rest.slug || rest.id || rest.url || rest.episodeSlug;
+          if (!slug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'slug' atau 'url' wajib diisi untuk episode.",
+            });
+          }
+          response = await api.episode({
+            slug: slug,
+            url: slug,
+            ...rest,
+          });
+          break;
+        }
+        case "schedule": {
+          response = await api.schedule(rest);
+          break;
+        }
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          error: "Server target tidak memberikan respon atau data kosong.",
+        });
+      }
+      return res.status(response.status ? 200 : 500).json({
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal server API.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

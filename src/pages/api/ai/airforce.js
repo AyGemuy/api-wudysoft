@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const BASE_URL = "https://api.airforce";
 class AirforceAPI {
@@ -108,73 +106,71 @@ class AirforceAPI {
     }
   }
 }
-async function handler(req, res) {
-  const {
-    action = "Hello!",
-    prompt,
-    model,
-    text,
-    voice,
-    size,
-    seed,
-    system,
-    messages,
-    apiKey,
-  } = req.method === "GET" ? req.query : req.body;
-  const airforceAPI = new AirforceAPI(apiKey);
-  try {
-    let result;
-    switch (action) {
-      case "chat":
-        if (!prompt) {
-          return res.status(400).json({
-            result: "Missing prompt or model for chat",
+export default {
+  name: "airforce",
+  aliases: [],
+  description: "Airforce (sumber: api.airforce)",
+  category: "ai",
+  example: "/api/ai/airforce",
+  required: [],
+  optional: ["action", "prompt", "model", "text", "voice", "size", "seed", "system", "messages", "apiKey"],
+  options: { action: ["chat", "imagine", "imaginev2", "audio"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/airforce",
+  async execute({ action = "Hello!", prompt, model, text, voice, size, seed, system, messages, apiKey, req, res }) {
+    const airforceAPI = new AirforceAPI(apiKey);
+    try {
+      let result;
+      switch (action) {
+        case "chat":
+          if (!prompt) {
+            return res.status(400).json({
+              result: "Missing prompt or model for chat",
+            });
+          }
+          const chatMessages = [
+            {
+              role: "system",
+              content: system || "You are Hindia",
+            },
+            {
+              role: "user",
+              content: prompt,
+            },
+          ];
+          result = await airforceAPI.chatCompletions(model, req.method === "GET" ? chatMessages : messages);
+          return res.status(200).json({
+            result: result,
           });
-        }
-        const chatMessages = [
-          {
-            role: "system",
-            content: system || "You are Hindia",
-          },
-          {
-            role: "user",
-            content: prompt,
-          },
-        ];
-        result = await airforceAPI.chatCompletions(model, req.method === "GET" ? chatMessages : messages);
-        return res.status(200).json({
-          result: result,
-        });
-      case "imagine":
-      case "imaginev2":
-        if (!prompt) {
+        case "imagine":
+        case "imaginev2":
+          if (!prompt) {
+            return res.status(400).json({
+              result: "Missing prompt or model for imagine",
+            });
+          }
+          const imageBuffer = await airforceAPI.generateImage(prompt, size, seed, model, action);
+          res.setHeader("Content-Type", "image/png");
+          return res.status(200).send(imageBuffer);
+        case "audio":
+          if (!text) {
+            return res.status(400).json({
+              result: "Missing text or voice for audio",
+            });
+          }
+          const audioBuffer = await airforceAPI.getAudio(text, voice);
+          res.setHeader("Content-Type", "audio/mpeg");
+          return res.status(200).send(audioBuffer);
+        default:
           return res.status(400).json({
-            result: "Missing prompt or model for imagine",
+            result: "Invalid action",
           });
-        }
-        const imageBuffer = await airforceAPI.generateImage(prompt, size, seed, model, action);
-        res.setHeader("Content-Type", "image/png");
-        return res.status(200).send(imageBuffer);
-      case "audio":
-        if (!text) {
-          return res.status(400).json({
-            result: "Missing text or voice for audio",
-          });
-        }
-        const audioBuffer = await airforceAPI.getAudio(text, voice);
-        res.setHeader("Content-Type", "audio/mpeg");
-        return res.status(200).send(audioBuffer);
-      default:
-        return res.status(400).json({
-          result: "Invalid action",
-        });
+      }
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        result: error.message,
+      });
     }
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      result: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

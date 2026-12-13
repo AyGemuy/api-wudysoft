@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { CookieJar } from "tough-cookie";
@@ -152,18 +150,25 @@ class MandiriAPI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const api = new MandiriAPI();
-  try {
-    const data = await api.calc(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "currency-calculate",
+  aliases: [],
+  description: "Currency Calculate (sumber: bankmandiri.co.id)",
+  category: "tools",
+  example: "/api/tools/currency/calculate",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/tools/currency/calculate",
+  async execute({ req, res, ...params }) {
+    const api = new MandiriAPI();
+    try {
+      const data = await api.calc(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

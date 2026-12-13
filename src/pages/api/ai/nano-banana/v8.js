@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper as axiosCookiejarSupport } from "axios-cookiejar-support";
@@ -426,54 +424,63 @@ class DeepFish {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required.",
-    });
-  }
-  const api = new DeepFish();
-  try {
-    let response;
-    switch (action) {
-      case "register":
-        response = await api.ensureAuth(params);
-        return res.status(200).json(response);
-      case "img2img":
-        if (!params.prompt || !params.imageUrl) {
-          return res.status(400).json({
-            error: "Prompt and imageUrl are required for img2img.",
-          });
-        }
-        response = await api.img2img(params);
-        return res.status(200).json(response);
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt is required for txt2img.",
-          });
-        }
-        response = await api.txt2img(params);
-      case "txt2vid":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt is required for txt2img.",
-          });
-        }
-        response = await api.txt2vid(params);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Supported actions are 'register', 'txt2vid', 'txt2img' and 'img2img'.`,
-        });
+export default {
+  name: "nano-banana-v8",
+  aliases: [],
+  description: "Nano Banana V8 (sumber: deepfi.sh)",
+  category: "ai",
+  example: "/api/ai/nano-banana/v8?action=register",
+  required: ["action"],
+  optional: ["prompt", "imageUrl"],
+  options: { action: ["register", "img2img", "txt2img", "txt2vid"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/nano-banana/v8",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action is required.",
+      });
     }
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new DeepFish();
+    try {
+      let response;
+      switch (action) {
+        case "register":
+          response = await api.ensureAuth(params);
+          return res.status(200).json(response);
+        case "img2img":
+          if (!params.prompt || !params.imageUrl) {
+            return res.status(400).json({
+              error: "Prompt and imageUrl are required for img2img.",
+            });
+          }
+          response = await api.img2img(params);
+          return res.status(200).json(response);
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt is required for txt2img.",
+            });
+          }
+          response = await api.txt2img(params);
+        case "txt2vid":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt is required for txt2img.",
+            });
+          }
+          response = await api.txt2vid(params);
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Supported actions are 'register', 'txt2vid', 'txt2img' and 'img2img'.`,
+          });
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

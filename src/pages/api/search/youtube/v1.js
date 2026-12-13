@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class YouTubeSearch {
   constructor() {
@@ -28,25 +26,32 @@ class YouTubeSearch {
     }
   }
 }
-async function handler(req, res) {
-  const { query } = req.method === "GET" ? req.query : req.body;
-  if (!query) {
-    return res.status(400).json({
-      error: "Paramenter 'query' is required",
-    });
-  }
-  try {
-    const ytSearch = new YouTubeSearch();
-    const result = await ytSearch.search(query);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    console.error("Error processing request:", error);
-    return res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "youtube-v1",
+  aliases: [],
+  description: "Youtube V1 (sumber: api.flvto.top)",
+  category: "search",
+  example: "/api/search/youtube/v1?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/search/youtube/v1",
+  async execute({ query, req, res }) {
+    if (!query) {
+      return res.status(400).json({
+        error: "Paramenter 'query' is required",
+      });
+    }
+    try {
+      const ytSearch = new YouTubeSearch();
+      const result = await ytSearch.search(query);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      console.error("Error processing request:", error);
+      return res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

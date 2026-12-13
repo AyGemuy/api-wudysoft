@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { url as PROXY } from "@/config/proxy";
@@ -353,111 +351,120 @@ class MyInstants {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["home", "trending", "recent", "categories", "category", "search", "detail"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: [
-          "/?action=home&page=1&country=id",
-          "/?action=trending&page=1&country=id",
-          "/?action=recent&page=1",
-          "/?action=categories",
-          "/?action=category&category=memes&page=1",
-          "/?action=search&query=jokowi&page=1",
-          "/?action=detail&url=jokowi-saya-akan-lawan-23091",
-        ],
-      },
-    });
-  }
-  const api = new MyInstants();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.home(params);
-        break;
-      case "trending":
-        response = await api.trending(params);
-        break;
-      case "recent":
-        response = await api.recent(params);
-        break;
-      case "categories":
-        response = await api.categories();
-        break;
-      case "category":
-        if (!params.category && !params.slug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'category' atau 'slug' wajib diisi untuk action 'category'.",
-          });
-        }
-        response = await api.category(params);
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "detail":
-        const soundUrl = params.url || params.slug || params.id;
-        if (!soundUrl) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url', 'slug', atau 'id' wajib diisi untuk action 'detail'.",
-          });
-        }
-        response = await api.detail({
-          url: soundUrl,
-          ...params,
-        });
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
-    }
-    if (!response || response.status === false || response.result?.error) {
+export default {
+  name: "myinstants",
+  aliases: [],
+  description: "Myinstants (sumber: myinstants.com)",
+  category: "sound",
+  example: "/api/sound/myinstants?action=home",
+  required: ["action"],
+  optional: ["category", "slug", "query", "url", "id"],
+  options: { action: ["home", "trending", "recent", "categories", "category", "search", "detail"] },
+  methods: ["GET", "POST"],
+  path: "/api/sound/myinstants",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["home", "trending", "recent", "categories", "category", "search", "detail"];
+    if (!action) {
       return res.status(400).json({
         status: false,
-        action: action,
-        error: response?.result?.error || response?.error || "Gagal memproses permintaan",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: [
+            "/?action=home&page=1&country=id",
+            "/?action=trending&page=1&country=id",
+            "/?action=recent&page=1",
+            "/?action=categories",
+            "/?action=category&category=memes&page=1",
+            "/?action=search&query=jokowi&page=1",
+            "/?action=detail&url=jokowi-saya-akan-lawan-23091",
+          ],
+        },
       });
     }
-    const formattedData = Array.isArray(response.result)
-      ? {
-          results: response.result,
-        }
-      : typeof response.result === "object" && response.result !== null
-        ? response.result
-        : {
-            result: response.result,
-          };
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...formattedData,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new MyInstants();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.home(params);
+          break;
+        case "trending":
+          response = await api.trending(params);
+          break;
+        case "recent":
+          response = await api.recent(params);
+          break;
+        case "categories":
+          response = await api.categories();
+          break;
+        case "category":
+          if (!params.category && !params.slug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'category' atau 'slug' wajib diisi untuk action 'category'.",
+            });
+          }
+          response = await api.category(params);
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "detail":
+          const soundUrl = params.url || params.slug || params.id;
+          if (!soundUrl) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url', 'slug', atau 'id' wajib diisi untuk action 'detail'.",
+            });
+          }
+          response = await api.detail({
+            url: soundUrl,
+            ...params,
+          });
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
+          });
+      }
+      if (!response || response.status === false || response.result?.error) {
+        return res.status(400).json({
+          status: false,
+          action: action,
+          error: response?.result?.error || response?.error || "Gagal memproses permintaan",
+        });
+      }
+      const formattedData = Array.isArray(response.result)
+        ? {
+            results: response.result,
+          }
+        : typeof response.result === "object" && response.result !== null
+          ? response.result
+          : {
+              result: response.result,
+            };
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...formattedData,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

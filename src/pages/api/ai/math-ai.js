@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import SpoofHead from "@/lib/spoof-head";
@@ -150,22 +148,29 @@ class MathGptApi {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "Prompt are required",
-    });
-  }
-  try {
-    const gpt = new MathGptApi();
-    const response = await gpt.chat(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "math-ai",
+  aliases: [],
+  description: "Math Ai (sumber: math-gpt.ai)",
+  category: "ai",
+  example: "/api/ai/math-ai?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/math-ai",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "Prompt are required",
+      });
+    }
+    try {
+      const gpt = new MathGptApi();
+      const response = await gpt.chat(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

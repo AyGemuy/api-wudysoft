@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import qs from "qs";
 class CodeBeautify {
@@ -64,49 +62,58 @@ class CodeBeautify {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "create | raw",
-      },
-    });
-  }
-  const cb = new CodeBeautify();
-  try {
-    let result;
-    switch (action) {
-      case "create":
-        if (!params.content) {
-          return res.status(400).json({
-            error: `Missing required field: content (required for ${action})`,
-          });
-        }
-        result = await cb.create(params);
-        break;
-      case "raw":
-        if (!params.id) {
-          return res.status(400).json({
-            error: `Missing required field: id (required for ${action})`,
-          });
-        }
-        result = await cb.raw({
-          id: params.id,
-        });
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: create | raw`,
-        });
+export default {
+  name: "paste-v5",
+  aliases: [],
+  description: "Paste V5 (sumber: codebeautify.org)",
+  category: "tools",
+  example: "/api/tools/paste/v5?action=create",
+  required: ["action"],
+  optional: ["content", "id"],
+  options: { action: ["create", "raw"] },
+  methods: ["GET", "POST"],
+  path: "/api/tools/paste/v5",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "create | raw",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const cb = new CodeBeautify();
+    try {
+      let result;
+      switch (action) {
+        case "create":
+          if (!params.content) {
+            return res.status(400).json({
+              error: `Missing required field: content (required for ${action})`,
+            });
+          }
+          result = await cb.create(params);
+          break;
+        case "raw":
+          if (!params.id) {
+            return res.status(400).json({
+              error: `Missing required field: id (required for ${action})`,
+            });
+          }
+          result = await cb.raw({
+            id: params.id,
+          });
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: create | raw`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

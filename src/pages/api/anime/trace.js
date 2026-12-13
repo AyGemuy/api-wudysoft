@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 import { fileTypeFromBuffer } from "file-type";
 const headers = {
   accept: "*/*",
@@ -14,47 +12,55 @@ const headers = {
   "user-agent":
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/80.0.3987.163 Safari/537.36",
 };
-async function handler(req, res) {
-  const { force_one, model, ai_detect, is_multi, imageUrl } = req.method === "GET" ? req.query : req.body;
-  if (!imageUrl) {
-    return res.status(400).json({
-      error: "Image URL is required",
-    });
-  }
-  try {
-    const imageResponse = await axios.get(imageUrl, {
-      responseType: "arraybuffer",
-    });
-    const buffer = Buffer.from(imageResponse.data);
-    const { ext } = await fileTypeFromBuffer(buffer);
-    if (!ext) {
+export default {
+  name: "trace",
+  aliases: [],
+  description: "Trace (sumber: ai.animedb.cn)",
+  category: "anime",
+  example: "/api/anime/trace?imageUrl=https%3A%2F%2Fexample.com",
+  required: ["imageUrl"],
+  optional: ["force_one", "model", "ai_detect", "is_multi"],
+  methods: ["GET", "POST"],
+  path: "/api/anime/trace",
+  async execute({ force_one, model, ai_detect, is_multi, imageUrl, req, res }) {
+    if (!imageUrl) {
       return res.status(400).json({
-        error: "Unsupported image format",
+        error: "Image URL is required",
       });
     }
-    const formData = new FormData();
-    const blob = new Blob([buffer], {
-      type: `image/${ext}`,
-    });
-    formData.append("image", blob, `image.${ext}`);
-    const query = new URLSearchParams({
-      force_one: force_one || "0",
-      model: model || "anime",
-      ai_detect: ai_detect || "2",
-      is_multi: is_multi || "0",
-    });
-    const response = await axios.post(`https://ai.animedb.cn/ai/api/detect?${query.toString()}`, formData, {
-      headers: {
-        ...headers,
-      },
-    });
-    return res.status(200).json(response.data);
-  } catch (error) {
-    console.error(error);
-    return res.status(error.response ? error.response.status : 500).json({
-      error: error.response ? error.response.data : "An error occurred while processing your request",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      const imageResponse = await axios.get(imageUrl, {
+        responseType: "arraybuffer",
+      });
+      const buffer = Buffer.from(imageResponse.data);
+      const { ext } = await fileTypeFromBuffer(buffer);
+      if (!ext) {
+        return res.status(400).json({
+          error: "Unsupported image format",
+        });
+      }
+      const formData = new FormData();
+      const blob = new Blob([buffer], {
+        type: `image/${ext}`,
+      });
+      formData.append("image", blob, `image.${ext}`);
+      const query = new URLSearchParams({
+        force_one: force_one || "0",
+        model: model || "anime",
+        ai_detect: ai_detect || "2",
+        is_multi: is_multi || "0",
+      });
+      const response = await axios.post(`https://ai.animedb.cn/ai/api/detect?${query.toString()}`, formData, {
+        headers: {
+          ...headers,
+        },
+      });
+      return res.status(200).json(response.data);
+    } catch (error) {
+      console.error(error);
+      return res.status(error.response ? error.response.status : 500).json({
+        error: error.response ? error.response.data : "An error occurred while processing your request",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Brainly {
   async getData(query, limit = 10) {
@@ -67,24 +65,32 @@ class Brainly {
   }
 }
 const brainly = new Brainly();
-async function handler(req, res) {
-  if (req.method === "GET") {
-    const { query, limit } = req.method === "GET" ? req.query : req.body;
-    if (!query) {
-      return res.status(400).json({
-        error: "Paramenter 'query' diperlukan",
-      });
+export default {
+  name: "brainly-v2",
+  aliases: [],
+  description: "Brainly V2 (sumber: brainly.com)",
+  category: "search",
+  example: "/api/search/brainly/v2",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/search/brainly/v2",
+  async execute({ req, res }) {
+    if (req.method === "GET") {
+      const { query, limit } = req.method === "GET" ? req.query : req.body;
+      if (!query) {
+        return res.status(400).json({
+          error: "Paramenter 'query' diperlukan",
+        });
+      }
+      const result = await brainly.getData(query, parseInt(limit, 10) || 10);
+      if (result.status === "Error") {
+        return res.status(500).json({
+          error: result.result,
+        });
+      }
+      return res.status(200).json(result);
     }
-    const result = await brainly.getData(query, parseInt(limit, 10) || 10);
-    if (result.status === "Error") {
-      return res.status(500).json({
-        error: result.result,
-      });
-    }
-    return res.status(200).json(result);
-  }
-  res.setHeader("Allow", ["GET"]);
-  res.status(405).end(`Method ${req.method} Not Allowed`);
-}
-
-export default lg.wrap(rl.limit(handler));
+    res.setHeader("Allow", ["GET"]);
+    res.status(405).end(`Method ${req.method} Not Allowed`);
+  },
+};

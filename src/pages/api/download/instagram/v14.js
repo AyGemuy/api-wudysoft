@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class InstagramReelsDownloader {
   constructor() {
@@ -30,24 +28,31 @@ class InstagramReelsDownloader {
     }
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "Invalid Instagram Reel URL",
-    });
-  }
-  try {
-    const instagramReelsDownloader = new InstagramReelsDownloader();
-    const downloadUrl = await instagramReelsDownloader.downloadReels(url);
-    return res.status(200).json({
-      result: downloadUrl,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "instagram-v14",
+  aliases: [],
+  description: "Instagram V14 (sumber: reelsdownloader.socialplug.io)",
+  category: "download",
+  example: "/api/download/instagram/v14?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/instagram/v14",
+  async execute({ url, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "Invalid Instagram Reel URL",
+      });
+    }
+    try {
+      const instagramReelsDownloader = new InstagramReelsDownloader();
+      const downloadUrl = await instagramReelsDownloader.downloadReels(url);
+      return res.status(200).json({
+        result: downloadUrl,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

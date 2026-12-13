@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
@@ -429,22 +427,29 @@ class MagicEraser {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const api = new MagicEraser();
-  try {
-    const data = await api.generate(params);
-    if (data.status) {
-      res.setHeader("Content-Type", data.contentType);
-      return res.status(200).send(data.buffer);
+export default {
+  name: "magiceraser-v1",
+  aliases: [],
+  description: "Magiceraser V1 (sumber: apifilter.magiceraser.fyi)",
+  category: "ai",
+  example: "/api/ai/magiceraser/v1",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/magiceraser/v1",
+  async execute({ req, res, ...params }) {
+    const api = new MagicEraser();
+    try {
+      const data = await api.generate(params);
+      if (data.status) {
+        res.setHeader("Content-Type", data.contentType);
+        return res.status(200).send(data.buffer);
+      }
+      return res.status(400).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
+      return res.status(500).json({
+        error: errorMessage,
+      });
     }
-    return res.status(400).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { createHash, randomBytes } from "crypto";
 class ArtVibeAPI {
@@ -664,79 +662,87 @@ class ArtVibeAPI {
     });
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      supportedActions: ["tr", "sug", "gen", "rec", "cfg"],
-    });
-  }
-  const api = new ArtVibeAPI();
-  try {
-    let response;
-    switch (action) {
-      case "cfg":
-      case "config":
-        response = await api.cfg();
-        return res.status(200).json(response);
-      case "rec":
-      case "recommend":
-        response = await api.rec(params);
-        return res.status(200).json(response);
-      case "tr":
-      case "translate":
-        if (!params?.text) {
-          return res.status(400).json({
-            error: "Parameter 'text' wajib diisi untuk action 'tr'.",
-          });
-        }
-        response = await api.tr(params);
-        return res.status(200).json(response);
-      case "sug":
-      case "suggestion":
-        if (!params?.text) {
-          return res.status(400).json({
-            error: "Parameter 'text' wajib diisi untuk action 'sug'.",
-          });
-        }
-        response = await api.sug(params);
-        return res.status(200).json(response);
-      case "gen":
-      case "generate":
-        if (!params?.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'gen'.",
-          });
-        }
-        response = await api.gen(params);
-        if (response?.buffer instanceof Buffer) {
-          res.setHeader("Content-Type", "image/webp");
-          res.setHeader("Content-Length", response?.length);
-          return res.status(200).send(response.buffer);
-        } else {
-          return res.status(500).json({
-            success: false,
-            error: "Output 'gen' tidak valid atau tidak berisi data gambar.",
-          });
-        }
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-          supportedActions: ["tr", "sug", "gen", "rec", "cfg"],
-        });
+export default {
+  name: "artvibe",
+  aliases: [],
+  description: "Artvibe (sumber: api-ga-bp.artvibe.info)",
+  category: "ai",
+  example: "/api/ai/artvibe?action=cfg",
+  required: ["action"],
+  options: { action: ["cfg", "config", "rec", "recommend", "tr", "translate", "sug", "suggestion", "gen", "generate"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/artvibe",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        supportedActions: ["tr", "sug", "gen", "rec", "cfg"],
+      });
     }
-  } catch (error) {
-    console.error(`[FATAL] Action '${action}' error:`, error?.message);
-    if (error?.response?.data) {
-      console.error("API Response:", error.response.data);
+    const api = new ArtVibeAPI();
+    try {
+      let response;
+      switch (action) {
+        case "cfg":
+        case "config":
+          response = await api.cfg();
+          return res.status(200).json(response);
+        case "rec":
+        case "recommend":
+          response = await api.rec(params);
+          return res.status(200).json(response);
+        case "tr":
+        case "translate":
+          if (!params?.text) {
+            return res.status(400).json({
+              error: "Parameter 'text' wajib diisi untuk action 'tr'.",
+            });
+          }
+          response = await api.tr(params);
+          return res.status(200).json(response);
+        case "sug":
+        case "suggestion":
+          if (!params?.text) {
+            return res.status(400).json({
+              error: "Parameter 'text' wajib diisi untuk action 'sug'.",
+            });
+          }
+          response = await api.sug(params);
+          return res.status(200).json(response);
+        case "gen":
+        case "generate":
+          if (!params?.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'gen'.",
+            });
+          }
+          response = await api.gen(params);
+          if (response?.buffer instanceof Buffer) {
+            res.setHeader("Content-Type", "image/webp");
+            res.setHeader("Content-Length", response?.length);
+            return res.status(200).send(response.buffer);
+          } else {
+            return res.status(500).json({
+              success: false,
+              error: "Output 'gen' tidak valid atau tidak berisi data gambar.",
+            });
+          }
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+            supportedActions: ["tr", "sug", "gen", "rec", "cfg"],
+          });
+      }
+    } catch (error) {
+      console.error(`[FATAL] Action '${action}' error:`, error?.message);
+      if (error?.response?.data) {
+        console.error("API Response:", error.response.data);
+      }
+      return res.status(500).json({
+        success: false,
+        error: error?.message || "Terjadi kesalahan internal pada server.",
+        action: action,
+      });
     }
-    return res.status(500).json({
-      success: false,
-      error: error?.message || "Terjadi kesalahan internal pada server.",
-      action: action,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

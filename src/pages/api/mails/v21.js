@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class TemporaryGmailApi {
   constructor(apiKey = "33b5fc1663msha9ab0128c5449e7p13f98bjsnc0b11b98db57") {
@@ -144,91 +142,100 @@ class TemporaryGmailApi {
     );
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const api = new TemporaryGmailApi();
-  try {
-    switch (action) {
-      case "create":
-        try {
-          console.log(`API Proses: Menerima permintaan 'create' (buat) dengan params: ${JSON.stringify(params)}`);
-          const result = await api.create(params);
-          return res.status(result.status_code || 200).json(result);
-        } catch (error) {
-          console.error("API Create Error:", error.message);
-          return res.status(500).json({
-            error: "Failed to create/get account.",
-            details: error.message,
-          });
-        }
-      case "inbox":
-        if (!params.address || !params.token) {
+export default {
+  name: "v21",
+  aliases: [],
+  description: "V21 (sumber: temporary-gmail-account.p.rapidapi.com)",
+  category: "mails",
+  example: "/api/mails/v21",
+  required: [],
+  optional: ["action", "address", "token", "messageId", "fileName"],
+  options: { action: ["create", "inbox", "message", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/mails/v21",
+  async execute({ action, req, res, ...params }) {
+    const api = new TemporaryGmailApi();
+    try {
+      switch (action) {
+        case "create":
+          try {
+            console.log(`API Proses: Menerima permintaan 'create' (buat) dengan params: ${JSON.stringify(params)}`);
+            const result = await api.create(params);
+            return res.status(result.status_code || 200).json(result);
+          } catch (error) {
+            console.error("API Create Error:", error.message);
+            return res.status(500).json({
+              error: "Failed to create/get account.",
+              details: error.message,
+            });
+          }
+        case "inbox":
+          if (!params.address || !params.token) {
+            return res.status(400).json({
+              error: "Missing 'address' or 'token' parameters.",
+              example: "{ action: 'inbox', address: 'user@temp-gmail.com', token: 'XYZ...' }",
+            });
+          }
+          try {
+            console.log(`API Proses: Menerima permintaan 'inbox' (kotak) untuk Address: ${params.address}`);
+            const result = await api.inbox(params);
+            return res.status(result.status_code || 200).json(result);
+          } catch (error) {
+            console.error("API Inbox Error:", error.message);
+            return res.status(500).json({
+              error: "Failed to retrieve inbox messages.",
+              details: error.message,
+            });
+          }
+        case "message":
+          if (!params.messageId || !params.address || !params.token) {
+            return res.status(400).json({
+              error: "Missing 'messageId', 'address', or 'token' parameters.",
+              example: "{ action: 'message', messageId: 'MSG123', address: 'user@temp-gmail.com', token: 'XYZ...' }",
+            });
+          }
+          try {
+            console.log(`API Proses: Menerima permintaan 'message' (baca) untuk Message ID: ${params.messageId}`);
+            const result = await api.message(params);
+            return res.status(result.status_code || 200).json(result);
+          } catch (error) {
+            console.error("API Message Detail Error:", error.message);
+            return res.status(500).json({
+              error: "Failed to retrieve message detail.",
+              details: error.message,
+            });
+          }
+        case "download":
+          if (!params.fileName || !params.messageId || !params.address || !params.token) {
+            return res.status(400).json({
+              error: "Missing 'fileName', 'messageId', 'address', or 'token' parameters.",
+              example:
+                "{ action: 'download', fileName: 'file.pdf', messageId: 'MSG123', address: 'user@temp-gmail.com', token: 'XYZ...' }",
+            });
+          }
+          try {
+            console.log(`API Proses: Menerima permintaan 'download' (unduh) untuk File: ${params.fileName}`);
+            const result = await api.download(params);
+            return res.status(result.status_code || 200).json(result);
+          } catch (error) {
+            console.error("API Download Error:", error.message);
+            return res.status(500).json({
+              error: "Failed to download attachment.",
+              details: error.message,
+            });
+          }
+        default:
           return res.status(400).json({
-            error: "Missing 'address' or 'token' parameters.",
-            example: "{ action: 'inbox', address: 'user@temp-gmail.com', token: 'XYZ...' }",
+            error: "Invalid action. Use 'create', 'inbox', 'message', or 'download'.",
+            available_actions: ["create", "inbox", "message", "download"],
           });
-        }
-        try {
-          console.log(`API Proses: Menerima permintaan 'inbox' (kotak) untuk Address: ${params.address}`);
-          const result = await api.inbox(params);
-          return res.status(result.status_code || 200).json(result);
-        } catch (error) {
-          console.error("API Inbox Error:", error.message);
-          return res.status(500).json({
-            error: "Failed to retrieve inbox messages.",
-            details: error.message,
-          });
-        }
-      case "message":
-        if (!params.messageId || !params.address || !params.token) {
-          return res.status(400).json({
-            error: "Missing 'messageId', 'address', or 'token' parameters.",
-            example: "{ action: 'message', messageId: 'MSG123', address: 'user@temp-gmail.com', token: 'XYZ...' }",
-          });
-        }
-        try {
-          console.log(`API Proses: Menerima permintaan 'message' (baca) untuk Message ID: ${params.messageId}`);
-          const result = await api.message(params);
-          return res.status(result.status_code || 200).json(result);
-        } catch (error) {
-          console.error("API Message Detail Error:", error.message);
-          return res.status(500).json({
-            error: "Failed to retrieve message detail.",
-            details: error.message,
-          });
-        }
-      case "download":
-        if (!params.fileName || !params.messageId || !params.address || !params.token) {
-          return res.status(400).json({
-            error: "Missing 'fileName', 'messageId', 'address', or 'token' parameters.",
-            example:
-              "{ action: 'download', fileName: 'file.pdf', messageId: 'MSG123', address: 'user@temp-gmail.com', token: 'XYZ...' }",
-          });
-        }
-        try {
-          console.log(`API Proses: Menerima permintaan 'download' (unduh) untuk File: ${params.fileName}`);
-          const result = await api.download(params);
-          return res.status(result.status_code || 200).json(result);
-        } catch (error) {
-          console.error("API Download Error:", error.message);
-          return res.status(500).json({
-            error: "Failed to download attachment.",
-            details: error.message,
-          });
-        }
-      default:
-        return res.status(400).json({
-          error: "Invalid action. Use 'create', 'inbox', 'message', or 'download'.",
-          available_actions: ["create", "inbox", "message", "download"],
-        });
+      }
+    } catch (error) {
+      console.error("Internal Server Error in API handler:", error.message);
+      return res.status(500).json({
+        error: "Internal Server Error",
+        details: error.message,
+      });
     }
-  } catch (error) {
-    console.error("Internal Server Error in API handler:", error.message);
-    return res.status(500).json({
-      error: "Internal Server Error",
-      details: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

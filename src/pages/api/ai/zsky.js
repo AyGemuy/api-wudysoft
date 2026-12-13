@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import * as cf from "@/config/api";
@@ -438,131 +436,140 @@ class ZskyClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } =
-    req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
-  const valid_actions = ["generate", "status", "list", "init"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: valid_actions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          generate:
-            "/?action=generate&prompt=Cyberpunk+car (Bisa POST dengan { prompt, state, media, width, height, quality })",
-          status: "/?action=status&job_id=xxx&state=yyy (Cek status job; otomatis get list generasi jika dispatched)",
-          list: "/?action=list&state=yyy (Ambil seluruh riwayat output generasi)",
-          init: "/?action=init (Registrasi akun baru & dapatkan base64 state)",
-        },
-      },
-    });
-  }
-  if (!valid_actions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: valid_actions,
-    });
-  }
-  const api = new ZskyClient();
-  try {
-    let response;
-    switch (action) {
-      case "generate": {
-        if (!params?.prompt || typeof params.prompt !== "string" || params.prompt.trim() === "") {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' wajib diisi string untuk action generate.",
-          });
-        }
-        response = await api.generate({
-          state: params?.state,
-          prompt: params?.prompt,
-          media: params?.media,
-          ...params,
-        });
-        break;
-      }
-      case "status": {
-        if (!params?.state) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'state' wajib disertakan untuk action status.",
-          });
-        }
-        response = await api.status({
-          state: params?.state,
-          job_id: params?.job_id,
-          ...params,
-        });
-        break;
-      }
-      case "list": {
-        if (!params?.state) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'state' wajib disertakan untuk action list.",
-          });
-        }
-        response = await api.status({
-          state: params?.state,
-          page: params?.page,
-          per_page: params?.per_page,
-          filter: params?.filter,
-        });
-        break;
-      }
-      case "init": {
-        const authData = await api.regAcc();
-        if (!authData?.access_token) {
-          response = {
-            status: false,
-            result: {
-              error: "Gagal membuat sesi akun baru.",
-            },
-            state: null,
-          };
-        } else {
-          response = {
-            status: true,
-            result: {
-              email: authData?.email,
-              user_id: authData?.user_id,
-            },
-            state: api.b64Enc(authData),
-          };
-        }
-        break;
-      }
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response || !response.status) {
-      return res.status(502).json({
+export default {
+  name: "zsky",
+  aliases: [],
+  description: "Zsky (sumber: auth.zsky.ai)",
+  category: "ai",
+  example: "/api/ai/zsky?action=generate",
+  required: ["action"],
+  options: { action: ["generate", "status", "list", "init"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/zsky",
+  async execute({ req, res }) {
+    const { action, ...params } =
+      req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
+    const valid_actions = ["generate", "status", "list", "init"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action: action,
-        error: response?.result?.error || "Gagal memproses permintaan ke server target.",
-        result: response?.result || null,
-        state: response?.state || null,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: valid_actions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            generate:
+              "/?action=generate&prompt=Cyberpunk+car (Bisa POST dengan { prompt, state, media, width, height, quality })",
+            status: "/?action=status&job_id=xxx&state=yyy (Cek status job; otomatis get list generasi jika dispatched)",
+            list: "/?action=list&state=yyy (Ambil seluruh riwayat output generasi)",
+            init: "/?action=init (Registrasi akun baru & dapatkan base64 state)",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!valid_actions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: valid_actions,
+      });
+    }
+    const api = new ZskyClient();
+    try {
+      let response;
+      switch (action) {
+        case "generate": {
+          if (!params?.prompt || typeof params.prompt !== "string" || params.prompt.trim() === "") {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' wajib diisi string untuk action generate.",
+            });
+          }
+          response = await api.generate({
+            state: params?.state,
+            prompt: params?.prompt,
+            media: params?.media,
+            ...params,
+          });
+          break;
+        }
+        case "status": {
+          if (!params?.state) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'state' wajib disertakan untuk action status.",
+            });
+          }
+          response = await api.status({
+            state: params?.state,
+            job_id: params?.job_id,
+            ...params,
+          });
+          break;
+        }
+        case "list": {
+          if (!params?.state) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'state' wajib disertakan untuk action list.",
+            });
+          }
+          response = await api.status({
+            state: params?.state,
+            page: params?.page,
+            per_page: params?.per_page,
+            filter: params?.filter,
+          });
+          break;
+        }
+        case "init": {
+          const authData = await api.regAcc();
+          if (!authData?.access_token) {
+            response = {
+              status: false,
+              result: {
+                error: "Gagal membuat sesi akun baru.",
+              },
+              state: null,
+            };
+          } else {
+            response = {
+              status: true,
+              result: {
+                email: authData?.email,
+                user_id: authData?.user_id,
+              },
+              state: api.b64Enc(authData),
+            };
+          }
+          break;
+        }
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response || !response.status) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: response?.result?.error || "Gagal memproses permintaan ke server target.",
+          result: response?.result || null,
+          state: response?.state || null,
+        });
+      }
+      return res.status(200).json({
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

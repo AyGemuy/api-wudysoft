@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class JooMods {
   constructor() {
@@ -114,73 +112,82 @@ class JooMods {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["search", "download", "lyrics"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/?action=search&q=hello",
-      },
-    });
-  }
-  const api = new JooMods();
-  try {
-    let response;
-    switch (action) {
-      case "search":
-        if (!params.q) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'q' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "download":
-        if (!params.url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' wajib diisi untuk action 'download'.",
-            example: "https://",
-          });
-        }
-        response = await api.download(params);
-        break;
-      case "lyrics":
-        if (!params.title) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'title' wajib diisi untuk action 'lyrics'.",
-            example: "judul-lagu",
-          });
-        }
-        response = await api.lyrics(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
+export default {
+  name: "song-v2",
+  aliases: [],
+  description: "Song V2 (sumber: m.joomods.web.id)",
+  category: "search",
+  example: "/api/search/song/v2?action=search",
+  required: ["action"],
+  optional: ["q", "url", "title"],
+  options: { action: ["search", "download", "lyrics"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/song/v2",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["search", "download", "lyrics"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/?action=search&q=hello",
+        },
+      });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server atau target website.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new JooMods();
+    try {
+      let response;
+      switch (action) {
+        case "search":
+          if (!params.q) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'q' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "download":
+          if (!params.url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' wajib diisi untuk action 'download'.",
+              example: "https://",
+            });
+          }
+          response = await api.download(params);
+          break;
+        case "lyrics":
+          if (!params.title) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'title' wajib diisi untuk action 'lyrics'.",
+              example: "judul-lagu",
+            });
+          }
+          response = await api.lyrics(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
+          });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server atau target website.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

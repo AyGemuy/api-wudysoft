@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { CookieJar } from "tough-cookie";
@@ -244,74 +242,83 @@ class DramaScraper {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const scraper = new DramaScraper();
-  try {
-    let result;
-    switch (action) {
-      case "latest":
-        result = await scraper.latest();
-        break;
-      case "trending":
-        result = await scraper.trending();
-        break;
-      case "search_v2":
-        if (!params.query) {
+export default {
+  name: "dramabox-v2",
+  aliases: [],
+  description: "Dramabox V2 (sumber: dramaboxdb.com)",
+  category: "film",
+  example: "/api/film/dramabox/v2",
+  required: [],
+  optional: ["action", "query", "bookId", "url"],
+  options: { action: ["latest", "trending", "search_v2", "stream", "search", "detail", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/film/dramabox/v2",
+  async execute({ action, req, res, ...params }) {
+    const scraper = new DramaScraper();
+    try {
+      let result;
+      switch (action) {
+        case "latest":
+          result = await scraper.latest();
+          break;
+        case "trending":
+          result = await scraper.trending();
+          break;
+        case "search_v2":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Parameter 'query' dibutuhkan untuk action 'search_v2'",
+            });
+          }
+          result = await scraper.sansekaiSearch(params);
+          break;
+        case "stream":
+          if (!params.bookId) {
+            return res.status(400).json({
+              error: "Parameter 'bookId' dibutuhkan untuk action 'stream'",
+            });
+          }
+          result = await scraper.stream(params);
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Parameter 'query' dibutuhkan untuk action 'search'",
+            });
+          }
+          result = await scraper.search(params);
+          break;
+        case "detail":
+          if (!params.url) {
+            return res.status(400).json({
+              error: "Parameter 'url' dibutuhkan untuk action 'detail'",
+            });
+          }
+          result = await scraper.detail(params);
+          break;
+        case "download":
+          if (!params.url) {
+            return res.status(400).json({
+              error: "Parameter 'url' dibutuhkan untuk action 'download'",
+            });
+          }
+          result = await scraper.download(params);
+          break;
+        default:
           return res.status(400).json({
-            error: "Parameter 'query' dibutuhkan untuk action 'search_v2'",
+            error: `Action tidak valid: '${action}'`,
+            available_actions: {
+              sansekai_api: ["latest", "trending", "search_v2", "stream"],
+              cheerio_scraper: ["search", "detail", "download"],
+            },
           });
-        }
-        result = await scraper.sansekaiSearch(params);
-        break;
-      case "stream":
-        if (!params.bookId) {
-          return res.status(400).json({
-            error: "Parameter 'bookId' dibutuhkan untuk action 'stream'",
-          });
-        }
-        result = await scraper.stream(params);
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Parameter 'query' dibutuhkan untuk action 'search'",
-          });
-        }
-        result = await scraper.search(params);
-        break;
-      case "detail":
-        if (!params.url) {
-          return res.status(400).json({
-            error: "Parameter 'url' dibutuhkan untuk action 'detail'",
-          });
-        }
-        result = await scraper.detail(params);
-        break;
-      case "download":
-        if (!params.url) {
-          return res.status(400).json({
-            error: "Parameter 'url' dibutuhkan untuk action 'download'",
-          });
-        }
-        result = await scraper.download(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: '${action}'`,
-          available_actions: {
-            sansekai_api: ["latest", "trending", "search_v2", "stream"],
-            cheerio_scraper: ["search", "detail", "download"],
-          },
-        });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: "Terjadi kesalahan pada server",
+        details: error.message,
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: "Terjadi kesalahan pada server",
-      details: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

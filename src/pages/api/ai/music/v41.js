@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 const DEV_URL = "https://worker-gen-api-dev.huykullkaq.workers.dev";
@@ -190,62 +188,71 @@ class AIsong {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["create", "status"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/?action=create&prompt=test",
-      },
-    });
-  }
-  const api = new AIsong();
-  try {
-    let response;
-    switch (action) {
-      case "create":
-        if (!params.prompt) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' wajib diisi untuk action 'create'.",
-          });
-        }
-        response = await api.create(params);
-        break;
-      case "status":
-        if (!params.state || !params.task_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'state' dan 'task_id' wajib diisi untuk action 'status'.",
-          });
-        }
-        response = await api.status(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
+export default {
+  name: "music-v41",
+  aliases: [],
+  description: "Music V41 (sumber: worker-gen-api-dev.huykullkaq.workers.dev)",
+  category: "ai",
+  example: "/api/ai/music/v41?action=create",
+  required: ["action"],
+  optional: ["prompt", "state", "task_id"],
+  options: { action: ["create", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/v41",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["create", "status"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/?action=create&prompt=test",
+        },
+      });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new AIsong();
+    try {
+      let response;
+      switch (action) {
+        case "create":
+          if (!params.prompt) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' wajib diisi untuk action 'create'.",
+            });
+          }
+          response = await api.create(params);
+          break;
+        case "status":
+          if (!params.state || !params.task_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'state' dan 'task_id' wajib diisi untuk action 'status'.",
+            });
+          }
+          response = await api.status(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
+          });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

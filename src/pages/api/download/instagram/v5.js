@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import fakeUserAgent from "fake-useragent";
@@ -33,22 +31,29 @@ class InstaVideoSave {
     }
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "Missing required query parameter: url",
-    });
-  }
-  try {
-    const instaVideo = new InstaVideoSave();
-    const result = await instaVideo.fetchVideo(url);
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "instagram-v5",
+  aliases: [],
+  description: "Instagram V5 (sumber: fastvideosave.net)",
+  category: "download",
+  example: "/api/download/instagram/v5?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/instagram/v5",
+  async execute({ url, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "Missing required query parameter: url",
+      });
+    }
+    try {
+      const instaVideo = new InstaVideoSave();
+      const result = await instaVideo.fetchVideo(url);
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

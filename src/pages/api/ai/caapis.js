@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import qs from "qs";
@@ -367,25 +365,33 @@ class CaapisAI {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    console.log(`[Handler] Menerima request HTTP ${req.method}...`);
-    const params = req.method === "GET" ? req.query : req.body;
-    const api = new CaapisAI();
-    const data = await api.generate(params);
-    if (data?.status && data?.buffer) {
-      res.setHeader("Content-Type", data?.contentType || "image/png");
-      return res.status(200).end(data.buffer);
+export default {
+  name: "caapis",
+  aliases: [],
+  description: "Caapis (sumber: img.caapis.com)",
+  category: "ai",
+  example: "/api/ai/caapis",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/caapis",
+  async execute({ req, res }) {
+    try {
+      console.log(`[Handler] Menerima request HTTP ${req.method}...`);
+      const params = req.method === "GET" ? req.query : req.body;
+      const api = new CaapisAI();
+      const data = await api.generate(params);
+      if (data?.status && data?.buffer) {
+        res.setHeader("Content-Type", data?.contentType || "image/png");
+        return res.status(200).end(data.buffer);
+      }
+      return res.status(200).json(data);
+    } catch (error) {
+      console.log(`[Error] Handler gagal: ${error?.message || error}`);
+      const errorMessage = error?.message || "Terjadi kesalahan saat memproses URL";
+      return res.status(500).json({
+        status: false,
+        error: errorMessage,
+      });
     }
-    return res.status(200).json(data);
-  } catch (error) {
-    console.log(`[Error] Handler gagal: ${error?.message || error}`);
-    const errorMessage = error?.message || "Terjadi kesalahan saat memproses URL";
-    return res.status(500).json({
-      status: false,
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

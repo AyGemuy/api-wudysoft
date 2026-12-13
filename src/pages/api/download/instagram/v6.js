@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import { RAPIDAPI_KEY } from "@/config/api";
 import axios from "axios";
 const API_KEY = RAPIDAPI_KEY;
@@ -30,22 +28,30 @@ class InstagramDownloader {
     }
   }
 }
-async function handler(req, res) {
-  const { type, url: urlInstagram } = req.method === "GET" ? req.query : req.body;
-  if (!urlInstagram) {
-    return res.status(400).json({
-      error: "Missing required query parameter: url",
-    });
-  }
-  const downloader = new InstagramDownloader();
-  try {
-    const data = await downloader.fetchMedia(type, urlInstagram);
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "instagram-v6",
+  aliases: [],
+  description: "Endpoint Instagram V6",
+  category: "download",
+  example: "/api/download/instagram/v6?urlInstagram=https%3A%2F%2Fexample.com",
+  required: ["urlInstagram"],
+  optional: ["type"],
+  methods: ["GET", "POST"],
+  path: "/api/download/instagram/v6",
+  async execute({ type, url: urlInstagram, req, res }) {
+    if (!urlInstagram) {
+      return res.status(400).json({
+        error: "Missing required query parameter: url",
+      });
+    }
+    const downloader = new InstagramDownloader();
+    try {
+      const data = await downloader.fetchMedia(type, urlInstagram);
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

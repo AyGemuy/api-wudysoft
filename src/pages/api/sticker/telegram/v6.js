@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class ChpicScraper {
@@ -200,44 +198,53 @@ class ChpicScraper {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Paramenter 'action' wajib diisi. Pilihan: 'search', 'download'.",
-    });
-  }
-  const scraper = new ChpicScraper();
-  try {
-    let response;
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Paramenter 'query' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await scraper.search(params);
-        return res.status(200).json(response);
-      case "download":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Paramenter 'id' wajib diisi untuk action 'download'.",
-          });
-        }
-        response = await scraper.download(params);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'search', 'download'.`,
-        });
+export default {
+  name: "telegram-v6",
+  aliases: [],
+  description: "Telegram V6 (sumber: chpic.su)",
+  category: "sticker",
+  example: "/api/sticker/telegram/v6?action=search",
+  required: ["action"],
+  optional: ["query", "id"],
+  options: { action: ["search", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/sticker/telegram/v6",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Paramenter 'action' wajib diisi. Pilihan: 'search', 'download'.",
+      });
     }
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const scraper = new ChpicScraper();
+    try {
+      let response;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Paramenter 'query' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await scraper.search(params);
+          return res.status(200).json(response);
+        case "download":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Paramenter 'id' wajib diisi untuk action 'download'.",
+            });
+          }
+          response = await scraper.download(params);
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'search', 'download'.`,
+          });
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import https from "https";
 import crypto from "crypto";
@@ -176,57 +174,65 @@ class Text2Pet {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["generate"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "POST",
-        example: {
-          action: "generate",
-          prompt: "Husky puppy in superhero cape leaps across neon cyberpunk city at night.",
-        },
-      },
-    });
-  }
-  if (action !== "generate") {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-    });
-  }
-  const scraper = new Text2Pet();
-  try {
-    if (!params.prompt) {
+export default {
+  name: "video-v48",
+  aliases: [],
+  description: "Video V48 (sumber: text2pet.zdex.top)",
+  category: "ai",
+  example: "/api/ai/video/v48?action=test",
+  required: ["action"],
+  optional: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/video/v48",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["generate"];
+    if (!action) {
       return res.status(400).json({
         status: false,
-        error: "Parameter 'prompt' wajib diisi untuk generate.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "POST",
+          example: {
+            action: "generate",
+            prompt: "Husky puppy in superhero cape leaps across neon cyberpunk city at night.",
+          },
+        },
       });
     }
-    const response = await scraper.generate(params);
-    if (!response) {
-      return res.status(502).json({
+    if (action !== "generate") {
+      return res.status(400).json({
         status: false,
-        error: "Server target tidak memberikan respon atau data kosong.",
+        error: `Action tidak valid: '${action}'.`,
       });
     }
-    return res.status(200).json({
-      status: response.status === "success",
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Gangguan pada '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const scraper = new Text2Pet();
+    try {
+      if (!params.prompt) {
+        return res.status(400).json({
+          status: false,
+          error: "Parameter 'prompt' wajib diisi untuk generate.",
+        });
+      }
+      const response = await scraper.generate(params);
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          error: "Server target tidak memberikan respon atau data kosong.",
+        });
+      }
+      return res.status(200).json({
+        status: response.status === "success",
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API ERROR] Gangguan pada '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

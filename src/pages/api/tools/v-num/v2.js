@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class SmsScraper {
@@ -196,53 +194,60 @@ class SmsScraper {
         };
   }
 }
-async function handler(req, res) {
-  const { site, action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!site || !action) {
-    return res.status(400).json({
-      success: false,
-      error: "Paramenter 'site' dan 'action' diperlukan.",
-      allowed_sites: ["smstome", "sms24"],
-      allowed_actions: ["country", "create", "message"],
-    });
-  }
-  const scraper = new SmsScraper();
-  try {
-    let result;
-    switch (action.toLowerCase()) {
-      case "country":
-        result = await scraper.country({
-          site: site,
-        });
-        break;
-      case "create":
-        result = await scraper.create({
-          site: site,
-          ...params,
-        });
-        break;
-      case "message":
-        result = await scraper.message({
-          site: site,
-          ...params,
-        });
-        break;
-      default:
-        return res.status(400).json({
-          success: false,
-          error: `Aksi tidak valid: '${action}'. Aksi yang diizinkan: 'country' | 'create' | 'message'.`,
-        });
+export default {
+  name: "v-num-v2",
+  aliases: [],
+  description: "V Num V2 (sumber: smstome.com)",
+  category: "tools",
+  example: "/api/tools/v-num/v2?site=test&action=test",
+  required: ["site", "action"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/v-num/v2",
+  async execute({ site, action, req, res, ...params }) {
+    if (!site || !action) {
+      return res.status(400).json({
+        success: false,
+        error: "Paramenter 'site' dan 'action' diperlukan.",
+        allowed_sites: ["smstome", "sms24"],
+        allowed_actions: ["country", "create", "message"],
+      });
     }
-    if (result && result.success === false) {
-      return res.status(500).json(result);
+    const scraper = new SmsScraper();
+    try {
+      let result;
+      switch (action.toLowerCase()) {
+        case "country":
+          result = await scraper.country({
+            site: site,
+          });
+          break;
+        case "create":
+          result = await scraper.create({
+            site: site,
+            ...params,
+          });
+          break;
+        case "message":
+          result = await scraper.message({
+            site: site,
+            ...params,
+          });
+          break;
+        default:
+          return res.status(400).json({
+            success: false,
+            error: `Aksi tidak valid: '${action}'. Aksi yang diizinkan: 'country' | 'create' | 'message'.`,
+          });
+      }
+      if (result && result.success === false) {
+        return res.status(500).json(result);
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        error: `Terjadi error saat memproses permintaan: ${error.message}`,
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      error: `Terjadi error saat memproses permintaan: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

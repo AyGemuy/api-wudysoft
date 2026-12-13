@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import FormData from "form-data";
@@ -320,66 +318,75 @@ class VoxClone {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["generate", "voice_list", "history"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/?action=generate&text=Halo+dunia",
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: "${action}".`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new VoxClone();
-  try {
-    let response;
-    switch (action) {
-      case "voice_list":
-        response = await api.voice_list();
-        break;
-      case "generate":
-        if (!params.text) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'text' wajib diisi untuk action 'generate'.",
-          });
-        }
-        response = await api.generate(params);
-        break;
-      case "history":
-        if (!params.state) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'state' wajib diisi untuk action 'history'.",
-          });
-        }
-        response = await api.history(params);
-        break;
+export default {
+  name: "tts-v45",
+  aliases: [],
+  description: "Tts V45 (sumber: voxcloneai-backend-125302944202.us-central1.run.app)",
+  category: "misc",
+  example: "/api/misc/tts/v45?action=voice_list",
+  required: ["action"],
+  optional: ["text", "state"],
+  options: { action: ["voice_list", "generate", "history"] },
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v45",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["generate", "voice_list", "history"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/?action=generate&text=Halo+dunia",
+        },
+      });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: "${action}".`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new VoxClone();
+    try {
+      let response;
+      switch (action) {
+        case "voice_list":
+          response = await api.voice_list();
+          break;
+        case "generate":
+          if (!params.text) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'text' wajib diisi untuk action 'generate'.",
+            });
+          }
+          response = await api.generate(params);
+          break;
+        case "history":
+          if (!params.state) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'state' wajib diisi untuk action 'history'.",
+            });
+          }
+          response = await api.history(params);
+          break;
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

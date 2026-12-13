@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const getInstagramUserID = async (username) => {
   try {
@@ -26,22 +24,29 @@ const getInstagramUserID = async (username) => {
     throw error;
   }
 };
-async function handler(req, res) {
-  const { username } = req.method === "GET" ? req.query : req.body;
-  if (!username) {
-    return res.status(400).json({
-      error: "Username parameter is required",
-    });
-  }
-  try {
-    const result = await getInstagramUserID(username);
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      error: "Failed to fetch Instagram user ID",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "ig-info",
+  aliases: [],
+  description: "Ig Info (sumber: ig.informatikamu.id)",
+  category: "tools",
+  example: "/api/tools/ig/info?username=Wudysoft",
+  required: ["username"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/ig/info",
+  async execute({ username, req, res }) {
+    if (!username) {
+      return res.status(400).json({
+        error: "Username parameter is required",
+      });
+    }
+    try {
+      const result = await getInstagramUserID(username);
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        error: "Failed to fetch Instagram user ID",
+      });
+    }
+  },
+};

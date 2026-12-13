@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class KompasNews {
@@ -71,17 +69,24 @@ class KompasNews {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const scraper = new KompasNews();
-  try {
-    const data = await scraper.getNews(params);
-    return res.status(200).json(data);
-  } catch (err) {
-    res.status(500).json({
-      error: err.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "kompas-v1",
+  aliases: [],
+  description: "Kompas V1 (sumber: news.kompas.com)",
+  category: "news",
+  example: "/api/news/kompas/v1",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/news/kompas/v1",
+  async execute({ req, res, ...params }) {
+    const scraper = new KompasNews();
+    try {
+      const data = await scraper.getNews(params);
+      return res.status(200).json(data);
+    } catch (err) {
+      res.status(500).json({
+        error: err.message,
+      });
+    }
+  },
+};

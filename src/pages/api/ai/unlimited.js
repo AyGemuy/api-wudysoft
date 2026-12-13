@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as unlimitedAi from "unlimited-ai";
 
 const ai = unlimitedAi.default || unlimitedAi;
@@ -21,42 +19,51 @@ const defaultModels = new Set([
   "gemini-1.5-pro-exp-0827",
 ]);
 
-async function handler(req, res) {
-  const src = (req.method === "GET" ? req.query : req.body) || {};
-  const { model, action, prompt, system, assistant, word, list } = src;
+export default {
+  name: "unlimited",
+  aliases: [],
+  description: "Endpoint Unlimited",
+  category: "ai",
+  example: "/api/ai/unlimited",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/unlimited",
+  async execute({ req, res }) {
+    const src = (req.method === "GET" ? req.query : req.body) || {};
+    const { model, action, prompt, system, assistant, word, list } = src;
 
-  try {
-    let result = null;
-    if (action === "models" || action === "allModels") {
-      result = typeof ai.allModels === "function" && action === "allModels" ? await ai.allModels() : await ai.models();
-    } else if (action === "search" && word) {
-      result = await ai.searchModels(word, list === "true");
-    } else if (action === "generate" && prompt) {
-      if (!model) {
+    try {
+      let result = null;
+      if (action === "models" || action === "allModels") {
+        result =
+          typeof ai.allModels === "function" && action === "allModels" ? await ai.allModels() : await ai.models();
+      } else if (action === "search" && word) {
+        result = await ai.searchModels(word, list === "true");
+      } else if (action === "generate" && prompt) {
+        if (!model) {
+          return res.status(400).json({
+            error: "Missing 'model' parameter",
+            availableModels: Array.from(defaultModels),
+          });
+        }
+        const messages = [
+          system ? { role: "system", content: system } : null,
+          { role: "user", content: prompt },
+          assistant ? { role: "assistant", content: assistant } : null,
+        ].filter(Boolean);
+        result = await ai.generate(model, messages);
+      } else {
         return res.status(400).json({
-          error: "Missing 'model' parameter",
-          availableModels: Array.from(defaultModels),
+          error: "Invalid action or missing required parameters",
+          message: "Use action=models, action=search&word=gpt, or action=generate&model=...&prompt=Hello!",
         });
       }
-      const messages = [
-        system ? { role: "system", content: system } : null,
-        { role: "user", content: prompt },
-        assistant ? { role: "assistant", content: assistant } : null,
-      ].filter(Boolean);
-      result = await ai.generate(model, messages);
-    } else {
-      return res.status(400).json({
-        error: "Invalid action or missing required parameters",
-        message: "Use action=models, action=search&word=gpt, or action=generate&model=...&prompt=Hello!",
+      return res.status(200).json({ result });
+    } catch (error) {
+      return res.status(500).json({
+        error: "Something went wrong",
+        message: `An error occurred: ${error?.message || "Unknown error"}. Please try again later.`,
       });
     }
-    return res.status(200).json({ result });
-  } catch (error) {
-    return res.status(500).json({
-      error: "Something went wrong",
-      message: `An error occurred: ${error?.message || "Unknown error"}. Please try again later.`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

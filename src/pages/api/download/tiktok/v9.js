@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { parse } from "node-html-parser";
 class TikTokDownloader {
@@ -29,26 +27,33 @@ class TikTokDownloader {
     }
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "URL tidak ditemukan. Pastikan URL TikTok sudah benar.",
-    });
-  }
-  const downloader = new TikTokDownloader("https://dtdownload.com");
-  try {
-    const result = await downloader.generateDownloadLink(url);
-    return res.status(200).json({
-      message: "Download link generated successfully",
-      result: parse(result?.data),
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: "Failed to generate download link",
-      details: error,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "tiktok-v9",
+  aliases: [],
+  description: "Tiktok V9 (sumber: dtdownload.com)",
+  category: "download",
+  example: "/api/download/tiktok/v9?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/tiktok/v9",
+  async execute({ url, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "URL tidak ditemukan. Pastikan URL TikTok sudah benar.",
+      });
+    }
+    const downloader = new TikTokDownloader("https://dtdownload.com");
+    try {
+      const result = await downloader.generateDownloadLink(url);
+      return res.status(200).json({
+        message: "Download link generated successfully",
+        result: parse(result?.data),
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: "Failed to generate download link",
+        details: error,
+      });
+    }
+  },
+};

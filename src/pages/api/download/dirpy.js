@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 async function dirpy(ytUrl) {
   try {
@@ -36,14 +34,21 @@ async function dirpy(ytUrl) {
     return null;
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url)
-    return res.status(400).json({
-      message: "No url provided",
-    });
-  const result = await dirpy(url);
-  return res.status(200).json(typeof result === "object" ? result : result);
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "dirpy",
+  aliases: [],
+  description: "Dirpy (sumber: dirpy.com)",
+  category: "download",
+  example: "/api/download/dirpy?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/dirpy",
+  async execute({ url, req, res }) {
+    if (!url)
+      return res.status(400).json({
+        message: "No url provided",
+      });
+    const result = await dirpy(url);
+    return res.status(200).json(typeof result === "object" ? result : result);
+  },
+};

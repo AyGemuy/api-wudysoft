@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class TmtScraper {
   constructor() {
@@ -265,61 +263,69 @@ class TmtScraper {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { action, ...params } = req.method === "GET" ? req.query : req.body;
-    if (!action) {
-      return res.status(400).json({
-        error: "Missing required field: action",
-        required: {
-          action: ["search", "detail", "model", "recommend"],
-        },
+export default {
+  name: "melolo",
+  aliases: [],
+  description: "Melolo (sumber: api.tmtreader.com)",
+  category: "film",
+  example: "/api/film/melolo",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/film/melolo",
+  async execute({ req, res }) {
+    try {
+      const { action, ...params } = req.method === "GET" ? req.query : req.body;
+      if (!action) {
+        return res.status(400).json({
+          error: "Missing required field: action",
+          required: {
+            action: ["search", "detail", "model", "recommend"],
+          },
+        });
+      }
+      const api = new TmtScraper();
+      let result;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: `Missing required field: query (required for ${action})`,
+            });
+          }
+          result = await api.search(params);
+          break;
+        case "detail":
+          if (!params.seriesId) {
+            return res.status(400).json({
+              error: `Missing required field: seriesId (required for ${action})`,
+            });
+          }
+          result = await api.detail(params);
+          break;
+        case "model":
+          if (!params.videoId) {
+            return res.status(400).json({
+              error: `Missing required field: videoId (required for ${action})`,
+            });
+          }
+          result = await api.model(params);
+          break;
+        case "recommend":
+          result = await api.recommend();
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}`,
+            allowed: ["search", "detail", "model", "recommend"],
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        error: error.message || "Internal server error",
+        code: 500,
       });
     }
-    const api = new TmtScraper();
-    let result;
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: `Missing required field: query (required for ${action})`,
-          });
-        }
-        result = await api.search(params);
-        break;
-      case "detail":
-        if (!params.seriesId) {
-          return res.status(400).json({
-            error: `Missing required field: seriesId (required for ${action})`,
-          });
-        }
-        result = await api.detail(params);
-        break;
-      case "model":
-        if (!params.videoId) {
-          return res.status(400).json({
-            error: `Missing required field: videoId (required for ${action})`,
-          });
-        }
-        result = await api.model(params);
-        break;
-      case "recommend":
-        result = await api.recommend();
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}`,
-          allowed: ["search", "detail", "model", "recommend"],
-        });
-    }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      error: error.message || "Internal server error",
-      code: 500,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import ApiKey from "@/config/api-key";
 class Gemini {
   constructor({ apiKeys = [], baseUrl = "https://generativelanguage.googleapis.com/v1beta" } = {}) {
@@ -259,67 +257,76 @@ class Gemini {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-    });
-  }
-  const api = new Gemini();
-  try {
-    let response;
-    switch (action) {
-      case "chat":
-        if (!params.prompt && !params.messages) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' atau 'messages' wajib untuk 'chat'.",
-          });
-        }
-        response = await api.chat(params);
-        return res.status(200).json(response);
-      case "veo":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib untuk 'veo'.",
-          });
-        }
-        response = await api.veo(params);
-        res.setHeader("Content-Type", response.mimeType);
-        res.setHeader("Content-Disposition", 'attachment; filename="video.mp4"');
-        return res.status(200).send(response.buffer);
-      case "imagen":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib untuk 'imagen'.",
-          });
-        }
-        response = await api.imagen(params);
-        res.setHeader("Content-Type", response.mimeType);
-        return res.status(200).send(response.buffer);
-      case "image":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib untuk 'image'.",
-          });
-        }
-        response = await api.img(params);
-        res.setHeader("Content-Type", response.mimeType);
-        return res.status(200).send(response.buffer);
-      case "models":
-        response = await api.listModels();
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Didukung: models, chat, veo, imagen, image.`,
-        });
+export default {
+  name: "gemini-v8",
+  aliases: [],
+  description: "Gemini V8 (sumber: generativelanguage.googleapis.com)",
+  category: "ai",
+  example: "/api/ai/gemini/v8?action=chat",
+  required: ["action"],
+  optional: ["prompt", "messages"],
+  options: { action: ["chat", "veo", "imagen", "image", "models"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/gemini/v8",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+      });
     }
-  } catch (error) {
-    console.error(`[FATAL] action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Internal server error.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new Gemini();
+    try {
+      let response;
+      switch (action) {
+        case "chat":
+          if (!params.prompt && !params.messages) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' atau 'messages' wajib untuk 'chat'.",
+            });
+          }
+          response = await api.chat(params);
+          return res.status(200).json(response);
+        case "veo":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib untuk 'veo'.",
+            });
+          }
+          response = await api.veo(params);
+          res.setHeader("Content-Type", response.mimeType);
+          res.setHeader("Content-Disposition", 'attachment; filename="video.mp4"');
+          return res.status(200).send(response.buffer);
+        case "imagen":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib untuk 'imagen'.",
+            });
+          }
+          response = await api.imagen(params);
+          res.setHeader("Content-Type", response.mimeType);
+          return res.status(200).send(response.buffer);
+        case "image":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib untuk 'image'.",
+            });
+          }
+          response = await api.img(params);
+          res.setHeader("Content-Type", response.mimeType);
+          return res.status(200).send(response.buffer);
+        case "models":
+          response = await api.listModels();
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Didukung: models, chat, veo, imagen, image.`,
+          });
+      }
+    } catch (error) {
+      console.error(`[FATAL] action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Internal server error.",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import qs from "qs";
@@ -109,15 +107,22 @@ const instagramDownloader = async (url) => {
   }
   return rejectFSPR("All methods failed");
 };
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      message: "No url provided",
-    });
-  }
-  const result = await instagramDownloader(url);
-  return res.status(200).json(typeof result === "object" ? result : result);
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "instagram-v4",
+  aliases: [],
+  description: "Instagram V4 (sumber: v3.saveig.app)",
+  category: "download",
+  example: "/api/download/instagram/v4?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/instagram/v4",
+  async execute({ url, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        message: "No url provided",
+      });
+    }
+    const result = await instagramDownloader(url);
+    return res.status(200).json(typeof result === "object" ? result : result);
+  },
+};

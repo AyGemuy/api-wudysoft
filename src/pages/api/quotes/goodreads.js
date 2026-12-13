@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 async function fetchQuotes(page) {
   try {
@@ -27,23 +25,31 @@ async function fetchQuotes(page) {
     return [];
   }
 }
-async function handler(req, res) {
-  try {
-    const { page = 1 } = req.method === "GET" ? req.query : req.body;
-    const quotes = await fetchQuotes(page);
-    if (quotes.length > 0) {
-      const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
-      return res.status(200).json(randomQuote);
-    } else {
-      res.status(404).json({
-        error: "No quotes found",
+export default {
+  name: "goodreads",
+  aliases: [],
+  description: "Goodreads (sumber: goodreads.com)",
+  category: "quotes",
+  example: "/api/quotes/goodreads",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/quotes/goodreads",
+  async execute({ req, res }) {
+    try {
+      const { page = 1 } = req.method === "GET" ? req.query : req.body;
+      const quotes = await fetchQuotes(page);
+      if (quotes.length > 0) {
+        const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+        return res.status(200).json(randomQuote);
+      } else {
+        res.status(404).json({
+          error: "No quotes found",
+        });
+      }
+    } catch (error) {
+      res.status(500).json({
+        error: "Internal Server Error",
       });
     }
-  } catch (error) {
-    res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

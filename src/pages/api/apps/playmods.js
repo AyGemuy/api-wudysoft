@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 async function searchApp(query) {
   try {
@@ -49,26 +47,35 @@ async function getApp(url) {
     return {};
   }
 }
-async function handler(req, res) {
-  const { method } = req;
-  const { action, query } = req.method === "GET" ? req.query : req.body;
-  try {
-    if (action === "search") {
-      const results = await searchApp(query);
-      return res.status(200).json(results);
-    } else if (action === "detail") {
-      const result = await getApp(query);
-      return res.status(200).json(result);
-    } else {
-      return res.status(400).json({
-        message: "Invalid action",
+export default {
+  name: "playmods",
+  aliases: [],
+  description: "Playmods (sumber: m.playmods.net)",
+  category: "apps",
+  example: "/api/apps/playmods",
+  required: [],
+  optional: ["action", "query"],
+  methods: ["GET", "POST"],
+  path: "/api/apps/playmods",
+  async execute({ action, query, req, res }) {
+    const { method } = req;
+
+    try {
+      if (action === "search") {
+        const results = await searchApp(query);
+        return res.status(200).json(results);
+      } else if (action === "detail") {
+        const result = await getApp(query);
+        return res.status(200).json(result);
+      } else {
+        return res.status(400).json({
+          message: "Invalid action",
+        });
+      }
+    } catch (error) {
+      return res.status(500).json({
+        message: error.message,
       });
     }
-  } catch (error) {
-    return res.status(500).json({
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

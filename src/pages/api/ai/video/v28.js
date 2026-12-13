@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import { EventSource } from "eventsource";
@@ -96,44 +94,53 @@ class HeartSync {
     });
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required.",
-    });
-  }
-  const generator = new HeartSync();
-  try {
-    let response;
-    switch (action) {
-      case "txt2vid":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt is required for txt2vid.",
-          });
-        }
-        response = await generator.txt2vid(params);
-        return res.status(200).json(response);
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "task_id is required for status.",
-          });
-        }
-        response = await generator.status(params);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Supported actions are 'txt2vid' and 'status'.`,
-        });
+export default {
+  name: "video-v28",
+  aliases: [],
+  description: "Video V28 (sumber: heartsync-veo3-realtime.hf.space)",
+  category: "ai",
+  example: "/api/ai/video/v28?action=txt2vid",
+  required: ["action"],
+  optional: ["prompt", "task_id"],
+  options: { action: ["txt2vid", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/video/v28",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action is required.",
+      });
     }
-  } catch (error) {
-    console.error("HeartSync API Error:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const generator = new HeartSync();
+    try {
+      let response;
+      switch (action) {
+        case "txt2vid":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt is required for txt2vid.",
+            });
+          }
+          response = await generator.txt2vid(params);
+          return res.status(200).json(response);
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "task_id is required for status.",
+            });
+          }
+          response = await generator.status(params);
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Supported actions are 'txt2vid' and 'status'.`,
+          });
+      }
+    } catch (error) {
+      console.error("HeartSync API Error:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

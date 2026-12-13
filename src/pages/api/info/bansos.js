@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { URLSearchParams } from "url";
@@ -565,20 +563,27 @@ class BansosCrawler {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  try {
-    const crawler = new BansosCrawler();
-    const response = await crawler.search(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      status: false,
-      message: error.message || "Terjadi kesalahan server internal.",
-      data: [],
-      matched: null,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "bansos",
+  aliases: [],
+  description: "Bansos (sumber: cekbansos.kemensos.go.id)",
+  category: "info",
+  example: "/api/info/bansos",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/info/bansos",
+  async execute({ req, res, ...params }) {
+    try {
+      const crawler = new BansosCrawler();
+      const response = await crawler.search(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        status: false,
+        message: error.message || "Terjadi kesalahan server internal.",
+        data: [],
+        matched: null,
+      });
+    }
+  },
+};

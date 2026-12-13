@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import { CookieJar } from "tough-cookie";
@@ -403,55 +401,64 @@ class PageOn {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["models", "chat"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/?action=chat&prompt=hello",
-      },
-    });
-  }
-  const api = new PageOn();
-  try {
-    let response;
-    switch (action) {
-      case "models":
-        response = await api.models(params);
-        break;
-      case "chat":
-        if (!params.prompt || !params.messages) {
+export default {
+  name: "pageon",
+  aliases: [],
+  description: "Pageon (sumber: app.server.pageon.ai)",
+  category: "ai",
+  example: "/api/ai/pageon?action=models",
+  required: ["action"],
+  optional: ["prompt", "messages"],
+  options: { action: ["models", "chat"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/pageon",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["models", "chat"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/?action=chat&prompt=hello",
+        },
+      });
+    }
+    const api = new PageOn();
+    try {
+      let response;
+      switch (action) {
+        case "models":
+          response = await api.models(params);
+          break;
+        case "chat":
+          if (!params.prompt || !params.messages) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' atau 'messages' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.chat(params);
+          break;
+        default:
           return res.status(400).json({
             status: false,
-            error: "Parameter 'query' atau 'messages' wajib diisi untuk action 'search'.",
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
           });
-        }
-        response = await api.chat(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
+      }
+      return res.status(200).json({
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server atau target website.",
+        error: error.message || "Unknown Error",
+      });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server atau target website.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

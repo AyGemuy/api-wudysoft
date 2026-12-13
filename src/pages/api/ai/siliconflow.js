@@ -1,7 +1,6 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+import { sleep } from "@/utils/time";
+
 class SiliconFlow {
   constructor() {
     this.config = {
@@ -195,63 +194,72 @@ class SiliconFlow {
     return await this._request("POST", "/audio/speech", data);
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Paramenter 'action' wajib diisi.",
-    });
-  }
-  const sf = new SiliconFlow();
-  try {
-    let response;
-    switch (action) {
-      case "models":
-        response = await sf.models();
-        return res.status(200).json(response);
-      case "chat":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Paramenter 'prompt' wajib diisi untuk action 'image'.",
-          });
-        }
-        response = await sf.chat(params);
-        return res.status(200).json(response);
-      case "image":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Paramenter 'prompt' wajib diisi untuk action 'image'.",
-          });
-        }
-        response = await sf.image(params);
-        return res.status(200).json(response);
-      case "video":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Paramenter 'prompt' wajib diisi untuk action 'video'.",
-          });
-        }
-        response = await sf.video(params);
-        return res.status(200).json(response);
-      case "audio":
-        if (!params.input) {
-          return res.status(400).json({
-            error: "Paramenter 'input' wajib diisi untuk action 'audio'.",
-          });
-        }
-        response = await sf.audio(params);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'models', 'chat', 'image', 'video', 'audio'.`,
-        });
+export default {
+  name: "siliconflow",
+  aliases: [],
+  description: "Siliconflow (sumber: api.siliconflow.cn)",
+  category: "ai",
+  example: "/api/ai/siliconflow?action=models",
+  required: ["action"],
+  optional: ["prompt", "input"],
+  options: { action: ["models", "chat", "image", "video", "audio"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/siliconflow",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Paramenter 'action' wajib diisi.",
+      });
     }
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const sf = new SiliconFlow();
+    try {
+      let response;
+      switch (action) {
+        case "models":
+          response = await sf.models();
+          return res.status(200).json(response);
+        case "chat":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Paramenter 'prompt' wajib diisi untuk action 'image'.",
+            });
+          }
+          response = await sf.chat(params);
+          return res.status(200).json(response);
+        case "image":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Paramenter 'prompt' wajib diisi untuk action 'image'.",
+            });
+          }
+          response = await sf.image(params);
+          return res.status(200).json(response);
+        case "video":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Paramenter 'prompt' wajib diisi untuk action 'video'.",
+            });
+          }
+          response = await sf.video(params);
+          return res.status(200).json(response);
+        case "audio":
+          if (!params.input) {
+            return res.status(400).json({
+              error: "Paramenter 'input' wajib diisi untuk action 'audio'.",
+            });
+          }
+          response = await sf.audio(params);
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'models', 'chat', 'image', 'video', 'audio'.`,
+          });
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

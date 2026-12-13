@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import crypto from "crypto";
 import axios from "axios";
 import * as cx from "@/lib/encoder";
@@ -218,46 +216,55 @@ class MusicGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Paramenter 'action' wajib diisi.",
-    });
-  }
-  const api = new MusicGenerator();
-  try {
-    let result;
-    switch (action) {
-      case "generate":
-        if (!params.prompt && !params.lyrics && !params.description) {
-          return res.status(400).json({
-            error: "Paramenter 'prompt', 'description', atau 'lyrics' wajib diisi.",
-          });
-        }
-        result = await api.generate(params);
-        break;
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "Paramenter 'task_id' wajib diisi.",
-          });
-        }
-        result = await api.status(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Gunakan: generate, status.`,
-        });
+export default {
+  name: "music-v32",
+  aliases: [],
+  description: "Music V32 (sumber: account-api.musicful.ai)",
+  category: "ai",
+  example: "/api/ai/music/v32?action=generate",
+  required: ["action"],
+  optional: ["prompt", "lyrics", "description", "task_id"],
+  options: { action: ["generate", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/v32",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Paramenter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error(`[ERROR] Action '${action}':`, error.message);
-    return res.status(500).json({
-      success: false,
-      error: error.message || "Terjadi kesalahan internal.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new MusicGenerator();
+    try {
+      let result;
+      switch (action) {
+        case "generate":
+          if (!params.prompt && !params.lyrics && !params.description) {
+            return res.status(400).json({
+              error: "Paramenter 'prompt', 'description', atau 'lyrics' wajib diisi.",
+            });
+          }
+          result = await api.generate(params);
+          break;
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "Paramenter 'task_id' wajib diisi.",
+            });
+          }
+          result = await api.status(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Gunakan: generate, status.`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error(`[ERROR] Action '${action}':`, error.message);
+      return res.status(500).json({
+        success: false,
+        error: error.message || "Terjadi kesalahan internal.",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 async function getCategories() {
   try {
@@ -67,35 +65,43 @@ async function getArticleDetails(url) {
     throw error;
   }
 }
-async function handler(req, res) {
-  const { method } = req;
-  if (method === "GET") {
-    const { action, query } = req.method === "GET" ? req.query : req.body;
-    try {
-      if (action === "getCategories") {
-        const categories = await getCategories();
-        return res.status(200).json(categories);
-      } else if (action === "getArticles") {
-        const articlesData = await getArticles(query);
-        return res.status(200).json(articlesData);
-      } else if (action === "getArticleDetails") {
-        const articleDetails = await getArticleDetails(query);
-        return res.status(200).json(articleDetails);
-      } else {
-        return res.status(400).json({
-          message: "Invalid action",
+export default {
+  name: "cerpenmu",
+  aliases: [],
+  description: "Cerpenmu (sumber: cerpenmu.com)",
+  category: "search",
+  example: "/api/search/cerpenmu",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/search/cerpenmu",
+  async execute({ req, res }) {
+    const { method } = req;
+    if (method === "GET") {
+      const { action, query } = req.method === "GET" ? req.query : req.body;
+      try {
+        if (action === "getCategories") {
+          const categories = await getCategories();
+          return res.status(200).json(categories);
+        } else if (action === "getArticles") {
+          const articlesData = await getArticles(query);
+          return res.status(200).json(articlesData);
+        } else if (action === "getArticleDetails") {
+          const articleDetails = await getArticleDetails(query);
+          return res.status(200).json(articleDetails);
+        } else {
+          return res.status(400).json({
+            message: "Invalid action",
+          });
+        }
+      } catch (error) {
+        return res.status(500).json({
+          message: error.message,
         });
       }
-    } catch (error) {
-      return res.status(500).json({
-        message: error.message,
+    } else {
+      return res.status(405).json({
+        message: "Method not allowed",
       });
     }
-  } else {
-    return res.status(405).json({
-      message: "Method not allowed",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

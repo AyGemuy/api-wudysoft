@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 async function fetchData(url, body) {
   try {
@@ -29,24 +27,31 @@ async function ToolbotAI(desire) {
     throw error;
   }
 }
-async function handler(req, res) {
-  const { prompt: desire } = req.method === "GET" ? req.query : req.body;
-  if (!desire) {
-    return res.status(400).json({
-      error: "Prompt is required",
-    });
-  }
-  try {
-    const result = await ToolbotAI(desire);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    console.error("An error occurred:", error.response?.data || error.message);
-    return res.status(error.response?.status || 500).json({
-      message: error.response?.data || "Internal server error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "toolbot",
+  aliases: [],
+  description: "Toolbot (sumber: toolbot.ai)",
+  category: "gpt",
+  example: "/api/gpt/toolbot?desire=test",
+  required: ["desire"],
+  methods: ["GET", "POST"],
+  path: "/api/gpt/toolbot",
+  async execute({ prompt: desire, req, res }) {
+    if (!desire) {
+      return res.status(400).json({
+        error: "Prompt is required",
+      });
+    }
+    try {
+      const result = await ToolbotAI(desire);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      console.error("An error occurred:", error.response?.data || error.message);
+      return res.status(error.response?.status || 500).json({
+        message: error.response?.data || "Internal server error",
+      });
+    }
+  },
+};

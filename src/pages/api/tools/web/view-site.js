@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
 const playwright = {
@@ -29,15 +27,23 @@ const playwright = {
     }
   },
 };
-async function handler(req, res) {
-  const { url, count } = req.method === "GET" ? req.query : req.body;
-  if (!url || !count) {
-    return res.status(400).json({
-      error: "Missing required parameters: url and count",
-    });
-  }
-  const language = "javascript";
-  const code = `
+export default {
+  name: "web-view-site",
+  aliases: [],
+  description: "Endpoint Web View Site",
+  category: "tools",
+  example: "/api/tools/web/view-site?url=https%3A%2F%2Fexample.com&count=test",
+  required: ["url", "count"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/web/view-site",
+  async execute({ url, count, req, res }) {
+    if (!url || !count) {
+      return res.status(400).json({
+        error: "Missing required parameters: url and count",
+      });
+    }
+    const language = "javascript";
+    const code = `
     const { chromium } = require('playwright');
 
     async function view(targetUrl, count) {
@@ -57,15 +63,14 @@ async function handler(req, res) {
       .then(() => console.log('All views completed successfully.'))
       .catch(err => console.error('Error during views:', err));
   `;
-  try {
-    const data = await playwright.request(language, code);
-    return res.status(200).json(data);
-  } catch (error) {
-    console.error("Error:", error.message);
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      const data = await playwright.request(language, code);
+      return res.status(200).json(data);
+    } catch (error) {
+      console.error("Error:", error.message);
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

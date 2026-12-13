@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 const listsurah = async () => {
@@ -69,40 +67,49 @@ const listsurah = async () => {
       );
     }
   };
-async function handler(req, res) {
-  const { type, surahName } = req.method === "GET" ? req.query : req.body;
-  try {
-    switch (type) {
-      case "listsurah":
-        const surahList = await listsurah();
-        return res.status(200).json(surahList);
-      case "surah":
-        if (!surahName) {
+export default {
+  name: "alquran-v4",
+  aliases: [],
+  description: "Alquran V4 (sumber: litequran.net)",
+  category: "islami",
+  example: "/api/islami/alquran/v4",
+  required: [],
+  optional: ["type", "surahName"],
+  options: { type: ["listsurah", "surah", "tafsir"] },
+  methods: ["GET", "POST"],
+  path: "/api/islami/alquran/v4",
+  async execute({ type, surahName, req, res }) {
+    try {
+      switch (type) {
+        case "listsurah":
+          const surahList = await listsurah();
+          return res.status(200).json(surahList);
+        case "surah":
+          if (!surahName) {
+            return res.status(400).json({
+              error: "surahName is required",
+            });
+          }
+          const surahDetails = await surah(surahName);
+          return res.status(200).json(surahDetails);
+        case "tafsir":
+          if (!surahName) {
+            return res.status(400).json({
+              error: "surahName is required",
+            });
+          }
+          const tafsirDetails = await tafsirsurah(surahName);
+          return res.status(200).json(tafsirDetails);
+        default:
           return res.status(400).json({
-            error: "surahName is required",
+            error: "Invalid type parameter",
           });
-        }
-        const surahDetails = await surah(surahName);
-        return res.status(200).json(surahDetails);
-      case "tafsir":
-        if (!surahName) {
-          return res.status(400).json({
-            error: "surahName is required",
-          });
-        }
-        const tafsirDetails = await tafsirsurah(surahName);
-        return res.status(200).json(tafsirDetails);
-      default:
-        return res.status(400).json({
-          error: "Invalid type parameter",
-        });
+      }
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        error: error.message,
+      });
     }
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

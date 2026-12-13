@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const BASE_URL = "https://api.scite.ai/assistant";
 const AUTH_TOKEN = "[object Object]";
@@ -120,21 +118,29 @@ async function checkTaskStatus(taskId) {
   }
   throw new Error("Max retries reached. Task not completed.");
 }
-async function handler(req, res) {
-  const { _, ...params } = req.method === "GET" ? req.query : req.body;
-  try {
-    const jobId = await poll(params);
-    const result = await checkTaskStatus(jobId);
-    return res.status(200).json({
-      success: true,
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "scite",
+  aliases: [],
+  description: "Scite (sumber: api.scite.ai)",
+  category: "ai",
+  example: "/api/ai/scite",
+  required: [],
+  optional: ["_"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/scite",
+  async execute({ _, req, res, ...params }) {
+    try {
+      const jobId = await poll(params);
+      const result = await checkTaskStatus(jobId);
+      return res.status(200).json({
+        success: true,
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        error: error.message,
+      });
+    }
+  },
+};

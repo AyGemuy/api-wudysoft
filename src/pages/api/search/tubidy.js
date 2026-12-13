@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class TubidyScraper {
@@ -76,58 +74,67 @@ class TubidyScraper {
     }
   }
 }
-async function handler(req, res) {
-  const { action, query, url } = req.method === "GET" ? req.query : req.body;
-  const tubidy = new TubidyScraper();
-  try {
-    switch (action) {
-      case "search":
-        if (query) {
-          const searchResult = await tubidy.search(query);
-          return res.status(200).json({
-            result: searchResult,
-          });
-        } else {
+export default {
+  name: "tubidy",
+  aliases: [],
+  description: "Tubidy (sumber: tubidy.cool)",
+  category: "search",
+  example: "/api/search/tubidy",
+  required: [],
+  optional: ["action", "query", "url"],
+  options: { action: ["search", "detail", "random"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/tubidy",
+  async execute({ action, query, url, req, res }) {
+    const tubidy = new TubidyScraper();
+    try {
+      switch (action) {
+        case "search":
+          if (query) {
+            const searchResult = await tubidy.search(query);
+            return res.status(200).json({
+              result: searchResult,
+            });
+          } else {
+            return res.status(400).json({
+              error: "Query is required for search",
+            });
+          }
+        case "detail":
+          if (url) {
+            const detailResult = await tubidy.detail(url);
+            return res.status(200).json({
+              result: detailResult,
+            });
+          } else {
+            return res.status(400).json({
+              error: "Url is required for search",
+            });
+          }
+        case "random":
+          if (query) {
+            const randomSearch = await tubidy.search(query);
+            const getRandomIndex = (arr) => Math.floor(Math.random() * arr.length);
+            const randomIndex = getRandomIndex(randomSearch);
+            const randomLink = randomSearch[randomIndex].link;
+            const randomResult = await tubidy.detail(randomLink);
+            return res.status(200).json({
+              result: randomResult,
+            });
+          } else {
+            return res.status(400).json({
+              error: "Query is required for random",
+            });
+          }
+        default:
           return res.status(400).json({
-            error: "Query is required for search",
+            error: "Invalid action",
           });
-        }
-      case "detail":
-        if (url) {
-          const detailResult = await tubidy.detail(url);
-          return res.status(200).json({
-            result: detailResult,
-          });
-        } else {
-          return res.status(400).json({
-            error: "Url is required for search",
-          });
-        }
-      case "random":
-        if (query) {
-          const randomSearch = await tubidy.search(query);
-          const getRandomIndex = (arr) => Math.floor(Math.random() * arr.length);
-          const randomIndex = getRandomIndex(randomSearch);
-          const randomLink = randomSearch[randomIndex].link;
-          const randomResult = await tubidy.detail(randomLink);
-          return res.status(200).json({
-            result: randomResult,
-          });
-        } else {
-          return res.status(400).json({
-            error: "Query is required for random",
-          });
-        }
-      default:
-        return res.status(400).json({
-          error: "Invalid action",
-        });
+      }
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
     }
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

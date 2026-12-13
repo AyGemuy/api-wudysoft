@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
 class PlaywrightService {
@@ -67,25 +65,33 @@ class PlaywrightService {
     }
   }
 }
-async function handler(req, res) {
-  const { method } = req;
-  const params = method === "GET" ? req.query : req.body;
-  if (!params.url) {
-    return res.status(400).json({
-      error: "URL parameter is required",
-    });
-  }
-  const playwrightService = new PlaywrightService();
-  try {
-    const imageBuffer = await playwrightService.runCode(params);
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(imageBuffer);
-  } catch (error) {
-    console.error("Error generating image:", error);
-    res.status(500).json({
-      error: "Failed to generate image",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "ssweb-v1",
+  aliases: [],
+  description: "Endpoint Ssweb V1",
+  category: "tools",
+  example: "/api/tools/ssweb/v1?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/ssweb/v1",
+  async execute({ req, res }) {
+    const { method } = req;
+    const params = method === "GET" ? req.query : req.body;
+    if (!params.url) {
+      return res.status(400).json({
+        error: "URL parameter is required",
+      });
+    }
+    const playwrightService = new PlaywrightService();
+    try {
+      const imageBuffer = await playwrightService.runCode(params);
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(imageBuffer);
+    } catch (error) {
+      console.error("Error generating image:", error);
+      res.status(500).json({
+        error: "Failed to generate image",
+      });
+    }
+  },
+};

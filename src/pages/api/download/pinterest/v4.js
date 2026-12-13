@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
@@ -55,21 +53,28 @@ class PintoDownloader {
     }
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url)
-    return res.status(400).json({
-      error: "URL is required",
-    });
-  try {
-    const downloader = new PintoDownloader();
-    const result = await downloader.download(url);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "pinterest-v4",
+  aliases: [],
+  description: "Pinterest V4 (sumber: pintod.com)",
+  category: "download",
+  example: "/api/download/pinterest/v4?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/pinterest/v4",
+  async execute({ url, req, res }) {
+    if (!url)
+      return res.status(400).json({
+        error: "URL is required",
+      });
+    try {
+      const downloader = new PintoDownloader();
+      const result = await downloader.download(url);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

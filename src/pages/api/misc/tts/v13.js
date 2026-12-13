@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { randomUUID } from "crypto";
 class OpenAiFM {
@@ -132,31 +130,38 @@ class OpenAiFM {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.text) {
-    return res.status(400).json({
-      error: "Parameter 'text' diperlukan",
-    });
-  }
-  const api = new OpenAiFM();
-  try {
-    const result = await api.generate(params);
-    if (!result.success) {
-      return res.status(result.status || 400).json({
-        error: result.error,
+export default {
+  name: "tts-v13",
+  aliases: [],
+  description: "Tts V13 (sumber: openai.fm)",
+  category: "misc",
+  example: "/api/misc/tts/v13?text=halo",
+  required: ["text"],
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v13",
+  async execute({ req, res, ...params }) {
+    if (!params.text) {
+      return res.status(400).json({
+        error: "Parameter 'text' diperlukan",
       });
     }
-    res.setHeader("Content-Type", "audio/mpeg");
-    res.setHeader("Content-Length", result.size);
-    res.setHeader("Content-Disposition", `inline; filename="${result.filename}"`);
-    return res.send(result.buffer);
-  } catch (error) {
-    console.error("TTS handler error:", error.message);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan saat memproses",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new OpenAiFM();
+    try {
+      const result = await api.generate(params);
+      if (!result.success) {
+        return res.status(result.status || 400).json({
+          error: result.error,
+        });
+      }
+      res.setHeader("Content-Type", "audio/mpeg");
+      res.setHeader("Content-Length", result.size);
+      res.setHeader("Content-Disposition", `inline; filename="${result.filename}"`);
+      return res.send(result.buffer);
+    } catch (error) {
+      console.error("TTS handler error:", error.message);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan saat memproses",
+      });
+    }
+  },
+};

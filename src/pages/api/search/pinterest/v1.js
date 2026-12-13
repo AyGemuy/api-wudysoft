@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Pinterest {
   constructor() {
@@ -528,52 +526,61 @@ class Pinterest {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: 'Paramenter "action" diperlukan',
-    });
-  }
-  try {
-    const pinterest = new Pinterest();
-    let result;
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: 'Paramenter "query" diperlukan untuk action "search"',
-          });
-        }
-        result = await pinterest.search(params);
-        break;
-      case "profile":
-        if (!params.username) {
-          return res.status(400).json({
-            error: 'Paramenter "username" diperlukan untuk action "profile"',
-          });
-        }
-        result = await pinterest.profile(params);
-        break;
-      case "download":
-        if (!params.url) {
-          return res.status(400).json({
-            error: 'Paramenter "url" diperlukan untuk action "download"',
-          });
-        }
-        result = await pinterest.download(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Action tidak dikenali",
-        });
+export default {
+  name: "pinterest-v1",
+  aliases: [],
+  description: "Pinterest V1 (sumber: pinterest.com)",
+  category: "search",
+  example: "/api/search/pinterest/v1?action=search",
+  required: ["action"],
+  optional: ["query", "username", "url"],
+  options: { action: ["search", "profile", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/pinterest/v1",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: 'Paramenter "action" diperlukan',
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      const pinterest = new Pinterest();
+      let result;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: 'Paramenter "query" diperlukan untuk action "search"',
+            });
+          }
+          result = await pinterest.search(params);
+          break;
+        case "profile":
+          if (!params.username) {
+            return res.status(400).json({
+              error: 'Paramenter "username" diperlukan untuk action "profile"',
+            });
+          }
+          result = await pinterest.profile(params);
+          break;
+        case "download":
+          if (!params.url) {
+            return res.status(400).json({
+              error: 'Paramenter "url" diperlukan untuk action "download"',
+            });
+          }
+          result = await pinterest.download(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: "Action tidak dikenali",
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

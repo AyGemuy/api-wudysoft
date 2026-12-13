@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 
@@ -129,24 +127,32 @@ class DecopyOCRService {
     };
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  !params.image &&
-    res.status(400).json({
-      error: "Image is required",
-    });
-  try {
-    const ocrService = new DecopyOCRService();
-    const data = await ocrService.processImage(params.image, {
-      contentType: params.contentType,
-      filename: params.filename,
-    });
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "ocr-v10",
+  aliases: [],
+  description: "Ocr V10 (sumber: api.decopy.ai)",
+  category: "tools",
+  example: "/api/tools/ocr/v10",
+  required: [],
+  optional: ["image", "contentType", "filename"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/ocr/v10",
+  async execute({ image, contentType, filename, req, res }) {
+    !image &&
+      res.status(400).json({
+        error: "Image is required",
+      });
+    try {
+      const ocrService = new DecopyOCRService();
+      const data = await ocrService.processImage(image, {
+        contentType: contentType,
+        filename: filename,
+      });
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

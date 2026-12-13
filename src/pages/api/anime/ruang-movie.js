@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class AnimeScraper {
@@ -202,58 +200,67 @@ class AnimeScraper {
     }
   }
 }
-async function handler(req, res) {
-  const { action, query, url, ...rest } = req.method === "GET" ? req.query : req.body;
-  const animesu = new AnimeScraper();
-  try {
-    switch (action) {
-      case "search":
-        if (query) {
-          const searchResult = await animesu.search({
-            query: query,
-            ...rest,
-          });
-          return res.status(200).json(searchResult);
-        } else {
+export default {
+  name: "ruang-movie",
+  aliases: [],
+  description: "Ruang Movie (sumber: anime.ruangmoviez.my.id)",
+  category: "anime",
+  example: "/api/anime/ruang-movie",
+  required: [],
+  optional: ["action", "query", "url"],
+  options: { action: ["search", "detail", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/anime/ruang-movie",
+  async execute({ action, query, url, req, res, ...rest }) {
+    const animesu = new AnimeScraper();
+    try {
+      switch (action) {
+        case "search":
+          if (query) {
+            const searchResult = await animesu.search({
+              query: query,
+              ...rest,
+            });
+            return res.status(200).json(searchResult);
+          } else {
+            return res.status(400).json({
+              error: 'Paramenter "query" wajib ada untuk aksi "search".',
+            });
+          }
+        case "detail":
+          if (url) {
+            const detailResult = await animesu.detail({
+              url: url,
+              ...rest,
+            });
+            return res.status(200).json(detailResult);
+          } else {
+            return res.status(400).json({
+              error: 'Paramenter "url" wajib ada untuk aksi "detail".',
+            });
+          }
+        case "download":
+          if (url) {
+            const downloadResult = await animesu.download({
+              url: url,
+              ...rest,
+            });
+            return res.status(200).json(downloadResult);
+          } else {
+            return res.status(400).json({
+              error: 'Paramenter "url" wajib ada untuk aksi "download".',
+            });
+          }
+        default:
           return res.status(400).json({
-            error: 'Paramenter "query" wajib ada untuk aksi "search".',
+            error: 'Aksi tidak valid. Gunakan "search", "detail", atau "download".',
           });
-        }
-      case "detail":
-        if (url) {
-          const detailResult = await animesu.detail({
-            url: url,
-            ...rest,
-          });
-          return res.status(200).json(detailResult);
-        } else {
-          return res.status(400).json({
-            error: 'Paramenter "url" wajib ada untuk aksi "detail".',
-          });
-        }
-      case "download":
-        if (url) {
-          const downloadResult = await animesu.download({
-            url: url,
-            ...rest,
-          });
-          return res.status(200).json(downloadResult);
-        } else {
-          return res.status(400).json({
-            error: 'Paramenter "url" wajib ada untuk aksi "download".',
-          });
-        }
-      default:
-        return res.status(400).json({
-          error: 'Aksi tidak valid. Gunakan "search", "detail", atau "download".',
-        });
+      }
+    } catch (error) {
+      console.error("API Error:", error.message);
+      return res.status(500).json({
+        error: "Terjadi kesalahan internal server: " + error.message,
+      });
     }
-  } catch (error) {
-    console.error("API Error:", error.message);
-    return res.status(500).json({
-      error: "Terjadi kesalahan internal server: " + error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

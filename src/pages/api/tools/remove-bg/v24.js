@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 class BgRemover {
@@ -100,23 +98,30 @@ class BgRemover {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.imageUrl) {
-    return res.status(400).json({
-      error: "Parameter 'imageUrl' diperlukan",
-    });
-  }
-  const api = new BgRemover();
-  try {
-    const data = await api.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "remove-bg-v24",
+  aliases: [],
+  description: "Remove Bg V24 (sumber: img.caapis.com)",
+  category: "tools",
+  example: "/api/tools/remove-bg/v24?imageUrl=https%3A%2F%2Fexample.com",
+  required: ["imageUrl"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/remove-bg/v24",
+  async execute({ req, res, ...params }) {
+    if (!params.imageUrl) {
+      return res.status(400).json({
+        error: "Parameter 'imageUrl' diperlukan",
+      });
+    }
+    const api = new BgRemover();
+    try {
+      const data = await api.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

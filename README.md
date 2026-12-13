@@ -12,8 +12,8 @@ src/
   config/       api.js (rahasia, Turso), site.js, platform.js, proxy-*.js
   db/           client.js (Turso + fallback), schema/, repos/ (akses data per entitas)
   server/       index.js (server kustom), log.js (log API), term.js (log terminal)
-  styles/ data/ generated/ middleware.js
-scripts/        build, openapi, loader webpack
+  styles/ data/ middleware.js
+scripts/        build, loader webpack
 ```
 
 Alias `@` = `src/`. Proyek ESM penuh (`"type": "module"`).
@@ -41,3 +41,32 @@ npm install
 npm run dev
 npm run build && npm start
 ```
+
+
+## Format route API
+
+Setiap file di `src/pages/api/**` cukup mengekspor satu objek (loader webpack menjalankannya lewat `src/server/serve.js`
+dengan log, rate limit, dan header `X-Author`/`X-Msg` otomatis):
+
+```js
+export default {
+  name: "iask-v1",
+  aliases: [], // alamat tambahan → rewrite otomatis: "x" = /api/<kategori>/x, "/path" apa adanya
+  description: "Tanya jawab iask.ai",
+  category: "ai",
+  example: "/api/ai/iask/v1?query=halo",
+  required: ["query"],
+  optional: [], // opsional: options: { action: ["a", "b"] }, methods: ["GET"], limit: { limit: 10, windowMs: 60000 }
+  path: "/api/ai/iask/v1",
+  async execute({ query, req, res }) {
+    return { result: await tanya(query) }; // atau res.status(..).json(..)
+  },
+};
+```
+
+- Parameter: GET → query, selain itu → body, dikirim sebagai properti `execute({ ... })` bersama `req` dan `res`.
+- OpenAPI otomatis dari metadata di atas, tanpa generate manual: `/api/openapi`, `?category=ai`, `?categories=1`.
+  Detail tambahan (skema respons, contoh body) ada di `src/lib/openapi/registry.js`.
+- Author/pesan header diatur di `src/config/api.js` (`AUTHOR`, `MSG`).
+- Fungsi berulang ada di `src/utils/` (`time`, `hash`, `http`, `yt`, `form`, `mime`, `lazy`). Untuk `require` gunakan
+  `lazy(() => require("paket"))`.

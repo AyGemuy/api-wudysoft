@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class YoutubeDownloader {
@@ -85,22 +83,29 @@ class YoutubeDownloader {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.url) {
-    return res.status(400).json({
-      error: "Url are required",
-    });
-  }
-  try {
-    const downloader = new YoutubeDownloader();
-    const result = await downloader.download(params);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "youtube-v55",
+  aliases: [],
+  description: "Youtube V55 (sumber: ssyoutube.online)",
+  category: "download",
+  example: "/api/download/youtube/v55?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/v55",
+  async execute({ req, res, ...params }) {
+    if (!params.url) {
+      return res.status(400).json({
+        error: "Url are required",
+      });
+    }
+    try {
+      const downloader = new YoutubeDownloader();
+      const result = await downloader.download(params);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

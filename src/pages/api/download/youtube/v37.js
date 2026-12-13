@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class VideoDownloader {
@@ -59,21 +57,29 @@ class VideoDownloader {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { url } = req.method === "GET" ? req.query : req.body;
-    if (!url)
-      return res.status(400).json({
-        error: "No YouTube URL",
+export default {
+  name: "youtube-v37",
+  aliases: [],
+  description: "Youtube V37 (sumber: api.zeemo.ai)",
+  category: "download",
+  example: "/api/download/youtube/v37",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/v37",
+  async execute({ req, res }) {
+    try {
+      const { url } = req.method === "GET" ? req.query : req.body;
+      if (!url)
+        return res.status(400).json({
+          error: "No YouTube URL",
+        });
+      const downloader = new VideoDownloader();
+      const result = await downloader.downloadVideo(url);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
-    const downloader = new VideoDownloader();
-    const result = await downloader.downloadVideo(url);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    }
+  },
+};

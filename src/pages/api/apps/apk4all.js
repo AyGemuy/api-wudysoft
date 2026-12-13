@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class Apk4AllScraper {
@@ -98,37 +96,46 @@ class Apk4AllScraper {
     };
   }
 }
-async function handler(req, res) {
-  const { method } = req;
-  const { action, query, url } = req.method === "GET" ? req.query : req.body;
-  const scraper = new Apk4AllScraper();
-  try {
-    if (action === "search") {
-      if (!query) {
+export default {
+  name: "apk4all",
+  aliases: [],
+  description: "Apk4all (sumber: apk4all.com.im)",
+  category: "apps",
+  example: "/api/apps/apk4all",
+  required: [],
+  optional: ["action", "query", "url"],
+  methods: ["GET", "POST"],
+  path: "/api/apps/apk4all",
+  async execute({ action, query, url, req, res }) {
+    const { method } = req;
+
+    const scraper = new Apk4AllScraper();
+    try {
+      if (action === "search") {
+        if (!query) {
+          return res.status(400).json({
+            message: "Query is required",
+          });
+        }
+        const results = await scraper.search(query);
+        return res.status(200).json(results);
+      } else if (action === "detail") {
+        if (!url) {
+          return res.status(400).json({
+            message: "URL is required",
+          });
+        }
+        const apkDetails = await scraper.detail(url);
+        return res.status(200).json(apkDetails);
+      } else {
         return res.status(400).json({
-          message: "Query is required",
+          message: "Invalid action",
         });
       }
-      const results = await scraper.search(query);
-      return res.status(200).json(results);
-    } else if (action === "detail") {
-      if (!url) {
-        return res.status(400).json({
-          message: "URL is required",
-        });
-      }
-      const apkDetails = await scraper.detail(url);
-      return res.status(200).json(apkDetails);
-    } else {
-      return res.status(400).json({
-        message: "Invalid action",
+    } catch (error) {
+      return res.status(500).json({
+        message: error.message,
       });
     }
-  } catch (error) {
-    return res.status(500).json({
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

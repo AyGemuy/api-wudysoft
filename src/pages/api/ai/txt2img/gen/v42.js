@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class GenerateImage {
   async generateImage({ prompt, ...rest }) {
@@ -23,26 +21,33 @@ class GenerateImage {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const { prompt } = params;
-  if (!prompt) {
-    return res.status(400).json({
-      error: "Prompt is required",
-    });
-  }
-  try {
-    const imageGenerator = new GenerateImage();
-    const imageBuffer = await imageGenerator.generateImage(params);
-    res.setHeader("Content-Type", "image/png");
-    res.setHeader("Content-Disposition", 'inline; filename="generated_image.png"');
-    return res.status(200).send(imageBuffer);
-  } catch (error) {
-    console.error("Terjadi kesalahan di handler API:", error.message);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "txt2img-gen-v42",
+  aliases: [],
+  description: "Txt2img Gen V42 (sumber: lailaautobot.one)",
+  category: "ai",
+  example: "/api/ai/txt2img/gen/v42?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/gen/v42",
+  async execute({ req, res, ...params }) {
+    const { prompt } = params;
+    if (!prompt) {
+      return res.status(400).json({
+        error: "Prompt is required",
+      });
+    }
+    try {
+      const imageGenerator = new GenerateImage();
+      const imageBuffer = await imageGenerator.generateImage(params);
+      res.setHeader("Content-Type", "image/png");
+      res.setHeader("Content-Disposition", 'inline; filename="generated_image.png"');
+      return res.status(200).send(imageBuffer);
+    } catch (error) {
+      console.error("Terjadi kesalahan di handler API:", error.message);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { randomUUID as uuidv4 } from "node:crypto";
 class FotorAPI {
@@ -105,34 +103,43 @@ class FotorAPI {
     };
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const action = params.action || "create";
-  const fotor = new FotorAPI();
-  try {
-    let data;
-    switch (action) {
-      case "create":
-        if (!params.prompt)
+export default {
+  name: "txt2img-fotor",
+  aliases: [],
+  description: "Txt2img Fotor (sumber: fotor.com)",
+  category: "ai",
+  example: "/api/ai/txt2img/fotor",
+  required: [],
+  optional: ["action", "prompt"],
+  options: { action: ["create", "style"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/fotor",
+  async execute({ req, res, ...params }) {
+    const action = params.action || "create";
+    const fotor = new FotorAPI();
+    try {
+      let data;
+      switch (action) {
+        case "create":
+          if (!params.prompt)
+            return res.status(400).json({
+              error: "prompt is required",
+            });
+          data = await fotor.generateImage(params);
+          break;
+        case "style":
+          data = await fotor.getStyles(params);
+          break;
+        default:
           return res.status(400).json({
-            error: "prompt is required",
+            error: "Invalid action",
           });
-        data = await fotor.generateImage(params);
-        break;
-      case "style":
-        data = await fotor.getStyles(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action",
-        });
+      }
+      return res.status(200).json(data);
+    } catch (error) {
+      return res.status(500).json({
+        error: "Error processing request",
+      });
     }
-    return res.status(200).json(data);
-  } catch (error) {
-    return res.status(500).json({
-      error: "Error processing request",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

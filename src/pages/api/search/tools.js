@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import FormData from "form-data";
@@ -314,73 +312,97 @@ class Tools {
     });
   };
 }
-async function handler(req, res) {
-  const { action, query, url, device, type, input, code, model, voice } = req.method === "GET" ? req.query : req.body;
-  const tools = new Tools();
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required",
-    });
-  }
-  try {
-    let results;
-    switch (action) {
-      case "ssweb":
-        results = await tools.ssweb(url, device || "desktop");
-        break;
-      case "speech":
-        results = await tools.speech(query, type);
-        break;
-      case "webpage":
-        results = await tools.webpage(query);
-        break;
-      case "code":
-        results = await tools.code(query, input, code);
-        break;
-      case "blacbox":
-        results = await tools.blacbox(query);
-        break;
-      case "SimSimi":
-        results = await tools.SimSimi(query);
-        break;
-      case "rangkum":
-        results = await tools.rangkum(query);
-        break;
-      case "detectText":
-        results = await tools.detectText(query);
-        break;
-      case "elevenlabs":
-        results = await tools.elevenlabs(query, model);
-        break;
-      case "detectLang":
-        results = await tools.detectLang(query);
-        break;
-      case "elevenModel":
-        results = await tools.elevenModel(query);
-        break;
-      case "soundText":
-        results = await tools.soundText(query, voice);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action",
-        });
-    }
-    if (!results) {
-      return res.status(404).json({
-        error: "No results found",
+export default {
+  name: "tools",
+  aliases: [],
+  description: "Tools (sumber: api.elevenlabs.io)",
+  category: "search",
+  example: "/api/search/tools?action=ssweb",
+  required: ["action"],
+  optional: ["query", "url", "device", "type", "input", "code", "model", "voice"],
+  options: {
+    action: [
+      "ssweb",
+      "speech",
+      "webpage",
+      "code",
+      "blacbox",
+      "SimSimi",
+      "rangkum",
+      "detectText",
+      "elevenlabs",
+      "detectLang",
+      "elevenModel",
+      "soundText",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/search/tools",
+  async execute({ action, query, url, device, type, input, code, model, voice, req, res }) {
+    const tools = new Tools();
+    if (!action) {
+      return res.status(400).json({
+        error: "Action is required",
       });
     }
-    return res.status(200).json({
-      success: true,
-      results: results,
-    });
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      let results;
+      switch (action) {
+        case "ssweb":
+          results = await tools.ssweb(url, device || "desktop");
+          break;
+        case "speech":
+          results = await tools.speech(query, type);
+          break;
+        case "webpage":
+          results = await tools.webpage(query);
+          break;
+        case "code":
+          results = await tools.code(query, input, code);
+          break;
+        case "blacbox":
+          results = await tools.blacbox(query);
+          break;
+        case "SimSimi":
+          results = await tools.SimSimi(query);
+          break;
+        case "rangkum":
+          results = await tools.rangkum(query);
+          break;
+        case "detectText":
+          results = await tools.detectText(query);
+          break;
+        case "elevenlabs":
+          results = await tools.elevenlabs(query, model);
+          break;
+        case "detectLang":
+          results = await tools.detectLang(query);
+          break;
+        case "elevenModel":
+          results = await tools.elevenModel(query);
+          break;
+        case "soundText":
+          results = await tools.soundText(query, voice);
+          break;
+        default:
+          return res.status(400).json({
+            error: "Invalid action",
+          });
+      }
+      if (!results) {
+        return res.status(404).json({
+          error: "No results found",
+        });
+      }
+      return res.status(200).json({
+        success: true,
+        results: results,
+      });
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

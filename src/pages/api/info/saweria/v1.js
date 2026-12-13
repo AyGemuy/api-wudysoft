@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import { Client } from "saweria";
 class SaweriaClient {
   constructor() {
@@ -90,102 +88,110 @@ class SaweriaClient {
     this.client.on("donations", callback);
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const saweria = new SaweriaClient();
-  try {
-    switch (params.action) {
-      case "login":
-        const { email, password, otp = "" } = params;
-        const user = await saweria.login(email, password, otp);
-        return res.status(200).json({
-          success: true,
-          user: user,
-        });
-      case "logout":
-        saweria.logout();
-        return res.status(200).json({
-          success: true,
-          message: "Logged out successfully",
-        });
-      case "balance":
-        const balance = await saweria.getBalance();
-        return res.status(200).json({
-          success: true,
-          balance: balance,
-        });
-      case "availableBalance":
-        const availableBalance = await saweria.getAvailableBalance();
-        return res.status(200).json({
-          success: true,
-          availableBalance: availableBalance,
-        });
-      case "transactions":
-        const { page = 1, pageSize = 15 } = params;
-        const transactions = await saweria.getTransaction(page, pageSize);
-        return res.status(200).json({
-          success: true,
-          transactions: transactions,
-        });
-      case "milestoneProgress":
-        const { fromDate } = params;
-        const milestoneProgress = await saweria.getMilestoneProgress(fromDate);
-        return res.status(200).json({
-          success: true,
-          milestoneProgress: milestoneProgress,
-        });
-      case "leaderboard":
-        const { period = "all" } = params;
-        const leaderboard = await saweria.getLeaderboard(period);
-        return res.status(200).json({
-          success: true,
-          leaderboard: leaderboard,
-        });
-      case "vote":
-        const vote = await saweria.getVote();
-        return res.status(200).json({
-          success: true,
-          vote: vote,
-        });
-      case "fakeDonation":
-        await saweria.sendFakeDonation();
-        return res.status(200).json({
-          success: true,
-          message: "Fake donation sent successfully",
-        });
-      case "setStreamKey":
-        const { streamKey } = params;
-        await saweria.setStreamKey(streamKey);
-        return res.status(200).json({
-          success: true,
-          message: "Stream key set successfully",
-        });
-      case "getStreamKey":
-        const currentStreamKey = await saweria.getStreamKey();
-        return res.status(200).json({
-          success: true,
-          streamKey: currentStreamKey,
-        });
-      case "donations":
-        saweria.listenToDonations((donations) => {
-          console.log("New donations:", donations);
-        });
-        return res.status(200).json({
-          success: true,
-          message: "Listening to donations",
-        });
-      default:
-        return res.status(400).json({
-          success: false,
-          message: "Invalid action",
-        });
+export default {
+  name: "saweria-v1",
+  aliases: [],
+  description: "Endpoint Saweria V1",
+  category: "info",
+  example: "/api/info/saweria/v1",
+  required: [],
+  optional: ["action"],
+  methods: ["GET", "POST"],
+  path: "/api/info/saweria/v1",
+  async execute({ req, res, ...params }) {
+    const saweria = new SaweriaClient();
+    try {
+      switch (params.action) {
+        case "login":
+          const { email, password, otp = "" } = params;
+          const user = await saweria.login(email, password, otp);
+          return res.status(200).json({
+            success: true,
+            user: user,
+          });
+        case "logout":
+          saweria.logout();
+          return res.status(200).json({
+            success: true,
+            message: "Logged out successfully",
+          });
+        case "balance":
+          const balance = await saweria.getBalance();
+          return res.status(200).json({
+            success: true,
+            balance: balance,
+          });
+        case "availableBalance":
+          const availableBalance = await saweria.getAvailableBalance();
+          return res.status(200).json({
+            success: true,
+            availableBalance: availableBalance,
+          });
+        case "transactions":
+          const { page = 1, pageSize = 15 } = params;
+          const transactions = await saweria.getTransaction(page, pageSize);
+          return res.status(200).json({
+            success: true,
+            transactions: transactions,
+          });
+        case "milestoneProgress":
+          const { fromDate } = params;
+          const milestoneProgress = await saweria.getMilestoneProgress(fromDate);
+          return res.status(200).json({
+            success: true,
+            milestoneProgress: milestoneProgress,
+          });
+        case "leaderboard":
+          const { period = "all" } = params;
+          const leaderboard = await saweria.getLeaderboard(period);
+          return res.status(200).json({
+            success: true,
+            leaderboard: leaderboard,
+          });
+        case "vote":
+          const vote = await saweria.getVote();
+          return res.status(200).json({
+            success: true,
+            vote: vote,
+          });
+        case "fakeDonation":
+          await saweria.sendFakeDonation();
+          return res.status(200).json({
+            success: true,
+            message: "Fake donation sent successfully",
+          });
+        case "setStreamKey":
+          const { streamKey } = params;
+          await saweria.setStreamKey(streamKey);
+          return res.status(200).json({
+            success: true,
+            message: "Stream key set successfully",
+          });
+        case "getStreamKey":
+          const currentStreamKey = await saweria.getStreamKey();
+          return res.status(200).json({
+            success: true,
+            streamKey: currentStreamKey,
+          });
+        case "donations":
+          saweria.listenToDonations((donations) => {
+            console.log("New donations:", donations);
+          });
+          return res.status(200).json({
+            success: true,
+            message: "Listening to donations",
+          });
+        default:
+          return res.status(400).json({
+            success: false,
+            message: "Invalid action",
+          });
+      }
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        message: error.message,
+      });
     }
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

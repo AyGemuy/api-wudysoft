@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class KeyDecryptor {
@@ -467,78 +465,86 @@ class BelleChat {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      supportedActions: ["search", "detail", "start", "end", "list", "chat"],
-    });
-  }
-  const api = new BelleChat();
-  try {
-    let response;
-    switch (action) {
-      case "search":
-        if (!params?.query) {
-          return res.status(400).json({
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        return res.status(200).json(response);
-      case "detail":
-        if (!params?.role_id) {
-          return res.status(400).json({
-            error: "Parameter 'role_id' wajib diisi untuk action 'detail'.",
-          });
-        }
-        response = await api.detail(params);
-        return res.status(200).json(response);
-      case "start":
-        if (!params?.role_id) {
-          return res.status(400).json({
-            error: "Parameter 'role_id' wajib diisi untuk action 'start'.",
-          });
-        }
-        response = await api.start(params);
-        return res.status(200).json(response);
-      case "end":
-        if (!params?.role_id) {
-          return res.status(400).json({
-            error: "Parameter 'role_id' wajib diisi untuk action 'end'.",
-          });
-        }
-        response = await api.end(params);
-        return res.status(200).json(response);
-      case "list":
-        response = await api.list(params);
-        return res.status(200).json(response);
-      case "chat":
-        if (!params?.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'chat'.",
-          });
-        }
-        response = await api.chat(params);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-          supportedActions: ["search", "detail", "start", "end", "list", "chat"],
-        });
+export default {
+  name: "bellechat",
+  aliases: [],
+  description: "Bellechat (sumber: b1.bellechati.com)",
+  category: "ai",
+  example: "/api/ai/bellechat?action=search",
+  required: ["action"],
+  options: { action: ["search", "detail", "start", "end", "list", "chat"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/bellechat",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        supportedActions: ["search", "detail", "start", "end", "list", "chat"],
+      });
     }
-  } catch (error) {
-    console.error(`[FATAL] Action '${action}' error:`, error?.message);
-    if (error?.response?.data) {
-      console.error("API Response:", error.response.data);
+    const api = new BelleChat();
+    try {
+      let response;
+      switch (action) {
+        case "search":
+          if (!params?.query) {
+            return res.status(400).json({
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          return res.status(200).json(response);
+        case "detail":
+          if (!params?.role_id) {
+            return res.status(400).json({
+              error: "Parameter 'role_id' wajib diisi untuk action 'detail'.",
+            });
+          }
+          response = await api.detail(params);
+          return res.status(200).json(response);
+        case "start":
+          if (!params?.role_id) {
+            return res.status(400).json({
+              error: "Parameter 'role_id' wajib diisi untuk action 'start'.",
+            });
+          }
+          response = await api.start(params);
+          return res.status(200).json(response);
+        case "end":
+          if (!params?.role_id) {
+            return res.status(400).json({
+              error: "Parameter 'role_id' wajib diisi untuk action 'end'.",
+            });
+          }
+          response = await api.end(params);
+          return res.status(200).json(response);
+        case "list":
+          response = await api.list(params);
+          return res.status(200).json(response);
+        case "chat":
+          if (!params?.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'chat'.",
+            });
+          }
+          response = await api.chat(params);
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+            supportedActions: ["search", "detail", "start", "end", "list", "chat"],
+          });
+      }
+    } catch (error) {
+      console.error(`[FATAL] Action '${action}' error:`, error?.message);
+      if (error?.response?.data) {
+        console.error("API Response:", error.response.data);
+      }
+      return res.status(500).json({
+        success: false,
+        error: error?.message || "Terjadi kesalahan internal pada server.",
+        action: action,
+      });
     }
-    return res.status(500).json({
-      success: false,
-      error: error?.message || "Terjadi kesalahan internal pada server.",
-      action: action,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

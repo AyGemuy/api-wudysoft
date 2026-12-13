@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import FormData from "form-data";
@@ -75,22 +73,29 @@ class GelatoPetriniObfuscator {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.code) {
-    return res.status(400).json({
-      error: "Input 'code' wajib diisi.",
-    });
-  }
-  try {
-    const api = new GelatoPetriniObfuscator();
-    const response = await api.generate(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "obfuscate-php-v5",
+  aliases: [],
+  description: "Obfuscate Php V5 (sumber: gelatopetrini.com)",
+  category: "tools",
+  example: "/api/tools/obfuscate/php/v5?code=test",
+  required: ["code"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/obfuscate/php/v5",
+  async execute({ req, res, ...params }) {
+    if (!params.code) {
+      return res.status(400).json({
+        error: "Input 'code' wajib diisi.",
+      });
+    }
+    try {
+      const api = new GelatoPetriniObfuscator();
+      const response = await api.generate(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Singulario {
   constructor() {
@@ -96,62 +94,70 @@ class Singulario {
     return degrees * (Math.PI / 180);
   }
 }
-async function handler(req, res) {
-  try {
-    const { action, location, latitude, longitude, fromMap, premium } = req.method === "GET" ? req.query : req.body;
-    if (!action) {
-      return res.status(400).json({
-        error: 'Paramenter "action" wajib diisi. Gunakan "search" atau "weather".',
+export default {
+  name: "singulario",
+  aliases: [],
+  description: "Singulario (sumber: w.singularioapps.com)",
+  category: "info",
+  example: "/api/info/singulario",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/info/singulario",
+  async execute({ req, res }) {
+    try {
+      const { action, location, latitude, longitude, fromMap, premium } = req.method === "GET" ? req.query : req.body;
+      if (!action) {
+        return res.status(400).json({
+          error: 'Paramenter "action" wajib diisi. Gunakan "search" atau "weather".',
+        });
+      }
+      const singulario = new Singulario();
+      switch (action) {
+        case "search":
+          if (!location) {
+            return res.status(400).json({
+              error: 'Paramenter "location" wajib diisi untuk pencarian lokasi.',
+            });
+          }
+          const searchResults = await singulario.search(location);
+          if (searchResults.length === 0) {
+            return res.status(404).json({
+              error: `Lokasi "${location}" tidak ditemukan.`,
+            });
+          }
+          return res.status(200).json({
+            results: searchResults,
+          });
+        case "weather":
+          if (!latitude || !longitude) {
+            return res.status(400).json({
+              error: 'Paramenter "latitude" dan "longitude" wajib diisi untuk mendapatkan cuaca.',
+            });
+          }
+          const weatherData = await singulario.weather(
+            parseFloat(latitude),
+            parseFloat(longitude),
+            fromMap === "true",
+            premium === "true"
+          );
+          if (!weatherData) {
+            return res.status(404).json({
+              error: "Data cuaca tidak ditemukan.",
+            });
+          }
+          return res.status(200).json({
+            weather: weatherData,
+          });
+        default:
+          return res.status(400).json({
+            error: 'Paramenter "action" tidak valid. Gunakan "search" atau "weather".',
+          });
+      }
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        error: "Terjadi kesalahan pada server.",
       });
     }
-    const singulario = new Singulario();
-    switch (action) {
-      case "search":
-        if (!location) {
-          return res.status(400).json({
-            error: 'Paramenter "location" wajib diisi untuk pencarian lokasi.',
-          });
-        }
-        const searchResults = await singulario.search(location);
-        if (searchResults.length === 0) {
-          return res.status(404).json({
-            error: `Lokasi "${location}" tidak ditemukan.`,
-          });
-        }
-        return res.status(200).json({
-          results: searchResults,
-        });
-      case "weather":
-        if (!latitude || !longitude) {
-          return res.status(400).json({
-            error: 'Paramenter "latitude" dan "longitude" wajib diisi untuk mendapatkan cuaca.',
-          });
-        }
-        const weatherData = await singulario.weather(
-          parseFloat(latitude),
-          parseFloat(longitude),
-          fromMap === "true",
-          premium === "true"
-        );
-        if (!weatherData) {
-          return res.status(404).json({
-            error: "Data cuaca tidak ditemukan.",
-          });
-        }
-        return res.status(200).json({
-          weather: weatherData,
-        });
-      default:
-        return res.status(400).json({
-          error: 'Paramenter "action" tidak valid. Gunakan "search" atau "weather".',
-        });
-    }
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      error: "Terjadi kesalahan pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

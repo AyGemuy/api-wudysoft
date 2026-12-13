@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class ScanSolve {
   constructor() {
@@ -262,18 +260,25 @@ class ScanSolve {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const api = new ScanSolve();
-  try {
-    const data = await api.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "scansolve",
+  aliases: [],
+  description: "Scansolve (sumber: scansolve-a8a0754403fb.herokuapp.com)",
+  category: "ai",
+  example: "/api/ai/scansolve",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/scansolve",
+  async execute({ req, res, ...params }) {
+    const api = new ScanSolve();
+    try {
+      const data = await api.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

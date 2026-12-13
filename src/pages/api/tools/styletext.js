@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 const stylizeText = async (query) => {
   try {
@@ -23,14 +21,21 @@ const stylizeText = async (query) => {
     throw new Error("Failed to fetch and process data");
   }
 };
-async function handler(req, res) {
-  const { text } = req.method === "GET" ? req.query : req.body;
-  if (!text)
-    return res.status(400).json({
-      message: "No text provided",
-    });
-  const result = await stylizeText(text);
-  return res.status(200).json(typeof result === "object" ? result : result);
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "styletext",
+  aliases: [],
+  description: "Styletext (sumber: qaz.wtf)",
+  category: "tools",
+  example: "/api/tools/styletext?text=halo",
+  required: ["text"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/styletext",
+  async execute({ text, req, res }) {
+    if (!text)
+      return res.status(400).json({
+        message: "No text provided",
+      });
+    const result = await stylizeText(text);
+    return res.status(200).json(typeof result === "object" ? result : result);
+  },
+};

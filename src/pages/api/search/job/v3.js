@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as log_ from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class Scraper {
@@ -160,22 +158,29 @@ class Scraper {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.query) {
-    return res.status(400).json({
-      error: "query are required",
-    });
-  }
-  try {
-    const scraper = new Scraper();
-    const response = await scraper.search(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default log_.wrap(rl.limit(handler));
+export default {
+  name: "job-v3",
+  aliases: [],
+  description: "Job V3 (sumber: toploker.com)",
+  category: "search",
+  example: "/api/search/job/v3?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/search/job/v3",
+  async execute({ req, res, ...params }) {
+    if (!params.query) {
+      return res.status(400).json({
+        error: "query are required",
+      });
+    }
+    try {
+      const scraper = new Scraper();
+      const response = await scraper.search(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

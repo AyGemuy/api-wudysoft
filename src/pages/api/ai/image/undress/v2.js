@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class LovePal {
@@ -261,23 +259,30 @@ class LovePal {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.imageUrl) {
-    return res.status(400).json({
-      error: "Parameter 'imageUrl' diperlukan",
-    });
-  }
-  const api = new LovePal();
-  try {
-    const data = await api.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "image-undress-v2",
+  aliases: [],
+  description: "Image Undress V2 (sumber: api.lovepal.net)",
+  category: "ai",
+  example: "/api/ai/image/undress/v2?imageUrl=https%3A%2F%2Fexample.com",
+  required: ["imageUrl"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/image/undress/v2",
+  async execute({ req, res, ...params }) {
+    if (!params.imageUrl) {
+      return res.status(400).json({
+        error: "Parameter 'imageUrl' diperlukan",
+      });
+    }
+    const api = new LovePal();
+    try {
+      const data = await api.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

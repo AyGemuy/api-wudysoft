@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import { randomUUID } from "crypto";
 
 function getOptanonDate() {
@@ -1081,319 +1079,363 @@ class CrunchyrollAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = [
-    "login",
-    "refresh",
-    "profile",
-    "profiles",
-    "set_profile",
-    "switch_profile",
-    "search",
-    "tags",
-    "browse",
-    "rating",
-    "seasons",
-    "categories",
-    "up_next",
-    "episodes",
-    "prev_episode",
-    "series",
-    "tenant_categories",
-    "home_feed",
-    "get_cookies",
-    "playheads",
-    "set_playhead",
-    "watch_history",
-    "watchlist",
-    "in_watchlist",
-    "add_watchlist",
-    "remove_watchlist",
-    "custom_lists",
-    "custom_list_items",
-    "video_streams",
-    "video_streams_v2",
-    "languages",
-    "intro",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/?action=search&q=isekai",
-      },
-    });
-  }
-  const api = new CrunchyrollAPI();
-  try {
-    let response;
-    switch (action) {
-      case "login":
-        if (!params.username || !params.password) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'username' dan 'password' wajib diisi untuk action 'login'.",
-          });
-        }
-        response = await api.login(params);
-        break;
-      case "refresh":
-        if (!params.refresh_token) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'refresh_token' wajib diisi untuk action 'refresh'.",
-          });
-        }
-        response = await api.refreshAccessToken(params);
-        break;
-      case "profile":
-        response = await api.profile(params);
-        break;
-      case "profiles":
-        response = await api.profiles(params);
-        break;
-      case "set_profile":
-        if (!params.profile_data) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'profile_data' wajib diisi untuk action 'set_profile'.",
-          });
-        }
-        response = await api.set_profile(params);
-        break;
-      case "switch_profile":
-        if (!params.profile_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'profile_id' wajib diisi untuk action 'switch_profile'.",
-          });
-        }
-        response = await api.switch_profile(params);
-        break;
-      case "search":
-        if (!params.q) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'q' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "tags":
-        response = await api.tags(params);
-        break;
-      case "browse":
-        response = await api.browse(params);
-        break;
-      case "rating":
-        if (!params.series_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'series_id' wajib diisi untuk action 'rating'.",
-          });
-        }
-        response = await api.rating(params);
-        break;
-      case "seasons":
-        if (!params.series_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'series_id' wajib diisi untuk action 'seasons'.",
-          });
-        }
-        response = await api.seasons(params);
-        break;
-      case "categories":
-        if (!params.guid) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'guid' wajib diisi untuk action 'categories'.",
-          });
-        }
-        response = await api.categories(params);
-        break;
-      case "up_next":
-        if (!params.series_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'series_id' wajib diisi untuk action 'up_next'.",
-          });
-        }
-        response = await api.up_next(params);
-        break;
-      case "episodes":
-        if (!params.season_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'season_id' wajib diisi untuk action 'episodes'.",
-          });
-        }
-        response = await api.episodes(params);
-        break;
-      case "prev_episode":
-        if (!params.episode_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'episode_id' wajib diisi untuk action 'prev_episode'.",
-          });
-        }
-        response = await api.prev_episode(params);
-        break;
-      case "series":
-        if (!params.series_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'series_id' wajib diisi untuk action 'series'.",
-          });
-        }
-        response = await api.series(params);
-        break;
-      case "tenant_categories":
-        response = await api.tenant_categories(params);
-        break;
-      case "home_feed":
-        if (!params.account_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'account_id' wajib diisi untuk action 'home_feed'.",
-          });
-        }
-        response = await api.home_feed(params);
-        break;
-      case "get_cookies":
-        response = await api.get_cookies(params);
-        break;
-      case "playheads":
-        if (!params.account_id || !params.content_ids) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'account_id' dan 'content_ids' wajib diisi untuk action 'playheads'.",
-          });
-        }
-        response = await api.playheads(params);
-        break;
-      case "set_playhead":
-        if (!params.account_id || !params.playhead_data) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'account_id' dan 'playhead_data' wajib diisi untuk action 'set_playhead'.",
-          });
-        }
-        response = await api.set_playhead(params);
-        break;
-      case "watch_history":
-        if (!params.account_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'account_id' wajib diisi untuk action 'watch_history'.",
-          });
-        }
-        response = await api.watch_history(params);
-        break;
-      case "watchlist":
-        if (!params.account_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'account_id' wajib diisi untuk action 'watchlist'.",
-          });
-        }
-        response = await api.watchlist(params);
-        break;
-      case "in_watchlist":
-        if (!params.account_id || !params.content_ids) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'account_id' dan 'content_ids' wajib diisi untuk action 'in_watchlist'.",
-          });
-        }
-        response = await api.in_watchlist(params);
-        break;
-      case "add_watchlist":
-        if (!params.account_id || !params.content_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'account_id' dan 'content_id' wajib diisi untuk action 'add_watchlist'.",
-          });
-        }
-        response = await api.add_watchlist(params);
-        break;
-      case "remove_watchlist":
-        if (!params.account_id || !params.content_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'account_id' dan 'content_id' wajib diisi untuk action 'remove_watchlist'.",
-          });
-        }
-        response = await api.remove_watchlist(params);
-        break;
-      case "custom_lists":
-        if (!params.account_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'account_id' wajib diisi untuk action 'custom_lists'.",
-          });
-        }
-        response = await api.custom_lists(params);
-        break;
-      case "custom_list_items":
-        if (!params.account_id || !params.list_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'account_id' dan 'list_id' wajib diisi untuk action 'custom_list_items'.",
-          });
-        }
-        response = await api.custom_list_items(params);
-        break;
-      case "video_streams":
-        if (!params.cookies || !params.video_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'cookies' dan 'video_id' wajib diisi untuk action 'video_streams'.",
-          });
-        }
-        response = await api.video_streams(params);
-        break;
-      case "video_streams_v2":
-        if (!params.video_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'video_id' wajib diisi untuk action 'video_streams_v2'.",
-          });
-        }
-        response = await api.video_streams_v2(params);
-        break;
-      case "languages":
-        response = await api.languages(params);
-        break;
-      case "intro":
-        if (!params.media_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'media_id' wajib diisi untuk action 'intro'.",
-          });
-        }
-        response = await api.intro(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
+export default {
+  name: "crunchyroll",
+  aliases: [],
+  description: "Crunchyroll (sumber: beta-api.crunchyroll.com)",
+  category: "anime",
+  example: "/api/anime/crunchyroll?action=login",
+  required: ["action"],
+  optional: [
+    "username",
+    "password",
+    "refresh_token",
+    "profile_data",
+    "profile_id",
+    "q",
+    "series_id",
+    "guid",
+    "season_id",
+    "episode_id",
+    "account_id",
+    "content_ids",
+    "playhead_data",
+    "content_id",
+    "list_id",
+    "cookies",
+    "video_id",
+    "media_id",
+  ],
+  options: {
+    action: [
+      "login",
+      "refresh",
+      "profile",
+      "profiles",
+      "set_profile",
+      "switch_profile",
+      "search",
+      "tags",
+      "browse",
+      "rating",
+      "seasons",
+      "categories",
+      "up_next",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/anime/crunchyroll",
+  async execute({ action, req, res, ...params }) {
+    const validActions = [
+      "login",
+      "refresh",
+      "profile",
+      "profiles",
+      "set_profile",
+      "switch_profile",
+      "search",
+      "tags",
+      "browse",
+      "rating",
+      "seasons",
+      "categories",
+      "up_next",
+      "episodes",
+      "prev_episode",
+      "series",
+      "tenant_categories",
+      "home_feed",
+      "get_cookies",
+      "playheads",
+      "set_playhead",
+      "watch_history",
+      "watchlist",
+      "in_watchlist",
+      "add_watchlist",
+      "remove_watchlist",
+      "custom_lists",
+      "custom_list_items",
+      "video_streams",
+      "video_streams_v2",
+      "languages",
+      "intro",
+    ];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/?action=search&q=isekai",
+        },
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server atau target website.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new CrunchyrollAPI();
+    try {
+      let response;
+      switch (action) {
+        case "login":
+          if (!params.username || !params.password) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'username' dan 'password' wajib diisi untuk action 'login'.",
+            });
+          }
+          response = await api.login(params);
+          break;
+        case "refresh":
+          if (!params.refresh_token) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'refresh_token' wajib diisi untuk action 'refresh'.",
+            });
+          }
+          response = await api.refreshAccessToken(params);
+          break;
+        case "profile":
+          response = await api.profile(params);
+          break;
+        case "profiles":
+          response = await api.profiles(params);
+          break;
+        case "set_profile":
+          if (!params.profile_data) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'profile_data' wajib diisi untuk action 'set_profile'.",
+            });
+          }
+          response = await api.set_profile(params);
+          break;
+        case "switch_profile":
+          if (!params.profile_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'profile_id' wajib diisi untuk action 'switch_profile'.",
+            });
+          }
+          response = await api.switch_profile(params);
+          break;
+        case "search":
+          if (!params.q) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'q' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "tags":
+          response = await api.tags(params);
+          break;
+        case "browse":
+          response = await api.browse(params);
+          break;
+        case "rating":
+          if (!params.series_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'series_id' wajib diisi untuk action 'rating'.",
+            });
+          }
+          response = await api.rating(params);
+          break;
+        case "seasons":
+          if (!params.series_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'series_id' wajib diisi untuk action 'seasons'.",
+            });
+          }
+          response = await api.seasons(params);
+          break;
+        case "categories":
+          if (!params.guid) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'guid' wajib diisi untuk action 'categories'.",
+            });
+          }
+          response = await api.categories(params);
+          break;
+        case "up_next":
+          if (!params.series_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'series_id' wajib diisi untuk action 'up_next'.",
+            });
+          }
+          response = await api.up_next(params);
+          break;
+        case "episodes":
+          if (!params.season_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'season_id' wajib diisi untuk action 'episodes'.",
+            });
+          }
+          response = await api.episodes(params);
+          break;
+        case "prev_episode":
+          if (!params.episode_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'episode_id' wajib diisi untuk action 'prev_episode'.",
+            });
+          }
+          response = await api.prev_episode(params);
+          break;
+        case "series":
+          if (!params.series_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'series_id' wajib diisi untuk action 'series'.",
+            });
+          }
+          response = await api.series(params);
+          break;
+        case "tenant_categories":
+          response = await api.tenant_categories(params);
+          break;
+        case "home_feed":
+          if (!params.account_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'account_id' wajib diisi untuk action 'home_feed'.",
+            });
+          }
+          response = await api.home_feed(params);
+          break;
+        case "get_cookies":
+          response = await api.get_cookies(params);
+          break;
+        case "playheads":
+          if (!params.account_id || !params.content_ids) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'account_id' dan 'content_ids' wajib diisi untuk action 'playheads'.",
+            });
+          }
+          response = await api.playheads(params);
+          break;
+        case "set_playhead":
+          if (!params.account_id || !params.playhead_data) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'account_id' dan 'playhead_data' wajib diisi untuk action 'set_playhead'.",
+            });
+          }
+          response = await api.set_playhead(params);
+          break;
+        case "watch_history":
+          if (!params.account_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'account_id' wajib diisi untuk action 'watch_history'.",
+            });
+          }
+          response = await api.watch_history(params);
+          break;
+        case "watchlist":
+          if (!params.account_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'account_id' wajib diisi untuk action 'watchlist'.",
+            });
+          }
+          response = await api.watchlist(params);
+          break;
+        case "in_watchlist":
+          if (!params.account_id || !params.content_ids) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'account_id' dan 'content_ids' wajib diisi untuk action 'in_watchlist'.",
+            });
+          }
+          response = await api.in_watchlist(params);
+          break;
+        case "add_watchlist":
+          if (!params.account_id || !params.content_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'account_id' dan 'content_id' wajib diisi untuk action 'add_watchlist'.",
+            });
+          }
+          response = await api.add_watchlist(params);
+          break;
+        case "remove_watchlist":
+          if (!params.account_id || !params.content_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'account_id' dan 'content_id' wajib diisi untuk action 'remove_watchlist'.",
+            });
+          }
+          response = await api.remove_watchlist(params);
+          break;
+        case "custom_lists":
+          if (!params.account_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'account_id' wajib diisi untuk action 'custom_lists'.",
+            });
+          }
+          response = await api.custom_lists(params);
+          break;
+        case "custom_list_items":
+          if (!params.account_id || !params.list_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'account_id' dan 'list_id' wajib diisi untuk action 'custom_list_items'.",
+            });
+          }
+          response = await api.custom_list_items(params);
+          break;
+        case "video_streams":
+          if (!params.cookies || !params.video_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'cookies' dan 'video_id' wajib diisi untuk action 'video_streams'.",
+            });
+          }
+          response = await api.video_streams(params);
+          break;
+        case "video_streams_v2":
+          if (!params.video_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'video_id' wajib diisi untuk action 'video_streams_v2'.",
+            });
+          }
+          response = await api.video_streams_v2(params);
+          break;
+        case "languages":
+          response = await api.languages(params);
+          break;
+        case "intro":
+          if (!params.media_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'media_id' wajib diisi untuk action 'intro'.",
+            });
+          }
+          response = await api.intro(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server atau target website.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

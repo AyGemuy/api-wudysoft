@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import WebSocket from "ws";
 import crypto from "crypto";
@@ -336,48 +334,57 @@ class FlowGPT {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi",
-      actions: ["search", "chat"],
-    });
-  }
-  const api = new FlowGPT();
-  try {
-    let result;
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Parameter 'query' wajib diisi untuk action 'search'",
-          });
-        }
-        result = await api.search(params);
-        break;
-      case "chat":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'chat'",
-          });
-        }
-        result = await api.chat(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-          valid_actions: ["search", "chat"],
-        });
+export default {
+  name: "flowgpt",
+  aliases: [],
+  description: "Flowgpt (sumber: mobile-backend.flowgpt.com)",
+  category: "ai",
+  example: "/api/ai/flowgpt?action=search",
+  required: ["action"],
+  optional: ["query", "prompt"],
+  options: { action: ["search", "chat"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/flowgpt",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi",
+        actions: ["search", "chat"],
+      });
     }
-    return res.status(200).json(result);
-  } catch (e) {
-    console.error(`[API ERROR] Action '${action}':`, e?.message);
-    return res.status(500).json({
-      status: false,
-      error: e?.message || "Terjadi kesalahan internal pada server",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new FlowGPT();
+    try {
+      let result;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Parameter 'query' wajib diisi untuk action 'search'",
+            });
+          }
+          result = await api.search(params);
+          break;
+        case "chat":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'chat'",
+            });
+          }
+          result = await api.chat(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+            valid_actions: ["search", "chat"],
+          });
+      }
+      return res.status(200).json(result);
+    } catch (e) {
+      console.error(`[API ERROR] Action '${action}':`, e?.message);
+      return res.status(500).json({
+        status: false,
+        error: e?.message || "Terjadi kesalahan internal pada server",
+      });
+    }
+  },
+};

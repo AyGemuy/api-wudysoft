@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { WebSocket } from "ws";
 
@@ -529,89 +527,98 @@ class AiNarrator {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["create", "voice_list", "voices", "quota"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: [
-          "/?action=create&text=Halo+semuanya&voice=Kore&lang=indonesian",
-          "/?action=create&text=Hello+world&voice=Algenib&lang=english",
-          "/?action=voice_list&gender=female",
-          "/?action=quota",
-        ],
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: "${action}".`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new AiNarrator();
-  try {
-    let response;
-    switch (action) {
-      case "create": {
-        if (!params.text || !String(params.text).trim()) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'text' wajib diisi untuk action 'create'.",
-          });
-        }
-        response = await api.create({
-          text: params.text,
-          voice: params.voice,
-          lang: params.lang,
-          systemPrompt: params.systemPrompt,
-          ...params,
-        });
-        break;
-      }
-      case "voice_list":
-      case "voices": {
-        response = api.voice_list({
-          gender: params.gender,
-          ...params,
-        });
-        break;
-      }
-      case "quota": {
-        response = await api.quota();
-        break;
-      }
-    }
-    if (response && response.status) {
-      if (response.result && response.result.buffer) {
-        delete response.result.buffer;
-      }
-      return res.status(200).json({
-        status: true,
-        action: action,
-        result: response.result,
-      });
-    } else {
+export default {
+  name: "tts-v60",
+  aliases: [],
+  description: "Tts V60 (sumber: theainarrator.com)",
+  category: "misc",
+  example: "/api/misc/tts/v60?action=create",
+  required: ["action"],
+  optional: ["text", "voice", "lang", "systemPrompt", "gender"],
+  options: { action: ["create", "voice_list", "voices", "quota"] },
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v60",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["create", "voice_list", "voices", "quota"];
+    if (!action) {
       return res.status(400).json({
         status: false,
-        action: action,
-        error: response?.result?.message || "Gagal memproses request ke AI Narrator API via WSS.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: [
+            "/?action=create&text=Halo+semuanya&voice=Kore&lang=indonesian",
+            "/?action=create&text=Hello+world&voice=Algenib&lang=english",
+            "/?action=voice_list&gender=female",
+            "/?action=quota",
+          ],
+        },
       });
     }
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: "${action}".`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new AiNarrator();
+    try {
+      let response;
+      switch (action) {
+        case "create": {
+          if (!params.text || !String(params.text).trim()) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'text' wajib diisi untuk action 'create'.",
+            });
+          }
+          response = await api.create({
+            text: params.text,
+            voice: params.voice,
+            lang: params.lang,
+            systemPrompt: params.systemPrompt,
+            ...params,
+          });
+          break;
+        }
+        case "voice_list":
+        case "voices": {
+          response = api.voice_list({
+            gender: params.gender,
+            ...params,
+          });
+          break;
+        }
+        case "quota": {
+          response = await api.quota();
+          break;
+        }
+      }
+      if (response && response.status) {
+        if (response.result && response.result.buffer) {
+          delete response.result.buffer;
+        }
+        return res.status(200).json({
+          status: true,
+          action: action,
+          result: response.result,
+        });
+      } else {
+        return res.status(400).json({
+          status: false,
+          action: action,
+          error: response?.result?.message || "Gagal memproses request ke AI Narrator API via WSS.",
+        });
+      }
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

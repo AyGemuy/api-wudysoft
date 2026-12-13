@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 const origin = "https://pasteboy.com";
@@ -73,50 +71,59 @@ class Pasteboy {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      available_actions: ["create", "raw"],
-    });
-  }
-  const scraper = new Pasteboy();
-  try {
-    let result;
-    switch (action) {
-      case "create":
-        if (!params.content) {
-          return res.status(400).json({
-            error: "Field 'content' is required for create",
-          });
-        }
-        result = await scraper.create(params);
-        break;
-      case "raw":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Field 'id' is required for raw",
-          });
-        }
-        result = await scraper.raw(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Use 'create' or 'raw'.`,
-        });
-    }
-    if (!result) {
-      return res.status(500).json({
-        error: "Operation failed or returned null",
+export default {
+  name: "paste-v12",
+  aliases: [],
+  description: "Paste V12 (sumber: pasteboy.com)",
+  category: "tools",
+  example: "/api/tools/paste/v12?action=create",
+  required: ["action"],
+  optional: ["content", "id"],
+  options: { action: ["create", "raw"] },
+  methods: ["GET", "POST"],
+  path: "/api/tools/paste/v12",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        available_actions: ["create", "raw"],
       });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const scraper = new Pasteboy();
+    try {
+      let result;
+      switch (action) {
+        case "create":
+          if (!params.content) {
+            return res.status(400).json({
+              error: "Field 'content' is required for create",
+            });
+          }
+          result = await scraper.create(params);
+          break;
+        case "raw":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Field 'id' is required for raw",
+            });
+          }
+          result = await scraper.raw(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Use 'create' or 'raw'.`,
+          });
+      }
+      if (!result) {
+        return res.status(500).json({
+          error: "Operation failed or returned null",
+        });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

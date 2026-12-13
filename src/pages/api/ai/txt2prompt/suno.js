@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 async function SunoPrompt(prompt) {
   try {
     const response = await fetch("https://sunoprompt.com/api/gemini", {
@@ -23,16 +21,23 @@ async function SunoPrompt(prompt) {
     console.error(error);
   }
 }
-async function handler(req, res) {
-  const { prompt } = req.method === "GET" ? req.query : req.body;
-  if (!prompt)
-    return res.status(400).json({
-      message: "No prompt provided",
+export default {
+  name: "txt2prompt-suno",
+  aliases: [],
+  description: "Txt2prompt Suno (sumber: sunoprompt.com)",
+  category: "ai",
+  example: "/api/ai/txt2prompt/suno?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2prompt/suno",
+  async execute({ prompt, req, res }) {
+    if (!prompt)
+      return res.status(400).json({
+        message: "No prompt provided",
+      });
+    const result = await SunoPrompt(prompt);
+    return res.status(200).json({
+      result: typeof result === "object" ? result : result,
     });
-  const result = await SunoPrompt(prompt);
-  return res.status(200).json({
-    result: typeof result === "object" ? result : result,
-  });
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class PlayPilotApi {
@@ -382,104 +380,128 @@ class PlayPilotApi {
     return await this._get("/auth/me/", {}, true, token);
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const availableActions = [
-    "browse",
-    "notifications",
-    "trailers",
-    "playlists",
-    "most_watchlisted",
-    "playlist_detail",
-    "latest_rated",
-    "profiles",
-    "boost",
-    "search",
-    "title_detail",
-    "profile",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      actions: availableActions,
-    });
-  }
-  const api = new PlayPilotApi();
-  try {
-    let response;
-    switch (action) {
-      case "browse":
-        response = await api.browseTitles(params);
-        break;
-      case "notifications":
-        response = await api.notifications(params);
-        break;
-      case "trailers":
-        response = await api.trailers(params);
-        break;
-      case "playlists":
-        response = await api.playlists(params);
-        break;
-      case "most_watchlisted":
-        response = await api.most_watchlisted(params);
-        break;
-      case "playlist_detail":
-        if (!params.playlistId) {
-          return res.status(400).json({
-            error: "Param 'playlistId' is required",
-          });
-        }
-        response = await api.playlist_detail(params);
-        break;
-      case "latest_rated":
-        response = await api.latest_rated(params);
-        break;
-      case "profiles":
-        response = await api.profiles(params);
-        break;
-      case "boost":
-        response = await api.boost(params);
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Param 'query' is required",
-          });
-        }
-        response = await api.searchAlgolia(params);
-        break;
-      case "title_detail":
-        if (!params.sids) {
-          return res.status(400).json({
-            error: "Param 'sids' is required",
-          });
-        }
-        response = await api.title_detail(params);
-        break;
-      case "profile":
-        response = await api.getProfile(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: availableActions,
-        });
+export default {
+  name: "playpilot",
+  aliases: [],
+  description: "Playpilot (sumber: atlas.playpilot.tech)",
+  category: "film",
+  example: "/api/film/playpilot?action=browse",
+  required: ["action"],
+  optional: ["playlistId", "query", "sids"],
+  options: {
+    action: [
+      "browse",
+      "notifications",
+      "trailers",
+      "playlists",
+      "most_watchlisted",
+      "playlist_detail",
+      "latest_rated",
+      "profiles",
+      "boost",
+      "search",
+      "title_detail",
+      "profile",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/film/playpilot",
+  async execute({ action, req, res, ...params }) {
+    const availableActions = [
+      "browse",
+      "notifications",
+      "trailers",
+      "playlists",
+      "most_watchlisted",
+      "playlist_detail",
+      "latest_rated",
+      "profiles",
+      "boost",
+      "search",
+      "title_detail",
+      "profile",
+    ];
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        actions: availableActions,
+      });
     }
-    return res.status(200).json({
-      success: true,
-      action: action,
-      ...response,
-      timestamp: new Date().toISOString(),
-    });
-  } catch (error) {
-    console.error(`[FATAL] ${action}:`, error.message);
-    return res.status(500).json({
-      success: false,
-      action: action,
-      error: error.message,
-      timestamp: new Date().toISOString(),
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new PlayPilotApi();
+    try {
+      let response;
+      switch (action) {
+        case "browse":
+          response = await api.browseTitles(params);
+          break;
+        case "notifications":
+          response = await api.notifications(params);
+          break;
+        case "trailers":
+          response = await api.trailers(params);
+          break;
+        case "playlists":
+          response = await api.playlists(params);
+          break;
+        case "most_watchlisted":
+          response = await api.most_watchlisted(params);
+          break;
+        case "playlist_detail":
+          if (!params.playlistId) {
+            return res.status(400).json({
+              error: "Param 'playlistId' is required",
+            });
+          }
+          response = await api.playlist_detail(params);
+          break;
+        case "latest_rated":
+          response = await api.latest_rated(params);
+          break;
+        case "profiles":
+          response = await api.profiles(params);
+          break;
+        case "boost":
+          response = await api.boost(params);
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Param 'query' is required",
+            });
+          }
+          response = await api.searchAlgolia(params);
+          break;
+        case "title_detail":
+          if (!params.sids) {
+            return res.status(400).json({
+              error: "Param 'sids' is required",
+            });
+          }
+          response = await api.title_detail(params);
+          break;
+        case "profile":
+          response = await api.getProfile(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: availableActions,
+          });
+      }
+      return res.status(200).json({
+        success: true,
+        action: action,
+        ...response,
+        timestamp: new Date().toISOString(),
+      });
+    } catch (error) {
+      console.error(`[FATAL] ${action}:`, error.message);
+      return res.status(500).json({
+        success: false,
+        action: action,
+        error: error.message,
+        timestamp: new Date().toISOString(),
+      });
+    }
+  },
+};

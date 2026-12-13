@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class AapleMusic {
   constructor() {
@@ -54,37 +52,44 @@ class AapleMusic {
     }
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url)
-    return res.status(400).json({
-      error: "Paramenter 'url' diperlukan",
-    });
-  const appleMusic = new AapleMusic();
-  try {
-    const appleData = await appleMusic.applesearch(url);
-    if (!appleData.name || !appleData.artist || !appleData.albumname) {
+export default {
+  name: "aaplemusic",
+  aliases: [],
+  description: "Aaplemusic (sumber: aaplmusicdownloader.com)",
+  category: "download",
+  example: "/api/download/aaplemusic?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/aaplemusic",
+  async execute({ url, req, res }) {
+    if (!url)
       return res.status(400).json({
-        error: "Data Apple Music tidak ditemukan.",
+        error: "Paramenter 'url' diperlukan",
+      });
+    const appleMusic = new AapleMusic();
+    try {
+      const appleData = await appleMusic.applesearch(url);
+      if (!appleData.name || !appleData.artist || !appleData.albumname) {
+        return res.status(400).json({
+          error: "Data Apple Music tidak ditemukan.",
+        });
+      }
+      const ytData = await appleMusic.ytsearch(appleData.name, appleData.artist, appleData.albumname, appleData.url);
+      if (!ytData.videoid) {
+        return res.status(400).json({
+          error: "Video YouTube tidak ditemukan.",
+        });
+      }
+      const videoData = await appleMusic.ytdl(ytData.videoid);
+      return res.status(200).json({
+        apple: appleData,
+        search: ytData,
+        download: videoData,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
       });
     }
-    const ytData = await appleMusic.ytsearch(appleData.name, appleData.artist, appleData.albumname, appleData.url);
-    if (!ytData.videoid) {
-      return res.status(400).json({
-        error: "Video YouTube tidak ditemukan.",
-      });
-    }
-    const videoData = await appleMusic.ytdl(ytData.videoid);
-    return res.status(200).json({
-      apple: appleData,
-      search: ytData,
-      download: videoData,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

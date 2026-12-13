@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 const BASE = "https://loadbalancer.dalliegenerator.app/images";
@@ -264,57 +262,65 @@ class Dallie {
     };
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params?.mode) {
-    return res.status(400).json({
-      ok: false,
-      message: "Parameter 'mode' wajib diisi.",
-      available_modes: MODES,
-      usage: {
-        method: "GET / POST",
-        params: {
-          remove: {
-            mode: "remove",
-            image: "<url|base64>",
+export default {
+  name: "dallie",
+  aliases: [],
+  description: "Dallie (sumber: loadbalancer.dalliegenerator.app)",
+  category: "ai",
+  example: "/api/ai/dallie",
+  required: [],
+  optional: ["mode"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/dallie",
+  async execute({ req, res, ...params }) {
+    if (!params?.mode) {
+      return res.status(400).json({
+        ok: false,
+        message: "Parameter 'mode' wajib diisi.",
+        available_modes: MODES,
+        usage: {
+          method: "GET / POST",
+          params: {
+            remove: {
+              mode: "remove",
+              image: "<url|base64>",
+            },
+            edit: {
+              mode: "edit",
+              image: "<url|base64>",
+              prompt: "...",
+              model: "(opsional)",
+            },
+            gen: {
+              mode: "gen",
+              prompt: "...",
+              model: "(opsional)",
+              format: "(opsional)",
+              quantity: "(opsional)",
+            },
           },
-          edit: {
-            mode: "edit",
-            image: "<url|base64>",
-            prompt: "...",
-            model: "(opsional)",
-          },
-          gen: {
-            mode: "gen",
-            prompt: "...",
-            model: "(opsional)",
-            format: "(opsional)",
-            quantity: "(opsional)",
-          },
+          available_models: MODELS,
+          available_formats: FORMATS,
+          available_quantities: QUANTITIES,
         },
-        available_models: MODELS,
-        available_formats: FORMATS,
-        available_quantities: QUANTITIES,
-      },
-    });
-  }
-  const api = new Dallie();
-  try {
-    const result = await api.run(params);
-    if (result?.ok && Buffer.isBuffer(result.buffer)) {
-      res.setHeader("Content-Type", result.contentType || "image/png");
-      res.setHeader("Content-Length", result.buffer.length);
-      return res.status(200).send(result.buffer);
+      });
     }
-    const status = result?.ok === false ? 400 : 200;
-    return res.status(status).json(result);
-  } catch (error) {
-    log("error", "handler", error.message);
-    return res.status(500).json({
-      ok: false,
-      message: error.message || "Internal server error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new Dallie();
+    try {
+      const result = await api.run(params);
+      if (result?.ok && Buffer.isBuffer(result.buffer)) {
+        res.setHeader("Content-Type", result.contentType || "image/png");
+        res.setHeader("Content-Length", result.buffer.length);
+        return res.status(200).send(result.buffer);
+      }
+      const status = result?.ok === false ? 400 : 200;
+      return res.status(status).json(result);
+    } catch (error) {
+      log("error", "handler", error.message);
+      return res.status(500).json({
+        ok: false,
+        message: error.message || "Internal server error",
+      });
+    }
+  },
+};

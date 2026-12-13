@@ -1,8 +1,6 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { fileTypeFromBuffer } from "file-type";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 import { createHash } from "crypto";
 const hashCode = `${createHash("sha256").update(Date.now().toString()).digest("hex")}`;
 class RemoveClient {
@@ -251,31 +249,39 @@ class RemoveClient {
     return await this.runProvider(imageData, provider);
   }
 }
-async function handler(req, res) {
-  const { url, provider = 0 } = req.method === "GET" ? req.query : req.body;
-  if (!url)
-    return res.status(400).json({
-      status: false,
-      message: "URL is required",
-    });
-  const processor = new RemoveClient(parseInt(provider, 10));
-  try {
-    const result = await processor.processImage(url, parseInt(provider, 10));
-    if (result.status) {
-      res.setHeader("Content-Type", result.type.includes("image") ? "image/png" : "application/json");
-      return res.status(200).send(result.data);
-    } else {
+export default {
+  name: "remove-bg-v1",
+  aliases: [],
+  description: "Remove Bg V1 (sumber: easyedit.xyz)",
+  category: "tools",
+  example: "/api/tools/remove-bg/v1?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  optional: ["provider"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/remove-bg/v1",
+  async execute({ url, provider = 0, req, res }) {
+    if (!url)
+      return res.status(400).json({
+        status: false,
+        message: "URL is required",
+      });
+    const processor = new RemoveClient(parseInt(provider, 10));
+    try {
+      const result = await processor.processImage(url, parseInt(provider, 10));
+      if (result.status) {
+        res.setHeader("Content-Type", result.type.includes("image") ? "image/png" : "application/json");
+        return res.status(200).send(result.data);
+      } else {
+        res.status(500).json({
+          status: false,
+          message: result.message,
+        });
+      }
+    } catch (error) {
       res.status(500).json({
         status: false,
-        message: result.message,
+        message: error.message,
       });
     }
-  } catch (error) {
-    res.status(500).json({
-      status: false,
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

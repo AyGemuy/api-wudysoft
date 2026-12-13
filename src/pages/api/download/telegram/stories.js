@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Blindzone {
   constructor() {
@@ -118,40 +116,48 @@ class Blindzone {
     return await this.getStories(username, true);
   }
 }
-async function handler(req, res) {
-  try {
-    const { username, action = "latest" } = req.method === "GET" ? req.query : req.body;
-    if (!username) {
-      return res.status(400).json({
-        status: false,
-        code: 400,
-        error: "Username wajib diisi.",
-      });
-    }
-    const blindzone = new Blindzone();
-    let response;
-    switch (action) {
-      case "latest":
-        response = await blindzone.getLatestStories(username);
-        break;
-      case "archive":
-        response = await blindzone.getArchivedStories(username);
-        break;
-      default:
+export default {
+  name: "telegram-stories",
+  aliases: [],
+  description: "Telegram Stories (sumber: story.blindzone.org)",
+  category: "download",
+  example: "/api/download/telegram/stories",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/telegram/stories",
+  async execute({ req, res }) {
+    try {
+      const { username, action = "latest" } = req.method === "GET" ? req.query : req.body;
+      if (!username) {
         return res.status(400).json({
           status: false,
           code: 400,
-          error: "Action hanya bisa 'latest' atau 'archive'.",
+          error: "Username wajib diisi.",
         });
+      }
+      const blindzone = new Blindzone();
+      let response;
+      switch (action) {
+        case "latest":
+          response = await blindzone.getLatestStories(username);
+          break;
+        case "archive":
+          response = await blindzone.getArchivedStories(username);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            code: 400,
+            error: "Action hanya bisa 'latest' atau 'archive'.",
+          });
+      }
+      return res.status(response.code).json(response);
+    } catch (error) {
+      return res.status(500).json({
+        status: false,
+        code: 500,
+        error: "Terjadi kesalahan pada server.",
+      });
     }
-    return res.status(response.code).json(response);
-  } catch (error) {
-    return res.status(500).json({
-      status: false,
-      code: 500,
-      error: "Terjadi kesalahan pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

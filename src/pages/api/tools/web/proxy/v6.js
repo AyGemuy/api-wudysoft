@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { wrapper } from "axios-cookiejar-support";
 import { CookieJar } from "tough-cookie";
@@ -60,22 +58,30 @@ class ReqBinAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { url, body, method, headers } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: 'Paramenter "url" wajib disertakan.',
-    });
-  }
-  const api = new ReqBinAPI();
-  try {
-    const data = await api.sendRequest(url, method, body, headers);
-    return res.status(200).json(data);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "web-proxy-v6",
+  aliases: [],
+  description: "Web Proxy V6 (sumber: apius.reqbin.com)",
+  category: "tools",
+  example: "/api/tools/web/proxy/v6?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  optional: ["body", "headers"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/web/proxy/v6",
+  async execute({ url, body, method, headers, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: 'Paramenter "url" wajib disertakan.',
+      });
+    }
+    const api = new ReqBinAPI();
+    try {
+      const data = await api.sendRequest(url, method, body, headers);
+      return res.status(200).json(data);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

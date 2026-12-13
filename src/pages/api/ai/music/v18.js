@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Piapi {
   constructor() {
@@ -97,45 +95,54 @@ class Piapi {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action (create or status) is required.",
-    });
-  }
-  const generator = new Piapi();
-  try {
-    switch (action) {
-      case "create":
-        if (!params.lyrics) {
-          return res.status(400).json({
-            error: "lyrics is required for 'status' action.",
-          });
-        }
-        const createResponse = await generator.create(params);
-        return res.status(200).json(createResponse);
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "task_id is required for 'status' action.",
-          });
-        }
-        const statusResponse = await generator.status(params);
-        return res.status(200).json(statusResponse);
-      case "models":
-        const modelsResponse = await generator.models();
-        return res.status(200).json(modelsResponse);
-      default:
-        return res.status(400).json({
-          error: "Invalid action. Supported actions are 'create' and 'status'.",
-        });
+export default {
+  name: "music-v18",
+  aliases: [],
+  description: "Music V18 (sumber: api.piapi.ai)",
+  category: "ai",
+  example: "/api/ai/music/v18?action=create",
+  required: ["action"],
+  optional: ["lyrics", "task_id"],
+  options: { action: ["create", "status", "models"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/v18",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action (create or status) is required.",
+      });
     }
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const generator = new Piapi();
+    try {
+      switch (action) {
+        case "create":
+          if (!params.lyrics) {
+            return res.status(400).json({
+              error: "lyrics is required for 'status' action.",
+            });
+          }
+          const createResponse = await generator.create(params);
+          return res.status(200).json(createResponse);
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "task_id is required for 'status' action.",
+            });
+          }
+          const statusResponse = await generator.status(params);
+          return res.status(200).json(statusResponse);
+        case "models":
+          const modelsResponse = await generator.models();
+          return res.status(200).json(modelsResponse);
+        default:
+          return res.status(400).json({
+            error: "Invalid action. Supported actions are 'create' and 'status'.",
+          });
+      }
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

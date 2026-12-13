@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import WebSocket from "ws";
 import axios from "axios";
 import { createHmac, randomBytes } from "crypto";
@@ -322,18 +320,25 @@ class ChatWS {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const api = new ChatWS();
-  try {
-    const data = await api.chat(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "cloud-ai",
+  aliases: [],
+  description: "Endpoint Cloud Ai",
+  category: "ai",
+  example: "/api/ai/cloud-ai",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/cloud-ai",
+  async execute({ req, res, ...params }) {
+    const api = new ChatWS();
+    try {
+      const data = await api.chat(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

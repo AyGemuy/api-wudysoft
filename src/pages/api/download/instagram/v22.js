@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class IgDL {
@@ -113,23 +111,30 @@ class IgDL {
     return /^https:\/\/(www\.)?instagram\.com\/(p|reel|tv)\/[a-zA-Z0-9_-]+/.test(url || "");
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.url)
-    return res.status(400).json({
-      message: "No url provided",
-    });
-  const igdl = new IgDL();
-  try {
-    const result = await igdl.fetchMedia(params);
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("Error during media download:", error);
-    return res.status(500).json({
-      message: "Error during media download",
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "instagram-v22",
+  aliases: [],
+  description: "Instagram V22 (sumber: api.downloadgram.org)",
+  category: "download",
+  example: "/api/download/instagram/v22?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/instagram/v22",
+  async execute({ req, res, ...params }) {
+    if (!params.url)
+      return res.status(400).json({
+        message: "No url provided",
+      });
+    const igdl = new IgDL();
+    try {
+      const result = await igdl.fetchMedia(params);
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("Error during media download:", error);
+      return res.status(500).json({
+        message: "Error during media download",
+        error: error.message,
+      });
+    }
+  },
+};

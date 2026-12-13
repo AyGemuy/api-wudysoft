@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class PxPic {
   constructor() {
@@ -68,44 +66,53 @@ class PxPic {
     }
   }
 }
-async function handler(req, res) {
-  const { action, url, key } = req.method === "GET" ? req.query : req.body;
-  if (!action || !url) {
-    return res.status(400).json({
-      message: "Action and url are required",
-    });
-  }
-  const pxPic = new PxPic();
-  try {
-    let resultImageUrl;
-    switch (action) {
-      case "hdimage":
-        resultImageUrl = await pxPic.hdImage(url);
-        break;
-      case "removebg":
-        resultImageUrl = await pxPic.removeBg(url);
-        break;
-      case "filter":
-        if (!key || isNaN(key) || key < 1 || key > 70) {
-          return res.status(400).json({
-            message: "Key must be a number between 1 and 70",
-          });
-        }
-        resultImageUrl = await pxPic.addFilter(url, parseInt(key));
-        break;
-      default:
-        return res.status(400).json({
-          message: "Invalid action",
-        });
+export default {
+  name: "pxpic",
+  aliases: [],
+  description: "Pxpic (sumber: pxpic.com)",
+  category: "ai",
+  example: "/api/ai/pxpic?action=hdimage&url=https%3A%2F%2Fexample.com",
+  required: ["action", "url"],
+  optional: ["key"],
+  options: { action: ["hdimage", "removebg", "filter"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/pxpic",
+  async execute({ action, url, key, req, res }) {
+    if (!action || !url) {
+      return res.status(400).json({
+        message: "Action and url are required",
+      });
     }
-    return res.status(200).json({
-      resultImageUrl: resultImageUrl,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const pxPic = new PxPic();
+    try {
+      let resultImageUrl;
+      switch (action) {
+        case "hdimage":
+          resultImageUrl = await pxPic.hdImage(url);
+          break;
+        case "removebg":
+          resultImageUrl = await pxPic.removeBg(url);
+          break;
+        case "filter":
+          if (!key || isNaN(key) || key < 1 || key > 70) {
+            return res.status(400).json({
+              message: "Key must be a number between 1 and 70",
+            });
+          }
+          resultImageUrl = await pxPic.addFilter(url, parseInt(key));
+          break;
+        default:
+          return res.status(400).json({
+            message: "Invalid action",
+          });
+      }
+      return res.status(200).json({
+        resultImageUrl: resultImageUrl,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        message: error.message,
+      });
+    }
+  },
+};

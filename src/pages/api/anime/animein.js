@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class AnimeIn {
   constructor() {
@@ -404,95 +402,104 @@ class AnimeIn {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "home | explore | search | getFyp | schedule | info | streams",
-      },
-    });
-  }
-  const animeClient = new AnimeIn();
-  try {
-    let result;
-    switch (action) {
-      case "home":
-        if (!params.include) {
-          return res.status(400).json({
-            error: `Missing required field: include (required for ${action})`,
-          });
-        }
-        if (params.include === "data" && !params.day) {
-          return res.status(400).json({
-            error: `Missing required field: day (required for include=data in ${action})`,
-          });
-        }
-        if (!params.limit) {
-          return res.status(400).json({
-            error: `Missing required field: limit (required for ${action})`,
-          });
-        }
-        result = await animeClient.home(params);
-        break;
-      case "explore":
-        if (!params.limit) {
-          return res.status(400).json({
-            error: `Missing required field: limit (required for ${action})`,
-          });
-        }
-        result = await animeClient.explore(params);
-        break;
-      case "search":
-        if (!params.keyword) {
-          return res.status(400).json({
-            error: `Missing required field: keyword (required for ${action})`,
-          });
-        }
-        result = await animeClient.search(params);
-        break;
-      case "getFyp":
-        result = await animeClient.getFyp(params);
-        break;
-      case "schedule":
-        if (!params.day) {
-          return res.status(400).json({
-            error: `Missing required field: day (required for ${action})`,
-          });
-        }
-        result = await animeClient.schedule(params);
-        break;
-      case "info":
-        if (!params.input) {
-          return res.status(400).json({
-            error: `Missing required field: input (required for ${action})`,
-          });
-        }
-        result = await animeClient.info(params);
-        break;
-      case "streams":
-        if (!params.id) {
-          return res.status(400).json({
-            error: `Missing required field: id (required for ${action})`,
-          });
-        }
-        result = await animeClient.streams(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: home | explore | search | getFyp | schedule | info | streams`,
-        });
+export default {
+  name: "animein",
+  aliases: [],
+  description: "Animein (sumber: xyz-api.animein.net)",
+  category: "anime",
+  example: "/api/anime/animein?action=home",
+  required: ["action"],
+  optional: ["include", "day", "limit", "keyword", "input", "id"],
+  options: { action: ["home", "explore", "search", "getFyp", "schedule", "info", "streams"] },
+  methods: ["GET", "POST"],
+  path: "/api/anime/animein",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "home | explore | search | getFyp | schedule | info | streams",
+        },
+      });
     }
-    return res.status(result.code).json(result);
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-      success: false,
-      code: 500,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const animeClient = new AnimeIn();
+    try {
+      let result;
+      switch (action) {
+        case "home":
+          if (!params.include) {
+            return res.status(400).json({
+              error: `Missing required field: include (required for ${action})`,
+            });
+          }
+          if (params.include === "data" && !params.day) {
+            return res.status(400).json({
+              error: `Missing required field: day (required for include=data in ${action})`,
+            });
+          }
+          if (!params.limit) {
+            return res.status(400).json({
+              error: `Missing required field: limit (required for ${action})`,
+            });
+          }
+          result = await animeClient.home(params);
+          break;
+        case "explore":
+          if (!params.limit) {
+            return res.status(400).json({
+              error: `Missing required field: limit (required for ${action})`,
+            });
+          }
+          result = await animeClient.explore(params);
+          break;
+        case "search":
+          if (!params.keyword) {
+            return res.status(400).json({
+              error: `Missing required field: keyword (required for ${action})`,
+            });
+          }
+          result = await animeClient.search(params);
+          break;
+        case "getFyp":
+          result = await animeClient.getFyp(params);
+          break;
+        case "schedule":
+          if (!params.day) {
+            return res.status(400).json({
+              error: `Missing required field: day (required for ${action})`,
+            });
+          }
+          result = await animeClient.schedule(params);
+          break;
+        case "info":
+          if (!params.input) {
+            return res.status(400).json({
+              error: `Missing required field: input (required for ${action})`,
+            });
+          }
+          result = await animeClient.info(params);
+          break;
+        case "streams":
+          if (!params.id) {
+            return res.status(400).json({
+              error: `Missing required field: id (required for ${action})`,
+            });
+          }
+          result = await animeClient.streams(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: home | explore | search | getFyp | schedule | info | streams`,
+          });
+      }
+      return res.status(result.code).json(result);
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+        success: false,
+        code: 500,
+      });
+    }
+  },
+};

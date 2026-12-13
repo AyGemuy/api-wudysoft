@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import * as cfg from "@/config/api";
@@ -656,53 +654,62 @@ class NekoPoi {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Paramenter 'action' wajib diisi.",
-      actions: ["home", "category", "search", "detail"],
-    });
-  }
-  const api = new NekoPoi();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.home(params);
-        break;
-      case "category":
-        response = await api.category(params);
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Paramenter 'query' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "detail":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Paramenter 'id' wajib diisi untuk action 'detail'.",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}.`,
-          actions: ["home", "category", "search", "detail"],
-        });
+export default {
+  name: "nekopoi-v1",
+  aliases: [],
+  description: "Nekopoi V1 (sumber: nekopoi.care)",
+  category: "nsfw",
+  example: "/api/nsfw/nekopoi/v1?action=home",
+  required: ["action"],
+  optional: ["query", "id"],
+  options: { action: ["home", "category", "search", "detail"] },
+  methods: ["GET", "POST"],
+  path: "/api/nsfw/nekopoi/v1",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Paramenter 'action' wajib diisi.",
+        actions: ["home", "category", "search", "detail"],
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new NekoPoi();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.home(params);
+          break;
+        case "category":
+          response = await api.category(params);
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Paramenter 'query' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "detail":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Paramenter 'id' wajib diisi untuk action 'detail'.",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}.`,
+            actions: ["home", "category", "search", "detail"],
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

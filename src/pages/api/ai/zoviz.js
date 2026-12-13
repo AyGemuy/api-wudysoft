@@ -1,10 +1,9 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+import { sleep } from "@/utils/time";
+
 class WudysoftAPI {
   constructor() {
     this.client = axios.create({
@@ -488,82 +487,91 @@ class ZovizAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-    });
-  }
-  const api = new ZovizAPI();
-  try {
-    let response;
-    switch (action) {
-      case "register":
-        response = await api.register();
-        break;
-      case "me":
-        response = await api.me(params);
-        break;
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'txt2img'.",
-          });
-        }
-        response = await api.txt2img(params);
-        if (response.isImage) {
-          res.setHeader("Content-Type", response.contentType || "image/png");
-          return res.send(response.buffer);
-        }
-        break;
-      case "upscale":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: "Parameter 'imageUrl' wajib diisi untuk action 'upscale'.",
-          });
-        }
-        response = await api.upscale(params);
-        if (response.isImage) {
-          res.setHeader("Content-Type", response.contentType || "image/png");
-          return res.send(response.buffer);
-        }
-        break;
-      case "removebg":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: "Parameter 'imageUrl' wajib diisi untuk action 'removebg'.",
-          });
-        }
-        response = await api.removebg(params);
-        if (response.isImage) {
-          res.setHeader("Content-Type", response.contentType || "image/png");
-          return res.send(response.buffer);
-        }
-        break;
-      case "list_key":
-        response = await api.list_key();
-        break;
-      case "del_key":
-        if (!params.key) {
-          return res.status(400).json({
-            error: "Parameter 'key' wajib diisi untuk action 'del_key'.",
-          });
-        }
-        response = await api.del_key(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'register', 'me', 'txt2img', 'upscale', 'removebg', 'list_key', 'del_key'.`,
-        });
+export default {
+  name: "zoviz",
+  aliases: [],
+  description: "Zoviz (sumber: api.zoviz.com)",
+  category: "ai",
+  example: "/api/ai/zoviz?action=register",
+  required: ["action"],
+  optional: ["prompt", "imageUrl", "key"],
+  options: { action: ["register", "me", "txt2img", "upscale", "removebg", "list_key", "del_key"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/zoviz",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new ZovizAPI();
+    try {
+      let response;
+      switch (action) {
+        case "register":
+          response = await api.register();
+          break;
+        case "me":
+          response = await api.me(params);
+          break;
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'txt2img'.",
+            });
+          }
+          response = await api.txt2img(params);
+          if (response.isImage) {
+            res.setHeader("Content-Type", response.contentType || "image/png");
+            return res.send(response.buffer);
+          }
+          break;
+        case "upscale":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: "Parameter 'imageUrl' wajib diisi untuk action 'upscale'.",
+            });
+          }
+          response = await api.upscale(params);
+          if (response.isImage) {
+            res.setHeader("Content-Type", response.contentType || "image/png");
+            return res.send(response.buffer);
+          }
+          break;
+        case "removebg":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: "Parameter 'imageUrl' wajib diisi untuk action 'removebg'.",
+            });
+          }
+          response = await api.removebg(params);
+          if (response.isImage) {
+            res.setHeader("Content-Type", response.contentType || "image/png");
+            return res.send(response.buffer);
+          }
+          break;
+        case "list_key":
+          response = await api.list_key();
+          break;
+        case "del_key":
+          if (!params.key) {
+            return res.status(400).json({
+              error: "Parameter 'key' wajib diisi untuk action 'del_key'.",
+            });
+          }
+          response = await api.del_key(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'register', 'me', 'txt2img', 'upscale', 'removebg', 'list_key', 'del_key'.`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

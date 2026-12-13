@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 class QuranID {
   async getData(endpoint) {
     try {
@@ -27,40 +25,48 @@ class QuranID {
     return await this.getData("https://quran-api-id.vercel.app/random");
   }
 }
-async function handler(req, res) {
-  const { method, query } = req;
-  const quran = new QuranID();
-  if (method === "GET") {
-    const { action, surah: surahNumber, ayah: ayahNumber } = query;
-    try {
-      let result;
-      if (action === "all") {
-        result = await quran.All();
-      } else if (action === "specific" && surahNumber) {
-        result = await quran.Specific(surahNumber);
-      } else if (action === "ayahs" && surahNumber) {
-        result = await quran.Ayahs(surahNumber);
-      } else if (action === "specificAyah" && surahNumber && ayahNumber) {
-        result = await quran.SpecificAyah(surahNumber, ayahNumber);
-      } else if (action === "random") {
-        result = await quran.Random();
-      } else {
-        return res.status(400).json({
-          error: "Invalid action or missing parameters",
+export default {
+  name: "alquran-v2",
+  aliases: [],
+  description: "Alquran V2 (sumber: quran-api-id.vercel.app)",
+  category: "islami",
+  example: "/api/islami/alquran/v2",
+  required: [],
+  methods: ["GET"],
+  path: "/api/islami/alquran/v2",
+  async execute({ req, res }) {
+    const { method, query } = req;
+    const quran = new QuranID();
+    if (method === "GET") {
+      const { action, surah: surahNumber, ayah: ayahNumber } = query;
+      try {
+        let result;
+        if (action === "all") {
+          result = await quran.All();
+        } else if (action === "specific" && surahNumber) {
+          result = await quran.Specific(surahNumber);
+        } else if (action === "ayahs" && surahNumber) {
+          result = await quran.Ayahs(surahNumber);
+        } else if (action === "specificAyah" && surahNumber && ayahNumber) {
+          result = await quran.SpecificAyah(surahNumber, ayahNumber);
+        } else if (action === "random") {
+          result = await quran.Random();
+        } else {
+          return res.status(400).json({
+            error: "Invalid action or missing parameters",
+          });
+        }
+        return res.status(200).json(result);
+      } catch (error) {
+        console.error("Error handling request:", error);
+        return res.status(500).json({
+          error: "Internal Server Error",
         });
       }
-      return res.status(200).json(result);
-    } catch (error) {
-      console.error("Error handling request:", error);
-      return res.status(500).json({
-        error: "Internal Server Error",
+    } else {
+      res.status(405).json({
+        error: "Method Not Allowed",
       });
     }
-  } else {
-    res.status(405).json({
-      error: "Method Not Allowed",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

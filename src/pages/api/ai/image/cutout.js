@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Cutout {
   constructor() {
@@ -87,27 +85,35 @@ class Cutout {
     }
   }
 }
-async function handler(req, res) {
-  const { prompt, style, quantity, width, height } = req.method === "POST" ? req.body : req.query;
-  try {
-    const cutout = new Cutout();
-    const taskData = await cutout.generate(
-      prompt || "A beautiful young woman",
-      style || "Realistic Anime",
-      quantity || 3,
-      width || 540,
-      height || 810
-    );
-    return res.status(200).json({
-      success: true,
-      data: taskData,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "image-cutout",
+  aliases: [],
+  description: "Image Cutout (sumber: restapi.cutout.pro)",
+  category: "ai",
+  example: "/api/ai/image/cutout",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/image/cutout",
+  async execute({ req, res }) {
+    const { prompt, style, quantity, width, height } = req.method === "POST" ? req.body : req.query;
+    try {
+      const cutout = new Cutout();
+      const taskData = await cutout.generate(
+        prompt || "A beautiful young woman",
+        style || "Realistic Anime",
+        quantity || 3,
+        width || 540,
+        height || 810
+      );
+      return res.status(200).json({
+        success: true,
+        data: taskData,
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        error: error.message,
+      });
+    }
+  },
+};

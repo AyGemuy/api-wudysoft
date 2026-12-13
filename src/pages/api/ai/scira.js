@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
@@ -99,27 +97,34 @@ class SciraChat {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt)
-    return res.status(400).json({
-      error: "Prompt tidak boleh kosong",
-    });
-  try {
-    const chatbot = new SciraChat();
-    const response = await chatbot.sendMessage(params);
-    return response
-      ? res.json({
-          result: response,
-        })
-      : res.status(500).json({
-          error: "Gagal mengirim prompt",
-        });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "scira",
+  aliases: [],
+  description: "Scira (sumber: scira.app)",
+  category: "ai",
+  example: "/api/ai/scira?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/scira",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt)
+      return res.status(400).json({
+        error: "Prompt tidak boleh kosong",
+      });
+    try {
+      const chatbot = new SciraChat();
+      const response = await chatbot.sendMessage(params);
+      return response
+        ? res.json({
+            result: response,
+          })
+        : res.status(500).json({
+            error: "Gagal mengirim prompt",
+          });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

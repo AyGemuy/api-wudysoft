@@ -1,5 +1,4 @@
-import * as lg from "@/server/log";
-import spec from "@/generated/openapi.json";
+import * as oa from "@/lib/openapi";
 import fs from "fs";
 import path from "path";
 
@@ -24,36 +23,44 @@ function scanDirectory(dir, baseRoute = "") {
   return results;
 }
 
-function handler(req, res) {
-  if (req.method !== "GET") {
-    return res.status(405).json({ status: "error", message: "Method Not Allowed" });
-  }
-
-  try {
-    const pagesDir = path.join(process.cwd(), "pages");
-    const scanned = scanDirectory(pagesDir);
-    const uiPages = scanned.filter((r) => !r.startsWith("/api")).sort();
-    let apiEndpoints = scanned.filter((r) => r.startsWith("/api")).sort();
-    if (!apiEndpoints.length && spec?.paths) {
-      apiEndpoints = Object.keys(spec.paths).sort();
+export default {
+  name: "routes",
+  aliases: [],
+  description: "Endpoint Routes",
+  category: "system",
+  example: "/api/system/routes",
+  required: [],
+  methods: ["GET"],
+  path: "/api/system/routes",
+  async execute({ req, res }) {
+    if (req.method !== "GET") {
+      return res.status(405).json({ status: "error", message: "Method Not Allowed" });
     }
 
-    return res.status(200).json({
-      status: "success",
-      timestamp: new Date().toISOString(),
-      stats: {
-        total: uiPages.length + apiEndpoints.length,
-        pagesCount: uiPages.length,
-        apisCount: apiEndpoints.length,
-      },
-      routes: {
-        pages: uiPages,
-        apis: apiEndpoints,
-      },
-    });
-  } catch (error) {
-    return res.status(500).json({ status: "error", message: error.message });
-  }
-}
+    try {
+      const pagesDir = path.join(process.cwd(), "pages");
+      const scanned = scanDirectory(pagesDir);
+      const uiPages = scanned.filter((r) => !r.startsWith("/api")).sort();
+      let apiEndpoints = scanned.filter((r) => r.startsWith("/api")).sort();
+      if (!apiEndpoints.length && oa.getSpec().paths) {
+        apiEndpoints = Object.keys(oa.getSpec().paths).sort();
+      }
 
-export default lg.wrap(handler);
+      return res.status(200).json({
+        status: "success",
+        timestamp: new Date().toISOString(),
+        stats: {
+          total: uiPages.length + apiEndpoints.length,
+          pagesCount: uiPages.length,
+          apisCount: apiEndpoints.length,
+        },
+        routes: {
+          pages: uiPages,
+          apis: apiEndpoints,
+        },
+      });
+    } catch (error) {
+      return res.status(500).json({ status: "error", message: error.message });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class AnimeQuotes {
   constructor() {
@@ -31,20 +29,29 @@ class AnimeQuotes {
     }
   }
 }
-async function handler(req, res) {
-  const quote = new AnimeQuotes();
-  const params = req.method === "GET" ? req.query : req.body;
-  try {
-    const result = await quote.getQuote({
-      limit: Number(params.limit) || 5,
-    });
-    return res.status(200).json(result);
-  } catch (err) {
-    res.status(500).json({
-      error: "Failed to fetch anime quotes",
-      message: err.message,
-    });
-  }
-}
+export default {
+  name: "anime-v2",
+  aliases: [],
+  description: "Anime V2 (sumber: animequotes-e29a2-default-rtdb.firebaseio.com)",
+  category: "quotes",
+  example: "/api/quotes/anime/v2",
+  required: [],
+  optional: ["limit"],
+  methods: ["GET", "POST"],
+  path: "/api/quotes/anime/v2",
+  async execute({ limit, req, res }) {
+    const quote = new AnimeQuotes();
 
-export default lg.wrap(rl.limit(handler));
+    try {
+      const result = await quote.getQuote({
+        limit: Number(limit) || 5,
+      });
+      return res.status(200).json(result);
+    } catch (err) {
+      res.status(500).json({
+        error: "Failed to fetch anime quotes",
+        message: err.message,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 async function searchGetmodsapk(query) {
   const searchUrl = `https://getmodsapk.com/search/${encodeURIComponent(query)}`;
@@ -87,32 +85,41 @@ async function getDown(url) {
     return null;
   }
 }
-async function handler(req, res) {
-  const { method } = req;
-  const { action, query } = req.method === "GET" ? req.query : req.body;
-  try {
-    if (action === "search") {
-      const results = await searchGetmodsapk(query);
-      return res.status(200).json(results);
-    } else if (action === "link") {
-      const result = await getLinks(query);
-      return res.status(200).json(result);
-    } else if (action === "list") {
-      const result = await getLinkList(query);
-      return res.status(200).json(result);
-    } else if (action === "download") {
-      const result = await getDown(query);
-      return res.status(200).json(result);
-    } else {
-      return res.status(400).json({
-        message: "Invalid action",
+export default {
+  name: "getmodsapk",
+  aliases: [],
+  description: "Getmodsapk (sumber: getmodsapk.com)",
+  category: "apps",
+  example: "/api/apps/getmodsapk",
+  required: [],
+  optional: ["action", "query"],
+  methods: ["GET", "POST"],
+  path: "/api/apps/getmodsapk",
+  async execute({ action, query, req, res }) {
+    const { method } = req;
+
+    try {
+      if (action === "search") {
+        const results = await searchGetmodsapk(query);
+        return res.status(200).json(results);
+      } else if (action === "link") {
+        const result = await getLinks(query);
+        return res.status(200).json(result);
+      } else if (action === "list") {
+        const result = await getLinkList(query);
+        return res.status(200).json(result);
+      } else if (action === "download") {
+        const result = await getDown(query);
+        return res.status(200).json(result);
+      } else {
+        return res.status(400).json({
+          message: "Invalid action",
+        });
+      }
+    } catch (error) {
+      return res.status(500).json({
+        message: error.message,
       });
     }
-  } catch (error) {
-    return res.status(500).json({
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class BraveDownloader {
   constructor() {
@@ -210,22 +208,30 @@ class BraveDownloader {
     return this.livewireSnapshots;
   }
 }
-async function handler(req, res) {
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    if (!params.url) {
-      return res.status(400).json({
-        error: 'Paramenter "url" wajib diisi.',
+export default {
+  name: "all-v16",
+  aliases: [],
+  description: "All V16 (sumber: bravedown.com)",
+  category: "download",
+  example: "/api/download/all/v16",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/all/v16",
+  async execute({ req, res }) {
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      if (!params.url) {
+        return res.status(400).json({
+          error: 'Paramenter "url" wajib diisi.',
+        });
+      }
+      const downloader = new BraveDownloader();
+      const result = await downloader.download(params);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
     }
-    const downloader = new BraveDownloader();
-    const result = await downloader.download(params);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

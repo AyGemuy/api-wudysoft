@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { URLSearchParams } from "url";
 import { CookieJar } from "tough-cookie";
@@ -301,75 +299,84 @@ class VoeClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required.",
-    });
-  }
-  const api = new VoeClient();
-  try {
-    let response;
-    switch (action) {
-      case "text_to_prompt":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt are required for text_to_prompt.",
-          });
-        }
-        response = await api.text_to_prompt(params);
-        return res.status(200).json(response);
-      case "random_lyrics":
-        response = await api.random_lyrics();
-        return res.status(200).json(response);
-      case "txt2music":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt is required for txt2music.",
-          });
-        }
-        response = await api.txt2music(params);
-        return res.status(200).json({
-          task_id: response,
-        });
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt is required for txt2img.",
-          });
-        }
-        response = await api.txt2img(params);
-        return res.status(200).json({
-          task_id: response,
-        });
-      case "gen_lyrics":
-        if (!params.topic) {
-          return res.status(400).json({
-            error: "Topic is required for gen_lyrics.",
-          });
-        }
-        response = await api.gen_lyrics(params);
-        return res.status(200).json(response);
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "task_id is required for status.",
-          });
-        }
-        response = await api.status(params);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Supported actions are 'text_to_prompt', 'random_lyrics', 'txt2music', 'txt2img', 'gen_lyrics', and 'status'.`,
-        });
+export default {
+  name: "usevoe",
+  aliases: [],
+  description: "Usevoe (sumber: usevoe.com)",
+  category: "ai",
+  example: "/api/ai/usevoe?action=text_to_prompt",
+  required: ["action"],
+  optional: ["prompt", "topic", "task_id"],
+  options: { action: ["text_to_prompt", "random_lyrics", "txt2music", "txt2img", "gen_lyrics", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/usevoe",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action is required.",
+      });
     }
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new VoeClient();
+    try {
+      let response;
+      switch (action) {
+        case "text_to_prompt":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt are required for text_to_prompt.",
+            });
+          }
+          response = await api.text_to_prompt(params);
+          return res.status(200).json(response);
+        case "random_lyrics":
+          response = await api.random_lyrics();
+          return res.status(200).json(response);
+        case "txt2music":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt is required for txt2music.",
+            });
+          }
+          response = await api.txt2music(params);
+          return res.status(200).json({
+            task_id: response,
+          });
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt is required for txt2img.",
+            });
+          }
+          response = await api.txt2img(params);
+          return res.status(200).json({
+            task_id: response,
+          });
+        case "gen_lyrics":
+          if (!params.topic) {
+            return res.status(400).json({
+              error: "Topic is required for gen_lyrics.",
+            });
+          }
+          response = await api.gen_lyrics(params);
+          return res.status(200).json(response);
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "task_id is required for status.",
+            });
+          }
+          response = await api.status(params);
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Supported actions are 'text_to_prompt', 'random_lyrics', 'txt2music', 'txt2img', 'gen_lyrics', and 'status'.`,
+          });
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

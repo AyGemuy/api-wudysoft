@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import SpoofHead from "@/lib/spoof-head";
@@ -152,23 +150,30 @@ class Transcriptly {
     return res.data?.data || {};
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.input) {
-    return res.status(400).json({
-      error: "Parameter 'input' diperlukan",
-    });
-  }
-  const api = new Transcriptly();
-  try {
-    const data = await api.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "transcribe-v6",
+  aliases: [],
+  description: "Transcribe V6 (sumber: transcriptly.org)",
+  category: "tools",
+  example: "/api/tools/transcribe/v6?input=test",
+  required: ["input"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/transcribe/v6",
+  async execute({ req, res, ...params }) {
+    if (!params.input) {
+      return res.status(400).json({
+        error: "Parameter 'input' diperlukan",
+      });
+    }
+    const api = new Transcriptly();
+    try {
+      const data = await api.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import crypto from "crypto";
 import * as cfg from "@/config/api";
 class ImgCreatorAPI {
@@ -411,22 +409,29 @@ class ImgCreatorAPI {
     };
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "Prompt is required",
-    });
-  }
-  const imgCreator = new ImgCreatorAPI();
-  try {
-    const data = await imgCreator.txt2img(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "txt2img-zmo",
+  aliases: [],
+  description: "Txt2img Zmo (sumber: web-backend-prod.zmo.ai)",
+  category: "ai",
+  example: "/api/ai/txt2img/zmo?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/zmo",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "Prompt is required",
+      });
+    }
+    const imgCreator = new ImgCreatorAPI();
+    try {
+      const data = await imgCreator.txt2img(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

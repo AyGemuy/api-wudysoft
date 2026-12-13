@@ -4,8 +4,11 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as site from "./src/config/site.js";
 import * as plat from "./src/config/platform.js";
+import { scan } from "./src/lib/openapi/scan.js";
 
 const require = createRequire(import.meta.url);
+// Indeks route (metadata + alias) dipindai sekali saat config dimuat.
+const ROUTES = scan();
 const here = dirname(fileURLToPath(import.meta.url));
 
 /**
@@ -97,7 +100,7 @@ const nextConfig = {
     },
   },
 
-  webpack: (config, { dev, isServer }) => {
+  webpack: (config, { dev, isServer, webpack }) => {
     // ws memakai modul native opsional; jangan di-bundle di sisi server
     if (isServer) {
       config.externals = config.externals || [];
@@ -110,6 +113,23 @@ const nextConfig = {
     // package.json "type":"module" membuat webpack memakai semantik ESM-ketat untuk src/ (default import dari
     // paket CJS = module.exports, bukan .default). Pakai interop biasa agar next-auth dkk. tetap jalan.
     config.module.rules.push({ test: /\.jsx?$/, include: join(here, "src"), type: "javascript/auto" });
+
+    // Indeks route untuk OpenAPI otomatis (tanpa file generate): ditanam ke bundle server.
+    if (isServer && !dev) {
+      const index = ROUTES.map((e) =>
+        Object.fromEntries(
+          Object.entries(e).filter(
+            ([k, v]) =>
+              k !== "file" &&
+              k !== "legacy" &&
+              !(Array.isArray(v)
+                ? !v.length
+                : v === "" || v === false || (v && typeof v === "object" && !Object.keys(v).length))
+          )
+        )
+      );
+      config.plugins.push(new webpack.DefinePlugin({ __API_INDEX__: JSON.stringify(index) }));
+    }
 
     // Log API otomatis: bungkus semua route pages/api/** (kecuali daftar di bawah) tanpa mengubah file route.
     if (isServer) {
@@ -154,6 +174,16 @@ const nextConfig = {
   },
 
   // Halaman lama digabung: game → /games?g=…, kontak → tab di /profile (query asli, mis. ?id=, ikut diteruskan)
+  // `aliases` di metadata route menjadi alamat tambahan: "x" → /api/<kategori>/x, "/path" dipakai apa adanya.
+  async rewrites() {
+    return ROUTES.flatMap((e) =>
+      (e.aliases || []).map((a) => ({
+        source: a.startsWith("/") ? a : `/api/${e.category}/${a}`,
+        destination: e.path.replace(/\{(\w+)\}/g, ":$1"),
+      }))
+    );
+  },
+
   async redirects() {
     return [
       {

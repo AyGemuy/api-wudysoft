@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 async function chatanywhere(inputValue) {
   try {
     const chatApiUrl = "https://api.chatanywhere.com.cn/v1/chat/completions",
@@ -30,16 +28,23 @@ async function chatanywhere(inputValue) {
     throw error;
   }
 }
-async function handler(req, res) {
-  const { prompt } = req.method === "GET" ? req.query : req.body;
-  if (!prompt)
-    return res.status(400).json({
-      message: "No prompt provided",
+export default {
+  name: "chawnyma",
+  aliases: [],
+  description: "Chawnyma (sumber: api.chatanywhere.com.cn)",
+  category: "ai",
+  example: "/api/ai/chawnyma?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/chawnyma",
+  async execute({ prompt, req, res }) {
+    if (!prompt)
+      return res.status(400).json({
+        message: "No prompt provided",
+      });
+    const result = await chatanywhere(prompt);
+    return res.status(200).json({
+      result: typeof result === "object" ? result : result,
     });
-  const result = await chatanywhere(prompt);
-  return res.status(200).json({
-    result: typeof result === "object" ? result : result,
-  });
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

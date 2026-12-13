@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 class Oploverz {
   constructor(baseUrl = "https://oploverz.org") {
@@ -167,84 +165,93 @@ class Oploverz {
     }
   }
 }
-async function handler(req, res) {
-  const { action, query, url } = req.method === "GET" ? req.query : req.body;
-  const oploverz = new Oploverz();
-  try {
-    switch (action) {
-      case "search":
-        if (!query) {
-          return res.status(400).json({
-            error: "Query parameter is required",
+export default {
+  name: "oploverz-v1",
+  aliases: [],
+  description: "Oploverz V1 (sumber: oploverz.org)",
+  category: "anime",
+  example: "/api/anime/oploverz/v1",
+  required: [],
+  optional: ["action", "query", "url"],
+  options: { action: ["search", "ongoing", "complete", "episode", "random", "download", "gen"] },
+  methods: ["GET", "POST"],
+  path: "/api/anime/oploverz/v1",
+  async execute({ action, query, url, req, res }) {
+    const oploverz = new Oploverz();
+    try {
+      switch (action) {
+        case "search":
+          if (!query) {
+            return res.status(400).json({
+              error: "Query parameter is required",
+            });
+          }
+          const searchResults = await oploverz.search(query);
+          return res.status(200).json({
+            success: true,
+            results: searchResults,
           });
-        }
-        const searchResults = await oploverz.search(query);
-        return res.status(200).json({
-          success: true,
-          results: searchResults,
-        });
-      case "ongoing":
-        const ongoingResults = await oploverz.ongoing();
-        return res.status(200).json({
-          success: true,
-          results: ongoingResults,
-        });
-      case "complete":
-        const completeResults = await oploverz.complete();
-        return res.status(200).json({
-          success: true,
-          results: completeResults,
-        });
-      case "episode":
-        if (!url) {
-          return res.status(400).json({
-            error: "URL parameter is required",
+        case "ongoing":
+          const ongoingResults = await oploverz.ongoing();
+          return res.status(200).json({
+            success: true,
+            results: ongoingResults,
           });
-        }
-        const episodeResults = await oploverz.episode(url);
-        return res.status(200).json({
-          success: true,
-          results: episodeResults,
-        });
-      case "random":
-        const randomResults = await oploverz.random();
-        return res.status(200).json({
-          success: true,
-          results: randomResults,
-        });
-      case "download":
-        if (!url) {
-          return res.status(400).json({
-            error: "URL parameter is required",
+        case "complete":
+          const completeResults = await oploverz.complete();
+          return res.status(200).json({
+            success: true,
+            results: completeResults,
           });
-        }
-        const downloadResults = await oploverz.download(url);
-        return res.status(200).json({
-          success: true,
-          results: downloadResults,
-        });
-      case "gen":
-        if (!url) {
-          return res.status(400).json({
-            error: "URL parameter is required",
+        case "episode":
+          if (!url) {
+            return res.status(400).json({
+              error: "URL parameter is required",
+            });
+          }
+          const episodeResults = await oploverz.episode(url);
+          return res.status(200).json({
+            success: true,
+            results: episodeResults,
           });
-        }
-        const genResults = await oploverz.gen(url);
-        return res.status(200).json({
-          success: true,
-          results: genResults,
-        });
-      default:
-        return res.status(400).json({
-          error: "Invalid action parameter",
-        });
+        case "random":
+          const randomResults = await oploverz.random();
+          return res.status(200).json({
+            success: true,
+            results: randomResults,
+          });
+        case "download":
+          if (!url) {
+            return res.status(400).json({
+              error: "URL parameter is required",
+            });
+          }
+          const downloadResults = await oploverz.download(url);
+          return res.status(200).json({
+            success: true,
+            results: downloadResults,
+          });
+        case "gen":
+          if (!url) {
+            return res.status(400).json({
+              error: "URL parameter is required",
+            });
+          }
+          const genResults = await oploverz.gen(url);
+          return res.status(200).json({
+            success: true,
+            results: genResults,
+          });
+        default:
+          return res.status(400).json({
+            error: "Invalid action parameter",
+          });
+      }
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        error: "Internal Server Error",
+      });
     }
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

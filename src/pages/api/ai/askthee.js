@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 const modelNames = [
   "Cristiano Ronaldo",
   "Lionel Messi",
@@ -52,18 +50,26 @@ async function AskThee(prompt, index = null) {
     console.error("Error fetching data:", error);
   }
 }
-async function handler(req, res) {
-  const { prompt, type = 3 } = req.method === "GET" ? req.query : req.body;
-  if (!(prompt || type))
-    return res.status(400).json({
-      message: "No prompt, type provided",
+export default {
+  name: "askthee",
+  aliases: [],
+  description: "Askthee (sumber: askthee.vercel.app)",
+  category: "ai",
+  example: "/api/ai/askthee",
+  required: [],
+  optional: ["prompt", "type"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/askthee",
+  async execute({ prompt, type = 3, req, res }) {
+    if (!(prompt || type))
+      return res.status(400).json({
+        message: "No prompt, type provided",
+      });
+    const result = await AskThee(prompt, type);
+    return res.status(200).json({
+      result: {
+        result: typeof result === "object" ? result : result,
+      },
     });
-  const result = await AskThee(prompt, type);
-  return res.status(200).json({
-    result: {
-      result: typeof result === "object" ? result : result,
-    },
-  });
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

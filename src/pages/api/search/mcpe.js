@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class McpedlScraper {
@@ -75,40 +73,49 @@ class McpedlScraper {
     }
   }
 }
-async function handler(req, res) {
-  const { action, page, id, query, max } = req.method === "GET" ? req.query : req.body;
-  const scraper = new McpedlScraper();
-  try {
-    if (!action)
-      return res.status(400).json({
-        error: "Action parameter is required",
-      });
-    switch (action) {
-      case "list":
-        return res.status(200).json(await scraper.list(parseInt(page, 10) || 1));
-      case "download":
-        if (!id)
-          return res.status(400).json({
-            error: "ID parameter is required for download",
-          });
-        return res.status(200).json(await scraper.download(id));
-      case "search":
-        if (!query)
-          return res.status(400).json({
-            error: "Query parameter is required for search",
-          });
-        return res.status(200).json(await scraper.search(query, parseInt(max, 10) || 10));
-      default:
+export default {
+  name: "mcpe",
+  aliases: [],
+  description: "Mcpe (sumber: mcpedl.org)",
+  category: "search",
+  example: "/api/search/mcpe",
+  required: [],
+  optional: ["action", "page", "id", "query", "max"],
+  options: { action: ["list", "download", "search"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/mcpe",
+  async execute({ action, page, id, query, max, req, res }) {
+    const scraper = new McpedlScraper();
+    try {
+      if (!action)
         return res.status(400).json({
-          error: "Invalid action",
+          error: "Action parameter is required",
         });
+      switch (action) {
+        case "list":
+          return res.status(200).json(await scraper.list(parseInt(page, 10) || 1));
+        case "download":
+          if (!id)
+            return res.status(400).json({
+              error: "ID parameter is required for download",
+            });
+          return res.status(200).json(await scraper.download(id));
+        case "search":
+          if (!query)
+            return res.status(400).json({
+              error: "Query parameter is required for search",
+            });
+          return res.status(200).json(await scraper.search(query, parseInt(max, 10) || 10));
+        default:
+          return res.status(400).json({
+            error: "Invalid action",
+          });
+      }
+    } catch (error) {
+      return res.status(500).json({
+        error: "Internal server error",
+        details: error.message,
+      });
     }
-  } catch (error) {
-    return res.status(500).json({
-      error: "Internal server error",
-      details: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

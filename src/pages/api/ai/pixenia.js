@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 class PhotoAI {
@@ -132,73 +130,82 @@ class PhotoAI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["styles", "generate"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          styles: "/?action=styles",
-          generate: "/?action=generate&image=https://example.com/face.jpg&style=Anime",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new PhotoAI();
-  try {
-    let response;
-    switch (action) {
-      case "styles":
-        response = await api.styles(params);
-        break;
-      case "generate":
-        if (!params.image) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'image' (URL, Base64, atau Buffer) wajib diisi untuk action 'generate'.",
-            example: "/?action=generate&image=https://example.com/face.jpg&style=Anime",
-          });
-        }
-        response = await api.generate(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak dikenali: '${action}'.`,
-          valid_actions: validActions,
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "pixenia",
+  aliases: [],
+  description: "Pixenia (sumber: photo-art.proxglobal.co)",
+  category: "ai",
+  example: "/api/ai/pixenia?action=styles",
+  required: ["action"],
+  optional: ["image"],
+  options: { action: ["styles", "generate"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/pixenia",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["styles", "generate"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action: action,
-        error: "Tidak ada respons dari AI server. Coba lagi nanti.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            styles: "/?action=styles",
+            generate: "/?action=generate&image=https://example.com/face.jpg&style=Anime",
+          },
+        },
       });
     }
-    return res.status(response.status ? 200 : 400).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server PhotoAI.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new PhotoAI();
+    try {
+      let response;
+      switch (action) {
+        case "styles":
+          response = await api.styles(params);
+          break;
+        case "generate":
+          if (!params.image) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'image' (URL, Base64, atau Buffer) wajib diisi untuk action 'generate'.",
+              example: "/?action=generate&image=https://example.com/face.jpg&style=Anime",
+            });
+          }
+          response = await api.generate(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak dikenali: '${action}'.`,
+            valid_actions: validActions,
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: "Tidak ada respons dari AI server. Coba lagi nanti.",
+        });
+      }
+      return res.status(response.status ? 200 : 400).json({
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server PhotoAI.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

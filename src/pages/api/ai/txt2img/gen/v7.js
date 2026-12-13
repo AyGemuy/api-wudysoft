@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import SpoofHead from "@/lib/spoof-head";
 class NetwrckAPI {
@@ -113,45 +111,54 @@ class NetwrckAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Paramenter 'action' dibutuhkan.",
-    });
-  }
-  const api = new NetwrckAPI();
-  try {
-    let response;
-    switch (action) {
-      case "chat":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Paramenter 'prompt' dibutuhkan untuk action 'chat'.",
-          });
-        }
-        response = await api.chat(params);
-        return res.status(200).json(response);
-      case "image":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Paramenter 'prompt' dibutuhkan untuk action 'image'.",
-          });
-        }
-        response = await api.image(params);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung adalah 'chat', dan 'image'.`,
-        });
+export default {
+  name: "txt2img-gen-v7",
+  aliases: [],
+  description: "Txt2img Gen V7 (sumber: netwrck.com)",
+  category: "ai",
+  example: "/api/ai/txt2img/gen/v7?action=chat",
+  required: ["action"],
+  optional: ["prompt"],
+  options: { action: ["chat", "image"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/gen/v7",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Paramenter 'action' dibutuhkan.",
+      });
     }
-  } catch (error) {
-    console.error("API Error:", error);
-    const errorMessage = error.response?.data?.error || error.message || "Internal Server Error";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new NetwrckAPI();
+    try {
+      let response;
+      switch (action) {
+        case "chat":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Paramenter 'prompt' dibutuhkan untuk action 'chat'.",
+            });
+          }
+          response = await api.chat(params);
+          return res.status(200).json(response);
+        case "image":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Paramenter 'prompt' dibutuhkan untuk action 'image'.",
+            });
+          }
+          response = await api.image(params);
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung adalah 'chat', dan 'image'.`,
+          });
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      const errorMessage = error.response?.data?.error || error.message || "Internal Server Error";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

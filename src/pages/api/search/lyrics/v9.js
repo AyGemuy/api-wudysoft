@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
 import * as cheerio from "cheerio";
@@ -87,52 +85,60 @@ class Azlyric {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { query, url, search } = req.method === "GET" ? req.query : req.body;
-    const azlyric = new Azlyric();
-    let action;
-    if (url) action = "url";
-    else if (query) action = "query";
-    switch (action) {
-      case "url":
-        const lyricsResult = await azlyric.getLyric(url);
-        return res.status(200).json({
-          result: lyricsResult,
-        });
-      case "query":
-        const searchResults = await azlyric.search(query);
-        if (typeof searchResults === "string" || (searchResults && searchResults.message)) {
-          return res.status(404).json({
-            result: searchResults,
-          });
-        }
-        if (search === "true") {
+export default {
+  name: "lyrics-v9",
+  aliases: [],
+  description: "Lyrics V9 (sumber: azlyrics.com)",
+  category: "search",
+  example: "/api/search/lyrics/v9",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/search/lyrics/v9",
+  async execute({ req, res }) {
+    try {
+      const { query, url, search } = req.method === "GET" ? req.query : req.body;
+      const azlyric = new Azlyric();
+      let action;
+      if (url) action = "url";
+      else if (query) action = "query";
+      switch (action) {
+        case "url":
+          const lyricsResult = await azlyric.getLyric(url);
           return res.status(200).json({
-            result: searchResults,
+            result: lyricsResult,
           });
-        }
-        const topResult = searchResults[0];
-        if (!topResult) {
-          return res.status(404).json({
-            message: `Tidak ada hasil ditemukan untuk kueri: ${query}`,
+        case "query":
+          const searchResults = await azlyric.search(query);
+          if (typeof searchResults === "string" || (searchResults && searchResults.message)) {
+            return res.status(404).json({
+              result: searchResults,
+            });
+          }
+          if (search === "true") {
+            return res.status(200).json({
+              result: searchResults,
+            });
+          }
+          const topResult = searchResults[0];
+          if (!topResult) {
+            return res.status(404).json({
+              message: `Tidak ada hasil ditemukan untuk kueri: ${query}`,
+            });
+          }
+          const queryLyricsResult = await azlyric.getLyric(topResult.url);
+          return res.status(200).json({
+            result: queryLyricsResult,
           });
-        }
-        const queryLyricsResult = await azlyric.getLyric(topResult.url);
-        return res.status(200).json({
-          result: queryLyricsResult,
-        });
-      default:
-        return res.status(400).json({
-          error: "Paramenter 'query' atau 'url' diperlukan.",
-        });
+        default:
+          return res.status(400).json({
+            error: "Paramenter 'query' atau 'url' diperlukan.",
+          });
+      }
+    } catch (error) {
+      console.error("Terjadi kesalahan:", error);
+      return res.status(500).json({
+        error: "Terjadi kesalahan saat memproses permintaan Anda.",
+      });
     }
-  } catch (error) {
-    console.error("Terjadi kesalahan:", error);
-    return res.status(500).json({
-      error: "Terjadi kesalahan saat memproses permintaan Anda.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const dynamicIds = [
   "04ca85c5-a4c1-4582-8296-7fb8cbdf7df1",
@@ -60,40 +58,48 @@ const dynamicIds = [
   "ee1930f1-09a8-4d5e-bbe9-e43547bb7f64",
   "fde5293a-c69b-4d77-9ec8-f3d6797d2b15",
 ];
-async function handler(req, res) {
-  if (req.method === "GET") {
-    let { id, text } = req.method === "GET" ? req.query : req.body;
-    id = id ? parseInt(id) : 0;
-    if (isNaN(id) || id < 0 || id >= dynamicIds.length) {
-      return res.status(400).json({
-        error: "Invalid or missing logo id.",
+export default {
+  name: "brand",
+  aliases: [],
+  description: "Brand (sumber: dynamic.brandcrowd.com)",
+  category: "maker",
+  example: "/api/maker/brand",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/maker/brand",
+  async execute({ req, res }) {
+    if (req.method === "GET") {
+      let { id, text } = req.method === "GET" ? req.query : req.body;
+      id = id ? parseInt(id) : 0;
+      if (isNaN(id) || id < 0 || id >= dynamicIds.length) {
+        return res.status(400).json({
+          error: "Invalid or missing logo id.",
+        });
+      }
+      if (!text) {
+        return res.status(400).json({
+          error: "Text parameter is required.",
+        });
+      }
+      const logoId = dynamicIds[id];
+      const encodedText = encodeURIComponent(text);
+      try {
+        const imageUrl = `https://dynamic.brandcrowd.com/asset/logo/${logoId}/logo?v=4&text=${encodedText}`;
+        const response = await axios.get(imageUrl, {
+          responseType: "arraybuffer",
+        });
+        res.setHeader("Content-Type", "image/png");
+        return res.status(200).send(response.data);
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to fetch the logo image.",
+          details: error.message,
+        });
+      }
+    } else {
+      res.status(405).json({
+        error: "Method Not Allowed",
       });
     }
-    if (!text) {
-      return res.status(400).json({
-        error: "Text parameter is required.",
-      });
-    }
-    const logoId = dynamicIds[id];
-    const encodedText = encodeURIComponent(text);
-    try {
-      const imageUrl = `https://dynamic.brandcrowd.com/asset/logo/${logoId}/logo?v=4&text=${encodedText}`;
-      const response = await axios.get(imageUrl, {
-        responseType: "arraybuffer",
-      });
-      res.setHeader("Content-Type", "image/png");
-      return res.status(200).send(response.data);
-    } catch (error) {
-      res.status(500).json({
-        error: "Failed to fetch the logo image.",
-        details: error.message,
-      });
-    }
-  } else {
-    res.status(405).json({
-      error: "Method Not Allowed",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

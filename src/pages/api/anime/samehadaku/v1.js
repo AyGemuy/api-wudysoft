@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import * as cfg from "@/config/api";
@@ -148,55 +146,64 @@ class SamehadakuScraper {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "search | detail | download",
-      },
-    });
-  }
-  const scraper = new SamehadakuScraper();
-  try {
-    let result;
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: `Missing required field: query (required for ${action})`,
-          });
-        }
-        result = await scraper[action](params);
-        break;
-      case "detail":
-        if (!params.url) {
-          return res.status(400).json({
-            error: `Missing required field: url (required for ${action})`,
-          });
-        }
-        result = await scraper[action](params);
-        break;
-      case "download":
-        if (!params.url) {
-          return res.status(400).json({
-            error: `Missing required field: url (required for ${action})`,
-          });
-        }
-        result = await scraper[action](params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: search | detail | download`,
-        });
+export default {
+  name: "samehadaku-v1",
+  aliases: [],
+  description: "Samehadaku V1 (sumber: samehadaku.now)",
+  category: "anime",
+  example: "/api/anime/samehadaku/v1?action=search",
+  required: ["action"],
+  optional: ["query", "url"],
+  options: { action: ["search", "detail", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/anime/samehadaku/v1",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "search | detail | download",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const scraper = new SamehadakuScraper();
+    try {
+      let result;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: `Missing required field: query (required for ${action})`,
+            });
+          }
+          result = await scraper[action](params);
+          break;
+        case "detail":
+          if (!params.url) {
+            return res.status(400).json({
+              error: `Missing required field: url (required for ${action})`,
+            });
+          }
+          result = await scraper[action](params);
+          break;
+        case "download":
+          if (!params.url) {
+            return res.status(400).json({
+              error: `Missing required field: url (required for ${action})`,
+            });
+          }
+          result = await scraper[action](params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: search | detail | download`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

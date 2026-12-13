@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
 class NueLink {
@@ -50,24 +48,32 @@ class NueLink {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const nueLink = new NueLink();
-  try {
-    if (!params.prompt) {
-      return res.status(400).json({
-        error: "Missing required parameters: prompt",
+export default {
+  name: "txt2img-nuelink",
+  aliases: [],
+  description: "Txt2img Nuelink (sumber: nuelink.com)",
+  category: "ai",
+  example: "/api/ai/txt2img/nuelink",
+  required: [],
+  optional: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/nuelink",
+  async execute({ req, res, ...params }) {
+    const nueLink = new NueLink();
+    try {
+      if (!params.prompt) {
+        return res.status(400).json({
+          error: "Missing required parameters: prompt",
+        });
+      }
+      const result = await nueLink.generate(params);
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(result);
+    } catch (error) {
+      console.error("Request failed:", error);
+      return res.status(500).json({
+        error: error.message,
       });
     }
-    const result = await nueLink.generate(params);
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(result);
-  } catch (error) {
-    console.error("Request failed:", error);
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import https from "https";
 import CryptoJS from "crypto-js";
@@ -159,22 +157,29 @@ class WhatsClient {
     throw error;
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.tool) {
-    return res.status(400).json({
-      error: "Tool are required",
-    });
-  }
-  try {
-    const client = new WhatsClient();
-    const response = await client.run(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "whatsapp",
+  aliases: [],
+  description: "Whatsapp (sumber: graph.whatsapp.com)",
+  category: "tools",
+  example: "/api/tools/whatsapp?tool=test",
+  required: ["tool"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/whatsapp",
+  async execute({ req, res, ...params }) {
+    if (!params.tool) {
+      return res.status(400).json({
+        error: "Tool are required",
+      });
+    }
+    try {
+      const client = new WhatsClient();
+      const response = await client.run(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class Shopee {
@@ -38,24 +36,32 @@ class Shopee {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query.url : req.body.url;
-  if (!params.url) {
-    return res.status(400).json({
-      error: "URL tidak valid.",
-    });
-  }
-  const extractor = new Shopee();
-  try {
-    const result = await extractor.download(params);
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error(`Handler error: ${error.message}`);
-    return res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "shopee",
+  aliases: [],
+  description: "Endpoint Shopee",
+  category: "download",
+  example: "/api/download/shopee?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/shopee",
+  async execute({ req, res }) {
+    const params = req.method === "GET" ? req.query.url : req.body.url;
+    if (!params.url) {
+      return res.status(400).json({
+        error: "URL tidak valid.",
+      });
+    }
+    const extractor = new Shopee();
+    try {
+      const result = await extractor.download(params);
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error(`Handler error: ${error.message}`);
+      return res.status(500).json({
+        success: false,
+        error: error.message,
+      });
+    }
+  },
+};

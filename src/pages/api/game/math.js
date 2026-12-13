@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 const modes = {
   noob: [-3, 3, -3, 3, "+-", 15e3, 10],
   easy: [-10, 10, -10, 10, "*/+-", 2e4, 40],
@@ -44,12 +42,20 @@ function genMath(mode) {
     result: result,
   };
 }
-async function handler(req, res) {
-  const { level } = req.method === "GET" ? req.query : req.body;
-  const levels = Object.keys(modes);
-  const randomLevel = level && levels.includes(level) ? level : pickRandom(levels);
-  const mathProblem = genMath(randomLevel);
-  return res.status(200).json(mathProblem);
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "math",
+  aliases: [],
+  description: "Endpoint Math",
+  category: "game",
+  example: "/api/game/math",
+  required: [],
+  optional: ["level"],
+  methods: ["GET", "POST"],
+  path: "/api/game/math",
+  async execute({ level, req, res }) {
+    const levels = Object.keys(modes);
+    const randomLevel = level && levels.includes(level) ? level : pickRandom(levels);
+    const mathProblem = genMath(randomLevel);
+    return res.status(200).json(mathProblem);
+  },
+};

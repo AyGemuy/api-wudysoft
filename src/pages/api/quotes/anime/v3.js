@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class AnimeQuotes {
   constructor() {
@@ -27,17 +25,25 @@ class AnimeQuotes {
     }
   }
 }
-async function handler(req, res) {
-  const quote = new AnimeQuotes();
-  try {
-    const result = await quote.getQuote();
-    return res.status(200).json(result);
-  } catch (err) {
-    res.status(500).json({
-      error: "Failed to fetch anime quotes",
-      message: err.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "anime-v3",
+  aliases: [],
+  description: "Anime V3 (sumber: animequotes.ncoll-central.com)",
+  category: "quotes",
+  example: "/api/quotes/anime/v3",
+  required: [],
+  methods: ["GET"],
+  path: "/api/quotes/anime/v3",
+  async execute({ req, res }) {
+    const quote = new AnimeQuotes();
+    try {
+      const result = await quote.getQuote();
+      return res.status(200).json(result);
+    } catch (err) {
+      res.status(500).json({
+        error: "Failed to fetch anime quotes",
+        message: err.message,
+      });
+    }
+  },
+};

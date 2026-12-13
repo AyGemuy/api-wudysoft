@@ -1,8 +1,8 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
-import crypto from "crypto";
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 class GalaxyAI {
   constructor() {
     this.uid = null;
@@ -65,11 +65,10 @@ class GalaxyAI {
           b = Buffer.from(m[2], "base64");
           n = `${crypto.randomBytes(8).toString("hex")}.${t.split("/")[1] || "jpg"}`;
         } else {
-          const fs = await import("fs").catch(() => null);
-          if (fs?.existsSync?.(inp)) {
+          if (fs.existsSync(inp)) {
             console.log(`[PROCESS] Reading file from local path: ${inp}`);
             b = fs.readFileSync(inp);
-            n = (await import("path")).basename(inp);
+            n = path.basename(inp);
           } else {
             console.log("[PROCESS] Interpreting string as raw Base64 data...");
             b = Buffer.from(inp, "base64");
@@ -276,18 +275,25 @@ class GalaxyAI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const api = new GalaxyAI();
-  try {
-    const data = await api.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "translapp",
+  aliases: [],
+  description: "Translapp (sumber: translapp.info)",
+  category: "ai",
+  example: "/api/ai/translapp",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/translapp",
+  async execute({ req, res, ...params }) {
+    const api = new GalaxyAI();
+    try {
+      const data = await api.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

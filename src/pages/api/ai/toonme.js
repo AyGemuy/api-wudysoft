@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import { randomUUID } from "crypto";
@@ -288,83 +286,91 @@ class ToonMaker {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const available_actions = ["models", "styles", "txt2img", "img2img", "txt2vid", "img2vid", "status"];
-  if (!action) {
-    return res.status(400).json({
-      status: "error",
-      error: "Action parameter is required",
-      available_actions: available_actions,
-    });
-  }
-  const api = new ToonMaker();
-  try {
-    let response;
-    switch (action.toLowerCase()) {
-      case "models":
-        response = await api.models(params);
-        break;
-      case "styles":
-        response = await api.styles(params);
-        break;
-      case "txt2img":
-        if (!params.prompt)
-          return res.status(400).json({
-            status: "error",
-            error: "prompt is required",
-          });
-        response = await api.txt2img(params);
-        break;
-      case "img2img":
-        if (!params.img)
-          return res.status(400).json({
-            status: "error",
-            error: "img (URL/Base64) is required",
-          });
-        response = await api.img2img(params);
-        break;
-      case "txt2vid":
-        if (!params.prompt)
-          return res.status(400).json({
-            status: "error",
-            error: "prompt is required",
-          });
-        response = await api.txt2vid(params);
-        break;
-      case "img2vid":
-        if (!params.img || !params.prompt) {
-          return res.status(400).json({
-            status: "error",
-            error: "img and prompt are required",
-          });
-        }
-        response = await api.img2vid(params);
-        break;
-      case "status":
-        if (!params.jobId)
-          return res.status(400).json({
-            status: "error",
-            error: "jobId is required",
-          });
-        response = await api.status(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: "error",
-          error: `Unknown action: ${action}`,
-          available_actions: available_actions,
-        });
+export default {
+  name: "toonme",
+  aliases: [],
+  description: "Toonme (sumber: new-maketoon-754894832194.europe-west1.run.app)",
+  category: "ai",
+  example: "/api/ai/toonme?action=test",
+  required: ["action"],
+  optional: ["prompt", "img", "jobId"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/toonme",
+  async execute({ action, req, res, ...params }) {
+    const available_actions = ["models", "styles", "txt2img", "img2img", "txt2vid", "img2vid", "status"];
+    if (!action) {
+      return res.status(400).json({
+        status: "error",
+        error: "Action parameter is required",
+        available_actions: available_actions,
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[API Error] ${action}:`, error.message);
-    return res.status(500).json({
-      status: "error",
-      action: action,
-      error: error.message || "Internal server error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new ToonMaker();
+    try {
+      let response;
+      switch (action.toLowerCase()) {
+        case "models":
+          response = await api.models(params);
+          break;
+        case "styles":
+          response = await api.styles(params);
+          break;
+        case "txt2img":
+          if (!params.prompt)
+            return res.status(400).json({
+              status: "error",
+              error: "prompt is required",
+            });
+          response = await api.txt2img(params);
+          break;
+        case "img2img":
+          if (!params.img)
+            return res.status(400).json({
+              status: "error",
+              error: "img (URL/Base64) is required",
+            });
+          response = await api.img2img(params);
+          break;
+        case "txt2vid":
+          if (!params.prompt)
+            return res.status(400).json({
+              status: "error",
+              error: "prompt is required",
+            });
+          response = await api.txt2vid(params);
+          break;
+        case "img2vid":
+          if (!params.img || !params.prompt) {
+            return res.status(400).json({
+              status: "error",
+              error: "img and prompt are required",
+            });
+          }
+          response = await api.img2vid(params);
+          break;
+        case "status":
+          if (!params.jobId)
+            return res.status(400).json({
+              status: "error",
+              error: "jobId is required",
+            });
+          response = await api.status(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: "error",
+            error: `Unknown action: ${action}`,
+            available_actions: available_actions,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[API Error] ${action}:`, error.message);
+      return res.status(500).json({
+        status: "error",
+        action: action,
+        error: error.message || "Internal server error",
+      });
+    }
+  },
+};

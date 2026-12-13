@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const headers = {
   accept: "application/json, text/plain, */*",
@@ -60,27 +58,35 @@ async function startUpscaling(imageUrl) {
     throw new Error("Failed to upscale image");
   }
 }
-async function handler(req, res) {
-  if (req.method === "GET" || req.method === "POST") {
-    const { url } = req.method === "GET" ? req.query : req.body;
-    if (!url) {
-      return res.status(400).json({
-        error: "Image URL is required",
+export default {
+  name: "upscale-v2",
+  aliases: [],
+  description: "Upscale V2 (sumber: pica-ai.com)",
+  category: "tools",
+  example: "/api/tools/upscale/v2",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/tools/upscale/v2",
+  async execute({ req, res }) {
+    if (req.method === "GET" || req.method === "POST") {
+      const { url } = req.method === "GET" ? req.query : req.body;
+      if (!url) {
+        return res.status(400).json({
+          error: "Image URL is required",
+        });
+      }
+      try {
+        const result = await startUpscaling(url);
+        return res.status(200).json(result);
+      } catch (error) {
+        return res.status(500).json({
+          error: error.message,
+        });
+      }
+    } else {
+      res.status(405).json({
+        error: "Method Not Allowed",
       });
     }
-    try {
-      const result = await startUpscaling(url);
-      return res.status(200).json(result);
-    } catch (error) {
-      return res.status(500).json({
-        error: error.message,
-      });
-    }
-  } else {
-    res.status(405).json({
-      error: "Method Not Allowed",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

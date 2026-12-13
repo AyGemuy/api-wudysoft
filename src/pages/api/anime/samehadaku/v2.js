@@ -1,9 +1,7 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import https from "https";
 import * as cheerio from "cheerio";
-import { FormData } from "formdata-node";
+import { FormData } from "@/utils/form";
 class Samehadaku {
   constructor() {
     this.BASE_URL = "https://samehadaku.mba";
@@ -188,40 +186,48 @@ class Samehadaku {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { method } = req;
-    const samehadaku = new Samehadaku();
-    const { query, action, url } = method === "GET" ? req.query : req.body;
-    let data;
-    switch (action) {
-      case "search":
-        data = await samehadaku.search(query);
-        break;
-      case "latest":
-        data = await samehadaku.latest();
-        break;
-      case "release":
-        data = await samehadaku.release();
-        break;
-      case "detail":
-        data = await samehadaku.detail(url);
-        break;
-      case "download":
-        data = await samehadaku.download(url);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action parameter",
-        });
+export default {
+  name: "samehadaku-v2",
+  aliases: [],
+  description: "Samehadaku V2 (sumber: samehadaku.mba)",
+  category: "anime",
+  example: "/api/anime/samehadaku/v2",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/anime/samehadaku/v2",
+  async execute({ req, res }) {
+    try {
+      const { method } = req;
+      const samehadaku = new Samehadaku();
+      const { query, action, url } = method === "GET" ? req.query : req.body;
+      let data;
+      switch (action) {
+        case "search":
+          data = await samehadaku.search(query);
+          break;
+        case "latest":
+          data = await samehadaku.latest();
+          break;
+        case "release":
+          data = await samehadaku.release();
+          break;
+        case "detail":
+          data = await samehadaku.detail(url);
+          break;
+        case "download":
+          data = await samehadaku.download(url);
+          break;
+        default:
+          return res.status(400).json({
+            error: "Invalid action parameter",
+          });
+      }
+      return res.status(200).json(data);
+    } catch (error) {
+      console.error("Handler error:", error);
+      return res.status(500).json({
+        error: error.message,
+      });
     }
-    return res.status(200).json(data);
-  } catch (error) {
-    console.error("Handler error:", error);
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

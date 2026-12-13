@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import crypto from "crypto";
@@ -583,72 +581,80 @@ class EmojiService {
     }
   }
 }
-async function handler(req, res) {
-  const params = req?.method === "GET" ? req?.query || {} : req?.body || {};
-  const query = params?.query || params?.emoji;
-  const action = (params?.action || params?.type || "").toLowerCase().trim();
-  if (!["toptags", "top_tags", "events", "upcoming_events", "footer"].includes(action) && !query && !params?.url) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'query' atau 'emoji' diperlukan.",
-    });
-  }
-  const api = new EmojiService();
-  try {
-    let data;
-    switch (action) {
-      case "toptags":
-      case "top_tags":
-        data = await api.topTags(params);
-        break;
-      case "events":
-      case "upcoming_events":
-        data = await api.upcomingEvents(params);
-        break;
-      case "footer":
-        data = await api.footer(params);
-        break;
-      case "search":
-        data = await api.search({
-          emoji: query,
-          ...params,
-        });
-        break;
-      case "kitchen":
-      case "mashup":
-        if (!params?.target && !params?.emoji2) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'target' atau 'emoji2' diperlukan untuk mashup Emoji Kitchen.",
+export default {
+  name: "emoji",
+  aliases: [],
+  description: "Emoji (sumber: emojipedia.org)",
+  category: "search",
+  example: "/api/search/emoji",
+  required: [],
+  methods: ["GET"],
+  path: "/api/search/emoji",
+  async execute({ req, res }) {
+    const params = req?.method === "GET" ? req?.query || {} : req?.body || {};
+    const query = params?.query || params?.emoji;
+    const action = (params?.action || params?.type || "").toLowerCase().trim();
+    if (!["toptags", "top_tags", "events", "upcoming_events", "footer"].includes(action) && !query && !params?.url) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'query' atau 'emoji' diperlukan.",
+      });
+    }
+    const api = new EmojiService();
+    try {
+      let data;
+      switch (action) {
+        case "toptags":
+        case "top_tags":
+          data = await api.topTags(params);
+          break;
+        case "events":
+        case "upcoming_events":
+          data = await api.upcomingEvents(params);
+          break;
+        case "footer":
+          data = await api.footer(params);
+          break;
+        case "search":
+          data = await api.search({
+            emoji: query,
+            ...params,
           });
-        }
-        data = await api.emojiKitchen({
-          emoji1: query,
-          emoji2: params?.target || params?.emoji2,
-          ...params,
-        });
-        break;
-      default:
-        data = await api.getEmojiData({
-          type: params?.type || "emojipedia",
-          query: query,
-          target: params?.target || params?.emoji2,
-          url: params?.url,
-          ...params,
-        });
-        break;
+          break;
+        case "kitchen":
+        case "mashup":
+          if (!params?.target && !params?.emoji2) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'target' atau 'emoji2' diperlukan untuk mashup Emoji Kitchen.",
+            });
+          }
+          data = await api.emojiKitchen({
+            emoji1: query,
+            emoji2: params?.target || params?.emoji2,
+            ...params,
+          });
+          break;
+        default:
+          data = await api.getEmojiData({
+            type: params?.type || "emojipedia",
+            query: query,
+            target: params?.target || params?.emoji2,
+            url: params?.url,
+            ...params,
+          });
+          break;
+      }
+      if (data?.status === false) {
+        return res.status(400).json(data);
+      }
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error?.message || "Terjadi kesalahan saat memproses request";
+      return res.status(500).json({
+        status: false,
+        error: errorMessage,
+      });
     }
-    if (data?.status === false) {
-      return res.status(400).json(data);
-    }
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error?.message || "Terjadi kesalahan saat memproses request";
-    return res.status(500).json({
-      status: false,
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

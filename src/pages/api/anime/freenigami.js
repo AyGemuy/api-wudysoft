@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class MangaAPI {
   constructor() {
@@ -76,56 +74,65 @@ class MangaAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: 'Paramenter "action" wajib ada.',
-      required: {
-        action: "search | detail | download",
-      },
-    });
-  }
-  const mangaApi = new MangaAPI();
-  try {
-    let result;
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: `Paramenter "query" wajib ada untuk aksi "${action}".`,
-          });
-        }
-        result = await mangaApi.search(params);
-        break;
-      case "detail":
-        if (!params.mangaId) {
-          return res.status(400).json({
-            error: `Paramenter "mangaId" wajib ada untuk aksi "${action}".`,
-          });
-        }
-        result = await mangaApi.detail(params);
-        break;
-      case "download":
-        if (!params.mangaId || !params.chapterId) {
-          return res.status(400).json({
-            error: `Paramenter "mangaId" dan "chapterId" wajib ada untuk aksi "${action}".`,
-          });
-        }
-        result = await mangaApi.download(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Aksi tidak valid: "${action}". Aksi yang diizinkan: "search", "detail", "download".`,
-        });
+export default {
+  name: "freenigami",
+  aliases: [],
+  description: "Freenigami (sumber: freenigami.vercel.app)",
+  category: "anime",
+  example: "/api/anime/freenigami?action=search",
+  required: ["action"],
+  optional: ["query", "mangaId", "chapterId"],
+  options: { action: ["search", "detail", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/anime/freenigami",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: 'Paramenter "action" wajib ada.',
+        required: {
+          action: "search | detail | download",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("API Error:", error.message);
-    return res.status(500).json({
-      error: `Terjadi kesalahan internal server: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const mangaApi = new MangaAPI();
+    try {
+      let result;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: `Paramenter "query" wajib ada untuk aksi "${action}".`,
+            });
+          }
+          result = await mangaApi.search(params);
+          break;
+        case "detail":
+          if (!params.mangaId) {
+            return res.status(400).json({
+              error: `Paramenter "mangaId" wajib ada untuk aksi "${action}".`,
+            });
+          }
+          result = await mangaApi.detail(params);
+          break;
+        case "download":
+          if (!params.mangaId || !params.chapterId) {
+            return res.status(400).json({
+              error: `Paramenter "mangaId" dan "chapterId" wajib ada untuk aksi "${action}".`,
+            });
+          }
+          result = await mangaApi.download(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Aksi tidak valid: "${action}". Aksi yang diizinkan: "search", "detail", "download".`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("API Error:", error.message);
+      return res.status(500).json({
+        error: `Terjadi kesalahan internal server: ${error.message}`,
+      });
+    }
+  },
+};

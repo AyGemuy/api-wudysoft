@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import SpoofHead from "@/lib/spoof-head";
 class ImageDescriber {
@@ -48,25 +46,35 @@ class ImageDescriber {
     }
   }
 }
-async function handler(req, res) {
-  const {
+export default {
+  name: "img2prompt-v1",
+  aliases: [],
+  description: "Img2prompt V1 (sumber: chat-mentor.com)",
+  category: "ai",
+  example: "/api/ai/img2prompt/v1?imageUrl=https%3A%2F%2Fexample.com",
+  required: ["imageUrl"],
+  optional: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/img2prompt/v1",
+  async execute({
     url: imageUrl,
     prompt = "describing the image below for image generation. Focus on essential details for accurate results.",
-  } = req.method === "GET" ? req.query : req.body;
-  if (!imageUrl) {
-    return res.status(400).json({
-      error: "Paramenter url harus diisi!",
-    });
-  }
-  const describer = new ImageDescriber();
-  try {
-    const result = await describer.describeImage(imageUrl, prompt);
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: "Terjadi kesalahan dalam proses deskripsi gambar.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    req,
+    res,
+  }) {
+    if (!imageUrl) {
+      return res.status(400).json({
+        error: "Paramenter url harus diisi!",
+      });
+    }
+    const describer = new ImageDescriber();
+    try {
+      const result = await describer.describeImage(imageUrl, prompt);
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: "Terjadi kesalahan dalam proses deskripsi gambar.",
+      });
+    }
+  },
+};

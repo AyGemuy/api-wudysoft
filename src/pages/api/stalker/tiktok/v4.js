@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
 import * as cheerio from "cheerio";
@@ -43,25 +41,32 @@ class PicukiProfile {
     }
   }
 }
-async function handler(req, res) {
-  const { query } = req.method === "GET" ? req.query : req.body;
-  if (!query) {
-    return res.status(400).json({
-      message: "query is required.",
-    });
-  }
-  const picukiProfile = new PicukiProfile();
-  try {
-    const result = await picukiProfile.getProfileData(query);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: "Failed to fetch data",
-      details: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "tiktok-v4",
+  aliases: [],
+  description: "Tiktok V4 (sumber: picuki.com)",
+  category: "stalker",
+  example: "/api/stalker/tiktok/v4?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/stalker/tiktok/v4",
+  async execute({ query, req, res }) {
+    if (!query) {
+      return res.status(400).json({
+        message: "query is required.",
+      });
+    }
+    const picukiProfile = new PicukiProfile();
+    try {
+      const result = await picukiProfile.getProfileData(query);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: "Failed to fetch data",
+        details: error.message,
+      });
+    }
+  },
+};

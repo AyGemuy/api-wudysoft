@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { Blob, FormData } from "formdata-node";
+import { Blob, FormData } from "@/utils/form";
 class ImageConverterMkII {
   constructor(orbitalAddress = "https://imagetopdf.com/") {
     this.orbitalAddress = orbitalAddress;
@@ -203,30 +201,39 @@ class ImageConverterMkII {
     }
   }
 }
-async function handler(req, res) {
-  let imageUrls;
-  if (req.method === "GET") {
-    const { images } = req.method === "GET" ? req.query : req.body;
-    if (!images) {
-      return res.status(400).json({
-        error: "No image URLs provided",
+export default {
+  name: "img2pdf-v3",
+  aliases: [],
+  description: "Img2pdf V3 (sumber: imagetopdf.com)",
+  category: "tools",
+  example: "/api/tools/img2pdf/v3",
+  required: [],
+  optional: ["images"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/img2pdf/v3",
+  async execute({ req, res }) {
+    let imageUrls;
+    if (req.method === "GET") {
+      const { images } = req.method === "GET" ? req.query : req.body;
+      if (!images) {
+        return res.status(400).json({
+          error: "No image URLs provided",
+        });
+      }
+      imageUrls = images.split(",").map((url) => url.trim());
+    } else if (req.method === "POST") {
+      imageUrls = Array.isArray(req.body?.images) ? req.body.images : [req.body?.images];
+    }
+    try {
+      const converterMkII = new ImageConverterMkII();
+      const downloadLink = await converterMkII.buildPdf(imageUrls);
+      return res.status(200).json({
+        url: downloadLink,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
     }
-    imageUrls = images.split(",").map((url) => url.trim());
-  } else if (req.method === "POST") {
-    imageUrls = Array.isArray(req.body?.images) ? req.body.images : [req.body?.images];
-  }
-  try {
-    const converterMkII = new ImageConverterMkII();
-    const downloadLink = await converterMkII.buildPdf(imageUrls);
-    return res.status(200).json({
-      url: downloadLink,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

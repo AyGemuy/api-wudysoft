@@ -1,6 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
-import fetch from "node-fetch";
 import FormData from "form-data";
 import PROMPT from "@/config/ai-prompt";
 const API_KEY = "AIzaSyDy2K9LXI3-DmvqdaW6F55DpmO9D7MR9YU";
@@ -177,23 +174,30 @@ class MorphAI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.imageUrl) {
-    return res.status(400).json({
-      error: "Input 'imageUrl' wajib diisi.",
-    });
-  }
-  try {
-    const api = new MorphAI();
-    const response = await api.generate(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error("Terjadi kesalahan pada API:", error);
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "img2img-gen-v15",
+  aliases: [],
+  description: "Img2img Gen V15 (sumber: api.getmorphai.com)",
+  category: "ai",
+  example: "/api/ai/img2img/gen/v15?imageUrl=https%3A%2F%2Fexample.com",
+  required: ["imageUrl"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/img2img/gen/v15",
+  async execute({ req, res, ...params }) {
+    if (!params.imageUrl) {
+      return res.status(400).json({
+        error: "Input 'imageUrl' wajib diisi.",
+      });
+    }
+    try {
+      const api = new MorphAI();
+      const response = await api.generate(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error("Terjadi kesalahan pada API:", error);
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

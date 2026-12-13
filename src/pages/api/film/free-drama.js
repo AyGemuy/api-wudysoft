@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class FreeDrama {
@@ -820,136 +818,164 @@ class FreeDrama {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = [
-    "session",
-    "refresh_token",
-    "config",
-    "home",
-    "detail",
-    "autoplay",
-    "more_like",
-    "for_you",
-    "recommend",
-    "episode",
-    "crew",
-    "rewards",
-    "claim_reward",
-    "daily_reward",
-    "search",
-    "update_settings",
-    "download",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          session: "/?action=session&firebase_token=...",
-          refresh_token: "/?action=refresh_token&refresh_token=...",
-          config: "/?action=config&token=...",
-          home: "/?action=home&token=...&page=1",
-          detail: "/?action=detail&token=...&channel_id=276857",
-          search: "/?action=search&token=...&q=guard",
-          update_settings: '/?action=update_settings&token=...&settings={"audio-quality":"Auto"}',
-          download: "/?action=download&url=https://media.cdn.kukufm.com/video-episode/.../480p.m3u8",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new FreeDrama();
-  let response;
-  try {
-    switch (action) {
-      case "session":
-        response = await api.session(params);
-        break;
-      case "refresh_token":
-        response = await api.refreshToken(params);
-        break;
-      case "config":
-        response = await api.config(params);
-        break;
-      case "home":
-        response = await api.home(params);
-        break;
-      case "detail":
-        response = await api.detail(params);
-        break;
-      case "autoplay":
-        response = await api.autoplay(params);
-        break;
-      case "more_like":
-        response = await api.more_like(params);
-        break;
-      case "for_you":
-        response = await api.for_you(params);
-        break;
-      case "recommend":
-        response = await api.recommend(params);
-        break;
-      case "episode":
-        response = await api.episode(params);
-        break;
-      case "crew":
-        response = await api.crew(params);
-        break;
-      case "rewards":
-        response = await api.rewards(params);
-        break;
-      case "claim_reward":
-        response = await api.claim_reward(params);
-        break;
-      case "daily_reward":
-        response = await api.daily_reward(params);
-        break;
-      case "search":
-        response = await api.search(params);
-        break;
-      case "update_settings":
-        response = await api.update_settings(params);
-        break;
-      case "download":
-        response = await api.download(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action '${action}' tidak dikenali.`,
-        });
-    }
-    if (!response || !response.status) {
-      return res.status(502).json({
+export default {
+  name: "free-drama",
+  aliases: [],
+  description: "Free Drama (sumber: api.kukufm.com)",
+  category: "film",
+  example: "/api/film/free-drama?action=session",
+  required: ["action"],
+  options: {
+    action: [
+      "session",
+      "refresh_token",
+      "config",
+      "home",
+      "detail",
+      "autoplay",
+      "more_like",
+      "for_you",
+      "recommend",
+      "episode",
+      "crew",
+      "rewards",
+      "claim_reward",
+      "daily_reward",
+      "search",
+      "update_settings",
+      "download",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/film/free-drama",
+  async execute({ action, req, res, ...params }) {
+    const validActions = [
+      "session",
+      "refresh_token",
+      "config",
+      "home",
+      "detail",
+      "autoplay",
+      "more_like",
+      "for_you",
+      "recommend",
+      "episode",
+      "crew",
+      "rewards",
+      "claim_reward",
+      "daily_reward",
+      "search",
+      "update_settings",
+      "download",
+    ];
+    if (!action) {
+      return res.status(400).json({
         status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            session: "/?action=session&firebase_token=...",
+            refresh_token: "/?action=refresh_token&refresh_token=...",
+            config: "/?action=config&token=...",
+            home: "/?action=home&token=...&page=1",
+            detail: "/?action=detail&token=...&channel_id=276857",
+            search: "/?action=search&token=...&q=guard",
+            update_settings: '/?action=update_settings&token=...&settings={"audio-quality":"Auto"}',
+            download: "/?action=download&url=https://media.cdn.kukufm.com/video-episode/.../480p.m3u8",
+          },
+        },
+      });
+    }
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new FreeDrama();
+    let response;
+    try {
+      switch (action) {
+        case "session":
+          response = await api.session(params);
+          break;
+        case "refresh_token":
+          response = await api.refreshToken(params);
+          break;
+        case "config":
+          response = await api.config(params);
+          break;
+        case "home":
+          response = await api.home(params);
+          break;
+        case "detail":
+          response = await api.detail(params);
+          break;
+        case "autoplay":
+          response = await api.autoplay(params);
+          break;
+        case "more_like":
+          response = await api.more_like(params);
+          break;
+        case "for_you":
+          response = await api.for_you(params);
+          break;
+        case "recommend":
+          response = await api.recommend(params);
+          break;
+        case "episode":
+          response = await api.episode(params);
+          break;
+        case "crew":
+          response = await api.crew(params);
+          break;
+        case "rewards":
+          response = await api.rewards(params);
+          break;
+        case "claim_reward":
+          response = await api.claim_reward(params);
+          break;
+        case "daily_reward":
+          response = await api.daily_reward(params);
+          break;
+        case "search":
+          response = await api.search(params);
+          break;
+        case "update_settings":
+          response = await api.update_settings(params);
+          break;
+        case "download":
+          response = await api.download(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action '${action}' tidak dikenali.`,
+          });
+      }
+      if (!response || !response.status) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          ...response,
+        });
+      }
+      return res.status(200).json({
+        status: true,
         action: action,
         ...response,
       });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        action: action,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error.message || "Unknown Error",
+      });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      action: action,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

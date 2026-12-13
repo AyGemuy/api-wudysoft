@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import * as cfg from "@/config/api";
@@ -536,25 +534,33 @@ class Kodepos {
     return result;
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const kode = params.kode || null;
-  const index = params.index ? parseInt(params.index) : null;
-  const detail = params.detail ? parseInt(params.detail) : null;
-  try {
-    const kodepos = new Kodepos();
-    const response = await kodepos.search({
-      kode: kode,
-      index: index,
-      detail: detail,
-    });
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "kodepos",
+  aliases: [],
+  description: "Kodepos (sumber: m.nomor.net)",
+  category: "info",
+  example: "/api/info/kodepos",
+  required: [],
+  optional: ["kode", "index", "detail"],
+  methods: ["GET", "POST"],
+  path: "/api/info/kodepos",
+  async execute({ req, res, ...params }) {
+    const kode = params.kode || null;
+    const index = params.index ? parseInt(params.index) : null;
+    const detail = params.detail ? parseInt(params.detail) : null;
+    try {
+      const kodepos = new Kodepos();
+      const response = await kodepos.search({
+        kode: kode,
+        index: index,
+        detail: detail,
+      });
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

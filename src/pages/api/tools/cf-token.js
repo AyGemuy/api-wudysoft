@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class TurnstileSolver {
   constructor() {
@@ -115,18 +113,25 @@ class TurnstileSolver {
     };
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const api = new TurnstileSolver();
-  try {
-    const data = await api.solve(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "cf-token",
+  aliases: [],
+  description: "Cf Token (sumber: shannz.zone.id)",
+  category: "tools",
+  example: "/api/tools/cf-token",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/tools/cf-token",
+  async execute({ req, res, ...params }) {
+    const api = new TurnstileSolver();
+    try {
+      const data = await api.solve(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

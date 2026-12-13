@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import CryptoJS from "crypto-js";
 import * as cfg from "@/config/api";
@@ -286,22 +284,29 @@ class RunnerAI {
     return finalResult;
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "Prompt are required",
-    });
-  }
-  try {
-    const authService = new RunnerAI();
-    const response = await authService.chat(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "runner-ai",
+  aliases: [],
+  description: "Runner Ai (sumber: xfpeslqxrhptqnahqtrh.supabase.co)",
+  category: "ai",
+  example: "/api/ai/runner-ai?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/runner-ai",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "Prompt are required",
+      });
+    }
+    try {
+      const authService = new RunnerAI();
+      const response = await authService.chat(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

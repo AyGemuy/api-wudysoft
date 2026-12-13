@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as $db from "@/db";
 import * as gm from "@/db/repos/games";
 const akiSession = gm.akinatorV1;
@@ -379,213 +377,222 @@ class Akinator {
     console.log("Game state restored.");
   }
 }
-async function handler(req, res) {
-  const { action, id, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required.",
-    });
-  }
-  await $db.open();
-  try {
-    let response;
-    let sessionData;
-    switch (action) {
-      case "region":
-        return res.status(200).json({
-          region: supportedRegions,
-        });
-      case "start":
-        const aki = new Akinator(params.region || "id");
-        response = await aki.create();
-        sessionData = await akiSession.create({
-          session: aki.session,
-          signature: aki.signature,
-          step: aki.currentStep,
-          progression: aki.progression,
-          region: params.region || "id",
-          gameState: {
-            cookieJar: Object.fromEntries(aki.cookieJar),
-            finished: false,
-          },
-        });
-        return res.status(200).json({
-          id: sessionData._id.toString(),
-          ...response,
-        });
-      case "step":
-        if (!id || !params.hasOwnProperty("answer")) {
-          return res.status(400).json({
-            error: "id and answer are required for answer.",
-          });
-        }
-        sessionData = await akiSession.getById(id);
-        if (!sessionData) {
-          return res.status(404).json({
-            error: "Session not found.",
-          });
-        }
-        const akiAnswer = new Akinator(sessionData.region);
-        akiAnswer.session = sessionData.session;
-        akiAnswer.signature = sessionData.signature;
-        akiAnswer.currentStep = sessionData.step;
-        akiAnswer.progression = sessionData.progression;
-        if (sessionData.gameState.cookieJar) {
-          akiAnswer.cookieJar = new Map(Object.entries(sessionData.gameState.cookieJar));
-        }
-        response = await akiAnswer.step({
-          answer: parseInt(params.answer),
-        });
-        sessionData.session = akiAnswer.session;
-        sessionData.signature = akiAnswer.signature;
-        sessionData.step = akiAnswer.currentStep;
-        sessionData.progression = akiAnswer.progression;
-        sessionData.gameState.cookieJar = Object.fromEntries(akiAnswer.cookieJar);
-        sessionData.gameState.finished = response.finished || false;
-        sessionData.updatedAt = new Date();
-        await akiSession.save(sessionData);
-        return res.status(200).json({
-          id: id,
-          ...response,
-        });
-      case "cancel":
-        if (!id) {
-          return res.status(400).json({
-            error: "id is required for cancel.",
-          });
-        }
-        sessionData = await akiSession.getById(id);
-        if (!sessionData) {
-          return res.status(404).json({
-            error: "Session not found.",
-          });
-        }
-        const akiCancel = new Akinator(sessionData.region);
-        akiCancel.session = sessionData.session;
-        akiCancel.signature = sessionData.signature;
-        akiCancel.currentStep = sessionData.step;
-        akiCancel.progression = sessionData.progression;
-        if (sessionData.gameState.cookieJar) {
-          akiCancel.cookieJar = new Map(Object.entries(sessionData.gameState.cookieJar));
-        }
-        response = await akiCancel.cancelAnswer();
-        sessionData.step = akiCancel.currentStep;
-        sessionData.progression = akiCancel.progression;
-        sessionData.gameState.cookieJar = Object.fromEntries(akiCancel.cookieJar);
-        sessionData.updatedAt = new Date();
-        await akiSession.save(sessionData);
-        return res.status(200).json({
-          id: id,
-          ...response,
-        });
-      case "continue":
-        if (!id) {
-          return res.status(400).json({
-            error: "id is required for continue.",
-          });
-        }
-        sessionData = await akiSession.getById(id);
-        if (!sessionData) {
-          return res.status(404).json({
-            error: "Session not found.",
-          });
-        }
-        const akiContinue = new Akinator(sessionData.region);
-        akiContinue.session = sessionData.session;
-        akiContinue.signature = sessionData.signature;
-        akiContinue.currentStep = sessionData.step;
-        akiContinue.progression = sessionData.progression;
-        if (sessionData.gameState.cookieJar) {
-          akiContinue.cookieJar = new Map(Object.entries(sessionData.gameState.cookieJar));
-        }
-        response = await akiContinue.continueGame();
-        sessionData.step = akiContinue.currentStep;
-        sessionData.progression = akiContinue.progression;
-        sessionData.gameState.cookieJar = Object.fromEntries(akiContinue.cookieJar);
-        sessionData.gameState.finished = false;
-        sessionData.updatedAt = new Date();
-        await akiSession.save(sessionData);
-        return res.status(200).json({
-          id: id,
-          ...response,
-        });
-      case "status":
-        if (!id) {
-          return res.status(400).json({
-            error: "id is required for status.",
-          });
-        }
-        sessionData = await akiSession.getById(id);
-        if (!sessionData) {
-          return res.status(404).json({
-            error: "Session not found.",
-          });
-        }
-        return res.status(200).json({
-          id: id,
-          session: sessionData.session,
-          step: sessionData.step,
-          progression: sessionData.progression,
-          region: sessionData.region,
-          finished: sessionData.gameState.finished,
-          createdAt: sessionData.createdAt,
-          updatedAt: sessionData.updatedAt,
-        });
-      case "delete":
-        if (!id) {
-          return res.status(400).json({
-            error: "id is required for delete.",
-          });
-        }
-        const deletedSession = await akiSession.deleteById(id);
-        if (!deletedSession) {
-          return res.status(404).json({
-            error: "Session not found.",
-          });
-        }
-        return res.status(200).json({
-          message: "Session deleted successfully.",
-          id: id,
-        });
-      case "list":
-        const page = parseInt(params.page) || 1;
-        const limit = parseInt(params.limit) || 10;
-        const skip = (page - 1) * limit;
-        const sessions = await akiSession.list({
-          sort: "updated",
-          dir: "desc",
-          skip: skip,
-          limit: limit,
-        });
-        const total = await akiSession.count();
-        return res.status(200).json({
-          sessions: sessions.map((session) => ({
-            id: session._id.toString(),
-            step: session.step,
-            progression: session.progression,
-            region: session.region,
-            finished: session.gameState.finished,
-            createdAt: session.createdAt,
-            updatedAt: session.updatedAt,
-          })),
-          pagination: {
-            page: page,
-            limit: limit,
-            total: total,
-            pages: Math.ceil(total / limit),
-          },
-        });
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Supported actions are 'region', 'start', 'step', 'cancel', 'continue', 'status', 'delete', and 'list'.`,
-        });
+export default {
+  name: "akinator-v1",
+  aliases: [],
+  description: "Endpoint Akinator V1",
+  category: "game",
+  example: "/api/game/akinator/v1?action=region",
+  required: ["action"],
+  optional: ["id", "region", "hasOwnProperty", "answer", "page", "limit"],
+  options: { action: ["region", "start", "step", "cancel"] },
+  methods: ["GET", "POST"],
+  path: "/api/game/akinator/v1",
+  async execute({ action, id, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action is required.",
+      });
     }
-  } catch (error) {
-    console.error("Akinator API Error:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    await $db.open();
+    try {
+      let response;
+      let sessionData;
+      switch (action) {
+        case "region":
+          return res.status(200).json({
+            region: supportedRegions,
+          });
+        case "start":
+          const aki = new Akinator(params.region || "id");
+          response = await aki.create();
+          sessionData = await akiSession.create({
+            session: aki.session,
+            signature: aki.signature,
+            step: aki.currentStep,
+            progression: aki.progression,
+            region: params.region || "id",
+            gameState: {
+              cookieJar: Object.fromEntries(aki.cookieJar),
+              finished: false,
+            },
+          });
+          return res.status(200).json({
+            id: sessionData._id.toString(),
+            ...response,
+          });
+        case "step":
+          if (!id || !params.hasOwnProperty("answer")) {
+            return res.status(400).json({
+              error: "id and answer are required for answer.",
+            });
+          }
+          sessionData = await akiSession.getById(id);
+          if (!sessionData) {
+            return res.status(404).json({
+              error: "Session not found.",
+            });
+          }
+          const akiAnswer = new Akinator(sessionData.region);
+          akiAnswer.session = sessionData.session;
+          akiAnswer.signature = sessionData.signature;
+          akiAnswer.currentStep = sessionData.step;
+          akiAnswer.progression = sessionData.progression;
+          if (sessionData.gameState.cookieJar) {
+            akiAnswer.cookieJar = new Map(Object.entries(sessionData.gameState.cookieJar));
+          }
+          response = await akiAnswer.step({
+            answer: parseInt(params.answer),
+          });
+          sessionData.session = akiAnswer.session;
+          sessionData.signature = akiAnswer.signature;
+          sessionData.step = akiAnswer.currentStep;
+          sessionData.progression = akiAnswer.progression;
+          sessionData.gameState.cookieJar = Object.fromEntries(akiAnswer.cookieJar);
+          sessionData.gameState.finished = response.finished || false;
+          sessionData.updatedAt = new Date();
+          await akiSession.save(sessionData);
+          return res.status(200).json({
+            id: id,
+            ...response,
+          });
+        case "cancel":
+          if (!id) {
+            return res.status(400).json({
+              error: "id is required for cancel.",
+            });
+          }
+          sessionData = await akiSession.getById(id);
+          if (!sessionData) {
+            return res.status(404).json({
+              error: "Session not found.",
+            });
+          }
+          const akiCancel = new Akinator(sessionData.region);
+          akiCancel.session = sessionData.session;
+          akiCancel.signature = sessionData.signature;
+          akiCancel.currentStep = sessionData.step;
+          akiCancel.progression = sessionData.progression;
+          if (sessionData.gameState.cookieJar) {
+            akiCancel.cookieJar = new Map(Object.entries(sessionData.gameState.cookieJar));
+          }
+          response = await akiCancel.cancelAnswer();
+          sessionData.step = akiCancel.currentStep;
+          sessionData.progression = akiCancel.progression;
+          sessionData.gameState.cookieJar = Object.fromEntries(akiCancel.cookieJar);
+          sessionData.updatedAt = new Date();
+          await akiSession.save(sessionData);
+          return res.status(200).json({
+            id: id,
+            ...response,
+          });
+        case "continue":
+          if (!id) {
+            return res.status(400).json({
+              error: "id is required for continue.",
+            });
+          }
+          sessionData = await akiSession.getById(id);
+          if (!sessionData) {
+            return res.status(404).json({
+              error: "Session not found.",
+            });
+          }
+          const akiContinue = new Akinator(sessionData.region);
+          akiContinue.session = sessionData.session;
+          akiContinue.signature = sessionData.signature;
+          akiContinue.currentStep = sessionData.step;
+          akiContinue.progression = sessionData.progression;
+          if (sessionData.gameState.cookieJar) {
+            akiContinue.cookieJar = new Map(Object.entries(sessionData.gameState.cookieJar));
+          }
+          response = await akiContinue.continueGame();
+          sessionData.step = akiContinue.currentStep;
+          sessionData.progression = akiContinue.progression;
+          sessionData.gameState.cookieJar = Object.fromEntries(akiContinue.cookieJar);
+          sessionData.gameState.finished = false;
+          sessionData.updatedAt = new Date();
+          await akiSession.save(sessionData);
+          return res.status(200).json({
+            id: id,
+            ...response,
+          });
+        case "status":
+          if (!id) {
+            return res.status(400).json({
+              error: "id is required for status.",
+            });
+          }
+          sessionData = await akiSession.getById(id);
+          if (!sessionData) {
+            return res.status(404).json({
+              error: "Session not found.",
+            });
+          }
+          return res.status(200).json({
+            id: id,
+            session: sessionData.session,
+            step: sessionData.step,
+            progression: sessionData.progression,
+            region: sessionData.region,
+            finished: sessionData.gameState.finished,
+            createdAt: sessionData.createdAt,
+            updatedAt: sessionData.updatedAt,
+          });
+        case "delete":
+          if (!id) {
+            return res.status(400).json({
+              error: "id is required for delete.",
+            });
+          }
+          const deletedSession = await akiSession.deleteById(id);
+          if (!deletedSession) {
+            return res.status(404).json({
+              error: "Session not found.",
+            });
+          }
+          return res.status(200).json({
+            message: "Session deleted successfully.",
+            id: id,
+          });
+        case "list":
+          const page = parseInt(params.page) || 1;
+          const limit = parseInt(params.limit) || 10;
+          const skip = (page - 1) * limit;
+          const sessions = await akiSession.list({
+            sort: "updated",
+            dir: "desc",
+            skip: skip,
+            limit: limit,
+          });
+          const total = await akiSession.count();
+          return res.status(200).json({
+            sessions: sessions.map((session) => ({
+              id: session._id.toString(),
+              step: session.step,
+              progression: session.progression,
+              region: session.region,
+              finished: session.gameState.finished,
+              createdAt: session.createdAt,
+              updatedAt: session.updatedAt,
+            })),
+            pagination: {
+              page: page,
+              limit: limit,
+              total: total,
+              pages: Math.ceil(total / limit),
+            },
+          });
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Supported actions are 'region', 'start', 'step', 'cancel', 'continue', 'status', 'delete', and 'list'.`,
+          });
+      }
+    } catch (error) {
+      console.error("Akinator API Error:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

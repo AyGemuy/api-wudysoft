@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
 import * as cx from "@/lib/encoder";
@@ -85,42 +83,51 @@ class SunoAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action (create or status) is required.",
-    });
-  }
-  const suno = new SunoAPI();
-  try {
-    switch (action) {
-      case "create":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt is required for 'create' action.",
-          });
-        }
-        const createResponse = await suno.generate(params);
-        return res.status(200).json(createResponse);
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "task_id is required for 'status' action.",
-          });
-        }
-        const statusResponse = await suno.status(params);
-        return res.status(200).json(statusResponse);
-      default:
-        return res.status(400).json({
-          error: "Invalid action. Supported actions are 'create' and 'status'.",
-        });
+export default {
+  name: "music-sunoapi",
+  aliases: [],
+  description: "Music Sunoapi (sumber: api.sunoapi.org)",
+  category: "ai",
+  example: "/api/ai/music/sunoapi?action=create",
+  required: ["action"],
+  optional: ["prompt", "task_id"],
+  options: { action: ["create", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/sunoapi",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action (create or status) is required.",
+      });
     }
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const suno = new SunoAPI();
+    try {
+      switch (action) {
+        case "create":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt is required for 'create' action.",
+            });
+          }
+          const createResponse = await suno.generate(params);
+          return res.status(200).json(createResponse);
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "task_id is required for 'status' action.",
+            });
+          }
+          const statusResponse = await suno.status(params);
+          return res.status(200).json(statusResponse);
+        default:
+          return res.status(400).json({
+            error: "Invalid action. Supported actions are 'create' and 'status'.",
+          });
+      }
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

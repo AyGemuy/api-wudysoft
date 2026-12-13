@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 async function AiMath(prompt) {
   const url = "https://aimathgpt.forit.ai/api/ai";
   const headers = {
@@ -34,16 +32,23 @@ async function AiMath(prompt) {
     console.error(error);
   }
 }
-async function handler(req, res) {
-  const { prompt } = req.method === "GET" ? req.query : req.body;
-  if (!prompt)
-    return res.status(400).json({
-      message: "No prompt provided",
+export default {
+  name: "aimath",
+  aliases: [],
+  description: "Aimath (sumber: aimathgpt.forit.ai)",
+  category: "ai",
+  example: "/api/ai/aimath?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/aimath",
+  async execute({ prompt, req, res }) {
+    if (!prompt)
+      return res.status(400).json({
+        message: "No prompt provided",
+      });
+    const result = await AiMath(prompt);
+    return res.status(200).json({
+      result: typeof result === "object" ? result : result,
     });
-  const result = await AiMath(prompt);
-  return res.status(200).json({
-    result: typeof result === "object" ? result : result,
-  });
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

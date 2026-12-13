@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { wrapper } from "axios-cookiejar-support";
@@ -71,23 +69,30 @@ class Proxyium {
     }
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: 'Paramenter "url" wajib disertakan.',
-    });
-  }
-  const proxyium = new Proxyium(url);
-  try {
-    const result = await proxyium.fetchData();
-    res.setHeader("Content-Type", "text/html");
-    return res.status(200).send(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "web-proxy-v4",
+  aliases: [],
+  description: "Web Proxy V4 (sumber: cdn.proxyium.com)",
+  category: "tools",
+  example: "/api/tools/web/proxy/v4?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/web/proxy/v4",
+  async execute({ url, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: 'Paramenter "url" wajib disertakan.',
+      });
+    }
+    const proxyium = new Proxyium(url);
+    try {
+      const result = await proxyium.fetchData();
+      res.setHeader("Content-Type", "text/html");
+      return res.status(200).send(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

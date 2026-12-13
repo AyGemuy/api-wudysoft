@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData } from "formdata-node";
+import { FormData } from "@/utils/form";
 import crypto from "crypto";
 class VheerService {
   constructor() {
@@ -86,26 +84,34 @@ class VheerService {
     return crypto.randomBytes(length).toString("hex").slice(0, length);
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  !params.image &&
-    res.status(400).json({
-      error: "Image is required",
-    });
-  try {
-    const ocr = new VheerService();
-    const data = await ocr.processImage(params.image, {
-      lang: params.lang,
-      contentType: params.contentType,
-    });
-    return res.status(200).json({
-      result: data,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "ocr-v5",
+  aliases: [],
+  description: "Ocr V5 (sumber: vheer.com)",
+  category: "tools",
+  example: "/api/tools/ocr/v5",
+  required: [],
+  optional: ["image", "lang", "contentType"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/ocr/v5",
+  async execute({ image, lang, contentType, req, res }) {
+    !image &&
+      res.status(400).json({
+        error: "Image is required",
+      });
+    try {
+      const ocr = new VheerService();
+      const data = await ocr.processImage(image, {
+        lang: lang,
+        contentType: contentType,
+      });
+      return res.status(200).json({
+        result: data,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

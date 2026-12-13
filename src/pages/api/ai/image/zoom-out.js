@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 class EarthZoomOutAPI {
@@ -108,44 +106,53 @@ class EarthZoomOutAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required.",
-    });
-  }
-  const api = new EarthZoomOutAPI();
-  try {
-    let response;
-    switch (action) {
-      case "create":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: "imageUrl are required for create.",
-          });
-        }
-        response = await api.create(params);
-        return res.status(200).json(response);
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "task_id is required for status.",
-          });
-        }
-        response = await api.status(params);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Supported actions are 'create', and 'status'.`,
-        });
+export default {
+  name: "image-zoom-out",
+  aliases: [],
+  description: "Image Zoom Out (sumber: aiearthzoomout.space)",
+  category: "ai",
+  example: "/api/ai/image/zoom-out?action=create",
+  required: ["action"],
+  optional: ["imageUrl", "task_id"],
+  options: { action: ["create", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/image/zoom-out",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action is required.",
+      });
     }
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new EarthZoomOutAPI();
+    try {
+      let response;
+      switch (action) {
+        case "create":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: "imageUrl are required for create.",
+            });
+          }
+          response = await api.create(params);
+          return res.status(200).json(response);
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "task_id is required for status.",
+            });
+          }
+          response = await api.status(params);
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Supported actions are 'create', and 'status'.`,
+          });
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

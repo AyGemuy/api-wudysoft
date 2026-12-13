@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import FormData from "form-data";
@@ -370,48 +368,57 @@ class CleverAI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi",
-      actions: ["generate", "search"],
-    });
-  }
-  const api = new CleverAI();
-  try {
-    let result;
-    switch (action) {
-      case "generate":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'generate'",
-            example: {
-              action: "generate",
-              prompt: "Hello!",
-            },
-          });
-        }
-        result = await api.generate(params);
-        break;
-      case "search":
-        result = await api.search(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-          valid_actions: ["generate", "search"],
-        });
+export default {
+  name: "clever",
+  aliases: [],
+  description: "Clever (sumber: public.trafficmanager.net)",
+  category: "ai",
+  example: "/api/ai/clever?action=generate",
+  required: ["action"],
+  optional: ["prompt"],
+  options: { action: ["generate", "search"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/clever",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi",
+        actions: ["generate", "search"],
+      });
     }
-    return res.status(200).json(result);
-  } catch (e) {
-    console.error(`[API ERROR] Action '${action}':`, e?.message);
-    return res.status(500).json({
-      status: false,
-      error: e?.message || "Terjadi kesalahan internal pada server",
-      action: action,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new CleverAI();
+    try {
+      let result;
+      switch (action) {
+        case "generate":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'generate'",
+              example: {
+                action: "generate",
+                prompt: "Hello!",
+              },
+            });
+          }
+          result = await api.generate(params);
+          break;
+        case "search":
+          result = await api.search(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+            valid_actions: ["generate", "search"],
+          });
+      }
+      return res.status(200).json(result);
+    } catch (e) {
+      console.error(`[API ERROR] Action '${action}':`, e?.message);
+      return res.status(500).json({
+        status: false,
+        error: e?.message || "Terjadi kesalahan internal pada server",
+        action: action,
+      });
+    }
+  },
+};

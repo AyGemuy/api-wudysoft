@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class Linktree {
@@ -58,23 +56,30 @@ class Linktree {
     return Object.fromEntries(Object.entries(obj).filter(([_, v]) => v != null));
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.input) {
-    return res.status(400).json({
-      error: "Parameter 'input' diperlukan",
-    });
-  }
-  const api = new Linktree();
-  try {
-    const data = await api.get_info(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "linktr",
+  aliases: [],
+  description: "Linktr (sumber: linktr.ee)",
+  category: "info",
+  example: "/api/info/linktr?input=test",
+  required: ["input"],
+  methods: ["GET", "POST"],
+  path: "/api/info/linktr",
+  async execute({ req, res, ...params }) {
+    if (!params.input) {
+      return res.status(400).json({
+        error: "Parameter 'input' diperlukan",
+      });
+    }
+    const api = new Linktree();
+    try {
+      const data = await api.get_info(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

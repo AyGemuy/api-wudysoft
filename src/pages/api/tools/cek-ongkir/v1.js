@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class BiteshipAPI {
   constructor(apiKey = "Public") {
@@ -62,41 +60,50 @@ class BiteshipAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const biteship = new BiteshipAPI();
-  try {
-    let data;
-    switch (action) {
-      case "area":
-        if (!params.input) {
+export default {
+  name: "cek-ongkir-v1",
+  aliases: [],
+  description: "Cek Ongkir V1 (sumber: api.biteship.com)",
+  category: "tools",
+  example: "/api/tools/cek-ongkir/v1",
+  required: [],
+  optional: ["action", "input"],
+  options: { action: ["area", "check"] },
+  methods: ["GET", "POST"],
+  path: "/api/tools/cek-ongkir/v1",
+  async execute({ action, req, res, ...params }) {
+    const biteship = new BiteshipAPI();
+    try {
+      let data;
+      switch (action) {
+        case "area":
+          if (!params.input) {
+            return res.status(400).json({
+              error: "Silakan masukkan input area.",
+            });
+          }
+          data = await biteship.getAreas(params);
+          return res.status(200).json(data);
+        case "check":
+          const requiredParams = ["origin_id", "destination_id"];
+          const missingParams = requiredParams.filter((param) => !params[param]);
+          if (missingParams.length) {
+            return res.status(400).json({
+              error: `Silakan masukkan ${missingParams.join(", ")}.`,
+            });
+          }
+          data = await biteship.getCourierRates(params);
+          return res.status(200).json(data);
+        default:
           return res.status(400).json({
-            error: "Silakan masukkan input area.",
+            error: "Aksi yang diminta tidak valid.",
+            availableActions: ["check", "area"],
           });
-        }
-        data = await biteship.getAreas(params);
-        return res.status(200).json(data);
-      case "check":
-        const requiredParams = ["origin_id", "destination_id"];
-        const missingParams = requiredParams.filter((param) => !params[param]);
-        if (missingParams.length) {
-          return res.status(400).json({
-            error: `Silakan masukkan ${missingParams.join(", ")}.`,
-          });
-        }
-        data = await biteship.getCourierRates(params);
-        return res.status(200).json(data);
-      default:
-        return res.status(400).json({
-          error: "Aksi yang diminta tidak valid.",
-          availableActions: ["check", "area"],
-        });
+      }
+    } catch (error) {
+      return res.status(500).json({
+        error: "Terjadi kesalahan saat memproses permintaan.",
+      });
     }
-  } catch (error) {
-    return res.status(500).json({
-      error: "Terjadi kesalahan saat memproses permintaan.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

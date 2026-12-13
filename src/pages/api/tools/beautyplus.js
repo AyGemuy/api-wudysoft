@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import crypto from "crypto";
 
 class PixocialClient {
@@ -420,174 +418,196 @@ class PixocialClient {
   }
 }
 
-async function handler(req, res) {
-  const { action, ...params } =
-    req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
+export default {
+  name: "beautyplus",
+  aliases: [],
+  description: "Beautyplus (sumber: v2.lab.pixocial.com)",
+  category: "tools",
+  example: "/api/tools/beautyplus?action=query",
+  required: ["action"],
+  options: {
+    action: [
+      "query",
+      "enhance",
+      "colorize",
+      "cartoon",
+      "human_mask",
+      "makeup_transfer",
+      "beauty_shape",
+      "query_beauty_shape",
+      "repair_video",
+      "query_video",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/tools/beautyplus",
+  async execute({ req, res }) {
+    const { action, ...params } =
+      req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
 
-  const valid_actions = [
-    "query",
-    "enhance",
-    "colorize",
-    "cartoon",
-    "human_mask",
-    "makeup_transfer",
-    "beauty_shape",
-    "query_beauty_shape",
-    "repair_video",
-    "query_video",
-    "status",
-  ];
+    const valid_actions = [
+      "query",
+      "enhance",
+      "colorize",
+      "cartoon",
+      "human_mask",
+      "makeup_transfer",
+      "beauty_shape",
+      "query_beauty_shape",
+      "repair_video",
+      "query_video",
+      "status",
+    ];
 
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: valid_actions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          query: "/?action=query&msg_id=MSG_ID",
-          enhance: "/?action=enhance&image=https://.../photo.jpg&plus=true",
-          colorize: "/?action=colorize&image=https://.../bw.jpg",
-          cartoon: "/?action=cartoon&image=https://.../face.jpg&style=anime",
-          human_mask: "/?action=human_mask&image=https://.../person.jpg",
-          makeup_transfer: "/?action=makeup_transfer&image=https://.../face.jpg&style_image=https://.../style.jpg",
-          beauty_shape: {
-            url: "/?action=beauty_shape",
-            body: {
-              image_url: "https://.../body.jpg",
-              effects: [{ type: "slim", value: 0.5 }],
-            },
-          },
-          query_beauty_shape: "/?action=query_beauty_shape&task_id=TASK_ID",
-          repair_video: "/?action=repair_video&video_url=https://.../video.mp4&scene=1&quality=2",
-          query_video: "/?action=query_video&msg_id=MSG_ID",
-          status: "/?action=status&soft_id=104&app_ver=7.50.0",
-        },
-      },
-    });
-  }
-
-  if (!valid_actions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions,
-    });
-  }
-
-  const api = new PixocialClient();
-  try {
-    let response;
-    switch (action) {
-      case "query": {
-        const msgId = params.msg_id || params.msgId || params.id;
-        if (!msgId) {
-          return res.status(400).json({ status: false, error: "Parameter 'msg_id' wajib diisi." });
-        }
-        response = await api.query(params);
-        break;
-      }
-      case "enhance": {
-        const image = params.image || params.url || params.file;
-        if (!image) {
-          return res.status(400).json({ status: false, error: "Parameter 'image' wajib diisi." });
-        }
-        response = await api.enhance(params);
-        break;
-      }
-      case "colorize": {
-        const image = params.image || params.url || params.file;
-        if (!image) {
-          return res.status(400).json({ status: false, error: "Parameter 'image' wajib diisi." });
-        }
-        response = await api.colorize(params);
-        break;
-      }
-      case "cartoon": {
-        const image = params.image || params.url || params.file;
-        if (!image) {
-          return res.status(400).json({ status: false, error: "Parameter 'image' wajib diisi." });
-        }
-        response = await api.cartoon(params);
-        break;
-      }
-      case "human_mask": {
-        const image = params.image || params.url || params.file;
-        if (!image) {
-          return res.status(400).json({ status: false, error: "Parameter 'image' wajib diisi." });
-        }
-        response = await api.humanMask(params);
-        break;
-      }
-      case "makeup_transfer": {
-        const styleImg = params.style_image || params.styleImage;
-        if (!params.image || !styleImg) {
-          return res.status(400).json({ status: false, error: "Parameter 'image' dan 'style_image' wajib diisi." });
-        }
-        response = await api.makeupTransfer(params);
-        break;
-      }
-      case "beauty_shape": {
-        const imgUrl = params.image_url || params.imageUrl || params.image || params.url;
-        if (!imgUrl) {
-          return res.status(400).json({ status: false, error: "Parameter 'image_url' wajib diisi." });
-        }
-        response = await api.beautyShape(params);
-        break;
-      }
-      case "query_beauty_shape": {
-        const taskId = params.task_id || params.taskId || params.id;
-        if (!taskId) {
-          return res.status(400).json({ status: false, error: "Parameter 'task_id' wajib diisi." });
-        }
-        response = await api.queryBeautyShape(params);
-        break;
-      }
-      case "repair_video": {
-        const vidUrl = params.video_url || params.videoUrl || params.video || params.url;
-        if (!vidUrl) {
-          return res.status(400).json({ status: false, error: "Parameter 'video_url' wajib diisi." });
-        }
-        response = await api.repairVideo(params);
-        break;
-      }
-      case "query_video": {
-        const msgId = params.id_list || params.idList || params.ids || params.msg_id || params.id;
-        if (!msgId) {
-          return res.status(400).json({ status: false, error: "Parameter 'msg_id' (atau 'ids') wajib diisi." });
-        }
-        response = await api.queryVideo(params);
-        break;
-      }
-      case "status":
-        response = await api.getStatus(params);
-        break;
-      default:
-        return res.status(400).json({ status: false, error: "Action tidak dikenali." });
-    }
-
-    if (!response || response.status === false) {
-      return res.status(502).json({
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action,
-        error: response?.result?.error || "Gagal memproses request pada server Pixocial/BeautyPlus.",
-        result: response?.result || null,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: valid_actions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            query: "/?action=query&msg_id=MSG_ID",
+            enhance: "/?action=enhance&image=https://.../photo.jpg&plus=true",
+            colorize: "/?action=colorize&image=https://.../bw.jpg",
+            cartoon: "/?action=cartoon&image=https://.../face.jpg&style=anime",
+            human_mask: "/?action=human_mask&image=https://.../person.jpg",
+            makeup_transfer: "/?action=makeup_transfer&image=https://.../face.jpg&style_image=https://.../style.jpg",
+            beauty_shape: {
+              url: "/?action=beauty_shape",
+              body: {
+                image_url: "https://.../body.jpg",
+                effects: [{ type: "slim", value: 0.5 }],
+              },
+            },
+            query_beauty_shape: "/?action=query_beauty_shape&task_id=TASK_ID",
+            repair_video: "/?action=repair_video&video_url=https://.../video.mp4&scene=1&quality=2",
+            query_video: "/?action=query_video&msg_id=MSG_ID",
+            status: "/?action=status&soft_id=104&app_ver=7.50.0",
+          },
+        },
       });
     }
 
-    return res.status(200).json({
-      action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API HANDLER ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada Serverless Handler.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
+    if (!valid_actions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions,
+      });
+    }
 
-export default lg.wrap(rl.limit(handler));
+    const api = new PixocialClient();
+    try {
+      let response;
+      switch (action) {
+        case "query": {
+          const msgId = params.msg_id || params.msgId || params.id;
+          if (!msgId) {
+            return res.status(400).json({ status: false, error: "Parameter 'msg_id' wajib diisi." });
+          }
+          response = await api.query(params);
+          break;
+        }
+        case "enhance": {
+          const image = params.image || params.url || params.file;
+          if (!image) {
+            return res.status(400).json({ status: false, error: "Parameter 'image' wajib diisi." });
+          }
+          response = await api.enhance(params);
+          break;
+        }
+        case "colorize": {
+          const image = params.image || params.url || params.file;
+          if (!image) {
+            return res.status(400).json({ status: false, error: "Parameter 'image' wajib diisi." });
+          }
+          response = await api.colorize(params);
+          break;
+        }
+        case "cartoon": {
+          const image = params.image || params.url || params.file;
+          if (!image) {
+            return res.status(400).json({ status: false, error: "Parameter 'image' wajib diisi." });
+          }
+          response = await api.cartoon(params);
+          break;
+        }
+        case "human_mask": {
+          const image = params.image || params.url || params.file;
+          if (!image) {
+            return res.status(400).json({ status: false, error: "Parameter 'image' wajib diisi." });
+          }
+          response = await api.humanMask(params);
+          break;
+        }
+        case "makeup_transfer": {
+          const styleImg = params.style_image || params.styleImage;
+          if (!params.image || !styleImg) {
+            return res.status(400).json({ status: false, error: "Parameter 'image' dan 'style_image' wajib diisi." });
+          }
+          response = await api.makeupTransfer(params);
+          break;
+        }
+        case "beauty_shape": {
+          const imgUrl = params.image_url || params.imageUrl || params.image || params.url;
+          if (!imgUrl) {
+            return res.status(400).json({ status: false, error: "Parameter 'image_url' wajib diisi." });
+          }
+          response = await api.beautyShape(params);
+          break;
+        }
+        case "query_beauty_shape": {
+          const taskId = params.task_id || params.taskId || params.id;
+          if (!taskId) {
+            return res.status(400).json({ status: false, error: "Parameter 'task_id' wajib diisi." });
+          }
+          response = await api.queryBeautyShape(params);
+          break;
+        }
+        case "repair_video": {
+          const vidUrl = params.video_url || params.videoUrl || params.video || params.url;
+          if (!vidUrl) {
+            return res.status(400).json({ status: false, error: "Parameter 'video_url' wajib diisi." });
+          }
+          response = await api.repairVideo(params);
+          break;
+        }
+        case "query_video": {
+          const msgId = params.id_list || params.idList || params.ids || params.msg_id || params.id;
+          if (!msgId) {
+            return res.status(400).json({ status: false, error: "Parameter 'msg_id' (atau 'ids') wajib diisi." });
+          }
+          response = await api.queryVideo(params);
+          break;
+        }
+        case "status":
+          response = await api.getStatus(params);
+          break;
+        default:
+          return res.status(400).json({ status: false, error: "Action tidak dikenali." });
+      }
+
+      if (!response || response.status === false) {
+        return res.status(502).json({
+          status: false,
+          action,
+          error: response?.result?.error || "Gagal memproses request pada server Pixocial/BeautyPlus.",
+          result: response?.result || null,
+        });
+      }
+
+      return res.status(200).json({
+        action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API HANDLER ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada Serverless Handler.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

@@ -1,6 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
-
 class CookieJar {
   constructor() {
     this.cookies = new Map();
@@ -388,69 +385,77 @@ class BeetlyBypasser {
   }
 }
 
-async function handler(req, res) {
-  const { action, ...params } =
-    req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
+export default {
+  name: "web-bypass-beetly",
+  aliases: [],
+  description: "Web Bypass Beetly (sumber: beetly.link)",
+  category: "tools",
+  example: "/api/tools/web/bypass/beetly?targetAction=test&targetUrl=https%3A%2F%2Fexample.com",
+  required: ["targetAction", "targetUrl"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/web/bypass/beetly",
+  async execute({ req, res }) {
+    const { action, ...params } =
+      req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
 
-  const valid_actions = ["bypass", "resolve"];
-  const targetAction = action || (params.url || params.link || params.short_url || params.shortUrl ? "bypass" : "");
+    const valid_actions = ["bypass", "resolve"];
+    const targetAction = action || (params.url || params.link || params.short_url || params.shortUrl ? "bypass" : "");
 
-  if (!targetAction) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'url' (atau 'action') wajib diisi.",
-      available_actions: valid_actions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          direct: "/?url=https://beetly.link/xxxx",
-          with_action: "/?action=bypass&url=https://beetly.link/xxxx&wait=true",
-        },
-      },
-    });
-  }
-
-  if (!valid_actions.includes(targetAction)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${targetAction}'.`,
-      valid_actions,
-    });
-  }
-
-  const targetUrl = params.url || params.link || params.short_url || params.shortUrl;
-  if (!targetUrl) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'url' (atau 'link'/'short_url') wajib diisi.",
-    });
-  }
-
-  const api = new BeetlyBypasser();
-  try {
-    const response = await api.resolve(params);
-
-    if (!response || response.status === false) {
-      return res.status(502).json({
+    if (!targetAction) {
+      return res.status(400).json({
         status: false,
-        action: targetAction,
-        error: response?.result?.error || "Gagal memproses bypass URL Beetly.",
-        result: response?.result || null,
+        error: "Parameter 'url' (atau 'action') wajib diisi.",
+        available_actions: valid_actions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            direct: "/?url=https://beetly.link/xxxx",
+            with_action: "/?action=bypass&url=https://beetly.link/xxxx&wait=true",
+          },
+        },
       });
     }
 
-    return res.status(200).json({
-      action: targetAction,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API HANDLER ERROR] Exception on '${targetAction}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada Serverless Handler.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
+    if (!valid_actions.includes(targetAction)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${targetAction}'.`,
+        valid_actions,
+      });
+    }
 
-export default lg.wrap(rl.limit(handler));
+    const targetUrl = params.url || params.link || params.short_url || params.shortUrl;
+    if (!targetUrl) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'url' (atau 'link'/'short_url') wajib diisi.",
+      });
+    }
+
+    const api = new BeetlyBypasser();
+    try {
+      const response = await api.resolve(params);
+
+      if (!response || response.status === false) {
+        return res.status(502).json({
+          status: false,
+          action: targetAction,
+          error: response?.result?.error || "Gagal memproses bypass URL Beetly.",
+          result: response?.result || null,
+        });
+      }
+
+      return res.status(200).json({
+        action: targetAction,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API HANDLER ERROR] Exception on '${targetAction}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada Serverless Handler.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

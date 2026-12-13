@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class VeepnSmsScraper {
   constructor() {
@@ -114,56 +112,64 @@ class VeepnSmsScraper {
     }
   }
 }
-async function handler(req, res) {
-  const { action, country, number, page = 1, count = 100, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      success: false,
-      error: "Paramenter 'action' diperlukan.",
-      allowed_actions: ["country", "create", "message"],
-      usage: {
-        country: "GET /?action=country",
-        create: "GET /?action=create&country=russia",
-        message: "GET /?action=message&country=russia&number=79273719818&page=1&count=100",
-      },
-    });
-  }
-  const scraper = new VeepnSmsScraper();
-  try {
-    let result;
-    switch (action.toLowerCase()) {
-      case "country":
-        result = await scraper.country();
-        break;
-      case "create":
-        result = await scraper.create({
-          country: country,
-        });
-        break;
-      case "message":
-        result = await scraper.message({
-          country: country,
-          number: number,
-          page: parseInt(page),
-          count: parseInt(count),
-        });
-        break;
-      default:
-        return res.status(400).json({
-          success: false,
-          error: `Aksi tidak valid: '${action}'. Aksi yang diizinkan: 'country' | 'create' | 'message'.`,
-        });
+export default {
+  name: "v-num-v3",
+  aliases: [],
+  description: "V Num V3 (sumber: veepn.com)",
+  category: "tools",
+  example: "/api/tools/v-num/v3?action=test",
+  required: ["action"],
+  optional: ["country", "number", "page", "count"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/v-num/v3",
+  async execute({ action, country, number, page = 1, count = 100, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        success: false,
+        error: "Paramenter 'action' diperlukan.",
+        allowed_actions: ["country", "create", "message"],
+        usage: {
+          country: "GET /?action=country",
+          create: "GET /?action=create&country=russia",
+          message: "GET /?action=message&country=russia&number=79273719818&page=1&count=100",
+        },
+      });
     }
-    if (result && result.success === false) {
-      return res.status(500).json(result);
+    const scraper = new VeepnSmsScraper();
+    try {
+      let result;
+      switch (action.toLowerCase()) {
+        case "country":
+          result = await scraper.country();
+          break;
+        case "create":
+          result = await scraper.create({
+            country: country,
+          });
+          break;
+        case "message":
+          result = await scraper.message({
+            country: country,
+            number: number,
+            page: parseInt(page),
+            count: parseInt(count),
+          });
+          break;
+        default:
+          return res.status(400).json({
+            success: false,
+            error: `Aksi tidak valid: '${action}'. Aksi yang diizinkan: 'country' | 'create' | 'message'.`,
+          });
+      }
+      if (result && result.success === false) {
+        return res.status(500).json(result);
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        error: `Terjadi error saat memproses permintaan: ${error.message}`,
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      error: `Terjadi error saat memproses permintaan: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

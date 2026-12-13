@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
 class UrlToVideo {
@@ -140,35 +138,43 @@ class UrlToVideo {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params?.url && !params?.html) {
-    return res.status(400).json({
-      error: "Parameter 'url' atau 'html' diperlukan.",
-    });
-  }
-  const api = new UrlToVideo();
-  try {
-    const data = await api.generate(params);
-    if (!data?.status) {
+export default {
+  name: "html2vid-v3",
+  aliases: [],
+  description: "Html2vid V3 (sumber: alpha.urltovideo.com)",
+  category: "tools",
+  example: "/api/tools/html2vid/v3",
+  required: [],
+  optional: ["url", "html", "json"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/html2vid/v3",
+  async execute({ req, res, ...params }) {
+    if (!params?.url && !params?.html) {
+      return res.status(400).json({
+        error: "Parameter 'url' atau 'html' diperlukan.",
+      });
+    }
+    const api = new UrlToVideo();
+    try {
+      const data = await api.generate(params);
+      if (!data?.status) {
+        return res.status(500).json({
+          error: data?.error || "Gagal memproses rekaman video.",
+        });
+      }
+      if (params.json === "true" || params.json === true) {
+        return res.status(200).json({
+          success: true,
+          videoUrl: data.videoUrl,
+          meta: data.meta,
+        });
+      }
+      res.setHeader("Content-Type", data.contentType);
+      return res.status(200).send(data.buffer);
+    } catch (error) {
       return res.status(500).json({
-        error: data?.error || "Gagal memproses rekaman video.",
+        error: error?.message || "Terjadi kesalahan internal.",
       });
     }
-    if (params.json === "true" || params.json === true) {
-      return res.status(200).json({
-        success: true,
-        videoUrl: data.videoUrl,
-        meta: data.meta,
-      });
-    }
-    res.setHeader("Content-Type", data.contentType);
-    return res.status(200).send(data.buffer);
-  } catch (error) {
-    return res.status(500).json({
-      error: error?.message || "Terjadi kesalahan internal.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

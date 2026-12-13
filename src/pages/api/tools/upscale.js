@@ -1,8 +1,6 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import sizeOf from "image-size";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 import { fileTypeFromBuffer } from "file-type";
 class Upscale {
   availableScales = [2, 4, 6, 8, 16];
@@ -133,48 +131,56 @@ class Upscale {
     }
   }
 }
-async function handler(req, res) {
-  const { url, provider = 2, scale = 2, level } = req.method === "GET" ? req.query : req.body;
-  const upscale = new Upscale();
-  if (!url || !provider) {
-    return res.status(400).json({
-      error: "URL and provider are required",
-    });
-  }
-  try {
-    let result;
-    switch (parseInt(provider, 10)) {
-      case 1:
-        result = await upscale.upscaleV1(url);
-        break;
-      case 4:
-        result = await upscale.upscaleV4(url, scale);
-        break;
-      case 5:
-        result = await upscale.upscaleV5(url, scale, level || "None");
-        break;
-      case 6:
-        result = await upscale.upscaleV6(url);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid provider specified",
-        });
-    }
-    if (!result) {
-      return res.status(500).json({
-        error: "Failed to upscale the image",
+export default {
+  name: "upscale",
+  aliases: [],
+  description: "Upscale (sumber: lexica.qewertyy.dev)",
+  category: "tools",
+  example: "/api/tools/upscale?url=https%3A%2F%2Fexample.com&provider=test",
+  required: ["url", "provider"],
+  optional: ["scale", "level"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/upscale",
+  async execute({ url, provider = 2, scale = 2, level, req, res }) {
+    const upscale = new Upscale();
+    if (!url || !provider) {
+      return res.status(400).json({
+        error: "URL and provider are required",
       });
     }
-    return res.status(200).json({
-      success: true,
-      result: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: "Internal server error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      let result;
+      switch (parseInt(provider, 10)) {
+        case 1:
+          result = await upscale.upscaleV1(url);
+          break;
+        case 4:
+          result = await upscale.upscaleV4(url, scale);
+          break;
+        case 5:
+          result = await upscale.upscaleV5(url, scale, level || "None");
+          break;
+        case 6:
+          result = await upscale.upscaleV6(url);
+          break;
+        default:
+          return res.status(400).json({
+            error: "Invalid provider specified",
+          });
+      }
+      if (!result) {
+        return res.status(500).json({
+          error: "Failed to upscale the image",
+        });
+      }
+      return res.status(200).json({
+        success: true,
+        result: result,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: "Internal server error",
+      });
+    }
+  },
+};

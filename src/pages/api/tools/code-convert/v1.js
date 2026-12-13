@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class JinaAI {
   constructor() {
@@ -55,22 +53,29 @@ class JinaAI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.code) {
-    return res.status(400).json({
-      error: "Code is required",
-    });
-  }
-  const converter = new CodeConverter();
-  try {
-    const data = await converter.convertCode(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "code-convert-v1",
+  aliases: [],
+  description: "Code Convert V1 (sumber: api.promptperfect.jina.ai)",
+  category: "tools",
+  example: "/api/tools/code-convert/v1?code=test",
+  required: ["code"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/code-convert/v1",
+  async execute({ req, res, ...params }) {
+    if (!params.code) {
+      return res.status(400).json({
+        error: "Code is required",
+      });
+    }
+    const converter = new CodeConverter();
+    try {
+      const data = await converter.convertCode(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

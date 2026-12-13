@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class AimakeSong {
   constructor() {
@@ -38,17 +36,25 @@ class AimakeSong {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    const aimakeSong = new AimakeSong();
-    const response = await aimakeSong.generateSong(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "lyrics-random-v2",
+  aliases: [],
+  description: "Lyrics Random V2 (sumber: aimakesong.com)",
+  category: "ai",
+  example: "/api/ai/lyrics/random/v2",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/lyrics/random/v2",
+  async execute({ req, res }) {
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      const aimakeSong = new AimakeSong();
+      const response = await aimakeSong.generateSong(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

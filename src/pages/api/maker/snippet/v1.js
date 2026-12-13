@@ -1,29 +1,35 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
-async function handler(req, res) {
-  const { code, title = "app.js" } = req.method === "GET" ? req.query : req.body;
-  if (!code)
-    return res.status(400).json({
-      error: 'Paramenter "code" diperlukan',
-    });
-  try {
-    const queryParams = new URLSearchParams({
-      code: code,
-      title: title,
-    }).toString();
-    const url = `https://${cfg.DOMAIN_KOYEB}/chalkist?${queryParams}`;
-    const response = await fetch(url);
-    if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
-    const arrayBuffer = await response.arrayBuffer();
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).end(Buffer.from(arrayBuffer));
-  } catch (error) {
-    return res.status(500).json({
-      error: "Gagal memproses permintaan",
-      details: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "snippet-v1",
+  aliases: [],
+  description: "Endpoint Snippet V1",
+  category: "maker",
+  example: "/api/maker/snippet/v1?code=test",
+  required: ["code"],
+  optional: ["title"],
+  methods: ["GET", "POST"],
+  path: "/api/maker/snippet/v1",
+  async execute({ code, title = "app.js", req, res }) {
+    if (!code)
+      return res.status(400).json({
+        error: 'Paramenter "code" diperlukan',
+      });
+    try {
+      const queryParams = new URLSearchParams({
+        code: code,
+        title: title,
+      }).toString();
+      const url = `https://${cfg.DOMAIN_KOYEB}/chalkist?${queryParams}`;
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+      const arrayBuffer = await response.arrayBuffer();
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).end(Buffer.from(arrayBuffer));
+    } catch (error) {
+      return res.status(500).json({
+        error: "Gagal memproses permintaan",
+        details: error.message,
+      });
+    }
+  },
+};

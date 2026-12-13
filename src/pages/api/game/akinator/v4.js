@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as $db from "@/db";
 import * as gm from "@/db/repos/games";
 const akiSession = gm.akinatorV4;
@@ -114,131 +112,135 @@ class AkinatorGame {
     return response.data;
   }
 }
-async function handler(req, res) {
-  await $db.open();
-  const {
-    action,
-    id: sessionId,
-    lang: region = "id",
-    mode: childMode = "true",
-    answer = "0",
-  } = req.method === "GET" ? req.query : req.body;
-  try {
-    const akiGame = new AkinatorGame(region, childMode);
-    switch (action) {
-      case "start": {
-        const gameData = await akiGame.startGame();
-        const newSession = await akiSession.create({
-          region: region,
-          childMode: akiGame.childMode,
-          currentStep: 0,
-          stepLastProposition: "",
-          progress: "0.00000",
-          ...gameData,
-        });
-        return res.status(200).json({
-          success: true,
-          data: newSession,
-        });
-      }
-      case "step": {
-        if (!sessionId || !answer) {
-          return res.status(400).json({
-            success: false,
-            error: "Paramenter id dan answer diperlukan.",
+export default {
+  name: "akinator-v4",
+  aliases: [],
+  description: "Endpoint Akinator V4",
+  category: "game",
+  example: "/api/game/akinator/v4",
+  required: [],
+  optional: ["action", "sessionId", "region", "childMode", "answer"],
+  options: { action: ["start", "step", "back", "detail", "delete"] },
+  methods: ["GET", "POST"],
+  path: "/api/game/akinator/v4",
+  async execute({ action, id: sessionId, lang: region = "id", mode: childMode = "true", answer = "0", req, res }) {
+    await $db.open();
+
+    try {
+      const akiGame = new AkinatorGame(region, childMode);
+      switch (action) {
+        case "start": {
+          const gameData = await akiGame.startGame();
+          const newSession = await akiSession.create({
+            region: region,
+            childMode: akiGame.childMode,
+            currentStep: 0,
+            stepLastProposition: "",
+            progress: "0.00000",
+            ...gameData,
+          });
+          return res.status(200).json({
+            success: true,
+            data: newSession,
           });
         }
-        const session = await akiSession.getById(sessionId);
-        if (!session)
-          return res.status(404).json({
-            error: "Sesi tidak ditemukan.",
+        case "step": {
+          if (!sessionId || !answer) {
+            return res.status(400).json({
+              success: false,
+              error: "Paramenter id dan answer diperlukan.",
+            });
+          }
+          const session = await akiSession.getById(sessionId);
+          if (!session)
+            return res.status(404).json({
+              error: "Sesi tidak ditemukan.",
+            });
+          const data = await akiGame.stepGame(session, answer);
+          if (data.id_proposition) {
+            session.guessed = {
+              id: data.id_proposition,
+              name: data.name_proposition,
+              description: data.description_proposition,
+              photo: data.photo,
+            };
+            session.akiWin = true;
+          } else {
+            session.currentStep++;
+            session.progress = data.progression;
+            session.question = data.question;
+          }
+          await akiSession.save(session);
+          return res.status(200).json({
+            success: true,
+            data: session,
           });
-        const data = await akiGame.stepGame(session, answer);
-        if (data.id_proposition) {
-          session.guessed = {
-            id: data.id_proposition,
-            name: data.name_proposition,
-            description: data.description_proposition,
-            photo: data.photo,
-          };
-          session.akiWin = true;
-        } else {
-          session.currentStep++;
+        }
+        case "back": {
+          if (!sessionId)
+            return res.status(400).json({
+              success: false,
+              error: "Paramenter id diperlukan.",
+            });
+          const session = await akiSession.getById(sessionId);
+          if (!session)
+            return res.status(404).json({
+              error: "Sesi tidak ditemukan.",
+            });
+          const data = await akiGame.backStep(session);
+          session.currentStep--;
           session.progress = data.progression;
           session.question = data.question;
+          await akiSession.save(session);
+          return res.status(200).json({
+            success: true,
+            data: session,
+          });
         }
-        await akiSession.save(session);
-        return res.status(200).json({
-          success: true,
-          data: session,
-        });
-      }
-      case "back": {
-        if (!sessionId)
+        case "detail": {
+          if (!sessionId)
+            return res.status(400).json({
+              success: false,
+              error: "Paramenter id diperlukan.",
+            });
+          const session = await akiSession.getById(sessionId);
+          if (!session)
+            return res.status(404).json({
+              error: "Sesi tidak ditemukan.",
+            });
+          return res.status(200).json({
+            success: true,
+            data: session,
+          });
+        }
+        case "delete": {
+          if (!sessionId)
+            return res.status(400).json({
+              success: false,
+              error: "Paramenter id diperlukan.",
+            });
+          const session = await akiSession.deleteById(sessionId);
+          if (!session)
+            return res.status(404).json({
+              error: "Sesi tidak ditemukan.",
+            });
+          return res.status(200).json({
+            success: true,
+            message: "Sesi berhasil dihapus.",
+          });
+        }
+        default:
           return res.status(400).json({
             success: false,
-            error: "Paramenter id diperlukan.",
+            error: "Aksi tidak valid.",
           });
-        const session = await akiSession.getById(sessionId);
-        if (!session)
-          return res.status(404).json({
-            error: "Sesi tidak ditemukan.",
-          });
-        const data = await akiGame.backStep(session);
-        session.currentStep--;
-        session.progress = data.progression;
-        session.question = data.question;
-        await akiSession.save(session);
-        return res.status(200).json({
-          success: true,
-          data: session,
-        });
       }
-      case "detail": {
-        if (!sessionId)
-          return res.status(400).json({
-            success: false,
-            error: "Paramenter id diperlukan.",
-          });
-        const session = await akiSession.getById(sessionId);
-        if (!session)
-          return res.status(404).json({
-            error: "Sesi tidak ditemukan.",
-          });
-        return res.status(200).json({
-          success: true,
-          data: session,
-        });
-      }
-      case "delete": {
-        if (!sessionId)
-          return res.status(400).json({
-            success: false,
-            error: "Paramenter id diperlukan.",
-          });
-        const session = await akiSession.deleteById(sessionId);
-        if (!session)
-          return res.status(404).json({
-            error: "Sesi tidak ditemukan.",
-          });
-        return res.status(200).json({
-          success: true,
-          message: "Sesi berhasil dihapus.",
-        });
-      }
-      default:
-        return res.status(400).json({
-          success: false,
-          error: "Aksi tidak valid.",
-        });
+    } catch (error) {
+      console.error("Akinator API Error:", error);
+      return res.status(500).json({
+        success: false,
+        error: error.message,
+      });
     }
-  } catch (error) {
-    console.error("Akinator API Error:", error);
-    return res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

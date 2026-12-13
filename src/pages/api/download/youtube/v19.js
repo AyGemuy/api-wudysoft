@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class SaveTube {
   constructor() {
@@ -40,24 +38,31 @@ class SaveTube {
     }
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "Invalid YouTube URL",
-    });
-  }
-  const saveTube = new SaveTube();
-  try {
-    const data = await saveTube.download(url);
-    return res.status(200).json({
-      result: data,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: "Failed to fetch SaveTube data",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "youtube-v19",
+  aliases: [],
+  description: "Youtube V19 (sumber: xnplfwb46ecpt6xezyxjieolp40vifvi.lambda-url.ap-south-1.on.aws)",
+  category: "download",
+  example: "/api/download/youtube/v19?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/v19",
+  async execute({ url, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "Invalid YouTube URL",
+      });
+    }
+    const saveTube = new SaveTube();
+    try {
+      const data = await saveTube.download(url);
+      return res.status(200).json({
+        result: data,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: "Failed to fetch SaveTube data",
+      });
+    }
+  },
+};

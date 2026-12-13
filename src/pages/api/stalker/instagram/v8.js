@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class ProfileFetcher {
   constructor(username, channel = "INSTAGRAM") {
@@ -31,23 +29,31 @@ class ProfileFetcher {
     }
   }
 }
-async function handler(req, res) {
-  const { query, channel } = req.method === "GET" ? req.query : req.body;
-  if (!query) {
-    return res.status(400).json({
-      message: "query is required.",
-    });
-  }
-  const fetcher = new ProfileFetcher(query, channel);
-  try {
-    const result = await fetcher.fetchProfile();
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: "Failed to fetch data",
-      details: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "instagram-v8",
+  aliases: [],
+  description: "Instagram V8 (sumber: fkwdo6tceerhxqtv5fhokkoxmi0lgpva.lambda-url.eu-central-1.on.aws)",
+  category: "stalker",
+  example: "/api/stalker/instagram/v8?query=halo",
+  required: ["query"],
+  optional: ["channel"],
+  methods: ["GET", "POST"],
+  path: "/api/stalker/instagram/v8",
+  async execute({ query, channel, req, res }) {
+    if (!query) {
+      return res.status(400).json({
+        message: "query is required.",
+      });
+    }
+    const fetcher = new ProfileFetcher(query, channel);
+    try {
+      const result = await fetcher.fetchProfile();
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: "Failed to fetch data",
+        details: error.message,
+      });
+    }
+  },
+};

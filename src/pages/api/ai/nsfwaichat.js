@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class NsfwAiChat {
@@ -335,81 +333,90 @@ class NsfwAiChat {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["search", "detail", "chat"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          search: "/?action=search&query=Duck&page=1",
-          detail: "/?action=detail&id=41ed7314-35e6-4ca4-9939-c706b9bca516",
-          chat: "/?action=chat&id=41ed7314-35e6-4ca4-9939-c706b9bca516&prompt=Hello",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const scraper = new NsfwAiChat();
-  try {
-    let response;
-    switch (action) {
-      case "search":
-        response = await scraper.search(params);
-        break;
-      case "detail":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi untuk detail.",
-          });
-        }
-        response = await scraper.detail(params);
-        break;
-      case "chat":
-        if (!params.prompt && !params.messages) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' atau 'messages' wajib diisi untuk chat.",
-          });
-        }
-        response = await scraper.chat(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "nsfwaichat",
+  aliases: [],
+  description: "Nsfwaichat (sumber: sp.nsfwaichat.com)",
+  category: "ai",
+  example: "/api/ai/nsfwaichat?action=search",
+  required: ["action"],
+  optional: ["id", "prompt", "messages"],
+  options: { action: ["search", "detail", "chat"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/nsfwaichat",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["search", "detail", "chat"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        error: "Server target tidak memberikan respon atau data kosong.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            search: "/?action=search&query=Duck&page=1",
+            detail: "/?action=detail&id=41ed7314-35e6-4ca4-9939-c706b9bca516",
+            chat: "/?action=chat&id=41ed7314-35e6-4ca4-9939-c706b9bca516&prompt=Hello",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const scraper = new NsfwAiChat();
+    try {
+      let response;
+      switch (action) {
+        case "search":
+          response = await scraper.search(params);
+          break;
+        case "detail":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi untuk detail.",
+            });
+          }
+          response = await scraper.detail(params);
+          break;
+        case "chat":
+          if (!params.prompt && !params.messages) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' atau 'messages' wajib diisi untuk chat.",
+            });
+          }
+          response = await scraper.chat(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          error: "Server target tidak memberikan respon atau data kosong.",
+        });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

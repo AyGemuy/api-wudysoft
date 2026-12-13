@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
@@ -60,21 +58,29 @@ class SoundCloudDownloader {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { url } = req.method === "GET" ? req.query : req.body;
-    if (!url)
-      return res.status(400).json({
-        error: "No URL",
+export default {
+  name: "soundcloud-v2",
+  aliases: [],
+  description: "Soundcloud V2 (sumber: l2tv6fpgy7.execute-api.us-east-1.amazonaws.com)",
+  category: "download",
+  example: "/api/download/soundcloud/v2",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/soundcloud/v2",
+  async execute({ req, res }) {
+    try {
+      const { url } = req.method === "GET" ? req.query : req.body;
+      if (!url)
+        return res.status(400).json({
+          error: "No URL",
+        });
+      const downloader = new SoundCloudDownloader();
+      const result = await downloader.downloadTrack(url);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
-    const downloader = new SoundCloudDownloader();
-    const result = await downloader.downloadTrack(url);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    }
+  },
+};

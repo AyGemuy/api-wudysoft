@@ -1,37 +1,15 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
 import { randomBytes, createHash } from "crypto";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-function base64URLEncode(str) {
-  return str.toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
-}
+import { sleep } from "@/utils/time";
 
 function sha256(buffer) {
   return createHash("sha256").update(buffer).digest();
 }
-async function logCookies(jar, url, label) {
-  try {
-    const cookies = await jar.getCookies(url);
-    console.log(`\n[COOKIES ${label}] URL: ${url}`);
-    if (cookies.length === 0) {
-      console.log("  - (Tidak ada cookie)");
-      return;
-    }
-    cookies.forEach((c) => {
-      const valuePreview = c.value ? c.value.substring(0, 80) : "(null)";
-      const ellipsis = c.value && c.value.length > 80 ? "..." : "";
-      console.log(`  - ${c.key} = ${valuePreview}${ellipsis}`);
-    });
-  } catch (e) {
-    console.error(`Gagal membaca cookie untuk ${url}: ${e.message}`);
-  }
-}
+
 class WudysoftAPI {
   constructor() {
     this.client = axios.create({
@@ -495,66 +473,75 @@ class NanoBananaAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Paramenter 'action' wajib diisi.",
-    });
-  }
-  const api = new NanoBananaAPI();
-  try {
-    let response;
-    switch (action) {
-      case "register":
-        response = await api.register();
-        break;
-      case "credits":
-        response = await api.credits(params);
-        break;
-      case "txt2img":
-        if (!params.prompt)
-          return res.status(400).json({
-            error: "Paramenter 'prompt' wajib.",
-          });
-        response = await api.txt2img(params);
-        break;
-      case "img2img":
-        if (!params.imageUrl)
-          return res.status(400).json({
-            error: "Paramenter 'imageUrl' wajib.",
-          });
-        response = await api.img2img(params);
-        break;
-      case "status":
-        if (!params.taskId)
-          return res.status(400).json({
-            error: "Paramenter 'taskId' wajib.",
-          });
-        response = await api.status(params);
-        break;
-      case "list_key":
-        response = await api.list_key();
-        break;
-      case "del_key":
-        if (!params.key)
-          return res.status(400).json({
-            error: "Paramenter 'key' wajib.",
-          });
-        response = await api.del_key(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Didukung: register, credits, txt2img, img2img, status, list_key, del_key`,
-        });
+export default {
+  name: "nano-banana-v21",
+  aliases: [],
+  description: "Nano Banana V21 (sumber: nanobanana.ai)",
+  category: "ai",
+  example: "/api/ai/nano-banana/v21?action=register",
+  required: ["action"],
+  optional: ["prompt", "imageUrl", "taskId", "key"],
+  options: { action: ["register", "credits", "txt2img", "img2img", "status", "list_key", "del_key"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/nano-banana/v21",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Paramenter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Action '${action}' gagal:`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new NanoBananaAPI();
+    try {
+      let response;
+      switch (action) {
+        case "register":
+          response = await api.register();
+          break;
+        case "credits":
+          response = await api.credits(params);
+          break;
+        case "txt2img":
+          if (!params.prompt)
+            return res.status(400).json({
+              error: "Paramenter 'prompt' wajib.",
+            });
+          response = await api.txt2img(params);
+          break;
+        case "img2img":
+          if (!params.imageUrl)
+            return res.status(400).json({
+              error: "Paramenter 'imageUrl' wajib.",
+            });
+          response = await api.img2img(params);
+          break;
+        case "status":
+          if (!params.taskId)
+            return res.status(400).json({
+              error: "Paramenter 'taskId' wajib.",
+            });
+          response = await api.status(params);
+          break;
+        case "list_key":
+          response = await api.list_key();
+          break;
+        case "del_key":
+          if (!params.key)
+            return res.status(400).json({
+              error: "Paramenter 'key' wajib.",
+            });
+          response = await api.del_key(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Didukung: register, credits, txt2img, img2img, status, list_key, del_key`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Action '${action}' gagal:`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal.",
+      });
+    }
+  },
+};

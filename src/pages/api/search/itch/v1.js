@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class ItchIoScraper {
@@ -85,70 +83,78 @@ class ItchIoScraper {
     return await this.scrapeItchIo(url);
   }
 }
-async function handler(req, res) {
-  const scraper = new ItchIoScraper();
-  const { method } = req;
-  try {
-    const query = method === "GET" ? req.query : req.body;
-    let result;
-    if (method === "GET") {
-      const { search, category } = query;
-      if (search) {
-        result = await scraper.search(search);
-      } else if (category) {
-        switch (category) {
-          case "games":
-            result = await scraper.getGames();
-            break;
-          case "tools":
-            result = await scraper.getTools();
-            break;
-          case "game-assets":
-            result = await scraper.getGameAssets();
-            break;
-          case "comics":
-            result = await scraper.getComics();
-            break;
-          case "books":
-            result = await scraper.getBooks();
-            break;
-          case "physical-games":
-            result = await scraper.getPhysicalGames();
-            break;
-          case "soundtracks":
-            result = await scraper.getSoundtracks();
-            break;
-          case "game-mods":
-            result = await scraper.getGameMods();
-            break;
-          case "misc":
-            result = await scraper.getMisc();
-            break;
-          default:
-            return res.status(400).json({
-              error: "Invalid category",
-            });
+export default {
+  name: "itch-v1",
+  aliases: [],
+  description: "Itch V1 (sumber: itch.io)",
+  category: "search",
+  example: "/api/search/itch/v1",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/search/itch/v1",
+  async execute({ req, res }) {
+    const scraper = new ItchIoScraper();
+    const { method } = req;
+    try {
+      const query = method === "GET" ? req.query : req.body;
+      let result;
+      if (method === "GET") {
+        const { search, category } = query;
+        if (search) {
+          result = await scraper.search(search);
+        } else if (category) {
+          switch (category) {
+            case "games":
+              result = await scraper.getGames();
+              break;
+            case "tools":
+              result = await scraper.getTools();
+              break;
+            case "game-assets":
+              result = await scraper.getGameAssets();
+              break;
+            case "comics":
+              result = await scraper.getComics();
+              break;
+            case "books":
+              result = await scraper.getBooks();
+              break;
+            case "physical-games":
+              result = await scraper.getPhysicalGames();
+              break;
+            case "soundtracks":
+              result = await scraper.getSoundtracks();
+              break;
+            case "game-mods":
+              result = await scraper.getGameMods();
+              break;
+            case "misc":
+              result = await scraper.getMisc();
+              break;
+            default:
+              return res.status(400).json({
+                error: "Invalid category",
+              });
+          }
+        } else {
+          return res.status(400).json({
+            error: "No valid query or category",
+          });
         }
-      } else {
-        return res.status(400).json({
-          error: "No valid query or category",
-        });
+      } else if (method === "POST") {
+        const { url } = query;
+        if (!url) {
+          return res.status(400).json({
+            error: "URL is required in the body for POST",
+          });
+        }
+        result = await scraper.scrapeItchIo(url);
       }
-    } else if (method === "POST") {
-      const { url } = query;
-      if (!url) {
-        return res.status(400).json({
-          error: "URL is required in the body for POST",
-        });
-      }
-      result = await scraper.scrapeItchIo(url);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

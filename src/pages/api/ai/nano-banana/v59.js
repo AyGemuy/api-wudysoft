@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import crypto from "crypto";
@@ -157,56 +155,65 @@ class NanoBanana {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["generate", "template"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/?action=generate&prompt=one piece",
-      },
-    });
-  }
-  const api = new NanoBanana();
-  try {
-    let response;
-    switch (action) {
-      case "generate":
-        if (!params.prompt) {
+export default {
+  name: "nano-banana-v59",
+  aliases: [],
+  description: "Nano Banana V59 (sumber: api.bananoai.store)",
+  category: "ai",
+  example: "/api/ai/nano-banana/v59?action=generate",
+  required: ["action"],
+  optional: ["prompt"],
+  options: { action: ["generate", "template"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/nano-banana/v59",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["generate", "template"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/?action=generate&prompt=one piece",
+        },
+      });
+    }
+    const api = new NanoBanana();
+    try {
+      let response;
+      switch (action) {
+        case "generate":
+          if (!params.prompt) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' wajib diisi untuk action 'generate'.",
+            });
+          }
+          response = await api.generate(params);
+          break;
+        case "template":
+          response = await api.template(params);
+          break;
+        default:
           return res.status(400).json({
             status: false,
-            error: "Parameter 'prompt' wajib diisi untuk action 'generate'.",
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
           });
-        }
-        response = await api.generate(params);
-        break;
-      case "template":
-        response = await api.template(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server.",
+        error: error.message || "Unknown Error",
+      });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

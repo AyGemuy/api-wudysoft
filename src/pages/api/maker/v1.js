@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class BratAPI {
   constructor() {
@@ -202,32 +200,39 @@ class BratAPI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const { tools } = params;
-  const brat = new BratAPI();
-  try {
-    if (!tools) {
-      return res.status(400).json({
-        error: "Tools required",
-        tools: brat.list(),
-      });
-    }
-    const buffer = await brat.generate(params);
-    const contentType = tools === "gif" ? "image/gif" : tools === "mp4" ? "video/mp4" : "image/png";
-    res.setHeader("Content-Type", contentType);
-    return res.status(200).send(buffer);
-  } catch (error) {
-    if (error.message.includes("not found")) {
-      return res.status(400).json({
+export default {
+  name: "v1",
+  aliases: [],
+  description: "Endpoint V1",
+  category: "maker",
+  example: "/api/maker/v1",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/maker/v1",
+  async execute({ req, res, ...params }) {
+    const { tools } = params;
+    const brat = new BratAPI();
+    try {
+      if (!tools) {
+        return res.status(400).json({
+          error: "Tools required",
+          tools: brat.list(),
+        });
+      }
+      const buffer = await brat.generate(params);
+      const contentType = tools === "gif" ? "image/gif" : tools === "mp4" ? "video/mp4" : "image/png";
+      res.setHeader("Content-Type", contentType);
+      return res.status(200).send(buffer);
+    } catch (error) {
+      if (error.message.includes("not found")) {
+        return res.status(400).json({
+          error: error.message,
+          tools: brat.list(),
+        });
+      }
+      return res.status(500).json({
         error: error.message,
-        tools: brat.list(),
       });
     }
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

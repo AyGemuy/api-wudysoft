@@ -1,5 +1,3 @@
-import * as lg from "@/server/log";
-
 /**
  * GET /api/music/meta?id=<videoId>        → { title, author, description, thumb }
  * GET /api/music/meta?list=<playlistId>   → { title, author, items: [{ id, title, author, thumb }] }
@@ -116,23 +114,32 @@ async function playlist(list) {
   return { list, title, author: owner, description: description.slice(0, 1200), items };
 }
 
-async function handler(req, res) {
-  res.setHeader("Cache-Control", "public, s-maxage=1800, stale-while-revalidate=3600");
-  const id = String(req.query.id || "");
-  const list = String(req.query.list || "");
-  if (!ID_RE.test(id) && !LIST_RE.test(list))
-    return res.status(400).json({ success: false, message: "Parameter id atau list tidak valid" });
-  const key = ID_RE.test(id) ? `v:${id}` : `l:${list}`;
-  const hit = cache.get(key);
-  if (hit && Date.now() - hit.t < TTL) return res.status(200).json({ success: true, data: hit.d });
-  try {
-    const d = ID_RE.test(id) ? await video(id) : await playlist(list);
-    if (cache.size > 300) cache.clear();
-    cache.set(key, { t: Date.now(), d });
-    return res.status(200).json({ success: true, data: d });
-  } catch (e) {
-    return res.status(502).json({ success: false, message: e.message || "Gagal mengambil metadata" });
-  }
-}
-
-export default lg.wrap(handler);
+export default {
+  name: "meta",
+  aliases: [],
+  description: "Meta (sumber: i.ytimg.com)",
+  category: "music",
+  example: "/api/music/meta",
+  required: [],
+  optional: ["id", "list"],
+  methods: ["GET"],
+  path: "/api/music/meta",
+  async execute({ req, res }) {
+    res.setHeader("Cache-Control", "public, s-maxage=1800, stale-while-revalidate=3600");
+    const id = String(req.query.id || "");
+    const list = String(req.query.list || "");
+    if (!ID_RE.test(id) && !LIST_RE.test(list))
+      return res.status(400).json({ success: false, message: "Parameter id atau list tidak valid" });
+    const key = ID_RE.test(id) ? `v:${id}` : `l:${list}`;
+    const hit = cache.get(key);
+    if (hit && Date.now() - hit.t < TTL) return res.status(200).json({ success: true, data: hit.d });
+    try {
+      const d = ID_RE.test(id) ? await video(id) : await playlist(list);
+      if (cache.size > 300) cache.clear();
+      cache.set(key, { t: Date.now(), d });
+      return res.status(200).json({ success: true, data: d });
+    } catch (e) {
+      return res.status(502).json({ success: false, message: e.message || "Gagal mengambil metadata" });
+    }
+  },
+};

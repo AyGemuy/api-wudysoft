@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 import mime from "mime-types";
 class DafontHandler {
@@ -94,34 +92,43 @@ class DafontHandler {
     }
   }
 }
-async function handler(req, res) {
-  const { action, query } = req.method === "GET" ? req.query : req.body;
-  const dafont = new DafontHandler();
-  console.log("[handler] Action:", action, "| Query:", query);
-  try {
-    switch (action) {
-      case "search":
-        return res.status(200).json(await dafont.search(query));
-      case "download":
-        return res.status(200).json(await dafont.download(query));
-      case "detail":
-        return res.status(200).json(await dafont.detail(query));
-      case "format":
-        return res.status(200).json({
-          formatted: dafont.format(query),
-        });
-      default:
-        console.warn("[handler] Invalid action:", action);
-        return res.status(400).json({
-          message: "Invalid action",
-        });
+export default {
+  name: "font-v2",
+  aliases: [],
+  description: "Font V2 (sumber: dafont.com)",
+  category: "search",
+  example: "/api/search/font/v2",
+  required: [],
+  optional: ["action", "query"],
+  options: { action: ["search", "download", "detail", "format"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/font/v2",
+  async execute({ action, query, req, res }) {
+    const dafont = new DafontHandler();
+    console.log("[handler] Action:", action, "| Query:", query);
+    try {
+      switch (action) {
+        case "search":
+          return res.status(200).json(await dafont.search(query));
+        case "download":
+          return res.status(200).json(await dafont.download(query));
+        case "detail":
+          return res.status(200).json(await dafont.detail(query));
+        case "format":
+          return res.status(200).json({
+            formatted: dafont.format(query),
+          });
+        default:
+          console.warn("[handler] Invalid action:", action);
+          return res.status(400).json({
+            message: "Invalid action",
+          });
+      }
+    } catch (error) {
+      console.error("[handler] Internal error:", error);
+      return res.status(500).json({
+        message: error.message,
+      });
     }
-  } catch (error) {
-    console.error("[handler] Internal error:", error);
-    return res.status(500).json({
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

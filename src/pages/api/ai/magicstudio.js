@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 class MagicStudio {
   constructor() {
     this.eraseApiUrl = "https://ai-api.magicstudio.com/api/magic-erase/upload";
@@ -121,66 +119,74 @@ const actions = {
   art: "generateArt",
   convert: "convertImage",
 };
-async function handler(req, res) {
-  try {
-    const { action, ...params } = req.method === "GET" ? req.query : req.body;
-    if (!action || !actions[action]) {
-      return res.status(400).json({
-        error: "Invalid action. Available actions:",
-        actions: Object.keys(actions),
+export default {
+  name: "magicstudio",
+  aliases: [],
+  description: "Magicstudio (sumber: ai-api.magicstudio.com)",
+  category: "ai",
+  example: "/api/ai/magicstudio",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/magicstudio",
+  async execute({ req, res }) {
+    try {
+      const { action, ...params } = req.method === "GET" ? req.query : req.body;
+      if (!action || !actions[action]) {
+        return res.status(400).json({
+          error: "Invalid action. Available actions:",
+          actions: Object.keys(actions),
+        });
+      }
+      const magicStudio = new MagicStudio();
+      let result;
+      switch (action) {
+        case "erase":
+          if (!params.url)
+            return res.status(400).json({
+              error: "Missing parameter: url",
+            });
+          result = await magicStudio.eraseImage(params);
+          break;
+        case "bg":
+          if (!params.url)
+            return res.status(400).json({
+              error: "Missing parameter: url",
+            });
+          result = await magicStudio.removeBg(params);
+          break;
+        case "art":
+          if (!params.prompt)
+            return res.status(400).json({
+              error: "Missing parameter: prompt",
+            });
+          result = await magicStudio.generateArt(params);
+          break;
+        case "convert":
+          if (!params.url)
+            return res.status(400).json({
+              error: "Missing parameter: url",
+            });
+          result = await magicStudio.convertImage(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Unsupported action: ${action}`,
+          });
+      }
+      if (Buffer.isBuffer(result)) {
+        res.setHeader("Content-Type", "image/png");
+        return res.status(200).send(result);
+      }
+      if (typeof result === "string" && result.startsWith("data:image")) {
+        const buffer = Buffer.from(result.split(",")[1], "base64");
+        res.setHeader("Content-Type", "image/png");
+        return res.status(200).send(buffer);
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
       });
     }
-    const magicStudio = new MagicStudio();
-    let result;
-    switch (action) {
-      case "erase":
-        if (!params.url)
-          return res.status(400).json({
-            error: "Missing parameter: url",
-          });
-        result = await magicStudio.eraseImage(params);
-        break;
-      case "bg":
-        if (!params.url)
-          return res.status(400).json({
-            error: "Missing parameter: url",
-          });
-        result = await magicStudio.removeBg(params);
-        break;
-      case "art":
-        if (!params.prompt)
-          return res.status(400).json({
-            error: "Missing parameter: prompt",
-          });
-        result = await magicStudio.generateArt(params);
-        break;
-      case "convert":
-        if (!params.url)
-          return res.status(400).json({
-            error: "Missing parameter: url",
-          });
-        result = await magicStudio.convertImage(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Unsupported action: ${action}`,
-        });
-    }
-    if (Buffer.isBuffer(result)) {
-      res.setHeader("Content-Type", "image/png");
-      return res.status(200).send(result);
-    }
-    if (typeof result === "string" && result.startsWith("data:image")) {
-      const buffer = Buffer.from(result.split(",")[1], "base64");
-      res.setHeader("Content-Type", "image/png");
-      return res.status(200).send(buffer);
-    }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

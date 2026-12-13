@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import zlib from "zlib";
 import crypto from "crypto";
@@ -971,33 +969,40 @@ class WebToApp {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.url) {
-    return res.status(400).json({
-      error: "Parameter 'url' diperlukan",
-    });
-  }
-  const api = new WebToApp();
-  try {
-    const result = await api.generate(params);
-    if (result.status === "error") {
-      return res.status(500).json({
-        status: "error",
-        message: "Gagal melakukan kompilasi APK",
+export default {
+  name: "web2app-v2",
+  aliases: [],
+  description: "Web2app V2 (sumber: freewebtoapk.com)",
+  category: "tools",
+  example: "/api/tools/web2app/v2?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/web2app/v2",
+  async execute({ req, res, ...params }) {
+    if (!params.url) {
+      return res.status(400).json({
+        error: "Parameter 'url' diperlukan",
       });
     }
-    res.setHeader("Content-Type", result.contentType);
-    res.setHeader("Content-Disposition", 'attachment; filename="app.apk"');
-    res.setHeader("Content-Length", result.buffer.length);
-    return res.status(200).send(result.buffer);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
-    return res.status(500).json({
-      status: "error",
-      message: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new WebToApp();
+    try {
+      const result = await api.generate(params);
+      if (result.status === "error") {
+        return res.status(500).json({
+          status: "error",
+          message: "Gagal melakukan kompilasi APK",
+        });
+      }
+      res.setHeader("Content-Type", result.contentType);
+      res.setHeader("Content-Disposition", 'attachment; filename="app.apk"');
+      res.setHeader("Content-Length", result.buffer.length);
+      return res.status(200).send(result.buffer);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
+      return res.status(500).json({
+        status: "error",
+        message: errorMessage,
+      });
+    }
+  },
+};

@@ -1,13 +1,11 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
-import fetch from "node-fetch";
 import { Agent as HttpsAgent } from "https";
 import FormData from "form-data";
+import { sleep } from "@/utils/time";
 const httpsAgent = new HttpsAgent({
   keepAlive: true,
 });
 const MAX_ATTEMPTS = 3;
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 async function downloadImage(url) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Gagal download gambar: ${res.status}`);
@@ -619,35 +617,43 @@ const ACTION_MAP = {
   status: "getTaskStatus",
 };
 const VALID_ACTIONS = Object.keys(ACTION_MAP);
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
+export default {
+  name: "video-v35",
+  aliases: [],
+  description: "Video V35 (sumber: pollo.ai)",
+  category: "ai",
+  example: "/api/ai/video/v35?action=test&apiMethodName=Wudysoft",
+  required: ["action", "apiMethodName"],
+  optional: ["apiKey"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/video/v35",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+      });
+    }
+    const apiMethodName = ACTION_MAP[action];
+    if (!apiMethodName) {
+      return res.status(400).json({
+        error: `Action tidak valid: ${action}`,
+        message: `Harap gunakan salah satu action berikut: ${VALID_ACTIONS.join(", ")}`,
+        valid_actions: VALID_ACTIONS,
+      });
+    }
+    const api = new PolloAIService({
+      apiKey: params.apiKey,
     });
-  }
-  const apiMethodName = ACTION_MAP[action];
-  if (!apiMethodName) {
-    return res.status(400).json({
-      error: `Action tidak valid: ${action}`,
-      message: `Harap gunakan salah satu action berikut: ${VALID_ACTIONS.join(", ")}`,
-      valid_actions: VALID_ACTIONS,
-    });
-  }
-  const api = new PolloAIService({
-    apiKey: params.apiKey,
-  });
-  let result;
-  try {
-    result = await api[apiMethodName](params);
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error(`[POLLO_ERROR] ${action}:`, error.message);
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    let result;
+    try {
+      result = await api[apiMethodName](params);
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error(`[POLLO_ERROR] ${action}:`, error.message);
+      res.status(400).json({
+        success: false,
+        error: error.message,
+      });
+    }
+  },
+};

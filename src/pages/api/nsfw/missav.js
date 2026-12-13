@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import crypto from "crypto";
@@ -791,184 +789,211 @@ class MissAV {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const normalizedParams = {
-    ...params,
-    dvd_id: params.dvd_id || params.dvdId,
-    recomm_id: params.recomm_id || params.recommId,
-    user_id: params.user_id || params.userId,
-  };
-  const validActions = [
-    "home",
-    "recent_update",
-    "new_releases",
-    "uncensored_leak",
-    "english_subtitle",
-    "today_hot",
-    "weekly_hot",
-    "monthly_hot",
-    "search",
-    "detail",
-    "genre_list",
-    "actress_list",
-    "maker_list",
-    "category_detail",
-    "random",
-    "studio_videos",
-    "recombee_item",
-    "recombee_next",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/?action=search&keyword=ssis",
-      },
-    });
-  }
-  const api = new MissAV();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.home(normalizedParams);
-        break;
-      case "recent_update":
-        response = await api.listVideos({
-          type: "new",
-          ...normalizedParams,
-        });
-        break;
-      case "new_releases":
-        response = await api.listVideos({
-          type: "release",
-          ...normalizedParams,
-        });
-        break;
-      case "uncensored_leak":
-        response = await api.listVideos({
-          type: "uncensored-leak",
-          ...normalizedParams,
-        });
-        break;
-      case "english_subtitle":
-        response = await api.listVideos({
-          type: "english-subtitle",
-          ...normalizedParams,
-        });
-        break;
-      case "today_hot":
-        response = await api.listVideos({
-          type: "today-hot",
-          ...normalizedParams,
-        });
-        break;
-      case "weekly_hot":
-        response = await api.listVideos({
-          type: "weekly-hot",
-          ...normalizedParams,
-        });
-        break;
-      case "monthly_hot":
-        response = await api.listVideos({
-          type: "monthly-hot",
-          ...normalizedParams,
-        });
-        break;
-      case "studio_videos":
-        if (!normalizedParams.type) {
-          return res.status(400).json({
-            status: false,
-            error:
-              "Parameter 'type' studio (fc2, heyzo, tokyohot, 1pondo, caribbeancom, madou, siro, luxu, dll.) wajib diisi.",
-          });
-        }
-        response = await api.listVideos(normalizedParams);
-        break;
-      case "search":
-        if (!normalizedParams.keyword) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'keyword' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(normalizedParams);
-        break;
-      case "detail":
-        if (!normalizedParams.url && !normalizedParams.dvd_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' atau slug/dvd_id (contoh: nhdtc-233-uncensored-leak) wajib diisi.",
-          });
-        }
-        response = await api.detail({
-          url: normalizedParams.url || normalizedParams.dvd_id,
-          ...normalizedParams,
-        });
-        break;
-      case "genre_list":
-        response = await api.genreList(normalizedParams);
-        break;
-      case "actress_list":
-        response = await api.actressList(normalizedParams);
-        break;
-      case "maker_list":
-        response = await api.makerList(normalizedParams);
-        break;
-      case "category_detail":
-        if (!normalizedParams.category || !normalizedParams.slug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'category' (genres/actresses/makers/directors/labels) dan 'slug' wajib diisi.",
-          });
-        }
-        response = await api.categoryDetail(normalizedParams);
-        break;
-      case "random":
-        response = await api.random(normalizedParams);
-        break;
-      case "recombee_item":
-        if (!normalizedParams.dvd_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'dvd_id' wajib diisi.",
-          });
-        }
-        response = await api.recommendItemsToItem(normalizedParams);
-        break;
-      case "recombee_next":
-        if (!normalizedParams.recomm_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'recomm_id' wajib diisi.",
-          });
-        }
-        response = await api.recommendNextItems(normalizedParams);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
+export default {
+  name: "missav",
+  aliases: [],
+  description: "Missav (sumber: missav.ws)",
+  category: "nsfw",
+  example: "/api/nsfw/missav?action=home",
+  required: ["action"],
+  optional: ["dvd_id", "dvdId", "recomm_id", "recommId", "user_id", "userId"],
+  options: {
+    action: [
+      "home",
+      "recent_update",
+      "new_releases",
+      "uncensored_leak",
+      "english_subtitle",
+      "today_hot",
+      "weekly_hot",
+      "monthly_hot",
+      "studio_videos",
+      "search",
+      "detail",
+      "genre_list",
+      "actress_list",
+      "maker_list",
+      "category_detail",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/nsfw/missav",
+  async execute({ action, req, res, ...params }) {
+    const normalizedParams = {
+      ...params,
+      dvd_id: params.dvd_id || params.dvdId,
+      recomm_id: params.recomm_id || params.recommId,
+      user_id: params.user_id || params.userId,
+    };
+    const validActions = [
+      "home",
+      "recent_update",
+      "new_releases",
+      "uncensored_leak",
+      "english_subtitle",
+      "today_hot",
+      "weekly_hot",
+      "monthly_hot",
+      "search",
+      "detail",
+      "genre_list",
+      "actress_list",
+      "maker_list",
+      "category_detail",
+      "random",
+      "studio_videos",
+      "recombee_item",
+      "recombee_next",
+    ];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/?action=search&keyword=ssis",
+        },
+      });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server atau target website.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new MissAV();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.home(normalizedParams);
+          break;
+        case "recent_update":
+          response = await api.listVideos({
+            type: "new",
+            ...normalizedParams,
+          });
+          break;
+        case "new_releases":
+          response = await api.listVideos({
+            type: "release",
+            ...normalizedParams,
+          });
+          break;
+        case "uncensored_leak":
+          response = await api.listVideos({
+            type: "uncensored-leak",
+            ...normalizedParams,
+          });
+          break;
+        case "english_subtitle":
+          response = await api.listVideos({
+            type: "english-subtitle",
+            ...normalizedParams,
+          });
+          break;
+        case "today_hot":
+          response = await api.listVideos({
+            type: "today-hot",
+            ...normalizedParams,
+          });
+          break;
+        case "weekly_hot":
+          response = await api.listVideos({
+            type: "weekly-hot",
+            ...normalizedParams,
+          });
+          break;
+        case "monthly_hot":
+          response = await api.listVideos({
+            type: "monthly-hot",
+            ...normalizedParams,
+          });
+          break;
+        case "studio_videos":
+          if (!normalizedParams.type) {
+            return res.status(400).json({
+              status: false,
+              error:
+                "Parameter 'type' studio (fc2, heyzo, tokyohot, 1pondo, caribbeancom, madou, siro, luxu, dll.) wajib diisi.",
+            });
+          }
+          response = await api.listVideos(normalizedParams);
+          break;
+        case "search":
+          if (!normalizedParams.keyword) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'keyword' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(normalizedParams);
+          break;
+        case "detail":
+          if (!normalizedParams.url && !normalizedParams.dvd_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' atau slug/dvd_id (contoh: nhdtc-233-uncensored-leak) wajib diisi.",
+            });
+          }
+          response = await api.detail({
+            url: normalizedParams.url || normalizedParams.dvd_id,
+            ...normalizedParams,
+          });
+          break;
+        case "genre_list":
+          response = await api.genreList(normalizedParams);
+          break;
+        case "actress_list":
+          response = await api.actressList(normalizedParams);
+          break;
+        case "maker_list":
+          response = await api.makerList(normalizedParams);
+          break;
+        case "category_detail":
+          if (!normalizedParams.category || !normalizedParams.slug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'category' (genres/actresses/makers/directors/labels) dan 'slug' wajib diisi.",
+            });
+          }
+          response = await api.categoryDetail(normalizedParams);
+          break;
+        case "random":
+          response = await api.random(normalizedParams);
+          break;
+        case "recombee_item":
+          if (!normalizedParams.dvd_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'dvd_id' wajib diisi.",
+            });
+          }
+          response = await api.recommendItemsToItem(normalizedParams);
+          break;
+        case "recombee_next":
+          if (!normalizedParams.recomm_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'recomm_id' wajib diisi.",
+            });
+          }
+          response = await api.recommendNextItems(normalizedParams);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
+          });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server atau target website.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

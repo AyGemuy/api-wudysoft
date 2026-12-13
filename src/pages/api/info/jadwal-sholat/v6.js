@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class PrayerTimeScraper {
@@ -400,22 +398,29 @@ class PrayerTimeScraper {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.city) {
-    return res.status(400).json({
-      error: "Paramenter 'city' wajib diisi untuk action 'search'.",
-    });
-  }
-  try {
-    const api = new PrayerTimeScraper();
-    const response = await api.search(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "jadwal-sholat-v6",
+  aliases: [],
+  description: "Jadwal Sholat V6 (sumber: sholat.uma.ac.id)",
+  category: "info",
+  example: "/api/info/jadwal-sholat/v6?city=test",
+  required: ["city"],
+  methods: ["GET", "POST"],
+  path: "/api/info/jadwal-sholat/v6",
+  async execute({ req, res, ...params }) {
+    if (!params.city) {
+      return res.status(400).json({
+        error: "Paramenter 'city' wajib diisi untuk action 'search'.",
+      });
+    }
+    try {
+      const api = new PrayerTimeScraper();
+      const response = await api.search(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

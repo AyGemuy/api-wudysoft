@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 class VoiceAI {
@@ -214,87 +212,96 @@ class VoiceAI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["create", "voice_list"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          tts: "/api/voice?action=create&text=Halo+dunia&voice=Donald+Trump",
-          v2v: "/api/voice?action=create&audio=https://example.com/audio.mp3&voice=Elon+Musk",
-          voice_list: "/api/voice?action=voice_list",
+export default {
+  name: "tts-v52",
+  aliases: [],
+  description: "Endpoint Tts V52",
+  category: "misc",
+  example: "/api/misc/tts/v52?action=create",
+  required: ["action"],
+  optional: ["text", "audio"],
+  options: { action: ["create", "voice_list"] },
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v52",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["create", "voice_list"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            tts: "/api/voice?action=create&text=Halo+dunia&voice=Donald+Trump",
+            v2v: "/api/voice?action=create&audio=https://example.com/audio.mp3&voice=Elon+Musk",
+            voice_list: "/api/voice?action=voice_list",
+          },
         },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: "${action}".`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new VoiceAI();
-  try {
-    switch (action) {
-      case "create": {
-        if (!params.text && !params.audio) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'text' (untuk TTS) atau 'audio' (untuk V2V) wajib diisi.",
-          });
-        }
-        const audioResult = await api.generate(params);
-        if (audioResult && audioResult.status === 200 && audioResult.buffer) {
-          res.setHeader("Content-Type", audioResult.contentType || "audio/wav");
-          res.setHeader("Content-Disposition", 'inline; filename="generated_audio.wav"');
-          return res.status(200).send(audioResult.buffer);
-        } else {
-          let errorDetail = "Gagal memproses audio.";
-          try {
-            const parsed = JSON.parse(audioResult?.buffer?.toString());
-            errorDetail = parsed?.error || parsed?.detail || errorDetail;
-          } catch {
-            errorDetail = audioResult?.buffer?.toString() || errorDetail;
-          }
-          return res.status(audioResult?.status || 400).json({
-            status: false,
-            action: action,
-            error: errorDetail,
-          });
-        }
-      }
-      case "voice_list": {
-        const voices = api.voice_list();
-        if (voices && voices.length > 0) {
-          return res.status(200).json({
-            status: true,
-            action: action,
-            total: voices.length,
-            voices: voices,
-          });
-        } else {
-          return res.status(400).json({
-            status: false,
-            action: action,
-            error: "Gagal mengambil daftar suara.",
-          });
-        }
-      }
+      });
     }
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: "${action}".`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new VoiceAI();
+    try {
+      switch (action) {
+        case "create": {
+          if (!params.text && !params.audio) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'text' (untuk TTS) atau 'audio' (untuk V2V) wajib diisi.",
+            });
+          }
+          const audioResult = await api.generate(params);
+          if (audioResult && audioResult.status === 200 && audioResult.buffer) {
+            res.setHeader("Content-Type", audioResult.contentType || "audio/wav");
+            res.setHeader("Content-Disposition", 'inline; filename="generated_audio.wav"');
+            return res.status(200).send(audioResult.buffer);
+          } else {
+            let errorDetail = "Gagal memproses audio.";
+            try {
+              const parsed = JSON.parse(audioResult?.buffer?.toString());
+              errorDetail = parsed?.error || parsed?.detail || errorDetail;
+            } catch {
+              errorDetail = audioResult?.buffer?.toString() || errorDetail;
+            }
+            return res.status(audioResult?.status || 400).json({
+              status: false,
+              action: action,
+              error: errorDetail,
+            });
+          }
+        }
+        case "voice_list": {
+          const voices = api.voice_list();
+          if (voices && voices.length > 0) {
+            return res.status(200).json({
+              status: true,
+              action: action,
+              total: voices.length,
+              voices: voices,
+            });
+          } else {
+            return res.status(400).json({
+              status: false,
+              action: action,
+              error: "Gagal mengambil daftar suara.",
+            });
+          }
+        }
+      }
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

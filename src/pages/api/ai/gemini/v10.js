@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import * as cfg from "@/config/api";
@@ -318,62 +316,71 @@ class GeminiService {
     });
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      actions: ["chat", "image", "audio"],
-    });
-  }
-  const api = new GeminiService();
-  try {
-    console.log(`\n--- [API Request] Action: ${action} ---`);
-    let response;
-    switch (action) {
-      case "chat":
-        if (!params.prompt && (!params.messages || params.messages.length === 0)) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' atau 'messages' wajib diisi.",
-          });
-        }
-        response = await api.chat(params);
-        break;
-      case "image":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi.",
-          });
-        }
-        response = await api.image(params);
-        break;
-      case "audio":
-        if (!params.prompt && !params.conversation) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' atau 'conversation' wajib diisi.",
-          });
-        }
-        response = await api.audio(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action '${action}' tidak valid.`,
-          valid_actions: ["chat", "image", "audio"],
-        });
+export default {
+  name: "gemini-v10",
+  aliases: [],
+  description: "Gemini V10 (sumber: generativelanguage.googleapis.com)",
+  category: "ai",
+  example: "/api/ai/gemini/v10?action=chat",
+  required: ["action"],
+  optional: ["prompt", "messages", "conversation"],
+  options: { action: ["chat", "image", "audio"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/gemini/v10",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        actions: ["chat", "image", "audio"],
+      });
     }
-    console.log(`[API Request] Action '${action}' completed successfully.\n`);
-    return res.status(200).json({
-      status: true,
-      result: response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Action '${action}' failed:`, error.message);
-    return res.status(500).json({
-      status: false,
-      error: error?.message || "Internal Server Error",
-      debug_info: error.response?.data || "No external API response data",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new GeminiService();
+    try {
+      console.log(`\n--- [API Request] Action: ${action} ---`);
+      let response;
+      switch (action) {
+        case "chat":
+          if (!params.prompt && (!params.messages || params.messages.length === 0)) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' atau 'messages' wajib diisi.",
+            });
+          }
+          response = await api.chat(params);
+          break;
+        case "image":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi.",
+            });
+          }
+          response = await api.image(params);
+          break;
+        case "audio":
+          if (!params.prompt && !params.conversation) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' atau 'conversation' wajib diisi.",
+            });
+          }
+          response = await api.audio(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action '${action}' tidak valid.`,
+            valid_actions: ["chat", "image", "audio"],
+          });
+      }
+      console.log(`[API Request] Action '${action}' completed successfully.\n`);
+      return res.status(200).json({
+        status: true,
+        result: response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Action '${action}' failed:`, error.message);
+      return res.status(500).json({
+        status: false,
+        error: error?.message || "Internal Server Error",
+        debug_info: error.response?.data || "No external API response data",
+      });
+    }
+  },
+};

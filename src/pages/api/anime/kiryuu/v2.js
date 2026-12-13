@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 const BASE_URL = "https://kiryuu01.com/";
@@ -137,53 +135,62 @@ class MangaService {
     }
   }
 }
-async function handler(req, res) {
-  const { action, url, query } = req.method === "GET" ? req.query : req.body;
-  const mangaService = new MangaService();
-  try {
-    switch (action) {
-      case "latest":
-        return res.status(200).json(await mangaService.Latest());
-      case "detail":
-        if (url) {
-          return res.status(200).json(await mangaService.Detail(url));
-        } else {
+export default {
+  name: "kiryuu-v2",
+  aliases: [],
+  description: "Kiryuu V2 (sumber: kiryuu01.com)",
+  category: "anime",
+  example: "/api/anime/kiryuu/v2",
+  required: [],
+  optional: ["action", "url", "query"],
+  options: { action: ["latest", "detail", "search", "popular", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/anime/kiryuu/v2",
+  async execute({ action, url, query, req, res }) {
+    const mangaService = new MangaService();
+    try {
+      switch (action) {
+        case "latest":
+          return res.status(200).json(await mangaService.Latest());
+        case "detail":
+          if (url) {
+            return res.status(200).json(await mangaService.Detail(url));
+          } else {
+            return res.status(400).json({
+              error: 'Paramenter "url" is required for detail',
+            });
+          }
+        case "search":
+          if (query) {
+            return res.status(200).json(await mangaService.Search(query));
+          } else {
+            return res.status(400).json({
+              error: 'Paramenter "query" is required for search',
+            });
+          }
+        case "popular":
+          return res.status(200).json(await mangaService.Popular());
+        case "download":
+          if (url) {
+            const file = await mangaService.downloadFile(url);
+            const { buffer, fileName, mimetype } = file;
+            res.setHeader("Content-Type", mimetype);
+            res.setHeader("Content-Disposition", `attachment; filename="${fileName}"`);
+            return res.status(200).send(buffer);
+          } else {
+            return res.status(400).json({
+              error: 'Paramenter "url" is required for download',
+            });
+          }
+        default:
           return res.status(400).json({
-            error: 'Paramenter "url" is required for detail',
+            error: "Invalid action. Available actions: latest, detail, search, popular, download",
           });
-        }
-      case "search":
-        if (query) {
-          return res.status(200).json(await mangaService.Search(query));
-        } else {
-          return res.status(400).json({
-            error: 'Paramenter "query" is required for search',
-          });
-        }
-      case "popular":
-        return res.status(200).json(await mangaService.Popular());
-      case "download":
-        if (url) {
-          const file = await mangaService.downloadFile(url);
-          const { buffer, fileName, mimetype } = file;
-          res.setHeader("Content-Type", mimetype);
-          res.setHeader("Content-Disposition", `attachment; filename="${fileName}"`);
-          return res.status(200).send(buffer);
-        } else {
-          return res.status(400).json({
-            error: 'Paramenter "url" is required for download',
-          });
-        }
-      default:
-        return res.status(400).json({
-          error: "Invalid action. Available actions: latest, detail, search, popular, download",
-        });
+      }
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
     }
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

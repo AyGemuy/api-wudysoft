@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class StoryGenerator {
   constructor(config = {}) {
@@ -284,22 +282,29 @@ class StoryGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.text) {
-    return res.status(400).json({
-      error: "Text are required",
-    });
-  }
-  try {
-    const api = new StoryGenerator();
-    const response = await api.gen(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "ai-story",
+  aliases: [],
+  description: "Ai Story (sumber: responsedh.mycdnpro.com)",
+  category: "ai",
+  example: "/api/ai/ai-story?text=halo",
+  required: ["text"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/ai-story",
+  async execute({ req, res, ...params }) {
+    if (!params.text) {
+      return res.status(400).json({
+        error: "Text are required",
+      });
+    }
+    try {
+      const api = new StoryGenerator();
+      const response = await api.gen(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

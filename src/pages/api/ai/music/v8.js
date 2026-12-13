@@ -1,6 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
-import fetch from "node-fetch";
 import SpoofHead from "@/lib/spoof-head";
 class WsupAiClient {
   constructor() {
@@ -196,51 +193,60 @@ class VYourTimeClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const musicClient = new VYourTimeClient();
-  switch (action) {
-    case "create":
-      if (!params.prompt) {
-        return res.status(400).json({
-          message: "No prompt provided",
-        });
-      }
-      try {
-        const song = await musicClient.createMusic(params);
-        if (!song)
-          return res.status(500).json({
-            error: "Gagal membuat lagu",
+export default {
+  name: "music-v8",
+  aliases: [],
+  description: "Music V8 (sumber: wsup.ai)",
+  category: "ai",
+  example: "/api/ai/music/v8",
+  required: [],
+  optional: ["action", "prompt", "taskId"],
+  options: { action: ["create", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/v8",
+  async execute({ action, req, res, ...params }) {
+    const musicClient = new VYourTimeClient();
+    switch (action) {
+      case "create":
+        if (!params.prompt) {
+          return res.status(400).json({
+            message: "No prompt provided",
           });
-        return res.status(200).json(song);
-      } catch (error) {
-        return res.status(500).json({
-          error: error.message,
-        });
-      }
-    case "status":
-      if (!params.taskId) {
-        return res.status(400).json({
-          message: "No taskId provided",
-        });
-      }
-      try {
-        const musicStatus = await musicClient.checkMusicDetails(params);
-        if (!musicStatus)
+        }
+        try {
+          const song = await musicClient.createMusic(params);
+          if (!song)
+            return res.status(500).json({
+              error: "Gagal membuat lagu",
+            });
+          return res.status(200).json(song);
+        } catch (error) {
           return res.status(500).json({
-            error: "Gagal mengambil daftar lagu",
+            error: error.message,
           });
-        return res.status(200).json(musicStatus);
-      } catch (error) {
-        return res.status(500).json({
-          error: error.message,
+        }
+      case "status":
+        if (!params.taskId) {
+          return res.status(400).json({
+            message: "No taskId provided",
+          });
+        }
+        try {
+          const musicStatus = await musicClient.checkMusicDetails(params);
+          if (!musicStatus)
+            return res.status(500).json({
+              error: "Gagal mengambil daftar lagu",
+            });
+          return res.status(200).json(musicStatus);
+        } catch (error) {
+          return res.status(500).json({
+            error: error.message,
+          });
+        }
+      default:
+        return res.status(400).json({
+          error: "Action tidak valid. Gunakan ?action=create atau ?action=status",
         });
-      }
-    default:
-      return res.status(400).json({
-        error: "Action tidak valid. Gunakan ?action=create atau ?action=status",
-      });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    }
+  },
+};

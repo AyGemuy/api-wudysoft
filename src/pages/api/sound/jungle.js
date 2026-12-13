@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class AudioJungle {
@@ -65,18 +63,25 @@ class AudioJungle {
     return sounds[idx];
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  try {
-    const api = new AudioJungle();
-    const data = await api.generate(params);
-    return res.status(200).json({
-      success: true,
-      data: data,
-    });
-  } catch (e) {
-    return res.status(500).json(JSON.parse(e.message));
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "jungle",
+  aliases: [],
+  description: "Jungle (sumber: audiojungle.net)",
+  category: "sound",
+  example: "/api/sound/jungle",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/sound/jungle",
+  async execute({ req, res, ...params }) {
+    try {
+      const api = new AudioJungle();
+      const data = await api.generate(params);
+      return res.status(200).json({
+        success: true,
+        data: data,
+      });
+    } catch (e) {
+      return res.status(500).json(JSON.parse(e.message));
+    }
+  },
+};

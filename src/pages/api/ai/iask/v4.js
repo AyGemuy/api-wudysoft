@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import * as cfg from "@/config/api";
@@ -95,26 +93,33 @@ class iAsk {
     }
   }
 }
-async function handler(req, res) {
-  const { prompt, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!prompt) {
-    return res.status(400).json({
-      error: "Prompt parameter is required",
-    });
-  }
-  try {
-    const fetcher = new iAsk();
-    const data = await fetcher.question({
-      prompt: prompt,
-      ...params,
-    });
-    return res.status(200).json(data);
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      error: "Failed to fetch answer from iask.ai",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "iask-v4",
+  aliases: [],
+  description: "Iask V4 (sumber: iask.ai)",
+  category: "ai",
+  example: "/api/ai/iask/v4?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/iask/v4",
+  async execute({ prompt, req, res, ...params }) {
+    if (!prompt) {
+      return res.status(400).json({
+        error: "Prompt parameter is required",
+      });
+    }
+    try {
+      const fetcher = new iAsk();
+      const data = await fetcher.question({
+        prompt: prompt,
+        ...params,
+      });
+      return res.status(200).json(data);
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        error: "Failed to fetch answer from iask.ai",
+      });
+    }
+  },
+};

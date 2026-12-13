@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class ImageGenerator {
   constructor() {
@@ -29,28 +27,35 @@ class ImageGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const { prompt } = req.method === "GET" ? req.query : req.body;
-  if (!prompt) {
-    return res.status(400).json({
-      message: "Missing prompt parameter",
-    });
-  }
-  const generator = new ImageGenerator();
-  try {
-    const imageBuffer = await generator.generate({
-      prompt: prompt,
-    });
-    res.setHeader("Content-Type", "image/png");
-    res.setHeader("Content-Disposition", 'inline; filename="generated_image.png"');
-    return res.send(imageBuffer);
-  } catch (error) {
-    console.error("Error in API route:", error);
-    res.status(500).json({
-      message: "Failed to generate image",
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "txt2img-flux-v7",
+  aliases: [],
+  description: "Txt2img Flux V7 (sumber: fast-flux-demo.replicate.workers.dev)",
+  category: "ai",
+  example: "/api/ai/txt2img/flux/v7?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/flux/v7",
+  async execute({ prompt, req, res }) {
+    if (!prompt) {
+      return res.status(400).json({
+        message: "Missing prompt parameter",
+      });
+    }
+    const generator = new ImageGenerator();
+    try {
+      const imageBuffer = await generator.generate({
+        prompt: prompt,
+      });
+      res.setHeader("Content-Type", "image/png");
+      res.setHeader("Content-Disposition", 'inline; filename="generated_image.png"');
+      return res.send(imageBuffer);
+    } catch (error) {
+      console.error("Error in API route:", error);
+      res.status(500).json({
+        message: "Failed to generate image",
+        error: error.message,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 async function searchDrakor(query) {
   try {
@@ -82,22 +80,31 @@ async function downloadDrakor(url) {
     return (console.error("Error:", error), {});
   }
 }
-async function handler(req, res) {
-  const { method } = req;
-  const { search, url } = req.method === "GET" ? req.query : req.body;
-  if (search) {
-    const searchResults = await searchDrakor(search);
-    return res.status(200).json(searchResults);
-  }
-  if (url) {
-    const details = await downloadDrakor(url);
-    return res.status(200).json(details);
-  }
-  return res.status(400).json({
-    creator: "Wudysoft",
-    status: false,
-    msg: "Search query or detail URL is required",
-  });
-}
+export default {
+  name: "drakor-v4",
+  aliases: [],
+  description: "Drakor V4 (sumber: drakorasia.us)",
+  category: "film",
+  example: "/api/film/drakor/v4",
+  required: [],
+  optional: ["search", "url"],
+  methods: ["GET", "POST"],
+  path: "/api/film/drakor/v4",
+  async execute({ search, url, req, res }) {
+    const { method } = req;
 
-export default lg.wrap(rl.limit(handler));
+    if (search) {
+      const searchResults = await searchDrakor(search);
+      return res.status(200).json(searchResults);
+    }
+    if (url) {
+      const details = await downloadDrakor(url);
+      return res.status(200).json(details);
+    }
+    return res.status(400).json({
+      creator: "Wudysoft",
+      status: false,
+      msg: "Search query or detail URL is required",
+    });
+  },
+};

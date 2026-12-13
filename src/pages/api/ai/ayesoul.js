@@ -1,9 +1,7 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import WebSocket from "ws";
 import crypto from "crypto";
 import axios from "axios";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 import https from "https";
 import SpoofHead from "@/lib/spoof-head";
 class AyeSoulChat {
@@ -204,22 +202,29 @@ class AyeSoulChat {
     ).join(".");
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "Prompt is required",
-    });
-  }
-  const ayeSoul = new AyeSoulChat();
-  try {
-    const data = await ayeSoul.chat(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "ayesoul",
+  aliases: [],
+  description: "Ayesoul (sumber: ayesoul.com)",
+  category: "ai",
+  example: "/api/ai/ayesoul?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/ayesoul",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "Prompt is required",
+      });
+    }
+    const ayeSoul = new AyeSoulChat();
+    try {
+      const data = await ayeSoul.chat(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

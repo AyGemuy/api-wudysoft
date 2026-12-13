@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 class FaceSwap {
@@ -63,23 +61,30 @@ class FaceSwap {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.source || !params.target) {
-    return res.status(400).json({
-      error: "Parameter 'source' dan 'target' diperlukan",
-    });
-  }
-  const api = new FaceSwap();
-  try {
-    const data = await api.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "faceswap-v5",
+  aliases: [],
+  description: "Faceswap V5 (sumber: newfaceswap.fastdl.video)",
+  category: "ai",
+  example: "/api/ai/faceswap/v5?source=test&target=test",
+  required: ["source", "target"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/faceswap/v5",
+  async execute({ req, res, ...params }) {
+    if (!params.source || !params.target) {
+      return res.status(400).json({
+        error: "Parameter 'source' dan 'target' diperlukan",
+      });
+    }
+    const api = new FaceSwap();
+    try {
+      const data = await api.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

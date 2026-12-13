@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class ImageWithAI {
   constructor() {
@@ -76,24 +74,32 @@ class ImageWithAI {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
 }
-async function handler(req, res) {
-  const { url, scale = 2 } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "Image URL is required",
-    });
-  }
-  try {
-    const imageAI = new ImageWithAI();
-    const result = await imageAI.processImage(url, scale);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "upscale-v5",
+  aliases: [],
+  description: "Upscale V5 (sumber: overscale.imagewith.ai)",
+  category: "tools",
+  example: "/api/tools/upscale/v5?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  optional: ["scale"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/upscale/v5",
+  async execute({ url, scale = 2, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "Image URL is required",
+      });
+    }
+    try {
+      const imageAI = new ImageWithAI();
+      const result = await imageAI.processImage(url, scale);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 const apiHosts = ["api.aianychat.top", "ailink.funnyai.top", "api.stargirlai.top", "api.sayhichat.top"];
@@ -323,47 +321,56 @@ class SayHiApi {
     }
   }
 }
-async function handler(req, res) {
-  const { action, host, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Paramenter 'action' wajib diisi.",
-    });
-  }
-  const api = new SayHiApi({
-    hostIndex: host,
-  });
-  try {
-    let response;
-    switch (action) {
-      case "search":
-        if (!params.keyword) {
-          return res.status(400).json({
-            error: "Paramenter 'keyword' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "chat":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Paramenter 'prompt' wajib diisi untuk action 'prompt'.",
-          });
-        }
-        response = await api.chat(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'search', 'chat'.`,
-        });
+export default {
+  name: "honey",
+  aliases: [],
+  description: "Endpoint Honey",
+  category: "ai",
+  example: "/api/ai/honey?action=search",
+  required: ["action"],
+  optional: ["host", "keyword", "prompt"],
+  options: { action: ["search", "chat"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/honey",
+  async execute({ action, host, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Paramenter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
+    const api = new SayHiApi({
+      hostIndex: host,
     });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      let response;
+      switch (action) {
+        case "search":
+          if (!params.keyword) {
+            return res.status(400).json({
+              error: "Paramenter 'keyword' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "chat":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Paramenter 'prompt' wajib diisi untuk action 'prompt'.",
+            });
+          }
+          response = await api.chat(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'search', 'chat'.`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

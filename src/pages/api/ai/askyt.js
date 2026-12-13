@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class YouTubeGPT {
   constructor(baseUrl = "https://youtube-gpt.herokuapp.com") {
@@ -40,22 +38,30 @@ class YouTubeGPT {
     }
   }
 }
-async function handler(req, res) {
-  const { query, videoId, userId, planType } = req.method === "GET" ? req.query : req.body;
-  const ytGPT = new YouTubeGPT();
-  try {
-    const jobId = await ytGPT.createJob(query, videoId || [], userId || "", planType || "");
-    const result = await ytGPT.pollingJob(jobId);
-    return res.status(200).json({
-      success: true,
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "askyt",
+  aliases: [],
+  description: "Askyt (sumber: youtube-gpt.herokuapp.com)",
+  category: "ai",
+  example: "/api/ai/askyt",
+  required: [],
+  optional: ["query", "videoId", "userId", "planType"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/askyt",
+  async execute({ query, videoId, userId, planType, req, res }) {
+    const ytGPT = new YouTubeGPT();
+    try {
+      const jobId = await ytGPT.createJob(query, videoId || [], userId || "", planType || "");
+      const result = await ytGPT.pollingJob(jobId);
+      return res.status(200).json({
+        success: true,
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        error: error.message,
+      });
+    }
+  },
+};

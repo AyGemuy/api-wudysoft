@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 const memeList = [
   "1st-World-Canadian-Problems",
   "2nd-Term-Obama",
@@ -1014,29 +1012,38 @@ const generateMeme = async (id, top, bottom) => {
     throw new Error("Gagal mengambil meme.");
   }
 };
-async function handler(req, res) {
-  const { method } = req;
-  const { id, top = " ", bottom = " " } = req.method === "GET" ? req.query : req.body;
-  if (!id) {
-    return res.status(400).json({
-      error: "Paramenter 'id', 'top', dan 'bottom' wajib ada.",
-    });
-  }
-  const index = memeList.indexOf(id);
-  if (index === -1) {
-    return res.status(400).json({
-      error: "ID meme tidak valid.",
-    });
-  }
-  try {
-    const memeBuffer = await generateMeme(id, top, bottom);
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(memeBuffer);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
+export default {
+  name: "apimeme",
+  aliases: [],
+  description: "Apimeme (sumber: apimeme.com)",
+  category: "maker",
+  example: "/api/maker/apimeme?id=1",
+  required: ["id"],
+  optional: ["top", "bottom"],
+  methods: ["GET", "POST"],
+  path: "/api/maker/apimeme",
+  async execute({ id, top = " ", bottom = " ", req, res }) {
+    const { method } = req;
 
-export default lg.wrap(rl.limit(handler));
+    if (!id) {
+      return res.status(400).json({
+        error: "Paramenter 'id', 'top', dan 'bottom' wajib ada.",
+      });
+    }
+    const index = memeList.indexOf(id);
+    if (index === -1) {
+      return res.status(400).json({
+        error: "ID meme tidak valid.",
+      });
+    }
+    try {
+      const memeBuffer = await generateMeme(id, top, bottom);
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(memeBuffer);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import WebSocket from "ws";
@@ -157,23 +155,30 @@ class TikVid {
     }
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "URL tidak ditemukan. Pastikan URL TikTok sudah benar.",
-    });
-  }
-  const tikVid = new TikVid();
-  try {
-    const result = await tikVid.download(url);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: "Terjadi kesalahan pada server, coba lagi nanti.",
-      details: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "tiktok-v8",
+  aliases: [],
+  description: "Tiktok V8 (sumber: tikvid.io)",
+  category: "download",
+  example: "/api/download/tiktok/v8?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/tiktok/v8",
+  async execute({ url, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "URL tidak ditemukan. Pastikan URL TikTok sudah benar.",
+      });
+    }
+    const tikVid = new TikVid();
+    try {
+      const result = await tikVid.download(url);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: "Terjadi kesalahan pada server, coba lagi nanti.",
+        details: error.message,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { wrapper } from "axios-cookiejar-support";
 import { CookieJar } from "tough-cookie";
@@ -449,80 +447,89 @@ class NanoBanana {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi",
-      actions: ["generate", "status"],
-      examples: {
-        text_to_image: {
-          action: "generate",
-          prompt: "Beautiful sunset",
-          model: "nano",
+export default {
+  name: "nano-banana-v48",
+  aliases: [],
+  description: "Nano Banana V48 (sumber: nanobana.net)",
+  category: "ai",
+  example: "/api/ai/nano-banana/v48?action=generate",
+  required: ["action"],
+  optional: ["prompt", "state", "task_id"],
+  options: { action: ["generate", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/nano-banana/v48",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi",
+        actions: ["generate", "status"],
+        examples: {
+          text_to_image: {
+            action: "generate",
+            prompt: "Beautiful sunset",
+            model: "nano",
+          },
+          text_to_video: {
+            action: "generate",
+            prompt: "Cat dancing",
+            model: "sora",
+          },
+          status: {
+            action: "status",
+            task_id: "...",
+            state: "...",
+            mode: "t2i",
+          },
         },
-        text_to_video: {
-          action: "generate",
-          prompt: "Cat dancing",
-          model: "sora",
-        },
-        status: {
-          action: "status",
-          task_id: "...",
-          state: "...",
-          mode: "t2i",
-        },
-      },
-      note: "The 'generate' action auto-detects T2I/I2I/T2V/I2V based on model and image parameter",
-    });
-  }
-  const api = new NanoBanana();
-  try {
-    let result;
-    switch (action) {
-      case "generate":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'generate'",
-            available_models: api.listModels(),
-            example: {
-              action: "generate",
-              prompt: "Your prompt here",
-              model: "nano",
-            },
-          });
-        }
-        result = await api.generate(params);
-        break;
-      case "status":
-        if (!params.state || !params.task_id) {
-          return res.status(400).json({
-            error: "Parameter 'state' dan 'task_id' wajib diisi untuk action 'status'",
-            example: {
-              action: "status",
-              state: "xxxxxxxxx",
-              task_id: "xxxxxxxxx",
-              mode: "t2i",
-            },
-          });
-        }
-        result = await api.status(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-          valid_actions: ["generate", "status"],
-        });
+        note: "The 'generate' action auto-detects T2I/I2I/T2V/I2V based on model and image parameter",
+      });
     }
-    return res.status(200).json(result);
-  } catch (e) {
-    console.error(`[API ERROR] Action '${action}':`, e?.message);
-    return res.status(500).json({
-      status: false,
-      error: e?.message || "Terjadi kesalahan internal pada server",
-      action: action,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new NanoBanana();
+    try {
+      let result;
+      switch (action) {
+        case "generate":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'generate'",
+              available_models: api.listModels(),
+              example: {
+                action: "generate",
+                prompt: "Your prompt here",
+                model: "nano",
+              },
+            });
+          }
+          result = await api.generate(params);
+          break;
+        case "status":
+          if (!params.state || !params.task_id) {
+            return res.status(400).json({
+              error: "Parameter 'state' dan 'task_id' wajib diisi untuk action 'status'",
+              example: {
+                action: "status",
+                state: "xxxxxxxxx",
+                task_id: "xxxxxxxxx",
+                mode: "t2i",
+              },
+            });
+          }
+          result = await api.status(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+            valid_actions: ["generate", "status"],
+          });
+      }
+      return res.status(200).json(result);
+    } catch (e) {
+      console.error(`[API ERROR] Action '${action}':`, e?.message);
+      return res.status(500).json({
+        status: false,
+        error: e?.message || "Terjadi kesalahan internal pada server",
+        action: action,
+      });
+    }
+  },
+};

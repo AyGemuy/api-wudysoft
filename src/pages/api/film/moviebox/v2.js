@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class MovieBoxClient {
@@ -490,143 +488,152 @@ class MovieBoxClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["home", "search", "search_v2", "detail", "season", "play_info", "resource", "captions"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          home: "/?action=home&page=1&tab_id=0",
-          search: "/?action=search&query=Spiderman&page=1",
-          search_v2: "/?action=search_v2&query=Batman&tab_id=All",
-          detail: "/?action=detail&id=5256667397997610368&se=1",
-          season: "/?action=season&id=5256667397997610368",
-          play_info: "/?action=play_info&id=5256667397997610368&se=1&ep=1",
-          resource: "/?action=resource&id=5256667397997610368&res=1080&se=1&ep=1",
-          captions: "/?action=captions&id=5256667397997610368&res_id=12345",
+export default {
+  name: "moviebox-v2",
+  aliases: [],
+  description: "Moviebox V2 (sumber: api6.aoneroom.com)",
+  category: "film",
+  example: "/api/film/moviebox/v2?action=home&found_action=test",
+  required: ["action", "found_action"],
+  optional: ["query", "id"],
+  options: { action: ["home", "search", "search_v2", "detail", "season", "play_info", "resource", "captions"] },
+  methods: ["GET", "POST"],
+  path: "/api/film/moviebox/v2",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["home", "search", "search_v2", "detail", "season", "play_info", "resource", "captions"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            home: "/?action=home&page=1&tab_id=0",
+            search: "/?action=search&query=Spiderman&page=1",
+            search_v2: "/?action=search_v2&query=Batman&tab_id=All",
+            detail: "/?action=detail&id=5256667397997610368&se=1",
+            season: "/?action=season&id=5256667397997610368",
+            play_info: "/?action=play_info&id=5256667397997610368&se=1&ep=1",
+            resource: "/?action=resource&id=5256667397997610368&res=1080&se=1&ep=1",
+            captions: "/?action=captions&id=5256667397997610368&res_id=12345",
+          },
         },
-      },
-    });
-  }
-  const found_action = validActions.includes(action);
-  if (!found_action) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new MovieBoxClient();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.home(params);
-        break;
-      case "search":
-        if (!params.query) {
+      });
+    }
+    const found_action = validActions.includes(action);
+    if (!found_action) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new MovieBoxClient();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.home(params);
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk search.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "search_v2":
+          if (!params.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk search_v2.",
+            });
+          }
+          response = await api.search_v2(params);
+          break;
+        case "detail":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi untuk detail.",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        case "season":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi untuk season.",
+            });
+          }
+          response = await api.season(params);
+          break;
+        case "play_info":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi untuk play_info.",
+            });
+          }
+          response = await api.play_info(params);
+          break;
+        case "resource":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi untuk resource.",
+            });
+          }
+          response = await api.resource(params);
+          break;
+        case "captions":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi untuk captions.",
+            });
+          }
+          response = await api.captions(params);
+          break;
+        default:
           return res.status(400).json({
             status: false,
-            error: "Parameter 'query' wajib diisi untuk search.",
+            error: "Action tidak dikenali.",
           });
-        }
-        response = await api.search(params);
-        break;
-      case "search_v2":
-        if (!params.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk search_v2.",
-          });
-        }
-        response = await api.search_v2(params);
-        break;
-      case "detail":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi untuk detail.",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      case "season":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi untuk season.",
-          });
-        }
-        response = await api.season(params);
-        break;
-      case "play_info":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi untuk play_info.",
-          });
-        }
-        response = await api.play_info(params);
-        break;
-      case "resource":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi untuk resource.",
-          });
-        }
-        response = await api.resource(params);
-        break;
-      case "captions":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi untuk captions.",
-          });
-        }
-        response = await api.captions(params);
-        break;
-      default:
-        return res.status(400).json({
+      }
+      if (!response) {
+        return res.status(502).json({
           status: false,
-          error: "Action tidak dikenali.",
+          error: "Server tidak memberikan respon atau data kosong.",
         });
-    }
-    if (!response) {
-      return res.status(502).json({
-        status: false,
-        error: "Server tidak memberikan respon atau data kosong.",
-      });
-    }
-    if (response instanceof Error) {
-      return res.status(422).json({
-        status: false,
+      }
+      if (response instanceof Error) {
+        return res.status(422).json({
+          status: false,
+          action: action,
+          error: response.message || "Terjadi kendala saat menghubungi API target.",
+        });
+      }
+      const responseData = Array.isArray(response)
+        ? {
+            data: response,
+          }
+        : response;
+      return res.status(200).json({
         action: action,
-        error: response.message || "Terjadi kendala saat menghubungi API target.",
+        ...responseData,
+      });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error.message || "Unknown Error",
       });
     }
-    const responseData = Array.isArray(response)
-      ? {
-          data: response,
-        }
-      : response;
-    return res.status(200).json({
-      action: action,
-      ...responseData,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

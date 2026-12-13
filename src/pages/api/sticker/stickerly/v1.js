@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class StickerLy {
@@ -351,41 +349,49 @@ class StickerLy {
     return await this.execute("tag_rec", p);
   }
 }
-async function handler(req, res) {
-  try {
-    const rawParams = req.method === "GET" ? req.query : req.body;
-    const params = rawParams && typeof rawParams === "object" ? rawParams : {};
-    const { action, ...restParams } = params;
-    const api = new StickerLy();
-    const validActions = Object.keys(api.endpoint || {});
-    if (!action) {
-      console.warn("[HANDLER_WARN] Request masuk tanpa menyertakan parameter 'action'");
-      return res.status(400).json({
-        error: "Parameter 'action' wajib diisi.",
-        actions: validActions,
+export default {
+  name: "stickerly-v1",
+  aliases: [],
+  description: "Stickerly V1 (sumber: api.sticker.ly)",
+  category: "sticker",
+  example: "/api/sticker/stickerly/v1",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/sticker/stickerly/v1",
+  async execute({ req, res }) {
+    try {
+      const rawParams = req.method === "GET" ? req.query : req.body;
+      const params = rawParams && typeof rawParams === "object" ? rawParams : {};
+      const { action, ...restParams } = params;
+      const api = new StickerLy();
+      const validActions = Object.keys(api.endpoint || {});
+      if (!action) {
+        console.warn("[HANDLER_WARN] Request masuk tanpa menyertakan parameter 'action'");
+        return res.status(400).json({
+          error: "Parameter 'action' wajib diisi.",
+          actions: validActions,
+        });
+      }
+      const actionLower = action.toLowerCase();
+      if (typeof api[actionLower] !== "function") {
+        console.warn(`[HANDLER_WARN] Aksi '${actionLower}' tidak dikenali sebagai method internal`);
+        return res.status(400).json({
+          error: `Action tidak valid atau belum didukung: ${action}.`,
+          valid_actions: validActions,
+        });
+      }
+      console.log(`[HANDLER_START] Menjalankan rute aksi: ${actionLower}`);
+      const response = await api[actionLower](restParams);
+      if (response?.error) {
+        return res.status(400).json(response);
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL_ERROR] Kegagalan kritis pada handler rute:`, error);
+      return res.status(500).json({
+        status: false,
+        error: error.message || "Terjadi kesalahan internal pada server.",
       });
     }
-    const actionLower = action.toLowerCase();
-    if (typeof api[actionLower] !== "function") {
-      console.warn(`[HANDLER_WARN] Aksi '${actionLower}' tidak dikenali sebagai method internal`);
-      return res.status(400).json({
-        error: `Action tidak valid atau belum didukung: ${action}.`,
-        valid_actions: validActions,
-      });
-    }
-    console.log(`[HANDLER_START] Menjalankan rute aksi: ${actionLower}`);
-    const response = await api[actionLower](restParams);
-    if (response?.error) {
-      return res.status(400).json(response);
-    }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL_ERROR] Kegagalan kritis pada handler rute:`, error);
-    return res.status(500).json({
-      status: false,
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

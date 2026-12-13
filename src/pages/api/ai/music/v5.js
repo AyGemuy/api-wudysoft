@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class AISongGenerator {
   constructor() {
@@ -51,38 +49,47 @@ class AISongGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const { action, prompt, ...params } = req.method === "GET" ? req.query : req.body;
-  const songAPI = new AISongGenerator();
-  try {
-    let result;
-    switch (action) {
-      case "create":
-        if (!params.prompt) {
+export default {
+  name: "music-v5",
+  aliases: [],
+  description: "Music V5 (sumber: aisonggenerator.ai)",
+  category: "ai",
+  example: "/api/ai/music/v5",
+  required: [],
+  optional: ["action", "prompt"],
+  options: { action: ["create", "lyrics", "mymusic"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/v5",
+  async execute({ action, prompt, req, res, ...params }) {
+    const songAPI = new AISongGenerator();
+    try {
+      let result;
+      switch (action) {
+        case "create":
+          if (!params.prompt) {
+            return res.status(400).json({
+              message: "No prompt provided",
+            });
+          }
+          result = await songAPI.createSong(params);
+          break;
+        case "lyrics":
+          if (!prompt) throw new Error("Prompt diperlukan untuk generate lirik");
+          result = await songAPI.generateLyrics(prompt);
+          break;
+        case "mymusic":
+          result = await songAPI.getMyMusic();
+          break;
+        default:
           return res.status(400).json({
-            message: "No prompt provided",
+            error: "Aksi tidak valid. Gunakan action=create, action=lyrics, atau action=mymusic",
           });
-        }
-        result = await songAPI.createSong(params);
-        break;
-      case "lyrics":
-        if (!prompt) throw new Error("Prompt diperlukan untuk generate lirik");
-        result = await songAPI.generateLyrics(prompt);
-        break;
-      case "mymusic":
-        result = await songAPI.getMyMusic();
-        break;
-      default:
-        return res.status(400).json({
-          error: "Aksi tidak valid. Gunakan action=create, action=lyrics, atau action=mymusic",
-        });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

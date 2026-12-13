@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class SoundNumber {
   constructor() {
@@ -46,16 +44,23 @@ class SoundNumber {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  try {
-    const api = new SoundNumber();
-    const result = await api.generate(params);
-    res.setHeader("Content-Type", result.contentType);
-    return res.status(200).send(result.buffer);
-  } catch (e) {
-    return res.status(500).json(JSON.parse(e.message));
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "random",
+  aliases: [],
+  description: "Random (sumber: raw.githubusercontent.com)",
+  category: "sound",
+  example: "/api/sound/random",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/sound/random",
+  async execute({ req, res, ...params }) {
+    try {
+      const api = new SoundNumber();
+      const result = await api.generate(params);
+      res.setHeader("Content-Type", result.contentType);
+      return res.status(200).send(result.buffer);
+    } catch (e) {
+      return res.status(500).json(JSON.parse(e.message));
+    }
+  },
+};

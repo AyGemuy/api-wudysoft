@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
 class PlaywrightAPI {
@@ -88,19 +86,26 @@ const { chromium } = require('playwright');
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const playwrightService = new PlaywrightAPI();
-  try {
-    const imageBuffer = await playwrightService.runCode(params);
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(imageBuffer);
-  } catch (error) {
-    console.error("Error API:", error);
-    res.status(500).json({
-      error: "API Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "text-blue-archive",
+  aliases: [],
+  description: "Text Blue Archive (sumber: symbolon.pages.dev)",
+  category: "maker",
+  example: "/api/maker/text/blue-archive",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/maker/text/blue-archive",
+  async execute({ req, res, ...params }) {
+    const playwrightService = new PlaywrightAPI();
+    try {
+      const imageBuffer = await playwrightService.runCode(params);
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(imageBuffer);
+    } catch (error) {
+      console.error("Error API:", error);
+      res.status(500).json({
+        error: "API Error",
+      });
+    }
+  },
+};

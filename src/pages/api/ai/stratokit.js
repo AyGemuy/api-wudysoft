@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 const bufferFromBase64 = (inputText) => {
   try {
     const regex = /([A-Za-z0-9+/=]{10,})/g;
@@ -85,23 +83,31 @@ class StratokitAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, prompt } = req.method === "GET" ? req.query : req.body;
-  const stratokitApi = new StratokitAPI("https://stratokit-app.pages.dev");
-  try {
-    const result = await stratokitApi.handleRequest(action, prompt);
-    if (result.image) {
-      res.setHeader("Content-Type", "image/png");
-      return res.status(200).send(result.image);
+export default {
+  name: "stratokit",
+  aliases: [],
+  description: "Stratokit (sumber: stratokit-app.pages.dev)",
+  category: "ai",
+  example: "/api/ai/stratokit",
+  required: [],
+  optional: ["action", "prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/stratokit",
+  async execute({ action, prompt, req, res }) {
+    const stratokitApi = new StratokitAPI("https://stratokit-app.pages.dev");
+    try {
+      const result = await stratokitApi.handleRequest(action, prompt);
+      if (result.image) {
+        res.setHeader("Content-Type", "image/png");
+        return res.status(200).send(result.image);
+      }
+      return res.status(200).json({
+        result: result.result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
     }
-    return res.status(200).json({
-      result: result.result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class TextSimilarity {
   constructor() {
@@ -42,25 +40,32 @@ class TextSimilarity {
     }
   }
 }
-async function handler(req, res) {
-  const { text1, text2 } = req.method === "GET" ? req.query : req.body;
-  if (!text1 || !text2) {
-    return res.status(400).json({
-      message: "Both text1 and text2 must be provided",
-    });
-  }
-  try {
-    const similarity = new TextSimilarity();
-    const result = await similarity.compare(text1, text2);
-    return res.status(200).json({
-      result: typeof result === "object" ? result : result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      message: "Error processing request",
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "similarity",
+  aliases: [],
+  description: "Similarity (sumber: api.api-ninjas.com)",
+  category: "tools",
+  example: "/api/tools/similarity?text1=halo&text2=halo",
+  required: ["text1", "text2"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/similarity",
+  async execute({ text1, text2, req, res }) {
+    if (!text1 || !text2) {
+      return res.status(400).json({
+        message: "Both text1 and text2 must be provided",
+      });
+    }
+    try {
+      const similarity = new TextSimilarity();
+      const result = await similarity.compare(text1, text2);
+      return res.status(200).json({
+        result: typeof result === "object" ? result : result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        message: "Error processing request",
+        error: error.message,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import FormData from "form-data";
@@ -1679,123 +1677,134 @@ class PixaClient {
     };
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = [
-    "profile",
-    "credits",
-    "models",
-    "modes",
-    "visuals",
-    "generate",
-    "conv",
-    "templates",
-    "ugc",
-    "resume",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          profile: "/api/pixa?action=profile&state=BASE64_STATE_OPIONAL",
-          credits: "/api/pixa?action=credits&state=BASE64_STATE_OPTIONAL",
-          models: "/api/pixa?action=models",
-          modes: "/api/pixa?action=modes",
-          visuals: "/api/pixa?action=visuals&page=1&page_size=10&category=all",
-          conv: "/api/pixa?action=conv",
-          templates: "/api/pixa?action=templates&category=trending&page=1",
-          ugc: "/api/pixa?action=ugc&category=seed_cat_7&page=1&shuffle=false",
-          resume: "/api/pixa?action=resume&conversation_id=334991869662687232",
-          generate: {
-            endpoint: "/api/pixa?action=generate",
-            method: "POST",
-            body: {
-              prompt: "kucing terbang memakai topi",
-              mode: "text_to_image",
-              model: "agnes-image",
-              state: "BASE64_STATE_OPTIONAL",
+export default {
+  name: "pixa-ai",
+  aliases: [],
+  description: "Pixa Ai (sumber: api.pixa-ai.work)",
+  category: "ai",
+  example: "/api/ai/pixa-ai?action=profile",
+  required: ["action"],
+  optional: ["conversation_id"],
+  options: {
+    action: ["profile", "credits", "models", "modes", "conv", "visuals", "templates", "ugc", "resume", "generate"],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/ai/pixa-ai",
+  async execute({ action, req, res, ...params }) {
+    const validActions = [
+      "profile",
+      "credits",
+      "models",
+      "modes",
+      "visuals",
+      "generate",
+      "conv",
+      "templates",
+      "ugc",
+      "resume",
+    ];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            profile: "/api/pixa?action=profile&state=BASE64_STATE_OPIONAL",
+            credits: "/api/pixa?action=credits&state=BASE64_STATE_OPTIONAL",
+            models: "/api/pixa?action=models",
+            modes: "/api/pixa?action=modes",
+            visuals: "/api/pixa?action=visuals&page=1&page_size=10&category=all",
+            conv: "/api/pixa?action=conv",
+            templates: "/api/pixa?action=templates&category=trending&page=1",
+            ugc: "/api/pixa?action=ugc&category=seed_cat_7&page=1&shuffle=false",
+            resume: "/api/pixa?action=resume&conversation_id=334991869662687232",
+            generate: {
+              endpoint: "/api/pixa?action=generate",
+              method: "POST",
+              body: {
+                prompt: "kucing terbang memakai topi",
+                mode: "text_to_image",
+                model: "agnes-image",
+                state: "BASE64_STATE_OPTIONAL",
+              },
             },
           },
         },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new PixaClient();
-  try {
-    let response;
-    switch (action) {
-      case "profile":
-        response = await api.profile(params);
-        break;
-      case "credits":
-        response = await api.credits(params);
-        break;
-      case "models":
-        response = await api.models(params);
-        break;
-      case "modes":
-        response = await api.modes(params);
-        break;
-      case "conv":
-        response = await api.conv(params);
-        break;
-      case "visuals":
-        response = await api.visuals(params);
-        break;
-      case "templates":
-        response = await api.tmpl_list(params);
-        break;
-      case "ugc":
-        response = await api.ugc_list(params);
-        break;
-      case "resume":
-        if (!params.conversation_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'conversation_id' wajib diisi untuk melakukan resume.",
-          });
-        }
-        response = await api.resume(params);
-        break;
-      case "generate":
-        response = await api.generate(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
-        status: false,
-        error: "Koneksi ke server API gagal atau data kosong.",
       });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new PixaClient();
+    try {
+      let response;
+      switch (action) {
+        case "profile":
+          response = await api.profile(params);
+          break;
+        case "credits":
+          response = await api.credits(params);
+          break;
+        case "models":
+          response = await api.models(params);
+          break;
+        case "modes":
+          response = await api.modes(params);
+          break;
+        case "conv":
+          response = await api.conv(params);
+          break;
+        case "visuals":
+          response = await api.visuals(params);
+          break;
+        case "templates":
+          response = await api.tmpl_list(params);
+          break;
+        case "ugc":
+          response = await api.ugc_list(params);
+          break;
+        case "resume":
+          if (!params.conversation_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'conversation_id' wajib diisi untuk melakukan resume.",
+            });
+          }
+          response = await api.resume(params);
+          break;
+        case "generate":
+          response = await api.generate(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          error: "Koneksi ke server API gagal atau data kosong.",
+        });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

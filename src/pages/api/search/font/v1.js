@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class GoogleFonts {
   constructor() {
@@ -103,47 +101,56 @@ class GoogleFonts {
     };
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "search | category",
-      },
-    });
-  }
-  const fontic = new GoogleFonts();
-  try {
-    let result;
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: `Missing required field: query (required for ${action})`,
-          });
-        }
-        result = await fontic[action](params);
-        break;
-      case "category":
-        if (!params.type) {
-          return res.status(400).json({
-            error: `Missing required field: type (required for ${action})`,
-          });
-        }
-        result = await fontic[action](params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: search | category`,
-        });
+export default {
+  name: "font-v1",
+  aliases: [],
+  description: "Font V1 (sumber: fontasy.co)",
+  category: "search",
+  example: "/api/search/font/v1?action=search",
+  required: ["action"],
+  optional: ["query", "type"],
+  options: { action: ["search", "category"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/font/v1",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "search | category",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const fontic = new GoogleFonts();
+    try {
+      let result;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: `Missing required field: query (required for ${action})`,
+            });
+          }
+          result = await fontic[action](params);
+          break;
+        case "category":
+          if (!params.type) {
+            return res.status(400).json({
+              error: `Missing required field: type (required for ${action})`,
+            });
+          }
+          result = await fontic[action](params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: search | category`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

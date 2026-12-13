@@ -1,8 +1,6 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import CryptoJS from "crypto-js";
 import axios from "axios";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
 class ImageGenerator {
@@ -161,23 +159,31 @@ class ImageGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  try {
-    if (!params.imageUrl) {
-      return res.status(400).json({
-        error: "imageUrl is required",
+export default {
+  name: "img2img-neuralframes",
+  aliases: [],
+  description: "Img2img Neuralframes (sumber: be.neuralframes.com)",
+  category: "ai",
+  example: "/api/ai/img2img/neuralframes",
+  required: [],
+  optional: ["imageUrl"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/img2img/neuralframes",
+  async execute({ req, res, ...params }) {
+    try {
+      if (!params.imageUrl) {
+        return res.status(400).json({
+          error: "imageUrl is required",
+        });
+      }
+      const generator = new ImageGenerator();
+      const data = await generator.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: "Error during image generation request",
+        details: error.message || error,
       });
     }
-    const generator = new ImageGenerator();
-    const data = await generator.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: "Error during image generation request",
-      details: error.message || error,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

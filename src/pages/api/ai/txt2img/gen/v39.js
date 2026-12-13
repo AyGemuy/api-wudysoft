@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import SpoofHead from "@/lib/spoof-head";
 const VALID_RATIOS_CONFIG = [
@@ -80,23 +78,30 @@ class Api {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "Prompt are required",
-    });
-  }
-  try {
-    const api = new Api();
-    const response = await api.generate(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "txt2img-gen-v39",
+  aliases: [],
+  description: "Txt2img Gen V39 (sumber: seedreamai.cc)",
+  category: "ai",
+  example: "/api/ai/txt2img/gen/v39?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/gen/v39",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "Prompt are required",
+      });
+    }
+    try {
+      const api = new Api();
+      const response = await api.generate(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

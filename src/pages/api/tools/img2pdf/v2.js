@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import PDFDocument from "pdfkit";
 import axios from "axios";
 import { imageSize } from "image-size";
@@ -71,40 +69,49 @@ async function createPDFBuffer(inputs) {
     }
   });
 }
-async function handler(req, res) {
-  if (req.method !== "GET" && req.method !== "POST") {
-    return res.status(405).json({
-      error: "Method not allowed",
-    });
-  }
-  const params = req.method === "GET" ? req.query : req.body;
-  const rawImages = params?.images || params;
-  if (!rawImages) {
-    return res.status(400).json({
-      error: "No image inputs provided",
-    });
-  }
-  let inputs = [];
-  if (Array.isArray(rawImages)) {
-    inputs = rawImages;
-  } else if (typeof rawImages === "string") {
-    if (rawImages.includes(",") && !rawImages.startsWith("data:")) {
-      inputs = rawImages.split(",").map((item) => item.trim());
+export default {
+  name: "img2pdf-v2",
+  aliases: [],
+  description: "Endpoint Img2pdf V2",
+  category: "tools",
+  example: "/api/tools/img2pdf/v2?rawImages=test",
+  required: ["rawImages"],
+  optional: ["images"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/img2pdf/v2",
+  async execute({ req, res, ...params }) {
+    if (req.method !== "GET" && req.method !== "POST") {
+      return res.status(405).json({
+        error: "Method not allowed",
+      });
+    }
+
+    const rawImages = params?.images || params;
+    if (!rawImages) {
+      return res.status(400).json({
+        error: "No image inputs provided",
+      });
+    }
+    let inputs = [];
+    if (Array.isArray(rawImages)) {
+      inputs = rawImages;
+    } else if (typeof rawImages === "string") {
+      if (rawImages.includes(",") && !rawImages.startsWith("data:")) {
+        inputs = rawImages.split(",").map((item) => item.trim());
+      } else {
+        inputs = [rawImages];
+      }
     } else {
       inputs = [rawImages];
     }
-  } else {
-    inputs = [rawImages];
-  }
-  try {
-    const pdfBuffer = await createPDFBuffer(inputs);
-    res.setHeader("Content-Type", "application/pdf");
-    return res.status(200).send(pdfBuffer);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      const pdfBuffer = await createPDFBuffer(inputs);
+      res.setHeader("Content-Type", "application/pdf");
+      return res.status(200).send(pdfBuffer);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

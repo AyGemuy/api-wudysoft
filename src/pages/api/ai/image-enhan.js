@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class ImageEnchanter {
@@ -255,47 +253,56 @@ class ImageEnchanter {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "chat | image",
-      },
-    });
-  }
-  const api = new ImageEnchanter();
-  try {
-    let result;
-    switch (action) {
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required field: prompt (required for ${action})`,
-          });
-        }
-        result = await api[action](params);
-        break;
-      case "img2img":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: `Missing required field: imageUrl (required for ${action})`,
-          });
-        }
-        result = await api[action](params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: chat | image`,
-        });
+export default {
+  name: "image-enhan",
+  aliases: [],
+  description: "Image Enhan (sumber: api.imageenhan.com)",
+  category: "ai",
+  example: "/api/ai/image-enhan?action=txt2img",
+  required: ["action"],
+  optional: ["prompt", "imageUrl"],
+  options: { action: ["txt2img", "img2img"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/image-enhan",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "chat | image",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new ImageEnchanter();
+    try {
+      let result;
+      switch (action) {
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field: prompt (required for ${action})`,
+            });
+          }
+          result = await api[action](params);
+          break;
+        case "img2img":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: `Missing required field: imageUrl (required for ${action})`,
+            });
+          }
+          result = await api[action](params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: chat | image`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

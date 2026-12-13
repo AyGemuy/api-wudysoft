@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import https from "https";
 import FormData from "form-data";
@@ -396,18 +394,25 @@ class FlatAIClient {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const api = new FlatAIClient();
-  try {
-    const data = await api.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "flatai",
+  aliases: [],
+  description: "Flatai (sumber: flatai.org)",
+  category: "ai",
+  example: "/api/ai/flatai",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/flatai",
+  async execute({ req, res, ...params }) {
+    const api = new FlatAIClient();
+    try {
+      const data = await api.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

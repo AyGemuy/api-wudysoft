@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
@@ -113,38 +111,46 @@ class TopupService {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...body } = req.method === "POST" ? req.body : req.query;
-  const api = new TopupService();
-  try {
-    let result;
-    switch (action) {
-      case "create":
-        result = await api.createTransaction(body);
-        break;
-      case "check":
-        result = await api.checkTransaction(body);
-        break;
-      case "product":
-        result = await api.getProducts(body.type || "non-games");
-        break;
-      case "detail":
-        result = await api.checkProductDetails(body);
-        break;
-      case "data":
-        result = await api.getNextData(body.alias || "");
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action",
-        });
+export default {
+  name: "v1",
+  aliases: [],
+  description: "V1 (sumber: topupservice.belanjapasti.com)",
+  category: "top-up",
+  example: "/api/top-up/v1",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/top-up/v1",
+  async execute({ req, res }) {
+    const { action, ...body } = req.method === "POST" ? req.body : req.query;
+    const api = new TopupService();
+    try {
+      let result;
+      switch (action) {
+        case "create":
+          result = await api.createTransaction(body);
+          break;
+        case "check":
+          result = await api.checkTransaction(body);
+          break;
+        case "product":
+          result = await api.getProducts(body.type || "non-games");
+          break;
+        case "detail":
+          result = await api.checkProductDetails(body);
+          break;
+        case "data":
+          result = await api.getNextData(body.alias || "");
+          break;
+        default:
+          return res.status(400).json({
+            error: "Invalid action",
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class Shuiyinla {
@@ -79,27 +77,35 @@ class Shuiyinla {
     }
   }
 }
-async function handler(req, res) {
-  const url = req.method === "GET" ? req.query.url : req.body.url;
-  if (!url) {
-    return res.status(400).json({
-      error: "URL tidak valid.",
-    });
-  }
-  const downloader = new Shuiyinla();
-  try {
-    const result = await downloader.download(url);
-    return res.status(200).json({
-      success: true,
-      result: result,
-    });
-  } catch (error) {
-    console.error(`Handler error: ${error.message}`);
-    return res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "all-v7",
+  aliases: [],
+  description: "All V7 (sumber: shuiyinla.com)",
+  category: "download",
+  example: "/api/download/all/v7?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/all/v7",
+  async execute({ req, res }) {
+    const url = req.method === "GET" ? req.query.url : req.body.url;
+    if (!url) {
+      return res.status(400).json({
+        error: "URL tidak valid.",
+      });
+    }
+    const downloader = new Shuiyinla();
+    try {
+      const result = await downloader.download(url);
+      return res.status(200).json({
+        success: true,
+        result: result,
+      });
+    } catch (error) {
+      console.error(`Handler error: ${error.message}`);
+      return res.status(500).json({
+        success: false,
+        error: error.message,
+      });
+    }
+  },
+};

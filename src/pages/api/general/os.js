@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import os from "os";
 
 function toSnakeCase(str) {
@@ -179,36 +177,44 @@ function getSystemInfo() {
     },
   };
 }
-function handler(req, res) {
-  try {
-    const systemInfo = getSystemInfo();
-    const formattedInfo = formatToSnakeCase(systemInfo);
-    const response = {
-      success: true,
-      timestamp: new Date().toISOString(),
-      response_time: Date.now() - (req.startTime || Date.now()),
-      data: formattedInfo,
-      metadata: {
-        api_version: "1.0.0",
-        endpoint: "/api/general/os",
-        method: "GET",
-        node_version: process.version,
-        platform: process.platform,
-        memory_usage: formatToSnakeCase(process.memoryUsage()),
-        uptime: process.uptime(),
-      },
-    };
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error("Error in system-info API:", error);
-    res.status(500).json({
-      success: false,
-      error: "Internal server error",
-      message: error.message,
-      timestamp: new Date().toISOString(),
-      stack: process.env.NODE_ENV === "development" ? error.stack : undefined,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "os",
+  aliases: [],
+  description: "Endpoint Os",
+  category: "general",
+  example: "/api/general/os",
+  required: [],
+  methods: ["GET"],
+  path: "/api/general/os",
+  async execute({ req, res }) {
+    try {
+      const systemInfo = getSystemInfo();
+      const formattedInfo = formatToSnakeCase(systemInfo);
+      const response = {
+        success: true,
+        timestamp: new Date().toISOString(),
+        response_time: Date.now() - (req.startTime || Date.now()),
+        data: formattedInfo,
+        metadata: {
+          api_version: "1.0.0",
+          endpoint: "/api/general/os",
+          method: "GET",
+          node_version: process.version,
+          platform: process.platform,
+          memory_usage: formatToSnakeCase(process.memoryUsage()),
+          uptime: process.uptime(),
+        },
+      };
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error("Error in system-info API:", error);
+      res.status(500).json({
+        success: false,
+        error: "Internal server error",
+        message: error.message,
+        timestamp: new Date().toISOString(),
+        stack: process.env.NODE_ENV === "development" ? error.stack : undefined,
+      });
+    }
+  },
+};

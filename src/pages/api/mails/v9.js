@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import SpoofHead from "@/lib/spoof-head";
 class WebhookFetcher {
@@ -106,53 +104,62 @@ class WebhookFetcher {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const webhookFetcher = new WebhookFetcher();
-  try {
-    switch (action) {
-      case "list":
-        try {
-          const domain = webhookFetcher.getDomain();
-          return res.status(200).json(domain);
-        } catch (error) {
-          return res.status(500).json({
-            error: "Gagal mengambil daftar domain.",
-          });
-        }
-      case "create":
-        try {
-          const newData = await webhookFetcher.create(params);
-          return res.status(200).json(newData);
-        } catch (error) {
-          return res.status(500).json({
-            error: "Gagal membuat uuid dan email.",
-          });
-        }
-      case "message":
-        if (!params.email) {
+export default {
+  name: "v9",
+  aliases: [],
+  description: "V9 (sumber: webhook.site)",
+  category: "mails",
+  example: "/api/mails/v9",
+  required: [],
+  optional: ["action", "email"],
+  options: { action: ["list", "create", "message"] },
+  methods: ["GET", "POST"],
+  path: "/api/mails/v9",
+  async execute({ action, req, res, ...params }) {
+    const webhookFetcher = new WebhookFetcher();
+    try {
+      switch (action) {
+        case "list":
+          try {
+            const domain = webhookFetcher.getDomain();
+            return res.status(200).json(domain);
+          } catch (error) {
+            return res.status(500).json({
+              error: "Gagal mengambil daftar domain.",
+            });
+          }
+        case "create":
+          try {
+            const newData = await webhookFetcher.create(params);
+            return res.status(200).json(newData);
+          } catch (error) {
+            return res.status(500).json({
+              error: "Gagal membuat uuid dan email.",
+            });
+          }
+        case "message":
+          if (!params.email) {
+            return res.status(400).json({
+              error: "Missing 'email' parameter. Example: { email: 'example@mail.com' }",
+            });
+          }
+          try {
+            const messages = await webhookFetcher.message(params);
+            return res.status(200).json(messages);
+          } catch (error) {
+            return res.status(500).json({
+              error: "Gagal mengambil pesan.",
+            });
+          }
+        default:
           return res.status(400).json({
-            error: "Missing 'email' parameter. Example: { email: 'example@mail.com' }",
+            error: "Tindakan tidak valid. Gunakan 'list', 'create', atau 'message'.",
           });
-        }
-        try {
-          const messages = await webhookFetcher.message(params);
-          return res.status(200).json(messages);
-        } catch (error) {
-          return res.status(500).json({
-            error: "Gagal mengambil pesan.",
-          });
-        }
-      default:
-        return res.status(400).json({
-          error: "Tindakan tidak valid. Gunakan 'list', 'create', atau 'message'.",
-        });
+      }
+    } catch (error) {
+      return res.status(500).json({
+        error: "Kesalahan Server Internal",
+      });
     }
-  } catch (error) {
-    return res.status(500).json({
-      error: "Kesalahan Server Internal",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

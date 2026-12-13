@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
@@ -77,23 +75,30 @@ class YouTube {
     });
   }
 }
-async function handler(req, res) {
-  const { query } = req.method === "GET" ? req.query : req.body;
-  if (!query) {
-    return res.status(400).json({
-      error: "Paramenter 'query' is required",
-    });
-  }
-  try {
-    const ytSearch = new YouTube();
-    const result = await ytSearch.search(query);
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("Error processing request:", error);
-    return res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "youtube-v5",
+  aliases: [],
+  description: "Youtube V5 (sumber: youtube.com)",
+  category: "search",
+  example: "/api/search/youtube/v5?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/search/youtube/v5",
+  async execute({ query, req, res }) {
+    if (!query) {
+      return res.status(400).json({
+        error: "Paramenter 'query' is required",
+      });
+    }
+    try {
+      const ytSearch = new YouTube();
+      const result = await ytSearch.search(query);
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("Error processing request:", error);
+      return res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

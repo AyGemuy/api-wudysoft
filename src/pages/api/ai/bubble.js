@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
 class Bubble {
@@ -49,22 +47,30 @@ class Bubble {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const bubble = new Bubble();
-  try {
-    if (!params.prompt) {
-      return res.status(400).json({
-        error: "Missing required parameter: prompt",
+export default {
+  name: "bubble",
+  aliases: [],
+  description: "Bubble (sumber: gsheets-formula-generator.bubbleapps.io)",
+  category: "ai",
+  example: "/api/ai/bubble",
+  required: [],
+  optional: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/bubble",
+  async execute({ req, res, ...params }) {
+    const bubble = new Bubble();
+    try {
+      if (!params.prompt) {
+        return res.status(400).json({
+          error: "Missing required parameter: prompt",
+        });
+      }
+      const result = await bubble.chat(params);
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
       });
     }
-    const result = await bubble.chat(params);
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

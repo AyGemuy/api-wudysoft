@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class AskiChat {
@@ -593,90 +591,99 @@ class AskiChat {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } =
-    req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
-  const valid_actions = ["chat", "models", "hs", "init"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: valid_actions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          chat: "/?action=chat&prompt=Halo%20siapa%20kamu? (Bisa pakai POST dengan { prompt, state, media, messages })",
-          models: "/?action=models",
-          hs: "/?action=hs (Handshake session)",
-          init: "/?action=init (Inisialisasi session baru)",
-        },
-      },
-    });
-  }
-  if (!valid_actions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: valid_actions,
-    });
-  }
-  const api = new AskiChat(params);
-  try {
-    let response;
-    switch (action) {
-      case "chat": {
-        const hasMessages = Array.isArray(params?.messages) && params.messages.length > 0;
-        if (!params?.prompt && !hasMessages && !params?.media) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt', 'messages', atau 'media' wajib diisi untuk action chat.",
-          });
-        }
-        response = await api.chat({
-          state: params?.state,
-          prompt: params?.prompt,
-          messages: params?.messages,
-          media: params?.media,
-          ...params,
-        });
-        break;
-      }
-      case "models":
-        response = await api.models();
-        break;
-      case "hs":
-        response = await api.hs();
-        break;
-      case "init":
-        response = await api.init();
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response || !response.status) {
-      return res.status(502).json({
+export default {
+  name: "aski",
+  aliases: [],
+  description: "Aski (sumber: vicuna.cognise.art)",
+  category: "ai",
+  example: "/api/ai/aski?action=chat",
+  required: ["action"],
+  options: { action: ["chat", "models", "hs", "init"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/aski",
+  async execute({ req, res }) {
+    const { action, ...params } =
+      req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
+    const valid_actions = ["chat", "models", "hs", "init"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action: action,
-        error: response?.result?.error_message || "Gagal memproses permintaan ke server target.",
-        result: response?.result || null,
-        state: response?.state || null,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: valid_actions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            chat: "/?action=chat&prompt=Halo%20siapa%20kamu? (Bisa pakai POST dengan { prompt, state, media, messages })",
+            models: "/?action=models",
+            hs: "/?action=hs (Handshake session)",
+            init: "/?action=init (Inisialisasi session baru)",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!valid_actions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: valid_actions,
+      });
+    }
+    const api = new AskiChat(params);
+    try {
+      let response;
+      switch (action) {
+        case "chat": {
+          const hasMessages = Array.isArray(params?.messages) && params.messages.length > 0;
+          if (!params?.prompt && !hasMessages && !params?.media) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt', 'messages', atau 'media' wajib diisi untuk action chat.",
+            });
+          }
+          response = await api.chat({
+            state: params?.state,
+            prompt: params?.prompt,
+            messages: params?.messages,
+            media: params?.media,
+            ...params,
+          });
+          break;
+        }
+        case "models":
+          response = await api.models();
+          break;
+        case "hs":
+          response = await api.hs();
+          break;
+        case "init":
+          response = await api.init();
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response || !response.status) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: response?.result?.error_message || "Gagal memproses permintaan ke server target.",
+          result: response?.result || null,
+          state: response?.state || null,
+        });
+      }
+      return res.status(200).json({
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

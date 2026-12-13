@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class WebCloner {
   constructor() {
@@ -42,21 +40,29 @@ class WebCloner {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { url } = req.method === "GET" ? req.query : req.body;
-    if (!url)
-      return res.status(400).json({
-        error: "No URL",
+export default {
+  name: "web-save-v4",
+  aliases: [],
+  description: "Web Save V4 (sumber: webcloner.aliret.com)",
+  category: "tools",
+  example: "/api/tools/web/save/v4",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/tools/web/save/v4",
+  async execute({ req, res }) {
+    try {
+      const { url } = req.method === "GET" ? req.query : req.body;
+      if (!url)
+        return res.status(400).json({
+          error: "No URL",
+        });
+      const downloader = new WebCloner();
+      const result = await downloader.cloneWebsite(url);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
-    const downloader = new WebCloner();
-    const result = await downloader.cloneWebsite(url);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    }
+  },
+};

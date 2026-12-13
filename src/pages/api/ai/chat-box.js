@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import crypto from "crypto";
@@ -569,21 +567,29 @@ class ChatBoxAI {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    console.log(`[Handler] Menerima request HTTP ${req.method}...`);
-    const params = req.method === "GET" ? req.query : req.body;
-    const api = new ChatBoxAI();
-    const data = await api.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    console.log(`[Error] Handler gagal: ${error?.message || error}`);
-    const errorMessage = error?.message || "Terjadi kesalahan saat memproses URL";
-    return res.status(500).json({
-      status: false,
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "chat-box",
+  aliases: [],
+  description: "Chat Box (sumber: chat-box.ai)",
+  category: "ai",
+  example: "/api/ai/chat-box",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/chat-box",
+  async execute({ req, res }) {
+    try {
+      console.log(`[Handler] Menerima request HTTP ${req.method}...`);
+      const params = req.method === "GET" ? req.query : req.body;
+      const api = new ChatBoxAI();
+      const data = await api.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      console.log(`[Error] Handler gagal: ${error?.message || error}`);
+      const errorMessage = error?.message || "Terjadi kesalahan saat memproses URL";
+      return res.status(500).json({
+        status: false,
+        error: errorMessage,
+      });
+    }
+  },
+};

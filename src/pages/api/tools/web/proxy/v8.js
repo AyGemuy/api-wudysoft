@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { wrapper } from "axios-cookiejar-support";
@@ -185,23 +183,31 @@ class ProxyUpdater {
     return o;
   }
 }
-async function handler(req, res) {
-  const { url, location } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: 'Paramenter "url" wajib disertakan.',
-    });
-  }
-  const proxyUpdater = new ProxyUpdater();
-  try {
-    const result = await proxyUpdater.webProxy(url, location);
-    res.setHeader("Content-Type", "text/html");
-    return res.status(200).send(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "web-proxy-v8",
+  aliases: [],
+  description: "Web Proxy V8 (sumber: vpnbook.com)",
+  category: "tools",
+  example: "/api/tools/web/proxy/v8?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  optional: ["location"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/web/proxy/v8",
+  async execute({ url, location, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: 'Paramenter "url" wajib disertakan.',
+      });
+    }
+    const proxyUpdater = new ProxyUpdater();
+    try {
+      const result = await proxyUpdater.webProxy(url, location);
+      res.setHeader("Content-Type", "text/html");
+      return res.status(200).send(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

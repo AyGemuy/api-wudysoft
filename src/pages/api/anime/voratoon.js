@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Voratoon {
   constructor() {
@@ -484,226 +482,271 @@ class Voratoon {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = [
-    "series",
-    "search",
-    "detail",
-    "seriesById",
-    "banners",
-    "presets",
-    "animeAdaptations",
-    "bestManga",
-    "bestManhua",
-    "bestManhwa",
-    "mostBookmarked",
-    "mostRead",
-    "recommendations",
-    "trending",
-    "popular",
-    "popularGenre",
-    "genres",
+export default {
+  name: "voratoon",
+  aliases: [],
+  description: "Voratoon (sumber: api.voratoon.com)",
+  category: "anime",
+  example: "/api/anime/voratoon?action=series",
+  required: ["action"],
+  optional: [
+    "title",
+    "query",
+    "q",
+    "slug",
+    "id",
     "genre",
-    "chapters",
+    "index",
     "chapter",
-    "chapterById",
-    "comments",
-    "announcements",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          series: "/?action=series&page=1&take=30",
-          search: "/?action=search&title=Nano",
-          detail: "/?action=detail&slug=nano-machine",
-          banners: "/?action=banners",
-          trending: "/?action=trending",
-          bestManhwa: "/?action=bestManhwa",
-          popular: "/?action=popular&period=today",
-          popularGenre: "/?action=popularGenre&genre=Action",
-          genres: "/?action=genres",
-          chapters: "/?action=chapters&slug=nano-machine",
-          chapter: "/?action=chapter&slug=nano-machine&index=1",
-          comments: "/?action=comments&seriesId=5501",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new Voratoon();
-  try {
-    let response;
-    switch (action) {
-      case "series":
-        response = await api.series(params);
-        break;
-      case "search":
-        if (!params.title && !params.query && !params.q) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'title' wajib diisi untuk search.",
-          });
-        }
-        response = await api.search({
-          title: params.title || params.query || params.q,
-          ...params,
-        });
-        break;
-      case "detail":
-        if (!params.slug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'slug' wajib diisi.",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      case "seriesById":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi.",
-          });
-        }
-        response = await api.seriesById(params);
-        break;
-      case "banners":
-        response = await api.banners(params);
-        break;
-      case "presets":
-        response = await api.presets(params);
-        break;
-      case "animeAdaptations":
-        response = await api.animeAdaptations(params);
-        break;
-      case "bestManga":
-        response = await api.bestManga(params);
-        break;
-      case "bestManhua":
-        response = await api.bestManhua(params);
-        break;
-      case "bestManhwa":
-        response = await api.bestManhwa(params);
-        break;
-      case "mostBookmarked":
-        response = await api.mostBookmarked(params);
-        break;
-      case "mostRead":
-        response = await api.mostRead(params);
-        break;
-      case "recommendations":
-        response = await api.recommendations(params);
-        break;
-      case "trending":
-        response = await api.trending(params);
-        break;
-      case "popular":
-        response = await api.popular(params);
-        break;
-      case "popularGenre":
-        if (!params.genre) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'genre' wajib diisi.",
-          });
-        }
-        response = await api.popularGenre(params);
-        break;
-      case "genres":
-        response = await api.genres(params);
-        break;
-      case "genre":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi.",
-          });
-        }
-        response = await api.genre(params);
-        break;
-      case "chapters":
-        if (!params.slug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'slug' wajib diisi.",
-          });
-        }
-        response = await api.chapters(params);
-        break;
-      case "chapter":
-        if (!params.slug || (params.index === undefined && params.chapter === undefined)) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'slug' dan 'index' wajib diisi.",
-          });
-        }
-        response = await api.chapter({
-          slug: params.slug,
-          index: params.index !== undefined ? params.index : params.chapter,
-          ...params,
-        });
-        break;
-      case "chapterById":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi.",
-          });
-        }
-        response = await api.chapterById(params);
-        break;
-      case "comments":
-        if (!params.seriesId && !params.series_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'seriesId' wajib diisi.",
-          });
-        }
-        response = await api.comments({
-          seriesId: params.seriesId || params.series_id,
-          chapterId: params.chapterId || params.chapter_id || null,
-          ...params,
-        });
-        break;
-      case "announcements":
-        response = await api.announcements(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+    "seriesId",
+    "series_id",
+    "chapterId",
+    "chapter_id",
+  ],
+  options: {
+    action: [
+      "series",
+      "search",
+      "detail",
+      "seriesById",
+      "banners",
+      "presets",
+      "animeAdaptations",
+      "bestManga",
+      "bestManhua",
+      "bestManhwa",
+      "mostBookmarked",
+      "mostRead",
+      "recommendations",
+      "trending",
+      "popular",
+      "popularGenre",
+      "genres",
+      "genre",
+      "chapters",
+      "chapter",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/anime/voratoon",
+  async execute({ action, req, res, ...params }) {
+    const validActions = [
+      "series",
+      "search",
+      "detail",
+      "seriesById",
+      "banners",
+      "presets",
+      "animeAdaptations",
+      "bestManga",
+      "bestManhua",
+      "bestManhwa",
+      "mostBookmarked",
+      "mostRead",
+      "recommendations",
+      "trending",
+      "popular",
+      "popularGenre",
+      "genres",
+      "genre",
+      "chapters",
+      "chapter",
+      "chapterById",
+      "comments",
+      "announcements",
+    ];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        error: "Server target tidak memberikan respon atau data kosong.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            series: "/?action=series&page=1&take=30",
+            search: "/?action=search&title=Nano",
+            detail: "/?action=detail&slug=nano-machine",
+            banners: "/?action=banners",
+            trending: "/?action=trending",
+            bestManhwa: "/?action=bestManhwa",
+            popular: "/?action=popular&period=today",
+            popularGenre: "/?action=popularGenre&genre=Action",
+            genres: "/?action=genres",
+            chapters: "/?action=chapters&slug=nano-machine",
+            chapter: "/?action=chapter&slug=nano-machine&index=1",
+            comments: "/?action=comments&seriesId=5501",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new Voratoon();
+    try {
+      let response;
+      switch (action) {
+        case "series":
+          response = await api.series(params);
+          break;
+        case "search":
+          if (!params.title && !params.query && !params.q) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'title' wajib diisi untuk search.",
+            });
+          }
+          response = await api.search({
+            title: params.title || params.query || params.q,
+            ...params,
+          });
+          break;
+        case "detail":
+          if (!params.slug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'slug' wajib diisi.",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        case "seriesById":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi.",
+            });
+          }
+          response = await api.seriesById(params);
+          break;
+        case "banners":
+          response = await api.banners(params);
+          break;
+        case "presets":
+          response = await api.presets(params);
+          break;
+        case "animeAdaptations":
+          response = await api.animeAdaptations(params);
+          break;
+        case "bestManga":
+          response = await api.bestManga(params);
+          break;
+        case "bestManhua":
+          response = await api.bestManhua(params);
+          break;
+        case "bestManhwa":
+          response = await api.bestManhwa(params);
+          break;
+        case "mostBookmarked":
+          response = await api.mostBookmarked(params);
+          break;
+        case "mostRead":
+          response = await api.mostRead(params);
+          break;
+        case "recommendations":
+          response = await api.recommendations(params);
+          break;
+        case "trending":
+          response = await api.trending(params);
+          break;
+        case "popular":
+          response = await api.popular(params);
+          break;
+        case "popularGenre":
+          if (!params.genre) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'genre' wajib diisi.",
+            });
+          }
+          response = await api.popularGenre(params);
+          break;
+        case "genres":
+          response = await api.genres(params);
+          break;
+        case "genre":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi.",
+            });
+          }
+          response = await api.genre(params);
+          break;
+        case "chapters":
+          if (!params.slug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'slug' wajib diisi.",
+            });
+          }
+          response = await api.chapters(params);
+          break;
+        case "chapter":
+          if (!params.slug || (params.index === undefined && params.chapter === undefined)) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'slug' dan 'index' wajib diisi.",
+            });
+          }
+          response = await api.chapter({
+            slug: params.slug,
+            index: params.index !== undefined ? params.index : params.chapter,
+            ...params,
+          });
+          break;
+        case "chapterById":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi.",
+            });
+          }
+          response = await api.chapterById(params);
+          break;
+        case "comments":
+          if (!params.seriesId && !params.series_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'seriesId' wajib diisi.",
+            });
+          }
+          response = await api.comments({
+            seriesId: params.seriesId || params.series_id,
+            chapterId: params.chapterId || params.chapter_id || null,
+            ...params,
+          });
+          break;
+        case "announcements":
+          response = await api.announcements(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          error: "Server target tidak memberikan respon atau data kosong.",
+        });
+      }
+      return res.status(200).json({
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

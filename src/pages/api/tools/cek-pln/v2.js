@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class PitucodeAPI {
   constructor() {
@@ -47,23 +45,30 @@ class PitucodeAPI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.id) {
-    return res.status(400).json({
-      error: "Parameter 'id' diperlukan",
-    });
-  }
-  const api = new PitucodeAPI();
-  try {
-    const data = await api.check(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "cek-pln-v2",
+  aliases: [],
+  description: "Cek Pln V2 (sumber: api.pitucode.com)",
+  category: "tools",
+  example: "/api/tools/cek-pln/v2?id=1",
+  required: ["id"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/cek-pln/v2",
+  async execute({ req, res, ...params }) {
+    if (!params.id) {
+      return res.status(400).json({
+        error: "Parameter 'id' diperlukan",
+      });
+    }
+    const api = new PitucodeAPI();
+    try {
+      const data = await api.check(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

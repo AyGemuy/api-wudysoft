@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import CryptoJS from "crypto-js";
 class Encryption {
   constructor() {
@@ -142,40 +140,47 @@ class Encryption {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  try {
-    const { type, input, pass } = params;
-    if (!type || !input || !pass) {
-      return res.status(400).json({
-        error: "Missing required parameters: type, input, and pass are all required",
+export default {
+  name: "enc-txtmoji",
+  aliases: [],
+  description: "Endpoint Enc Txtmoji",
+  category: "tools",
+  example: "/api/tools/enc/txtmoji",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/tools/enc/txtmoji",
+  async execute({ req, res, ...params }) {
+    try {
+      const { type, input, pass } = params;
+      if (!type || !input || !pass) {
+        return res.status(400).json({
+          error: "Missing required parameters: type, input, and pass are all required",
+        });
+      }
+      if (type !== "enc" && type !== "dec") {
+        return res.status(400).json({
+          error: "Invalid type specified. Use 'enc' for encrypt or 'dec' for decrypt.",
+        });
+      }
+      const crypto = new Encryption();
+      const result = crypto.run({
+        type: type,
+        input: input,
+        pass: pass,
+      });
+      if (result === null) {
+        return res.status(400).json({
+          error: "Encryption/decryption failed",
+        });
+      }
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      console.error("API Error:", error);
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
       });
     }
-    if (type !== "enc" && type !== "dec") {
-      return res.status(400).json({
-        error: "Invalid type specified. Use 'enc' for encrypt or 'dec' for decrypt.",
-      });
-    }
-    const crypto = new Encryption();
-    const result = crypto.run({
-      type: type,
-      input: input,
-      pass: pass,
-    });
-    if (result === null) {
-      return res.status(400).json({
-        error: "Encryption/decryption failed",
-      });
-    }
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    console.error("API Error:", error);
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

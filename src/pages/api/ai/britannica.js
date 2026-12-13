@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class BritannicaClient {
   constructor() {
@@ -141,22 +139,29 @@ class BritannicaClient {
     };
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "Prompt are required",
-    });
-  }
-  try {
-    const client = new BritannicaClient();
-    const response = await client.chat(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "britannica",
+  aliases: [],
+  description: "Britannica (sumber: britannica.com)",
+  category: "ai",
+  example: "/api/ai/britannica?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/britannica",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "Prompt are required",
+      });
+    }
+    try {
+      const client = new BritannicaClient();
+      const response = await client.chat(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

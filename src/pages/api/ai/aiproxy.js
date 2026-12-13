@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 async function chatAI(query, profile, model) {
   const options = {
     method: "POST",
@@ -30,16 +28,24 @@ async function chatAI(query, profile, model) {
     console.error("Error:", error);
   }
 }
-async function handler(req, res) {
-  const { prompt, profile, model } = req.method === "GET" ? req.query : req.body;
-  if (!(prompt || profile || model))
-    return res.status(400).json({
-      message: "No prompt, profile, model provided",
+export default {
+  name: "aiproxy",
+  aliases: [],
+  description: "Aiproxy (sumber: api.aiproxy.io)",
+  category: "ai",
+  example: "/api/ai/aiproxy",
+  required: [],
+  optional: ["prompt", "profile", "model"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/aiproxy",
+  async execute({ prompt, profile, model, req, res }) {
+    if (!(prompt || profile || model))
+      return res.status(400).json({
+        message: "No prompt, profile, model provided",
+      });
+    const result = await chatAI(prompt, profile, model);
+    return res.status(200).json({
+      result: typeof result === "object" ? result : result,
     });
-  const result = await chatAI(prompt, profile, model);
-  return res.status(200).json({
-    result: typeof result === "object" ? result : result,
-  });
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

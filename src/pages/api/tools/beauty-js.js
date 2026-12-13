@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import AdmZip from "adm-zip";
 import uglify from "uglify-js";
@@ -186,60 +184,50 @@ class FileProcessor {
     return `Process completed in ${timeElapsed} seconds.\nProcessed files: ${this.processedFiles.length}\nFiles with errors: ${this.errorFiles.length}`;
   }
 }
-async function handler(req, res) {
-  const { url, filetype, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "Missing URL parameter",
-    });
-  }
-  try {
-    const processor = new FileProcessor(url, params);
-    await processor.fetchFile();
-    let resultBuffer;
-    let outputFileName = processor.inputFileName;
-    let outputContentType = processor.contentType;
-    let actualFileType = processor.determineFileType(
-      processor.inputFileName,
-      filetype || processor.contentTypeToExtension(processor.contentType)
-    );
-    switch (processor.contentType) {
-      case "application/javascript":
-      case "text/javascript":
-        resultBuffer = await processor.processSingleFile(actualFileType);
-        outputContentType = "application/javascript";
-        outputFileName = processor.getOutputFileName(processor.inputFileName, actualFileType);
-        break;
-      case "text/html":
-        resultBuffer = await processor.processSingleFile(actualFileType);
-        outputContentType = "text/html";
-        outputFileName = processor.getOutputFileName(processor.inputFileName, actualFileType);
-        break;
-      case "text/css":
-        resultBuffer = await processor.processSingleFile(actualFileType);
-        outputContentType = "text/css";
-        outputFileName = processor.getOutputFileName(processor.inputFileName, actualFileType);
-        break;
-      case "text/plain":
-        resultBuffer = await processor.processSingleFile(actualFileType);
-        if (actualFileType === "js" || actualFileType === "jsx" || actualFileType === "tsx")
+export default {
+  name: "beauty-js",
+  aliases: [],
+  description: "Endpoint Beauty Js",
+  category: "tools",
+  example: "/api/tools/beauty-js?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  optional: ["filetype"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/beauty-js",
+  async execute({ url, filetype, req, res, ...params }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "Missing URL parameter",
+      });
+    }
+    try {
+      const processor = new FileProcessor(url, params);
+      await processor.fetchFile();
+      let resultBuffer;
+      let outputFileName = processor.inputFileName;
+      let outputContentType = processor.contentType;
+      let actualFileType = processor.determineFileType(
+        processor.inputFileName,
+        filetype || processor.contentTypeToExtension(processor.contentType)
+      );
+      switch (processor.contentType) {
+        case "application/javascript":
+        case "text/javascript":
+          resultBuffer = await processor.processSingleFile(actualFileType);
           outputContentType = "application/javascript";
-        else if (actualFileType === "html") outputContentType = "text/html";
-        else if (actualFileType === "css") outputContentType = "text/css";
-        else outputContentType = "text/plain";
-        outputFileName = processor.getOutputFileName(processor.inputFileName, actualFileType);
-        break;
-      case "application/zip":
-      case "application/x-zip-compressed":
-        resultBuffer = await processor.processZip(filetype);
-        outputContentType = "application/zip";
-        outputFileName = processor.getOutputFileName(processor.inputFileName, "zip");
-        break;
-      default:
-        if (processor.contentType && processor.contentType.startsWith("text/")) {
-          console.warn(
-            `Attempting to process unknown text content type: ${processor.contentType} as ${actualFileType}`
-          );
+          outputFileName = processor.getOutputFileName(processor.inputFileName, actualFileType);
+          break;
+        case "text/html":
+          resultBuffer = await processor.processSingleFile(actualFileType);
+          outputContentType = "text/html";
+          outputFileName = processor.getOutputFileName(processor.inputFileName, actualFileType);
+          break;
+        case "text/css":
+          resultBuffer = await processor.processSingleFile(actualFileType);
+          outputContentType = "text/css";
+          outputFileName = processor.getOutputFileName(processor.inputFileName, actualFileType);
+          break;
+        case "text/plain":
           resultBuffer = await processor.processSingleFile(actualFileType);
           if (actualFileType === "js" || actualFileType === "jsx" || actualFileType === "tsx")
             outputContentType = "application/javascript";
@@ -248,24 +236,42 @@ async function handler(req, res) {
           else outputContentType = "text/plain";
           outputFileName = processor.getOutputFileName(processor.inputFileName, actualFileType);
           break;
-        }
-        return res.status(400).json({
-          error: `Unsupported content type: ${processor.contentType}`,
-        });
+        case "application/zip":
+        case "application/x-zip-compressed":
+          resultBuffer = await processor.processZip(filetype);
+          outputContentType = "application/zip";
+          outputFileName = processor.getOutputFileName(processor.inputFileName, "zip");
+          break;
+        default:
+          if (processor.contentType && processor.contentType.startsWith("text/")) {
+            console.warn(
+              `Attempting to process unknown text content type: ${processor.contentType} as ${actualFileType}`
+            );
+            resultBuffer = await processor.processSingleFile(actualFileType);
+            if (actualFileType === "js" || actualFileType === "jsx" || actualFileType === "tsx")
+              outputContentType = "application/javascript";
+            else if (actualFileType === "html") outputContentType = "text/html";
+            else if (actualFileType === "css") outputContentType = "text/css";
+            else outputContentType = "text/plain";
+            outputFileName = processor.getOutputFileName(processor.inputFileName, actualFileType);
+            break;
+          }
+          return res.status(400).json({
+            error: `Unsupported content type: ${processor.contentType}`,
+          });
+      }
+      res.setHeader("Content-Type", outputContentType);
+      res.setHeader("Content-Disposition", `attachment; filename="${outputFileName}"`);
+      console.log(processor.getProcessSummary());
+      if (processor.errorFiles.length > 0) {
+        console.warn("Errors occurred in the following files:", processor.errorFiles);
+      }
+      return res.status(200).send(resultBuffer);
+    } catch (error) {
+      console.error("Error in handler:", error.message, error.stack);
+      return res.status(500).json({
+        error: error.message,
+      });
     }
-    res.setHeader("Content-Type", outputContentType);
-    res.setHeader("Content-Disposition", `attachment; filename="${outputFileName}"`);
-    console.log(processor.getProcessSummary());
-    if (processor.errorFiles.length > 0) {
-      console.warn("Errors occurred in the following files:", processor.errorFiles);
-    }
-    return res.status(200).send(resultBuffer);
-  } catch (error) {
-    console.error("Error in handler:", error.message, error.stack);
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

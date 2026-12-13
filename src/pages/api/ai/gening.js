@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
 import axios from "axios";
@@ -276,47 +274,56 @@ class GeningAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const cookieJar = new CookieJar();
-  const geningAPI = new GeningAPI(cookieJar);
-  try {
-    await geningAPI.getCookie();
-    let data;
-    switch (action) {
-      case "chat":
-        data = await geningAPI.chat(params);
-        break;
-      case "text":
-        data = await geningAPI.text(params);
-        break;
-      case "image":
-        data = await geningAPI.image(params);
-        break;
-      case "character":
-        data = await geningAPI.character(params);
-        break;
-      case "approve":
-        data = await geningAPI.approve(params);
-        break;
-      case "status":
-        data = await geningAPI.status(params);
-        break;
-      case "tag":
-        data = await geningAPI.tag(params);
-        break;
-      default:
-        throw new Error("Invalid action");
+export default {
+  name: "gening",
+  aliases: [],
+  description: "Gening (sumber: gening.ai)",
+  category: "ai",
+  example: "/api/ai/gening",
+  required: [],
+  optional: ["action"],
+  options: { action: ["chat", "text", "image", "character", "approve", "status", "tag"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/gening",
+  async execute({ action, req, res, ...params }) {
+    const cookieJar = new CookieJar();
+    const geningAPI = new GeningAPI(cookieJar);
+    try {
+      await geningAPI.getCookie();
+      let data;
+      switch (action) {
+        case "chat":
+          data = await geningAPI.chat(params);
+          break;
+        case "text":
+          data = await geningAPI.text(params);
+          break;
+        case "image":
+          data = await geningAPI.image(params);
+          break;
+        case "character":
+          data = await geningAPI.character(params);
+          break;
+        case "approve":
+          data = await geningAPI.approve(params);
+          break;
+        case "status":
+          data = await geningAPI.status(params);
+          break;
+        case "tag":
+          data = await geningAPI.tag(params);
+          break;
+        default:
+          throw new Error("Invalid action");
+      }
+      return res.status(200).json({
+        result: data,
+      });
+    } catch (error) {
+      console.error("API Handler Error:", error.message);
+      res.status(500).json({
+        error: error.message,
+      });
     }
-    return res.status(200).json({
-      result: data,
-    });
-  } catch (error) {
-    console.error("API Handler Error:", error.message);
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

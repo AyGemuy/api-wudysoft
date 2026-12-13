@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class KuroGraveAPI {
@@ -309,96 +307,105 @@ class KuroGraveAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, query, url, page } = req.method === "GET" ? req.query : req.body;
-  const kuroGrave = new KuroGraveAPI();
-  try {
-    switch (action) {
-      case "search":
-        if (query) {
-          console.log(`[API Route] Menerima permintaan 'search' untuk query: '${query}' halaman: ${page || 1}`);
-          const searchResult = await kuroGrave.search(query, page ? parseInt(page) : undefined);
-          return res.status(200).json(searchResult);
-        } else {
-          console.warn("[API Route] Permintaan search tanpa parameter query.");
-          return res.status(400).json({
-            success: false,
-            code: 400,
-            result: {
-              error: "Paramenter 'query' diperlukan untuk aksi 'search'.",
-            },
-          });
-        }
-      case "details":
-        if (url) {
-          console.log(`[API Route] Menerima permintaan 'details' untuk URL: '${url}'`);
-          const detailResult = await kuroGrave.details(url);
-          return res.status(200).json(detailResult);
-        } else {
-          console.warn("[API Route] Permintaan details tanpa parameter url.");
-          return res.status(400).json({
-            success: false,
-            code: 400,
-            result: {
-              error: "Paramenter 'url' diperlukan untuk aksi 'details'.",
-            },
-          });
-        }
-      case "download":
-        if (url) {
-          console.log(`[API Route] Menerima permintaan 'download' untuk URL: '${url}'`);
-          const detailResult = await kuroGrave.details(url);
-          if (detailResult.success) {
-            return res.status(200).json({
-              success: true,
-              code: 200,
+export default {
+  name: "kurogaze",
+  aliases: [],
+  description: "Kurogaze (sumber: k.kurogaze.moe)",
+  category: "anime",
+  example: "/api/anime/kurogaze",
+  required: [],
+  optional: ["action", "query", "url", "page"],
+  options: { action: ["search", "details", "download", "schedule", "ongoing"] },
+  methods: ["GET", "POST"],
+  path: "/api/anime/kurogaze",
+  async execute({ action, query, url, page, req, res }) {
+    const kuroGrave = new KuroGraveAPI();
+    try {
+      switch (action) {
+        case "search":
+          if (query) {
+            console.log(`[API Route] Menerima permintaan 'search' untuk query: '${query}' halaman: ${page || 1}`);
+            const searchResult = await kuroGrave.search(query, page ? parseInt(page) : undefined);
+            return res.status(200).json(searchResult);
+          } else {
+            console.warn("[API Route] Permintaan search tanpa parameter query.");
+            return res.status(400).json({
+              success: false,
+              code: 400,
               result: {
-                title: detailResult.result.title,
-                downloadLinks: detailResult.result.downloadLinks,
+                error: "Paramenter 'query' diperlukan untuk aksi 'search'.",
               },
             });
-          } else {
-            return res.status(detailResult.code).json(detailResult);
           }
-        } else {
-          console.warn("[API Route] Permintaan download tanpa parameter url.");
+        case "details":
+          if (url) {
+            console.log(`[API Route] Menerima permintaan 'details' untuk URL: '${url}'`);
+            const detailResult = await kuroGrave.details(url);
+            return res.status(200).json(detailResult);
+          } else {
+            console.warn("[API Route] Permintaan details tanpa parameter url.");
+            return res.status(400).json({
+              success: false,
+              code: 400,
+              result: {
+                error: "Paramenter 'url' diperlukan untuk aksi 'details'.",
+              },
+            });
+          }
+        case "download":
+          if (url) {
+            console.log(`[API Route] Menerima permintaan 'download' untuk URL: '${url}'`);
+            const detailResult = await kuroGrave.details(url);
+            if (detailResult.success) {
+              return res.status(200).json({
+                success: true,
+                code: 200,
+                result: {
+                  title: detailResult.result.title,
+                  downloadLinks: detailResult.result.downloadLinks,
+                },
+              });
+            } else {
+              return res.status(detailResult.code).json(detailResult);
+            }
+          } else {
+            console.warn("[API Route] Permintaan download tanpa parameter url.");
+            return res.status(400).json({
+              success: false,
+              code: 400,
+              result: {
+                error: "Paramenter 'url' diperlukan untuk aksi 'download'.",
+              },
+            });
+          }
+        case "schedule":
+          console.log("[API Route] Menerima permintaan 'schedule'.");
+          const scheduleResult = await kuroGrave.schedule();
+          return res.status(200).json(scheduleResult);
+        case "ongoing":
+          console.log("[API Route] Menerima permintaan 'ongoing'.");
+          const ongoingResult = await kuroGrave.ongoing();
+          return res.status(200).json(ongoingResult);
+        default:
+          console.warn(`[API Route] Aksi tidak valid: '${action}'`);
           return res.status(400).json({
             success: false,
             code: 400,
             result: {
-              error: "Paramenter 'url' diperlukan untuk aksi 'download'.",
+              error: "Aksi tidak valid. Pilihan: 'search', 'details', 'download', 'schedule', 'ongoing'.",
             },
           });
-        }
-      case "schedule":
-        console.log("[API Route] Menerima permintaan 'schedule'.");
-        const scheduleResult = await kuroGrave.schedule();
-        return res.status(200).json(scheduleResult);
-      case "ongoing":
-        console.log("[API Route] Menerima permintaan 'ongoing'.");
-        const ongoingResult = await kuroGrave.ongoing();
-        return res.status(200).json(ongoingResult);
-      default:
-        console.warn(`[API Route] Aksi tidak valid: '${action}'`);
-        return res.status(400).json({
-          success: false,
-          code: 400,
-          result: {
-            error: "Aksi tidak valid. Pilihan: 'search', 'details', 'download', 'schedule', 'ongoing'.",
-          },
-        });
+      }
+    } catch (error) {
+      console.error(`[API Route] Terjadi kesalahan server: ${error.message}`);
+      return res.status(500).json({
+        success: false,
+        code: 500,
+        result: {
+          error: "Terjadi kesalahan internal server.",
+          details: error.message,
+        },
+      });
     }
-  } catch (error) {
-    console.error(`[API Route] Terjadi kesalahan server: ${error.message}`);
-    return res.status(500).json({
-      success: false,
-      code: 500,
-      result: {
-        error: "Terjadi kesalahan internal server.",
-        details: error.message,
-      },
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

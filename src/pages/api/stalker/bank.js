@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class BankStalker {
   async getList() {
@@ -32,22 +30,29 @@ class BankStalker {
     }
   }
 }
-async function handler(req, res) {
-  const { rekening, bankType = "gopay" } = req.method === "GET" ? req.query : req.body;
-  if (!rekening || !bankType) {
-    return res.status(400).json({
-      error: "Rekening and bankType are required",
-    });
-  }
-  const bankStalker = new BankStalker();
-  try {
-    const result = await bankStalker.checkBank(rekening, bankType);
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "bank",
+  aliases: [],
+  description: "Bank (sumber: cek-rekening-three.vercel.app)",
+  category: "stalker",
+  example: "/api/stalker/bank?rekening=test&bankType=test",
+  required: ["rekening", "bankType"],
+  methods: ["GET", "POST"],
+  path: "/api/stalker/bank",
+  async execute({ rekening, bankType = "gopay", req, res }) {
+    if (!rekening || !bankType) {
+      return res.status(400).json({
+        error: "Rekening and bankType are required",
+      });
+    }
+    const bankStalker = new BankStalker();
+    try {
+      const result = await bankStalker.checkBank(rekening, bankType);
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

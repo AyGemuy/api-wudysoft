@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import canvafy from "canvafy";
 import * as cfg from "@/config/api";
 class TweetImageGenerator {
@@ -60,23 +58,31 @@ class TweetImageGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const tweetGenerator = new TweetImageGenerator();
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    const config = {
-      ...tweetGenerator.defaultConfig,
-      ...params,
-    };
-    const validatedConfig = tweetGenerator.validateInputs(config);
-    const tweetImage = await tweetGenerator.generateTweetImage(validatedConfig);
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(tweetImage);
-  } catch (error) {
-    return res.status(400).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "canvafy-twitter",
+  aliases: [],
+  description: "Endpoint Canvafy Twitter",
+  category: "canvas",
+  example: "/api/canvas/canvafy/twitter",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/canvas/canvafy/twitter",
+  async execute({ req, res }) {
+    const tweetGenerator = new TweetImageGenerator();
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      const config = {
+        ...tweetGenerator.defaultConfig,
+        ...params,
+      };
+      const validatedConfig = tweetGenerator.validateInputs(config);
+      const tweetImage = await tweetGenerator.generateTweetImage(validatedConfig);
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(tweetImage);
+    } catch (error) {
+      return res.status(400).json({
+        error: error.message,
+      });
+    }
+  },
+};

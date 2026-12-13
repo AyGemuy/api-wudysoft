@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { EventSource } from "eventsource";
 class UnfilteredAIGenV2 {
@@ -194,22 +192,29 @@ class UnfilteredAIGenV2 {
     return this.sessionHash;
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "prompt is required",
-    });
-  }
-  const generator = new UnfilteredAIGenV2();
-  try {
-    const data = await generator.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "txt2img-gen-v18",
+  aliases: [],
+  description: "Txt2img Gen V18 (sumber: armen425221356-unfilteredai-nsfw-gen-v2-self-parms.hf.space)",
+  category: "ai",
+  example: "/api/ai/txt2img/gen/v18?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/gen/v18",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "prompt is required",
+      });
+    }
+    const generator = new UnfilteredAIGenV2();
+    try {
+      const data = await generator.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

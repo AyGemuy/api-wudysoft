@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 async function searchApkhome(query) {
   try {
@@ -49,36 +47,45 @@ async function getApkhome(url) {
     return null;
   }
 }
-async function handler(req, res) {
-  const { method } = req;
-  const { action, query, url } = req.method === "GET" ? req.query : req.body;
-  try {
-    if (action === "search") {
-      if (!query) {
+export default {
+  name: "apkhome",
+  aliases: [],
+  description: "Apkhome (sumber: apkhome.net)",
+  category: "apps",
+  example: "/api/apps/apkhome",
+  required: [],
+  optional: ["action", "query", "url"],
+  methods: ["GET", "POST"],
+  path: "/api/apps/apkhome",
+  async execute({ action, query, url, req, res }) {
+    const { method } = req;
+
+    try {
+      if (action === "search") {
+        if (!query) {
+          return res.status(400).json({
+            message: "Query is required",
+          });
+        }
+        const results = await searchApkhome(query);
+        return res.status(200).json(results);
+      } else if (action === "detail") {
+        if (!url) {
+          return res.status(400).json({
+            message: "URL is required",
+          });
+        }
+        const appDetails = await getApkhome(url);
+        return res.status(200).json(appDetails);
+      } else {
         return res.status(400).json({
-          message: "Query is required",
+          message: "Invalid action",
         });
       }
-      const results = await searchApkhome(query);
-      return res.status(200).json(results);
-    } else if (action === "detail") {
-      if (!url) {
-        return res.status(400).json({
-          message: "URL is required",
-        });
-      }
-      const appDetails = await getApkhome(url);
-      return res.status(200).json(appDetails);
-    } else {
-      return res.status(400).json({
-        message: "Invalid action",
+    } catch (error) {
+      return res.status(500).json({
+        message: error.message,
       });
     }
-  } catch (error) {
-    return res.status(500).json({
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

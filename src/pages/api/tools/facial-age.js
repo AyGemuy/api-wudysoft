@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData } from "formdata-node";
+import { FormData } from "@/utils/form";
 import * as cheerio from "cheerio";
 class FacialAge {
   constructor() {}
@@ -69,28 +67,36 @@ class FacialAge {
     }
   }
 }
-async function handler(req, res) {
-  if (req.method === "POST" || req.method === "GET") {
-    try {
-      const { imgUrl } = req.method === "GET" ? req.query : req.body;
-      if (!imgUrl) {
-        return res.status(400).json({
-          error: "URL gambar tidak ditemukan",
+export default {
+  name: "facial-age",
+  aliases: [],
+  description: "Facial Age (sumber: facialage.com)",
+  category: "tools",
+  example: "/api/tools/facial-age",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/tools/facial-age",
+  async execute({ req, res }) {
+    if (req.method === "POST" || req.method === "GET") {
+      try {
+        const { imgUrl } = req.method === "GET" ? req.query : req.body;
+        if (!imgUrl) {
+          return res.status(400).json({
+            error: "URL gambar tidak ditemukan",
+          });
+        }
+        const facialAge = new FacialAge();
+        const result = await facialAge.check(imgUrl);
+        return res.status(200).json(result);
+      } catch (error) {
+        return res.status(500).json({
+          error: error.message,
         });
       }
-      const facialAge = new FacialAge();
-      const result = await facialAge.check(imgUrl);
-      return res.status(200).json(result);
-    } catch (error) {
-      return res.status(500).json({
-        error: error.message,
+    } else {
+      res.status(405).json({
+        error: "Method not allowed",
       });
     }
-  } else {
-    res.status(405).json({
-      error: "Method not allowed",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

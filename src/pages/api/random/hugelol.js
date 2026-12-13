@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class HugelolScraper {
@@ -75,29 +73,38 @@ class HugelolScraper {
     }
   }
 }
-async function handler(req, res) {
-  const { action, category, url } = req.method === "GET" ? req.query : req.body;
-  const scraper = new HugelolScraper();
-  try {
-    let data;
-    switch (action) {
-      case "home":
-        data = await scraper.home(category);
-        break;
-      case "detail":
-        data = await scraper.detail(url);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action",
-        });
+export default {
+  name: "hugelol",
+  aliases: [],
+  description: "Hugelol (sumber: hugelol.com)",
+  category: "random",
+  example: "/api/random/hugelol",
+  required: [],
+  optional: ["action", "category", "url"],
+  options: { action: ["home", "detail"] },
+  methods: ["GET", "POST"],
+  path: "/api/random/hugelol",
+  async execute({ action, category, url, req, res }) {
+    const scraper = new HugelolScraper();
+    try {
+      let data;
+      switch (action) {
+        case "home":
+          data = await scraper.home(category);
+          break;
+        case "detail":
+          data = await scraper.detail(url);
+          break;
+        default:
+          return res.status(400).json({
+            error: "Invalid action",
+          });
+      }
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
     }
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

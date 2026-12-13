@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
 import * as cheerio from "cheerio";
@@ -187,22 +185,29 @@ class DapurUmamiScraper {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.query) {
-    return res.status(400).json({
-      error: "query are required",
-    });
-  }
-  try {
-    const scraper = new DapurUmamiScraper();
-    const response = await scraper.search(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "resep-v3",
+  aliases: [],
+  description: "Resep V3 (sumber: dapurumami.com)",
+  category: "search",
+  example: "/api/search/resep/v3?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/search/resep/v3",
+  async execute({ req, res, ...params }) {
+    if (!params.query) {
+      return res.status(400).json({
+        error: "query are required",
+      });
+    }
+    try {
+      const scraper = new DapurUmamiScraper();
+      const response = await scraper.search(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

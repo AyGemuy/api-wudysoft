@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
 class PlaywrightService {
@@ -94,25 +92,32 @@ class PlaywrightService {
     return await this.runScript(code);
   }
 }
-async function handler(req, res) {
-  const { query } = req.method === "GET" ? req.query : req.body;
-  if (!query) {
-    return res.status(400).json({
-      error: "Paramenter 'query' is required",
-    });
-  }
-  try {
-    const playwrightService = new PlaywrightService();
-    const result = await playwrightService.youtubeSearch(query);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    console.error("Error processing request:", error);
-    return res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "youtube-v2",
+  aliases: [],
+  description: "Youtube V2 (sumber: youtube.com)",
+  category: "search",
+  example: "/api/search/youtube/v2?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/search/youtube/v2",
+  async execute({ query, req, res }) {
+    if (!query) {
+      return res.status(400).json({
+        error: "Paramenter 'query' is required",
+      });
+    }
+    try {
+      const playwrightService = new PlaywrightService();
+      const result = await playwrightService.youtubeSearch(query);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      console.error("Error processing request:", error);
+      return res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

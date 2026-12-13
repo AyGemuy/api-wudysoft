@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import util from "util";
 import { Parser } from "xml2js";
@@ -109,26 +107,34 @@ class Search {
     }
   }
 }
-async function handler(req, res) {
-  const { method, query } = req;
-  const { action, site, query: searchQuery, limit } = query;
-  try {
-    const search = new Search(site, limit);
-    let result;
-    if (action === "search") {
-      result = await search.search(searchQuery);
-      return res.status(200).json(result);
-    } else {
-      return res.status(400).json({
-        error: "Invalid action",
+export default {
+  name: "wall",
+  aliases: [],
+  description: "Wall (sumber: e621.net)",
+  category: "anime",
+  example: "/api/anime/wall",
+  required: [],
+  methods: ["GET"],
+  path: "/api/anime/wall",
+  async execute({ req, res }) {
+    const { method, query } = req;
+    const { action, site, query: searchQuery, limit } = query;
+    try {
+      const search = new Search(site, limit);
+      let result;
+      if (action === "search") {
+        result = await search.search(searchQuery);
+        return res.status(200).json(result);
+      } else {
+        return res.status(400).json({
+          error: "Invalid action",
+        });
+      }
+    } catch (error) {
+      console.error("Error handling request:", error);
+      return res.status(500).json({
+        error: "Internal Server Error",
       });
     }
-  } catch (error) {
-    console.error("Error handling request:", error);
-    return res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

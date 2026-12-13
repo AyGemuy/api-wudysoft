@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import CryptoJS from "crypto-js";
 
@@ -63,22 +61,29 @@ class ApiService {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.url) {
-    return res.status(400).json({
-      error: "Url are required",
-    });
-  }
-  try {
-    const downloader = new ApiService();
-    const response = await downloader.download(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "all-v25",
+  aliases: [],
+  description: "All V25 (sumber: api.videodropper.app)",
+  category: "download",
+  example: "/api/download/all/v25?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/all/v25",
+  async execute({ req, res, ...params }) {
+    if (!params.url) {
+      return res.status(400).json({
+        error: "Url are required",
+      });
+    }
+    try {
+      const downloader = new ApiService();
+      const response = await downloader.download(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

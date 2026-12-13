@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 class ApiClient {
@@ -77,29 +75,37 @@ class ApiClient {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "POST" ? req.body : req.query;
-  if (!params.imageUrl) {
-    return res.status(400).json({
-      error: "Paramenter 'imageUrl' wajib diisi.",
-    });
-  }
-  try {
-    const apiClient = new ApiClient();
-    const resultGen = await apiClient.generate(params);
-    res.setHeader("Content-Type", resultGen.contentType);
-    return res.status(200).send(resultGen.resultBuffer);
-  } catch (error) {
-    console.error("API Handler Error:", error.message);
-    if (error.isApiError) {
-      return res.status(error.status).json({
-        error: error.message,
+export default {
+  name: "remove-bg-v22",
+  aliases: [],
+  description: "Remove Bg V22 (sumber: loadbalancer.dalliegenerator.app)",
+  category: "tools",
+  example: "/api/tools/remove-bg/v22?imageUrl=https%3A%2F%2Fexample.com",
+  required: ["imageUrl"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/remove-bg/v22",
+  async execute({ req, res }) {
+    const params = req.method === "POST" ? req.body : req.query;
+    if (!params.imageUrl) {
+      return res.status(400).json({
+        error: "Paramenter 'imageUrl' wajib diisi.",
       });
     }
-    return res.status(500).json({
-      error: "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      const apiClient = new ApiClient();
+      const resultGen = await apiClient.generate(params);
+      res.setHeader("Content-Type", resultGen.contentType);
+      return res.status(200).send(resultGen.resultBuffer);
+    } catch (error) {
+      console.error("API Handler Error:", error.message);
+      if (error.isApiError) {
+        return res.status(error.status).json({
+          error: error.message,
+        });
+      }
+      return res.status(500).json({
+        error: "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

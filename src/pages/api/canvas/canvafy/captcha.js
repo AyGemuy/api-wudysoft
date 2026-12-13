@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import canvafy from "canvafy";
 import * as cfg from "@/config/api";
 class CaptchaGenerator {
@@ -47,23 +45,31 @@ class CaptchaGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const captchaGenerator = new CaptchaGenerator();
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    const config = {
-      ...captchaGenerator.defaultConfig,
-      ...params,
-    };
-    const validatedConfig = captchaGenerator.validateInputs(config);
-    const captchaImage = await captchaGenerator.generateCaptcha(validatedConfig);
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(captchaImage);
-  } catch (error) {
-    return res.status(400).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "canvafy-captcha",
+  aliases: [],
+  description: "Endpoint Canvafy Captcha",
+  category: "canvas",
+  example: "/api/canvas/canvafy/captcha",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/canvas/canvafy/captcha",
+  async execute({ req, res }) {
+    const captchaGenerator = new CaptchaGenerator();
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      const config = {
+        ...captchaGenerator.defaultConfig,
+        ...params,
+      };
+      const validatedConfig = captchaGenerator.validateInputs(config);
+      const captchaImage = await captchaGenerator.generateCaptcha(validatedConfig);
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(captchaImage);
+    } catch (error) {
+      return res.status(400).json({
+        error: error.message,
+      });
+    }
+  },
+};

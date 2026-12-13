@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const deviceIDs = () => {
   return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
@@ -55,30 +53,38 @@ const ngl = {
     }
   },
 };
-async function handler(req, res) {
-  const { link, message, type = "anonymous" } = req.method === "GET" ? req.query : req.body;
-  if (!link || !message) {
-    return res.status(400).json({
-      error: "Link and message are required",
-    });
-  }
-  try {
-    const success = await ngl.send(link, message, type);
-    if (success) {
-      return res.status(200).json({
-        message: `Pesan (${type}) berhasil dikirim!`,
-      });
-    } else {
-      return res.status(500).json({
-        error: `Pesan (${type}) gagal dikirim`,
+export default {
+  name: "ngl",
+  aliases: [],
+  description: "Ngl (sumber: ngl.link)",
+  category: "tools",
+  example: "/api/tools/ngl?link=https%3A%2F%2Fexample.com&message=halo",
+  required: ["link", "message"],
+  optional: ["type"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/ngl",
+  async execute({ link, message, type = "anonymous", req, res }) {
+    if (!link || !message) {
+      return res.status(400).json({
+        error: "Link and message are required",
       });
     }
-  } catch (error) {
-    return res.status(500).json({
-      error: "Terjadi kesalahan saat mengirim pesan",
-      details: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      const success = await ngl.send(link, message, type);
+      if (success) {
+        return res.status(200).json({
+          message: `Pesan (${type}) berhasil dikirim!`,
+        });
+      } else {
+        return res.status(500).json({
+          error: `Pesan (${type}) gagal dikirim`,
+        });
+      }
+    } catch (error) {
+      return res.status(500).json({
+        error: "Terjadi kesalahan saat mengirim pesan",
+        details: error.message,
+      });
+    }
+  },
+};

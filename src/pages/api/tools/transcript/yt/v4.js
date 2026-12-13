@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 class YouTubeTranscription {
   constructor(url) {
     this.apiUrl = "https://submagic-free-tools.fly.dev/api/youtube-transcription";
@@ -29,24 +27,31 @@ class YouTubeTranscription {
     }
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url)
-    return res.status(400).json({
-      message: "No url provided",
-    });
-  try {
-    const transcription = new YouTubeTranscription(url);
-    const result = await transcription.fetchTranscription();
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: "Internal Server Error",
-      details: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "transcript-yt-v4",
+  aliases: [],
+  description: "Transcript Yt V4 (sumber: submagic-free-tools.fly.dev)",
+  category: "tools",
+  example: "/api/tools/transcript/yt/v4?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/transcript/yt/v4",
+  async execute({ url, req, res }) {
+    if (!url)
+      return res.status(400).json({
+        message: "No url provided",
+      });
+    try {
+      const transcription = new YouTubeTranscription(url);
+      const result = await transcription.fetchTranscription();
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: "Internal Server Error",
+        details: error.message,
+      });
+    }
+  },
+};

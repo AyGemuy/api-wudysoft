@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 class Yunusek {
@@ -97,33 +95,40 @@ class Yunusek {
     }
   }
 }
-async function handler(req, res) {
-  const input = req.method === "GET" ? req.query : req.body;
-  const { mode = "removebg", image } = input;
-  if (!image) {
-    return res.status(400).json({
-      error: "Parameter 'image' (URL/Base64) wajib diisi.",
-    });
-  }
-  const api = new Yunusek();
-  try {
-    const result = await api.run({
-      ...input,
-      mode: mode,
-    });
-    if (result.buffer) {
-      res.setHeader("Content-Type", result.contentType);
-      return res.status(200).send(result.buffer);
+export default {
+  name: "remove-bg-v26",
+  aliases: [],
+  description: "Remove Bg V26 (sumber: api.yunusek.org)",
+  category: "tools",
+  example: "/api/tools/remove-bg/v26?image=test",
+  required: ["image"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/remove-bg/v26",
+  async execute({ req, res, ...input }) {
+    const { mode = "removebg", image } = input;
+    if (!image) {
+      return res.status(400).json({
+        error: "Parameter 'image' (URL/Base64) wajib diisi.",
+      });
     }
-    return res.status(400).json({
-      error: "Gagal memproses gambar.",
-    });
-  } catch (error) {
-    console.error("[Handler Error]", error.message);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new Yunusek();
+    try {
+      const result = await api.run({
+        ...input,
+        mode: mode,
+      });
+      if (result.buffer) {
+        res.setHeader("Content-Type", result.contentType);
+        return res.status(200).send(result.buffer);
+      }
+      return res.status(400).json({
+        error: "Gagal memproses gambar.",
+      });
+    } catch (error) {
+      console.error("[Handler Error]", error.message);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal.",
+      });
+    }
+  },
+};

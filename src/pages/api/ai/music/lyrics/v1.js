@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import SpoofHead from "@/lib/spoof-head";
 class AimusicLyricsGenerator {
   constructor() {
@@ -41,24 +39,32 @@ class AimusicLyricsGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "POST" ? req.body : req.query;
-  const prompt = params.prompt;
-  if (!prompt) {
-    return res.status(400).json({
-      error: "A 'prompt' parameter is required.",
-    });
-  }
-  try {
-    const generator = new AimusicLyricsGenerator();
-    const generatedLyrics = await generator.generateLyrics(prompt);
-    return res.status(200).json(generatedLyrics);
-  } catch (error) {
-    console.error("Error in AimusicLyrics API handler:", error);
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "music-lyrics-v1",
+  aliases: [],
+  description: "Music Lyrics V1 (sumber: aimusic.one)",
+  category: "ai",
+  example: "/api/ai/music/lyrics/v1?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/lyrics/v1",
+  async execute({ req, res }) {
+    const params = req.method === "POST" ? req.body : req.query;
+    const prompt = params.prompt;
+    if (!prompt) {
+      return res.status(400).json({
+        error: "A 'prompt' parameter is required.",
+      });
+    }
+    try {
+      const generator = new AimusicLyricsGenerator();
+      const generatedLyrics = await generator.generateLyrics(prompt);
+      return res.status(200).json(generatedLyrics);
+    } catch (error) {
+      console.error("Error in AimusicLyrics API handler:", error);
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

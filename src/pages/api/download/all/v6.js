@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class AioDown {
@@ -118,14 +116,22 @@ const aiodown = async (videoUrl, desiredQuality = "360p") => {
   const aioDown = new AioDown();
   return await aioDown.getDownloadLinks(videoUrl, desiredQuality);
 };
-async function handler(req, res) {
-  const { url, quality } = req.method === "GET" ? req.query : req.body;
-  if (!(url || quality))
-    return res.status(400).json({
-      message: "No url, quality provided",
-    });
-  const result = await aiodown(url, quality);
-  return res.status(200).json(typeof result === "object" ? result : result);
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "all-v6",
+  aliases: [],
+  description: "All V6 (sumber: aiodown.com)",
+  category: "download",
+  example: "/api/download/all/v6",
+  required: [],
+  optional: ["url", "quality"],
+  methods: ["GET", "POST"],
+  path: "/api/download/all/v6",
+  async execute({ url, quality, req, res }) {
+    if (!(url || quality))
+      return res.status(400).json({
+        message: "No url, quality provided",
+      });
+    const result = await aiodown(url, quality);
+    return res.status(200).json(typeof result === "object" ? result : result);
+  },
+};

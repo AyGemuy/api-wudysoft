@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 class Typecast {
   constructor() {
     this.tokenUrl = Buffer.from(
@@ -130,53 +128,87 @@ class Typecast {
     }
   }
 }
-async function handler(req, res) {
-  const { method } = req;
-  const { text, actor_id, style_label, type, max_seconds, naturalness, speed_x, tempo, pitch, page, limit } =
-    req.method === "GET" ? req.query : req.body;
-  const typecast = new Typecast();
-  if (method === "GET") {
-    if (text) {
-      try {
-        const audioBuffer = await typecast.create(
-          text,
-          actor_id,
-          style_label,
-          type,
-          max_seconds,
-          naturalness,
-          speed_x,
-          tempo,
-          pitch
-        );
-        res.setHeader("Content-Type", "audio/mp3");
-        return res.status(200).send(audioBuffer);
-      } catch (error) {
-        res.status(500).json({
-          message: "Error generating audio",
-          error: error,
-        });
-      }
-    } else if (page && limit) {
-      try {
-        const actorData = await typecast.actor(page, limit);
-        return res.status(200).json(actorData);
-      } catch (error) {
-        res.status(500).json({
-          message: "Error fetching actor data",
-          error: error,
+export default {
+  name: "typecast",
+  aliases: [],
+  description: "Typecast (sumber: typecast.ai)",
+  category: "tools",
+  example: "/api/tools/typecast",
+  required: [],
+  optional: [
+    "text",
+    "actor_id",
+    "style_label",
+    "type",
+    "max_seconds",
+    "naturalness",
+    "speed_x",
+    "tempo",
+    "pitch",
+    "page",
+    "limit",
+  ],
+  methods: ["GET", "POST"],
+  path: "/api/tools/typecast",
+  async execute({
+    text,
+    actor_id,
+    style_label,
+    type,
+    max_seconds,
+    naturalness,
+    speed_x,
+    tempo,
+    pitch,
+    page,
+    limit,
+    req,
+    res,
+  }) {
+    const { method } = req;
+
+    const typecast = new Typecast();
+    if (method === "GET") {
+      if (text) {
+        try {
+          const audioBuffer = await typecast.create(
+            text,
+            actor_id,
+            style_label,
+            type,
+            max_seconds,
+            naturalness,
+            speed_x,
+            tempo,
+            pitch
+          );
+          res.setHeader("Content-Type", "audio/mp3");
+          return res.status(200).send(audioBuffer);
+        } catch (error) {
+          res.status(500).json({
+            message: "Error generating audio",
+            error: error,
+          });
+        }
+      } else if (page && limit) {
+        try {
+          const actorData = await typecast.actor(page, limit);
+          return res.status(200).json(actorData);
+        } catch (error) {
+          res.status(500).json({
+            message: "Error fetching actor data",
+            error: error,
+          });
+        }
+      } else {
+        res.status(400).json({
+          message: "Missing required parameters.",
         });
       }
     } else {
-      res.status(400).json({
-        message: "Missing required parameters.",
+      res.status(405).json({
+        message: "Method Not Allowed",
       });
     }
-  } else {
-    res.status(405).json({
-      message: "Method Not Allowed",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

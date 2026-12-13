@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import CryptoJS from "crypto-js";
 class Pddikti {
@@ -233,56 +231,64 @@ class Pddikti {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const pddikti = new Pddikti();
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "search | detail",
-      },
-    });
-  }
-  try {
-    let result;
-    switch (action) {
-      case "search":
-        const { query, type } = params;
-        if (!query) {
-          return res.status(400).json({
-            error: "Missing required field: query (required for search)",
-          });
-        }
-        result = await pddikti.search({
-          query: query,
-          type: type,
-        });
-        break;
-      case "detail":
-        const { id, type: detailType } = params;
-        if (!id || !detailType) {
-          return res.status(400).json({
-            error: "Missing required fields: id and type (required for detail)",
-          });
-        }
-        result = await pddikti.detail({
-          id: id,
-          type: detailType,
-        });
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: search | detail`,
-        });
+export default {
+  name: "pddikti",
+  aliases: [],
+  description: "Pddikti (sumber: api-pddikti.kemdiktisaintek.go.id)",
+  category: "search",
+  example: "/api/search/pddikti?action=search",
+  required: ["action"],
+  options: { action: ["search", "detail"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/pddikti",
+  async execute({ action, req, res, ...params }) {
+    const pddikti = new Pddikti();
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "search | detail",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: `API processing error: ${error.message || "Internal Server Error"}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      let result;
+      switch (action) {
+        case "search":
+          const { query, type } = params;
+          if (!query) {
+            return res.status(400).json({
+              error: "Missing required field: query (required for search)",
+            });
+          }
+          result = await pddikti.search({
+            query: query,
+            type: type,
+          });
+          break;
+        case "detail":
+          const { id, type: detailType } = params;
+          if (!id || !detailType) {
+            return res.status(400).json({
+              error: "Missing required fields: id and type (required for detail)",
+            });
+          }
+          result = await pddikti.detail({
+            id: id,
+            type: detailType,
+          });
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: search | detail`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: `API processing error: ${error.message || "Internal Server Error"}`,
+      });
+    }
+  },
+};

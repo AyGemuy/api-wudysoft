@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class WeatherAPI {
   constructor() {
@@ -212,17 +210,24 @@ class WeatherAPI {
     });
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  try {
-    const weather = new WeatherAPI();
-    const response = await weather.check(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "cuaca-v5",
+  aliases: [],
+  description: "Cuaca V5 (sumber: weatherapi.intl.xiaomi.com)",
+  category: "info",
+  example: "/api/info/cuaca/v5",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/info/cuaca/v5",
+  async execute({ req, res, ...params }) {
+    try {
+      const weather = new WeatherAPI();
+      const response = await weather.check(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

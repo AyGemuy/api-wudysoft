@@ -1,12 +1,11 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
 import crypto from "crypto";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+import { sleep } from "@/utils/time";
+
 const apiHead = () => ({
   accept: "application/json, text/plain, */*",
   "accept-language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
@@ -540,59 +539,68 @@ class EmergentAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Paramenter 'action' wajib diisi.",
-    });
-  }
-  const api = new EmergentAPI();
-  try {
-    let response;
-    switch (action) {
-      case "register":
-        response = await api.register();
-        break;
-      case "chat":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Paramenter 'prompt' wajib diisi untuk action 'chat'.",
-          });
-        }
-        response = await api.chat(params);
-        break;
-      case "list_key":
-        response = await api.list_key();
-        break;
-      case "del_key":
-        if (!params.key) {
-          return res.status(400).json({
-            error: "Paramenter 'key' wajib diisi untuk action 'del_key'.",
-          });
-        }
-        response = await api.del_key(params);
-        break;
-      case "status":
-        if (!params.key || !params.task_id) {
-          return res.status(400).json({
-            error: "Paramenter 'key' dan 'task_id' wajib diisi untuk action 'status'.",
-          });
-        }
-        response = await api.status(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'register', 'chat', 'list_key', 'del_key' dan 'status'.`,
-        });
+export default {
+  name: "emergent",
+  aliases: [],
+  description: "Emergent (sumber: app.emergent.sh)",
+  category: "ai",
+  example: "/api/ai/emergent?action=register",
+  required: ["action"],
+  optional: ["prompt", "key", "task_id"],
+  options: { action: ["register", "chat", "list_key", "del_key", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/emergent",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Paramenter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new EmergentAPI();
+    try {
+      let response;
+      switch (action) {
+        case "register":
+          response = await api.register();
+          break;
+        case "chat":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Paramenter 'prompt' wajib diisi untuk action 'chat'.",
+            });
+          }
+          response = await api.chat(params);
+          break;
+        case "list_key":
+          response = await api.list_key();
+          break;
+        case "del_key":
+          if (!params.key) {
+            return res.status(400).json({
+              error: "Paramenter 'key' wajib diisi untuk action 'del_key'.",
+            });
+          }
+          response = await api.del_key(params);
+          break;
+        case "status":
+          if (!params.key || !params.task_id) {
+            return res.status(400).json({
+              error: "Paramenter 'key' dan 'task_id' wajib diisi untuk action 'status'.",
+            });
+          }
+          response = await api.status(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'register', 'chat', 'list_key', 'del_key' dan 'status'.`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

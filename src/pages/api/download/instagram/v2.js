@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class Igsty {
@@ -113,28 +111,36 @@ class Igsty {
     }
   }
 }
-async function handler(req, res) {
-  const { url, prefix } = req.query;
-  if (!url) {
-    return res.status(400).json({
-      error: "Link IG tidak ditemukan.",
-    });
-  }
-  try {
-    const igsty = new Igsty();
-    const result = await igsty.download(url, prefix);
-    if (result.error) {
+export default {
+  name: "instagram-v2",
+  aliases: [],
+  description: "Instagram V2 (sumber: igsty.com)",
+  category: "download",
+  example: "/api/download/instagram/v2?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET"],
+  path: "/api/download/instagram/v2",
+  async execute({ req, res }) {
+    const { url, prefix } = req.query;
+    if (!url) {
       return res.status(400).json({
-        error: result.error,
+        error: "Link IG tidak ditemukan.",
       });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      error: "Terjadi kesalahan dalam memproses permintaan.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      const igsty = new Igsty();
+      const result = await igsty.download(url, prefix);
+      if (result.error) {
+        return res.status(400).json({
+          error: result.error,
+        });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        error: "Terjadi kesalahan dalam memproses permintaan.",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import { wrapper } from "axios-cookiejar-support";
@@ -495,21 +493,28 @@ class Recapio {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.url)
-    return res.status(400).json({
-      message: "No url provided",
-    });
-  try {
-    const recapio = new Recapio();
-    const result = await recapio.quickInspect(params);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "transcript-yt-v7",
+  aliases: [],
+  description: "Transcript Yt V7 (sumber: api.recapio.com)",
+  category: "tools",
+  example: "/api/tools/transcript/yt/v7?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/transcript/yt/v7",
+  async execute({ req, res, ...params }) {
+    if (!params.url)
+      return res.status(400).json({
+        message: "No url provided",
+      });
+    try {
+      const recapio = new Recapio();
+      const result = await recapio.quickInspect(params);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

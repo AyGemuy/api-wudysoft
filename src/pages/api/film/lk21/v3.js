@@ -1,8 +1,7 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
-const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+import { delay } from "@/utils/time";
+
 class LK21 {
   constructor() {
     this.api = {
@@ -257,43 +256,52 @@ class LK21 {
     }
   }
 }
-async function handler(req, res) {
-  const { action, query, url, slug } = req.method === "GET" ? req.query : req.body;
-  try {
-    switch (action) {
-      case "search":
-        if (!query)
+export default {
+  name: "lk21-v3",
+  aliases: [],
+  description: "Lk21 V3 (sumber: lk21.film)",
+  category: "film",
+  example: "/api/film/lk21/v3",
+  required: [],
+  optional: ["action", "query", "url", "slug"],
+  options: { action: ["search", "details", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/film/lk21/v3",
+  async execute({ action, query, url, slug, req, res }) {
+    try {
+      switch (action) {
+        case "search":
+          if (!query)
+            throw {
+              code: 400,
+              error: "Query parameter is required",
+            };
+          return res.json(await new Lk21().search(query));
+        case "details":
+          if (!url)
+            throw {
+              code: 400,
+              error: "URL parameter is required",
+            };
+          return res.json(await new Lk21().details(url));
+        case "download":
+          if (!slug)
+            throw {
+              code: 400,
+              error: "Slug parameter is required",
+            };
+          return res.json(await new Lk21().getDlink(slug));
+        default:
           throw {
             code: 400,
-            error: "Query parameter is required",
+            error: "Invalid action",
           };
-        return res.json(await new Lk21().search(query));
-      case "details":
-        if (!url)
-          throw {
-            code: 400,
-            error: "URL parameter is required",
-          };
-        return res.json(await new Lk21().details(url));
-      case "download":
-        if (!slug)
-          throw {
-            code: 400,
-            error: "Slug parameter is required",
-          };
-        return res.json(await new Lk21().getDlink(slug));
-      default:
-        throw {
-          code: 400,
-          error: "Invalid action",
-        };
+      }
+    } catch (error) {
+      return res.status(error.code || 500).json({
+        status: false,
+        error: error.error || "Internal Server Error",
+      });
     }
-  } catch (error) {
-    return res.status(error.code || 500).json({
-      status: false,
-      error: error.error || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class DeezerAPI {
   constructor() {
@@ -91,41 +89,50 @@ class DeezerAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, q, id, isrc } = req.method === "GET" ? req.query : req.body;
-  const deezer = new DeezerAPI();
-  try {
-    let result;
-    switch (action) {
-      case "search":
-        result = await deezer.search(q);
-        break;
-      case "track":
-        result = await deezer.getTrack(id);
-        break;
-      case "album":
-        result = await deezer.getAlbum(id);
-        break;
-      case "genre":
-        result = await deezer.getGenre(id);
-        break;
-      case "isrc":
-        result = await deezer.getTrackByISRC(isrc);
-        break;
-      default:
-        return res.status(400).json({
-          success: false,
-          message: "Invalid action",
-        });
+export default {
+  name: "deezer",
+  aliases: [],
+  description: "Deezer (sumber: api.deezer.com)",
+  category: "search",
+  example: "/api/search/deezer",
+  required: [],
+  optional: ["action", "q", "id", "isrc"],
+  options: { action: ["search", "track", "album", "genre", "isrc"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/deezer",
+  async execute({ action, q, id, isrc, req, res }) {
+    const deezer = new DeezerAPI();
+    try {
+      let result;
+      switch (action) {
+        case "search":
+          result = await deezer.search(q);
+          break;
+        case "track":
+          result = await deezer.getTrack(id);
+          break;
+        case "album":
+          result = await deezer.getAlbum(id);
+          break;
+        case "genre":
+          result = await deezer.getGenre(id);
+          break;
+        case "isrc":
+          result = await deezer.getTrackByISRC(isrc);
+          break;
+        default:
+          return res.status(400).json({
+            success: false,
+            message: "Invalid action",
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        message: "Internal server error",
+        error: error.message,
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: "Internal server error",
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

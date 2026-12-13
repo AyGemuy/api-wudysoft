@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 const getHentaiList = async () => {
   try {
@@ -26,21 +24,29 @@ const getHentaiList = async () => {
     throw new Error("Terjadi kesalahan saat mengambil daftar video hentai dari sfmcompile.club.");
   }
 };
-async function handler(req, res) {
-  if (req.method === "GET") {
-    try {
-      const hentaiList = await getHentaiList();
-      return res.status(200).json(hentaiList);
-    } catch (error) {
-      res.status(500).json({
-        error: error.message,
+export default {
+  name: "image-hentai",
+  aliases: [],
+  description: "Image Hentai (sumber: sfmcompile.club)",
+  category: "nsfw",
+  example: "/api/nsfw/image/hentai",
+  required: [],
+  methods: ["GET"],
+  path: "/api/nsfw/image/hentai",
+  async execute({ req, res }) {
+    if (req.method === "GET") {
+      try {
+        const hentaiList = await getHentaiList();
+        return res.status(200).json(hentaiList);
+      } catch (error) {
+        res.status(500).json({
+          error: error.message,
+        });
+      }
+    } else {
+      res.status(405).json({
+        error: "Method not allowed",
       });
     }
-  } else {
-    res.status(405).json({
-      error: "Method not allowed",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

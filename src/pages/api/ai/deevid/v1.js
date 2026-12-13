@@ -1,10 +1,8 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
-import fetch from "node-fetch";
 import FormData from "form-data";
 import * as cfg from "@/config/api";
 import PROMPT from "@/config/ai-prompt";
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+import { sleep } from "@/utils/time";
+
 class WudysoftAPI {
   constructor() {
     this.baseURL = `https://${cfg.DOMAIN_URL}/api`;
@@ -606,99 +604,121 @@ class DeeVidAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-    });
-  }
-  const api = new DeeVidAPI();
-  try {
-    let response;
-    switch (action) {
-      case "register":
-        response = await api.register();
-        break;
-      case "login":
-        if (!params.email || !params.password) {
-          return res.status(400).json({
-            error: "Parameter 'email' dan 'password' wajib untuk login.",
-          });
-        }
-        response = await api.login(params);
-        break;
-      case "txt2vid":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib untuk txt2vid.",
-          });
-        }
-        response = await api.txt2vid(params);
-        break;
-      case "img2vid":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: "Parameter 'imageUrl' wajib untuk img2vid.",
-          });
-        }
-        response = await api.img2vid(params);
-        break;
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib untuk txt2img.",
-          });
-        }
-        response = await api.txt2img(params);
-        break;
-      case "img2img":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: "Parameter 'imageUrl' wajib untuk img2img.",
-          });
-        }
-        response = await api.img2img(params);
-        break;
-      case "status_video":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "Parameter 'task_id' wajib untuk status_video.",
-          });
-        }
-        response = await api.statusVideo(params);
-        break;
-      case "status_image":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "Parameter 'task_id' wajib untuk status_image.",
-          });
-        }
-        response = await api.statusImage(params);
-        break;
-      case "list_key":
-        response = await api.list_key();
-        break;
-      case "del_key":
-        if (!params.key) {
-          return res.status(400).json({
-            error: "Parameter 'key' wajib untuk del_key.",
-          });
-        }
-        response = await api.del_key(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-        });
+export default {
+  name: "deevid-v1",
+  aliases: [],
+  description: "Deevid V1 (sumber: sp.deevid.ai)",
+  category: "ai",
+  example: "/api/ai/deevid/v1?action=register",
+  required: ["action"],
+  optional: ["email", "password", "prompt", "imageUrl", "task_id", "key"],
+  options: {
+    action: [
+      "register",
+      "login",
+      "txt2vid",
+      "img2vid",
+      "txt2img",
+      "img2img",
+      "status_video",
+      "status_image",
+      "list_key",
+      "del_key",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/ai/deevid/v1",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL] Error pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new DeeVidAPI();
+    try {
+      let response;
+      switch (action) {
+        case "register":
+          response = await api.register();
+          break;
+        case "login":
+          if (!params.email || !params.password) {
+            return res.status(400).json({
+              error: "Parameter 'email' dan 'password' wajib untuk login.",
+            });
+          }
+          response = await api.login(params);
+          break;
+        case "txt2vid":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib untuk txt2vid.",
+            });
+          }
+          response = await api.txt2vid(params);
+          break;
+        case "img2vid":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: "Parameter 'imageUrl' wajib untuk img2vid.",
+            });
+          }
+          response = await api.img2vid(params);
+          break;
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib untuk txt2img.",
+            });
+          }
+          response = await api.txt2img(params);
+          break;
+        case "img2img":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: "Parameter 'imageUrl' wajib untuk img2img.",
+            });
+          }
+          response = await api.img2img(params);
+          break;
+        case "status_video":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "Parameter 'task_id' wajib untuk status_video.",
+            });
+          }
+          response = await api.statusVideo(params);
+          break;
+        case "status_image":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "Parameter 'task_id' wajib untuk status_image.",
+            });
+          }
+          response = await api.statusImage(params);
+          break;
+        case "list_key":
+          response = await api.list_key();
+          break;
+        case "del_key":
+          if (!params.key) {
+            return res.status(400).json({
+              error: "Parameter 'key' wajib untuk del_key.",
+            });
+          }
+          response = await api.del_key(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL] Error pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal.",
+      });
+    }
+  },
+};

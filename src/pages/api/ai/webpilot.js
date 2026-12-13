@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class WebPilotAPI {
   constructor() {
@@ -43,23 +41,30 @@ class WebPilotAPI {
       .join("");
   }
 }
-async function handler(req, res) {
-  const { prompt } = req.method === "GET" ? req.query : req.body;
-  if (!prompt)
-    return res.status(400).json({
-      error: "Query prompt is required",
-    });
-  const api = new WebPilotAPI();
-  try {
-    const content = await api.fetchData(prompt);
-    return res.status(200).json({
-      result: content,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "webpilot",
+  aliases: [],
+  description: "Webpilot (sumber: api.webpilotai.com)",
+  category: "ai",
+  example: "/api/ai/webpilot?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/webpilot",
+  async execute({ prompt, req, res }) {
+    if (!prompt)
+      return res.status(400).json({
+        error: "Query prompt is required",
+      });
+    const api = new WebPilotAPI();
+    try {
+      const content = await api.fetchData(prompt);
+      return res.status(200).json({
+        result: content,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

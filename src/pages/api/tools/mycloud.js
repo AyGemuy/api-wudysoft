@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 
@@ -609,131 +607,140 @@ class CloudDriveClient {
   }
 }
 
-async function handler(req, res) {
-  const { action, ...params } =
-    req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
+export default {
+  name: "mycloud",
+  aliases: [],
+  description: "Mycloud (sumber: identitytoolkit.googleapis.com)",
+  category: "tools",
+  example: "/api/tools/mycloud?action=reg_dev",
+  required: ["action"],
+  options: { action: ["reg_dev", "refresh", "list_files", "list_folders", "upload", "download", "remove"] },
+  methods: ["GET", "POST"],
+  path: "/api/tools/mycloud",
+  async execute({ req, res }) {
+    const { action, ...params } =
+      req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
 
-  const valid_actions = ["reg_dev", "refresh", "list_files", "list_folders", "upload", "download", "remove"];
+    const valid_actions = ["reg_dev", "refresh", "list_files", "list_folders", "upload", "download", "remove"];
 
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: valid_actions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          reg_dev: "/?action=reg_dev",
-          refresh: "/?action=refresh&state=BASE64_STATE",
-          list_files: "/?action=list_files&state=BASE64_STATE",
-          list_folders: "/?action=list_folders&state=BASE64_STATE",
-          upload: {
-            url: "/?action=upload",
-            body: {
-              state: "BASE64_STATE",
-              name: "photo.jpg",
-              file: "https://.../photo.jpg atau base64",
-            },
-          },
-          download_json: "/?action=download&state=BASE64_STATE&name=photo.jpg",
-          download_raw: "/?action=download&state=BASE64_STATE&name=photo.jpg&raw=true",
-          remove: "/?action=remove&state=BASE64_STATE&doc_id=DOC_ID&name=photo.jpg",
-        },
-      },
-    });
-  }
-
-  if (!valid_actions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions,
-    });
-  }
-
-  const api = new CloudDriveClient();
-  try {
-    let response;
-    switch (action) {
-      case "reg_dev":
-        response = await api.reg_dev(params);
-        break;
-      case "refresh":
-        response = await api.refresh(params);
-        break;
-      case "list_files":
-        response = await api.list_files(params);
-        break;
-      case "list_folders":
-        response = await api.list_folders(params);
-        break;
-      case "upload": {
-        const fileInput = params.file || params.url || params.data;
-        if (!fileInput) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'file' (URL/Base64/Buffer) wajib diisi.",
-          });
-        }
-        response = await api.upload(params);
-        break;
-      }
-      case "download": {
-        const fileName = params.name || params.filename;
-        if (!fileName) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'name' wajib diisi.",
-          });
-        }
-        response = await api.download(params);
-        if (response?.status && response._buffer) {
-          res.setHeader("Content-Type", response.result.mime || "application/octet-stream");
-          res.setHeader("Content-Disposition", `attachment; filename="${response.result.name}"`);
-          return res.status(200).send(response._buffer);
-        }
-        break;
-      }
-      case "remove": {
-        const docId = params.docId || params.doc_id || params.id;
-        if (!docId) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'doc_id' (atau 'id') wajib diisi.",
-          });
-        }
-        response = await api.remove(params);
-        break;
-      }
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-
-    if (!response || response.status === false) {
-      return res.status(502).json({
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action,
-        error: response?.result?.error || "Gagal memproses request pada Firebase Cloud Drive.",
-        result: response?.result || null,
-        state: response?.state || null,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: valid_actions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            reg_dev: "/?action=reg_dev",
+            refresh: "/?action=refresh&state=BASE64_STATE",
+            list_files: "/?action=list_files&state=BASE64_STATE",
+            list_folders: "/?action=list_folders&state=BASE64_STATE",
+            upload: {
+              url: "/?action=upload",
+              body: {
+                state: "BASE64_STATE",
+                name: "photo.jpg",
+                file: "https://.../photo.jpg atau base64",
+              },
+            },
+            download_json: "/?action=download&state=BASE64_STATE&name=photo.jpg",
+            download_raw: "/?action=download&state=BASE64_STATE&name=photo.jpg&raw=true",
+            remove: "/?action=remove&state=BASE64_STATE&doc_id=DOC_ID&name=photo.jpg",
+          },
+        },
       });
     }
 
-    return res.status(200).json({
-      action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API HANDLER ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada Serverless Handler.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
+    if (!valid_actions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions,
+      });
+    }
 
-export default lg.wrap(rl.limit(handler));
+    const api = new CloudDriveClient();
+    try {
+      let response;
+      switch (action) {
+        case "reg_dev":
+          response = await api.reg_dev(params);
+          break;
+        case "refresh":
+          response = await api.refresh(params);
+          break;
+        case "list_files":
+          response = await api.list_files(params);
+          break;
+        case "list_folders":
+          response = await api.list_folders(params);
+          break;
+        case "upload": {
+          const fileInput = params.file || params.url || params.data;
+          if (!fileInput) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'file' (URL/Base64/Buffer) wajib diisi.",
+            });
+          }
+          response = await api.upload(params);
+          break;
+        }
+        case "download": {
+          const fileName = params.name || params.filename;
+          if (!fileName) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'name' wajib diisi.",
+            });
+          }
+          response = await api.download(params);
+          if (response?.status && response._buffer) {
+            res.setHeader("Content-Type", response.result.mime || "application/octet-stream");
+            res.setHeader("Content-Disposition", `attachment; filename="${response.result.name}"`);
+            return res.status(200).send(response._buffer);
+          }
+          break;
+        }
+        case "remove": {
+          const docId = params.docId || params.doc_id || params.id;
+          if (!docId) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'doc_id' (atau 'id') wajib diisi.",
+            });
+          }
+          response = await api.remove(params);
+          break;
+        }
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+
+      if (!response || response.status === false) {
+        return res.status(502).json({
+          status: false,
+          action,
+          error: response?.result?.error || "Gagal memproses request pada Firebase Cloud Drive.",
+          result: response?.result || null,
+          state: response?.state || null,
+        });
+      }
+
+      return res.status(200).json({
+        action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API HANDLER ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada Serverless Handler.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cx from "@/lib/encoder";
 class Y2MateDownloader {
@@ -141,48 +139,57 @@ class Y2MateDownloader {
     }
   }
 }
-async function handler(req, res) {
-  const input = req.method === "GET" ? req.query : req.body;
-  const action = input.action || "download";
-  const params = {
-    ...input,
-  };
-  const y2mate = new Y2MateDownloader();
-  try {
-    let result;
-    switch (action) {
-      case "download":
-        if (!params.url) {
-          return res.status(400).json({
-            error: `Missing required field: url (required for ${action})`,
+export default {
+  name: "youtube-v58",
+  aliases: [],
+  description: "Youtube V58 (sumber: content-cdn.y2mate.app)",
+  category: "download",
+  example: "/api/download/youtube/v58",
+  required: [],
+  optional: ["action"],
+  options: { action: ["download", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/v58",
+  async execute({ req, res, ...input }) {
+    const action = input.action || "download";
+    const params = {
+      ...input,
+    };
+    const y2mate = new Y2MateDownloader();
+    try {
+      let result;
+      switch (action) {
+        case "download":
+          if (!params.url) {
+            return res.status(400).json({
+              error: `Missing required field: url (required for ${action})`,
+            });
+          }
+          result = await y2mate.download({
+            url: params.url,
+            quality: params.quality || "360",
           });
-        }
-        result = await y2mate.download({
-          url: params.url,
-          quality: params.quality || "360",
-        });
-        break;
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: `Missing required field: task_id (required for ${action})`,
+          break;
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: `Missing required field: task_id (required for ${action})`,
+            });
+          }
+          result = await y2mate.status({
+            task_id: params.task_id,
           });
-        }
-        result = await y2mate.status({
-          task_id: params.task_id,
-        });
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: download | status`,
-        });
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: download | status`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import crypto from "crypto";
 import axios from "axios";
 class AIClient {
@@ -536,86 +534,95 @@ class AIClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["search", "chat"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          search: "/?action=search&query=kim",
-          chat: "/?action=chat&prompt=hai",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new AIClient();
-  try {
-    let response;
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "chat":
-        if (!params.prompt) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' wajib diisi untuk action 'chat'.",
-          });
-        }
-        response = await api.chat(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak dikenali: '${action}'.`,
-          valid_actions: validActions,
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
-        status: false,
-        action: action,
-        error: "Tidak ada respons dari server. Coba lagi nanti.",
-      });
-    }
-    if (response.error) {
+export default {
+  name: "char-ai",
+  aliases: [],
+  description: "Char Ai (sumber: api.herai.top)",
+  category: "ai",
+  example: "/api/ai/char-ai?action=search",
+  required: ["action"],
+  optional: ["query", "prompt"],
+  options: { action: ["search", "chat"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/char-ai",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["search", "chat"];
+    if (!action) {
       return res.status(400).json({
         status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            search: "/?action=search&query=kim",
+            chat: "/?action=chat&prompt=hai",
+          },
+        },
+      });
+    }
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new AIClient();
+    try {
+      let response;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "chat":
+          if (!params.prompt) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' wajib diisi untuk action 'chat'.",
+            });
+          }
+          response = await api.chat(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak dikenali: '${action}'.`,
+            valid_actions: validActions,
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: "Tidak ada respons dari server. Coba lagi nanti.",
+        });
+      }
+      if (response.error) {
+        return res.status(400).json({
+          status: false,
+          action: action,
+          ...response,
+        });
+      }
+      return res.status(200).json({
+        status: true,
         action: action,
         ...response,
       });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server atau target website.",
+        error: error.message || "Unknown Error",
+      });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server atau target website.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

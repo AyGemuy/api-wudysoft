@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import qs from "querystring";
 class InstagramScraper {
@@ -93,24 +91,32 @@ class InstagramScraper {
     return this.extractPostInfo(data.data?.xdt_shortcode_media);
   }
 }
-async function handler(req, res) {
-  try {
-    const { url } = req.method === "GET" ? req.query : req.body;
-    if (!url) {
-      return res.status(400).json({
-        error: "Invalid Instagram URL",
+export default {
+  name: "instagram-v1",
+  aliases: [],
+  description: "Instagram V1 (sumber: instagram.com)",
+  category: "download",
+  example: "/api/download/instagram/v1",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/instagram/v1",
+  async execute({ req, res }) {
+    try {
+      const { url } = req.method === "GET" ? req.query : req.body;
+      if (!url) {
+        return res.status(400).json({
+          error: "Invalid Instagram URL",
+        });
+      }
+      const instagram = new InstagramScraper();
+      const result = await instagram.fetchData(url);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      res.status(500).json({
+        msg: error.message,
       });
     }
-    const instagram = new InstagramScraper();
-    const result = await instagram.fetchData(url);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      msg: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

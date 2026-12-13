@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import * as cfg from "@/config/api";
@@ -161,63 +159,72 @@ class ApkMirrorAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, query, url, limit, ...custom } = req.method === "GET" ? req.query : req.body;
-  const apk = new ApkMirrorAPI();
-  if (!action) {
-    return res.status(400).json({
-      error: 'Paramenter "action" wajib diisi (search, detail, atau download).',
-    });
-  }
-  try {
-    let result;
-    switch (action) {
-      case "search":
-        if (!query) {
-          return res.status(400).json({
-            error: 'Paramenter "query" wajib diisi untuk pencarian.',
-          });
-        }
-        result = await apk.search({
-          query: query,
-          ...custom,
-        });
-        break;
-      case "detail":
-        if (!url) {
-          return res.status(400).json({
-            error: 'Paramenter "url" wajib diisi untuk detail.',
-          });
-        }
-        result = await apk.detail({
-          url: url,
-          ...custom,
-        });
-        break;
-      case "download":
-        if (!url) {
-          return res.status(400).json({
-            error: 'Paramenter "url" wajib diisi untuk unduhan.',
-          });
-        }
-        result = await apk.download({
-          url: url,
-          ...custom,
-        });
-        break;
-      default:
-        return res.status(400).json({
-          error: 'Action tidak valid. Gunakan "search", "detail", atau "download".',
-        });
+export default {
+  name: "apkmirror",
+  aliases: [],
+  description: "Apkmirror (sumber: apkmirror.com)",
+  category: "apps",
+  example: "/api/apps/apkmirror?action=search",
+  required: ["action"],
+  optional: ["query", "url", "limit"],
+  options: { action: ["search", "detail", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/apps/apkmirror",
+  async execute({ action, query, url, limit, req, res, ...custom }) {
+    const apk = new ApkMirrorAPI();
+    if (!action) {
+      return res.status(400).json({
+        error: 'Paramenter "action" wajib diisi (search, detail, atau download).',
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("API handler error:", error);
-    return res.status(500).json({
-      error: "Terjadi kesalahan internal server.",
-      details: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      let result;
+      switch (action) {
+        case "search":
+          if (!query) {
+            return res.status(400).json({
+              error: 'Paramenter "query" wajib diisi untuk pencarian.',
+            });
+          }
+          result = await apk.search({
+            query: query,
+            ...custom,
+          });
+          break;
+        case "detail":
+          if (!url) {
+            return res.status(400).json({
+              error: 'Paramenter "url" wajib diisi untuk detail.',
+            });
+          }
+          result = await apk.detail({
+            url: url,
+            ...custom,
+          });
+          break;
+        case "download":
+          if (!url) {
+            return res.status(400).json({
+              error: 'Paramenter "url" wajib diisi untuk unduhan.',
+            });
+          }
+          result = await apk.download({
+            url: url,
+            ...custom,
+          });
+          break;
+        default:
+          return res.status(400).json({
+            error: 'Action tidak valid. Gunakan "search", "detail", atau "download".',
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("API handler error:", error);
+      return res.status(500).json({
+        error: "Terjadi kesalahan internal server.",
+        details: error.message,
+      });
+    }
+  },
+};

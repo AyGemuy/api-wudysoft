@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 import SpoofHead from "@/lib/spoof-head";
 class AmiaiGenerator {
   constructor() {
@@ -170,25 +168,32 @@ class AmiaiGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.imageUrl) {
-    return res.status(400).json({
-      error: "imageUrl is required",
-    });
-  }
-  const uploader = new AmiaiGenerator();
-  try {
-    const data = await uploader.generate(params);
-    if (data?.error && data.availableTools) {
-      return res.status(400).json(data);
+export default {
+  name: "img2img-ghibli-v3",
+  aliases: [],
+  description: "Img2img Ghibli V3 (sumber: ai.amiai.club)",
+  category: "ai",
+  example: "/api/ai/img2img/ghibli/v3?imageUrl=https%3A%2F%2Fexample.com",
+  required: ["imageUrl"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/img2img/ghibli/v3",
+  async execute({ req, res, ...params }) {
+    if (!params.imageUrl) {
+      return res.status(400).json({
+        error: "imageUrl is required",
+      });
     }
-    return res.status(200).json(data);
-  } catch (error) {
-    return res.status(500).json({
-      error: "Error during image processing",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const uploader = new AmiaiGenerator();
+    try {
+      const data = await uploader.generate(params);
+      if (data?.error && data.availableTools) {
+        return res.status(400).json(data);
+      }
+      return res.status(200).json(data);
+    } catch (error) {
+      return res.status(500).json({
+        error: "Error during image processing",
+      });
+    }
+  },
+};

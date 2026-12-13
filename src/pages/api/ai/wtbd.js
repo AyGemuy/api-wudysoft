@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import SpoofHead from "@/lib/spoof-head";
 const availableModels = [
@@ -97,30 +95,38 @@ class WhatsTheBigDataChat {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "Prompt diperlukan. Mohon berikan pesan untuk memulai percakapan.",
-      availableModels: availableModels,
-    });
-  }
-  const validModelValues = availableModels.map((model) => model.value);
-  if (params.model && !validModelValues.includes(params.model)) {
-    return res.status(400).json({
-      error: `Model "${params.model}" tidak valid.`,
-      availableModels: availableModels,
-    });
-  }
-  try {
-    const chatClient = new WhatsTheBigDataChat();
-    const response = await chatClient.chat(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Terjadi kesalahan pada server internal.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "wtbd",
+  aliases: [],
+  description: "Wtbd (sumber: whatsthebigdata.com)",
+  category: "ai",
+  example: "/api/ai/wtbd?prompt=halo",
+  required: ["prompt"],
+  optional: ["model"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/wtbd",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "Prompt diperlukan. Mohon berikan pesan untuk memulai percakapan.",
+        availableModels: availableModels,
+      });
+    }
+    const validModelValues = availableModels.map((model) => model.value);
+    if (params.model && !validModelValues.includes(params.model)) {
+      return res.status(400).json({
+        error: `Model "${params.model}" tidak valid.`,
+        availableModels: availableModels,
+      });
+    }
+    try {
+      const chatClient = new WhatsTheBigDataChat();
+      const response = await chatClient.chat(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Terjadi kesalahan pada server internal.",
+      });
+    }
+  },
+};

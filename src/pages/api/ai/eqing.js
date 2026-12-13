@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 class Eqing {
   async token() {
     try {
@@ -86,8 +84,29 @@ class Eqing {
     }
   }
 }
-async function handler(req, res) {
-  const {
+export default {
+  name: "eqing",
+  aliases: [],
+  description: "Eqing (sumber: chat.eqing.tech)",
+  category: "ai",
+  example: "/api/ai/eqing",
+  required: [],
+  optional: [
+    "model",
+    "temperature",
+    "top_p",
+    "presence_penalty",
+    "frequency_penalty",
+    "chat_token",
+    "captchaToken",
+    "prompt",
+    "stream",
+    "system",
+    "id",
+  ],
+  methods: ["GET", "POST"],
+  path: "/api/ai/eqing",
+  async execute({
     model = "gpt-3.5-turbo",
     temp: temperature = 0.5,
     top: top_p = 1,
@@ -99,38 +118,39 @@ async function handler(req, res) {
     stream = false,
     system,
     id,
-  } = req.method === "GET" ? req.query : req.body;
-  try {
-    const eqing = new Eqing();
-    let chatResponse;
-    let history = [
-      {
-        role: "user",
-        content: prompt,
-      },
-    ];
-    chatResponse = await eqing.chat(
-      model,
-      system,
-      parseFloat(temperature),
-      parseFloat(top_p),
-      parseFloat(presence_penalty),
-      parseFloat(frequency_penalty),
-      parseInt(chat_token),
-      captchaToken,
-      prompt,
-      stream === "true",
-      history
-    );
-    return res.status(200).json({
-      result: JSON.parse(chatResponse),
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: "Failed to process chat request",
-      details: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    req,
+    res,
+  }) {
+    try {
+      const eqing = new Eqing();
+      let chatResponse;
+      let history = [
+        {
+          role: "user",
+          content: prompt,
+        },
+      ];
+      chatResponse = await eqing.chat(
+        model,
+        system,
+        parseFloat(temperature),
+        parseFloat(top_p),
+        parseFloat(presence_penalty),
+        parseFloat(frequency_penalty),
+        parseInt(chat_token),
+        captchaToken,
+        prompt,
+        stream === "true",
+        history
+      );
+      return res.status(200).json({
+        result: JSON.parse(chatResponse),
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: "Failed to process chat request",
+        details: error.message,
+      });
+    }
+  },
+};

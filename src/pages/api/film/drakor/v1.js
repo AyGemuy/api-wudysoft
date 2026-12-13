@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import qs from "qs";
 class DashDrakorAPI {
@@ -137,94 +135,123 @@ class DashDrakorAPI {
     });
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    const availableActions = {
-      content_actions: ["genres", "home", "actors", "recent_ranking"],
-      detail_actions: ["poster", "get_actor", "roles", "seasons", "get_comment", "add_episode", "add_movie"],
-      search_actions: ["search"],
-      room_actions: ["get_room"],
-      genre_based_actions: ["series", "movies", "posters", "random"],
-    };
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: availableActions,
-    });
-  }
-  const api = new DashDrakorAPI();
-  let response;
-  try {
-    switch (action) {
-      case "genres":
-      case "home":
-      case "actors":
-      case "recent_ranking":
-        response = await api[action](params);
-        break;
-      case "poster":
-      case "get_actor":
-      case "roles":
-      case "seasons":
-      case "get_comment":
-      case "add_episode":
-      case "add_movie":
-        if (!params.id) {
-          return res.status(400).json({
-            error: `Parameter 'id' wajib diisi untuk action '${action}'.`,
-          });
-        }
-        response = await api[action](params);
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: `Parameter 'query' wajib diisi untuk action 'search'.`,
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "get_room":
-        if (!params.code) {
-          return res.status(400).json({
-            error: `Parameter 'code' wajib diisi untuk action 'get_room'.`,
-          });
-        }
-        response = await api.get_room(params);
-        break;
-      case "series":
-      case "movies":
-      case "posters":
-      case "random":
-        if (!params.genre) {
-          return res.status(400).json({
-            error: `Parameter 'genre' wajib diisi untuk action '${action}'.`,
-          });
-        }
-        response = await api[action](params);
-        break;
-      default:
-        const availableActions = {
-          content_actions: ["genres", "home", "actors", "recent_ranking"],
-          detail_actions: ["poster", "get_actor", "roles", "seasons", "get_comment", "add_episode", "add_movie"],
-          search_actions: ["search"],
-          room_actions: ["get_room"],
-          genre_based_actions: ["series", "movies", "posters", "random"],
-        };
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}.`,
-          available_actions: availableActions,
-        });
+export default {
+  name: "drakor-v1",
+  aliases: [],
+  description: "Drakor V1 (sumber: dashdrakor.my.id)",
+  category: "film",
+  example: "/api/film/drakor/v1?action=genres",
+  required: ["action"],
+  optional: ["id", "query", "code", "genre"],
+  options: {
+    action: [
+      "genres",
+      "home",
+      "actors",
+      "recent_ranking",
+      "poster",
+      "get_actor",
+      "roles",
+      "seasons",
+      "get_comment",
+      "add_episode",
+      "add_movie",
+      "search",
+      "get_room",
+      "series",
+      "movies",
+      "posters",
+      "random",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/film/drakor/v1",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      const availableActions = {
+        content_actions: ["genres", "home", "actors", "recent_ranking"],
+        detail_actions: ["poster", "get_actor", "roles", "seasons", "get_comment", "add_episode", "add_movie"],
+        search_actions: ["search"],
+        room_actions: ["get_room"],
+        genre_based_actions: ["series", "movies", "posters", "random"],
+      };
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: availableActions,
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    const status = error.status || 500;
-    return res.status(status).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-      details: error.data || null,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new DashDrakorAPI();
+    let response;
+    try {
+      switch (action) {
+        case "genres":
+        case "home":
+        case "actors":
+        case "recent_ranking":
+          response = await api[action](params);
+          break;
+        case "poster":
+        case "get_actor":
+        case "roles":
+        case "seasons":
+        case "get_comment":
+        case "add_episode":
+        case "add_movie":
+          if (!params.id) {
+            return res.status(400).json({
+              error: `Parameter 'id' wajib diisi untuk action '${action}'.`,
+            });
+          }
+          response = await api[action](params);
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: `Parameter 'query' wajib diisi untuk action 'search'.`,
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "get_room":
+          if (!params.code) {
+            return res.status(400).json({
+              error: `Parameter 'code' wajib diisi untuk action 'get_room'.`,
+            });
+          }
+          response = await api.get_room(params);
+          break;
+        case "series":
+        case "movies":
+        case "posters":
+        case "random":
+          if (!params.genre) {
+            return res.status(400).json({
+              error: `Parameter 'genre' wajib diisi untuk action '${action}'.`,
+            });
+          }
+          response = await api[action](params);
+          break;
+        default:
+          const availableActions = {
+            content_actions: ["genres", "home", "actors", "recent_ranking"],
+            detail_actions: ["poster", "get_actor", "roles", "seasons", "get_comment", "add_episode", "add_movie"],
+            search_actions: ["search"],
+            room_actions: ["get_room"],
+            genre_based_actions: ["series", "movies", "posters", "random"],
+          };
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}.`,
+            available_actions: availableActions,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      const status = error.status || 500;
+      return res.status(status).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+        details: error.data || null,
+      });
+    }
+  },
+};

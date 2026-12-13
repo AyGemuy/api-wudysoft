@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
 import * as cheerio from "cheerio";
@@ -88,24 +86,31 @@ class AudioScraper {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.query) {
-    return res.status(400).json({
-      error: "Query are required",
-    });
-  }
-  try {
-    const scraper = new AudioScraper();
-    const response = await scraper.search(params);
-    return res.status(200).json({
-      result: response,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "pixabay",
+  aliases: [],
+  description: "Pixabay (sumber: pixabay.com)",
+  category: "sound",
+  example: "/api/sound/pixabay?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/sound/pixabay",
+  async execute({ req, res, ...params }) {
+    if (!params.query) {
+      return res.status(400).json({
+        error: "Query are required",
+      });
+    }
+    try {
+      const scraper = new AudioScraper();
+      const response = await scraper.search(params);
+      return res.status(200).json({
+        result: response,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

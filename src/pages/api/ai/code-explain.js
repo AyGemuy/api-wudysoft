@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Wdtc {
   async check(code) {
@@ -46,27 +44,36 @@ class Wdtc {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const wdtc = new Wdtc();
-    const code = req.method === "GET" ? req.query.code : req.body.code;
-    if (!code) {
-      return res.status(400).json({
-        error: "Code is required.",
-      });
-    }
-    const result = await wdtc.check(code);
-    if (result.error) {
+export default {
+  name: "code-explain",
+  aliases: [],
+  description: "Code Explain (sumber: whatdoesthiscodedo.com)",
+  category: "ai",
+  example: "/api/ai/code-explain",
+  required: [],
+  optional: ["code"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/code-explain",
+  async execute({ req, res }) {
+    try {
+      const wdtc = new Wdtc();
+      const code = req.method === "GET" ? req.query.code : req.body.code;
+      if (!code) {
+        return res.status(400).json({
+          error: "Code is required.",
+        });
+      }
+      const result = await wdtc.check(code);
+      if (result.error) {
+        return res.status(500).json({
+          error: result.error,
+        });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
       return res.status(500).json({
-        error: result.error,
+        error: "Server error.",
       });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: "Server error.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

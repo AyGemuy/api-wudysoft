@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { URL } from "url";
@@ -718,115 +716,123 @@ class BokeptodScraper {
   }
 }
 export { BokeptodScraper };
-async function handler(req, res) {
-  try {
-    const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
-    const validActions = ["home", "tag", "search", "detail"];
-    if (!action) {
-      return res.status(400).json({
-        status: false,
-        error: "Parameter 'action' wajib diisi.",
-        available_actions: validActions,
-        usage: {
-          method: "GET / POST",
-          examples: {
-            home: "/?action=home&page=1",
-            tag: "/?action=tag&slug=bokep-bocil&page=1",
-            search: "/?action=search&query=Andini&page=1",
-            detail: "/?action=detail&url=bokep-smp-abg-bocil-mesum-ngewe-sambil-di-rekam/",
-          },
-        },
-      });
-    }
-    if (!validActions.includes(action)) {
-      return res.status(400).json({
-        status: false,
-        error: `Action tidak valid: '${action}'.`,
-        valid_actions: validActions,
-      });
-    }
-    const api = new BokeptodScraper();
-    let response;
-    switch (action) {
-      case "home": {
-        response = await api.home({
-          filter: params.filter || "latest",
-          page: params.page ? parseInt(params.page, 10) : 1,
-        });
-        break;
-      }
-      case "tag": {
-        const targetTag = params.slug || params.tag || params.category;
-        if (!targetTag) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'slug' wajib diisi untuk melihat tag.",
-          });
-        }
-        response = await api.tag({
-          slug: targetTag,
-          type: params.type,
-          page: params.page ? parseInt(params.page, 10) : 1,
-        });
-        break;
-      }
-      case "search": {
-        const searchQuery = params.query || params.keyword || params.q;
-        if (!searchQuery) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk pencarian.",
-          });
-        }
-        response = await api.search({
-          query: searchQuery,
-          page: params.page ? parseInt(params.page, 10) : 1,
-        });
-        break;
-      }
-      case "detail": {
-        const targetDetail = params.url || params.slug || params.link;
-        if (!targetDetail) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' wajib diisi untuk melihat detail.",
-          });
-        }
-        response = await api.detail({
-          url: targetDetail,
-        });
-        break;
-      }
-      default:
+export default {
+  name: "bokeptod-v1",
+  aliases: [],
+  description: "Bokeptod V1 (sumber: bokeptod.pro)",
+  category: "nsfw",
+  example: "/api/nsfw/bokeptod/v1",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/nsfw/bokeptod/v1",
+  async execute({ req, res }) {
+    try {
+      const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
+      const validActions = ["home", "tag", "search", "detail"];
+      if (!action) {
         return res.status(400).json({
           status: false,
-          error: "Action tidak dikenali.",
+          error: "Parameter 'action' wajib diisi.",
+          available_actions: validActions,
+          usage: {
+            method: "GET / POST",
+            examples: {
+              home: "/?action=home&page=1",
+              tag: "/?action=tag&slug=bokep-bocil&page=1",
+              search: "/?action=search&query=Andini&page=1",
+              detail: "/?action=detail&url=bokep-smp-abg-bocil-mesum-ngewe-sambil-di-rekam/",
+            },
+          },
         });
-    }
-    if (!response) {
-      return res.status(502).json({
-        status: false,
-        error: "Server target tidak memberikan respon atau data kosong.",
-      });
-    }
-    if (response.status === false) {
-      return res.status(422).json({
+      }
+      if (!validActions.includes(action)) {
+        return res.status(400).json({
+          status: false,
+          error: `Action tidak valid: '${action}'.`,
+          valid_actions: validActions,
+        });
+      }
+      const api = new BokeptodScraper();
+      let response;
+      switch (action) {
+        case "home": {
+          response = await api.home({
+            filter: params.filter || "latest",
+            page: params.page ? parseInt(params.page, 10) : 1,
+          });
+          break;
+        }
+        case "tag": {
+          const targetTag = params.slug || params.tag || params.category;
+          if (!targetTag) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'slug' wajib diisi untuk melihat tag.",
+            });
+          }
+          response = await api.tag({
+            slug: targetTag,
+            type: params.type,
+            page: params.page ? parseInt(params.page, 10) : 1,
+          });
+          break;
+        }
+        case "search": {
+          const searchQuery = params.query || params.keyword || params.q;
+          if (!searchQuery) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk pencarian.",
+            });
+          }
+          response = await api.search({
+            query: searchQuery,
+            page: params.page ? parseInt(params.page, 10) : 1,
+          });
+          break;
+        }
+        case "detail": {
+          const targetDetail = params.url || params.slug || params.link;
+          if (!targetDetail) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' wajib diisi untuk melihat detail.",
+            });
+          }
+          response = await api.detail({
+            url: targetDetail,
+          });
+          break;
+        }
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          error: "Server target tidak memberikan respon atau data kosong.",
+        });
+      }
+      if (response.status === false) {
+        return res.status(422).json({
+          action: action,
+          ...response,
+        });
+      }
+      return res.status(200).json({
         action: action,
         ...response,
       });
+    } catch (error) {
+      console.error(`[API ERROR] Exception:`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error?.message || "Unknown Error",
+      });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception:`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
 class Correkt {
@@ -138,33 +136,41 @@ class Correkt {
     };
   }
 }
-async function handler(req, res) {
-  const korrekt = new Correkt();
-  const requestData = req.method === "GET" ? req.query : req.body;
-  const { action, ...payload } = requestData;
-  try {
-    let result;
-    switch (action) {
-      case "search":
-        result = await korrekt.search(payload);
-        break;
-      case "serp":
-        result = await korrekt.serp(payload);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action",
-        });
-    }
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    console.error("Error in handler:", error);
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
+export default {
+  name: "correkt",
+  aliases: [],
+  description: "Correkt (sumber: correkt.ai)",
+  category: "ai",
+  example: "/api/ai/correkt",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/correkt",
+  async execute({ req, res, ...requestData }) {
+    const korrekt = new Correkt();
 
-export default lg.wrap(rl.limit(handler));
+    const { action, ...payload } = requestData;
+    try {
+      let result;
+      switch (action) {
+        case "search":
+          result = await korrekt.search(payload);
+          break;
+        case "serp":
+          result = await korrekt.serp(payload);
+          break;
+        default:
+          return res.status(400).json({
+            error: "Invalid action",
+          });
+      }
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      console.error("Error in handler:", error);
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

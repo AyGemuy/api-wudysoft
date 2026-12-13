@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
 class PlaywrightAPI {
@@ -45,24 +43,31 @@ class PlaywrightAPI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.text) {
-    return res.status(400).json({
-      error: "Text parameter is required",
-    });
-  }
-  const api = new PlaywrightAPI();
-  try {
-    const imageBuffer = await api.executePlaywright(params);
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(imageBuffer);
-  } catch (error) {
-    console.error("Error API:", error);
-    res.status(500).json({
-      error: "API Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "brat-v5",
+  aliases: [],
+  description: "Brat V5 (sumber: bratify.vercel.app)",
+  category: "maker",
+  example: "/api/maker/brat/v5?text=halo",
+  required: ["text"],
+  methods: ["GET", "POST"],
+  path: "/api/maker/brat/v5",
+  async execute({ req, res, ...params }) {
+    if (!params.text) {
+      return res.status(400).json({
+        error: "Text parameter is required",
+      });
+    }
+    const api = new PlaywrightAPI();
+    try {
+      const imageBuffer = await api.executePlaywright(params);
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(imageBuffer);
+    } catch (error) {
+      console.error("Error API:", error);
+      res.status(500).json({
+        error: "API Error",
+      });
+    }
+  },
+};

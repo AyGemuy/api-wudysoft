@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
@@ -70,33 +68,41 @@ class MakeStickersAPI {
     });
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.body;
-  const api = new MakeStickersAPI();
-  try {
-    let result;
-    switch (action) {
-      case "search":
-        result = await api.search(params);
-        break;
-      case "detail":
-        result = await api.detail(params);
-        break;
-      case "create":
-        result = await api.create(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action",
-        });
+export default {
+  name: "makestickers",
+  aliases: [],
+  description: "Makestickers (sumber: makestickers.com)",
+  category: "tools",
+  example: "/api/tools/makestickers",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/tools/makestickers",
+  async execute({ req, res }) {
+    const { action, ...params } = req.body;
+    const api = new MakeStickersAPI();
+    try {
+      let result;
+      switch (action) {
+        case "search":
+          result = await api.search(params);
+          break;
+        case "detail":
+          result = await api.detail(params);
+          break;
+        case "create":
+          result = await api.create(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: "Invalid action",
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("API call failed:", error);
+      return res.status(500).json({
+        error: "Internal Server Error",
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("API call failed:", error);
-    return res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

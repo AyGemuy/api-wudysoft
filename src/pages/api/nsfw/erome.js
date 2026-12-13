@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
 import * as cheerio from "cheerio";
@@ -81,41 +79,50 @@ class Downloader {
     }
   }
 }
-async function handler(req, res) {
-  const { action, query, url, order } = req.method === "GET" ? req.query : req.body;
-  if (!action)
-    return res.status(400).json({
-      error: "Action is required",
-    });
-  try {
-    const downloader = new Downloader();
-    let result;
-    switch (action) {
-      case "search":
-        result = query
-          ? await downloader.search(query, order)
-          : {
-              error: "Query is required for search",
-            };
-        break;
-      case "detail":
-        result = url
-          ? await downloader.detail(url)
-          : {
-              error: "URL is required for detail",
-            };
-        break;
-      default:
-        result = {
-          error: `Invalid action: ${action}`,
-        };
+export default {
+  name: "erome",
+  aliases: [],
+  description: "Erome (sumber: erome.com)",
+  category: "nsfw",
+  example: "/api/nsfw/erome?action=search",
+  required: ["action"],
+  optional: ["query", "url", "order"],
+  options: { action: ["search", "detail"] },
+  methods: ["GET", "POST"],
+  path: "/api/nsfw/erome",
+  async execute({ action, query, url, order, req, res }) {
+    if (!action)
+      return res.status(400).json({
+        error: "Action is required",
+      });
+    try {
+      const downloader = new Downloader();
+      let result;
+      switch (action) {
+        case "search":
+          result = query
+            ? await downloader.search(query, order)
+            : {
+                error: "Query is required for search",
+              };
+          break;
+        case "detail":
+          result = url
+            ? await downloader.detail(url)
+            : {
+                error: "URL is required for detail",
+              };
+          break;
+        default:
+          result = {
+            error: `Invalid action: ${action}`,
+          };
+      }
+      res.status(result.error ? 400 : 200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
     }
-    res.status(result.error ? 400 : 200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

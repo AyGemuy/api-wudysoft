@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const FOOOCUS_BASE_URL = "https://fooocus.one";
 const FOOOCUS_GENERATE_PATH = "/api/flux-generate";
@@ -35,36 +33,43 @@ class FooocusService {
     }
   }
 }
-async function handler(req, res) {
-  const data = req.method === "GET" ? req.query : req.body;
-  const { prompt, steps } = data;
-  if (!prompt) {
-    return res.status(400).json({
-      error: "Missing required field: prompt",
-    });
-  }
-  try {
-    const fooocusService = new FooocusService();
-    const generationResult = await fooocusService.generateImage({
-      prompt: prompt,
-      steps: steps,
-    });
-    if (generationResult?.result?.image) {
-      const imageBuffer = Buffer.from(generationResult.result.image, "base64");
-      res.setHeader("Content-Type", "image/png");
-      res.setHeader("Content-Disposition", 'inline; filename="generated_image.png"');
-      return res.send(imageBuffer);
-    } else {
-      return res.status(500).json({
-        message: generationResult?.message || "Failed to generate image",
+export default {
+  name: "txt2img-flux-v6",
+  aliases: [],
+  description: "Txt2img Flux V6 (sumber: fooocus.one)",
+  category: "ai",
+  example: "/api/ai/txt2img/flux/v6?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/flux/v6",
+  async execute({ req, res, ...data }) {
+    const { prompt, steps } = data;
+    if (!prompt) {
+      return res.status(400).json({
+        error: "Missing required field: prompt",
       });
     }
-  } catch (error) {
-    console.error("API Handler Error:", error);
-    return res.status(500).json({
-      message: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      const fooocusService = new FooocusService();
+      const generationResult = await fooocusService.generateImage({
+        prompt: prompt,
+        steps: steps,
+      });
+      if (generationResult?.result?.image) {
+        const imageBuffer = Buffer.from(generationResult.result.image, "base64");
+        res.setHeader("Content-Type", "image/png");
+        res.setHeader("Content-Disposition", 'inline; filename="generated_image.png"');
+        return res.send(imageBuffer);
+      } else {
+        return res.status(500).json({
+          message: generationResult?.message || "Failed to generate image",
+        });
+      }
+    } catch (error) {
+      console.error("API Handler Error:", error);
+      return res.status(500).json({
+        message: "Internal Server Error",
+      });
+    }
+  },
+};

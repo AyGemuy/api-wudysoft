@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { randomUUID, randomBytes } from "crypto";
 import SpoofHead from "@/lib/spoof-head";
@@ -178,42 +176,51 @@ class SeaArtAI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "generate | models",
-      },
-    });
-  }
-  const api = new SeaArtAI();
-  try {
-    let result;
-    switch (action) {
-      case "generate":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required field: prompt (required for ${action})`,
-          });
-        }
-        result = await api[action](params);
-        break;
-      case "models":
-        result = await api[action]();
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: generate | models`,
-        });
+export default {
+  name: "txt2img-seaart",
+  aliases: [],
+  description: "Txt2img Seaart (sumber: seaart.ai)",
+  category: "ai",
+  example: "/api/ai/txt2img/seaart?action=generate",
+  required: ["action"],
+  optional: ["prompt"],
+  options: { action: ["generate", "models"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/seaart",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "generate | models",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new SeaArtAI();
+    try {
+      let result;
+      switch (action) {
+        case "generate":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field: prompt (required for ${action})`,
+            });
+          }
+          result = await api[action](params);
+          break;
+        case "models":
+          result = await api[action]();
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: generate | models`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

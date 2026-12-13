@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class CountryService {
   constructor() {
@@ -35,35 +33,43 @@ class CountryService {
     }
   }
 }
-async function handler(req, res) {
-  const { method } = req;
-  const queryOrBody = method === "GET" ? req.query : req.body;
-  const { per_page, name, continent } = queryOrBody;
-  const countryService = new CountryService();
-  try {
-    switch (method) {
-      case "GET":
-      case "POST":
-        if (name) {
-          const country = await countryService.getCountryByName(name);
-          return res.status(200).json(country);
-        }
-        if (continent) {
-          const countries = await countryService.getCountriesByContinent(continent);
+export default {
+  name: "country",
+  aliases: [],
+  description: "Country (sumber: restfulcountries.com)",
+  category: "random",
+  example: "/api/random/country",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/random/country",
+  async execute({ req, res }) {
+    const { method } = req;
+    const queryOrBody = method === "GET" ? req.query : req.body;
+    const { per_page, name, continent } = queryOrBody;
+    const countryService = new CountryService();
+    try {
+      switch (method) {
+        case "GET":
+        case "POST":
+          if (name) {
+            const country = await countryService.getCountryByName(name);
+            return res.status(200).json(country);
+          }
+          if (continent) {
+            const countries = await countryService.getCountriesByContinent(continent);
+            return res.status(200).json(countries);
+          }
+          const countries = await countryService.getAllCountries(per_page || 10);
           return res.status(200).json(countries);
-        }
-        const countries = await countryService.getAllCountries(per_page || 10);
-        return res.status(200).json(countries);
-      default:
-        return res.status(405).json({
-          message: "Method not allowed",
-        });
+        default:
+          return res.status(405).json({
+            message: "Method not allowed",
+          });
+      }
+    } catch (error) {
+      res.status(500).json({
+        message: error.message || "Internal Server Error",
+      });
     }
-  } catch (error) {
-    res.status(500).json({
-      message: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

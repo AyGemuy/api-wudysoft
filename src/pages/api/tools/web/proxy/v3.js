@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Plexity {
   constructor() {
@@ -26,24 +24,31 @@ class Plexity {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.url) {
-    return res.status(400).json({
-      error: 'Paramenter "url" wajib disertakan.',
-    });
-  }
-  const proxyium = new Plexity();
-  try {
-    const result = await proxyium.sendRequest(params);
-    res.setHeader("Content-Type", "text/html");
-    return res.status(200).send(result);
-  } catch (error) {
-    return res.status(500).json({
-      message: "Error occurred",
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "web-proxy-v3",
+  aliases: [],
+  description: "Web Proxy V3 (sumber: localplexity-proxy-cors-buster.legraphista.workers.dev)",
+  category: "tools",
+  example: "/api/tools/web/proxy/v3?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/web/proxy/v3",
+  async execute({ req, res, ...params }) {
+    if (!params.url) {
+      return res.status(400).json({
+        error: 'Paramenter "url" wajib disertakan.',
+      });
+    }
+    const proxyium = new Plexity();
+    try {
+      const result = await proxyium.sendRequest(params);
+      res.setHeader("Content-Type", "text/html");
+      return res.status(200).send(result);
+    } catch (error) {
+      return res.status(500).json({
+        message: "Error occurred",
+        error: error.message,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import canvafy from "canvafy";
 import * as cfg from "@/config/api";
 class InstagramImageGenerator {
@@ -98,23 +96,31 @@ class InstagramImageGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const instagramGenerator = new InstagramImageGenerator();
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    const config = {
-      ...instagramGenerator.defaultConfig,
-      ...params,
-    };
-    const validatedConfig = instagramGenerator.validateInputs(config);
-    const instagramImage = await instagramGenerator.generateInstagramImage(validatedConfig);
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(instagramImage);
-  } catch (error) {
-    return res.status(400).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "canvafy-instagram",
+  aliases: [],
+  description: "Endpoint Canvafy Instagram",
+  category: "canvas",
+  example: "/api/canvas/canvafy/instagram",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/canvas/canvafy/instagram",
+  async execute({ req, res }) {
+    const instagramGenerator = new InstagramImageGenerator();
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      const config = {
+        ...instagramGenerator.defaultConfig,
+        ...params,
+      };
+      const validatedConfig = instagramGenerator.validateInputs(config);
+      const instagramImage = await instagramGenerator.generateInstagramImage(validatedConfig);
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(instagramImage);
+    } catch (error) {
+      return res.status(400).json({
+        error: error.message,
+      });
+    }
+  },
+};

@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 import crypto from "crypto";
 import { randomUUID as uuidv4 } from "node:crypto";
 import CryptoJS from "crypto-js";
@@ -307,43 +305,51 @@ class IMyFoneClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "search_tts | create_tts | search_voice | create_voice",
-      },
-    });
-  }
-  const imyfoneClient = new IMyFoneClient();
-  try {
-    let result;
-    switch (action) {
-      case "search_tts":
-        result = await imyfoneClient[action](params);
-        break;
-      case "create_tts":
-        result = await imyfoneClient[action](params);
-        break;
-      case "search_voice":
-        result = await imyfoneClient[action](params);
-        break;
-      case "create_voice":
-        result = await imyfoneClient[action](params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: search_tts | create_tts | search_voice | create_voice`,
-        });
+export default {
+  name: "voice-imyfone",
+  aliases: [],
+  description: "Voice Imyfone (sumber: tts-voxbox-api.imyfone.com)",
+  category: "misc",
+  example: "/api/misc/voice/imyfone?action=search_tts",
+  required: ["action"],
+  options: { action: ["search_tts", "create_tts", "search_voice", "create_voice"] },
+  methods: ["GET", "POST"],
+  path: "/api/misc/voice/imyfone",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "search_tts | create_tts | search_voice | create_voice",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const imyfoneClient = new IMyFoneClient();
+    try {
+      let result;
+      switch (action) {
+        case "search_tts":
+          result = await imyfoneClient[action](params);
+          break;
+        case "create_tts":
+          result = await imyfoneClient[action](params);
+          break;
+        case "search_voice":
+          result = await imyfoneClient[action](params);
+          break;
+        case "create_voice":
+          result = await imyfoneClient[action](params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: search_tts | create_tts | search_voice | create_voice`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

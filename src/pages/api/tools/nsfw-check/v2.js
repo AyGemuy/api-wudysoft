@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import vm from "vm";
 import axios from "axios";
 class NSFWDetector {
@@ -270,23 +268,30 @@ class NSFWDetector {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.image) {
-    return res.status(400).json({
-      error: "Parameter 'image' diperlukan",
-    });
-  }
-  const api = new NSFWDetector();
-  try {
-    const data = await api.checkNSFW(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "nsfw-check-v2",
+  aliases: [],
+  description: "Nsfw Check V2 (sumber: cdn.jsdelivr.net)",
+  category: "tools",
+  example: "/api/tools/nsfw-check/v2?image=test",
+  required: ["image"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/nsfw-check/v2",
+  async execute({ req, res, ...params }) {
+    if (!params.image) {
+      return res.status(400).json({
+        error: "Parameter 'image' diperlukan",
+      });
+    }
+    const api = new NSFWDetector();
+    try {
+      const data = await api.checkNSFW(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

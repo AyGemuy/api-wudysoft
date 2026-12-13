@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class Perpus {
@@ -447,109 +445,117 @@ class Perpus {
     }
   }
 }
-async function handler(req, res) {
-  const rawParams = req.method === "GET" ? req.query : req.body;
-  const { action, ...params } = rawParams;
-  const validActions = ["home", "search", "detail", "top_read", "page", "list", "popular", "autocomplete"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          home: "/?action=home&page=1",
-          search: "/?action=search&query=sejarah",
-          detail: "/?action=detail&url=https://www.perpus.org/pengembangan-diri/buku-bagus",
-          list: "/?action=list&category=pengembangan-diri",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const options = {
-    ...params,
-  };
-  if (options.page) options.page = parseInt(options.page, 10);
-  if (options.attempt) options.attempt = parseInt(options.attempt, 10);
-  const api = new Perpus();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.home(options);
-        break;
-      case "search":
-        if (!options.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(options);
-        break;
-      case "detail":
-        if (!options.url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' wajib diisi untuk action 'detail'.",
-          });
-        }
-        response = await api.detail(options);
-        break;
-      case "top_read":
-        response = await api.top_read();
-        break;
-      case "page":
-        response = await api.page(options);
-        break;
-      case "list":
-        response = await api.list(options);
-        break;
-      case "popular":
-        response = await api.popular();
-        break;
-      case "autocomplete":
-        if (!options.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk action 'autocomplete'.",
-          });
-        }
-        response = await api.autocomplete(options);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak dikenali: '${action}'.`,
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "perpus",
+  aliases: [],
+  description: "Perpus (sumber: perpus.org)",
+  category: "search",
+  example: "/api/search/perpus?action=home",
+  required: ["action"],
+  options: { action: ["home", "search", "detail", "top_read", "page", "list", "popular", "autocomplete"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/perpus",
+  async execute({ req, res, ...rawParams }) {
+    const { action, ...params } = rawParams;
+    const validActions = ["home", "search", "detail", "top_read", "page", "list", "popular", "autocomplete"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action: action,
-        error: "Tidak ada respons dari server internal Perpus. Coba lagi nanti.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            home: "/?action=home&page=1",
+            search: "/?action=search&query=sejarah",
+            detail: "/?action=detail&url=https://www.perpus.org/pengembangan-diri/buku-bagus",
+            list: "/?action=list&category=pengembangan-diri",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server scraper.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const options = {
+      ...params,
+    };
+    if (options.page) options.page = parseInt(options.page, 10);
+    if (options.attempt) options.attempt = parseInt(options.attempt, 10);
+    const api = new Perpus();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.home(options);
+          break;
+        case "search":
+          if (!options.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(options);
+          break;
+        case "detail":
+          if (!options.url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' wajib diisi untuk action 'detail'.",
+            });
+          }
+          response = await api.detail(options);
+          break;
+        case "top_read":
+          response = await api.top_read();
+          break;
+        case "page":
+          response = await api.page(options);
+          break;
+        case "list":
+          response = await api.list(options);
+          break;
+        case "popular":
+          response = await api.popular();
+          break;
+        case "autocomplete":
+          if (!options.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk action 'autocomplete'.",
+            });
+          }
+          response = await api.autocomplete(options);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak dikenali: '${action}'.`,
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: "Tidak ada respons dari server internal Perpus. Coba lagi nanti.",
+        });
+      }
+      return res.status(200).json({
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server scraper.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

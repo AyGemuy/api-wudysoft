@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import qs from "qs";
@@ -292,57 +290,66 @@ class Ephoto {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const availableActions = ["search", "check", "create"];
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      actions: availableActions,
-    });
-  }
-  const api = new Ephoto();
-  try {
-    let response;
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Param 'query' is required",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "check":
-        if (!params.url) {
-          return res.status(400).json({
-            error: "Param 'url' is required",
-          });
-        }
-        response = await api.check(params);
-        break;
-      case "create":
-        if (!params.url) {
-          return res.status(400).json({
-            error: "Param 'url' is required",
-          });
-        }
-        response = await api.create(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: availableActions,
-        });
+export default {
+  name: "ephoto",
+  aliases: [],
+  description: "Ephoto (sumber: en.ephoto360.com)",
+  category: "maker",
+  example: "/api/maker/ephoto?action=search",
+  required: ["action"],
+  optional: ["query", "url"],
+  options: { action: ["search", "check", "create"] },
+  methods: ["GET", "POST"],
+  path: "/api/maker/ephoto",
+  async execute({ action, req, res, ...params }) {
+    const availableActions = ["search", "check", "create"];
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        actions: availableActions,
+      });
     }
-    return res.status(200).json(response);
-  } catch (err) {
-    console.error(`[FATAL] ${action}:`, err.message);
-    return res.status(500).json({
-      success: false,
-      error: err.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new Ephoto();
+    try {
+      let response;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Param 'query' is required",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "check":
+          if (!params.url) {
+            return res.status(400).json({
+              error: "Param 'url' is required",
+            });
+          }
+          response = await api.check(params);
+          break;
+        case "create":
+          if (!params.url) {
+            return res.status(400).json({
+              error: "Param 'url' is required",
+            });
+          }
+          response = await api.create(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: availableActions,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (err) {
+      console.error(`[FATAL] ${action}:`, err.message);
+      return res.status(500).json({
+        success: false,
+        error: err.message,
+      });
+    }
+  },
+};

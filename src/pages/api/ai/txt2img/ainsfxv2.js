@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class AinSFXUploader {
   constructor(apiUrl = "https://ins.neastooid.xyz/api/ai/ainsfxv2") {
@@ -25,23 +23,30 @@ class AinSFXUploader {
     }
   }
 }
-async function handler(req, res) {
-  const { url: imageUrl } = req.method === "GET" ? req.query : req.body;
-  if (!imageUrl) {
-    return res.status(400).json({
-      error: "Url is required",
+export default {
+  name: "txt2img-ainsfxv2",
+  aliases: [],
+  description: "Txt2img Ainsfxv2 (sumber: ins.neastooid.xyz)",
+  category: "ai",
+  example: "/api/ai/txt2img/ainsfxv2?imageUrl=https%3A%2F%2Fexample.com",
+  required: ["imageUrl"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/ainsfxv2",
+  async execute({ url: imageUrl, req, res }) {
+    if (!imageUrl) {
+      return res.status(400).json({
+        error: "Url is required",
+      });
+    }
+    const uploader = new AinSFXUploader();
+    const uploadedUrl = await uploader.uploadImage(imageUrl);
+    if (!uploadedUrl) {
+      return res.status(500).json({
+        error: "Failed to upload image",
+      });
+    }
+    return res.status(200).json({
+      result: uploadedUrl,
     });
-  }
-  const uploader = new AinSFXUploader();
-  const uploadedUrl = await uploader.uploadImage(imageUrl);
-  if (!uploadedUrl) {
-    return res.status(500).json({
-      error: "Failed to upload image",
-    });
-  }
-  return res.status(200).json({
-    result: uploadedUrl,
-  });
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

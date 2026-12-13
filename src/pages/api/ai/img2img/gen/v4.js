@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import PROMPT from "@/config/ai-prompt";
 import ApiKey from "@/config/api-key";
@@ -86,25 +84,32 @@ class NanoBananaAI {
     throw new Error(`Semua API Key gagal. Terakhir: ${lastError?.message}`);
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.imageUrl) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'imageUrl' wajib diisi (bisa URL, Base64, atau Buffer)",
-    });
-  }
-  const api = new NanoBananaAI();
-  try {
-    const response = await api.generate(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[API ERROR]:`, error.message);
-    return res.status(500).json({
-      status: false,
-      error: error.message || "Terjadi kesalahan internal pada server",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "img2img-gen-v4",
+  aliases: [],
+  description: "Img2img Gen V4 (sumber: queue.fal.run)",
+  category: "ai",
+  example: "/api/ai/img2img/gen/v4?imageUrl=https%3A%2F%2Fexample.com",
+  required: ["imageUrl"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/img2img/gen/v4",
+  async execute({ req, res, ...params }) {
+    if (!params.imageUrl) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'imageUrl' wajib diisi (bisa URL, Base64, atau Buffer)",
+      });
+    }
+    const api = new NanoBananaAI();
+    try {
+      const response = await api.generate(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[API ERROR]:`, error.message);
+      return res.status(500).json({
+        status: false,
+        error: error.message || "Terjadi kesalahan internal pada server",
+      });
+    }
+  },
+};

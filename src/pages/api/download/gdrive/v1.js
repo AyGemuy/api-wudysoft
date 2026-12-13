@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class GDrive {
   constructor() {
@@ -89,22 +87,29 @@ class GDrive {
     return null;
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.url) {
-    return res.status(400).json({
-      error: "Paramenter 'url' dibutuhkan.",
-    });
-  }
-  try {
-    const api = new GDrive();
-    const response = await api.download(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "gdrive-v1",
+  aliases: [],
+  description: "Gdrive V1 (sumber: googleapis.com)",
+  category: "download",
+  example: "/api/download/gdrive/v1?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/gdrive/v1",
+  async execute({ req, res, ...params }) {
+    if (!params.url) {
+      return res.status(400).json({
+        error: "Paramenter 'url' dibutuhkan.",
+      });
+    }
+    try {
+      const api = new GDrive();
+      const response = await api.download(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

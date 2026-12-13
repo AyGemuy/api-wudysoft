@@ -1,8 +1,6 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 import SpoofHead from "@/lib/spoof-head";
 class ImageRemover {
   constructor() {
@@ -114,23 +112,30 @@ class ImageRemover {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.imageUrl) {
-    return res.status(400).json({
-      error: "Paramenter 'imageUrl' is required",
-    });
-  }
-  try {
-    const remover = new ImageRemover();
-    const result = await remover.removeImage(params);
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("Error processing request:", error);
-    return res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "remove-bg-v5",
+  aliases: [],
+  description: "Remove Bg V5 (sumber: removal.ai)",
+  category: "tools",
+  example: "/api/tools/remove-bg/v5?imageUrl=https%3A%2F%2Fexample.com",
+  required: ["imageUrl"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/remove-bg/v5",
+  async execute({ req, res, ...params }) {
+    if (!params.imageUrl) {
+      return res.status(400).json({
+        error: "Paramenter 'imageUrl' is required",
+      });
+    }
+    try {
+      const remover = new ImageRemover();
+      const result = await remover.removeImage(params);
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("Error processing request:", error);
+      return res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

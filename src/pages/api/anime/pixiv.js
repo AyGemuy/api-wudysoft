@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class PixivClient {
   constructor() {
@@ -828,294 +826,325 @@ class PixivClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = [
-    "ugoira",
-    "rank",
-    "rank_new",
-    "rank_ajax",
-    "detail",
-    "detail_many",
-    "comments_root",
-    "comment_touch",
-    "popular",
-    "recommend_id",
-    "search",
-    "search_pc",
-    "tags",
-    "user_home",
-    "user_detail",
-    "user_illusts",
-    "user_bookmarks",
-    "user_info",
-    "user_illust_bookmarks",
-    "user_bookmark_tags",
-    "user_latest",
-    "history",
-    "add_bookmark",
-    "del_bookmark",
-    "user_status",
-    "user_settings",
-    "set_restrict",
-    "set_lang",
-    "set_ads",
-    "tag_correlation",
-    "recommend_init",
-    "user_profile_top",
-    "user_profile_all",
-    "popular_r18",
-    "index_top",
-    "tags_frequent",
-    "user_profile_illusts",
-    "user_illusts_tag",
-    "recommend_users",
-    "recommend_illust_list",
-    "illust_new_pc",
-    "user_history",
-    "get_user_profile",
-    "user_extra",
-    "illust_bookmarks",
-    "tag_stories",
-    "contest",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          search: "/?action=search&word=vocaloid",
-          detail: "/?action=detail&id=112233",
-          rank: "/?action=rank&mode=weekly",
-          user_info: "/?action=user_info&id=445566",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new PixivClient();
-  try {
-    let resultInstance;
-    switch (action) {
-      case "recommend_id":
-        resultInstance = await api.recommend_id(params);
-        break;
-      case "history":
-        resultInstance = await api.history(params);
-        break;
-      case "user_status":
-        resultInstance = await api.user_status(params);
-        break;
-      case "user_settings":
-        resultInstance = await api.user_settings();
-        break;
-      case "index_top":
-        resultInstance = await api.index_top(params);
-        break;
-      case "illust_new_pc":
-        resultInstance = await api.illust_new_pc(params);
-        break;
-      case "user_history":
-        resultInstance = await api.user_history(params);
-        break;
-      case "user_extra":
-        resultInstance = await api.user_extra();
-        break;
-      case "search":
-        if (!params.word) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'word' wajib diisi untuk action 'search'.",
-            example: "/?action=search&word=vocaloid",
-          });
-        }
-        resultInstance = await api.search(params.word, params);
-        break;
-      case "search_pc":
-        if (!params.word) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'word' wajib diisi untuk action 'search_pc'.",
-            example: "/?action=search_pc&word=vocaloid",
-          });
-        }
-        resultInstance = await api.search_pc(params.word, params);
-        break;
-      case "tags":
-        if (!params.word) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'word' wajib diisi untuk action 'tags'.",
-            example: "/?action=tags&word=vocaloid",
-          });
-        }
-        resultInstance = await api.tags({
-          word: params.word,
-        });
-        break;
-      case "tag_correlation":
-        if (!params.keyword) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'keyword' wajib diisi untuk action 'tag_correlation'.",
-            example: "/?action=tag_correlation&keyword=vocaloid",
-          });
-        }
-        resultInstance = await api.tag_correlation({
-          keyword: params.keyword,
-        });
-        break;
-      case "tag_stories":
-        if (!params.tag) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'tag' wajib diisi untuk action 'tag_stories'.",
-            example: "/?action=tag_stories&tag=vocaloid",
-          });
-        }
-        resultInstance = await api.tag_stories(params);
-        break;
-      case "ugoira":
-      case "detail":
-      case "comments_root":
-      case "comment_touch":
-      case "recommend_init":
-      case "illust_bookmarks":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: `Parameter 'id' (illust ID) wajib diisi untuk action '${action}'.`,
-            example: `/?action=${action}&id=112233`,
-          });
-        }
-        resultInstance = await api[action](params);
-        break;
-      case "user_home":
-      case "user_detail":
-      case "user_illusts":
-      case "user_bookmarks":
-      case "user_info":
-      case "user_illust_bookmarks":
-      case "user_bookmark_tags":
-      case "user_latest":
-      case "user_profile_top":
-      case "user_profile_all":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: `Parameter 'id' (user ID) wajib diisi untuk action '${action}'.`,
-            example: `/?action=${action}&id=445566`,
-          });
-        }
-        resultInstance = await api[action](params);
-        break;
-      case "detail_many":
-      case "tags_frequent":
-      case "recommend_users":
-      case "recommend_illust_list":
-      case "get_user_profile":
-        if (!params.ids) {
-          return res.status(400).json({
-            status: false,
-            error: `Parameter 'ids' wajib diisi untuk action '${action}'.`,
-            example: `/?action=${action}&ids=112233,445566`,
-          });
-        }
-        resultInstance = await api[action](params);
-        break;
-      case "user_profile_illusts":
-        if (!params.id || !params.ids) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' dan 'ids' wajib diisi untuk action 'user_profile_illusts'.",
-            example: "/?action=user_profile_illusts&id=445566&ids=112233",
-          });
-        }
-        resultInstance = await api.user_profile_illusts(params);
-        break;
-      case "user_illusts_tag":
-        if (!params.id || !params.tag) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' dan 'tag' wajib diisi untuk action 'user_illusts_tag'.",
-            example: "/?action=user_illusts_tag&id=445566&tag=vocaloid",
-          });
-        }
-        resultInstance = await api.user_illusts_tag(params);
-        break;
-      case "rank":
-      case "rank_new":
-      case "rank_ajax":
-      case "popular":
-      case "popular_r18":
-        resultInstance = await api[action](params);
-        break;
-      case "add_bookmark":
-      case "del_bookmark":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: `Parameter 'id' wajib diisi untuk action '${action}'.`,
-            example: `/?action=${action}&id=112233`,
-          });
-        }
-        resultInstance = await api[action](params);
-        break;
-      case "set_restrict":
-        resultInstance = await api.set_restrict(params);
-        break;
-      case "set_lang":
-        resultInstance = await api.set_lang(params);
-        break;
-      case "set_ads":
-        resultInstance = await api.set_ads(params);
-        break;
-      case "contest":
-        if (!params.name) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'name' kontes wajib diisi untuk action 'contest'.",
-            example: "/?action=contest&name=pixiv_contest",
-          });
-        }
-        resultInstance = await api.contest(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak dikenali: '${action}'.`,
-          valid_actions: validActions,
-        });
-    }
-    if (!resultInstance || !resultInstance.body) {
-      return res.status(502).json({
+export default {
+  name: "pixiv",
+  aliases: [],
+  description: "Pixiv (sumber: pixiv.net)",
+  category: "anime",
+  example: "/api/anime/pixiv?action=recommend_id",
+  required: ["action"],
+  optional: ["word", "keyword", "tag", "id", "ids", "name"],
+  options: {
+    action: [
+      "recommend_id",
+      "history",
+      "user_status",
+      "user_settings",
+      "index_top",
+      "illust_new_pc",
+      "user_history",
+      "user_extra",
+      "search",
+      "search_pc",
+      "tags",
+      "tag_correlation",
+      "tag_stories",
+      "ugoira",
+      "detail",
+      "comments_root",
+      "comment_touch",
+      "recommend_init",
+      "illust_bookmarks",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/anime/pixiv",
+  async execute({ action, req, res, ...params }) {
+    const validActions = [
+      "ugoira",
+      "rank",
+      "rank_new",
+      "rank_ajax",
+      "detail",
+      "detail_many",
+      "comments_root",
+      "comment_touch",
+      "popular",
+      "recommend_id",
+      "search",
+      "search_pc",
+      "tags",
+      "user_home",
+      "user_detail",
+      "user_illusts",
+      "user_bookmarks",
+      "user_info",
+      "user_illust_bookmarks",
+      "user_bookmark_tags",
+      "user_latest",
+      "history",
+      "add_bookmark",
+      "del_bookmark",
+      "user_status",
+      "user_settings",
+      "set_restrict",
+      "set_lang",
+      "set_ads",
+      "tag_correlation",
+      "recommend_init",
+      "user_profile_top",
+      "user_profile_all",
+      "popular_r18",
+      "index_top",
+      "tags_frequent",
+      "user_profile_illusts",
+      "user_illusts_tag",
+      "recommend_users",
+      "recommend_illust_list",
+      "illust_new_pc",
+      "user_history",
+      "get_user_profile",
+      "user_extra",
+      "illust_bookmarks",
+      "tag_stories",
+      "contest",
+    ];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action: action,
-        error: "Tidak ada respons dari server Pixiv. Coba lagi nanti.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            search: "/?action=search&word=vocaloid",
+            detail: "/?action=detail&id=112233",
+            rank: "/?action=rank&mode=weekly",
+            user_info: "/?action=user_info&id=445566",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      result: resultInstance.body || resultInstance,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server atau target website.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new PixivClient();
+    try {
+      let resultInstance;
+      switch (action) {
+        case "recommend_id":
+          resultInstance = await api.recommend_id(params);
+          break;
+        case "history":
+          resultInstance = await api.history(params);
+          break;
+        case "user_status":
+          resultInstance = await api.user_status(params);
+          break;
+        case "user_settings":
+          resultInstance = await api.user_settings();
+          break;
+        case "index_top":
+          resultInstance = await api.index_top(params);
+          break;
+        case "illust_new_pc":
+          resultInstance = await api.illust_new_pc(params);
+          break;
+        case "user_history":
+          resultInstance = await api.user_history(params);
+          break;
+        case "user_extra":
+          resultInstance = await api.user_extra();
+          break;
+        case "search":
+          if (!params.word) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'word' wajib diisi untuk action 'search'.",
+              example: "/?action=search&word=vocaloid",
+            });
+          }
+          resultInstance = await api.search(params.word, params);
+          break;
+        case "search_pc":
+          if (!params.word) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'word' wajib diisi untuk action 'search_pc'.",
+              example: "/?action=search_pc&word=vocaloid",
+            });
+          }
+          resultInstance = await api.search_pc(params.word, params);
+          break;
+        case "tags":
+          if (!params.word) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'word' wajib diisi untuk action 'tags'.",
+              example: "/?action=tags&word=vocaloid",
+            });
+          }
+          resultInstance = await api.tags({
+            word: params.word,
+          });
+          break;
+        case "tag_correlation":
+          if (!params.keyword) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'keyword' wajib diisi untuk action 'tag_correlation'.",
+              example: "/?action=tag_correlation&keyword=vocaloid",
+            });
+          }
+          resultInstance = await api.tag_correlation({
+            keyword: params.keyword,
+          });
+          break;
+        case "tag_stories":
+          if (!params.tag) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'tag' wajib diisi untuk action 'tag_stories'.",
+              example: "/?action=tag_stories&tag=vocaloid",
+            });
+          }
+          resultInstance = await api.tag_stories(params);
+          break;
+        case "ugoira":
+        case "detail":
+        case "comments_root":
+        case "comment_touch":
+        case "recommend_init":
+        case "illust_bookmarks":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: `Parameter 'id' (illust ID) wajib diisi untuk action '${action}'.`,
+              example: `/?action=${action}&id=112233`,
+            });
+          }
+          resultInstance = await api[action](params);
+          break;
+        case "user_home":
+        case "user_detail":
+        case "user_illusts":
+        case "user_bookmarks":
+        case "user_info":
+        case "user_illust_bookmarks":
+        case "user_bookmark_tags":
+        case "user_latest":
+        case "user_profile_top":
+        case "user_profile_all":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: `Parameter 'id' (user ID) wajib diisi untuk action '${action}'.`,
+              example: `/?action=${action}&id=445566`,
+            });
+          }
+          resultInstance = await api[action](params);
+          break;
+        case "detail_many":
+        case "tags_frequent":
+        case "recommend_users":
+        case "recommend_illust_list":
+        case "get_user_profile":
+          if (!params.ids) {
+            return res.status(400).json({
+              status: false,
+              error: `Parameter 'ids' wajib diisi untuk action '${action}'.`,
+              example: `/?action=${action}&ids=112233,445566`,
+            });
+          }
+          resultInstance = await api[action](params);
+          break;
+        case "user_profile_illusts":
+          if (!params.id || !params.ids) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' dan 'ids' wajib diisi untuk action 'user_profile_illusts'.",
+              example: "/?action=user_profile_illusts&id=445566&ids=112233",
+            });
+          }
+          resultInstance = await api.user_profile_illusts(params);
+          break;
+        case "user_illusts_tag":
+          if (!params.id || !params.tag) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' dan 'tag' wajib diisi untuk action 'user_illusts_tag'.",
+              example: "/?action=user_illusts_tag&id=445566&tag=vocaloid",
+            });
+          }
+          resultInstance = await api.user_illusts_tag(params);
+          break;
+        case "rank":
+        case "rank_new":
+        case "rank_ajax":
+        case "popular":
+        case "popular_r18":
+          resultInstance = await api[action](params);
+          break;
+        case "add_bookmark":
+        case "del_bookmark":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: `Parameter 'id' wajib diisi untuk action '${action}'.`,
+              example: `/?action=${action}&id=112233`,
+            });
+          }
+          resultInstance = await api[action](params);
+          break;
+        case "set_restrict":
+          resultInstance = await api.set_restrict(params);
+          break;
+        case "set_lang":
+          resultInstance = await api.set_lang(params);
+          break;
+        case "set_ads":
+          resultInstance = await api.set_ads(params);
+          break;
+        case "contest":
+          if (!params.name) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'name' kontes wajib diisi untuk action 'contest'.",
+              example: "/?action=contest&name=pixiv_contest",
+            });
+          }
+          resultInstance = await api.contest(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak dikenali: '${action}'.`,
+            valid_actions: validActions,
+          });
+      }
+      if (!resultInstance || !resultInstance.body) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: "Tidak ada respons dari server Pixiv. Coba lagi nanti.",
+        });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        result: resultInstance.body || resultInstance,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server atau target website.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

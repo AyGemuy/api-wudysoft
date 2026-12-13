@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class JazeAI {
   constructor() {
@@ -96,58 +94,66 @@ class JazeAI {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { action, model = 1, prompt = "Halo", step: numSteps = 20 } = req.method === "GET" ? req.query : req.body;
-    if (!action) {
-      return res.status(400).json({
-        error: "Action diperlukan (chat/image)",
+export default {
+  name: "jaze",
+  aliases: [],
+  description: "Jaze (sumber: ai.jaze.top)",
+  category: "ai",
+  example: "/api/ai/jaze",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/jaze",
+  async execute({ req, res }) {
+    try {
+      const { action, model = 1, prompt = "Halo", step: numSteps = 20 } = req.method === "GET" ? req.query : req.body;
+      if (!action) {
+        return res.status(400).json({
+          error: "Action diperlukan (chat/image)",
+        });
+      }
+      const jazeAI = new JazeAI();
+      switch (action) {
+        case "chat":
+          if (!model || !prompt) {
+            return res.status(400).json({
+              error: "Model dan prompt diperlukan untuk chat",
+            });
+          }
+          try {
+            const chatResponse = await jazeAI.requestChat(model, prompt);
+            return res.status(200).json({
+              result: chatResponse,
+            });
+          } catch (error) {
+            return res.status(500).json({
+              error: error.message,
+            });
+          }
+        case "image":
+          if (!model || !prompt) {
+            return res.status(400).json({
+              error: "Model dan prompt diperlukan untuk image",
+            });
+          }
+          try {
+            const imageResponse = await jazeAI.requestImage(model, prompt, numSteps || 20);
+            res.setHeader("Content-Type", "image/png");
+            return res.status(200).send(Buffer.from(imageResponse));
+          } catch (error) {
+            return res.status(500).json({
+              error: error.message,
+            });
+          }
+        default:
+          return res.status(400).json({
+            error: "Action tidak valid. Gunakan 'chat' atau 'image'.",
+          });
+      }
+    } catch (error) {
+      console.error("API Error:", error.message);
+      return res.status(500).json({
+        error: "Terjadi kesalahan pada server.",
       });
     }
-    const jazeAI = new JazeAI();
-    switch (action) {
-      case "chat":
-        if (!model || !prompt) {
-          return res.status(400).json({
-            error: "Model dan prompt diperlukan untuk chat",
-          });
-        }
-        try {
-          const chatResponse = await jazeAI.requestChat(model, prompt);
-          return res.status(200).json({
-            result: chatResponse,
-          });
-        } catch (error) {
-          return res.status(500).json({
-            error: error.message,
-          });
-        }
-      case "image":
-        if (!model || !prompt) {
-          return res.status(400).json({
-            error: "Model dan prompt diperlukan untuk image",
-          });
-        }
-        try {
-          const imageResponse = await jazeAI.requestImage(model, prompt, numSteps || 20);
-          res.setHeader("Content-Type", "image/png");
-          return res.status(200).send(Buffer.from(imageResponse));
-        } catch (error) {
-          return res.status(500).json({
-            error: error.message,
-          });
-        }
-      default:
-        return res.status(400).json({
-          error: "Action tidak valid. Gunakan 'chat' atau 'image'.",
-        });
-    }
-  } catch (error) {
-    console.error("API Error:", error.message);
-    return res.status(500).json({
-      error: "Terjadi kesalahan pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

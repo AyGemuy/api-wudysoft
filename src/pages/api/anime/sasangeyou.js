@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class SasangeyouScraper {
@@ -116,29 +114,37 @@ class SasangeyouScraper {
     }
   }
 }
-async function handler(req, res) {
-  const { query } = req;
-  const scraper = new SasangeyouScraper();
-  try {
-    if (query.type === "search" && query.query) {
-      const result = await scraper.search(query.query);
-      return res.status(200).json(result);
-    } else if (query.type === "detail" && query.url) {
-      const result = await scraper.detail(query.url);
-      return res.status(200).json(result);
-    } else if (query.type === "latest") {
-      const result = await scraper.latest();
-      return res.status(200).json(result);
-    } else {
-      return res.status(400).json({
-        error: "Invalid query type or missing parameters",
+export default {
+  name: "sasangeyou",
+  aliases: [],
+  description: "Sasangeyou (sumber: sasangeyou.fun)",
+  category: "anime",
+  example: "/api/anime/sasangeyou",
+  required: [],
+  methods: ["GET"],
+  path: "/api/anime/sasangeyou",
+  async execute({ req, res }) {
+    const { query } = req;
+    const scraper = new SasangeyouScraper();
+    try {
+      if (query.type === "search" && query.query) {
+        const result = await scraper.search(query.query);
+        return res.status(200).json(result);
+      } else if (query.type === "detail" && query.url) {
+        const result = await scraper.detail(query.url);
+        return res.status(200).json(result);
+      } else if (query.type === "latest") {
+        const result = await scraper.latest();
+        return res.status(200).json(result);
+      } else {
+        return res.status(400).json({
+          error: "Invalid query type or missing parameters",
+        });
+      }
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
       });
     }
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

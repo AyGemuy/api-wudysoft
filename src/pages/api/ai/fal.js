@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { randomUUID as uuidv4 } from "node:crypto";
 import ApiKey from "@/config/api-key";
@@ -220,73 +218,82 @@ class FalApi {
     }, customKey);
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi",
-      actions: ["models", "txt2img", "img2img", "img2vid", "status"],
-    });
-  }
-  const api = new FalApi();
-  try {
-    let result;
-    switch (action) {
-      case "models":
-        result = await api.listModels(params);
-        break;
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' wajib diisi untuk txt2img",
-          });
-        }
-        result = await api.txt2img(params);
-        break;
-      case "img2img":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'imageUrl' wajib diisi untuk img2img",
-          });
-        }
-        result = await api.img2img(params);
-        break;
-      case "img2vid":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'imageUrl' wajib diisi untuk img2vid",
-          });
-        }
-        result = await api.img2vid(params);
-        break;
-      case "status":
-        if (!params.model || !params.request_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'model' dan 'request_id' wajib diisi",
-          });
-        }
-        result = await api.checkStatus(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}`,
-          valid_actions: ["models", "txt2img", "img2img", "img2vid", "status"],
-        });
+export default {
+  name: "fal",
+  aliases: [],
+  description: "Fal (sumber: rest.alpha.fal.ai)",
+  category: "ai",
+  example: "/api/ai/fal?action=models",
+  required: ["action"],
+  optional: ["prompt", "imageUrl", "model", "request_id"],
+  options: { action: ["models", "txt2img", "img2img", "img2vid", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/fal",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi",
+        actions: ["models", "txt2img", "img2img", "img2vid", "status"],
+      });
     }
-    return res.status(200).json(result);
-  } catch (e) {
-    console.error(`[API ERROR] Action '${action}':`, e?.message);
-    return res.status(500).json({
-      status: false,
-      error: e.response?.data?.detail || e.message || "Terjadi kesalahan internal pada server",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new FalApi();
+    try {
+      let result;
+      switch (action) {
+        case "models":
+          result = await api.listModels(params);
+          break;
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' wajib diisi untuk txt2img",
+            });
+          }
+          result = await api.txt2img(params);
+          break;
+        case "img2img":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'imageUrl' wajib diisi untuk img2img",
+            });
+          }
+          result = await api.img2img(params);
+          break;
+        case "img2vid":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'imageUrl' wajib diisi untuk img2vid",
+            });
+          }
+          result = await api.img2vid(params);
+          break;
+        case "status":
+          if (!params.model || !params.request_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'model' dan 'request_id' wajib diisi",
+            });
+          }
+          result = await api.checkStatus(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}`,
+            valid_actions: ["models", "txt2img", "img2img", "img2vid", "status"],
+          });
+      }
+      return res.status(200).json(result);
+    } catch (e) {
+      console.error(`[API ERROR] Action '${action}':`, e?.message);
+      return res.status(500).json({
+        status: false,
+        error: e.response?.data?.detail || e.message || "Terjadi kesalahan internal pada server",
+      });
+    }
+  },
+};

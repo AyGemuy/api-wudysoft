@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class ImageGenerator {
   constructor() {
@@ -33,24 +31,31 @@ class ImageGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.data) {
-    return res.status(400).json({
-      error: "Data parameter is required",
-    });
-  }
-  const generator = new ImageGenerator();
-  try {
-    const buffer = await generator.getImageBuffer(params);
-    res.setHeader("Content-Type", "image/png");
-    res.setHeader("Content-Disposition", 'inline; filename="qrcode.png"');
-    return res.status(200).send(buffer);
-  } catch (error) {
-    res.status(500).json({
-      error: "Failed to generate image",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "qr-v8",
+  aliases: [],
+  description: "Qr V8 (sumber: keremerkan.net)",
+  category: "maker",
+  example: "/api/maker/qr/v8?data=test",
+  required: ["data"],
+  methods: ["GET", "POST"],
+  path: "/api/maker/qr/v8",
+  async execute({ req, res, ...params }) {
+    if (!params.data) {
+      return res.status(400).json({
+        error: "Data parameter is required",
+      });
+    }
+    const generator = new ImageGenerator();
+    try {
+      const buffer = await generator.getImageBuffer(params);
+      res.setHeader("Content-Type", "image/png");
+      res.setHeader("Content-Disposition", 'inline; filename="qrcode.png"');
+      return res.status(200).send(buffer);
+    } catch (error) {
+      res.status(500).json({
+        error: "Failed to generate image",
+      });
+    }
+  },
+};

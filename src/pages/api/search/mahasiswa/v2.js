@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Api {
   constructor() {
@@ -47,23 +45,30 @@ class Api {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.nama) {
-    return res.status(400).json({
-      error: "nama is required",
-    });
-  }
-  try {
-    const api = new Api();
-    const response = await api.search(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error("handler: err", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "mahasiswa-v2",
+  aliases: [],
+  description: "Mahasiswa V2 (sumber: api.twinstation.xyz)",
+  category: "search",
+  example: "/api/search/mahasiswa/v2?nama=test",
+  required: ["nama"],
+  methods: ["GET", "POST"],
+  path: "/api/search/mahasiswa/v2",
+  async execute({ req, res, ...params }) {
+    if (!params.nama) {
+      return res.status(400).json({
+        error: "nama is required",
+      });
+    }
+    try {
+      const api = new Api();
+      const response = await api.search(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error("handler: err", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

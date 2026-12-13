@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import qs from "qs";
 class DehazeAPI {
@@ -39,22 +37,29 @@ class DehazeAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url)
-    return res.status(400).json({
-      error: "Image URL is required",
-    });
-  const api = new DehazeAPI(url);
-  try {
-    const result = await api.processDehaze();
-    return res.status(200).json(result);
-  } catch (err) {
-    console.error("Dehaze error:", err.message);
-    return res.status(500).json({
-      error: err.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "upscale-v16",
+  aliases: [],
+  description: "Upscale V16 (sumber: imgkits.com)",
+  category: "tools",
+  example: "/api/tools/upscale/v16?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/upscale/v16",
+  async execute({ url, req, res }) {
+    if (!url)
+      return res.status(400).json({
+        error: "Image URL is required",
+      });
+    const api = new DehazeAPI(url);
+    try {
+      const result = await api.processDehaze();
+      return res.status(200).json(result);
+    } catch (err) {
+      console.error("Dehaze error:", err.message);
+      return res.status(500).json({
+        error: err.message,
+      });
+    }
+  },
+};

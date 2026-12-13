@@ -1,9 +1,7 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import mqtt from "mqtt";
 import crypto from "crypto";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 class FeloAPI {
   constructor() {
     this.dId = crypto.createHash("sha256").update(crypto.randomBytes(32).toString("hex")).digest("hex");
@@ -559,44 +557,53 @@ class FeloAPI {
     return !!this.tkn;
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "chat | models",
-      },
-    });
-  }
-  const felo = new FeloAPI();
-  try {
-    let result;
-    switch (action) {
-      case "chat":
-        if (!params.query) {
-          return res.status(400).json({
-            error: `Missing required field: query (required for ${action})`,
-          });
-        }
-        result = await felo[action](params);
-        break;
-      case "models":
-        result = await felo[action]();
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: chat | models`,
-        });
+export default {
+  name: "felo",
+  aliases: [],
+  description: "Felo (sumber: felo.ai)",
+  category: "search",
+  example: "/api/search/felo?action=chat",
+  required: ["action"],
+  optional: ["query"],
+  options: { action: ["chat", "models"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/felo",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "chat | models",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error(`API Error for action ${action}:`, error);
-    return res.status(500).json({
-      success: false,
-      error: `Processing error for action '${action}': ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const felo = new FeloAPI();
+    try {
+      let result;
+      switch (action) {
+        case "chat":
+          if (!params.query) {
+            return res.status(400).json({
+              error: `Missing required field: query (required for ${action})`,
+            });
+          }
+          result = await felo[action](params);
+          break;
+        case "models":
+          result = await felo[action]();
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: chat | models`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error(`API Error for action ${action}:`, error);
+      return res.status(500).json({
+        success: false,
+        error: `Processing error for action '${action}': ${error.message}`,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import crypto from "crypto";
@@ -188,49 +186,58 @@ class ImageXLab {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi",
-      actions: ["templates", "generate"],
-    });
-  }
-  const api = new ImageXLab();
-  try {
-    let result;
-    switch (action) {
-      case "templates":
-        result = await api.templates(params);
-        break;
-      case "generate":
-        if (!params.image) {
-          return res.status(400).json({
-            error: "Parameter 'image' wajib diisi untuk action 'generate'",
-            example: {
-              action: "generate",
-              image: "https://example.com/image.jpg",
-              id: "5e10610f-9ab7-4f44-8f52-ddcc8b6d20bd",
-            },
-          });
-        }
-        result = await api.generate(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-          valid_actions: ["templates", "generate"],
-        });
+export default {
+  name: "imagexlab",
+  aliases: [],
+  description: "Imagexlab (sumber: app.imagexlab.com)",
+  category: "ai",
+  example: "/api/ai/imagexlab?action=templates",
+  required: ["action"],
+  optional: ["image"],
+  options: { action: ["templates", "generate"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/imagexlab",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi",
+        actions: ["templates", "generate"],
+      });
     }
-    return res.status(200).json(result);
-  } catch (e) {
-    console.error(`[API ERROR] Action '${action}':`, e?.message);
-    return res.status(500).json({
-      status: false,
-      error: e?.message || "Terjadi kesalahan internal pada server",
-      action: action,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new ImageXLab();
+    try {
+      let result;
+      switch (action) {
+        case "templates":
+          result = await api.templates(params);
+          break;
+        case "generate":
+          if (!params.image) {
+            return res.status(400).json({
+              error: "Parameter 'image' wajib diisi untuk action 'generate'",
+              example: {
+                action: "generate",
+                image: "https://example.com/image.jpg",
+                id: "5e10610f-9ab7-4f44-8f52-ddcc8b6d20bd",
+              },
+            });
+          }
+          result = await api.generate(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+            valid_actions: ["templates", "generate"],
+          });
+      }
+      return res.status(200).json(result);
+    } catch (e) {
+      console.error(`[API ERROR] Action '${action}':`, e?.message);
+      return res.status(500).json({
+        status: false,
+        error: e?.message || "Terjadi kesalahan internal pada server",
+        action: action,
+      });
+    }
+  },
+};

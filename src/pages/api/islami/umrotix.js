@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 class Umrotix {
   constructor() {
@@ -49,31 +47,39 @@ class Umrotix {
       .get();
   }
 }
-async function handler(req, res) {
-  const umrotix = new Umrotix();
-  try {
-    const { type, surah, ayat, q } = req.method === "GET" ? req.query : req.body;
-    if (type === "alquran") {
-      if (!surah) {
-        return res.status(400).json({
-          error: "Paramenter 'surah' wajib ada.",
-        });
+export default {
+  name: "umrotix",
+  aliases: [],
+  description: "Umrotix (sumber: umrotix.com)",
+  category: "islami",
+  example: "/api/islami/umrotix",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/islami/umrotix",
+  async execute({ req, res }) {
+    const umrotix = new Umrotix();
+    try {
+      const { type, surah, ayat, q } = req.method === "GET" ? req.query : req.body;
+      if (type === "alquran") {
+        if (!surah) {
+          return res.status(400).json({
+            error: "Paramenter 'surah' wajib ada.",
+          });
+        }
+        const data = await umrotix.alquran(surah, ayat ? parseInt(ayat) : null);
+        return res.status(200).json(data);
       }
-      const data = await umrotix.alquran(surah, ayat ? parseInt(ayat) : null);
-      return res.status(200).json(data);
+      if (type === "sholat" && q) {
+        const jadwal = await umrotix.jadwalSholat(q);
+        return res.status(200).json(jadwal);
+      }
+      return res.status(400).json({
+        error: "Tipe request tidak valid.",
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
     }
-    if (type === "sholat" && q) {
-      const jadwal = await umrotix.jadwalSholat(q);
-      return res.status(200).json(jadwal);
-    }
-    return res.status(400).json({
-      error: "Tipe request tidak valid.",
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
 import * as cheerio from "cheerio";
@@ -423,45 +421,54 @@ class CosxplayScraper {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required",
-    });
-  }
-  try {
-    const downloader = new CosxplayScraper();
-    let result;
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Query is required for search",
-          });
-        }
-        result = await downloader.search(params);
-        break;
-      case "detail":
-        if (!params.url) {
-          return res.status(400).json({
-            error: "URL is required for detail",
-          });
-        }
-        result = await downloader.detail(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}`,
-        });
+export default {
+  name: "cosxplay",
+  aliases: [],
+  description: "Cosxplay (sumber: cosxplay.com)",
+  category: "nsfw",
+  example: "/api/nsfw/cosxplay?action=search",
+  required: ["action"],
+  optional: ["query", "url"],
+  options: { action: ["search", "detail"] },
+  methods: ["GET", "POST"],
+  path: "/api/nsfw/cosxplay",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action is required",
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("Error in handler:", error);
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      const downloader = new CosxplayScraper();
+      let result;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Query is required for search",
+            });
+          }
+          result = await downloader.search(params);
+          break;
+        case "detail":
+          if (!params.url) {
+            return res.status(400).json({
+              error: "URL is required for detail",
+            });
+          }
+          result = await downloader.detail(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("Error in handler:", error);
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

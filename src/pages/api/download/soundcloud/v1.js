@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class SoundCloudDownloader {
   constructor() {
@@ -38,21 +36,29 @@ class SoundCloudDownloader {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { url } = req.method === "GET" ? req.query : req.body;
-    if (!url)
-      return res.status(400).json({
-        error: "No URL",
+export default {
+  name: "soundcloud-v1",
+  aliases: [],
+  description: "Soundcloud V1 (sumber: api.downloadsound.cloud)",
+  category: "download",
+  example: "/api/download/soundcloud/v1",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/soundcloud/v1",
+  async execute({ req, res }) {
+    try {
+      const { url } = req.method === "GET" ? req.query : req.body;
+      if (!url)
+        return res.status(400).json({
+          error: "No URL",
+        });
+      const downloader = new SoundCloudDownloader();
+      const result = await downloader.downloadTrack(url);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
-    const downloader = new SoundCloudDownloader();
-    const result = await downloader.downloadTrack(url);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    }
+  },
+};

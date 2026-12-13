@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as log_ from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { CookieJar } from "tough-cookie";
@@ -81,24 +79,32 @@ class TikTokDownloader {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { url } = req.method === "GET" ? req.query : req.body;
-    if (!url) {
-      return res.status(400).json({
-        error: 'Paramenter "url" wajib diisi.',
+export default {
+  name: "all-v15",
+  aliases: [],
+  description: "All V15 (sumber: alldownloader.app)",
+  category: "download",
+  example: "/api/download/all/v15",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/all/v15",
+  async execute({ req, res }) {
+    try {
+      const { url } = req.method === "GET" ? req.query : req.body;
+      if (!url) {
+        return res.status(400).json({
+          error: 'Paramenter "url" wajib diisi.',
+        });
+      }
+      const downloader = new TikTokDownloader();
+      const result = await downloader.download(url);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
     }
-    const downloader = new TikTokDownloader();
-    const result = await downloader.download(url);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default log_.wrap(rl.limit(handler));
+  },
+};

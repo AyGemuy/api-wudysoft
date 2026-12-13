@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class XImageGenerator {
   constructor() {
@@ -40,33 +38,42 @@ class XImageGenerator {
     return ["stable-diffusion-xl-fast", "stable-diffusion-xl-base", "dreamshaper-8-base"];
   }
 }
-async function handler(req, res) {
-  const { action, prompt, model } = req.method === "GET" ? req.query : req.body;
-  const xImageGen = new XImageGenerator();
-  try {
-    switch (action) {
-      case "create":
-        const result = await xImageGen.create({
-          prompt: prompt,
-          model: model,
-        });
-        return res.status(200).json(result);
-        break;
-      case "list":
-        const models = xImageGen.listModels();
-        return res.status(200).json(models);
-        break;
-      default:
-        res.status(400).json({
-          error: "Invalid action",
-        });
-        break;
+export default {
+  name: "txt2img-gen-v4",
+  aliases: [],
+  description: "Txt2img Gen V4 (sumber: ximagegenerator.art)",
+  category: "ai",
+  example: "/api/ai/txt2img/gen/v4",
+  required: [],
+  optional: ["action", "prompt", "model"],
+  options: { action: ["create", "list"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/gen/v4",
+  async execute({ action, prompt, model, req, res }) {
+    const xImageGen = new XImageGenerator();
+    try {
+      switch (action) {
+        case "create":
+          const result = await xImageGen.create({
+            prompt: prompt,
+            model: model,
+          });
+          return res.status(200).json(result);
+          break;
+        case "list":
+          const models = xImageGen.listModels();
+          return res.status(200).json(models);
+          break;
+        default:
+          res.status(400).json({
+            error: "Invalid action",
+          });
+          break;
+      }
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal server error",
+      });
     }
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal server error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

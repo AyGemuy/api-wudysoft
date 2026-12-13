@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 class MagicHourAPI {
@@ -288,96 +286,107 @@ class MagicHourAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "txt2img | txt2img_status | txt2vid | txt2vid_status | img2vid | img2vid_status | upload",
-      },
-    });
-  }
-  const api = new MagicHourAPI();
-  await api.init();
-  try {
-    let result;
-    switch (action) {
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required field: prompt`,
-          });
-        }
-        result = await api.txt2img(params);
-        break;
-      case "txt2img_status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: `Missing required field: task_id`,
-          });
-        }
-        result = await api.txt2img_status(params.task_id);
-        break;
-      case "txt2vid":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required field: prompt`,
-          });
-        }
-        result = await api.txt2vid(params);
-        break;
-      case "txt2vid_status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: `Missing required field: task_id`,
-          });
-        }
-        result = await api.txt2vid_status(params.task_id);
-        break;
-      case "img2vid":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: `Missing required field: imageUrl`,
-          });
-        }
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required field: prompt`,
-          });
-        }
-        result = await api.img2vid(params);
-        break;
-      case "img2vid_status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: `Missing required field: task_id`,
-          });
-        }
-        result = await api.img2vid_status(params.task_id);
-        break;
-      case "upload":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: `Missing required field: imageUrl`,
-          });
-        }
-        result = await api.upload(params.imageUrl, params.filename);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}`,
-        });
+export default {
+  name: "txt2img-magichour",
+  aliases: [],
+  description: "Txt2img Magichour (sumber: magichour.ai)",
+  category: "ai",
+  example: "/api/ai/txt2img/magichour?action=txt2img",
+  required: ["action"],
+  optional: ["prompt", "task_id", "imageUrl", "filename"],
+  options: {
+    action: ["txt2img", "txt2img_status", "txt2vid", "txt2vid_status", "img2vid", "img2vid_status", "upload"],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/magichour",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "txt2img | txt2img_status | txt2vid | txt2vid_status | img2vid | img2vid_status | upload",
+        },
+      });
     }
-    return res.status(200).json({
-      success: true,
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new MagicHourAPI();
+    await api.init();
+    try {
+      let result;
+      switch (action) {
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field: prompt`,
+            });
+          }
+          result = await api.txt2img(params);
+          break;
+        case "txt2img_status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: `Missing required field: task_id`,
+            });
+          }
+          result = await api.txt2img_status(params.task_id);
+          break;
+        case "txt2vid":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field: prompt`,
+            });
+          }
+          result = await api.txt2vid(params);
+          break;
+        case "txt2vid_status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: `Missing required field: task_id`,
+            });
+          }
+          result = await api.txt2vid_status(params.task_id);
+          break;
+        case "img2vid":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: `Missing required field: imageUrl`,
+            });
+          }
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field: prompt`,
+            });
+          }
+          result = await api.img2vid(params);
+          break;
+        case "img2vid_status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: `Missing required field: task_id`,
+            });
+          }
+          result = await api.img2vid_status(params.task_id);
+          break;
+        case "upload":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: `Missing required field: imageUrl`,
+            });
+          }
+          result = await api.upload(params.imageUrl, params.filename);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}`,
+          });
+      }
+      return res.status(200).json({
+        success: true,
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

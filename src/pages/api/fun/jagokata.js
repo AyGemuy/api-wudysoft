@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { wrapper } from "axios-cookiejar-support";
@@ -119,22 +117,29 @@ class JagokataScraper {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.query) {
-    return res.status(400).json({
-      error: "query are required",
-    });
-  }
-  try {
-    const scraper = new JagokataScraper();
-    const response = await scraper.search(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "jagokata",
+  aliases: [],
+  description: "Jagokata (sumber: jagokata.com)",
+  category: "fun",
+  example: "/api/fun/jagokata?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/fun/jagokata",
+  async execute({ req, res, ...params }) {
+    if (!params.query) {
+      return res.status(400).json({
+        error: "query are required",
+      });
+    }
+    try {
+      const scraper = new JagokataScraper();
+      const response = await scraper.search(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

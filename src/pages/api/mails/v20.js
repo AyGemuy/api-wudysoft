@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
@@ -95,50 +93,59 @@ class EmailnatorClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const client = new EmailnatorClient();
-  try {
-    switch (action) {
-      case "create":
-        try {
-          const newData = await client.create(params);
-          return res.status(200).json(newData);
-        } catch (error) {
-          console.error("API Create Error:", error.message);
-          return res.status(500).json({
-            error: "Failed to create email.",
-            details: error.message,
-          });
-        }
-      case "message":
-        if (!params.email) {
+export default {
+  name: "v20",
+  aliases: [],
+  description: "V20 (sumber: emailnator.com)",
+  category: "mails",
+  example: "/api/mails/v20",
+  required: [],
+  optional: ["action", "email"],
+  options: { action: ["create", "message"] },
+  methods: ["GET", "POST"],
+  path: "/api/mails/v20",
+  async execute({ action, req, res, ...params }) {
+    const client = new EmailnatorClient();
+    try {
+      switch (action) {
+        case "create":
+          try {
+            const newData = await client.create(params);
+            return res.status(200).json(newData);
+          } catch (error) {
+            console.error("API Create Error:", error.message);
+            return res.status(500).json({
+              error: "Failed to create email.",
+              details: error.message,
+            });
+          }
+        case "message":
+          if (!params.email) {
+            return res.status(400).json({
+              error: "Missing 'email' parameter. Example: { email: 'email@mail.com' }",
+            });
+          }
+          try {
+            const messages = await client.check(params);
+            return res.status(200).json(messages);
+          } catch (error) {
+            console.error("API Message Error:", error.message);
+            return res.status(500).json({
+              error: "Failed to retrieve messages.",
+              details: error.message,
+            });
+          }
+        default:
           return res.status(400).json({
-            error: "Missing 'email' parameter. Example: { email: 'email@mail.com' }",
+            error: "Invalid action. Use 'create' or 'message'.",
           });
-        }
-        try {
-          const messages = await client.check(params);
-          return res.status(200).json(messages);
-        } catch (error) {
-          console.error("API Message Error:", error.message);
-          return res.status(500).json({
-            error: "Failed to retrieve messages.",
-            details: error.message,
-          });
-        }
-      default:
-        return res.status(400).json({
-          error: "Invalid action. Use 'create' or 'message'.",
-        });
+      }
+    } catch (error) {
+      console.error("Internal Server Error in API handler:", error.message);
+      return res.status(500).json({
+        error: "Internal Server Error",
+        details: error.message,
+      });
     }
-  } catch (error) {
-    console.error("Internal Server Error in API handler:", error.message);
-    return res.status(500).json({
-      error: "Internal Server Error",
-      details: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class KwaiScraper {
@@ -580,82 +578,91 @@ class KwaiScraper {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["home", "search", "profile", "detail"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          home: "/?action=home",
-          search: "/?action=search&query=Douyin",
-          profile: "/?action=profile&name=snapdouyin",
-          detail: "/?action=detail&url=https://www.kwai.com/@snapdouyin/video/5238680903365743246",
+export default {
+  name: "kwai",
+  aliases: [],
+  description: "Kwai (sumber: kwai.com)",
+  category: "search",
+  example: "/api/search/kwai?action=home",
+  required: ["action"],
+  optional: ["query", "name", "url"],
+  options: { action: ["home", "search", "profile", "detail"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/kwai",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["home", "search", "profile", "detail"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            home: "/?action=home",
+            search: "/?action=search&query=Douyin",
+            profile: "/?action=profile&name=snapdouyin",
+            detail: "/?action=detail&url=https://www.kwai.com/@snapdouyin/video/5238680903365743246",
+          },
         },
-      },
-    });
-  }
-  const api = new KwaiScraper();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.home(params);
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-            example: "/?action=search&query=Douyin",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "profile":
-        if (!params.name) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'name' (username) wajib diisi untuk action 'profile'.",
-            example: "/?action=profile&name=snapdouyin",
-          });
-        }
-        response = await api.profile(params);
-        break;
-      case "detail":
-        if (!params.url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' (URL atau Video ID) wajib diisi untuk action 'detail'.",
-            example: "https://www.kwai.com/@snapdouyin/video/5238680903365743246 atau ID: 5238680903365743246",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
+      });
     }
-    return res.status(200).json({
-      status: response?.status ?? true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server atau target website.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new KwaiScraper();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.home(params);
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+              example: "/?action=search&query=Douyin",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "profile":
+          if (!params.name) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'name' (username) wajib diisi untuk action 'profile'.",
+              example: "/?action=profile&name=snapdouyin",
+            });
+          }
+          response = await api.profile(params);
+          break;
+        case "detail":
+          if (!params.url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' (URL atau Video ID) wajib diisi untuk action 'detail'.",
+              example: "https://www.kwai.com/@snapdouyin/video/5238680903365743246 atau ID: 5238680903365743246",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
+          });
+      }
+      return res.status(200).json({
+        status: response?.status ?? true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server atau target website.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import CryptoJS from "crypto-js";
 import axios from "axios";
 import WebSocket from "ws";
@@ -161,32 +159,39 @@ class PixnovaBabyGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.father)
-    return res.status(400).json({
-      error: "father required",
-    });
-  if (!params.mother)
-    return res.status(400).json({
-      error: "mother required",
-    });
-  if (!params.gender)
-    return res.status(400).json({
-      error: "gender required",
-    });
-  try {
-    const babyGenerator = new PixnovaBabyGenerator();
-    const result = await babyGenerator.generate(params);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    console.error("Handler error:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "image-ai-baby",
+  aliases: [],
+  description: "Image Ai Baby (sumber: pixnova.ai)",
+  category: "ai",
+  example: "/api/ai/image/ai-baby?father=test&mother=test&gender=test",
+  required: ["father", "mother", "gender"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/image/ai-baby",
+  async execute({ req, res, ...params }) {
+    if (!params.father)
+      return res.status(400).json({
+        error: "father required",
+      });
+    if (!params.mother)
+      return res.status(400).json({
+        error: "mother required",
+      });
+    if (!params.gender)
+      return res.status(400).json({
+        error: "gender required",
+      });
+    try {
+      const babyGenerator = new PixnovaBabyGenerator();
+      const result = await babyGenerator.generate(params);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      console.error("Handler error:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

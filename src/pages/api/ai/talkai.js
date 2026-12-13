@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import crypto from "crypto";
 import fakeUserAgent from "fake-useragent";
 class Talkai {
@@ -79,39 +77,49 @@ class Talkai {
     }
   }
 }
-async function handler(req, res) {
-  const {
+export default {
+  name: "talkai",
+  aliases: [],
+  description: "Talkai (sumber: talkai.info)",
+  category: "ai",
+  example: "/api/ai/talkai?id=1",
+  required: ["id"],
+  optional: ["type", "message", "model", "temperature", "size"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/talkai",
+  async execute({
     type = "chat",
     message = "Halo",
     model = "gpt-4o-mini",
     temperature = 0.7,
     size = "256x256",
     id,
-  } = req.method === "GET" ? req.query : req.body;
-  if (!id)
-    return res.status(400).json({
-      error: "Missing id parameter",
-    });
-  const talkai = new Talkai();
-  try {
-    let response;
-    if (type === "chat") {
-      response = await talkai.chat(id, message, model, temperature);
-    } else if (type === "image") {
-      response = await talkai.image(id, message, size, model);
-    } else {
+    req,
+    res,
+  }) {
+    if (!id)
       return res.status(400).json({
-        error: 'Invalid type, must be "chat" or "image"',
+        error: "Missing id parameter",
+      });
+    const talkai = new Talkai();
+    try {
+      let response;
+      if (type === "chat") {
+        response = await talkai.chat(id, message, model, temperature);
+      } else if (type === "image") {
+        response = await talkai.image(id, message, size, model);
+      } else {
+        return res.status(400).json({
+          error: 'Invalid type, must be "chat" or "image"',
+        });
+      }
+      return res.status(200).json({
+        result: response,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
     }
-    return res.status(200).json({
-      result: response,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

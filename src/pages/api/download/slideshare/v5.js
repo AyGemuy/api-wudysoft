@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import FormData from "form-data";
@@ -128,25 +126,32 @@ class RegemSlideShare {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.url) {
-    return res.status(400).json({
-      success: false,
-      error: "Parameter 'url' diperlukan (URL SlideShare)",
-    });
-  }
-  const api = new RegemSlideShare();
-  try {
-    const data = await api.download(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
-    return res.status(500).json({
-      success: false,
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "slideshare-v5",
+  aliases: [],
+  description: "Slideshare V5 (sumber: internal-services.2api.in)",
+  category: "download",
+  example: "/api/download/slideshare/v5?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/slideshare/v5",
+  async execute({ req, res, ...params }) {
+    if (!params.url) {
+      return res.status(400).json({
+        success: false,
+        error: "Parameter 'url' diperlukan (URL SlideShare)",
+      });
+    }
+    const api = new RegemSlideShare();
+    try {
+      const data = await api.download(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
+      return res.status(500).json({
+        success: false,
+        error: errorMessage,
+      });
+    }
+  },
+};

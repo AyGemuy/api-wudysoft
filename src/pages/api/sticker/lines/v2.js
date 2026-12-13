@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class LineStickerDownloader {
   constructor() {}
@@ -78,22 +76,30 @@ class LineStickerDownloader {
     };
   }
 }
-async function handler(req, res) {
-  const { url, platform } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      message: "URL diperlukan.",
-    });
-  }
-  try {
-    const stickerDownloader = new LineStickerDownloader();
-    const data = await stickerDownloader.main(url, platform || "android");
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      message: error.message || "Terjadi kesalahan.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "lines-v2",
+  aliases: [],
+  description: "Lines V2 (sumber: dl.stickershop.line.naver.jp)",
+  category: "sticker",
+  example: "/api/sticker/lines/v2?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  optional: ["platform"],
+  methods: ["GET", "POST"],
+  path: "/api/sticker/lines/v2",
+  async execute({ url, platform, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        message: "URL diperlukan.",
+      });
+    }
+    try {
+      const stickerDownloader = new LineStickerDownloader();
+      const data = await stickerDownloader.main(url, platform || "android");
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        message: error.message || "Terjadi kesalahan.",
+      });
+    }
+  },
+};

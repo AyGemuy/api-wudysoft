@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class LyricsAPI {
   async fetchLyrics(source, title) {
@@ -16,26 +14,34 @@ class LyricsAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { query, type = 1 } = req.method === "GET" ? req.query : req.body;
-  const lyricsAPI = new LyricsAPI();
-  if (!query) {
-    return res.status(400).json({
-      error: "Query parameter is required.",
-    });
-  }
-  try {
-    const source = type === "2" ? "youtube" : "musixmatch";
-    const lyrics = await lyricsAPI.fetchLyrics(source, query);
-    return res.status(200).json({
-      result: lyrics,
-    });
-  } catch (error) {
-    console.error("Error handling request:", error);
-    return res.status(500).json({
-      error: "Internal Server Error.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "lyrics-v8",
+  aliases: [],
+  description: "Lyrics V8 (sumber: lyrics.lewdhutao.my.eu.org)",
+  category: "search",
+  example: "/api/search/lyrics/v8?query=halo",
+  required: ["query"],
+  optional: ["type"],
+  methods: ["GET", "POST"],
+  path: "/api/search/lyrics/v8",
+  async execute({ query, type = 1, req, res }) {
+    const lyricsAPI = new LyricsAPI();
+    if (!query) {
+      return res.status(400).json({
+        error: "Query parameter is required.",
+      });
+    }
+    try {
+      const source = type === "2" ? "youtube" : "musixmatch";
+      const lyrics = await lyricsAPI.fetchLyrics(source, query);
+      return res.status(200).json({
+        result: lyrics,
+      });
+    } catch (error) {
+      console.error("Error handling request:", error);
+      return res.status(500).json({
+        error: "Internal Server Error.",
+      });
+    }
+  },
+};

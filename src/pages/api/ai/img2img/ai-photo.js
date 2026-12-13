@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import { randomUUID } from "crypto";
@@ -112,22 +110,29 @@ class IDPhotoUploader {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.imageUrl) {
-    return res.status(400).json({
-      error: "imageUrl is required",
-    });
-  }
-  const uploader = new IDPhotoUploader();
-  try {
-    const data = await uploader.processImage(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "img2img-ai-photo",
+  aliases: [],
+  description: "Img2img Ai Photo (sumber: api.idphotoonline.com)",
+  category: "ai",
+  example: "/api/ai/img2img/ai-photo?imageUrl=https%3A%2F%2Fexample.com",
+  required: ["imageUrl"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/img2img/ai-photo",
+  async execute({ req, res, ...params }) {
+    if (!params.imageUrl) {
+      return res.status(400).json({
+        error: "imageUrl is required",
+      });
+    }
+    const uploader = new IDPhotoUploader();
+    try {
+      const data = await uploader.processImage(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 const API_ENDPOINT = "https://code2img.vercel.app";
 const themes = [
   "a11y-dark",
@@ -86,28 +84,36 @@ const fetchImage = async (code, preferences = defaultPreferences) => {
     throw error;
   }
 };
-async function handler(req, res) {
-  if (req.method !== "POST") {
-    return res.status(405).json({
-      message: "Method not allowed",
-    });
-  }
-  const { code, preferences } = req.body;
-  if (!code) {
-    return res.status(400).json({
-      message: "Code is required",
-    });
-  }
-  try {
-    const imageBuffer = await fetchImage(code, preferences);
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(imageBuffer);
-  } catch (error) {
-    res.status(500).json({
-      message: "Error fetching image",
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "codeimg",
+  aliases: [],
+  description: "Codeimg (sumber: code2img.vercel.app)",
+  category: "maker",
+  example: "/api/maker/codeimg",
+  required: ["code"],
+  methods: ["POST"],
+  path: "/api/maker/codeimg",
+  async execute({ req, res }) {
+    if (req.method !== "POST") {
+      return res.status(405).json({
+        message: "Method not allowed",
+      });
+    }
+    const { code, preferences } = req.body;
+    if (!code) {
+      return res.status(400).json({
+        message: "Code is required",
+      });
+    }
+    try {
+      const imageBuffer = await fetchImage(code, preferences);
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(imageBuffer);
+    } catch (error) {
+      res.status(500).json({
+        message: "Error fetching image",
+        error: error.message,
+      });
+    }
+  },
+};

@@ -1,9 +1,7 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { fileTypeFromBuffer } from "file-type";
-import { FormData } from "formdata-node";
+import { FormData } from "@/utils/form";
 import fakeUserAgent from "fake-useragent";
 const isUrl = (url) =>
   url.match(
@@ -112,51 +110,59 @@ class PinterestReverse {
     return data;
   }
 }
-async function handler(req, res) {
-  try {
-    const { action, url, query, image_url } = req.body || req.query;
-    if (!action) {
-      return res.status(400).json({
-        error: "Missing action parameter.",
+export default {
+  name: "pinterest-v7",
+  aliases: [],
+  description: "Pinterest V7 (sumber: savepin.app)",
+  category: "download",
+  example: "/api/download/pinterest/v7",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/pinterest/v7",
+  async execute({ req, res }) {
+    try {
+      const { action, url, query, image_url } = req.body || req.query;
+      if (!action) {
+        return res.status(400).json({
+          error: "Missing action parameter.",
+        });
+      }
+      let result;
+      switch (action) {
+        case "download":
+          if (!url)
+            return res.status(400).json({
+              error: "Missing URL parameter.",
+            });
+          const downloader = new PinterestDownloader(url);
+          result = await downloader.fetchData();
+          break;
+        case "search":
+          if (!query)
+            return res.status(400).json({
+              error: "Missing query parameter.",
+            });
+          const search = new PinterestSearch(query);
+          result = await search.fetchData();
+          break;
+        case "reverse":
+          if (!image_url)
+            return res.status(400).json({
+              error: "Missing image_url parameter.",
+            });
+          const reverse = new PinterestReverse(image_url);
+          result = await reverse.fetchData();
+          break;
+        default:
+          return res.status(400).json({
+            error: "Invalid action parameter.",
+          });
+      }
+      return res.json(result);
+    } catch (e) {
+      return res.status(500).json({
+        error: e.message,
       });
     }
-    let result;
-    switch (action) {
-      case "download":
-        if (!url)
-          return res.status(400).json({
-            error: "Missing URL parameter.",
-          });
-        const downloader = new PinterestDownloader(url);
-        result = await downloader.fetchData();
-        break;
-      case "search":
-        if (!query)
-          return res.status(400).json({
-            error: "Missing query parameter.",
-          });
-        const search = new PinterestSearch(query);
-        result = await search.fetchData();
-        break;
-      case "reverse":
-        if (!image_url)
-          return res.status(400).json({
-            error: "Missing image_url parameter.",
-          });
-        const reverse = new PinterestReverse(image_url);
-        result = await reverse.fetchData();
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action parameter.",
-        });
-    }
-    return res.json(result);
-  } catch (e) {
-    return res.status(500).json({
-      error: e.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

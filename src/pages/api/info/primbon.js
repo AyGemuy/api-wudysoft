@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 import axios from "axios";
 class Primbon {
@@ -1197,29 +1195,37 @@ class Primbon {
     });
   }
 }
-async function handler(req, res) {
-  const { method: httpMethod, query } = req;
-  const { path, ...input } = query;
-  if (!path) {
-    return res.status(400).json({
-      error: "Path harus disediakan.",
-    });
-  }
-  try {
-    const primbon = new Primbon();
-    if (typeof primbon[path] !== "function") {
-      return res.status(404).json({
-        error: "Path tidak ditemukan.",
+export default {
+  name: "primbon",
+  aliases: [],
+  description: "Primbon (sumber: primbon.com)",
+  category: "info",
+  example: "/api/info/primbon?path=test",
+  required: ["path"],
+  methods: ["GET"],
+  path: "/api/info/primbon",
+  async execute({ req, res }) {
+    const { method: httpMethod, query } = req;
+    const { path, ...input } = query;
+    if (!path) {
+      return res.status(400).json({
+        error: "Path harus disediakan.",
       });
     }
-    const result = await primbon[path](input);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: "Terjadi kesalahan server.",
-      detail: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      const primbon = new Primbon();
+      if (typeof primbon[path] !== "function") {
+        return res.status(404).json({
+          error: "Path tidak ditemukan.",
+        });
+      }
+      const result = await primbon[path](input);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: "Terjadi kesalahan server.",
+        detail: error.message,
+      });
+    }
+  },
+};

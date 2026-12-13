@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "node:crypto";
 class StoryChat {
@@ -268,89 +266,97 @@ class StoryChat {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const queryParams = req.method === "GET" ? req.query : req.body;
-    const { action, ...params } = queryParams || {};
-    const validActions = ["trending", "search", "chat"];
-    if (!action) {
-      return res.status(400).json({
-        status: false,
-        error: "Parameter 'action' wajib diisi.",
-        available_actions: validActions,
-        usage: {
-          examples: [
-            "/?action=trending&page=1&limit=10",
-            "/?action=search&query=demon",
-            "/?action=chat&prompt=Hello&id=64f5ab3...&user_name=Alex",
-          ],
-        },
-      });
-    }
-    if (!validActions.includes(action)) {
-      return res.status(400).json({
-        status: false,
-        error: `Action tidak valid: "${action}".`,
-        valid_actions: validActions,
-      });
-    }
-    const api = new StoryChat(params);
-    let response;
-    switch (action) {
-      case "trending": {
-        response = await api.trending(params);
-        break;
-      }
-      case "search": {
-        const query = params.query || params.q;
-        if (!query || !String(query).trim()) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search({
-          query: query,
-          ...params,
+export default {
+  name: "storychat",
+  aliases: [],
+  description: "Storychat (sumber: api.storychat.app)",
+  category: "ai",
+  example: "/api/ai/storychat",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/storychat",
+  async execute({ req, res }) {
+    try {
+      const queryParams = req.method === "GET" ? req.query : req.body;
+      const { action, ...params } = queryParams || {};
+      const validActions = ["trending", "search", "chat"];
+      if (!action) {
+        return res.status(400).json({
+          status: false,
+          error: "Parameter 'action' wajib diisi.",
+          available_actions: validActions,
+          usage: {
+            examples: [
+              "/?action=trending&page=1&limit=10",
+              "/?action=search&query=demon",
+              "/?action=chat&prompt=Hello&id=64f5ab3...&user_name=Alex",
+            ],
+          },
         });
-        break;
       }
-      case "chat": {
-        const prompt = params.prompt || params.text;
-        if (!prompt || !String(prompt).trim()) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' atau 'text' wajib diisi untuk action 'chat'.",
-          });
-        }
-        response = await api.chat({
-          prompt: prompt,
-          ...params,
+      if (!validActions.includes(action)) {
+        return res.status(400).json({
+          status: false,
+          error: `Action tidak valid: "${action}".`,
+          valid_actions: validActions,
         });
-        break;
       }
-    }
-    if (response && response.status) {
-      return res.status(200).json({
-        status: true,
-        action: action,
-        result: response.result,
-      });
-    } else {
-      return res.status(400).json({
+      const api = new StoryChat(params);
+      let response;
+      switch (action) {
+        case "trending": {
+          response = await api.trending(params);
+          break;
+        }
+        case "search": {
+          const query = params.query || params.q;
+          if (!query || !String(query).trim()) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search({
+            query: query,
+            ...params,
+          });
+          break;
+        }
+        case "chat": {
+          const prompt = params.prompt || params.text;
+          if (!prompt || !String(prompt).trim()) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' atau 'text' wajib diisi untuk action 'chat'.",
+            });
+          }
+          response = await api.chat({
+            prompt: prompt,
+            ...params,
+          });
+          break;
+        }
+      }
+      if (response && response.status) {
+        return res.status(200).json({
+          status: true,
+          action: action,
+          result: response.result,
+        });
+      } else {
+        return res.status(400).json({
+          status: false,
+          action: action,
+          error: response?.result?.error || "Gagal memproses request.",
+        });
+      }
+    } catch (error) {
+      console.error(`[FATAL ERROR] Handler StoryChat:`, error);
+      return res.status(500).json({
         status: false,
-        action: action,
-        error: response?.result?.error || "Gagal memproses request.",
+        message: "Terjadi kesalahan internal pada server.",
+        error: error?.message || "Unknown Error",
       });
     }
-  } catch (error) {
-    console.error(`[FATAL ERROR] Handler StoryChat:`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

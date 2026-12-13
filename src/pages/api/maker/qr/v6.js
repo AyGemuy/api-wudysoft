@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class QRStuffQRCodeGenerator {
   async generateQRCode({
@@ -95,9 +93,50 @@ class QRStuffQRCodeGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const qrStuffQRCodeGenerator = new QRStuffQRCodeGenerator();
-  const {
+export default {
+  name: "qr-v6",
+  aliases: [],
+  description: "Qr V6 (sumber: qrstuff.com)",
+  category: "maker",
+  example: "/api/maker/qr/v6?text=halo",
+  required: ["text"],
+  optional: [
+    "shorturl",
+    "google_campaign",
+    "campaign_source",
+    "campaign_medium",
+    "campaign_content",
+    "campaign_name",
+    "ecc_level",
+    "width_pixels",
+    "dpi",
+    "file_type",
+    "finder_shape",
+    "finder_eye_shape",
+    "module_shape",
+    "alignment_outer_shape",
+    "alignment_inner_shape",
+    "module_color",
+    "canvas_color",
+    "finder_color",
+    "finder_eye_color",
+    "alignment_outer_color",
+    "alignment_inner_color",
+    "transparent_bg",
+    "gradient_type",
+    "gradient_color",
+    "center_element",
+    "logo_file_idfs_file",
+    "fill_element",
+    "background_image_file_idfs_file",
+    "name",
+    "idproject",
+    "note",
+    "type",
+  ],
+  methods: ["GET", "POST"],
+  path: "/api/maker/qr/v6",
+  async execute({
     data: text = "",
     shorturl = 1,
     google_campaign = 0,
@@ -131,61 +170,64 @@ async function handler(req, res) {
     idproject = "",
     note = "",
     type = "TEXT",
-  } = req.method === "GET" ? req.query : req.body;
-  if (!text) {
-    return res.status(400).json({
-      error: "Data parameter is required",
-    });
-  }
-  try {
-    const result = await qrStuffQRCodeGenerator.generateQRCode({
-      text: text,
-      shorturl: shorturl,
-      google_campaign: google_campaign,
-      campaign_source: campaign_source,
-      campaign_medium: campaign_medium,
-      campaign_content: campaign_content,
-      campaign_name: campaign_name,
-      ecc_level: ecc_level,
-      width_pixels: width_pixels,
-      dpi: dpi,
-      file_type: file_type,
-      finder_shape: finder_shape,
-      finder_eye_shape: finder_eye_shape,
-      module_shape: module_shape,
-      alignment_outer_shape: alignment_outer_shape,
-      alignment_inner_shape: alignment_inner_shape,
-      module_color: module_color,
-      canvas_color: canvas_color,
-      finder_color: finder_color,
-      finder_eye_color: finder_eye_color,
-      alignment_outer_color: alignment_outer_color,
-      alignment_inner_color: alignment_inner_color,
-      transparent_bg: transparent_bg,
-      gradient_type: gradient_type,
-      gradient_color: gradient_color,
-      center_element: center_element,
-      logo_file_idfs_file: logo_file_idfs_file,
-      fill_element: fill_element,
-      background_image_file_idfs_file: background_image_file_idfs_file,
-      name: name,
-      idproject: idproject,
-      note: note,
-      type: type,
-    });
-    if (result.error) {
-      return res.status(500).json({
-        error: result.error,
+    req,
+    res,
+  }) {
+    const qrStuffQRCodeGenerator = new QRStuffQRCodeGenerator();
+
+    if (!text) {
+      return res.status(400).json({
+        error: "Data parameter is required",
       });
     }
-    res.setHeader("Content-Type", "image/png");
-    res.setHeader("Content-Disposition", 'inline; filename="qrcode.png"');
-    return res.status(200).send(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: "Server error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      const result = await qrStuffQRCodeGenerator.generateQRCode({
+        text: text,
+        shorturl: shorturl,
+        google_campaign: google_campaign,
+        campaign_source: campaign_source,
+        campaign_medium: campaign_medium,
+        campaign_content: campaign_content,
+        campaign_name: campaign_name,
+        ecc_level: ecc_level,
+        width_pixels: width_pixels,
+        dpi: dpi,
+        file_type: file_type,
+        finder_shape: finder_shape,
+        finder_eye_shape: finder_eye_shape,
+        module_shape: module_shape,
+        alignment_outer_shape: alignment_outer_shape,
+        alignment_inner_shape: alignment_inner_shape,
+        module_color: module_color,
+        canvas_color: canvas_color,
+        finder_color: finder_color,
+        finder_eye_color: finder_eye_color,
+        alignment_outer_color: alignment_outer_color,
+        alignment_inner_color: alignment_inner_color,
+        transparent_bg: transparent_bg,
+        gradient_type: gradient_type,
+        gradient_color: gradient_color,
+        center_element: center_element,
+        logo_file_idfs_file: logo_file_idfs_file,
+        fill_element: fill_element,
+        background_image_file_idfs_file: background_image_file_idfs_file,
+        name: name,
+        idproject: idproject,
+        note: note,
+        type: type,
+      });
+      if (result.error) {
+        return res.status(500).json({
+          error: result.error,
+        });
+      }
+      res.setHeader("Content-Type", "image/png");
+      res.setHeader("Content-Disposition", 'inline; filename="qrcode.png"');
+      return res.status(200).send(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: "Server error",
+      });
+    }
+  },
+};

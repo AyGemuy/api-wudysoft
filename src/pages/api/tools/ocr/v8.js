@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 import * as cheerio from "cheerio";
 class ImageToTextOCR {
   constructor() {
@@ -115,24 +113,32 @@ class ImageToTextOCR {
     };
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  !params.image &&
-    res.status(400).json({
-      error: "Image is required",
-    });
-  try {
-    const ocr = new ImageToTextOCR();
-    const data = await ocr.processImage(params.image, {
-      contentType: params.contentType,
-      filename: params.filename,
-    });
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "ocr-v8",
+  aliases: [],
+  description: "Ocr V8 (sumber: imagetotext.online)",
+  category: "tools",
+  example: "/api/tools/ocr/v8",
+  required: [],
+  optional: ["image", "contentType", "filename"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/ocr/v8",
+  async execute({ image, contentType, filename, req, res }) {
+    !image &&
+      res.status(400).json({
+        error: "Image is required",
+      });
+    try {
+      const ocr = new ImageToTextOCR();
+      const data = await ocr.processImage(image, {
+        contentType: contentType,
+        filename: filename,
+      });
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

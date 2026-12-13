@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class MultiChatAI {
   constructor() {
@@ -78,22 +76,29 @@ class MultiChatAI {
         };
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "Prompt is required",
-    });
-  }
-  const chatAI = new MultiChatAI();
-  try {
-    const data = await chatAI.chat(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "multichatai",
+  aliases: [],
+  description: "Multichatai (sumber: multichatai.com)",
+  category: "ai",
+  example: "/api/ai/multichatai?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/multichatai",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "Prompt is required",
+      });
+    }
+    const chatAI = new MultiChatAI();
+    try {
+      const data = await chatAI.chat(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

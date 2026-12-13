@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import { EventSource } from "eventsource";
@@ -152,44 +150,53 @@ class GradioIcedit {
     });
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action 'create' atau 'status' diperlukan.",
-    });
-  }
-  const icedit = new GradioIcedit();
-  try {
-    let response;
-    switch (action) {
-      case "create":
-        if (!!params.imageUrl) {
-          return res.status(400).json({
-            error: "Paramenter 'imageUrl' diperlukan untuk action 'create'.",
-          });
-        }
-        response = await icedit.create(params);
-        return res.status(200).json(response);
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "Paramenter 'task_id' diperlukan untuk action 'status'.",
-          });
-        }
-        response = await icedit.status(params);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung adalah 'create' dan 'status'.`,
-        });
+export default {
+  name: "img2img-gen-v6",
+  aliases: [],
+  description: "Img2img Gen V6 (sumber: riverz-icedit.hf.space)",
+  category: "ai",
+  example: "/api/ai/img2img/gen/v6?action=create",
+  required: ["action"],
+  optional: ["imageUrl", "task_id"],
+  options: { action: ["create", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/img2img/gen/v6",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action 'create' atau 'status' diperlukan.",
+      });
     }
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const icedit = new GradioIcedit();
+    try {
+      let response;
+      switch (action) {
+        case "create":
+          if (!!params.imageUrl) {
+            return res.status(400).json({
+              error: "Paramenter 'imageUrl' diperlukan untuk action 'create'.",
+            });
+          }
+          response = await icedit.create(params);
+          return res.status(200).json(response);
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "Paramenter 'task_id' diperlukan untuk action 'status'.",
+            });
+          }
+          response = await icedit.status(params);
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung adalah 'create' dan 'status'.`,
+          });
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const TYPES = {
   threats: ["url"],
@@ -105,34 +103,42 @@ class NekoBot {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    if (!params?.type) {
+export default {
+  name: "imagegen",
+  aliases: [],
+  description: "Imagegen (sumber: nekobot.xyz)",
+  category: "canvas",
+  example: "/api/canvas/imagegen",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/canvas/imagegen",
+  async execute({ req, res }) {
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      if (!params?.type) {
+        return res.status(400).json({
+          status: false,
+          error: "Parameter 'type' wajib disertakan.",
+          availableTypes: Object.keys(TYPES),
+        });
+      }
+      const api = new NekoBot();
+      const data = await api.get(params);
+      if (params?.json === "true" || params?.format === "json") {
+        return res.status(200).json({
+          status: true,
+          type: params?.type,
+          contentType: data?.contentType,
+          base64: `data:${data?.contentType};base64,${data?.buffer?.toString("base64")}`,
+        });
+      }
+      res.setHeader("Content-Type", data?.contentType || "image/png");
+      return res.status(data?.status ? 200 : 500).send(data?.buffer);
+    } catch (err) {
       return res.status(400).json({
         status: false,
-        error: "Parameter 'type' wajib disertakan.",
-        availableTypes: Object.keys(TYPES),
+        error: err?.message || "Terjadi kesalahan pada request",
       });
     }
-    const api = new NekoBot();
-    const data = await api.get(params);
-    if (params?.json === "true" || params?.format === "json") {
-      return res.status(200).json({
-        status: true,
-        type: params?.type,
-        contentType: data?.contentType,
-        base64: `data:${data?.contentType};base64,${data?.buffer?.toString("base64")}`,
-      });
-    }
-    res.setHeader("Content-Type", data?.contentType || "image/png");
-    return res.status(data?.status ? 200 : 500).send(data?.buffer);
-  } catch (err) {
-    return res.status(400).json({
-      status: false,
-      error: err?.message || "Terjadi kesalahan pada request",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

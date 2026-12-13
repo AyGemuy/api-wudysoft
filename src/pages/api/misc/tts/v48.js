@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class Voiser {
@@ -207,95 +205,104 @@ class Voiser {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["create", "voices", "filter", "history", "reg", "detail"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/?action=create&text=Halo+dunia&filter=true&history=true",
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: "${action}".`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new Voiser();
-  try {
-    let response;
-    switch (action) {
-      case "create":
-        if (!params.text) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'text' wajib diisi untuk action 'create'.",
-          });
-        }
-        response = await api.create(params);
-        break;
-      case "voices":
-        response = await api.voices(params);
-        break;
-      case "filter":
-        response = await api.filter(params);
-        break;
-      case "history":
-        if (!params.code) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'code' wajib diisi untuk action 'history'.",
-          });
-        }
-        response = await api.history(params);
-        break;
-      case "reg":
-        response = await api.reg();
-        break;
-      case "detail":
-        if (!params.code) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'code' wajib diisi untuk action 'detail'.",
-          });
-        }
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi untuk action 'detail'.",
-          });
-        }
-        response = await api.detail(params);
-        break;
-    }
-    if (response && response.success) {
-      return res.status(200).json({
-        status: true,
-        action: action,
-        ...response,
-      });
-    } else {
+export default {
+  name: "tts-v48",
+  aliases: [],
+  description: "Tts V48 (sumber: app-tts.voiser.ai)",
+  category: "misc",
+  example: "/api/misc/tts/v48?action=create",
+  required: ["action"],
+  optional: ["text", "code", "id"],
+  options: { action: ["create", "voices", "filter", "history", "reg", "detail"] },
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v48",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["create", "voices", "filter", "history", "reg", "detail"];
+    if (!action) {
       return res.status(400).json({
         status: false,
-        action: action,
-        error: response?.error || "Gagal memproses request ke Voiser API.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/?action=create&text=Halo+dunia&filter=true&history=true",
+        },
       });
     }
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: "${action}".`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new Voiser();
+    try {
+      let response;
+      switch (action) {
+        case "create":
+          if (!params.text) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'text' wajib diisi untuk action 'create'.",
+            });
+          }
+          response = await api.create(params);
+          break;
+        case "voices":
+          response = await api.voices(params);
+          break;
+        case "filter":
+          response = await api.filter(params);
+          break;
+        case "history":
+          if (!params.code) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'code' wajib diisi untuk action 'history'.",
+            });
+          }
+          response = await api.history(params);
+          break;
+        case "reg":
+          response = await api.reg();
+          break;
+        case "detail":
+          if (!params.code) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'code' wajib diisi untuk action 'detail'.",
+            });
+          }
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi untuk action 'detail'.",
+            });
+          }
+          response = await api.detail(params);
+          break;
+      }
+      if (response && response.success) {
+        return res.status(200).json({
+          status: true,
+          action: action,
+          ...response,
+        });
+      } else {
+        return res.status(400).json({
+          status: false,
+          action: action,
+          error: response?.error || "Gagal memproses request ke Voiser API.",
+        });
+      }
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

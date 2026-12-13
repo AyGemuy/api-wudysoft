@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 class GhibliAPI {
@@ -273,22 +271,29 @@ class GhibliAPI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.imageUrl) {
-    return res.status(400).json({
-      error: "imageUrl are required",
-    });
-  }
-  try {
-    const ghibli = new GhibliAPI();
-    const response = await ghibli.generate(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "img2img-ghibli-v14",
+  aliases: [],
+  description: "Img2img Ghibli V14 (sumber: api.code12.cloud)",
+  category: "ai",
+  example: "/api/ai/img2img/ghibli/v14?imageUrl=https%3A%2F%2Fexample.com",
+  required: ["imageUrl"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/img2img/ghibli/v14",
+  async execute({ req, res, ...params }) {
+    if (!params.imageUrl) {
+      return res.status(400).json({
+        error: "imageUrl are required",
+      });
+    }
+    try {
+      const ghibli = new GhibliAPI();
+      const response = await ghibli.generate(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

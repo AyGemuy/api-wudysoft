@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const BASE_URL = "https://downforeveryoneorjustme.com/api/httpcheck/";
 const DEFAULT_HEADERS = {
@@ -43,25 +41,33 @@ const checkWebsite = async (websiteUrl) => {
     throw new Error(`Gagal memeriksa status website: ${error.message}`);
   }
 };
-async function handler(req, res) {
-  try {
-    const { url: link } = req.method === "GET" ? req.query : req.body;
-    if (!link) {
-      return res.status(400).json({
-        error: 'Paramenter "url" harus diisi untuk memeriksa status website.',
+export default {
+  name: "web-down4ever",
+  aliases: [],
+  description: "Web Down4ever (sumber: downforeveryoneorjustme.com)",
+  category: "tools",
+  example: "/api/tools/web/down4ever",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/tools/web/down4ever",
+  async execute({ req, res }) {
+    try {
+      const { url: link } = req.method === "GET" ? req.query : req.body;
+      if (!link) {
+        return res.status(400).json({
+          error: 'Paramenter "url" harus diisi untuk memeriksa status website.',
+        });
+      }
+      const websiteStatus = await checkWebsite(link);
+      return res.status(200).json({
+        success: true,
+        data: websiteStatus,
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        error: error.message,
       });
     }
-    const websiteStatus = await checkWebsite(link);
-    return res.status(200).json({
-      success: true,
-      data: websiteStatus,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

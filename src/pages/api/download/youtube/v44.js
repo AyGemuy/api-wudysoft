@@ -1,8 +1,6 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
-import { FormData } from "formdata-node";
+import { FormData } from "@/utils/form";
 class TubeRipper {
   constructor({ debug = true }) {
     this.baseUrl = "https://tuberipper.com";
@@ -219,23 +217,31 @@ class TubeRipper {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    if (!params.url)
-      return res.status(400).json({
-        error: "No URL",
+export default {
+  name: "youtube-v44",
+  aliases: [],
+  description: "Youtube V44 (sumber: tuberipper.com)",
+  category: "download",
+  example: "/api/download/youtube/v44",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/v44",
+  async execute({ req, res }) {
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      if (!params.url)
+        return res.status(400).json({
+          error: "No URL",
+        });
+      const tubeRipper = new TubeRipper({
+        debug: params.debug,
       });
-    const tubeRipper = new TubeRipper({
-      debug: params.debug,
-    });
-    const result = await tubeRipper.getDownload(params);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+      const result = await tubeRipper.getDownload(params);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

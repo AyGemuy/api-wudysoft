@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import qs from "qs";
 const BASE_URL_DRAKORID = "https://wincamp.web.id/drakor/phalcon/api";
@@ -140,85 +138,96 @@ class DrakorIDAPI {
     });
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    const availableActions = {
-      content_actions: ["new_posts", "ongoing", "categories"],
-      search_actions: ["search"],
-      category_actions: ["get_category"],
-      post_actions: ["get_post", "update_view", "get_related"],
-    };
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: availableActions,
-    });
-  }
-  const api = new DrakorIDAPI();
-  let response;
-  try {
-    switch (action) {
-      case "new_posts":
-      case "ongoing":
-      case "categories":
-        response = await api[action](params);
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: `Parameter 'query' wajib diisi untuk action 'search'.`,
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "get_category":
-        if (!params.id) {
-          return res.status(400).json({
-            error: `Parameter 'id' wajib diisi untuk action 'get_category'.`,
-          });
-        }
-        response = await api.get_category(params);
-        break;
-      case "get_post":
-      case "update_view":
-        if (!params.channel_id) {
-          return res.status(400).json({
-            error: `Parameter 'channel_id' wajib diisi untuk action '${action}'.`,
-          });
-        }
-        response = await api[action](params);
-        break;
-      case "get_related":
-        if (!params.channel_id || !params.category_id) {
-          const missingParams = [];
-          if (!params.channel_id) missingParams.push("channel_id");
-          if (!params.category_id) missingParams.push("category_id");
-          return res.status(400).json({
-            error: `Parameter berikut wajib diisi untuk action 'get_related': ${missingParams.join(", ")}.`,
-          });
-        }
-        response = await api.get_related(params);
-        break;
-      default:
-        const availableActions = {
-          content_actions: ["new_posts", "ongoing", "categories"],
-          search_actions: ["search"],
-          category_actions: ["get_category"],
-          post_actions: ["get_post", "update_view", "get_related"],
-        };
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}.`,
-          available_actions: availableActions,
-        });
+export default {
+  name: "drakor-v5",
+  aliases: [],
+  description: "Drakor V5 (sumber: wincamp.web.id)",
+  category: "film",
+  example: "/api/film/drakor/v5?action=new_posts",
+  required: ["action"],
+  optional: ["query", "id", "channel_id", "category_id"],
+  options: {
+    action: ["new_posts", "ongoing", "categories", "search", "get_category", "get_post", "update_view", "get_related"],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/film/drakor/v5",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      const availableActions = {
+        content_actions: ["new_posts", "ongoing", "categories"],
+        search_actions: ["search"],
+        category_actions: ["get_category"],
+        post_actions: ["get_post", "update_view", "get_related"],
+      };
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: availableActions,
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(error.status || 500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-      details: error.data || null,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new DrakorIDAPI();
+    let response;
+    try {
+      switch (action) {
+        case "new_posts":
+        case "ongoing":
+        case "categories":
+          response = await api[action](params);
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: `Parameter 'query' wajib diisi untuk action 'search'.`,
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "get_category":
+          if (!params.id) {
+            return res.status(400).json({
+              error: `Parameter 'id' wajib diisi untuk action 'get_category'.`,
+            });
+          }
+          response = await api.get_category(params);
+          break;
+        case "get_post":
+        case "update_view":
+          if (!params.channel_id) {
+            return res.status(400).json({
+              error: `Parameter 'channel_id' wajib diisi untuk action '${action}'.`,
+            });
+          }
+          response = await api[action](params);
+          break;
+        case "get_related":
+          if (!params.channel_id || !params.category_id) {
+            const missingParams = [];
+            if (!params.channel_id) missingParams.push("channel_id");
+            if (!params.category_id) missingParams.push("category_id");
+            return res.status(400).json({
+              error: `Parameter berikut wajib diisi untuk action 'get_related': ${missingParams.join(", ")}.`,
+            });
+          }
+          response = await api.get_related(params);
+          break;
+        default:
+          const availableActions = {
+            content_actions: ["new_posts", "ongoing", "categories"],
+            search_actions: ["search"],
+            category_actions: ["get_category"],
+            post_actions: ["get_post", "update_view", "get_related"],
+          };
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}.`,
+            available_actions: availableActions,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(error.status || 500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+        details: error.data || null,
+      });
+    }
+  },
+};

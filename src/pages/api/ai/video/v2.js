@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { wrapper } from "axios-cookiejar-support";
 import { CookieJar } from "tough-cookie";
@@ -384,48 +382,58 @@ class VidflyAPI {
     };
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "txt2vid | status",
-      },
-    });
-  }
-  const client = new VidflyAPI();
-  try {
-    let result;
-    switch (action) {
-      case "txt2vid":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required fields for 'txt2vid': prompt`,
-          });
-        }
-        result = await client.txt2vid(params);
-        break;
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: `Missing required field for 'status': task_id`,
-          });
-        }
-        result = await client.status(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed actions are: txt2vid, status.`,
-        });
+export default {
+  name: "video-v2",
+  aliases: [],
+  description: "Video V2 (sumber: api.vidfly.ai)",
+  category: "ai",
+  example: "/api/ai/video/v2?action=txt2vid",
+  required: ["action"],
+  optional: ["prompt", "task_id"],
+  options: { action: ["txt2vid", "status"] },
+  methods: ["GET", "POST"],
+  auth: true,
+  path: "/api/ai/video/v2",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "txt2vid | status",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error(`API Error for action ${action}:`, error.message);
-    return res.status(500).json({
-      error: `Processing error for action '${action}': ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const client = new VidflyAPI();
+    try {
+      let result;
+      switch (action) {
+        case "txt2vid":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required fields for 'txt2vid': prompt`,
+            });
+          }
+          result = await client.txt2vid(params);
+          break;
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: `Missing required field for 'status': task_id`,
+            });
+          }
+          result = await client.status(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed actions are: txt2vid, status.`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error(`API Error for action ${action}:`, error.message);
+      return res.status(500).json({
+        error: `Processing error for action '${action}': ${error.message}`,
+      });
+    }
+  },
+};

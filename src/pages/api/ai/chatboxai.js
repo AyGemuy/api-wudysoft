@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 const AiContinues = async (inputText, uid = "uid") => {
   const params = new URLSearchParams({
     q: inputText,
@@ -19,16 +17,24 @@ const AiContinues = async (inputText, uid = "uid") => {
     throw new Error("AI response fetch failed.");
   }
 };
-async function handler(req, res) {
-  const { prompt, uid } = req.method === "GET" ? req.query : req.body;
-  if (!(prompt || uid))
-    return res.status(400).json({
-      message: "No prompt provided",
+export default {
+  name: "chatboxai",
+  aliases: [],
+  description: "Chatboxai (sumber: ai-continues.onrender.com)",
+  category: "ai",
+  example: "/api/ai/chatboxai",
+  required: [],
+  optional: ["prompt", "uid"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/chatboxai",
+  async execute({ prompt, uid, req, res }) {
+    if (!(prompt || uid))
+      return res.status(400).json({
+        message: "No prompt provided",
+      });
+    const result = await AiContinues(prompt, uid);
+    return res.status(200).json({
+      result: typeof result === "object" ? result : result,
     });
-  const result = await AiContinues(prompt, uid);
-  return res.status(200).json({
-    result: typeof result === "object" ? result : result,
-  });
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

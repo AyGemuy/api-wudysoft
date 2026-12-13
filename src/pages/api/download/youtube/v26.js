@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { wrapper } from "axios-cookiejar-support";
 import { CookieJar } from "tough-cookie";
@@ -175,21 +173,28 @@ class Cnvmp3Converter {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.url)
-    return res.status(400).json({
-      error: "Input YouTube URL",
-    });
-  try {
-    const converter = new Cnvmp3Converter();
-    const result = await converter.download(params);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "youtube-v26",
+  aliases: [],
+  description: "Youtube V26 (sumber: cnvmp3.com)",
+  category: "download",
+  example: "/api/download/youtube/v26?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/v26",
+  async execute({ req, res, ...params }) {
+    if (!params.url)
+      return res.status(400).json({
+        error: "Input YouTube URL",
+      });
+    try {
+      const converter = new Cnvmp3Converter();
+      const result = await converter.download(params);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

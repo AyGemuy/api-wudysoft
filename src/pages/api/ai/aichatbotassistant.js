@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import https from "https";
@@ -339,18 +337,25 @@ class ChatAssistantAPI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const api = new ChatAssistantAPI();
-  try {
-    const data = await api.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "aichatbotassistant",
+  aliases: [],
+  description: "Aichatbotassistant (sumber: api.aichatbotassistant.top)",
+  category: "ai",
+  example: "/api/ai/aichatbotassistant",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/aichatbotassistant",
+  async execute({ req, res, ...params }) {
+    const api = new ChatAssistantAPI();
+    try {
+      const data = await api.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

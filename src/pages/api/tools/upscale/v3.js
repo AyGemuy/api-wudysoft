@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData } from "formdata-node";
+import { FormData } from "@/utils/form";
 class BigJPG {
   constructor() {
     this.api = {
@@ -197,22 +195,29 @@ class BigJPG {
     }
   }
 }
-async function handler(req, res) {
-  const { url, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "Url is required",
-    });
-  }
-  const bigjpg = new BigJPG();
-  try {
-    const data = await bigjpg.upscale(url, params);
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "upscale-v3",
+  aliases: [],
+  description: "Upscale V3 (sumber: bigjpg.com)",
+  category: "tools",
+  example: "/api/tools/upscale/v3?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/upscale/v3",
+  async execute({ url, req, res, ...params }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "Url is required",
+      });
+    }
+    const bigjpg = new BigJPG();
+    try {
+      const data = await bigjpg.upscale(url, params);
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

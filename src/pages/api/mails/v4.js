@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { io } from "socket.io-client";
 import * as cheerio from "cheerio";
@@ -176,39 +174,47 @@ class EmailGeneratior {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { action, ...params } = req.method === "GET" ? req.query : req.body;
-    const emailService = new EmailGeneratior();
-    let result;
-    switch (action) {
-      case "create":
-        result = await emailService.createEmail(params);
-        break;
-      case "delete":
-        result = await emailService.deleteEmail();
-        break;
-      case "message":
-        if (!params.email) {
-          return res.status(400).json({
-            error: "Missing 'email' parameter. Example: { email: 'example@mail.com' }",
-          });
-        }
-        result = await emailService.checkMessages(params);
-        break;
-      case "domains":
-        result = await emailService.getDomains();
-        break;
-      default:
-        throw new Error("Aksi tidak valid");
+export default {
+  name: "v4",
+  aliases: [],
+  description: "V4 (sumber: generator.email)",
+  category: "mails",
+  example: "/api/mails/v4",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/mails/v4",
+  async execute({ req, res }) {
+    try {
+      const { action, ...params } = req.method === "GET" ? req.query : req.body;
+      const emailService = new EmailGeneratior();
+      let result;
+      switch (action) {
+        case "create":
+          result = await emailService.createEmail(params);
+          break;
+        case "delete":
+          result = await emailService.deleteEmail();
+          break;
+        case "message":
+          if (!params.email) {
+            return res.status(400).json({
+              error: "Missing 'email' parameter. Example: { email: 'example@mail.com' }",
+            });
+          }
+          result = await emailService.checkMessages(params);
+          break;
+        case "domains":
+          result = await emailService.getDomains();
+          break;
+        default:
+          throw new Error("Aksi tidak valid");
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(400).json({
+        success: false,
+        message: error.message,
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(400).json({
-      success: false,
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

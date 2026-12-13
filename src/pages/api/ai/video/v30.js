@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import { EventSource } from "eventsource";
@@ -245,62 +243,71 @@ class LucaWan2 {
     });
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required.",
-    });
-  }
-  const ai = new LucaWan2();
-  try {
-    switch (action) {
-      case "txt2vid": {
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt is required for 'txt2vid'.",
-          });
-        }
-        const result = await ai.txt2vid(params);
-        return res.status(200).json(result);
-      }
-      case "img2vid": {
-        if (!params.prompt || !params.imageUrl) {
-          return res.status(400).json({
-            error: !params.prompt ? "Prompt is required for 'img2vid'." : "imageUrl is required for 'img2vid'.",
-          });
-        }
-        const result = await ai.img2vid(params);
-        return res.status(200).json(result);
-      }
-      case "txt2img": {
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt is required for 'txt2img'.",
-          });
-        }
-        const result = await ai.txt2img(params);
-        return res.status(200).json(result);
-      }
-      case "status": {
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "task_id is required for 'status'.",
-          });
-        }
-        const result = await ai.status(params);
-        return res.status(200).json(result);
-      }
-      default:
-        return res.status(400).json({
-          error: "Invalid action. Supported actions: 'txt2vid', 'img2vid', 'txt2img', 'status'.",
-        });
+export default {
+  name: "video-v30",
+  aliases: [],
+  description: "Video V30 (sumber: luca115-wan2-2-5b-fast-t2v-i2v-t2i.hf.space)",
+  category: "ai",
+  example: "/api/ai/video/v30?action=txt2vid",
+  required: ["action"],
+  optional: ["prompt", "imageUrl", "task_id"],
+  options: { action: ["txt2vid", "img2vid", "txt2img", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/video/v30",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action is required.",
+      });
     }
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const ai = new LucaWan2();
+    try {
+      switch (action) {
+        case "txt2vid": {
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt is required for 'txt2vid'.",
+            });
+          }
+          const result = await ai.txt2vid(params);
+          return res.status(200).json(result);
+        }
+        case "img2vid": {
+          if (!params.prompt || !params.imageUrl) {
+            return res.status(400).json({
+              error: !params.prompt ? "Prompt is required for 'img2vid'." : "imageUrl is required for 'img2vid'.",
+            });
+          }
+          const result = await ai.img2vid(params);
+          return res.status(200).json(result);
+        }
+        case "txt2img": {
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt is required for 'txt2img'.",
+            });
+          }
+          const result = await ai.txt2img(params);
+          return res.status(200).json(result);
+        }
+        case "status": {
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "task_id is required for 'status'.",
+            });
+          }
+          const result = await ai.status(params);
+          return res.status(200).json(result);
+        }
+        default:
+          return res.status(400).json({
+            error: "Invalid action. Supported actions: 'txt2vid', 'img2vid', 'txt2img', 'status'.",
+          });
+      }
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

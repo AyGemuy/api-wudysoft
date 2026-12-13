@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class MangaPlus {
   constructor() {
@@ -109,61 +107,69 @@ class MangaPlus {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "manga_detail | chapters | chapter_detail | featured | popular | latest | search",
-      },
-    });
-  }
-  const mangaplus = new MangaPlus();
-  const allowedActions = ["manga_detail", "chapters", "chapter_detail", "featured", "popular", "latest", "search"];
-  if (!allowedActions.includes(action)) {
-    return res.status(400).json({
-      error: `Invalid action: ${action}. Allowed: ${allowedActions.join(" | ")}`,
-    });
-  }
-  try {
-    let result;
-    switch (action) {
-      case "manga_detail":
-      case "chapters":
-      case "chapter_detail":
-      case "search":
-        const requiredParams = {
-          manga_detail: "id",
-          chapters: "id",
-          chapter_detail: "id",
-          search: "query",
-        };
-        const requiredParam = requiredParams[action];
-        if (!params[requiredParam]) {
-          return res.status(400).json({
-            error: `Missing required field: ${requiredParam} (required for ${action})`,
-          });
-        }
-        result = await mangaplus[action](params);
-        break;
-      default:
-        result = await mangaplus[action]();
-        break;
-    }
-    if (result === null) {
-      return res.status(500).json({
-        success: false,
-        error: `Failed to fetch data for action: ${action}`,
+export default {
+  name: "mangaplus",
+  aliases: [],
+  description: "Mangaplus (sumber: mangaplus.shueisha.co.jp)",
+  category: "anime",
+  example: "/api/anime/mangaplus?action=manga_detail",
+  required: ["action"],
+  options: { action: ["manga_detail", "chapters", "chapter_detail", "search"] },
+  methods: ["GET", "POST"],
+  path: "/api/anime/mangaplus",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "manga_detail | chapters | chapter_detail | featured | popular | latest | search",
+        },
       });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error(`Processing error for action "${action}":`, error);
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const mangaplus = new MangaPlus();
+    const allowedActions = ["manga_detail", "chapters", "chapter_detail", "featured", "popular", "latest", "search"];
+    if (!allowedActions.includes(action)) {
+      return res.status(400).json({
+        error: `Invalid action: ${action}. Allowed: ${allowedActions.join(" | ")}`,
+      });
+    }
+    try {
+      let result;
+      switch (action) {
+        case "manga_detail":
+        case "chapters":
+        case "chapter_detail":
+        case "search":
+          const requiredParams = {
+            manga_detail: "id",
+            chapters: "id",
+            chapter_detail: "id",
+            search: "query",
+          };
+          const requiredParam = requiredParams[action];
+          if (!params[requiredParam]) {
+            return res.status(400).json({
+              error: `Missing required field: ${requiredParam} (required for ${action})`,
+            });
+          }
+          result = await mangaplus[action](params);
+          break;
+        default:
+          result = await mangaplus[action]();
+          break;
+      }
+      if (result === null) {
+        return res.status(500).json({
+          success: false,
+          error: `Failed to fetch data for action: ${action}`,
+        });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error(`Processing error for action "${action}":`, error);
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class EmailService {
   constructor() {
@@ -86,44 +84,53 @@ class EmailService {
     }
   }
 }
-async function handler(req, res) {
-  const { action, email } = req.method === "GET" ? req.query : req.body;
-  const emailService = new EmailService();
-  switch (action) {
-    case "create":
-      try {
-        const result = await emailService.create();
-        return res.status(200).json(result);
-      } catch (error) {
-        return res.status(500).json({
-          success: false,
-          error: error.message,
-        });
-      }
-    case "message":
-      if (!email) {
+export default {
+  name: "v5",
+  aliases: [],
+  description: "V5 (sumber: app.sonjj.com)",
+  category: "mails",
+  example: "/api/mails/v5",
+  required: [],
+  optional: ["action", "email"],
+  options: { action: ["create", "message"] },
+  methods: ["GET", "POST"],
+  path: "/api/mails/v5",
+  async execute({ action, email, req, res }) {
+    const emailService = new EmailService();
+    switch (action) {
+      case "create":
+        try {
+          const result = await emailService.create();
+          return res.status(200).json(result);
+        } catch (error) {
+          return res.status(500).json({
+            success: false,
+            error: error.message,
+          });
+        }
+      case "message":
+        if (!email) {
+          return res.status(400).json({
+            error: "Missing 'email' parameter. Example: { email: 'example@mail.com' }",
+          });
+        }
+        try {
+          const result = await emailService.getInbox(email);
+          return res.status(200).json({
+            success: true,
+            result: result,
+          });
+        } catch (error) {
+          return res.status(500).json({
+            success: false,
+            error: error.message,
+          });
+        }
+      default:
         return res.status(400).json({
-          error: "Missing 'email' parameter. Example: { email: 'example@mail.com' }",
-        });
-      }
-      try {
-        const result = await emailService.getInbox(email);
-        return res.status(200).json({
-          success: true,
-          result: result,
-        });
-      } catch (error) {
-        return res.status(500).json({
           success: false,
-          error: error.message,
+          error: "Action is required. Available actions: create, message",
         });
-      }
-    default:
-      return res.status(400).json({
-        success: false,
-        error: "Action is required. Available actions: create, message",
-      });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    }
+  },
+};

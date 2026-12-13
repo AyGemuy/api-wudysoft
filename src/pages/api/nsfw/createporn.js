@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { cors as PROXY } from "@/config/proxy";
@@ -305,92 +303,101 @@ class CreatePorn {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["home", "search", "detail"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          home: "/?action=home",
-          search: "/?action=search&query=cosplay",
-          detail: "/?action=detail&id=6a60303940c098220cb74424",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new CreatePorn();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.home(params);
-        break;
-      case "search":
-        if (!params.query && !params.q) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' atau 'q' wajib diisi untuk action 'search'.",
-            example: "/?action=search&query=cosplay",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "detail":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi untuk action 'detail'.",
-            example: "/?action=detail&id=6a60303940c098220cb74424",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak dikenali: '${action}'.`,
-          valid_actions: validActions,
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
-        status: false,
-        action: action,
-        error: "Tidak ada respons dari server CreatePorn. Coba lagi nanti.",
-      });
-    }
-    if (response.status === false || response.error) {
+export default {
+  name: "createporn",
+  aliases: [],
+  description: "Createporn (sumber: createporn.com)",
+  category: "nsfw",
+  example: "/api/nsfw/createporn?action=home",
+  required: ["action"],
+  optional: ["query", "q", "id"],
+  options: { action: ["home", "search", "detail"] },
+  methods: ["GET", "POST"],
+  path: "/api/nsfw/createporn",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["home", "search", "detail"];
+    if (!action) {
       return res.status(400).json({
         status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            home: "/?action=home",
+            search: "/?action=search&query=cosplay",
+            detail: "/?action=detail&id=6a60303940c098220cb74424",
+          },
+        },
+      });
+    }
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new CreatePorn();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.home(params);
+          break;
+        case "search":
+          if (!params.query && !params.q) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' atau 'q' wajib diisi untuk action 'search'.",
+              example: "/?action=search&query=cosplay",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "detail":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi untuk action 'detail'.",
+              example: "/?action=detail&id=6a60303940c098220cb74424",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak dikenali: '${action}'.`,
+            valid_actions: validActions,
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: "Tidak ada respons dari server CreatePorn. Coba lagi nanti.",
+        });
+      }
+      if (response.status === false || response.error) {
+        return res.status(400).json({
+          status: false,
+          action: action,
+          ...response,
+        });
+      }
+      return res.status(200).json({
+        status: true,
         action: action,
         ...response,
       });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server atau target website.",
+        error: error.message || "Unknown Error",
+      });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server atau target website.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class NaturalReader {
@@ -462,25 +460,32 @@ class NaturalReader {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.text) {
-    return res.status(400).json({
-      error: "Text is required",
-    });
-  }
-  try {
-    const api = new NaturalReader();
-    const result = await api.generate(params);
-    res.setHeader("Content-Type", "audio/mp3");
-    res.setHeader("Content-Disposition", 'inline; filename="generated_audio.mp3"');
-    return res.status(200).send(result);
-  } catch (error) {
-    console.error("Terjadi kesalahan di handler API:", error.message);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "tts-v30",
+  aliases: [],
+  description: "Tts V30 (sumber: 2poo4vxwjc.execute-api.us-east-1.amazonaws.com)",
+  category: "misc",
+  example: "/api/misc/tts/v30?text=halo",
+  required: ["text"],
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v30",
+  async execute({ req, res, ...params }) {
+    if (!params.text) {
+      return res.status(400).json({
+        error: "Text is required",
+      });
+    }
+    try {
+      const api = new NaturalReader();
+      const result = await api.generate(params);
+      res.setHeader("Content-Type", "audio/mp3");
+      res.setHeader("Content-Disposition", 'inline; filename="generated_audio.mp3"');
+      return res.status(200).send(result);
+    } catch (error) {
+      console.error("Terjadi kesalahan di handler API:", error.message);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 class ImageGenerator {
   constructor(prompt) {
     this.prompt = prompt;
@@ -42,23 +40,30 @@ class ImageGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const { prompt } = req.method === "GET" ? req.query : req.body;
-  if (!prompt) {
-    return res.status(400).json({
-      error: "Prompt wajib diberikan.",
-    });
-  }
-  try {
-    const imageGenerator = new ImageGenerator(prompt);
-    const imageData = await imageGenerator.generateImage();
-    return res.status(200).json(imageData);
-  } catch (error) {
-    console.error("Error while generating image:", error.message);
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "txt2img-pixiebrix",
+  aliases: [],
+  description: "Txt2img Pixiebrix (sumber: pixiebrix-demo-api.herokuapp.com)",
+  category: "ai",
+  example: "/api/ai/txt2img/pixiebrix?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/pixiebrix",
+  async execute({ prompt, req, res }) {
+    if (!prompt) {
+      return res.status(400).json({
+        error: "Prompt wajib diberikan.",
+      });
+    }
+    try {
+      const imageGenerator = new ImageGenerator(prompt);
+      const imageData = await imageGenerator.generateImage();
+      return res.status(200).json(imageData);
+    } catch (error) {
+      console.error("Error while generating image:", error.message);
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

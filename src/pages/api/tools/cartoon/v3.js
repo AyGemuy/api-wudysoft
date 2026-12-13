@@ -1,8 +1,6 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
-import { FormData } from "formdata-node";
+import { FormData } from "@/utils/form";
 class ImageUpscaler {
   constructor() {
     this.baseUrl = "https://imageupscaler.com";
@@ -296,17 +294,24 @@ class ImageUpscaler {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  try {
-    const upscaler = new ImageUpscaler();
-    const response = await upscaler.generate(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "cartoon-v3",
+  aliases: [],
+  description: "Cartoon V3 (sumber: imageupscaler.com)",
+  category: "tools",
+  example: "/api/tools/cartoon/v3",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/tools/cartoon/v3",
+  async execute({ req, res, ...params }) {
+    try {
+      const upscaler = new ImageUpscaler();
+      const response = await upscaler.generate(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

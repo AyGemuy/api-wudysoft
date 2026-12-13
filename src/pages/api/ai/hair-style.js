@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import SpoofHead from "@/lib/spoof-head";
 class HairStyleChanger {
@@ -303,22 +301,29 @@ class HairStyleChanger {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.imageUrl) {
-    return res.status(400).json({
-      error: "imageUrl are required",
-    });
-  }
-  try {
-    const hairChanger = new HairStyleChanger();
-    const response = await hairChanger.changeHair(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "hair-style",
+  aliases: [],
+  description: "Hair Style (sumber: hairstyleai.ai)",
+  category: "ai",
+  example: "/api/ai/hair-style?imageUrl=https%3A%2F%2Fexample.com",
+  required: ["imageUrl"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/hair-style",
+  async execute({ req, res, ...params }) {
+    if (!params.imageUrl) {
+      return res.status(400).json({
+        error: "imageUrl are required",
+      });
+    }
+    try {
+      const hairChanger = new HairStyleChanger();
+      const response = await hairChanger.changeHair(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

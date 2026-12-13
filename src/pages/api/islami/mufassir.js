@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 const API_BASE_URL = "https://hadits.e-mufassir.com/api";
 const getHaditsByKitab = async (kitabId, page = 1) => {
   try {
@@ -11,21 +9,29 @@ const getHaditsByKitab = async (kitabId, page = 1) => {
     throw new Error("Gagal mengambil hadits.");
   }
 };
-async function handler(req, res) {
-  const { kitabId, page } = req.method === "GET" ? req.query : req.body;
-  if (!kitabId) {
-    return res.status(400).json({
-      error: "Paramenter kitabId wajib diisi",
-    });
-  }
-  try {
-    const haditsList = await getHaditsByKitab(kitabId, page || 1);
-    return res.status(200).json(haditsList);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "mufassir",
+  aliases: [],
+  description: "Mufassir (sumber: hadits.e-mufassir.com)",
+  category: "islami",
+  example: "/api/islami/mufassir?kitabId=test",
+  required: ["kitabId"],
+  optional: ["page"],
+  methods: ["GET", "POST"],
+  path: "/api/islami/mufassir",
+  async execute({ kitabId, page, req, res }) {
+    if (!kitabId) {
+      return res.status(400).json({
+        error: "Paramenter kitabId wajib diisi",
+      });
+    }
+    try {
+      const haditsList = await getHaditsByKitab(kitabId, page || 1);
+      return res.status(200).json(haditsList);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import qs from "qs";
 import * as cheerio from "cheerio";
@@ -63,21 +61,29 @@ class YouTubeMP4Downloader {
     };
   }
 }
-async function handler(req, res) {
-  try {
-    const { url } = req.method === "GET" ? req.query : req.body;
-    if (!url)
-      return res.status(400).json({
-        error: "No URL",
+export default {
+  name: "youtube-v42",
+  aliases: [],
+  description: "Youtube V42 (sumber: youtubemp4.to)",
+  category: "download",
+  example: "/api/download/youtube/v42",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/v42",
+  async execute({ req, res }) {
+    try {
+      const { url } = req.method === "GET" ? req.query : req.body;
+      if (!url)
+        return res.status(400).json({
+          error: "No URL",
+        });
+      const youtube = new YouTubeMP4Downloader();
+      const result = await youtube.downloadVideo(url);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
-    const youtube = new YouTubeMP4Downloader();
-    const result = await youtube.downloadVideo(url);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    }
+  },
+};

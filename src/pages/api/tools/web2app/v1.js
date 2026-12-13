@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class WebToApp {
   constructor() {
@@ -455,91 +453,100 @@ class WebToApp {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["create", "status"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          create: "/?action=create&url=https://example.com&name=MyApp",
-          status: "/?action=status&app_id=123xyz&state=ey...",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const app = new WebToApp();
-  try {
-    let response;
-    switch (action) {
-      case "create":
-        if (!params.url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' wajib diisi untuk action 'create'.",
-            example: "/?action=create&url=https://example.com",
-          });
-        }
-        response = await app.create(params);
-        break;
-      case "status":
-        if (!params.state || !params.app_id) {
-          const missing = [];
-          if (!params.state) missing.push("'state'");
-          if (!params.app_id) missing.push("'app_id'");
-          return res.status(400).json({
-            status: false,
-            error: `Parameter ${missing.join(" dan ")} wajib diisi untuk action 'status'.`,
-            example: "/?action=status&app_id=xyz123&state=base64string...",
-          });
-        }
-        response = await app.status(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak dikenali: '${action}'.`,
-          valid_actions: validActions,
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "web2app-v1",
+  aliases: [],
+  description: "Web2app V1 (sumber: firestore.googleapis.com)",
+  category: "tools",
+  example: "/api/tools/web2app/v1?action=create",
+  required: ["action"],
+  optional: ["url", "state", "app_id"],
+  options: { action: ["create", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/tools/web2app/v1",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["create", "status"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action: action,
-        error: "Tidak ada respons dari modul WebToApp. Coba lagi nanti.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            create: "/?action=create&url=https://example.com&name=MyApp",
+            status: "/?action=status&app_id=123xyz&state=ey...",
+          },
+        },
       });
     }
-    if (response.status === "FAILED") {
+    if (!validActions.includes(action)) {
       return res.status(400).json({
-        success: false,
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const app = new WebToApp();
+    try {
+      let response;
+      switch (action) {
+        case "create":
+          if (!params.url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' wajib diisi untuk action 'create'.",
+              example: "/?action=create&url=https://example.com",
+            });
+          }
+          response = await app.create(params);
+          break;
+        case "status":
+          if (!params.state || !params.app_id) {
+            const missing = [];
+            if (!params.state) missing.push("'state'");
+            if (!params.app_id) missing.push("'app_id'");
+            return res.status(400).json({
+              status: false,
+              error: `Parameter ${missing.join(" dan ")} wajib diisi untuk action 'status'.`,
+              example: "/?action=status&app_id=xyz123&state=base64string...",
+            });
+          }
+          response = await app.status(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak dikenali: '${action}'.`,
+            valid_actions: validActions,
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: "Tidak ada respons dari modul WebToApp. Coba lagi nanti.",
+        });
+      }
+      if (response.status === "FAILED") {
+        return res.status(400).json({
+          success: false,
+          action: action,
+          ...response,
+        });
+      }
+      return res.status(200).json({
+        success: true,
         action: action,
         ...response,
       });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server api.",
+        error: error.message || "Unknown Error",
+      });
     }
-    return res.status(200).json({
-      success: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server api.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

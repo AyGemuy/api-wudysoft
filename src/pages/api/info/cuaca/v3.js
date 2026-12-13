@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 const lang = {
@@ -49,20 +47,28 @@ const google = {
     }
   },
 };
-async function handler(req, res) {
-  const { query, language = "id", tempUnit = "C" } = req.method === "GET" ? req.query : req.body;
-  if (!query)
-    return res.status(400).json({
-      error: "Query is required",
-    });
-  try {
-    const weatherData = await google.weather(query, language, tempUnit);
-    return res.status(200).json(weatherData);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "cuaca-v3",
+  aliases: [],
+  description: "Cuaca V3 (sumber: files.xianqiao.wang)",
+  category: "info",
+  example: "/api/info/cuaca/v3?query=halo",
+  required: ["query"],
+  optional: ["language", "tempUnit"],
+  methods: ["GET", "POST"],
+  path: "/api/info/cuaca/v3",
+  async execute({ query, language = "id", tempUnit = "C", req, res }) {
+    if (!query)
+      return res.status(400).json({
+        error: "Query is required",
+      });
+    try {
+      const weatherData = await google.weather(query, language, tempUnit);
+      return res.status(200).json(weatherData);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

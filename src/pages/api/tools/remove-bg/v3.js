@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { EventSource } from "eventsource";
 class Rmbg {
@@ -82,23 +80,30 @@ class Rmbg {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.imageUrl) {
-    return res.status(400).json({
-      error: "Paramenter 'imageUrl' is required",
-    });
-  }
-  try {
-    const api = new Rmbg();
-    const result = await api.removeBg(params);
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("Error processing request:", error);
-    return res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "remove-bg-v3",
+  aliases: [],
+  description: "Remove Bg V3 (sumber: briaai-bria-rmbg-2-0.hf.space)",
+  category: "tools",
+  example: "/api/tools/remove-bg/v3?imageUrl=https%3A%2F%2Fexample.com",
+  required: ["imageUrl"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/remove-bg/v3",
+  async execute({ req, res, ...params }) {
+    if (!params.imageUrl) {
+      return res.status(400).json({
+        error: "Paramenter 'imageUrl' is required",
+      });
+    }
+    try {
+      const api = new Rmbg();
+      const result = await api.removeBg(params);
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("Error processing request:", error);
+      return res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

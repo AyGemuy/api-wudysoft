@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { createDecipheriv } from "crypto";
 import SpoofHead from "@/lib/spoof-head";
@@ -217,53 +215,64 @@ class GhibliGPTAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "POST" ? req.body : req.query;
-  if (!action) {
-    return res.status(400).json({
-      success: false,
-      error: "Action is required.",
-    });
-  }
-  const ghibliApi = new GhibliGPTAPI();
-  try {
-    switch (action) {
-      case "generate": {
-        if (!params.prompt || !params.imageUrl) {
-          const error = !params.prompt ? "Prompt is required for 'generate'." : "imageUrl is required for 'generate'.";
-          return res.status(400).json({
-            success: false,
-            error: error,
-          });
-        }
-        console.log("Memulai aksi 'generate'...");
-        const result = await ghibliApi.generate(params);
-        return res.status(result.code).json(result);
-      }
-      case "status": {
-        if (!params.task_id) {
-          return res.status(400).json({
-            success: false,
-            error: "task_id is required for 'status'.",
-          });
-        }
-        console.log(`Memulai aksi 'status' untuk task_id: ${params.task_id}`);
-        const result = await ghibliApi.status(params);
-        return res.status(result.code).json(result);
-      }
-      default:
-        return res.status(400).json({
-          success: false,
-          error: "Invalid action. Supported actions: 'generate', 'status'.",
-        });
+export default {
+  name: "img2img-ghibli-v13",
+  aliases: [],
+  description: "Img2img Ghibli V13 (sumber: generate-api.ghibli-gpt.net)",
+  category: "ai",
+  example: "/api/ai/img2img/ghibli/v13?action=generate",
+  required: ["action"],
+  options: { action: ["generate", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/img2img/ghibli/v13",
+  async execute({ req, res }) {
+    const { action, ...params } = req.method === "POST" ? req.body : req.query;
+    if (!action) {
+      return res.status(400).json({
+        success: false,
+        error: "Action is required.",
+      });
     }
-  } catch (error) {
-    console.error(`Error pada API: ${error.message}`);
-    res.status(500).json({
-      success: false,
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const ghibliApi = new GhibliGPTAPI();
+    try {
+      switch (action) {
+        case "generate": {
+          if (!params.prompt || !params.imageUrl) {
+            const error = !params.prompt
+              ? "Prompt is required for 'generate'."
+              : "imageUrl is required for 'generate'.";
+            return res.status(400).json({
+              success: false,
+              error: error,
+            });
+          }
+          console.log("Memulai aksi 'generate'...");
+          const result = await ghibliApi.generate(params);
+          return res.status(result.code).json(result);
+        }
+        case "status": {
+          if (!params.task_id) {
+            return res.status(400).json({
+              success: false,
+              error: "task_id is required for 'status'.",
+            });
+          }
+          console.log(`Memulai aksi 'status' untuk task_id: ${params.task_id}`);
+          const result = await ghibliApi.status(params);
+          return res.status(result.code).json(result);
+        }
+        default:
+          return res.status(400).json({
+            success: false,
+            error: "Invalid action. Supported actions: 'generate', 'status'.",
+          });
+      }
+    } catch (error) {
+      console.error(`Error pada API: ${error.message}`);
+      res.status(500).json({
+        success: false,
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

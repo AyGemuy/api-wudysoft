@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class DeviantArt {
   constructor(config = {}) {
@@ -156,53 +154,62 @@ class DeviantArt {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi",
-      actions: ["search", "detail"],
-    });
-  }
-  const api = new DeviantArt();
-  try {
-    let result;
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Parameter 'query' wajib diisi untuk action 'search'",
-          });
-        }
-        result = await api.search(params);
-        break;
-      case "detail":
-        if (!params.url) {
-          return res.status(400).json({
-            error: "Parameter 'url' wajib diisi untuk action 'detail'",
-            example: "https://www.deviantart.com/username/art/Title-123456",
-          });
-        }
-        result = await api.detail(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-          valid_actions: ["search", "detail"],
-        });
+export default {
+  name: "deviantart",
+  aliases: [],
+  description: "Deviantart (sumber: deviantart.com)",
+  category: "search",
+  example: "/api/search/deviantart?action=search",
+  required: ["action"],
+  optional: ["query", "url"],
+  options: { action: ["search", "detail"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/deviantart",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi",
+        actions: ["search", "detail"],
+      });
     }
-    return res.status(200).json({
-      status: true,
-      ...result,
-    });
-  } catch (e) {
-    console.error(`[API ERROR] Action '${action}':`, e?.message || e);
-    return res.status(500).json({
-      status: false,
-      error: e?.message || "Terjadi kesalahan internal pada server",
-      action: action,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new DeviantArt();
+    try {
+      let result;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Parameter 'query' wajib diisi untuk action 'search'",
+            });
+          }
+          result = await api.search(params);
+          break;
+        case "detail":
+          if (!params.url) {
+            return res.status(400).json({
+              error: "Parameter 'url' wajib diisi untuk action 'detail'",
+              example: "https://www.deviantart.com/username/art/Title-123456",
+            });
+          }
+          result = await api.detail(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+            valid_actions: ["search", "detail"],
+          });
+      }
+      return res.status(200).json({
+        status: true,
+        ...result,
+      });
+    } catch (e) {
+      console.error(`[API ERROR] Action '${action}':`, e?.message || e);
+      return res.status(500).json({
+        status: false,
+        error: e?.message || "Terjadi kesalahan internal pada server",
+        action: action,
+      });
+    }
+  },
+};

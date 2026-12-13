@@ -1,12 +1,11 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
 import CryptoJS from "crypto-js";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+import { sleep } from "@/utils/time";
+
 class WudysoftAPI {
   constructor() {
     this.client = axios.create({
@@ -532,83 +531,92 @@ class DeepNostalgiaAI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-    });
-  }
-  const api = new DeepNostalgiaAI();
-  try {
-    let response;
-    switch (action) {
-      case "register":
-        response = await api.register();
-        break;
-      case "txt2video":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'txt2video'.",
-          });
-        }
-        response = await api.txt2video(params);
-        break;
-      case "img2video":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: "Parameter 'imageUrl' wajib diisi untuk action 'img2video'.",
-          });
-        }
-        response = await api.img2video(params);
-        break;
-      case "img2img":
-        if (!params.imageUrl || !params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'imageUrl' dan 'prompt' wajib diisi untuk action 'img2img'.",
-          });
-        }
-        response = await api.img2img(params);
-        break;
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'txt2img'.",
-          });
-        }
-        response = await api.txt2img(params);
-        break;
-      case "status":
-        if (!params.task_id || !params.model || !params.type) {
-          return res.status(400).json({
-            error: "Parameter 'task_id', 'model', dan 'type' wajib diisi untuk action 'status'.",
-          });
-        }
-        response = await api.status(params);
-        break;
-      case "list_key":
-        response = await api.list_key();
-        break;
-      case "del_key":
-        if (!params.key) {
-          return res.status(400).json({
-            error: "Parameter 'key' wajib diisi untuk action 'del_key'.",
-          });
-        }
-        response = await api.del_key(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'register', 'txt2video', 'img2video', 'img2img', 'txt2img', 'status', 'list_key', 'del_key'.`,
-        });
+export default {
+  name: "deep-nostalgia",
+  aliases: [],
+  description: "Deep Nostalgia (sumber: deep-nostalgia-ai.com)",
+  category: "ai",
+  example: "/api/ai/deep-nostalgia?action=register",
+  required: ["action"],
+  optional: ["prompt", "imageUrl", "task_id", "model", "type", "key"],
+  options: { action: ["register", "txt2video", "img2video", "img2img", "txt2img", "status", "list_key", "del_key"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/deep-nostalgia",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new DeepNostalgiaAI();
+    try {
+      let response;
+      switch (action) {
+        case "register":
+          response = await api.register();
+          break;
+        case "txt2video":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'txt2video'.",
+            });
+          }
+          response = await api.txt2video(params);
+          break;
+        case "img2video":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: "Parameter 'imageUrl' wajib diisi untuk action 'img2video'.",
+            });
+          }
+          response = await api.img2video(params);
+          break;
+        case "img2img":
+          if (!params.imageUrl || !params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'imageUrl' dan 'prompt' wajib diisi untuk action 'img2img'.",
+            });
+          }
+          response = await api.img2img(params);
+          break;
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'txt2img'.",
+            });
+          }
+          response = await api.txt2img(params);
+          break;
+        case "status":
+          if (!params.task_id || !params.model || !params.type) {
+            return res.status(400).json({
+              error: "Parameter 'task_id', 'model', dan 'type' wajib diisi untuk action 'status'.",
+            });
+          }
+          response = await api.status(params);
+          break;
+        case "list_key":
+          response = await api.list_key();
+          break;
+        case "del_key":
+          if (!params.key) {
+            return res.status(400).json({
+              error: "Parameter 'key' wajib diisi untuk action 'del_key'.",
+            });
+          }
+          response = await api.del_key(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'register', 'txt2video', 'img2video', 'img2img', 'txt2img', 'status', 'list_key', 'del_key'.`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

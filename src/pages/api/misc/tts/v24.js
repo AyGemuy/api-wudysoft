@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import SpoofHead from "@/lib/spoof-head";
 import * as cfg from "@/config/api";
@@ -210,45 +208,54 @@ class JoyPixClient {
     if (sessionId) this.sessionId = sessionId;
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "register | generate | voice_list",
-      },
-    });
-  }
-  const mic = new JoyPixClient();
-  try {
-    let result;
-    switch (action) {
-      case "register":
-        result = await mic[action](params);
-        break;
-      case "generate":
-        if (!params.text) {
-          return res.status(400).json({
-            error: `Missing required field: text (required for ${action})`,
-          });
-        }
-        result = await mic[action](params);
-        break;
-      case "voice_list":
-        result = await mic[action](params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: register | generate | voice_list`,
-        });
+export default {
+  name: "tts-v24",
+  aliases: [],
+  description: "Tts V24 (sumber: api.joypix.ai)",
+  category: "misc",
+  example: "/api/misc/tts/v24?action=register",
+  required: ["action"],
+  optional: ["text"],
+  options: { action: ["register", "generate", "voice_list"] },
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v24",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "register | generate | voice_list",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const mic = new JoyPixClient();
+    try {
+      let result;
+      switch (action) {
+        case "register":
+          result = await mic[action](params);
+          break;
+        case "generate":
+          if (!params.text) {
+            return res.status(400).json({
+              error: `Missing required field: text (required for ${action})`,
+            });
+          }
+          result = await mic[action](params);
+          break;
+        case "voice_list":
+          result = await mic[action](params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: register | generate | voice_list`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

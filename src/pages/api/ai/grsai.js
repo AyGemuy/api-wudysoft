@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 class GrsAI {
   constructor() {
     this.baseUrls = ["https://api.grsai.com", "https://grsai.dakka.com.cn"];
@@ -255,95 +253,104 @@ class GrsAI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      actions: ["chat", "draw", "nano", "sora", "veo", "flux", "imagen", "result"],
-    });
-  }
-  const api = new GrsAI();
-  try {
-    let response;
-    switch (action) {
-      case "chat":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'chat'.",
-          });
-        }
-        response = await api.chat(params);
-        break;
-      case "draw":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'draw'.",
-          });
-        }
-        response = await api.draw(params);
-        break;
-      case "nano":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'nano'.",
-          });
-        }
-        response = await api.nano(params);
-        break;
-      case "sora":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'sora'.",
-          });
-        }
-        response = await api.sora(params);
-        break;
-      case "veo":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'veo'.",
-          });
-        }
-        response = await api.veo(params);
-        break;
-      case "flux":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'flux'.",
-          });
-        }
-        response = await api.flux(params);
-        break;
-      case "imagen":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'imagen'.",
-          });
-        }
-        response = await api.imagen(params);
-        break;
-      case "result":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Parameter 'id' wajib diisi untuk action 'result'.",
-          });
-        }
-        response = await api.result(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}.`,
-          actions: ["chat", "draw", "nano", "sora", "veo", "flux", "imagen", "result"],
-        });
+export default {
+  name: "grsai",
+  aliases: [],
+  description: "Grsai (sumber: api.grsai.com)",
+  category: "ai",
+  example: "/api/ai/grsai?action=chat",
+  required: ["action"],
+  optional: ["prompt", "id"],
+  options: { action: ["chat", "draw", "nano", "sora", "veo", "flux", "imagen", "result"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/grsai",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        actions: ["chat", "draw", "nano", "sora", "veo", "flux", "imagen", "result"],
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new GrsAI();
+    try {
+      let response;
+      switch (action) {
+        case "chat":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'chat'.",
+            });
+          }
+          response = await api.chat(params);
+          break;
+        case "draw":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'draw'.",
+            });
+          }
+          response = await api.draw(params);
+          break;
+        case "nano":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'nano'.",
+            });
+          }
+          response = await api.nano(params);
+          break;
+        case "sora":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'sora'.",
+            });
+          }
+          response = await api.sora(params);
+          break;
+        case "veo":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'veo'.",
+            });
+          }
+          response = await api.veo(params);
+          break;
+        case "flux":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'flux'.",
+            });
+          }
+          response = await api.flux(params);
+          break;
+        case "imagen":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'imagen'.",
+            });
+          }
+          response = await api.imagen(params);
+          break;
+        case "result":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Parameter 'id' wajib diisi untuk action 'result'.",
+            });
+          }
+          response = await api.result(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}.`,
+            actions: ["chat", "draw", "nano", "sora", "veo", "flux", "imagen", "result"],
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

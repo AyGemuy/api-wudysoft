@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import { randomUUID } from "crypto";
 const MAYA_BASE_URL = "https://a.mayavip.xyz/api";
 const MAYA_APP_ID = "pcnffjfv8em9oeux9rpjwtytuvhias8v";
@@ -256,90 +254,100 @@ class MayaApi {
     }
   }
 }
-async function handler(req, res) {
-  const { action, udid, debug = false, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-    });
-  }
-  const api = new MayaApi({
-    debug: debug === "true" || debug === true,
-  });
-  try {
-    let response;
-    switch (action) {
-      case "ensure":
-        response = await api.ensure(udid);
-        break;
-      case "user_info":
-        response = await api.user_info({
-          udid: udid,
-        });
-        break;
-      case "search":
-        response = await api.search({
-          udid: udid,
-          ...params,
-        });
-        break;
-      case "chat":
-        if (!params.to_user_id && !params.msg_id) {
-          return res.status(400).json({
-            error: "to_user_id atau msg_id wajib untuk chat",
-          });
-        }
-        if (!params.text_content) {
-          return res.status(400).json({
-            error: "text_content wajib untuk chat",
-          });
-        }
-        response = await api.chat({
-          udid: udid,
-          ...params,
-        });
-        break;
-      case "chat_list":
-        if (!params.other_id) {
-          return res.status(400).json({
-            error: "other_id wajib untuk chat_list",
-          });
-        }
-        response = await api.chat_list({
-          udid: udid,
-          ...params,
-        });
-        break;
-      case "model":
-        response = await api.model({
-          udid: udid,
-          id: params.id,
-        });
-        break;
-      case "read":
-        if (!params.other_id || !params.msg_ids) {
-          return res.status(400).json({
-            error: "other_id dan msg_ids wajib untuk read",
-          });
-        }
-        response = await api.read({
-          udid: udid,
-          ...params,
-        });
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Didukung: ensure, user_info, search, chat, chat_list, model, read`,
-        });
+export default {
+  name: "mayavip",
+  aliases: [],
+  description: "Mayavip (sumber: a.mayavip.xyz)",
+  category: "ai",
+  example: "/api/ai/mayavip?action=ensure",
+  required: ["action"],
+  optional: ["udid", "debug", "to_user_id", "msg_id", "text_content", "other_id", "id", "msg_ids"],
+  options: { action: ["ensure", "user_info", "search", "chat", "chat_list", "model", "read"] },
+  methods: ["GET", "POST"],
+  auth: true,
+  path: "/api/ai/mayavip",
+  async execute({ action, udid, debug = false, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[MAYA API ERROR] Action '${action}':`, error.message);
-    return res.status(500).json({
-      success: false,
-      error: error.message || "Terjadi kesalahan internal.",
+    const api = new MayaApi({
+      debug: debug === "true" || debug === true,
     });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      let response;
+      switch (action) {
+        case "ensure":
+          response = await api.ensure(udid);
+          break;
+        case "user_info":
+          response = await api.user_info({
+            udid: udid,
+          });
+          break;
+        case "search":
+          response = await api.search({
+            udid: udid,
+            ...params,
+          });
+          break;
+        case "chat":
+          if (!params.to_user_id && !params.msg_id) {
+            return res.status(400).json({
+              error: "to_user_id atau msg_id wajib untuk chat",
+            });
+          }
+          if (!params.text_content) {
+            return res.status(400).json({
+              error: "text_content wajib untuk chat",
+            });
+          }
+          response = await api.chat({
+            udid: udid,
+            ...params,
+          });
+          break;
+        case "chat_list":
+          if (!params.other_id) {
+            return res.status(400).json({
+              error: "other_id wajib untuk chat_list",
+            });
+          }
+          response = await api.chat_list({
+            udid: udid,
+            ...params,
+          });
+          break;
+        case "model":
+          response = await api.model({
+            udid: udid,
+            id: params.id,
+          });
+          break;
+        case "read":
+          if (!params.other_id || !params.msg_ids) {
+            return res.status(400).json({
+              error: "other_id dan msg_ids wajib untuk read",
+            });
+          }
+          response = await api.read({
+            udid: udid,
+            ...params,
+          });
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Didukung: ensure, user_info, search, chat, chat_list, model, read`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[MAYA API ERROR] Action '${action}':`, error.message);
+      return res.status(500).json({
+        success: false,
+        error: error.message || "Terjadi kesalahan internal.",
+      });
+    }
+  },
+};

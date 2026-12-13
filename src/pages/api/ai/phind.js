@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Phind {
   constructor() {
@@ -42,36 +40,45 @@ class Phind {
     }
   }
 }
-async function handler(req, res) {
-  const { method } = req;
-  const prompt = method === "GET" ? req.query.prompt : req.body.prompt;
-  const systemPrompt = method === "GET" ? req.query.systemPrompt : req.body.systemPrompt;
-  const model = method === "GET" ? req.query.model : req.body.model;
-  if (!prompt) {
-    return res.status(400).json({
-      error: "Prompt is required",
-    });
-  }
-  const phind = new Phind();
-  try {
-    const result = await phind.chat(
-      [
-        {
-          role: "user",
-          content: prompt,
-        },
-      ],
-      systemPrompt,
-      model
-    );
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "phind",
+  aliases: [],
+  description: "Phind (sumber: https.extension.phind.com)",
+  category: "ai",
+  example: "/api/ai/phind?prompt=halo",
+  required: ["prompt"],
+  optional: ["systemPrompt", "model"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/phind",
+  async execute({ req, res }) {
+    const { method } = req;
+    const prompt = method === "GET" ? req.query.prompt : req.body.prompt;
+    const systemPrompt = method === "GET" ? req.query.systemPrompt : req.body.systemPrompt;
+    const model = method === "GET" ? req.query.model : req.body.model;
+    if (!prompt) {
+      return res.status(400).json({
+        error: "Prompt is required",
+      });
+    }
+    const phind = new Phind();
+    try {
+      const result = await phind.chat(
+        [
+          {
+            role: "user",
+            content: prompt,
+          },
+        ],
+        systemPrompt,
+        model
+      );
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

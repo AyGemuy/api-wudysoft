@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
@@ -7,7 +5,8 @@ import FormData from "form-data";
 import { randomBytes, randomUUID } from "crypto";
 import * as cfg from "@/config/api";
 import PROMPT from "@/config/ai-prompt";
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+import { sleep } from "@/utils/time";
+
 class WudysoftAPI {
   constructor() {
     this.client = axios.create({
@@ -420,59 +419,68 @@ class VideoSora2API {
     return res;
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-    });
-  }
-  const api = new VideoSora2API();
-  try {
-    let response;
-    switch (action) {
-      case "register":
-        response = await api.register();
-        break;
-      case "generate":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: "Parameter 'imageUrl' wajib diisi untuk action 'generate'.",
-          });
-        }
-        response = await api.generate(params);
-        break;
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "Parameter 'task_id' wajib diisi untuk action 'status'.",
-          });
-        }
-        response = await api.status(params);
-        break;
-      case "list_key":
-        response = await api.list_key();
-        break;
-      case "del_key":
-        if (!params.key) {
-          return res.status(400).json({
-            error: "Parameter 'key' wajib diisi untuk action 'del_key'.",
-          });
-        }
-        response = await api.del_key(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'register', 'generate', 'status', 'list_key', 'del_key'.`,
-        });
+export default {
+  name: "video-v38",
+  aliases: [],
+  description: "Video V38 (sumber: videosora2.com)",
+  category: "ai",
+  example: "/api/ai/video/v38?action=register",
+  required: ["action"],
+  optional: ["imageUrl", "task_id", "key"],
+  options: { action: ["register", "generate", "status", "list_key", "del_key"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/video/v38",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new VideoSora2API();
+    try {
+      let response;
+      switch (action) {
+        case "register":
+          response = await api.register();
+          break;
+        case "generate":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: "Parameter 'imageUrl' wajib diisi untuk action 'generate'.",
+            });
+          }
+          response = await api.generate(params);
+          break;
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "Parameter 'task_id' wajib diisi untuk action 'status'.",
+            });
+          }
+          response = await api.status(params);
+          break;
+        case "list_key":
+          response = await api.list_key();
+          break;
+        case "del_key":
+          if (!params.key) {
+            return res.status(400).json({
+              error: "Parameter 'key' wajib diisi untuk action 'del_key'.",
+            });
+          }
+          response = await api.del_key(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'register', 'generate', 'status', 'list_key', 'del_key'.`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

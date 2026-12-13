@@ -1,9 +1,7 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
-import { FormData } from "formdata-node";
+import { FormData } from "@/utils/form";
 class HeyiUpscaler {
   constructor() {
     this.jar = new CookieJar();
@@ -50,22 +48,29 @@ class HeyiUpscaler {
     }
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "Missing url in request",
-    });
-  }
-  const upscaler = new HeyiUpscaler();
-  try {
-    const result = await upscaler.upscale(url);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "upscale-v12",
+  aliases: [],
+  description: "Upscale V12 (sumber: backend.heyi.app)",
+  category: "tools",
+  example: "/api/tools/upscale/v12?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/upscale/v12",
+  async execute({ url, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "Missing url in request",
+      });
+    }
+    const upscaler = new HeyiUpscaler();
+    try {
+      const result = await upscaler.upscale(url);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 async function getRoleplaiAnswer(query, bid = 208) {
   try {
@@ -31,17 +29,25 @@ async function getRoleplaiAnswer(query, bid = 208) {
     return null;
   }
 }
-async function handler(req, res) {
-  const { prompt, uid } = req.method === "GET" ? req.query : req.body;
-  if (!(prompt || uid)) {
-    return res.status(400).json({
-      message: "No prompt provided",
+export default {
+  name: "roleplai",
+  aliases: [],
+  description: "Roleplai (sumber: roleplai.app)",
+  category: "ai",
+  example: "/api/ai/roleplai",
+  required: [],
+  optional: ["prompt", "uid"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/roleplai",
+  async execute({ prompt, uid, req, res }) {
+    if (!(prompt || uid)) {
+      return res.status(400).json({
+        message: "No prompt provided",
+      });
+    }
+    const result = await getRoleplaiAnswer(prompt, uid);
+    return res.status(200).json({
+      result: typeof result === "string" ? result : "Error processing request",
     });
-  }
-  const result = await getRoleplaiAnswer(prompt, uid);
-  return res.status(200).json({
-    result: typeof result === "string" ? result : "Error processing request",
-  });
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

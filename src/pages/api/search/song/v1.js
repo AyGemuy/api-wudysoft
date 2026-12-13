@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class FlacAPI {
   constructor() {
@@ -191,57 +189,66 @@ class FlacAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi",
-      actions: ["search", "download"],
-    });
-  }
-  const api = new FlacAPI();
-  try {
-    let result;
-    switch (action) {
-      case "search":
-        if (!params.q) {
-          return res.status(400).json({
-            error: "Parameter 'q' wajib diisi untuk action 'search'",
-            example: {
-              action: "search",
-              q: "hello",
-            },
-          });
-        }
-        result = await api.search(params);
-        break;
-      case "download":
-        if (!params.track || !params.url) {
-          return res.status(400).json({
-            error: "Parameter 'track' or 'url' wajib diisi untuk action 'download'",
-            example: {
-              action: "download",
-              url: "https://",
-            },
-          });
-        }
-        result = await api.download(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-          valid_actions: ["search", "download"],
-        });
+export default {
+  name: "song-v1",
+  aliases: [],
+  description: "Song V1 (sumber: flac-tg-a67a86d7badb.herokuapp.com)",
+  category: "search",
+  example: "/api/search/song/v1?action=search",
+  required: ["action"],
+  optional: ["q", "track", "url"],
+  options: { action: ["search", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/song/v1",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi",
+        actions: ["search", "download"],
+      });
     }
-    return res.status(200).json(result);
-  } catch (e) {
-    console.error(`[API ERROR] Action '${action}':`, e?.message);
-    return res.status(500).json({
-      status: false,
-      error: e?.message || "Terjadi kesalahan internal pada server",
-      action: action,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new FlacAPI();
+    try {
+      let result;
+      switch (action) {
+        case "search":
+          if (!params.q) {
+            return res.status(400).json({
+              error: "Parameter 'q' wajib diisi untuk action 'search'",
+              example: {
+                action: "search",
+                q: "hello",
+              },
+            });
+          }
+          result = await api.search(params);
+          break;
+        case "download":
+          if (!params.track || !params.url) {
+            return res.status(400).json({
+              error: "Parameter 'track' or 'url' wajib diisi untuk action 'download'",
+              example: {
+                action: "download",
+                url: "https://",
+              },
+            });
+          }
+          result = await api.download(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+            valid_actions: ["search", "download"],
+          });
+      }
+      return res.status(200).json(result);
+    } catch (e) {
+      console.error(`[API ERROR] Action '${action}':`, e?.message);
+      return res.status(500).json({
+        status: false,
+        error: e?.message || "Terjadi kesalahan internal pada server",
+        action: action,
+      });
+    }
+  },
+};

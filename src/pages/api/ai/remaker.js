@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import SpoofHead from "@/lib/spoof-head";
@@ -164,65 +162,74 @@ class RemakerAI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "img2img | txt2img | img2img_status | txt2img_status",
-      },
-    });
-  }
-  const remaker = new RemakerAI();
-  try {
-    let result;
-    switch (action) {
-      case "img2img":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: `Missing required field: imageUrl (required for ${action})`,
-          });
-        }
-        result = await remaker.img2img(params);
-        break;
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required field: prompt (required for ${action})`,
-          });
-        }
-        result = await remaker.txt2img(params);
-        break;
-      case "img2img_status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: `Missing required field: task_id (required for ${action})`,
-          });
-        }
-        result = await remaker.img2img_status(params);
-        break;
-      case "txt2img_status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: `Missing required field: task_id (required for ${action})`,
-          });
-        }
-        result = await remaker.txt2img_status(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: img2img | txt2img | img2img_status | txt2img_status`,
-        });
+export default {
+  name: "remaker",
+  aliases: [],
+  description: "Remaker (sumber: remaker.ai)",
+  category: "ai",
+  example: "/api/ai/remaker?action=img2img",
+  required: ["action"],
+  optional: ["imageUrl", "prompt", "task_id"],
+  options: { action: ["img2img", "txt2img", "img2img_status", "txt2img_status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/remaker",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "img2img | txt2img | img2img_status | txt2img_status",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error(`API Error (${action}):`, error);
-    return res.status(500).json({
-      success: false,
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const remaker = new RemakerAI();
+    try {
+      let result;
+      switch (action) {
+        case "img2img":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: `Missing required field: imageUrl (required for ${action})`,
+            });
+          }
+          result = await remaker.img2img(params);
+          break;
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field: prompt (required for ${action})`,
+            });
+          }
+          result = await remaker.txt2img(params);
+          break;
+        case "img2img_status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: `Missing required field: task_id (required for ${action})`,
+            });
+          }
+          result = await remaker.img2img_status(params);
+          break;
+        case "txt2img_status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: `Missing required field: task_id (required for ${action})`,
+            });
+          }
+          result = await remaker.txt2img_status(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: img2img | txt2img | img2img_status | txt2img_status`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error(`API Error (${action}):`, error);
+      return res.status(500).json({
+        success: false,
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

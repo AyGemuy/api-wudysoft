@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import * as cf from "@/config/api";
@@ -388,97 +386,105 @@ class WisprFlow {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const rawData = req.method === "GET" ? req.query : req.body || {};
-    const { action, ...params } = typeof rawData === "string" ? JSON.parse(rawData) : rawData;
-    const validActions = ["create", "transcribe", "generate", "auth", "register"];
-    if (!action) {
-      return res.status(400).json({
-        status: false,
-        error: "Parameter 'action' wajib diisi.",
-        available_actions: ["create", "transcribe", "generate", "auth"],
-        usage: {
-          method: "POST / GET",
-          examples: ["/?action=transcribe&audio=https://example.com/sound.mp3&lang=id", "/?action=auth"],
-        },
-      });
-    }
-    if (!validActions.includes(action.toLowerCase())) {
-      return res.status(400).json({
-        status: false,
-        error: `Action tidak valid: "${action}".`,
-        valid_actions: ["create", "transcribe", "generate", "auth"],
-      });
-    }
-    const api = new WisprFlow();
-    let response;
-    const state = params.state || req.headers?.["x-wispr-state"] || null;
-    switch (action.toLowerCase()) {
-      case "create":
-      case "transcribe":
-      case "generate": {
-        const audio_input = params.audio || params.url || params.file || "";
-        if (!audio_input) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'audio' wajib diisi (URL, Base64, atau Buffer).",
-          });
-        }
-        response = await api.generate({
-          state: state,
-          audio: audio_input,
-          language: params.language || params.lang || ["en"],
-          ...params,
+export default {
+  name: "transcribe-v10",
+  aliases: [],
+  description: "Transcribe V10 (sumber: api.wisprflow.ai)",
+  category: "tools",
+  example: "/api/tools/transcribe/v10",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/tools/transcribe/v10",
+  async execute({ req, res }) {
+    try {
+      const rawData = req.method === "GET" ? req.query : req.body || {};
+      const { action, ...params } = typeof rawData === "string" ? JSON.parse(rawData) : rawData;
+      const validActions = ["create", "transcribe", "generate", "auth", "register"];
+      if (!action) {
+        return res.status(400).json({
+          status: false,
+          error: "Parameter 'action' wajib diisi.",
+          available_actions: ["create", "transcribe", "generate", "auth"],
+          usage: {
+            method: "POST / GET",
+            examples: ["/?action=transcribe&audio=https://example.com/sound.mp3&lang=id", "/?action=auth"],
+          },
         });
-        break;
       }
-      case "auth":
-      case "register": {
-        const reg_res = await api.reg();
-        if (reg_res?.status) {
-          response = {
-            status: true,
-            result: {
-              email: reg_res.session.email,
-              device_id: reg_res.session.device_id,
-            },
-            state: api.enc(reg_res.session),
-          };
-        } else {
-          response = {
-            status: false,
-            result: {
-              error: reg_res?.result?.error || "Gagal melakukan registrasi",
-            },
-            state: null,
-          };
+      if (!validActions.includes(action.toLowerCase())) {
+        return res.status(400).json({
+          status: false,
+          error: `Action tidak valid: "${action}".`,
+          valid_actions: ["create", "transcribe", "generate", "auth"],
+        });
+      }
+      const api = new WisprFlow();
+      let response;
+      const state = params.state || req.headers?.["x-wispr-state"] || null;
+      switch (action.toLowerCase()) {
+        case "create":
+        case "transcribe":
+        case "generate": {
+          const audio_input = params.audio || params.url || params.file || "";
+          if (!audio_input) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'audio' wajib diisi (URL, Base64, atau Buffer).",
+            });
+          }
+          response = await api.generate({
+            state: state,
+            audio: audio_input,
+            language: params.language || params.lang || ["en"],
+            ...params,
+          });
+          break;
         }
-        break;
+        case "auth":
+        case "register": {
+          const reg_res = await api.reg();
+          if (reg_res?.status) {
+            response = {
+              status: true,
+              result: {
+                email: reg_res.session.email,
+                device_id: reg_res.session.device_id,
+              },
+              state: api.enc(reg_res.session),
+            };
+          } else {
+            response = {
+              status: false,
+              result: {
+                error: reg_res?.result?.error || "Gagal melakukan registrasi",
+              },
+              state: null,
+            };
+          }
+          break;
+        }
       }
-    }
-    if (response && response.status) {
-      return res.status(200).json({
-        status: true,
-        action: action,
-        result: response.result,
-        state: response.state,
-      });
-    } else {
-      return res.status(400).json({
+      if (response && response.status) {
+        return res.status(200).json({
+          status: true,
+          action: action,
+          result: response.result,
+          state: response.state,
+        });
+      } else {
+        return res.status(400).json({
+          status: false,
+          action: action,
+          error: response?.result?.error || "Gagal memproses request ke WisprFlow API.",
+        });
+      }
+    } catch (error) {
+      console.error("[FATAL ERROR] Kegagalan pada handler WisprFlow:", error);
+      return res.status(500).json({
         status: false,
-        action: action,
-        error: response?.result?.error || "Gagal memproses request ke WisprFlow API.",
+        message: "Terjadi kesalahan internal pada server.",
+        error: error?.message || "Unknown Error",
       });
     }
-  } catch (error) {
-    console.error("[FATAL ERROR] Kegagalan pada handler WisprFlow:", error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

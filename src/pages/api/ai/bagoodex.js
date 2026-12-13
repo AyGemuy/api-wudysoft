@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { randomUUID as uuidv4 } from "node:crypto";
 class BagoodexAPI {
@@ -133,39 +131,48 @@ class BagoodexAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const bagoodex = new BagoodexAPI();
-  try {
-    let result;
-    switch (action) {
-      case "chat":
-        if (!params.prompt) {
+export default {
+  name: "bagoodex",
+  aliases: [],
+  description: "Bagoodex (sumber: chat-api.bagoodex.io)",
+  category: "ai",
+  example: "/api/ai/bagoodex",
+  required: [],
+  optional: ["action", "prompt"],
+  options: { action: ["chat", "image"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/bagoodex",
+  async execute({ action, req, res, ...params }) {
+    const bagoodex = new BagoodexAPI();
+    try {
+      let result;
+      switch (action) {
+        case "chat":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Missing required parameters: prompt",
+            });
+          }
+          result = await bagoodex.chat(params);
+          break;
+        case "image":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Missing required parameter: prompt",
+            });
+          }
+          result = await bagoodex.generateImage(params);
+          break;
+        default:
           return res.status(400).json({
-            error: "Missing required parameters: prompt",
+            error: "Invalid action",
           });
-        }
-        result = await bagoodex.chat(params);
-        break;
-      case "image":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Missing required parameter: prompt",
-          });
-        }
-        result = await bagoodex.generateImage(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action",
-        });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import ApiKey from "@/config/api-key";
 class GeminiAPI {
@@ -134,24 +132,31 @@ class GeminiAPI {
     return await this.tryReq(url, body);
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "Prompt is required",
-    });
-  }
-  const gemini = new GeminiAPI();
-  try {
-    const data = await gemini.chat(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    console.error("Handler error:", error.message);
-    return res.status(500).json({
-      error: "Failed to process request",
-      details: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "gemini-v1",
+  aliases: [],
+  description: "Gemini V1 (sumber: generativelanguage.googleapis.com)",
+  category: "ai",
+  example: "/api/ai/gemini/v1?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/gemini/v1",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "Prompt is required",
+      });
+    }
+    const gemini = new GeminiAPI();
+    try {
+      const data = await gemini.chat(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      console.error("Handler error:", error.message);
+      return res.status(500).json({
+        error: "Failed to process request",
+        details: error.message,
+      });
+    }
+  },
+};

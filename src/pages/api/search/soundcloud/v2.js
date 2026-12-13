@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class SoundCloudSearch {
   constructor() {
@@ -26,24 +24,32 @@ class SoundCloudSearch {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { q, ...params } = req.method === "GET" ? req.query : req.body;
-    if (!q) {
-      return res.status(400).json({
-        error: "Query parameter 'q' is required",
+export default {
+  name: "soundcloud-v2",
+  aliases: [],
+  description: "Soundcloud V2 (sumber: proxy.searchsoundcloud.com)",
+  category: "search",
+  example: "/api/search/soundcloud/v2",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/search/soundcloud/v2",
+  async execute({ req, res }) {
+    try {
+      const { q, ...params } = req.method === "GET" ? req.query : req.body;
+      if (!q) {
+        return res.status(400).json({
+          error: "Query parameter 'q' is required",
+        });
+      }
+      const soundCloud = new SoundCloudSearch();
+      const data = await soundCloud.search(q, params);
+      return res.status(200).json(data);
+    } catch (error) {
+      console.error("Error in API handler:", error.message);
+      return res.status(500).json({
+        error: "Internal Server Error",
+        details: error.message,
       });
     }
-    const soundCloud = new SoundCloudSearch();
-    const data = await soundCloud.search(q, params);
-    return res.status(200).json(data);
-  } catch (error) {
-    console.error("Error in API handler:", error.message);
-    return res.status(500).json({
-      error: "Internal Server Error",
-      details: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

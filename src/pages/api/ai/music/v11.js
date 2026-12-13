@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import CryptoJS from "crypto-js";
 import SpoofHead from "@/lib/spoof-head";
@@ -325,53 +323,62 @@ class LitMediaAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const litMediaAPI = new LitMediaAPI();
-  try {
-    let result;
-    switch (action) {
-      case "create":
-        if (!params.lyrics) {
+export default {
+  name: "music-v11",
+  aliases: [],
+  description: "Music V11 (sumber: account-api.litmedia.ai)",
+  category: "ai",
+  example: "/api/ai/music/v11",
+  required: [],
+  optional: ["action", "lyrics", "ids", "prompt"],
+  options: { action: ["create", "status", "lyrics"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/v11",
+  async execute({ action, req, res, ...params }) {
+    const litMediaAPI = new LitMediaAPI();
+    try {
+      let result;
+      switch (action) {
+        case "create":
+          if (!params.lyrics) {
+            return res.status(400).json({
+              success: false,
+              message: "Missing required parameters: lyrics",
+            });
+          }
+          result = await litMediaAPI.create(params);
+          break;
+        case "status":
+          if (!params.ids) {
+            return res.status(400).json({
+              success: false,
+              message: "No ids provided",
+            });
+          }
+          result = await litMediaAPI.status(params);
+          break;
+        case "lyrics":
+          if (!params.prompt) {
+            return res.status(400).json({
+              success: false,
+              message: "No prompt provided",
+            });
+          }
+          result = await litMediaAPI.lyrics(params);
+          break;
+        default:
           return res.status(400).json({
             success: false,
-            message: "Missing required parameters: lyrics",
+            error: "Invalid action. Use ?action=create, ?action=status, ?action=lyrics",
           });
-        }
-        result = await litMediaAPI.create(params);
-        break;
-      case "status":
-        if (!params.ids) {
-          return res.status(400).json({
-            success: false,
-            message: "No ids provided",
-          });
-        }
-        result = await litMediaAPI.status(params);
-        break;
-      case "lyrics":
-        if (!params.prompt) {
-          return res.status(400).json({
-            success: false,
-            message: "No prompt provided",
-          });
-        }
-        result = await litMediaAPI.lyrics(params);
-        break;
-      default:
-        return res.status(400).json({
-          success: false,
-          error: "Invalid action. Use ?action=create, ?action=status, ?action=lyrics",
-        });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("LitMedia API Error:", error.message);
+      return res.status(500).json({
+        success: false,
+        error: error.message || "Internal Server Error",
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("LitMedia API Error:", error.message);
-    return res.status(500).json({
-      success: false,
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

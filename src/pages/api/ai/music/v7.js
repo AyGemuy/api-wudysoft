@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import https from "https";
 import SpoofHead from "@/lib/spoof-head";
@@ -135,51 +133,60 @@ class RemusicAI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const reMusic = new RemusicAI();
-  switch (action) {
-    case "create":
-      if (!params.prompt) {
-        return res.status(400).json({
-          message: "No prompt provided",
-        });
-      }
-      try {
-        const song = await reMusic.generateMusic(params);
-        if (!song)
-          return res.status(500).json({
-            error: "Gagal membuat lagu",
+export default {
+  name: "music-v7",
+  aliases: [],
+  description: "Music V7 (sumber: cdn.remusic.ai)",
+  category: "ai",
+  example: "/api/ai/music/v7",
+  required: [],
+  optional: ["action", "prompt", "taskId"],
+  options: { action: ["create", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/v7",
+  async execute({ action, req, res, ...params }) {
+    const reMusic = new RemusicAI();
+    switch (action) {
+      case "create":
+        if (!params.prompt) {
+          return res.status(400).json({
+            message: "No prompt provided",
           });
-        return res.status(200).json(song);
-      } catch (error) {
-        return res.status(500).json({
-          error: error.message,
-        });
-      }
-    case "status":
-      if (!params.taskId) {
-        return res.status(400).json({
-          message: "No taskId provided",
-        });
-      }
-      try {
-        const musicStatus = await reMusic.getTask(params);
-        if (!musicStatus)
+        }
+        try {
+          const song = await reMusic.generateMusic(params);
+          if (!song)
+            return res.status(500).json({
+              error: "Gagal membuat lagu",
+            });
+          return res.status(200).json(song);
+        } catch (error) {
           return res.status(500).json({
-            error: "Gagal mengambil daftar lagu",
+            error: error.message,
           });
-        return res.status(200).json(musicStatus);
-      } catch (error) {
-        return res.status(500).json({
-          error: error.message,
+        }
+      case "status":
+        if (!params.taskId) {
+          return res.status(400).json({
+            message: "No taskId provided",
+          });
+        }
+        try {
+          const musicStatus = await reMusic.getTask(params);
+          if (!musicStatus)
+            return res.status(500).json({
+              error: "Gagal mengambil daftar lagu",
+            });
+          return res.status(200).json(musicStatus);
+        } catch (error) {
+          return res.status(500).json({
+            error: error.message,
+          });
+        }
+      default:
+        return res.status(400).json({
+          error: "Action tidak valid. Gunakan ?action=create atau ?action=status",
         });
-      }
-    default:
-      return res.status(400).json({
-        error: "Action tidak valid. Gunakan ?action=create atau ?action=status",
-      });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    }
+  },
+};

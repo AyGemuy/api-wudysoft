@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Mobinime {
   constructor() {
@@ -153,99 +151,108 @@ class Mobinime {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["home", "list", "genres", "search", "detail", "stream"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          home: "/mobinime?action=home",
-          list: "/mobinime?action=list&type=series&page=0&count=15",
-          genres: "/mobinime?action=genres",
-          search: "/mobinime?action=search&query=naruto&page=0",
-          detail: "/mobinime?action=detail&id=123",
-          stream: "/mobinime?action=stream&anime_id=123&episode_id=456&quality=HD",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new Mobinime();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.home();
-        break;
-      case "list":
-        response = await api.list(params);
-        break;
-      case "genres":
-        response = await api.genres();
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk search.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "detail":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi untuk detail.",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      case "stream":
-        if (!params.anime_id || !params.episode_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'anime_id' dan 'episode_id' wajib diisi untuk stream.",
-          });
-        }
-        response = await api.stream(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "mobinime",
+  aliases: [],
+  description: "Mobinime (sumber: air.vunime.my.id)",
+  category: "anime",
+  example: "/api/anime/mobinime?action=home",
+  required: ["action"],
+  optional: ["query", "id", "anime_id", "episode_id"],
+  options: { action: ["home", "list", "genres", "search", "detail", "stream"] },
+  methods: ["GET", "POST"],
+  path: "/api/anime/mobinime",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["home", "list", "genres", "search", "detail", "stream"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        error: "Server target tidak memberikan respon atau data kosong.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            home: "/mobinime?action=home",
+            list: "/mobinime?action=list&type=series&page=0&count=15",
+            genres: "/mobinime?action=genres",
+            search: "/mobinime?action=search&query=naruto&page=0",
+            detail: "/mobinime?action=detail&id=123",
+            stream: "/mobinime?action=stream&anime_id=123&episode_id=456&quality=HD",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      result: response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new Mobinime();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.home();
+          break;
+        case "list":
+          response = await api.list(params);
+          break;
+        case "genres":
+          response = await api.genres();
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk search.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "detail":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi untuk detail.",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        case "stream":
+          if (!params.anime_id || !params.episode_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'anime_id' dan 'episode_id' wajib diisi untuk stream.",
+            });
+          }
+          response = await api.stream(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          error: "Server target tidak memberikan respon atau data kosong.",
+        });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        result: response,
+      });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

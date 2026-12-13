@@ -1,6 +1,6 @@
 /**
  * Build modern: `npm run build`
- *  1) generate OpenAPI  2) next build (dengan indikator fase)  3) ringkasan ukuran (gzip) & rute terbesar.
+ *  1) next build (dengan indikator fase)  3) ringkasan ukuran (gzip) & rute terbesar.
  * Output Next dibuffer agar rapi; bila gagal, log lengkap ditampilkan. Pakai `npm run build:raw` untuk output asli.
  */
 import { spawn } from "node:child_process";
@@ -140,7 +140,6 @@ const num = (s) => parseFloat(s) * (/MB/.test(s) ? 1024 : 1);
   const t0 = performance.now();
   console.log(`\n  ${bold(vio("◆ Wudysoft"))} ${dim("· build produksi")}\n`);
   try {
-    await step("Generate OpenAPI", () => exec(process.execPath, ["scripts/openapi-gen.mjs"]).then(() => ({})));
     const nextBin = require.resolve("next/dist/bin/next");
     const out = await step("Next.js build", (ctl) =>
       exec(process.execPath, [nextBin, "build"], (l) => {

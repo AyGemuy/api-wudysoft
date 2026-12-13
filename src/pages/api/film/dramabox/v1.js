@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import crypto from "crypto";
 import axios from "axios";
 import { randomUUID as uuid } from "node:crypto";
@@ -357,107 +355,131 @@ class Dramabox {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const availableActions = [
-    "bootstrap",
-    "theater",
-    "recommend",
-    "search",
-    "search_idx",
-    "chapters",
-    "detail",
-    "batch_dl",
-    "browse",
-    "book_detail_v2",
-    "categories",
-    "get_token",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      actions: availableActions,
-    });
-  }
-  const api = new Dramabox();
-  try {
-    let response;
-    switch (action) {
-      case "bootstrap":
-        response = await api.bootstrap();
-        break;
-      case "theater":
-        response = await api.theater(params);
-        break;
-      case "recommend":
-        response = await api.recommend(params);
-        break;
-      case "search":
-        if (!params.keyword) {
-          return res.status(400).json({
-            error: "Parameter 'keyword' wajib diisi.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "search_idx":
-        response = await api.search_idx();
-        break;
-      case "chapters":
-        if (!params.book_id) {
-          return res.status(400).json({
-            error: "Parameter 'book_id' wajib diisi.",
-          });
-        }
-        response = await api.chapters(params);
-        break;
-      case "detail":
-        if (!params.book_id) {
-          return res.status(400).json({
-            error: "Parameter 'book_id' wajib diisi.",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      case "batch_dl":
-        if (!params.book_id || !params.chapter_ids) {
-          return res.status(400).json({
-            error: "Parameter 'book_id' dan 'chapter_ids' wajib diisi.",
-          });
-        }
-        response = await api.batch_dl(params);
-        break;
-      case "browse":
-        response = await api.browse(params);
-        break;
-      case "book_detail_v2":
-        if (!params.book_id) {
-          return res.status(400).json({
-            error: "Parameter 'book_id' wajib diisi.",
-          });
-        }
-        response = await api.book_detail_v2(params);
-        break;
-      case "categories":
-        response = await api.categories(params);
-        break;
-      case "get_token":
-        response = await api.get_token();
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-          valid_actions: availableActions,
-        });
+export default {
+  name: "dramabox-v1",
+  aliases: [],
+  description: "Dramabox V1 (sumber: sapi.dramaboxdb.com)",
+  category: "film",
+  example: "/api/film/dramabox/v1?action=bootstrap",
+  required: ["action"],
+  optional: ["keyword", "book_id", "chapter_ids"],
+  options: {
+    action: [
+      "bootstrap",
+      "theater",
+      "recommend",
+      "search",
+      "search_idx",
+      "chapters",
+      "detail",
+      "batch_dl",
+      "browse",
+      "book_detail_v2",
+      "categories",
+      "get_token",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/film/dramabox/v1",
+  async execute({ action, req, res, ...params }) {
+    const availableActions = [
+      "bootstrap",
+      "theater",
+      "recommend",
+      "search",
+      "search_idx",
+      "chapters",
+      "detail",
+      "batch_dl",
+      "browse",
+      "book_detail_v2",
+      "categories",
+      "get_token",
+    ];
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        actions: availableActions,
+      });
     }
-    return res.status(200).json(response);
-  } catch (err) {
-    console.error(`[FATAL] ${action}:`, err.message);
-    return res.status(500).json({
-      success: false,
-      error: err.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new Dramabox();
+    try {
+      let response;
+      switch (action) {
+        case "bootstrap":
+          response = await api.bootstrap();
+          break;
+        case "theater":
+          response = await api.theater(params);
+          break;
+        case "recommend":
+          response = await api.recommend(params);
+          break;
+        case "search":
+          if (!params.keyword) {
+            return res.status(400).json({
+              error: "Parameter 'keyword' wajib diisi.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "search_idx":
+          response = await api.search_idx();
+          break;
+        case "chapters":
+          if (!params.book_id) {
+            return res.status(400).json({
+              error: "Parameter 'book_id' wajib diisi.",
+            });
+          }
+          response = await api.chapters(params);
+          break;
+        case "detail":
+          if (!params.book_id) {
+            return res.status(400).json({
+              error: "Parameter 'book_id' wajib diisi.",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        case "batch_dl":
+          if (!params.book_id || !params.chapter_ids) {
+            return res.status(400).json({
+              error: "Parameter 'book_id' dan 'chapter_ids' wajib diisi.",
+            });
+          }
+          response = await api.batch_dl(params);
+          break;
+        case "browse":
+          response = await api.browse(params);
+          break;
+        case "book_detail_v2":
+          if (!params.book_id) {
+            return res.status(400).json({
+              error: "Parameter 'book_id' wajib diisi.",
+            });
+          }
+          response = await api.book_detail_v2(params);
+          break;
+        case "categories":
+          response = await api.categories(params);
+          break;
+        case "get_token":
+          response = await api.get_token();
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+            valid_actions: availableActions,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (err) {
+      console.error(`[FATAL] ${action}:`, err.message);
+      return res.status(500).json({
+        success: false,
+        error: err.message,
+      });
+    }
+  },
+};

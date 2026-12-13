@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class SoundInstantsAPI {
   constructor() {
@@ -221,142 +219,164 @@ class SoundInstantsAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = [
-    "trending",
-    "editor_choice",
-    "just_added",
-    "popular",
-    "categories",
-    "category",
-    "detail",
-    "search",
-    "trending_searches",
-    "suggestions",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: [
-          "/?action=trending&country=id&page=1",
-          "/?action=editor_choice&page=1",
-          "/?action=just_added&page=1",
-          "/?action=popular&page=1",
-          "/?action=categories",
-          "/?action=category&id=1&page=1",
-          "/?action=detail&id=12345",
-          "/?action=search&query=anime&page=1",
-          "/?action=trending_searches",
-          "/?action=suggestions&query=anime",
-        ],
-      },
-    });
-  }
-  const api = new SoundInstantsAPI();
-  try {
-    let response;
-    switch (action) {
-      case "trending":
-        response = await api.trending(params);
-        break;
-      case "editor_choice":
-        response = await api.editor_choice(params);
-        break;
-      case "just_added":
-        response = await api.just_added(params);
-        break;
-      case "popular":
-        response = await api.popular(params);
-        break;
-      case "categories":
-        response = await api.categories();
-        break;
-      case "category":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' kategori wajib diisi untuk action 'category'.",
-          });
-        }
-        response = await api.category(params);
-        break;
-      case "detail":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' suara wajib diisi untuk action 'detail'.",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      case "search":
-        if (!params.query && !params.q) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search({
-          ...params,
-          query: params.query || params.q,
-        });
-        break;
-      case "trending_searches":
-        response = await api.trending_searches();
-        break;
-      case "suggestions":
-        if (!params.query && !params.q) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk action 'suggestions'.",
-          });
-        }
-        response = await api.suggestions({
-          ...params,
-          query: params.query || params.q,
-        });
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
-    }
-    if (response && response.error) {
+export default {
+  name: "soundinstants",
+  aliases: [],
+  description: "Soundinstants (sumber: api.soundinstants.com)",
+  category: "sound",
+  example: "/api/sound/soundinstants?action=trending",
+  required: ["action"],
+  optional: ["id", "query", "q"],
+  options: {
+    action: [
+      "trending",
+      "editor_choice",
+      "just_added",
+      "popular",
+      "categories",
+      "category",
+      "detail",
+      "search",
+      "trending_searches",
+      "suggestions",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/sound/soundinstants",
+  async execute({ action, req, res, ...params }) {
+    const validActions = [
+      "trending",
+      "editor_choice",
+      "just_added",
+      "popular",
+      "categories",
+      "category",
+      "detail",
+      "search",
+      "trending_searches",
+      "suggestions",
+    ];
+    if (!action) {
       return res.status(400).json({
         status: false,
-        action: action,
-        error: response.error,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: [
+            "/?action=trending&country=id&page=1",
+            "/?action=editor_choice&page=1",
+            "/?action=just_added&page=1",
+            "/?action=popular&page=1",
+            "/?action=categories",
+            "/?action=category&id=1&page=1",
+            "/?action=detail&id=12345",
+            "/?action=search&query=anime&page=1",
+            "/?action=trending_searches",
+            "/?action=suggestions&query=anime",
+          ],
+        },
       });
     }
-    const formattedData = Array.isArray(response)
-      ? {
-          results: response,
-        }
-      : typeof response === "object" && response !== null
-        ? response
-        : {
-            result: response,
-          };
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...formattedData,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new SoundInstantsAPI();
+    try {
+      let response;
+      switch (action) {
+        case "trending":
+          response = await api.trending(params);
+          break;
+        case "editor_choice":
+          response = await api.editor_choice(params);
+          break;
+        case "just_added":
+          response = await api.just_added(params);
+          break;
+        case "popular":
+          response = await api.popular(params);
+          break;
+        case "categories":
+          response = await api.categories();
+          break;
+        case "category":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' kategori wajib diisi untuk action 'category'.",
+            });
+          }
+          response = await api.category(params);
+          break;
+        case "detail":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' suara wajib diisi untuk action 'detail'.",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        case "search":
+          if (!params.query && !params.q) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search({
+            ...params,
+            query: params.query || params.q,
+          });
+          break;
+        case "trending_searches":
+          response = await api.trending_searches();
+          break;
+        case "suggestions":
+          if (!params.query && !params.q) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk action 'suggestions'.",
+            });
+          }
+          response = await api.suggestions({
+            ...params,
+            query: params.query || params.q,
+          });
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
+          });
+      }
+      if (response && response.error) {
+        return res.status(400).json({
+          status: false,
+          action: action,
+          error: response.error,
+        });
+      }
+      const formattedData = Array.isArray(response)
+        ? {
+            results: response,
+          }
+        : typeof response === "object" && response !== null
+          ? response
+          : {
+              result: response,
+            };
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...formattedData,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

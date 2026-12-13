@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class Search {
@@ -845,112 +843,149 @@ class Search {
     });
   };
 }
-async function handler(req, res) {
-  const { action, query, url, page } = req.method === "GET" ? req.query : req.body;
-  const search = new Search();
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required",
-    });
-  }
-  try {
-    let results;
-    switch (action) {
-      case "tiktok":
-        results = await search.tiktok(query);
-        break;
-      case "sfile":
-        results = await search.sfile(query);
-        break;
-      case "apkmirror":
-        results = await search.apkmirror(query);
-        break;
-      case "musixmatch":
-        results = await search.musixmatch(query);
-        break;
-      case "chord":
-        results = await search.chord(query);
-        break;
-      case "xPanas":
-        results = await search.xPanas(query || "indonesia");
-        break;
-      case "wikiMedia":
-        results = await search.wikiMedia(query);
-        break;
-      case "soundCloude":
-        results = await search.soundCloude(query);
-        break;
-      case "ringTone":
-        results = await search.ringTone(query);
-        break;
-      case "playStore":
-        results = await search.playStore(query);
-        break;
-      case "tixID":
-        results = await search.tixID();
-        break;
-      case "bukaLapak":
-        results = await search.bukaLapak(query);
-        break;
-      case "acaraNow":
-        results = await search.acaraNow();
-        break;
-      case "jadwal_Sepakbola":
-        results = await search.jadwal_Sepakbola();
-        break;
-      case "JadwalTV":
-        results = await search.JadwalTV(query);
-        break;
-      case "Steam":
-        results = await search.Steam(query);
-        break;
-      case "Steam_Detail":
-        results = await search.Steam_Detail(url);
-        break;
-      case "WattPad":
-        results = await search.WattPad(query);
-        break;
-      case "linkWa":
-        results = await search.linkWa(query);
-        break;
-      case "kbbi":
-        results = await search.kbbi(query);
-        break;
-      case "Nomina":
-        results = await search.Nomina(query);
-        break;
-      case "KodePos":
-        results = await search.KodePos(query);
-        break;
-      case "listHero":
-        results = await search.listHero();
-        break;
-      case "hero":
-        results = await search.hero(query);
-        break;
-      case "wallpaperHd":
-        results = await search.wallpaperHd(query, page || 5);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action",
-        });
-    }
-    if (!results) {
-      return res.status(404).json({
-        error: "No results found",
+export default {
+  name: "random",
+  aliases: [],
+  description: "Random (sumber: tikwm.com)",
+  category: "search",
+  example: "/api/search/random?action=tiktok",
+  required: ["action"],
+  optional: ["query", "url", "page"],
+  options: {
+    action: [
+      "tiktok",
+      "sfile",
+      "apkmirror",
+      "musixmatch",
+      "chord",
+      "xPanas",
+      "wikiMedia",
+      "soundCloude",
+      "ringTone",
+      "playStore",
+      "tixID",
+      "bukaLapak",
+      "acaraNow",
+      "jadwal_Sepakbola",
+      "JadwalTV",
+      "Steam",
+      "Steam_Detail",
+      "WattPad",
+      "linkWa",
+      "kbbi",
+      "Nomina",
+      "KodePos",
+      "listHero",
+      "hero",
+      "wallpaperHd",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/search/random",
+  async execute({ action, query, url, page, req, res }) {
+    const search = new Search();
+    if (!action) {
+      return res.status(400).json({
+        error: "Action is required",
       });
     }
-    return res.status(200).json({
-      success: true,
-      results: results,
-    });
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      let results;
+      switch (action) {
+        case "tiktok":
+          results = await search.tiktok(query);
+          break;
+        case "sfile":
+          results = await search.sfile(query);
+          break;
+        case "apkmirror":
+          results = await search.apkmirror(query);
+          break;
+        case "musixmatch":
+          results = await search.musixmatch(query);
+          break;
+        case "chord":
+          results = await search.chord(query);
+          break;
+        case "xPanas":
+          results = await search.xPanas(query || "indonesia");
+          break;
+        case "wikiMedia":
+          results = await search.wikiMedia(query);
+          break;
+        case "soundCloude":
+          results = await search.soundCloude(query);
+          break;
+        case "ringTone":
+          results = await search.ringTone(query);
+          break;
+        case "playStore":
+          results = await search.playStore(query);
+          break;
+        case "tixID":
+          results = await search.tixID();
+          break;
+        case "bukaLapak":
+          results = await search.bukaLapak(query);
+          break;
+        case "acaraNow":
+          results = await search.acaraNow();
+          break;
+        case "jadwal_Sepakbola":
+          results = await search.jadwal_Sepakbola();
+          break;
+        case "JadwalTV":
+          results = await search.JadwalTV(query);
+          break;
+        case "Steam":
+          results = await search.Steam(query);
+          break;
+        case "Steam_Detail":
+          results = await search.Steam_Detail(url);
+          break;
+        case "WattPad":
+          results = await search.WattPad(query);
+          break;
+        case "linkWa":
+          results = await search.linkWa(query);
+          break;
+        case "kbbi":
+          results = await search.kbbi(query);
+          break;
+        case "Nomina":
+          results = await search.Nomina(query);
+          break;
+        case "KodePos":
+          results = await search.KodePos(query);
+          break;
+        case "listHero":
+          results = await search.listHero();
+          break;
+        case "hero":
+          results = await search.hero(query);
+          break;
+        case "wallpaperHd":
+          results = await search.wallpaperHd(query, page || 5);
+          break;
+        default:
+          return res.status(400).json({
+            error: "Invalid action",
+          });
+      }
+      if (!results) {
+        return res.status(404).json({
+          error: "No results found",
+        });
+      }
+      return res.status(200).json({
+        success: true,
+        results: results,
+      });
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

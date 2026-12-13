@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class HyperAgiAgent {
   constructor() {
@@ -125,22 +123,29 @@ class HyperAgiAgent {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "Prompt is required",
-    });
-  }
-  const mossAgent = new HyperAgiAgent();
-  try {
-    const data = await mossAgent.asyncChat(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "mossai",
+  aliases: [],
+  description: "Mossai (sumber: app.hyperagi.network)",
+  category: "ai",
+  example: "/api/ai/mossai?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/mossai",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "Prompt is required",
+      });
+    }
+    const mossAgent = new HyperAgiAgent();
+    try {
+      const data = await mossAgent.asyncChat(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

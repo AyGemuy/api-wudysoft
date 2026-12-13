@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import canvafy from "canvafy";
 import * as cfg from "@/config/api";
 class LevelUpImageGenerator {
@@ -89,23 +87,31 @@ class LevelUpImageGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const levelUpGenerator = new LevelUpImageGenerator();
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    const config = {
-      ...levelUpGenerator.defaultConfig,
-      ...params,
-    };
-    const validatedConfig = levelUpGenerator.validateInputs(config);
-    const levelUpImage = await levelUpGenerator.generateLevelUpImage(validatedConfig);
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(levelUpImage);
-  } catch (error) {
-    return res.status(400).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "canvafy-levelup",
+  aliases: [],
+  description: "Endpoint Canvafy Levelup",
+  category: "canvas",
+  example: "/api/canvas/canvafy/levelup",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/canvas/canvafy/levelup",
+  async execute({ req, res }) {
+    const levelUpGenerator = new LevelUpImageGenerator();
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      const config = {
+        ...levelUpGenerator.defaultConfig,
+        ...params,
+      };
+      const validatedConfig = levelUpGenerator.validateInputs(config);
+      const levelUpImage = await levelUpGenerator.generateLevelUpImage(validatedConfig);
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(levelUpImage);
+    } catch (error) {
+      return res.status(400).json({
+        error: error.message,
+      });
+    }
+  },
+};

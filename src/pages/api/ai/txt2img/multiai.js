@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData } from "formdata-node";
+import { FormData } from "@/utils/form";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
 import * as cheerio from "cheerio";
@@ -157,47 +155,56 @@ class MultiAI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.query;
-  const ai = new MultiAI();
-  if (!action) {
-    return res.status(400).json({
-      error: "Paramenter 'action' diperlukan",
-    });
-  }
-  switch (action) {
-    case "model":
-      try {
-        const models = await ai.getModel();
-        return res.status(200).json({
-          result: models,
-        });
-      } catch (error) {
-        return res.status(500).json({
-          error: error.message,
-        });
-      }
-    case "create":
-      if (!params.prompt) {
-        return res.status(400).json({
-          error: "Paramenter 'prompt' diperlukan",
-        });
-      }
-      try {
-        const image = await ai.createImage(params);
-        return res.status(200).json({
-          result: image,
-        });
-      } catch (error) {
-        return res.status(500).json({
-          error: error.message,
-        });
-      }
-    default:
+export default {
+  name: "txt2img-multiai",
+  aliases: [],
+  description: "Txt2img Multiai (sumber: multi-ai.pro)",
+  category: "ai",
+  example: "/api/ai/txt2img/multiai?action=model",
+  required: ["action"],
+  options: { action: ["model", "create"] },
+  methods: ["GET"],
+  path: "/api/ai/txt2img/multiai",
+  async execute({ req, res }) {
+    const { action, ...params } = req.query;
+    const ai = new MultiAI();
+    if (!action) {
       return res.status(400).json({
-        error: "Aksi tidak valid",
+        error: "Paramenter 'action' diperlukan",
       });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    }
+    switch (action) {
+      case "model":
+        try {
+          const models = await ai.getModel();
+          return res.status(200).json({
+            result: models,
+          });
+        } catch (error) {
+          return res.status(500).json({
+            error: error.message,
+          });
+        }
+      case "create":
+        if (!params.prompt) {
+          return res.status(400).json({
+            error: "Paramenter 'prompt' diperlukan",
+          });
+        }
+        try {
+          const image = await ai.createImage(params);
+          return res.status(200).json({
+            result: image,
+          });
+        } catch (error) {
+          return res.status(500).json({
+            error: error.message,
+          });
+        }
+      default:
+        return res.status(400).json({
+          error: "Aksi tidak valid",
+        });
+    }
+  },
+};

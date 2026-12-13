@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import https from "https";
 import crypto from "crypto";
@@ -393,17 +391,24 @@ class FamilyProAI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  try {
-    const api = new FamilyProAI();
-    const response = await api.generate(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "familypro",
+  aliases: [],
+  description: "Familypro (sumber: familypro.io)",
+  category: "ai",
+  example: "/api/ai/familypro",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/familypro",
+  async execute({ req, res, ...params }) {
+    try {
+      const api = new FamilyProAI();
+      const response = await api.generate(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

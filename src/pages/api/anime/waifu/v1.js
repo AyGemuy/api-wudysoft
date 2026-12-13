@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class WaifuImAPI {
   constructor() {
@@ -120,70 +118,79 @@ class WaifuImAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["tags", "artists", "images", "image_detail"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: [
-          "/?action=tags&pageSize=30",
-          "/?action=artists&page=1",
-          "/?action=images&isNsfw=false&orderBy=Random&pageSize=10",
-          "/?action=image_detail&id=7444",
-        ],
-      },
-    });
-  }
-  const api = new WaifuImAPI();
-  try {
-    let response;
-    switch (action) {
-      case "tags":
-        response = await api.getTags(params);
-        break;
-      case "artists":
-        response = await api.getArtists(params);
-        break;
-      case "images":
-        response = await api.getImages(params);
-        break;
-      case "image_detail":
-        if (!params.id) {
+export default {
+  name: "waifu-v1",
+  aliases: [],
+  description: "Waifu V1 (sumber: api.waifu.im)",
+  category: "anime",
+  example: "/api/anime/waifu/v1?action=tags",
+  required: ["action"],
+  optional: ["id"],
+  options: { action: ["tags", "artists", "images", "image_detail"] },
+  methods: ["GET", "POST"],
+  path: "/api/anime/waifu/v1",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["tags", "artists", "images", "image_detail"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: [
+            "/?action=tags&pageSize=30",
+            "/?action=artists&page=1",
+            "/?action=images&isNsfw=false&orderBy=Random&pageSize=10",
+            "/?action=image_detail&id=7444",
+          ],
+        },
+      });
+    }
+    const api = new WaifuImAPI();
+    try {
+      let response;
+      switch (action) {
+        case "tags":
+          response = await api.getTags(params);
+          break;
+        case "artists":
+          response = await api.getArtists(params);
+          break;
+        case "images":
+          response = await api.getImages(params);
+          break;
+        case "image_detail":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi untuk action 'image_detail'.",
+              example: {
+                id: 7444,
+              },
+            });
+          }
+          response = await api.getImageDetail(params);
+          break;
+        default:
           return res.status(400).json({
             status: false,
-            error: "Parameter 'id' wajib diisi untuk action 'image_detail'.",
-            example: {
-              id: 7444,
-            },
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
           });
-        }
-        response = await api.getImageDetail(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        data: response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server.",
+        error: error.message || "Unknown Error",
+      });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      data: response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

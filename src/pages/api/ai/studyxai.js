@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import fakeUserAgent from "fake-useragent";
 import crypto from "crypto";
 class StudyXAI {
@@ -122,71 +120,103 @@ class StudyXAI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const studyXAI = new StudyXAI();
-  try {
-    let result;
-    switch (action) {
-      case "getShortId":
-        if (!params.paramsText || !params.questionContent) {
+export default {
+  name: "studyxai",
+  aliases: [],
+  description: "Studyxai (sumber: studyxai.vercel.app)",
+  category: "ai",
+  example: "/api/ai/studyxai",
+  required: [],
+  optional: [
+    "action",
+    "paramsText",
+    "questionContent",
+    "modelType",
+    "type",
+    "sourceType",
+    "promptInput",
+    "questionId",
+    "sessionId",
+    "userId",
+    "event",
+    "eventId",
+    "eventType",
+    "paramsS2",
+    "paramsS3",
+    "paramsS4",
+    "paramsType",
+    "askType",
+    "eventSourceType",
+    "eventSourceDetail",
+    "shortId",
+    "qntType",
+  ],
+  options: { action: ["getShortId", "getQuestion", "searchQuestion"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/studyxai",
+  async execute({ action, req, res, ...params }) {
+    const studyXAI = new StudyXAI();
+    try {
+      let result;
+      switch (action) {
+        case "getShortId":
+          if (!params.paramsText || !params.questionContent) {
+            return res.status(400).json({
+              error: "`paramsText` and `questionContent` are required.",
+            });
+          }
+          result = await studyXAI.getShortId(
+            params.paramsText,
+            params.questionContent,
+            params.modelType,
+            params.type,
+            params.sourceType
+          );
+          break;
+        case "getQuestion":
+          if (!params.promptInput || !params.questionId || !params.sessionId || !params.userId) {
+            return res.status(400).json({
+              error: "`promptInput`, `questionId`, `sessionId`, and `userId` are required.",
+            });
+          }
+          result = await studyXAI.getQuestion(
+            params.promptInput,
+            params.questionId,
+            params.sessionId,
+            params.userId,
+            params.modelType,
+            params.event,
+            params.eventId,
+            params.eventType,
+            params.paramsS2,
+            params.paramsS3,
+            params.paramsS4,
+            params.paramsType,
+            params.askType,
+            params.eventSourceType,
+            params.eventSourceDetail
+          );
+          break;
+        case "searchQuestion":
+          if (!params.shortId) {
+            return res.status(400).json({
+              error: "`shortId` is required.",
+            });
+          }
+          result = await studyXAI.searchQuestion(params.shortId, params.qntType);
+          break;
+        default:
           return res.status(400).json({
-            error: "`paramsText` and `questionContent` are required.",
+            error: "Invalid action",
           });
-        }
-        result = await studyXAI.getShortId(
-          params.paramsText,
-          params.questionContent,
-          params.modelType,
-          params.type,
-          params.sourceType
-        );
-        break;
-      case "getQuestion":
-        if (!params.promptInput || !params.questionId || !params.sessionId || !params.userId) {
-          return res.status(400).json({
-            error: "`promptInput`, `questionId`, `sessionId`, and `userId` are required.",
-          });
-        }
-        result = await studyXAI.getQuestion(
-          params.promptInput,
-          params.questionId,
-          params.sessionId,
-          params.userId,
-          params.modelType,
-          params.event,
-          params.eventId,
-          params.eventType,
-          params.paramsS2,
-          params.paramsS3,
-          params.paramsS4,
-          params.paramsType,
-          params.askType,
-          params.eventSourceType,
-          params.eventSourceDetail
-        );
-        break;
-      case "searchQuestion":
-        if (!params.shortId) {
-          return res.status(400).json({
-            error: "`shortId` is required.",
-          });
-        }
-        result = await studyXAI.searchQuestion(params.shortId, params.qntType);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action",
-        });
+      }
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
     }
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

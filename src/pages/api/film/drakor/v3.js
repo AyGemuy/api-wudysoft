@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class DrakorIndo {
@@ -127,29 +125,37 @@ class DrakorIndo {
     }
   }
 }
-async function handler(req, res) {
-  const { action, query, page, url } = req.method === "GET" ? req.query : req.body;
-  const Drakorindo = new DrakorIndo();
-  try {
-    let result;
-    if (action === "search" && query) {
-      result = await Drakorindo.search(query);
-    } else if (action === "ongoing") {
-      result = await Drakorindo.ongoing(page || "1");
-    } else if (action === "detail" && url) {
-      result = await Drakorindo.detail(url);
-    } else {
-      return res.status(400).json({
-        error: "Invalid action or missing query parameter",
+export default {
+  name: "drakor-v3",
+  aliases: [],
+  description: "Drakor V3 (sumber: drakorindo.im)",
+  category: "film",
+  example: "/api/film/drakor/v3",
+  required: [],
+  optional: ["action", "query", "page", "url"],
+  methods: ["GET", "POST"],
+  path: "/api/film/drakor/v3",
+  async execute({ action, query, page, url, req, res }) {
+    const Drakorindo = new DrakorIndo();
+    try {
+      let result;
+      if (action === "search" && query) {
+        result = await Drakorindo.search(query);
+      } else if (action === "ongoing") {
+        result = await Drakorindo.ongoing(page || "1");
+      } else if (action === "detail" && url) {
+        result = await Drakorindo.detail(url);
+      } else {
+        return res.status(400).json({
+          error: "Invalid action or missing query parameter",
+        });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        error: "An error occurred while fetching data",
       });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      error: "An error occurred while fetching data",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

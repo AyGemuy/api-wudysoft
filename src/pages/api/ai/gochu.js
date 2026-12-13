@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import * as cf from "@/config/api";
@@ -413,72 +411,81 @@ class GochuAI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
-  const validActions = ["character", "chat"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          character: "/?action=character&type=anime&state=YOUR_STATE_B64",
-          character_women: "/?action=character&type=woman",
-          character_men: "/?action=character&type=man",
-          chat: "/?action=chat&prompt=Hello+there&char_id=50&state=YOUR_STATE_B64",
-          chat_with_media:
-            "/?action=chat&prompt=Describe+this&char_id=50&media=https://picsum.photos/300/300&state=YOUR_STATE_B64",
+export default {
+  name: "gochu",
+  aliases: [],
+  description: "Gochu (sumber: gochu.ai)",
+  category: "ai",
+  example: "/api/ai/gochu?action=character",
+  required: ["action"],
+  options: { action: ["character", "characters", "chat"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/gochu",
+  async execute({ req, res }) {
+    const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
+    const validActions = ["character", "chat"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            character: "/?action=character&type=anime&state=YOUR_STATE_B64",
+            character_women: "/?action=character&type=woman",
+            character_men: "/?action=character&type=man",
+            chat: "/?action=chat&prompt=Hello+there&char_id=50&state=YOUR_STATE_B64",
+            chat_with_media:
+              "/?action=chat&prompt=Describe+this&char_id=50&media=https://picsum.photos/300/300&state=YOUR_STATE_B64",
+          },
         },
-      },
-    });
-  }
-  const api = new GochuAI();
-  try {
-    let response;
-    switch (action) {
-      case "character":
-      case "characters":
-        response = await api.character(params);
-        break;
-      case "chat":
-        if (!params.prompt && !params.media) {
+      });
+    }
+    const api = new GochuAI();
+    try {
+      let response;
+      switch (action) {
+        case "character":
+        case "characters":
+          response = await api.character(params);
+          break;
+        case "chat":
+          if (!params.prompt && !params.media) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' atau 'media' wajib diisi untuk action 'chat'.",
+            });
+          }
+          response = await api.chat(params);
+          break;
+        default:
           return res.status(400).json({
             status: false,
-            error: "Parameter 'prompt' atau 'media' wajib diisi untuk action 'chat'.",
+            error: `Action tidak valid: '${action}'.`,
+            valid_actions: validActions,
           });
-        }
-        response = await api.chat(params);
-        break;
-      default:
-        return res.status(400).json({
+      }
+      if (response && response.status === false) {
+        return res.status(500).json({
           status: false,
-          error: `Action tidak valid: '${action}'.`,
-          valid_actions: validActions,
+          action: action,
+          error: response.error || response.result?.error || "Gagal memproses request internal API.",
+          state: response.state || null,
         });
-    }
-    if (response && response.status === false) {
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
       return res.status(500).json({
         status: false,
         action: action,
-        error: response.error || response.result?.error || "Gagal memproses request internal API.",
-        state: response.state || null,
+        error: error?.message || "Terjadi kesalahan internal pada server.",
       });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      action: action,
-      error: error?.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

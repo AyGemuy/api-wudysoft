@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class LapanFont {
@@ -64,41 +62,49 @@ class LapanFont {
     }
   }
 }
-async function handler(req, res) {
-  const { method, query } = req;
-  const lapanFont = new LapanFont();
-  try {
-    if (method === "GET") {
-      const { action, q, page, url } = query;
-      if (action === "search") {
-        if (!q)
-          return res.status(400).json({
-            error: "Query is required",
-          });
-        const result = await lapanFont.search(q, page || "1");
-        return res.status(200).json(result);
+export default {
+  name: "font-v4",
+  aliases: [],
+  description: "Font V4 (sumber: 8font.com)",
+  category: "search",
+  example: "/api/search/font/v4",
+  required: [],
+  methods: ["GET"],
+  path: "/api/search/font/v4",
+  async execute({ req, res }) {
+    const { method, query } = req;
+    const lapanFont = new LapanFont();
+    try {
+      if (method === "GET") {
+        const { action, q, page, url } = query;
+        if (action === "search") {
+          if (!q)
+            return res.status(400).json({
+              error: "Query is required",
+            });
+          const result = await lapanFont.search(q, page || "1");
+          return res.status(200).json(result);
+        }
+        if (action === "detail") {
+          if (!url)
+            return res.status(400).json({
+              error: "URL is required",
+            });
+          const result = await lapanFont.detail(url);
+          return res.status(200).json(result);
+        }
+        return res.status(400).json({
+          error: "Invalid action",
+        });
       }
-      if (action === "detail") {
-        if (!url)
-          return res.status(400).json({
-            error: "URL is required",
-          });
-        const result = await lapanFont.detail(url);
-        return res.status(200).json(result);
-      }
-      return res.status(400).json({
-        error: "Invalid action",
+      return res.status(405).json({
+        error: "Method not allowed",
+      });
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        error: "Internal Server Error",
       });
     }
-    return res.status(405).json({
-      error: "Method not allowed",
-    });
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

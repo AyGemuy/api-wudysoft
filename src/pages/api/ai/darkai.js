@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 const AVAILABLE_MODELS = ["llama-3-70b", "llama-3-405b", "gpt-3.5-turbo", "gpt-4o"];
 const extractData = (input) => {
   return input
@@ -50,16 +48,23 @@ async function Chat(prompt, model) {
     throw error;
   }
 }
-async function handler(req, res) {
-  const { prompt, model } = req.method === "GET" ? req.query : req.body;
-  if (!prompt || !model)
-    return res.status(400).json({
-      message: "No prompt/model provided",
+export default {
+  name: "darkai",
+  aliases: [],
+  description: "Darkai (sumber: darkai.foundation)",
+  category: "ai",
+  example: "/api/ai/darkai?prompt=halo&model=test",
+  required: ["prompt", "model"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/darkai",
+  async execute({ prompt, model, req, res }) {
+    if (!prompt || !model)
+      return res.status(400).json({
+        message: "No prompt/model provided",
+      });
+    const result = await Chat(prompt, model);
+    return res.status(200).json({
+      result: typeof result === "object" ? result : result,
     });
-  const result = await Chat(prompt, model);
-  return res.status(200).json({
-    result: typeof result === "object" ? result : result,
-  });
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

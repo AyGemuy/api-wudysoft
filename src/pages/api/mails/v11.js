@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
@@ -133,61 +131,70 @@ class AnonymMailClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const client = new AnonymMailClient();
-  try {
-    switch (action) {
-      case "list":
-        try {
-          const domains = await client.getDomains();
-          return res.status(200).json(domains);
-        } catch (error) {
-          console.error("API List Domains Error:", error.message);
-          return res.status(500).json({
-            error: "Gagal mengambil daftar domain.",
-            details: error.message,
-          });
-        }
-      case "create":
-        try {
-          const newData = await client.create(params);
-          return res.status(200).json(newData);
-        } catch (error) {
-          console.error("API Create Email Error:", error.message);
-          return res.status(500).json({
-            error: "Gagal membuat email.",
-            details: error.message,
-          });
-        }
-      case "message":
-        if (!params.email) {
+export default {
+  name: "v11",
+  aliases: [],
+  description: "V11 (sumber: anonymmail.net)",
+  category: "mails",
+  example: "/api/mails/v11",
+  required: [],
+  optional: ["action", "email"],
+  options: { action: ["list", "create", "message"] },
+  methods: ["GET", "POST"],
+  path: "/api/mails/v11",
+  async execute({ action, req, res, ...params }) {
+    const client = new AnonymMailClient();
+    try {
+      switch (action) {
+        case "list":
+          try {
+            const domains = await client.getDomains();
+            return res.status(200).json(domains);
+          } catch (error) {
+            console.error("API List Domains Error:", error.message);
+            return res.status(500).json({
+              error: "Gagal mengambil daftar domain.",
+              details: error.message,
+            });
+          }
+        case "create":
+          try {
+            const newData = await client.create(params);
+            return res.status(200).json(newData);
+          } catch (error) {
+            console.error("API Create Email Error:", error.message);
+            return res.status(500).json({
+              error: "Gagal membuat email.",
+              details: error.message,
+            });
+          }
+        case "message":
+          if (!params.email) {
+            return res.status(400).json({
+              error: "Missing 'email' parameter. Example: { email: 'example@mail.com' }",
+            });
+          }
+          try {
+            const messages = await client.message(params);
+            return res.status(200).json(messages);
+          } catch (error) {
+            console.error("API Get Messages Error:", error.message);
+            return res.status(500).json({
+              error: "Gagal mengambil pesan.",
+              details: error.message,
+            });
+          }
+        default:
           return res.status(400).json({
-            error: "Missing 'email' parameter. Example: { email: 'example@mail.com' }",
+            error: "Tindakan tidak valid. Gunakan 'list', 'create', atau 'message'.",
           });
-        }
-        try {
-          const messages = await client.message(params);
-          return res.status(200).json(messages);
-        } catch (error) {
-          console.error("API Get Messages Error:", error.message);
-          return res.status(500).json({
-            error: "Gagal mengambil pesan.",
-            details: error.message,
-          });
-        }
-      default:
-        return res.status(400).json({
-          error: "Tindakan tidak valid. Gunakan 'list', 'create', atau 'message'.",
-        });
+      }
+    } catch (error) {
+      console.error("Internal Server Error in API handler:", error.message);
+      return res.status(500).json({
+        error: "Kesalahan Server Internal",
+        details: error.message,
+      });
     }
-  } catch (error) {
-    console.error("Internal Server Error in API handler:", error.message);
-    return res.status(500).json({
-      error: "Kesalahan Server Internal",
-      details: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

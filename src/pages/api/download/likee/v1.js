@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class LikeeDownloader {
   constructor() {
@@ -51,26 +49,33 @@ class LikeeDownloader {
     }
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "URL parameter is required",
-    });
-  }
-  try {
-    const downloader = new LikeeDownloader();
-    const result = await downloader.getLinks(url);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    console.error("Error:", error);
-    res.status(500).json({
-      status: false,
-      error: "Failed to process the URL",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "likee-v1",
+  aliases: [],
+  description: "Likee V1 (sumber: likeedownloader.com)",
+  category: "download",
+  example: "/api/download/likee/v1?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/likee/v1",
+  async execute({ url, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "URL parameter is required",
+      });
+    }
+    try {
+      const downloader = new LikeeDownloader();
+      const result = await downloader.getLinks(url);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      console.error("Error:", error);
+      res.status(500).json({
+        status: false,
+        error: "Failed to process the URL",
+      });
+    }
+  },
+};

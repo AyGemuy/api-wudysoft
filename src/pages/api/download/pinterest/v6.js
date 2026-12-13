@@ -1,10 +1,7 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
-import { FormData } from "formdata-node";
 class SnapInstaExtractor {
   constructor() {
     this.baseUrl = "https://snap-insta.app";
@@ -70,22 +67,29 @@ class SnapInstaExtractor {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.url) {
-    return res.status(400).json({
-      error: "Url is required",
-    });
-  }
-  const extractor = new SnapInstaExtractor();
-  try {
-    const data = await extractor.fetch(params.url);
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "pinterest-v6",
+  aliases: [],
+  description: "Pinterest V6 (sumber: snap-insta.app)",
+  category: "download",
+  example: "/api/download/pinterest/v6?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/pinterest/v6",
+  async execute({ url, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "Url is required",
+      });
+    }
+    const extractor = new SnapInstaExtractor();
+    try {
+      const data = await extractor.fetch(url);
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

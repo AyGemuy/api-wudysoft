@@ -1,7 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
-import fetch from "node-fetch";
-import { FormData, Blob } from "formdata-node";
 import { fileTypeFromBuffer } from "file-type";
 class IlovePDF {
   constructor(publicKey = "project_public_c14b91af1ac4799b1f229e682d664154_x5xfs2fff307d4bde7d8b8b6bef3a0f2a9391") {
@@ -137,50 +133,59 @@ class IlovePDF {
     }
   }
 }
-async function handler(req, res) {
-  const ilovePdf = new IlovePDF();
-  if (req.method === "POST") {
-    try {
-      const { tool, payload } = req.body;
-      const mediaBuffer = req.body.file;
-      if (!mediaBuffer || !tool) {
-        return res.status(400).json({
-          error: "Missing required parameters",
+export default {
+  name: "ilovepdf",
+  aliases: [],
+  description: "Ilovepdf (sumber: api.ilovepdf.com)",
+  category: "tools",
+  example: "/api/tools/ilovepdf",
+  required: [],
+  optional: ["file"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/ilovepdf",
+  async execute({ req, res }) {
+    const ilovePdf = new IlovePDF();
+    if (req.method === "POST") {
+      try {
+        const { tool, payload } = req.body;
+        const mediaBuffer = req.body.file;
+        if (!mediaBuffer || !tool) {
+          return res.status(400).json({
+            error: "Missing required parameters",
+          });
+        }
+        const { processResult, fileBuffer } = await ilovePdf.process(mediaBuffer, tool, payload);
+        const fileType = await fileTypeFromBuffer(fileBuffer);
+        const contentType = fileType?.mime || "application/octet-stream";
+        return res.status(200).setHeader("Content-Type", contentType).send(fileBuffer);
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to process the file",
         });
       }
-      const { processResult, fileBuffer } = await ilovePdf.process(mediaBuffer, tool, payload);
-      const fileType = await fileTypeFromBuffer(fileBuffer);
-      const contentType = fileType?.mime || "application/octet-stream";
-      return res.status(200).setHeader("Content-Type", contentType).send(fileBuffer);
-    } catch (error) {
-      res.status(500).json({
-        error: "Failed to process the file",
-      });
-    }
-  } else if (req.method === "GET") {
-    try {
-      const { tool, url, ...payload } = req.method === "GET" ? req.query : req.body;
-      if (!url || !tool) {
-        return res.status(400).json({
-          error: "Missing required parameters",
+    } else if (req.method === "GET") {
+      try {
+        const { tool, url, ...payload } = req.method === "GET" ? req.query : req.body;
+        if (!url || !tool) {
+          return res.status(400).json({
+            error: "Missing required parameters",
+          });
+        }
+        const fileResponse = await fetch(url);
+        const mediaBuffer = Buffer.from(await fileResponse.arrayBuffer());
+        const { processResult, fileBuffer } = await ilovePdf.process(mediaBuffer, tool, payload);
+        const fileType = await fileTypeFromBuffer(fileBuffer);
+        const contentType = fileType?.mime || "application/octet-stream";
+        return res.status(200).setHeader("Content-Type", contentType).send(fileBuffer);
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to download or process the file",
         });
       }
-      const fileResponse = await fetch(url);
-      const mediaBuffer = Buffer.from(await fileResponse.arrayBuffer());
-      const { processResult, fileBuffer } = await ilovePdf.process(mediaBuffer, tool, payload);
-      const fileType = await fileTypeFromBuffer(fileBuffer);
-      const contentType = fileType?.mime || "application/octet-stream";
-      return res.status(200).setHeader("Content-Type", contentType).send(fileBuffer);
-    } catch (error) {
-      res.status(500).json({
-        error: "Failed to download or process the file",
+    } else {
+      res.status(405).json({
+        error: "Method Not Allowed",
       });
     }
-  } else {
-    res.status(405).json({
-      error: "Method Not Allowed",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class TTSave {
@@ -107,39 +105,47 @@ class TTSave {
     };
   }
 }
-async function handler(req, res) {
-  const { method } = req;
-  const { url: link, type = "video" } = method === "GET" ? req.query : req.body;
-  if (!link)
-    return res.status(400).json({
-      error: "Missing url parameter",
-    });
-  try {
-    const ttsave = new TTSave();
-    let result;
-    switch (type) {
-      case "video":
-        result = await ttsave.video(link);
-        break;
-      case "mp3":
-        result = await ttsave.mp3(link);
-        break;
-      case "slide":
-        result = await ttsave.slide(link);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid type. Use video, mp3, or slide",
-        });
+export default {
+  name: "tiktok-v7",
+  aliases: [],
+  description: "Tiktok V7 (sumber: ttsave.app)",
+  category: "download",
+  example: "/api/download/tiktok/v7?link=https%3A%2F%2Fexample.com",
+  required: ["link"],
+  methods: ["GET", "POST"],
+  path: "/api/download/tiktok/v7",
+  async execute({ req, res }) {
+    const { method } = req;
+    const { url: link, type = "video" } = method === "GET" ? req.query : req.body;
+    if (!link)
+      return res.status(400).json({
+        error: "Missing url parameter",
+      });
+    try {
+      const ttsave = new TTSave();
+      let result;
+      switch (type) {
+        case "video":
+          result = await ttsave.video(link);
+          break;
+        case "mp3":
+          result = await ttsave.mp3(link);
+          break;
+        case "slide":
+          result = await ttsave.slide(link);
+          break;
+        default:
+          return res.status(400).json({
+            error: "Invalid type. Use video, mp3, or slide",
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        error: "Internal Server Error",
+        message: error.message,
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      error: "Internal Server Error",
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

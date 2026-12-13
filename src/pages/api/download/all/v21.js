@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import CryptoJS from "crypto-js";
@@ -97,22 +95,30 @@ class GlitXCore {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    if (!params.url) {
-      return res.status(400).json({
-        error: 'Paramenter "url" wajib diisi.',
+export default {
+  name: "all-v21",
+  aliases: [],
+  description: "All V21 (sumber: glitx.com)",
+  category: "download",
+  example: "/api/download/all/v21",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/all/v21",
+  async execute({ req, res }) {
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      if (!params.url) {
+        return res.status(400).json({
+          error: 'Paramenter "url" wajib diisi.',
+        });
+      }
+      const glx = new GlitXCore();
+      const result = await glx.getInfo(params);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
     }
-    const glx = new GlitXCore();
-    const result = await glx.getInfo(params);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

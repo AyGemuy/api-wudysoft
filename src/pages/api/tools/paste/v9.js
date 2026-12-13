@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { wrapper } from "axios-cookiejar-support";
@@ -95,52 +93,61 @@ class Katbin {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "create | raw",
-      },
-    });
-  }
-  const scraper = new Katbin();
-  try {
-    let result;
-    switch (action) {
-      case "create":
-        if (!params.content) {
-          return res.status(400).json({
-            error: `Missing required field: content (required for ${action})`,
-          });
-        }
-        result = await scraper.create(params);
-        break;
-      case "raw":
-        if (!params.id) {
-          return res.status(400).json({
-            error: `Missing required field: id (required for ${action})`,
-          });
-        }
-        result = await scraper.raw(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: create | raw`,
-        });
-    }
-    if (!result) {
-      return res.status(500).json({
-        error: "Operation failed or returned null",
+export default {
+  name: "paste-v9",
+  aliases: [],
+  description: "Paste V9 (sumber: katb.in)",
+  category: "tools",
+  example: "/api/tools/paste/v9?action=create",
+  required: ["action"],
+  optional: ["content", "id"],
+  options: { action: ["create", "raw"] },
+  methods: ["GET", "POST"],
+  path: "/api/tools/paste/v9",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "create | raw",
+        },
       });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const scraper = new Katbin();
+    try {
+      let result;
+      switch (action) {
+        case "create":
+          if (!params.content) {
+            return res.status(400).json({
+              error: `Missing required field: content (required for ${action})`,
+            });
+          }
+          result = await scraper.create(params);
+          break;
+        case "raw":
+          if (!params.id) {
+            return res.status(400).json({
+              error: `Missing required field: id (required for ${action})`,
+            });
+          }
+          result = await scraper.raw(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: create | raw`,
+          });
+      }
+      if (!result) {
+        return res.status(500).json({
+          error: "Operation failed or returned null",
+        });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

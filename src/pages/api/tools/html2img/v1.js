@@ -1,8 +1,6 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 class HtmlToImg {
   constructor() {
     this.url = `https://${cfg.DOMAIN_URL}/api/tools/playwright`;
@@ -80,25 +78,33 @@ class HtmlToImg {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    if (!params.html) {
-      return res.status(400).json({
-        error: "Missing 'html' parameter",
+export default {
+  name: "html2img-v1",
+  aliases: [],
+  description: "Endpoint Html2img V1",
+  category: "tools",
+  example: "/api/tools/html2img/v1",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/tools/html2img/v1",
+  async execute({ req, res }) {
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      if (!params.html) {
+        return res.status(400).json({
+          error: "Missing 'html' parameter",
+        });
+      }
+      const playwrightService = new HtmlToImg();
+      const imageBuffer = await playwrightService.execute_run(params);
+      const imageUrl = await playwrightService.uploadImage(imageBuffer);
+      return res.status(200).json({
+        url: imageUrl,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
       });
     }
-    const playwrightService = new HtmlToImg();
-    const imageBuffer = await playwrightService.execute_run(params);
-    const imageUrl = await playwrightService.uploadImage(imageBuffer);
-    return res.status(200).json({
-      url: imageUrl,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

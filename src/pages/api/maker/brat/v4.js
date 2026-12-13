@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
 const runPlaywrightCode = async (code) => {
@@ -66,24 +64,32 @@ const bratMaker = async (text, { scale = 0.3, scaleX = 0.6, lqSize = 150, fullSi
     throw error;
   }
 };
-async function handler(req, res) {
-  const { method } = req;
-  const { text = "Brat", ...options } = method === "GET" ? req.query : req.body;
-  if (!text) {
-    return res.status(400).json({
-      error: "Text parameter is required",
-    });
-  }
-  try {
-    const imageBuffer = await bratMaker(text, options);
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(imageBuffer);
-  } catch (error) {
-    console.error("Handler error:", error);
-    res.status(500).json({
-      error: "API Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "brat-v4",
+  aliases: [],
+  description: "Brat V4 (sumber: sheeptester.github.io)",
+  category: "maker",
+  example: "/api/maker/brat/v4?text=halo",
+  required: ["text"],
+  methods: ["GET", "POST"],
+  path: "/api/maker/brat/v4",
+  async execute({ req, res }) {
+    const { method } = req;
+    const { text = "Brat", ...options } = method === "GET" ? req.query : req.body;
+    if (!text) {
+      return res.status(400).json({
+        error: "Text parameter is required",
+      });
+    }
+    try {
+      const imageBuffer = await bratMaker(text, options);
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(imageBuffer);
+    } catch (error) {
+      console.error("Handler error:", error);
+      res.status(500).json({
+        error: "API Error",
+      });
+    }
+  },
+};

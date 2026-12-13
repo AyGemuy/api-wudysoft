@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 async function traffic123(url) {
   try {
@@ -57,44 +55,52 @@ async function trafficuser(url) {
     throw new Error(`Error bypassing trafficuser URL: ${error.message}`);
   }
 }
-async function handler(req, res) {
-  const { url, type = "linkvertise" } = req.query;
-  if (!url) {
-    return res.status(400).json({
-      error: "URL is required",
-    });
-  }
-  try {
-    let result;
-    switch (type) {
-      case "traffic123":
-        result = await traffic123(url);
-        break;
-      case "link68":
-        result = await link68(url);
-        break;
-      case "laymangay":
-        result = await laymangay(url);
-        break;
-      case "linkvertise":
-        result = await linkvertise(url);
-        break;
-      case "trafficuser":
-        result = await trafficuser(url);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid type",
-        });
+export default {
+  name: "web-bypass-v2",
+  aliases: [],
+  description: "Web Bypass V2 (sumber: traffic123.net)",
+  category: "tools",
+  example: "/api/tools/web/bypass/v2?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET"],
+  path: "/api/tools/web/bypass/v2",
+  async execute({ req, res }) {
+    const { url, type = "linkvertise" } = req.query;
+    if (!url) {
+      return res.status(400).json({
+        error: "URL is required",
+      });
     }
-    return res.status(200).json({
-      password: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      let result;
+      switch (type) {
+        case "traffic123":
+          result = await traffic123(url);
+          break;
+        case "link68":
+          result = await link68(url);
+          break;
+        case "laymangay":
+          result = await laymangay(url);
+          break;
+        case "linkvertise":
+          result = await linkvertise(url);
+          break;
+        case "trafficuser":
+          result = await trafficuser(url);
+          break;
+        default:
+          return res.status(400).json({
+            error: "Invalid type",
+          });
+      }
+      return res.status(200).json({
+        password: result,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

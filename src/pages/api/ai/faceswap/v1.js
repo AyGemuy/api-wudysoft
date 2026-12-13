@@ -1,8 +1,4 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
-import { FormData, Blob } from "formdata-node";
 import { fileTypeFromBuffer } from "file-type";
-import fetch from "node-fetch";
 class FaceSwapClient {
   constructor() {
     this.headers = {
@@ -108,22 +104,29 @@ class FaceSwapClient {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.source || !params.target) {
-    return res.status(400).json({
-      error: "source and target images are required",
-    });
-  }
-  try {
-    const api = new FaceSwapClient();
-    const response = await api.generate(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "faceswap-v1",
+  aliases: [],
+  description: "Faceswap V1 (sumber: aifaceswap.io)",
+  category: "ai",
+  example: "/api/ai/faceswap/v1?source=test&target=test",
+  required: ["source", "target"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/faceswap/v1",
+  async execute({ req, res, ...params }) {
+    if (!params.source || !params.target) {
+      return res.status(400).json({
+        error: "source and target images are required",
+      });
+    }
+    try {
+      const api = new FaceSwapClient();
+      const response = await api.generate(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

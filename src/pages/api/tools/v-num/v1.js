@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class LubanSMS {
   constructor() {
@@ -242,53 +240,62 @@ class LubanSMS {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      success: false,
-      error: "Paramenter 'action' diperlukan.",
-      allowed_actions: ["create", "message"],
-    });
-  }
-  const luban = new LubanSMS();
-  try {
-    let result;
-    switch (action) {
-      case "create":
-        if (!params.country) {
-          return res.status(400).json({
-            success: false,
-            error: `Paramenter 'country' diperlukan untuk aksi '${action}'.`,
-          });
-        }
-        result = await luban[action](params);
-        break;
-      case "message":
-        if (!params.country || !params.number) {
-          return res.status(400).json({
-            success: false,
-            error: `Paramenter 'country' dan 'number' diperlukan untuk aksi '${action}'.`,
-          });
-        }
-        result = await luban[action](params);
-        break;
-      default:
-        return res.status(400).json({
-          success: false,
-          error: `Aksi tidak valid: '${action}'. Aksi yang diizinkan: 'create' | 'message'.`,
-        });
+export default {
+  name: "v-num-v1",
+  aliases: [],
+  description: "V Num V1 (sumber: lubansms.com)",
+  category: "tools",
+  example: "/api/tools/v-num/v1?action=create",
+  required: ["action"],
+  optional: ["country", "number"],
+  options: { action: ["create", "message"] },
+  methods: ["GET", "POST"],
+  path: "/api/tools/v-num/v1",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        success: false,
+        error: "Paramenter 'action' diperlukan.",
+        allowed_actions: ["create", "message"],
+      });
     }
-    return res.status(result.code).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      code: 500,
-      result: {
-        error: `Terjadi error saat memproses permintaan: ${error.message}`,
-      },
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const luban = new LubanSMS();
+    try {
+      let result;
+      switch (action) {
+        case "create":
+          if (!params.country) {
+            return res.status(400).json({
+              success: false,
+              error: `Paramenter 'country' diperlukan untuk aksi '${action}'.`,
+            });
+          }
+          result = await luban[action](params);
+          break;
+        case "message":
+          if (!params.country || !params.number) {
+            return res.status(400).json({
+              success: false,
+              error: `Paramenter 'country' dan 'number' diperlukan untuk aksi '${action}'.`,
+            });
+          }
+          result = await luban[action](params);
+          break;
+        default:
+          return res.status(400).json({
+            success: false,
+            error: `Aksi tidak valid: '${action}'. Aksi yang diizinkan: 'create' | 'message'.`,
+          });
+      }
+      return res.status(result.code).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        code: 500,
+        result: {
+          error: `Terjadi error saat memproses permintaan: ${error.message}`,
+        },
+      });
+    }
+  },
+};

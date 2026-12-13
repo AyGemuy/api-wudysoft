@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class IDN {
   constructor() {
@@ -1142,394 +1140,440 @@ class IDN {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = [
-    "get_streams",
-    "stream_detail",
-    "search_it",
-    "get_news",
-    "f_profile",
-    "f_streams",
-    "f_headline",
-    "f_related",
-    "f_top_all",
-    "f_top_slug",
-    "f_lives",
-    "f_plus",
-    "f_categories",
-    "detailed",
-    "search",
-    "rec_article",
-    "rec_quiz",
-    "search_country",
-    "search_province",
-    "search_city",
-    "live_categories",
-    "create_room",
-    "end_live",
-    "live_room",
-    "live_stat",
-    "live_rooms",
-    "refresh_entity",
-    "scheduled_lives",
-    "share_live",
-    "start_live",
-    "streamer_entity",
-    "toggle_reminder",
-    "delete_live",
-    "articles_legacy",
-    "articles",
-    "quizzes",
-    "highlights",
-    "topics",
-    "save_topic",
-    "article",
-    "inc_view",
-    "inc_share",
-    "non_crawled_article",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          get_streams: "/idn?action=get_streams",
-          stream_detail: "/idn?action=stream_detail&slug=example",
-          search_it: "/idn?action=search_it&q=keyword",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const idn = new IDN();
-  try {
-    let response;
-    switch (action) {
-      case "get_streams":
-        response = await idn.get_streams(params);
-        break;
-      case "stream_detail":
-        if (!params.slug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'slug' wajib diisi untuk stream_detail.",
-          });
-        }
-        response = await idn.stream_detail(params);
-        break;
-      case "search_it":
-        if (!params.q) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'q' wajib diisi untuk search_it.",
-          });
-        }
-        response = await idn.search_it(params);
-        break;
-      case "get_news":
-        response = await idn.get_news(params);
-        break;
-      case "f_profile":
-        if (!params.username) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'username' wajib diisi untuk f_profile.",
-          });
-        }
-        response = await idn.f_profile(params);
-        break;
-      case "f_streams":
-        response = await idn.f_streams(params);
-        break;
-      case "f_headline":
-        response = await idn.f_headline(params);
-        break;
-      case "f_related":
-        if (!params.slug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'slug' wajib diisi untuk f_related.",
-          });
-        }
-        response = await idn.f_related(params);
-        break;
-      case "f_top_all":
-        if (!params.uuidStreamer) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'uuidStreamer' wajib diisi untuk f_top_all.",
-          });
-        }
-        response = await idn.f_top_all(params);
-        break;
-      case "f_top_slug":
-        if (!params.slug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'slug' wajib diisi untuk f_top_slug.",
-          });
-        }
-        response = await idn.f_top_slug(params);
-        break;
-      case "f_lives":
-        if (!params.uuid) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'uuid' wajib diisi untuk f_lives.",
-          });
-        }
-        response = await idn.f_lives(params);
-        break;
-      case "f_plus":
-        response = await idn.f_plus(params);
-        break;
-      case "f_categories":
-        response = await idn.f_categories(params);
-        break;
-      case "detailed":
-        if (!params.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk detailed.",
-          });
-        }
-        response = await idn.detailed(params);
-        break;
-      case "search":
-        if (!params.type || !params.keyword) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'type' dan 'keyword' wajib diisi untuk search.",
-          });
-        }
-        response = await idn.search(params);
-        break;
-      case "rec_article":
-        response = await idn.rec_article(params);
-        break;
-      case "rec_quiz":
-        response = await idn.rec_quiz(params);
-        break;
-      case "search_country":
-        if (!params.country) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'country' wajib diisi untuk search_country.",
-          });
-        }
-        response = await idn.search_country(params);
-        break;
-      case "search_province":
-        if (!params.province || !params.countrySlug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'province' dan 'countrySlug' wajib diisi untuk search_province.",
-          });
-        }
-        response = await idn.search_province(params);
-        break;
-      case "search_city":
-        if (!params.city || !params.provinceSlug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'city' dan 'provinceSlug' wajib diisi untuk search_city.",
-          });
-        }
-        response = await idn.search_city(params);
-        break;
-      case "live_categories":
-        response = await idn.live_categories(params);
-        break;
-      case "create_room":
-        if (!params.title || !params.category) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'title' dan 'category' wajib diisi untuk create_room.",
-          });
-        }
-        response = await idn.create_room(params);
-        break;
-      case "end_live":
-        if (!params.slug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'slug' wajib diisi untuk end_live.",
-          });
-        }
-        response = await idn.end_live(params);
-        break;
-      case "live_room":
-        if (!params.slug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'slug' wajib diisi untuk live_room.",
-          });
-        }
-        response = await idn.live_room(params);
-        break;
-      case "live_stat":
-        if (!params.slug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'slug' wajib diisi untuk live_stat.",
-          });
-        }
-        response = await idn.live_stat(params);
-        break;
-      case "live_rooms":
-        response = await idn.live_rooms(params);
-        break;
-      case "refresh_entity":
-        response = await idn.refresh_entity(params);
-        break;
-      case "scheduled_lives":
-        response = await idn.scheduled_lives(params);
-        break;
-      case "share_live":
-        if (!params.slug || !params.platformShare) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'slug' dan 'platformShare' wajib diisi untuk share_live.",
-          });
-        }
-        response = await idn.share_live(params);
-        break;
-      case "start_live":
-        if (!params.slug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'slug' wajib diisi untuk start_live.",
-          });
-        }
-        response = await idn.start_live(params);
-        break;
-      case "streamer_entity":
-        response = await idn.streamer_entity(params);
-        break;
-      case "toggle_reminder":
-        if (!params.slug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'slug' wajib diisi untuk toggle_reminder.",
-          });
-        }
-        response = await idn.toggle_reminder(params);
-        break;
-      case "delete_live":
-        if (!params.slug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'slug' wajib diisi untuk delete_live.",
-          });
-        }
-        response = await idn.delete_live(params);
-        break;
-      case "articles_legacy":
-        if (!params.section) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'section' wajib diisi untuk articles_legacy.",
-          });
-        }
-        response = await idn.articles_legacy(params);
-        break;
-      case "articles":
-        if (!params.section) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'section' wajib diisi untuk articles.",
-          });
-        }
-        response = await idn.articles(params);
-        break;
-      case "quizzes":
-        response = await idn.quizzes(params);
-        break;
-      case "highlights":
-        response = await idn.highlights(params);
-        break;
-      case "topics":
-        response = await idn.topics(params);
-        break;
-      case "save_topic":
-        response = await idn.save_topic(params);
-        break;
-      case "article":
-        if (!params.slug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'slug' wajib diisi untuk article.",
-          });
-        }
-        response = await idn.article(params);
-        break;
-      case "inc_view":
-        if (!params.slug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'slug' wajib diisi untuk inc_view.",
-          });
-        }
-        response = await idn.inc_view(params);
-        break;
-      case "inc_share":
-        if (!params.slug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'slug' wajib diisi untuk inc_share.",
-          });
-        }
-        response = await idn.inc_share(params);
-        break;
-      case "non_crawled_article":
-        if (!params.slugArticle) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'slugArticle' wajib diisi untuk non_crawled_article.",
-          });
-        }
-        response = await idn.non_crawled_article(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "idn",
+  aliases: [],
+  description: "Idn (sumber: api-gumlet.idn.app)",
+  category: "news",
+  example: "/api/news/idn?action=get_streams",
+  required: ["action"],
+  optional: [
+    "slug",
+    "q",
+    "username",
+    "uuidStreamer",
+    "uuid",
+    "query",
+    "type",
+    "keyword",
+    "country",
+    "province",
+    "countrySlug",
+    "city",
+    "provinceSlug",
+    "title",
+    "category",
+    "platformShare",
+    "section",
+    "slugArticle",
+  ],
+  options: {
+    action: [
+      "get_streams",
+      "stream_detail",
+      "search_it",
+      "get_news",
+      "f_profile",
+      "f_streams",
+      "f_headline",
+      "f_related",
+      "f_top_all",
+      "f_top_slug",
+      "f_lives",
+      "f_plus",
+      "f_categories",
+      "detailed",
+      "search",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/news/idn",
+  async execute({ action, req, res, ...params }) {
+    const validActions = [
+      "get_streams",
+      "stream_detail",
+      "search_it",
+      "get_news",
+      "f_profile",
+      "f_streams",
+      "f_headline",
+      "f_related",
+      "f_top_all",
+      "f_top_slug",
+      "f_lives",
+      "f_plus",
+      "f_categories",
+      "detailed",
+      "search",
+      "rec_article",
+      "rec_quiz",
+      "search_country",
+      "search_province",
+      "search_city",
+      "live_categories",
+      "create_room",
+      "end_live",
+      "live_room",
+      "live_stat",
+      "live_rooms",
+      "refresh_entity",
+      "scheduled_lives",
+      "share_live",
+      "start_live",
+      "streamer_entity",
+      "toggle_reminder",
+      "delete_live",
+      "articles_legacy",
+      "articles",
+      "quizzes",
+      "highlights",
+      "topics",
+      "save_topic",
+      "article",
+      "inc_view",
+      "inc_share",
+      "non_crawled_article",
+    ];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        error: "Server target tidak memberikan respon atau data kosong.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            get_streams: "/idn?action=get_streams",
+            stream_detail: "/idn?action=stream_detail&slug=example",
+            search_it: "/idn?action=search_it&q=keyword",
+          },
+        },
       });
     }
-    if (response.status === false) {
-      return res.status(422).json({
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const idn = new IDN();
+    try {
+      let response;
+      switch (action) {
+        case "get_streams":
+          response = await idn.get_streams(params);
+          break;
+        case "stream_detail":
+          if (!params.slug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'slug' wajib diisi untuk stream_detail.",
+            });
+          }
+          response = await idn.stream_detail(params);
+          break;
+        case "search_it":
+          if (!params.q) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'q' wajib diisi untuk search_it.",
+            });
+          }
+          response = await idn.search_it(params);
+          break;
+        case "get_news":
+          response = await idn.get_news(params);
+          break;
+        case "f_profile":
+          if (!params.username) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'username' wajib diisi untuk f_profile.",
+            });
+          }
+          response = await idn.f_profile(params);
+          break;
+        case "f_streams":
+          response = await idn.f_streams(params);
+          break;
+        case "f_headline":
+          response = await idn.f_headline(params);
+          break;
+        case "f_related":
+          if (!params.slug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'slug' wajib diisi untuk f_related.",
+            });
+          }
+          response = await idn.f_related(params);
+          break;
+        case "f_top_all":
+          if (!params.uuidStreamer) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'uuidStreamer' wajib diisi untuk f_top_all.",
+            });
+          }
+          response = await idn.f_top_all(params);
+          break;
+        case "f_top_slug":
+          if (!params.slug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'slug' wajib diisi untuk f_top_slug.",
+            });
+          }
+          response = await idn.f_top_slug(params);
+          break;
+        case "f_lives":
+          if (!params.uuid) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'uuid' wajib diisi untuk f_lives.",
+            });
+          }
+          response = await idn.f_lives(params);
+          break;
+        case "f_plus":
+          response = await idn.f_plus(params);
+          break;
+        case "f_categories":
+          response = await idn.f_categories(params);
+          break;
+        case "detailed":
+          if (!params.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk detailed.",
+            });
+          }
+          response = await idn.detailed(params);
+          break;
+        case "search":
+          if (!params.type || !params.keyword) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'type' dan 'keyword' wajib diisi untuk search.",
+            });
+          }
+          response = await idn.search(params);
+          break;
+        case "rec_article":
+          response = await idn.rec_article(params);
+          break;
+        case "rec_quiz":
+          response = await idn.rec_quiz(params);
+          break;
+        case "search_country":
+          if (!params.country) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'country' wajib diisi untuk search_country.",
+            });
+          }
+          response = await idn.search_country(params);
+          break;
+        case "search_province":
+          if (!params.province || !params.countrySlug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'province' dan 'countrySlug' wajib diisi untuk search_province.",
+            });
+          }
+          response = await idn.search_province(params);
+          break;
+        case "search_city":
+          if (!params.city || !params.provinceSlug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'city' dan 'provinceSlug' wajib diisi untuk search_city.",
+            });
+          }
+          response = await idn.search_city(params);
+          break;
+        case "live_categories":
+          response = await idn.live_categories(params);
+          break;
+        case "create_room":
+          if (!params.title || !params.category) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'title' dan 'category' wajib diisi untuk create_room.",
+            });
+          }
+          response = await idn.create_room(params);
+          break;
+        case "end_live":
+          if (!params.slug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'slug' wajib diisi untuk end_live.",
+            });
+          }
+          response = await idn.end_live(params);
+          break;
+        case "live_room":
+          if (!params.slug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'slug' wajib diisi untuk live_room.",
+            });
+          }
+          response = await idn.live_room(params);
+          break;
+        case "live_stat":
+          if (!params.slug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'slug' wajib diisi untuk live_stat.",
+            });
+          }
+          response = await idn.live_stat(params);
+          break;
+        case "live_rooms":
+          response = await idn.live_rooms(params);
+          break;
+        case "refresh_entity":
+          response = await idn.refresh_entity(params);
+          break;
+        case "scheduled_lives":
+          response = await idn.scheduled_lives(params);
+          break;
+        case "share_live":
+          if (!params.slug || !params.platformShare) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'slug' dan 'platformShare' wajib diisi untuk share_live.",
+            });
+          }
+          response = await idn.share_live(params);
+          break;
+        case "start_live":
+          if (!params.slug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'slug' wajib diisi untuk start_live.",
+            });
+          }
+          response = await idn.start_live(params);
+          break;
+        case "streamer_entity":
+          response = await idn.streamer_entity(params);
+          break;
+        case "toggle_reminder":
+          if (!params.slug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'slug' wajib diisi untuk toggle_reminder.",
+            });
+          }
+          response = await idn.toggle_reminder(params);
+          break;
+        case "delete_live":
+          if (!params.slug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'slug' wajib diisi untuk delete_live.",
+            });
+          }
+          response = await idn.delete_live(params);
+          break;
+        case "articles_legacy":
+          if (!params.section) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'section' wajib diisi untuk articles_legacy.",
+            });
+          }
+          response = await idn.articles_legacy(params);
+          break;
+        case "articles":
+          if (!params.section) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'section' wajib diisi untuk articles.",
+            });
+          }
+          response = await idn.articles(params);
+          break;
+        case "quizzes":
+          response = await idn.quizzes(params);
+          break;
+        case "highlights":
+          response = await idn.highlights(params);
+          break;
+        case "topics":
+          response = await idn.topics(params);
+          break;
+        case "save_topic":
+          response = await idn.save_topic(params);
+          break;
+        case "article":
+          if (!params.slug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'slug' wajib diisi untuk article.",
+            });
+          }
+          response = await idn.article(params);
+          break;
+        case "inc_view":
+          if (!params.slug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'slug' wajib diisi untuk inc_view.",
+            });
+          }
+          response = await idn.inc_view(params);
+          break;
+        case "inc_share":
+          if (!params.slug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'slug' wajib diisi untuk inc_share.",
+            });
+          }
+          response = await idn.inc_share(params);
+          break;
+        case "non_crawled_article":
+          if (!params.slugArticle) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'slugArticle' wajib diisi untuk non_crawled_article.",
+            });
+          }
+          response = await idn.non_crawled_article(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          error: "Server target tidak memberikan respon atau data kosong.",
+        });
+      }
+      if (response.status === false) {
+        return res.status(422).json({
+          action: action,
+          ...response,
+        });
+      }
+      return res.status(200).json({
         action: action,
         ...response,
       });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error.message || "Unknown Error",
+      });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

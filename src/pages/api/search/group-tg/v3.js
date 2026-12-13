@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { url as PROXY } from "@/config/proxy";
@@ -216,22 +214,29 @@ class TgStatScraper {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.query) {
-    return res.status(400).json({
-      error: "Paramenter 'query' is required.",
-    });
-  }
-  const tgstatScraper = new TgStatScraper();
-  try {
-    const search_response = await tgstatScraper.search(params);
-    return res.status(200).json(search_response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "group-tg-v3",
+  aliases: [],
+  description: "Group Tg V3 (sumber: tgstat.com)",
+  category: "search",
+  example: "/api/search/group-tg/v3?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/search/group-tg/v3",
+  async execute({ req, res, ...params }) {
+    if (!params.query) {
+      return res.status(400).json({
+        error: "Paramenter 'query' is required.",
+      });
+    }
+    const tgstatScraper = new TgStatScraper();
+    try {
+      const search_response = await tgstatScraper.search(params);
+      return res.status(200).json(search_response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

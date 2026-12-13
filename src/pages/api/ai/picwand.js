@@ -1,11 +1,10 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import CryptoJS from "crypto-js";
 import * as cfg from "@/config/api";
 import * as cx from "@/lib/encoder";
 import SpoofHead from "@/lib/spoof-head";
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+import { sleep } from "@/utils/time";
+
 class Picwand {
   constructor() {
     this.axios = axios.create({
@@ -347,56 +346,65 @@ class Picwand {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required.",
-    });
-  }
-  const picwand = new Picwand();
-  try {
-    let response;
-    switch (action) {
-      case "img2vid":
-        if (!params.prompt || !params.imageUrl) {
-          return res.status(400).json({
-            error: "Prompt and imageUrl are required for img2vid.",
-          });
-        }
-        response = await picwand.img2vid(params);
-        return res.status(200).json({
-          task_id: response,
-        });
-      case "txt2vid":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt is required for txt2vid.",
-          });
-        }
-        response = await picwand.txt2vid(params);
-        return res.status(200).json({
-          task_id: response,
-        });
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "task_id is required for status.",
-          });
-        }
-        response = await picwand.status(params);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Supported actions are 'img2vid', 'txt2vid', and 'status'.`,
-        });
+export default {
+  name: "picwand",
+  aliases: [],
+  description: "Picwand (sumber: picwand.ai)",
+  category: "ai",
+  example: "/api/ai/picwand?action=img2vid",
+  required: ["action"],
+  optional: ["prompt", "imageUrl", "task_id"],
+  options: { action: ["img2vid", "txt2vid", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/picwand",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action is required.",
+      });
     }
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const picwand = new Picwand();
+    try {
+      let response;
+      switch (action) {
+        case "img2vid":
+          if (!params.prompt || !params.imageUrl) {
+            return res.status(400).json({
+              error: "Prompt and imageUrl are required for img2vid.",
+            });
+          }
+          response = await picwand.img2vid(params);
+          return res.status(200).json({
+            task_id: response,
+          });
+        case "txt2vid":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt is required for txt2vid.",
+            });
+          }
+          response = await picwand.txt2vid(params);
+          return res.status(200).json({
+            task_id: response,
+          });
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "task_id is required for status.",
+            });
+          }
+          response = await picwand.status(params);
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Supported actions are 'img2vid', 'txt2vid', and 'status'.`,
+          });
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

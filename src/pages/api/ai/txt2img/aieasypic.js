@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { wrapper } from "axios-cookiejar-support";
 import { CookieJar } from "tough-cookie";
@@ -198,31 +196,39 @@ class AIImageAPI {
   }
 }
 const VALID_TYPES = ["inference", "status", "upscale", "lightning", "schnell", "convert", "custom"];
-async function handler(req, res) {
-  try {
-    const { type, ...params } = req.method === "GET" ? req.query : req.body;
-    if (!type || !VALID_TYPES.includes(type)) {
-      return res.status(400).json({
-        error: "Invalid or missing 'type' parameter",
+export default {
+  name: "txt2img-aieasypic",
+  aliases: [],
+  description: "Txt2img Aieasypic (sumber: api.aieasypic.com)",
+  category: "ai",
+  example: "/api/ai/txt2img/aieasypic",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/aieasypic",
+  async execute({ req, res }) {
+    try {
+      const { type, ...params } = req.method === "GET" ? req.query : req.body;
+      if (!type || !VALID_TYPES.includes(type)) {
+        return res.status(400).json({
+          error: "Invalid or missing 'type' parameter",
+        });
+      }
+      const aiAPI = new AIImageAPI();
+      const result = await aiAPI.create({
+        type: type,
+        ...params,
+      });
+      if (!result) {
+        return res.status(500).json({
+          error: "Gagal memproses permintaan",
+        });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("API Error:", error);
+      res.status(500).json({
+        error: "Internal Server Error",
       });
     }
-    const aiAPI = new AIImageAPI();
-    const result = await aiAPI.create({
-      type: type,
-      ...params,
-    });
-    if (!result) {
-      return res.status(500).json({
-        error: "Gagal memproses permintaan",
-      });
-    }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("API Error:", error);
-    res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

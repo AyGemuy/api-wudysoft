@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { CookieJar } from "tough-cookie";
@@ -155,46 +153,53 @@ class SnapVNDownloader {
     };
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const { url, output = "info", quality = "HQ" } = params;
-  if (!url) {
-    return res.status(400).json({
-      success: false,
-      error: "Paramenter 'url' diperlukan.",
-    });
-  }
-  const downloader = new SnapVNDownloader();
-  try {
-    const data = await downloader.download({
-      url: url,
-      output: output,
-      quality: quality,
-    });
-    if (!data.success) {
-      return res.status(500).json(data);
+export default {
+  name: "threads-v8",
+  aliases: [],
+  description: "Threads V8 (sumber: snapvn.com)",
+  category: "download",
+  example: "/api/download/threads/v8?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/threads/v8",
+  async execute({ req, res, ...params }) {
+    const { url, output = "info", quality = "HQ" } = params;
+    if (!url) {
+      return res.status(400).json({
+        success: false,
+        error: "Paramenter 'url' diperlukan.",
+      });
     }
-    if (output === "info") {
-      res.setHeader("Content-Type", "application/json");
-      return res.status(200).json(data);
-    } else if (output === "download") {
-      if (data.buffer) {
-        res.setHeader("Content-Type", "video/mp4");
-        res.setHeader("Content-Disposition", `attachment; filename="${data.filename}"`);
-        res.setHeader("Content-Length", data.buffer.length);
-        return res.status(200).send(data.buffer);
-      } else {
-        throw new Error("Proses unduhan tidak menghasilkan buffer.");
+    const downloader = new SnapVNDownloader();
+    try {
+      const data = await downloader.download({
+        url: url,
+        output: output,
+        quality: quality,
+      });
+      if (!data.success) {
+        return res.status(500).json(data);
       }
+      if (output === "info") {
+        res.setHeader("Content-Type", "application/json");
+        return res.status(200).json(data);
+      } else if (output === "download") {
+        if (data.buffer) {
+          res.setHeader("Content-Type", "video/mp4");
+          res.setHeader("Content-Disposition", `attachment; filename="${data.filename}"`);
+          res.setHeader("Content-Length", data.buffer.length);
+          return res.status(200).send(data.buffer);
+        } else {
+          throw new Error("Proses unduhan tidak menghasilkan buffer.");
+        }
+      }
+    } catch (error) {
+      console.error("API Handler Error:", error);
+      res.status(500).json({
+        success: false,
+        error: "Terjadi kesalahan internal pada server.",
+        errorDetails: error.message,
+      });
     }
-  } catch (error) {
-    console.error("API Handler Error:", error);
-    res.status(500).json({
-      success: false,
-      error: "Terjadi kesalahan internal pada server.",
-      errorDetails: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

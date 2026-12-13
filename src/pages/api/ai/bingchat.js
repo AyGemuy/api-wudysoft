@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 async function Bubblegum(prompt, style = "Creative", invoice = 0) {
   try {
     const sign = await (await fetch("https://effulgent-bubblegum-e2f5df.netlify.app/api/create")).json();
@@ -41,23 +39,31 @@ async function Bubblegum(prompt, style = "Creative", invoice = 0) {
     throw error;
   }
 }
-async function handler(req, res) {
-  const { prompt, style, invoice } = req.method === "GET" ? req.query : req.body;
-  if (!(prompt || style || invoice))
-    return res.status(400).json({
-      message: "No prompt, style, invoice provided",
+export default {
+  name: "bingchat",
+  aliases: [],
+  description: "Bingchat (sumber: effulgent-bubblegum-e2f5df.netlify.app)",
+  category: "ai",
+  example: "/api/ai/bingchat",
+  required: [],
+  optional: ["prompt", "style", "invoice"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/bingchat",
+  async execute({ prompt, style, invoice, req, res }) {
+    if (!(prompt || style || invoice))
+      return res.status(400).json({
+        message: "No prompt, style, invoice provided",
+      });
+    const result = await Bubblegum(prompt, style, invoice);
+    Promise.resolve(result)
+      .then(() => {
+        console.log("Query processing complete!");
+      })
+      .catch((error) => {
+        console.error("Error processing query:", error);
+      });
+    return res.status(200).json({
+      result: typeof result === "object" ? result : result,
     });
-  const result = await Bubblegum(prompt, style, invoice);
-  Promise.resolve(result)
-    .then(() => {
-      console.log("Query processing complete!");
-    })
-    .catch((error) => {
-      console.error("Error processing query:", error);
-    });
-  return res.status(200).json({
-    result: typeof result === "object" ? result : result,
-  });
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

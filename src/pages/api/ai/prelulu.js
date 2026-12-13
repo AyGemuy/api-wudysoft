@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "node:crypto";
 class Prelulu {
@@ -204,101 +202,109 @@ class Prelulu {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const queryParams = req.method === "GET" ? req.query : req.body;
-    const { action, ...params } = queryParams || {};
-    const validActions = ["characters", "search", "chat"];
-    if (!action) {
-      return res.status(400).json({
-        status: false,
-        error: "Parameter 'action' wajib diisi.",
-        available_actions: validActions,
-        usage: {
-          examples: [
-            "/?action=characters&page=1&page_size=50",
-            "/?action=search&query=vampire",
-            "/?action=chat&character_id=prelulu-dante-8dc7b0&prompt=Halo",
-          ],
-        },
-      });
-    }
-    if (!validActions.includes(action)) {
-      return res.status(400).json({
-        status: false,
-        error: `Action tidak valid: "${action}".`,
-        valid_actions: validActions,
-      });
-    }
-    const api = new Prelulu({
-      locale: params.locale,
-      user_agent: params.user_agent,
-      cookie: params.cookie,
-    });
-    let response;
-    switch (action) {
-      case "characters": {
-        response = await api.characters(params);
-        break;
-      }
-      case "search": {
-        const query = params.query || params.q;
-        if (!query || !String(query).trim()) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search({
-          query: query,
-          ...params,
+export default {
+  name: "prelulu",
+  aliases: [],
+  description: "Prelulu (sumber: prelulu.ai)",
+  category: "ai",
+  example: "/api/ai/prelulu",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/prelulu",
+  async execute({ req, res }) {
+    try {
+      const queryParams = req.method === "GET" ? req.query : req.body;
+      const { action, ...params } = queryParams || {};
+      const validActions = ["characters", "search", "chat"];
+      if (!action) {
+        return res.status(400).json({
+          status: false,
+          error: "Parameter 'action' wajib diisi.",
+          available_actions: validActions,
+          usage: {
+            examples: [
+              "/?action=characters&page=1&page_size=50",
+              "/?action=search&query=vampire",
+              "/?action=chat&character_id=prelulu-dante-8dc7b0&prompt=Halo",
+            ],
+          },
         });
-        break;
       }
-      case "chat": {
-        const charId = params.character_id || params.id;
-        const prompt = params.prompt || params.text;
-        if (!charId || !String(charId).trim()) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'character_id' (atau 'id') wajib diisi untuk action 'chat'.",
-          });
-        }
-        if (!prompt || !String(prompt).trim()) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' (atau 'text') wajib diisi untuk action 'chat'.",
-          });
-        }
-        response = await api.chat({
-          character_id: charId,
-          prompt: prompt,
-          ...params,
+      if (!validActions.includes(action)) {
+        return res.status(400).json({
+          status: false,
+          error: `Action tidak valid: "${action}".`,
+          valid_actions: validActions,
         });
-        break;
       }
-    }
-    if (response && response.status) {
-      return res.status(200).json({
-        status: true,
-        action: action,
-        result: response.result,
+      const api = new Prelulu({
+        locale: params.locale,
+        user_agent: params.user_agent,
+        cookie: params.cookie,
       });
-    } else {
-      return res.status(400).json({
+      let response;
+      switch (action) {
+        case "characters": {
+          response = await api.characters(params);
+          break;
+        }
+        case "search": {
+          const query = params.query || params.q;
+          if (!query || !String(query).trim()) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search({
+            query: query,
+            ...params,
+          });
+          break;
+        }
+        case "chat": {
+          const charId = params.character_id || params.id;
+          const prompt = params.prompt || params.text;
+          if (!charId || !String(charId).trim()) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'character_id' (atau 'id') wajib diisi untuk action 'chat'.",
+            });
+          }
+          if (!prompt || !String(prompt).trim()) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' (atau 'text') wajib diisi untuk action 'chat'.",
+            });
+          }
+          response = await api.chat({
+            character_id: charId,
+            prompt: prompt,
+            ...params,
+          });
+          break;
+        }
+      }
+      if (response && response.status) {
+        return res.status(200).json({
+          status: true,
+          action: action,
+          result: response.result,
+        });
+      } else {
+        return res.status(400).json({
+          status: false,
+          action: action,
+          error: response?.result?.error || "Gagal memproses request Prelulu.",
+        });
+      }
+    } catch (error) {
+      console.error("[FATAL ERROR] Handler Prelulu:", error);
+      return res.status(500).json({
         status: false,
-        action: action,
-        error: response?.result?.error || "Gagal memproses request Prelulu.",
+        message: "Terjadi kesalahan internal pada server.",
+        error: error?.message || "Unknown Error",
       });
     }
-  } catch (error) {
-    console.error("[FATAL ERROR] Handler Prelulu:", error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

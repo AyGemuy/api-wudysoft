@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 async function getSynonymsAndAntonyms(searchTerm) {
   try {
@@ -47,14 +45,21 @@ async function getSynonymsAndAntonyms(searchTerm) {
 function formatList(words) {
   return words.map((word) => `- ${word.word}`).join("\n");
 }
-async function handler(req, res) {
-  const { text } = req.method === "GET" ? req.query : req.body;
-  if (!text)
-    return res.status(400).json({
-      message: "No text provided",
-    });
-  const result = await getSynonymsAndAntonyms(text);
-  return res.status(200).json(typeof result === "object" ? result : result);
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "sinonim",
+  aliases: [],
+  description: "Sinonim (sumber: m.persamaankata.com)",
+  category: "tools",
+  example: "/api/tools/sinonim?text=halo",
+  required: ["text"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/sinonim",
+  async execute({ text, req, res }) {
+    if (!text)
+      return res.status(400).json({
+        message: "No text provided",
+      });
+    const result = await getSynonymsAndAntonyms(text);
+    return res.status(200).json(typeof result === "object" ? result : result);
+  },
+};

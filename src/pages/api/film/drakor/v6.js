@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import qs from "qs";
 const API_BASE_URL_NEW = "https://new.nontondrakorid.xyz/api";
@@ -190,121 +188,149 @@ class DrakorFixAPI {
     });
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    const availableActions = {
-      content_actions: [
-        "home",
-        "premium",
-        "app_config",
-        "list_drakor",
-        "list_drachin",
-        "list_reality",
-        "list_movie",
-        "list_series",
-      ],
-      detail_actions: ["get_movie", "get_series", "by_genre"],
-      search_actions: ["search", "suggestions"],
-      user_actions: ["user_login", "user_register", "get_user"],
-    };
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi. Contoh: /api/drakorfix?action=list_drakor",
-      available_actions: availableActions,
-    });
-  }
-  const api = new DrakorFixAPI();
-  let response;
-  try {
-    switch (action) {
-      case "home":
-      case "premium":
-      case "app_config":
-      case "list_drakor":
-      case "list_drachin":
-      case "list_reality":
-      case "list_movie":
-      case "list_series":
-        response = await api[action](params);
-        break;
-      case "get_movie":
-      case "get_series":
-      case "by_genre":
-        if (!params.id) {
-          return res.status(400).json({
-            error: `Parameter 'id' wajib diisi untuk action '${action}'.`,
-          });
-        }
-        response = await api[action](params);
-        break;
-      case "search":
-      case "suggestions":
-        if (!params.query) {
-          return res.status(400).json({
-            error: `Parameter 'query' wajib diisi untuk action '${action}'.`,
-          });
-        }
-        response = await api[action](params);
-        break;
-      case "user_login":
-        if (!params.email || !params.password) {
-          return res.status(400).json({
-            error: `Parameter 'email' dan 'password' wajib diisi untuk action 'user_login'.`,
-          });
-        }
-        response = await api.user_login(params);
-        break;
-      case "user_register":
-        if (!params.email || !params.password || !params.no_hp || !params.nama_lengkap || !params.onesignal_id) {
-          const missingParams = [];
-          if (!params.email) missingParams.push("email");
-          if (!params.password) missingParams.push("password");
-          if (!params.no_hp) missingParams.push("no_hp");
-          if (!params.nama_lengkap) missingParams.push("nama_lengkap");
-          if (!params.onesignal_id) missingParams.push("onesignal_id");
-          return res.status(400).json({
-            error: `Parameter berikut wajib diisi untuk action 'user_register': ${missingParams.join(", ")}.`,
-          });
-        }
-        response = await api.user_register(params);
-        break;
-      case "get_user":
-        if (!params.user_id) {
-          return res.status(400).json({
-            error: `Parameter 'user_id' wajib diisi untuk action 'get_user'.`,
-          });
-        }
-        response = await api.get_user(params);
-        break;
-      default:
-        const availableActions = {
-          content_actions: [
-            "home",
-            "premium",
-            "app_config",
-            "list_drakor",
-            "list_drachin",
-            "list_reality",
-            "list_movie",
-            "list_series",
-          ],
-          detail_actions: ["get_movie", "get_series", "by_genre"],
-          search_actions: ["search", "suggestions"],
-          user_actions: ["user_login", "user_register", "get_user"],
-        };
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}.`,
-          available_actions: availableActions,
-        });
+export default {
+  name: "drakor-v6",
+  aliases: [],
+  description: "Drakor V6 (sumber: new.nontondrakorid.xyz)",
+  category: "film",
+  example: "/api/film/drakor/v6?action=home",
+  required: ["action"],
+  optional: ["id", "query", "email", "password", "no_hp", "nama_lengkap", "onesignal_id", "user_id"],
+  options: {
+    action: [
+      "home",
+      "premium",
+      "app_config",
+      "list_drakor",
+      "list_drachin",
+      "list_reality",
+      "list_movie",
+      "list_series",
+      "get_movie",
+      "get_series",
+      "by_genre",
+      "search",
+      "suggestions",
+      "user_login",
+      "user_register",
+      "get_user",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/film/drakor/v6",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      const availableActions = {
+        content_actions: [
+          "home",
+          "premium",
+          "app_config",
+          "list_drakor",
+          "list_drachin",
+          "list_reality",
+          "list_movie",
+          "list_series",
+        ],
+        detail_actions: ["get_movie", "get_series", "by_genre"],
+        search_actions: ["search", "suggestions"],
+        user_actions: ["user_login", "user_register", "get_user"],
+      };
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi. Contoh: /api/drakorfix?action=list_drakor",
+        available_actions: availableActions,
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(error.status || 500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-      details: error.data || null,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new DrakorFixAPI();
+    let response;
+    try {
+      switch (action) {
+        case "home":
+        case "premium":
+        case "app_config":
+        case "list_drakor":
+        case "list_drachin":
+        case "list_reality":
+        case "list_movie":
+        case "list_series":
+          response = await api[action](params);
+          break;
+        case "get_movie":
+        case "get_series":
+        case "by_genre":
+          if (!params.id) {
+            return res.status(400).json({
+              error: `Parameter 'id' wajib diisi untuk action '${action}'.`,
+            });
+          }
+          response = await api[action](params);
+          break;
+        case "search":
+        case "suggestions":
+          if (!params.query) {
+            return res.status(400).json({
+              error: `Parameter 'query' wajib diisi untuk action '${action}'.`,
+            });
+          }
+          response = await api[action](params);
+          break;
+        case "user_login":
+          if (!params.email || !params.password) {
+            return res.status(400).json({
+              error: `Parameter 'email' dan 'password' wajib diisi untuk action 'user_login'.`,
+            });
+          }
+          response = await api.user_login(params);
+          break;
+        case "user_register":
+          if (!params.email || !params.password || !params.no_hp || !params.nama_lengkap || !params.onesignal_id) {
+            const missingParams = [];
+            if (!params.email) missingParams.push("email");
+            if (!params.password) missingParams.push("password");
+            if (!params.no_hp) missingParams.push("no_hp");
+            if (!params.nama_lengkap) missingParams.push("nama_lengkap");
+            if (!params.onesignal_id) missingParams.push("onesignal_id");
+            return res.status(400).json({
+              error: `Parameter berikut wajib diisi untuk action 'user_register': ${missingParams.join(", ")}.`,
+            });
+          }
+          response = await api.user_register(params);
+          break;
+        case "get_user":
+          if (!params.user_id) {
+            return res.status(400).json({
+              error: `Parameter 'user_id' wajib diisi untuk action 'get_user'.`,
+            });
+          }
+          response = await api.get_user(params);
+          break;
+        default:
+          const availableActions = {
+            content_actions: [
+              "home",
+              "premium",
+              "app_config",
+              "list_drakor",
+              "list_drachin",
+              "list_reality",
+              "list_movie",
+              "list_series",
+            ],
+            detail_actions: ["get_movie", "get_series", "by_genre"],
+            search_actions: ["search", "suggestions"],
+            user_actions: ["user_login", "user_register", "get_user"],
+          };
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}.`,
+            available_actions: availableActions,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(error.status || 500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+        details: error.data || null,
+      });
+    }
+  },
+};

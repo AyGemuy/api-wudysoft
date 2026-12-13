@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
@@ -150,34 +148,42 @@ class Tiktok {
     };
   }
 }
-async function handler(req, res) {
-  const tiktok = new Tiktok();
-  try {
-    const { action, url, query, region } = req.body;
-    let result;
-    switch (action) {
-      case "download":
-        result = await tiktok.download(url);
-        break;
-      case "search":
-        result = await tiktok.search(query);
-        break;
-      case "trending":
-        result = await tiktok.trending(region);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Invalid action.",
-        });
+export default {
+  name: "tikwm",
+  aliases: [],
+  description: "Tikwm (sumber: tikwm.com)",
+  category: "download",
+  example: "/api/download/tikwm",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/tikwm",
+  async execute({ req, res }) {
+    const tiktok = new Tiktok();
+    try {
+      const { action, url, query, region } = req.body;
+      let result;
+      switch (action) {
+        case "download":
+          result = await tiktok.download(url);
+          break;
+        case "search":
+          result = await tiktok.search(query);
+          break;
+        case "trending":
+          result = await tiktok.trending(region);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Invalid action.",
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        status: false,
+        error: error.message,
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      status: false,
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

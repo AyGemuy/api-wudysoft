@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import FormData from "form-data";
@@ -260,111 +258,120 @@ export class VoiceAiMax {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } =
-    req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
-  const valid_actions = ["list", "search", "generate", "tts", "info"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: valid_actions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          list: "/?action=list&language=id&page=0&limit=50",
-          search: "/?action=search&q=Putra&language=id",
-          generate: "/?action=generate&text=Halo+dunia&voice_id=x5tvfc5X0Qh4cqmLpgrs&speed=1.0",
-          tts: "/?action=tts&text=Selamat+pagi&voice_id=RWiGLY9uXI70QL540WNd",
-          info: "/?action=info",
-        },
-      },
-    });
-  }
-  if (!valid_actions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: valid_actions,
-    });
-  }
-  const api = new VoiceAiMax();
-  try {
-    let response;
-    switch (action) {
-      case "info":
-        response = await api.getUserInfo(params);
-        break;
-      case "list":
-        response = await api.searchVoices({
-          language: params.language || params.lang || "id",
-          page: params.page || 0,
-          limit: params.limit || 100,
-          ...params,
-        });
-        break;
-      case "search": {
-        const query = params.q || params.query || params.name;
-        if (!query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'q' (atau 'query') wajib diisi untuk search.",
-          });
-        }
-        response = await api.searchVoices({
-          query: query,
-          language: params.language || params.lang || "id",
-          ...params,
-        });
-        break;
-      }
-      case "tts":
-      case "generate": {
-        const text = params.text || params.prompt;
-        if (!text) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'text' (atau 'prompt') wajib diisi untuk generate TTS.",
-          });
-        }
-        response = await api.generateVoice({
-          text: text,
-          voice_id: params.voice_id || params.voiceId,
-          speed: params.speed ? Number(params.speed) : 1,
-          pitch: params.pitch ? Number(params.pitch) : 0,
-          vol: params.vol ? Number(params.vol) : 1,
-          model: params.model || "speech-2.8-hd",
-          language: params.language || "Indonesian",
-          ...params,
-        });
-        break;
-      }
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response || response?.status === false || !response?.result) {
-      return res.status(502).json({
+export default {
+  name: "tts-v66",
+  aliases: [],
+  description: "Tts V66 (sumber: voiceaimax.vn)",
+  category: "misc",
+  example: "/api/misc/tts/v66?action=info",
+  required: ["action"],
+  options: { action: ["info", "list", "search", "tts", "generate"] },
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v66",
+  async execute({ req, res }) {
+    const { action, ...params } =
+      req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
+    const valid_actions = ["list", "search", "generate", "tts", "info"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action: action,
-        error: response?.result?.error_message || "Server target tidak memberikan respon atau data kosong.",
-        result: response?.result || null,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: valid_actions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            list: "/?action=list&language=id&page=0&limit=50",
+            search: "/?action=search&q=Putra&language=id",
+            generate: "/?action=generate&text=Halo+dunia&voice_id=x5tvfc5X0Qh4cqmLpgrs&speed=1.0",
+            tts: "/?action=tts&text=Selamat+pagi&voice_id=RWiGLY9uXI70QL540WNd",
+            info: "/?action=info",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!valid_actions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: valid_actions,
+      });
+    }
+    const api = new VoiceAiMax();
+    try {
+      let response;
+      switch (action) {
+        case "info":
+          response = await api.getUserInfo(params);
+          break;
+        case "list":
+          response = await api.searchVoices({
+            language: params.language || params.lang || "id",
+            page: params.page || 0,
+            limit: params.limit || 100,
+            ...params,
+          });
+          break;
+        case "search": {
+          const query = params.q || params.query || params.name;
+          if (!query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'q' (atau 'query') wajib diisi untuk search.",
+            });
+          }
+          response = await api.searchVoices({
+            query: query,
+            language: params.language || params.lang || "id",
+            ...params,
+          });
+          break;
+        }
+        case "tts":
+        case "generate": {
+          const text = params.text || params.prompt;
+          if (!text) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'text' (atau 'prompt') wajib diisi untuk generate TTS.",
+            });
+          }
+          response = await api.generateVoice({
+            text: text,
+            voice_id: params.voice_id || params.voiceId,
+            speed: params.speed ? Number(params.speed) : 1,
+            pitch: params.pitch ? Number(params.pitch) : 0,
+            vol: params.vol ? Number(params.vol) : 1,
+            model: params.model || "speech-2.8-hd",
+            language: params.language || "Indonesian",
+            ...params,
+          });
+          break;
+        }
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response || response?.status === false || !response?.result) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: response?.result?.error_message || "Server target tidak memberikan respon atau data kosong.",
+          result: response?.result || null,
+        });
+      }
+      return res.status(200).json({
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

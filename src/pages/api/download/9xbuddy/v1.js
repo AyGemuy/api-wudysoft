@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class XBuddy {
   constructor() {
@@ -290,23 +288,30 @@ class XBuddy {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.url) {
-    return res.status(400).json({
-      error: "Parameter 'url' diperlukan",
-    });
-  }
-  const api = new XBuddy();
-  try {
-    const data = await api.download(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "9xbuddy-v1",
+  aliases: [],
+  description: "9xbuddy V1 (sumber: ab.9xbud.com)",
+  category: "download",
+  example: "/api/download/9xbuddy/v1?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/9xbuddy/v1",
+  async execute({ req, res, ...params }) {
+    if (!params.url) {
+      return res.status(400).json({
+        error: "Parameter 'url' diperlukan",
+      });
+    }
+    const api = new XBuddy();
+    try {
+      const data = await api.download(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

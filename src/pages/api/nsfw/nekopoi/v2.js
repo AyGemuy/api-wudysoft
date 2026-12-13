@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as log_ from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { cors as PROXY } from "@/config/proxy";
@@ -272,58 +270,67 @@ class NekoPoi {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Paramenter 'action' wajib diisi.",
-      actions: ["home", "search", "detail", "watch"],
-    });
-  }
-  const api = new NekoPoi();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.home(params);
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Paramenter 'query' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "detail":
-        if (!params.url) {
-          return res.status(400).json({
-            error: "Paramenter 'url' wajib diisi untuk action 'detail'.",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      case "watch":
-        if (!params.url) {
-          return res.status(400).json({
-            error: "Paramenter 'url' wajib diisi untuk action 'watch'.",
-          });
-        }
-        response = await api.watch(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}.`,
-          actions: ["home", "search", "detail", "watch"],
-        });
+export default {
+  name: "nekopoi-v2",
+  aliases: [],
+  description: "Nekopoi V2 (sumber: m.nekopoi.bond)",
+  category: "nsfw",
+  example: "/api/nsfw/nekopoi/v2?action=home",
+  required: ["action"],
+  optional: ["query", "url"],
+  options: { action: ["home", "search", "detail", "watch"] },
+  methods: ["GET", "POST"],
+  path: "/api/nsfw/nekopoi/v2",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Paramenter 'action' wajib diisi.",
+        actions: ["home", "search", "detail", "watch"],
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default log_.wrap(rl.limit(handler));
+    const api = new NekoPoi();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.home(params);
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Paramenter 'query' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "detail":
+          if (!params.url) {
+            return res.status(400).json({
+              error: "Paramenter 'url' wajib diisi untuk action 'detail'.",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        case "watch":
+          if (!params.url) {
+            return res.status(400).json({
+              error: "Paramenter 'url' wajib diisi untuk action 'watch'.",
+            });
+          }
+          response = await api.watch(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}.`,
+            actions: ["home", "search", "detail", "watch"],
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

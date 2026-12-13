@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 async function OpenGpt(prompt, id = "clf3yg8730000ih08ndbdi2v4") {
   try {
     const url = "https://open-gpt.app/api/generate";
@@ -26,16 +24,24 @@ async function OpenGpt(prompt, id = "clf3yg8730000ih08ndbdi2v4") {
     return null;
   }
 }
-async function handler(req, res) {
-  const { prompt, uid } = req.method === "GET" ? req.query : req.body;
-  if (!(prompt, uid))
-    return res.status(400).json({
-      message: "No prompt, uid provided",
+export default {
+  name: "opengpt",
+  aliases: [],
+  description: "Opengpt (sumber: open-gpt.app)",
+  category: "ai",
+  example: "/api/ai/opengpt",
+  required: [],
+  optional: ["prompt", "uid"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/opengpt",
+  async execute({ prompt, uid, req, res }) {
+    if (!(prompt, uid))
+      return res.status(400).json({
+        message: "No prompt, uid provided",
+      });
+    const result = await OpenGpt(prompt, uid);
+    return res.status(200).json({
+      result: typeof result === "object" ? result : result,
     });
-  const result = await OpenGpt(prompt, uid);
-  return res.status(200).json({
-    result: typeof result === "object" ? result : result,
-  });
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

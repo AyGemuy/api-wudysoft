@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 class AnimeCharacterFinder {
   constructor() {
     this.uploadUrl = "https://smilingwolf-wd-tagger.hf.space/gradio_api/upload";
@@ -129,22 +127,29 @@ class AnimeCharacterFinder {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.url) {
-    return res.status(400).json({
-      error: "Url is required",
-    });
-  }
-  const finder = new AnimeCharacterFinder();
-  try {
-    const data = await finder.uploadImage(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "character-finder",
+  aliases: [],
+  description: "Character Finder (sumber: smilingwolf-wd-tagger.hf.space)",
+  category: "anime",
+  example: "/api/anime/character-finder?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/anime/character-finder",
+  async execute({ req, res, ...params }) {
+    if (!params.url) {
+      return res.status(400).json({
+        error: "Url is required",
+      });
+    }
+    const finder = new AnimeCharacterFinder();
+    try {
+      const data = await finder.uploadImage(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

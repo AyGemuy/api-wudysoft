@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class MediaScraper {
   constructor(apiUrl) {
@@ -47,25 +45,32 @@ class MediaScraper {
     }
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url)
-    return res.status(400).json({
-      message: "No url provided",
-    });
-  const scraper = new MediaScraper("https://api.instasave.website/media");
-  try {
-    const result = await scraper.extractMedia(url);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    console.error("Error during media download:", error);
-    return res.status(500).json({
-      message: "Error during media download",
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "instagram-v17",
+  aliases: [],
+  description: "Instagram V17 (sumber: instasave.website)",
+  category: "download",
+  example: "/api/download/instagram/v17?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/instagram/v17",
+  async execute({ url, req, res }) {
+    if (!url)
+      return res.status(400).json({
+        message: "No url provided",
+      });
+    const scraper = new MediaScraper("https://api.instasave.website/media");
+    try {
+      const result = await scraper.extractMedia(url);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      console.error("Error during media download:", error);
+      return res.status(500).json({
+        message: "Error during media download",
+        error: error.message,
+      });
+    }
+  },
+};

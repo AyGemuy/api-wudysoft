@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 async function randomCerpen() {
@@ -87,25 +85,33 @@ async function ceritahantu() {
     });
   });
 }
-async function handler(req, res) {
-  const { type } = req.method === "GET" ? req.query : req.body;
-  try {
-    if (type === "hantu") {
-      const result = await ceritahantu();
-      return res.json(result);
-    } else if (type === "random") {
-      const result = await randomCerpen();
-      return res.json(result);
-    } else {
-      return res.status(400).json({
-        error: "Invalid type parameter. Use 'hantu' or 'random'.",
+export default {
+  name: "cerpen-v1",
+  aliases: [],
+  description: "Cerpen V1 (sumber: cerpenmu.com)",
+  category: "random",
+  example: "/api/random/cerpen/v1",
+  required: [],
+  optional: ["type"],
+  methods: ["GET", "POST"],
+  path: "/api/random/cerpen/v1",
+  async execute({ type, req, res }) {
+    try {
+      if (type === "hantu") {
+        const result = await ceritahantu();
+        return res.json(result);
+      } else if (type === "random") {
+        const result = await randomCerpen();
+        return res.json(result);
+      } else {
+        return res.status(400).json({
+          error: "Invalid type parameter. Use 'hantu' or 'random'.",
+        });
+      }
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
       });
     }
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import WebSocket from "ws";
 import { wrapper } from "axios-cookiejar-support";
@@ -194,23 +192,30 @@ class Translator {
     return data.find((t) => t.engine === "smart") || data[0];
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.text) {
-    return res.status(400).json({
-      error: "Parameter 'text' diperlukan",
-    });
-  }
-  const api = new Translator();
-  try {
-    const data = await api.translate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "translate-v12",
+  aliases: [],
+  description: "Translate V12 (sumber: api.machinetranslation.com)",
+  category: "tools",
+  example: "/api/tools/translate/v12?text=halo",
+  required: ["text"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/translate/v12",
+  async execute({ req, res, ...params }) {
+    if (!params.text) {
+      return res.status(400).json({
+        error: "Parameter 'text' diperlukan",
+      });
+    }
+    const api = new Translator();
+    try {
+      const data = await api.translate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

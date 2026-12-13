@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class MagneumWaifu {
   constructor() {
@@ -115,18 +113,25 @@ class MagneumWaifu {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const api = new MagneumWaifu();
-  try {
-    const data = await api.waifu(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "waifu-v6",
+  aliases: [],
+  description: "Waifu V6 (sumber: api.github.com)",
+  category: "anime",
+  example: "/api/anime/waifu/v6",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/anime/waifu/v6",
+  async execute({ req, res, ...params }) {
+    const api = new MagneumWaifu();
+    try {
+      const data = await api.waifu(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

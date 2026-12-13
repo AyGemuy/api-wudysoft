@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class CodeBeautify {
   constructor(baseURL) {
@@ -177,25 +175,32 @@ class CodeBeautify {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const api = new CodeBeautify();
-  try {
-    const data = await api.generate(params);
-    if (!data?.status) {
-      return res.status(400).json(data);
+export default {
+  name: "waifu-v4",
+  aliases: [],
+  description: "Waifu V4 (sumber: codebeautify.org)",
+  category: "anime",
+  example: "/api/anime/waifu/v4",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/anime/waifu/v4",
+  async execute({ req, res, ...params }) {
+    const api = new CodeBeautify();
+    try {
+      const data = await api.generate(params);
+      if (!data?.status) {
+        return res.status(400).json(data);
+      }
+      if (data?.buffer) {
+        res.setHeader("Content-Type", data?.contentType || "image/jpeg");
+        return res.status(200).send(data.buffer);
+      }
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error?.message || "Terjadi kesalahan saat memproses.";
+      return res.status(500).json({
+        error: errorMessage,
+      });
     }
-    if (data?.buffer) {
-      res.setHeader("Content-Type", data?.contentType || "image/jpeg");
-      return res.status(200).send(data.buffer);
-    }
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error?.message || "Terjadi kesalahan saat memproses.";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

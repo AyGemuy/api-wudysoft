@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 class TextStudio {
   constructor() {
@@ -59,54 +57,62 @@ class TextStudio {
     }
   }
 }
-async function handler(req, res) {
-  const { action, query = "", url = "", text = "" } = req.method === "GET" ? req.query : req.body;
-  const textStudio = new TextStudio();
-  if (action === "search" && query) {
-    try {
-      const results = await textStudio.search(query);
-      return res.status(200).json({
-        result: results,
-      });
-    } catch (error) {
-      return res.status(500).json({
-        result: "Error during search",
-      });
-    }
-  }
-  if (action === "preset" && url) {
-    try {
-      const presetData = await textStudio.getPreset(url);
-      return res.status(200).json({
-        result: presetData,
-      });
-    } catch (error) {
-      return res.status(500).json({
-        result: "Error fetching preset data",
-      });
-    }
-  }
-  if (action === "create" && text && url) {
-    try {
-      const presetData = await textStudio.getPreset(url);
-      const generatedBuffer = await textStudio.generate(presetData.presetUrl, text);
-      if (generatedBuffer) {
-        res.setHeader("Content-Type", "image/png");
-        return res.status(200).send(generatedBuffer);
-      } else {
+export default {
+  name: "textstudio",
+  aliases: [],
+  description: "Textstudio (sumber: textstudio.com)",
+  category: "maker",
+  example: "/api/maker/textstudio",
+  required: [],
+  optional: ["action", "query", "url", "text"],
+  methods: ["GET", "POST"],
+  path: "/api/maker/textstudio",
+  async execute({ action, query = "", url = "", text = "", req, res }) {
+    const textStudio = new TextStudio();
+    if (action === "search" && query) {
+      try {
+        const results = await textStudio.search(query);
+        return res.status(200).json({
+          result: results,
+        });
+      } catch (error) {
         return res.status(500).json({
-          result: "Failed to generate result",
+          result: "Error during search",
         });
       }
-    } catch (error) {
-      return res.status(500).json({
-        result: "Error generating result",
-      });
     }
-  }
-  return res.status(400).json({
-    result: "Invalid action or missing parameters",
-  });
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (action === "preset" && url) {
+      try {
+        const presetData = await textStudio.getPreset(url);
+        return res.status(200).json({
+          result: presetData,
+        });
+      } catch (error) {
+        return res.status(500).json({
+          result: "Error fetching preset data",
+        });
+      }
+    }
+    if (action === "create" && text && url) {
+      try {
+        const presetData = await textStudio.getPreset(url);
+        const generatedBuffer = await textStudio.generate(presetData.presetUrl, text);
+        if (generatedBuffer) {
+          res.setHeader("Content-Type", "image/png");
+          return res.status(200).send(generatedBuffer);
+        } else {
+          return res.status(500).json({
+            result: "Failed to generate result",
+          });
+        }
+      } catch (error) {
+        return res.status(500).json({
+          result: "Error generating result",
+        });
+      }
+    }
+    return res.status(400).json({
+      result: "Invalid action or missing parameters",
+    });
+  },
+};

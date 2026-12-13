@@ -1,7 +1,4 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
-import * as cfg from "@/config/api";
-import axios from "axios";
+import { runPlaywrightCode } from "@/utils/http";
 
 function escapeHTML(str) {
   return str.replace(
@@ -16,27 +13,7 @@ function escapeHTML(str) {
       })[char]
   );
 }
-const runPlaywrightCode = async (code) => {
-  try {
-    const url = `https://${cfg.DOMAIN_URL}/api/tools/playwright`;
-    const headers = {
-      accept: "*/*",
-      "content-type": "application/json",
-      "user-agent": "Postify/1.0.0",
-    };
-    const data = {
-      code: code,
-      language: "javascript",
-    };
-    const response = await axios.post(url, data, {
-      headers: headers,
-    });
-    return response.data;
-  } catch (error) {
-    console.error("Error running playwright code:", error);
-    throw error;
-  }
-};
+
 const bratMaker = async (text) => {
   const encodedText = escapeHTML(text).replace(/\n/g, "<br>");
   const code = `const { chromium } = require('playwright');
@@ -100,24 +77,32 @@ brat('${encodedText}').then(a => console.log(a));`;
   const res = await runPlaywrightCode(code.trim());
   return Buffer.from(res.output?.trim() || "", "base64");
 };
-async function handler(req, res) {
-  const { method } = req;
-  const { text = "Brat" } = req.method === "GET" ? req.query : req.body;
-  if (!text) {
-    return res.status(400).json({
-      error: "Text parameter is required",
-    });
-  }
-  try {
-    const result = await bratMaker(text);
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(result);
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      error: "API Error",
-    });
-  }
-}
+export default {
+  name: "brat-v3",
+  aliases: [],
+  description: "Endpoint Brat V3",
+  category: "maker",
+  example: "/api/maker/brat/v3?text=halo",
+  required: ["text"],
+  methods: ["GET", "POST"],
+  path: "/api/maker/brat/v3",
+  async execute({ text = "Brat", req, res }) {
+    const { method } = req;
 
-export default lg.wrap(rl.limit(handler));
+    if (!text) {
+      return res.status(400).json({
+        error: "Text parameter is required",
+      });
+    }
+    try {
+      const result = await bratMaker(text);
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(result);
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        error: "API Error",
+      });
+    }
+  },
+};

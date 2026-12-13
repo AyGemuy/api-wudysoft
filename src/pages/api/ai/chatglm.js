@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import FormData from "form-data";
@@ -492,105 +490,114 @@ class ChatGLM {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["chat", "search", "info", "register"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          chat: "/?action=chat&prompt=Halo+siapa+kamu",
-          search: "/?action=search&query=coder",
-          info: "/?action=info&assistant_id=65940acff94777010aa6b796",
-          register: "/?action=register",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const glm = new ChatGLM();
-  try {
-    let response;
-    switch (action) {
-      case "chat": {
-        if (!params.prompt && !params.messages) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' atau 'messages' wajib diisi untuk melakukan chat.",
-          });
-        }
-        response = await glm.chat(params);
-        break;
-      }
-      case "search": {
-        response = await glm.search(params);
-        break;
-      }
-      case "info": {
-        const decodedState = glm.dec(params.state);
-        const infoData = await glm.info(decodedState, params.assistant_id);
-        if (!infoData) {
-          return res.status(502).json({
-            status: false,
-            error: "Gagal mengambil data assistant info.",
-          });
-        }
-        response = {
-          status: true,
-          result: infoData.result,
-          state: infoData.state,
-        };
-        break;
-      }
-      case "register": {
-        const guestData = await glm.reg();
-        if (!guestData) {
-          return res.status(502).json({
-            status: false,
-            error: "Gagal membuat sesi guest token.",
-          });
-        }
-        response = {
-          status: true,
-          result: guestData,
-          state: glm.enc(guestData),
-        };
-        break;
-      }
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response || (response.status === false && !response.error)) {
-      return res.status(502).json({
+export default {
+  name: "chatglm",
+  aliases: [],
+  description: "Chatglm (sumber: chatglm.cn)",
+  category: "ai",
+  example: "/api/ai/chatglm?action=chat",
+  required: ["action"],
+  optional: ["prompt", "messages", "state", "assistant_id"],
+  options: { action: ["chat", "search", "info", "register"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/chatglm",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["chat", "search", "info", "register"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        error: "Server target tidak memberikan respon atau data kosong.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            chat: "/?action=chat&prompt=Halo+siapa+kamu",
+            search: "/?action=search&query=coder",
+            info: "/?action=info&assistant_id=65940acff94777010aa6b796",
+            register: "/?action=register",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const glm = new ChatGLM();
+    try {
+      let response;
+      switch (action) {
+        case "chat": {
+          if (!params.prompt && !params.messages) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' atau 'messages' wajib diisi untuk melakukan chat.",
+            });
+          }
+          response = await glm.chat(params);
+          break;
+        }
+        case "search": {
+          response = await glm.search(params);
+          break;
+        }
+        case "info": {
+          const decodedState = glm.dec(params.state);
+          const infoData = await glm.info(decodedState, params.assistant_id);
+          if (!infoData) {
+            return res.status(502).json({
+              status: false,
+              error: "Gagal mengambil data assistant info.",
+            });
+          }
+          response = {
+            status: true,
+            result: infoData.result,
+            state: infoData.state,
+          };
+          break;
+        }
+        case "register": {
+          const guestData = await glm.reg();
+          if (!guestData) {
+            return res.status(502).json({
+              status: false,
+              error: "Gagal membuat sesi guest token.",
+            });
+          }
+          response = {
+            status: true,
+            result: guestData,
+            state: glm.enc(guestData),
+          };
+          break;
+        }
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response || (response.status === false && !response.error)) {
+        return res.status(502).json({
+          status: false,
+          error: "Server target tidak memberikan respon atau data kosong.",
+        });
+      }
+      return res.status(200).json({
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

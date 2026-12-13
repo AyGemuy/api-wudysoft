@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { execSync } from "child_process";
@@ -484,24 +482,31 @@ class Mi9Downloader {
     return result;
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.query) {
-    return res.status(400).json({
-      error: "Parameter 'query' diperlukan",
-      example: "com.whatsapp",
-    });
-  }
-  const api = new Mi9Downloader();
-  try {
-    const data = await api.download(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "gplay-dl-v1",
+  aliases: [],
+  description: "Gplay Dl V1 (sumber: apkdownloader.pages.dev)",
+  category: "apps",
+  example: "/api/apps/gplay/dl/v1?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/apps/gplay/dl/v1",
+  async execute({ req, res, ...params }) {
+    if (!params.query) {
+      return res.status(400).json({
+        error: "Parameter 'query' diperlukan",
+        example: "com.whatsapp",
+      });
+    }
+    const api = new Mi9Downloader();
+    try {
+      const data = await api.download(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

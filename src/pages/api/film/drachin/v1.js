@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Drachin {
   constructor() {
@@ -76,83 +74,100 @@ class Drachin {
     });
   }
 }
-async function handler(req, res) {
-  try {
-    const { action, ...params } = req.method === "GET" ? req.query : req.body;
-    const allowedActions = ["recent", "videos", "categories", "category", "detail", "search", "search_rtl", "comments"];
-    if (!action) {
-      return res.status(400).json({
-        error: "Missing required field: action",
-        allowed: allowedActions,
-      });
-    }
-    const api = new Drachin();
-    let result;
-    switch (action) {
-      case "recent":
-        result = await api.recent(params);
-        break;
-      case "videos":
-        result = await api.videos(params);
-        break;
-      case "categories":
-        result = await api.categories();
-        break;
-      case "category":
-        if (!params.id) {
-          return res.status(400).json({
-            error: `Missing required field: id (required for ${action})`,
-          });
-        }
-        result = await api.category(params);
-        break;
-      case "detail":
-        if (!params.id) {
-          return res.status(400).json({
-            error: `Missing required field: id (required for ${action})`,
-          });
-        }
-        result = await api.detail(params);
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: `Missing required field: query (required for ${action})`,
-          });
-        }
-        result = await api.search(params);
-        break;
-      case "search_rtl":
-        if (!params.query) {
-          return res.status(400).json({
-            error: `Missing required field: query (required for ${action})`,
-          });
-        }
-        result = await api.search_rtl(params);
-        break;
-      case "comments":
-        if (!params.id) {
-          return res.status(400).json({
-            error: `Missing required field: id (required for ${action})`,
-          });
-        }
-        result = await api.comments(params);
-        break;
-      default:
+export default {
+  name: "drachin-v1",
+  aliases: [],
+  description: "Drachin V1 (sumber: android2024.my.id)",
+  category: "film",
+  example: "/api/film/drachin/v1",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/film/drachin/v1",
+  async execute({ req, res }) {
+    try {
+      const { action, ...params } = req.method === "GET" ? req.query : req.body;
+      const allowedActions = [
+        "recent",
+        "videos",
+        "categories",
+        "category",
+        "detail",
+        "search",
+        "search_rtl",
+        "comments",
+      ];
+      if (!action) {
         return res.status(400).json({
-          error: `Invalid action: ${action}`,
+          error: "Missing required field: action",
           allowed: allowedActions,
         });
+      }
+      const api = new Drachin();
+      let result;
+      switch (action) {
+        case "recent":
+          result = await api.recent(params);
+          break;
+        case "videos":
+          result = await api.videos(params);
+          break;
+        case "categories":
+          result = await api.categories();
+          break;
+        case "category":
+          if (!params.id) {
+            return res.status(400).json({
+              error: `Missing required field: id (required for ${action})`,
+            });
+          }
+          result = await api.category(params);
+          break;
+        case "detail":
+          if (!params.id) {
+            return res.status(400).json({
+              error: `Missing required field: id (required for ${action})`,
+            });
+          }
+          result = await api.detail(params);
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: `Missing required field: query (required for ${action})`,
+            });
+          }
+          result = await api.search(params);
+          break;
+        case "search_rtl":
+          if (!params.query) {
+            return res.status(400).json({
+              error: `Missing required field: query (required for ${action})`,
+            });
+          }
+          result = await api.search_rtl(params);
+          break;
+        case "comments":
+          if (!params.id) {
+            return res.status(400).json({
+              error: `Missing required field: id (required for ${action})`,
+            });
+          }
+          result = await api.comments(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}`,
+            allowed: allowedActions,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("Handler Error:", error);
+      return res.status(500).json({
+        success: false,
+        error: error.message || "Internal server error",
+        code: 500,
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("Handler Error:", error);
-    return res.status(500).json({
-      success: false,
-      error: error.message || "Internal server error",
-      code: 500,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

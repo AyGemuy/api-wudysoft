@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class TempMail {
@@ -118,46 +116,54 @@ class TempMail {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["create", "message"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: "/?action=create atau /?action=message&token=<auth_token_sesi>",
-    });
-  }
-  const api = new TempMail();
-  try {
-    let response;
-    switch (action) {
-      case "create":
-        response = await api.create(params);
-        break;
-      case "message":
-        response = await api.message(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
+export default {
+  name: "v42",
+  aliases: [],
+  description: "V42 (sumber: ryzenmail.com)",
+  category: "mails",
+  example: "/api/mails/v42?action=create",
+  required: ["action"],
+  options: { action: ["create", "message"] },
+  methods: ["GET", "POST"],
+  path: "/api/mails/v42",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["create", "message"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: "/?action=create atau /?action=message&token=<auth_token_sesi>",
+      });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada target API.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new TempMail();
+    try {
+      let response;
+      switch (action) {
+        case "create":
+          response = await api.create(params);
+          break;
+        case "message":
+          response = await api.message(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
+          });
+      }
+      return res.status(200).json({
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada target API.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

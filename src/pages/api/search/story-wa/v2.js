@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class ApiService {
   constructor() {
@@ -92,44 +90,53 @@ class ApiService {
     };
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-    });
-  }
-  const api = new ApiService();
-  try {
-    let response;
-    switch (action) {
-      case "vids":
-        if (!params.slug) {
-          return res.status(400).json({
-            error: "Parameter 'slug' wajib diisi untuk action 'vids'.",
-          });
-        }
-        response = await api.vids(params);
-        break;
-      case "cats":
-        response = await api.cats();
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'vids', 'cats'.`,
-        });
+export default {
+  name: "story-wa-v2",
+  aliases: [],
+  description: "Endpoint Story Wa V2",
+  category: "search",
+  example: "/api/search/story-wa/v2?action=vids",
+  required: ["action"],
+  optional: ["slug"],
+  options: { action: ["vids", "cats"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/story-wa/v2",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json({
-      success: true,
-      result: response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      success: false,
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new ApiService();
+    try {
+      let response;
+      switch (action) {
+        case "vids":
+          if (!params.slug) {
+            return res.status(400).json({
+              error: "Parameter 'slug' wajib diisi untuk action 'vids'.",
+            });
+          }
+          response = await api.vids(params);
+          break;
+        case "cats":
+          response = await api.cats();
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'vids', 'cats'.`,
+          });
+      }
+      return res.status(200).json({
+        success: true,
+        result: response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        success: false,
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

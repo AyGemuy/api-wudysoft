@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 class AiArtGenerator {
   constructor() {
     this.api = axios.create({
@@ -175,64 +173,73 @@ class AiArtGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "enhance | txt2img | img2img",
-      },
-    });
-  }
-  const aiArt = new AiArtGenerator();
-  try {
-    let result;
-    switch (action) {
-      case "enhance":
-        if (!params.prompt) {
+export default {
+  name: "image-aiart",
+  aliases: [],
+  description: "Image Aiart (sumber: aiart-zroo.onrender.com)",
+  category: "ai",
+  example: "/api/ai/image/aiart?action=enhance",
+  required: ["action"],
+  optional: ["prompt", "imageUrl"],
+  options: { action: ["enhance", "txt2img", "img2img"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/image/aiart",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "enhance | txt2img | img2img",
+        },
+      });
+    }
+    const aiArt = new AiArtGenerator();
+    try {
+      let result;
+      switch (action) {
+        case "enhance":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field: prompt (required for ${action})`,
+            });
+          }
+          result = await aiArt.enhance(params);
+          break;
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field: prompt (required for ${action})`,
+            });
+          }
+          result = await aiArt.txt2img(params);
+          break;
+        case "img2img":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: `Missing required field: imageUrl (required for ${action})`,
+            });
+          }
+          result = await aiArt.img2img(params);
+          break;
+        default:
           return res.status(400).json({
-            error: `Missing required field: prompt (required for ${action})`,
+            error: `Invalid action: ${action}. Allowed: enhance | txt2img | img2img`,
           });
-        }
-        result = await aiArt.enhance(params);
-        break;
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required field: prompt (required for ${action})`,
-          });
-        }
-        result = await aiArt.txt2img(params);
-        break;
-      case "img2img":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: `Missing required field: imageUrl (required for ${action})`,
-          });
-        }
-        result = await aiArt.img2img(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: enhance | txt2img | img2img`,
+      }
+      if (result) {
+        return res.status(200).json({
+          result: result,
         });
-    }
-    if (result) {
-      return res.status(200).json({
-        result: result,
-      });
-    } else {
+      } else {
+        return res.status(500).json({
+          error: "Failed to process request due to an internal error.",
+        });
+      }
+    } catch (error) {
+      console.error("API Handler Error:", error.message);
       return res.status(500).json({
-        error: "Failed to process request due to an internal error.",
+        error: `Processing error: ${error.message}`,
       });
     }
-  } catch (error) {
-    console.error("API Handler Error:", error.message);
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

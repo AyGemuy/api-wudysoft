@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import { randomUUID as uuidv4 } from "node:crypto";
@@ -380,36 +378,43 @@ class MathGPT {
     return schemas[artifactType] || {};
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const supportedActions = ["chat", "graph", "practice", "study", "video"];
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required.",
-    });
-  }
-  if (!supportedActions.includes(action)) {
-    return res.status(400).json({
-      error: `Invalid action: ${action}. Supported actions are: ${supportedActions.join(", ")}.`,
-    });
-  }
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: `Prompt is required for ${action}.`,
-    });
-  }
-  const api = new MathGPT();
-  try {
-    const response = await api[action](params);
-    return res.status(200).json({
-      result: response,
-    });
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "math-gpt-v2",
+  aliases: [],
+  description: "Math Gpt V2 (sumber: math-gpt.org)",
+  category: "ai",
+  example: "/api/ai/math-gpt/v2?action=test&prompt=halo",
+  required: ["action", "prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/math-gpt/v2",
+  async execute({ action, req, res, ...params }) {
+    const supportedActions = ["chat", "graph", "practice", "study", "video"];
+    if (!action) {
+      return res.status(400).json({
+        error: "Action is required.",
+      });
+    }
+    if (!supportedActions.includes(action)) {
+      return res.status(400).json({
+        error: `Invalid action: ${action}. Supported actions are: ${supportedActions.join(", ")}.`,
+      });
+    }
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: `Prompt is required for ${action}.`,
+      });
+    }
+    const api = new MathGPT();
+    try {
+      const response = await api[action](params);
+      return res.status(200).json({
+        result: response,
+      });
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

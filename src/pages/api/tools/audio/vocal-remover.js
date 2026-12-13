@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { randomUUID as uuidv4 } from "node:crypto";
 import crypto from "crypto";
@@ -177,22 +175,29 @@ class VocalRemoverAPI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.audioUrl) {
-    return res.status(400).json({
-      error: "audioUrl are required",
-    });
-  }
-  try {
-    const vocalRemover = new VocalRemoverAPI();
-    const response = await vocalRemover.createTask(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "audio-vocal-remover",
+  aliases: [],
+  description: "Audio Vocal Remover (sumber: multimedia.easeus.com)",
+  category: "tools",
+  example: "/api/tools/audio/vocal-remover?audioUrl=https%3A%2F%2Fexample.com",
+  required: ["audioUrl"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/audio/vocal-remover",
+  async execute({ req, res, ...params }) {
+    if (!params.audioUrl) {
+      return res.status(400).json({
+        error: "audioUrl are required",
+      });
+    }
+    try {
+      const vocalRemover = new VocalRemoverAPI();
+      const response = await vocalRemover.createTask(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

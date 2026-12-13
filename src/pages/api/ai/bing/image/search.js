@@ -1,28 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
-import axios from "axios";
-import * as cfg from "@/config/api";
-const runPlaywrightCode = async (code) => {
-  try {
-    const url = `https://${cfg.DOMAIN_URL}/api/tools/playwright`;
-    const headers = {
-      accept: "*/*",
-      "content-type": "application/json",
-      "user-agent": "Postify/1.0.0",
-    };
-    const data = {
-      code: code,
-      language: "javascript",
-    };
-    const response = await axios.post(url, data, {
-      headers: headers,
-    });
-    return response.data;
-  } catch (error) {
-    console.error("Error running playwright code:", error);
-    throw error;
-  }
-};
+import { runPlaywrightCode } from "@/utils/http";
+
 const bingImageSearch = async (query) => {
   const code = `
 const { chromium } = require('playwright');
@@ -62,32 +39,40 @@ createImage('${query}').then(a => console.log(a));`;
   const { output } = await runPlaywrightCode(code.trim());
   return JSON.parse(output);
 };
-async function handler(req, res) {
-  const { method } = req;
-  const { query } = req.method === "GET" ? req.query : req.body;
-  if (!query) {
-    return res.status(400).json({
-      error: "Query parameter is required",
-    });
-  }
-  try {
-    const result = await bingImageSearch(query);
-    Promise.resolve(result)
-      .then(() => {
-        console.log("Query processing complete!");
-      })
-      .catch((error) => {
-        console.error("Error processing query:", error);
-      });
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      error: "Failed to fetch image from Bing",
-    });
-  }
-}
+export default {
+  name: "bing-image-search",
+  aliases: [],
+  description: "Bing Image Search (sumber: bing.com)",
+  category: "ai",
+  example: "/api/ai/bing/image/search?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/bing/image/search",
+  async execute({ query, req, res }) {
+    const { method } = req;
 
-export default lg.wrap(rl.limit(handler));
+    if (!query) {
+      return res.status(400).json({
+        error: "Query parameter is required",
+      });
+    }
+    try {
+      const result = await bingImageSearch(query);
+      Promise.resolve(result)
+        .then(() => {
+          console.log("Query processing complete!");
+        })
+        .catch((error) => {
+          console.error("Error processing query:", error);
+        });
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        error: "Failed to fetch image from Bing",
+      });
+    }
+  },
+};

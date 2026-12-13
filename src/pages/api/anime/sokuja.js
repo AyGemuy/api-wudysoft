@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 import axios from "axios";
 import * as cfg from "@/config/api";
@@ -91,52 +89,61 @@ class Sokuja {
     };
   }
 }
-async function handler(req, res) {
-  const { action, query, url } = req.method === "GET" ? req.query : req.body;
-  const sokuja = new Sokuja();
-  try {
-    let result;
-    if (!action) {
-      return res.status(400).json({
-        error: "Action is required",
+export default {
+  name: "sokuja",
+  aliases: [],
+  description: "Sokuja (sumber: x1.sokuja.uk)",
+  category: "anime",
+  example: "/api/anime/sokuja",
+  required: [],
+  optional: ["action", "query", "url"],
+  options: { action: ["latest", "search", "detail", "episode"] },
+  methods: ["GET", "POST"],
+  path: "/api/anime/sokuja",
+  async execute({ action, query, url, req, res }) {
+    const sokuja = new Sokuja();
+    try {
+      let result;
+      if (!action) {
+        return res.status(400).json({
+          error: "Action is required",
+        });
+      }
+      switch (action) {
+        case "latest":
+          result = await sokuja.latest();
+          break;
+        case "search":
+          if (!query)
+            return res.status(400).json({
+              error: "Query is required",
+            });
+          result = await sokuja.search(query);
+          break;
+        case "detail":
+          if (!url)
+            return res.status(400).json({
+              error: "URL is required",
+            });
+          result = await sokuja.detail(url);
+          break;
+        case "episode":
+          if (!url)
+            return res.status(400).json({
+              error: "URL is required",
+            });
+          result = await sokuja.episode(url);
+          break;
+        default:
+          return res.status(400).json({
+            error: "Invalid action",
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
     }
-    switch (action) {
-      case "latest":
-        result = await sokuja.latest();
-        break;
-      case "search":
-        if (!query)
-          return res.status(400).json({
-            error: "Query is required",
-          });
-        result = await sokuja.search(query);
-        break;
-      case "detail":
-        if (!url)
-          return res.status(400).json({
-            error: "URL is required",
-          });
-        result = await sokuja.detail(url);
-        break;
-      case "episode":
-        if (!url)
-          return res.status(400).json({
-            error: "URL is required",
-          });
-        result = await sokuja.episode(url);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action",
-        });
-    }
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class VideoDownloader {
@@ -88,24 +86,32 @@ class VideoDownloader {
     return null;
   }
 }
-async function handler(req, res) {
-  try {
-    const { url, host = 15 } = req.method === "GET" ? req.query : req.body;
-    if (!url) {
-      return res.status(400).json({
-        error: 'Paramenter "url" wajib diisi.',
+export default {
+  name: "all-v11",
+  aliases: [],
+  description: "All V11 (sumber: weibomiaopai.com)",
+  category: "download",
+  example: "/api/download/all/v11",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/all/v11",
+  async execute({ req, res }) {
+    try {
+      const { url, host = 15 } = req.method === "GET" ? req.query : req.body;
+      if (!url) {
+        return res.status(400).json({
+          error: 'Paramenter "url" wajib diisi.',
+        });
+      }
+      const downloader = new VideoDownloader();
+      const result = await downloader.getVideo(url, host);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
     }
-    const downloader = new VideoDownloader();
-    const result = await downloader.getVideo(url, host);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import CryptoJS from "crypto-js";
@@ -498,91 +496,99 @@ class MyTuner {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["home", "search", "detail"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          home: "/api/tuner?action=home&page=1",
-          search: "/api/tuner?action=search&query=delta+fm",
-          detail: "/api/tuner?action=detail&url=delta-fm-394854",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const options = {
-    ...params,
-  };
-  if (options.page) {
-    options.page = parseInt(options.page, 10);
-  }
-  const api = new MyTuner();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.home(options);
-        break;
-      case "search":
-        if (!options.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-            example: "/api/tuner?action=search&query=prambors",
-          });
-        }
-        response = await api.search(options);
-        break;
-      case "detail":
-        if (!options.url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' wajib diisi (bisa berupa slug atau URL full) untuk action 'detail'.",
-            example: "/api/tuner?action=detail&url=delta-fm-394854",
-          });
-        }
-        response = await api.detail(options);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak dikenali: '${action}'.`,
-          valid_actions: validActions,
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "mytuner-radio",
+  aliases: [],
+  description: "Mytuner Radio (sumber: mytuner-radio.com)",
+  category: "sound",
+  example: "/api/sound/mytuner-radio?action=home",
+  required: ["action"],
+  options: { action: ["home", "search", "detail"] },
+  methods: ["GET", "POST"],
+  path: "/api/sound/mytuner-radio",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["home", "search", "detail"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action: action,
-        error: "Tidak ada respons dari scraper. Coba lagi nanti.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            home: "/api/tuner?action=home&page=1",
+            search: "/api/tuner?action=search&query=delta+fm",
+            detail: "/api/tuner?action=detail&url=delta-fm-394854",
+          },
+        },
       });
     }
-    const statusCode = response.status ? 200 : 400;
-    return res.status(statusCode).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server scraper.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const options = {
+      ...params,
+    };
+    if (options.page) {
+      options.page = parseInt(options.page, 10);
+    }
+    const api = new MyTuner();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.home(options);
+          break;
+        case "search":
+          if (!options.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+              example: "/api/tuner?action=search&query=prambors",
+            });
+          }
+          response = await api.search(options);
+          break;
+        case "detail":
+          if (!options.url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' wajib diisi (bisa berupa slug atau URL full) untuk action 'detail'.",
+              example: "/api/tuner?action=detail&url=delta-fm-394854",
+            });
+          }
+          response = await api.detail(options);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak dikenali: '${action}'.`,
+            valid_actions: validActions,
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: "Tidak ada respons dari scraper. Coba lagi nanti.",
+        });
+      }
+      const statusCode = response.status ? 200 : 400;
+      return res.status(statusCode).json({
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server scraper.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

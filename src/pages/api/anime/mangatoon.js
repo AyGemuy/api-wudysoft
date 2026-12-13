@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 const MT = [
@@ -528,171 +526,205 @@ class Mangatoon {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = [
-    "home",
-    "suggestions",
-    "detail",
-    "episodes",
-    "series",
-    "share_text",
-    "dl_episodes",
-    "autocomplete",
-    "search",
-    "search_authors",
-    "search_topics",
-    "search_posts",
-    "rank_filters",
-    "rank_tags",
-    "chapter",
-    "segment_infos",
-    "dl_all",
-    "comments",
-    "hot_topics",
-    "community_cats",
-    "community_topics",
-    "novel_char",
-    "dialogue_char",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/api?action=search&word=solo",
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: ${action}.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new Mangatoon();
-  const need = (...keys) => {
-    for (const k of keys) {
-      if (!params[k])
-        return res.status(400).json({
-          status: false,
-          error: `Parameter '${k}' wajib diisi.`,
-        });
-    }
-    return null;
-  };
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.home(params);
-        break;
-      case "suggestions":
-        response = await api.suggestions(params);
-        break;
-      case "detail":
-        if (need("id")) return;
-        response = await api.detail(params);
-        break;
-      case "episodes":
-        if (need("id")) return;
-        response = await api.episodes(params);
-        break;
-      case "series":
-        if (need("id")) return;
-        response = await api.series(params);
-        break;
-      case "share_text":
-        if (need("content_id")) return;
-        response = await api.share_text(params);
-        break;
-      case "dl_episodes":
-        if (need("content_id", "episode_ids")) return;
-        response = await api.dl_episodes(params);
-        break;
-      case "autocomplete":
-        if (need("word")) return;
-        response = await api.autocomplete(params);
-        break;
-      case "search":
-        if (need("word")) return;
-        response = await api.search(params);
-        break;
-      case "search_authors":
-        if (need("keyword")) return;
-        response = await api.search_authors(params);
-        break;
-      case "search_topics":
-        if (need("keyword")) return;
-        response = await api.search_topics(params);
-        break;
-      case "search_posts":
-        if (need("keyword")) return;
-        response = await api.search_posts(params);
-        break;
-      case "rank_filters":
-        response = await api.rank_filters(params);
-        break;
-      case "rank_tags":
-        response = await api.rank_tags(params);
-        break;
-      case "chapter":
-        if (need("id")) return;
-        response = await api.ch(params);
-        break;
-      case "segment_infos":
-        if (need("content_id", "episode_id")) return;
-        response = await api.segment_infos(params);
-        break;
-      case "dl_all":
-        if (need("id")) return;
-        response = await api.dl_all(params);
-        break;
-      case "comments":
-        if (need("content_id")) return;
-        response = await api.comments(params);
-        break;
-      case "hot_topics":
-        response = await api.hot_topics(params);
-        break;
-      case "community_cats":
-        response = await api.community_cats(params);
-        break;
-      case "community_topics":
-        if (need("category_ids")) return;
-        response = await api.community_topics(params);
-        break;
-      case "novel_char":
-        if (need("character_id")) return;
-        response = await api.novel_char(params);
-        break;
-      case "dialogue_char":
-        if (need("character_id")) return;
-        response = await api.dialogue_char(params);
-        break;
-    }
-    if (response == null) {
-      return res.status(404).json({
+export default {
+  name: "mangatoon",
+  aliases: [],
+  description: "Mangatoon (sumber: sg.mangatoon.mobi)",
+  category: "anime",
+  example: "/api/anime/mangatoon?action=home",
+  required: ["action"],
+  options: {
+    action: [
+      "home",
+      "suggestions",
+      "detail",
+      "episodes",
+      "series",
+      "share_text",
+      "dl_episodes",
+      "autocomplete",
+      "search",
+      "search_authors",
+      "search_topics",
+      "search_posts",
+      "rank_filters",
+      "rank_tags",
+      "chapter",
+      "segment_infos",
+      "dl_all",
+      "comments",
+      "hot_topics",
+      "community_cats",
+      "community_topics",
+      "novel_char",
+      "dialogue_char",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/anime/mangatoon",
+  async execute({ action, req, res, ...params }) {
+    const validActions = [
+      "home",
+      "suggestions",
+      "detail",
+      "episodes",
+      "series",
+      "share_text",
+      "dl_episodes",
+      "autocomplete",
+      "search",
+      "search_authors",
+      "search_topics",
+      "search_posts",
+      "rank_filters",
+      "rank_tags",
+      "chapter",
+      "segment_infos",
+      "dl_all",
+      "comments",
+      "hot_topics",
+      "community_cats",
+      "community_topics",
+      "novel_char",
+      "dialogue_char",
+    ];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        message: "Data tidak ditemukan atau gagal fetch.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/api?action=search&word=solo",
+        },
       });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      result: response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: ${action}.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new Mangatoon();
+    const need = (...keys) => {
+      for (const k of keys) {
+        if (!params[k])
+          return res.status(400).json({
+            status: false,
+            error: `Parameter '${k}' wajib diisi.`,
+          });
+      }
+      return null;
+    };
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.home(params);
+          break;
+        case "suggestions":
+          response = await api.suggestions(params);
+          break;
+        case "detail":
+          if (need("id")) return;
+          response = await api.detail(params);
+          break;
+        case "episodes":
+          if (need("id")) return;
+          response = await api.episodes(params);
+          break;
+        case "series":
+          if (need("id")) return;
+          response = await api.series(params);
+          break;
+        case "share_text":
+          if (need("content_id")) return;
+          response = await api.share_text(params);
+          break;
+        case "dl_episodes":
+          if (need("content_id", "episode_ids")) return;
+          response = await api.dl_episodes(params);
+          break;
+        case "autocomplete":
+          if (need("word")) return;
+          response = await api.autocomplete(params);
+          break;
+        case "search":
+          if (need("word")) return;
+          response = await api.search(params);
+          break;
+        case "search_authors":
+          if (need("keyword")) return;
+          response = await api.search_authors(params);
+          break;
+        case "search_topics":
+          if (need("keyword")) return;
+          response = await api.search_topics(params);
+          break;
+        case "search_posts":
+          if (need("keyword")) return;
+          response = await api.search_posts(params);
+          break;
+        case "rank_filters":
+          response = await api.rank_filters(params);
+          break;
+        case "rank_tags":
+          response = await api.rank_tags(params);
+          break;
+        case "chapter":
+          if (need("id")) return;
+          response = await api.ch(params);
+          break;
+        case "segment_infos":
+          if (need("content_id", "episode_id")) return;
+          response = await api.segment_infos(params);
+          break;
+        case "dl_all":
+          if (need("id")) return;
+          response = await api.dl_all(params);
+          break;
+        case "comments":
+          if (need("content_id")) return;
+          response = await api.comments(params);
+          break;
+        case "hot_topics":
+          response = await api.hot_topics(params);
+          break;
+        case "community_cats":
+          response = await api.community_cats(params);
+          break;
+        case "community_topics":
+          if (need("category_ids")) return;
+          response = await api.community_topics(params);
+          break;
+        case "novel_char":
+          if (need("character_id")) return;
+          response = await api.novel_char(params);
+          break;
+        case "dialogue_char":
+          if (need("character_id")) return;
+          response = await api.dialogue_char(params);
+          break;
+      }
+      if (response == null) {
+        return res.status(404).json({
+          status: false,
+          message: "Data tidak ditemukan atau gagal fetch.",
+        });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        result: response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

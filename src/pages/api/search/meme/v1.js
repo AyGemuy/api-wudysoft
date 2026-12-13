@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { CookieJar } from "tough-cookie";
@@ -392,56 +390,65 @@ class KnowYourMeme {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      availableActions: ["home", "kind", "photo", "search", "detail"],
-    });
-  }
-  const api = new KnowYourMeme();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.home();
-        break;
-      case "kind":
-        response = await api.kind(params);
-        break;
-      case "photo":
-        response = await api.photo(params);
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "detail":
-        if (!params.url) {
-          return res.status(400).json({
-            error: "Parameter 'url' wajib diisi untuk action 'detail'.",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}.`,
-          availableActions: ["home", "kind", "photo", "search", "detail"],
-        });
+export default {
+  name: "meme-v1",
+  aliases: [],
+  description: "Meme V1 (sumber: knowyourmeme.com)",
+  category: "search",
+  example: "/api/search/meme/v1?action=home",
+  required: ["action"],
+  optional: ["query", "url"],
+  options: { action: ["home", "kind", "photo", "search", "detail"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/meme/v1",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        availableActions: ["home", "kind", "photo", "search", "detail"],
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new KnowYourMeme();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.home();
+          break;
+        case "kind":
+          response = await api.kind(params);
+          break;
+        case "photo":
+          response = await api.photo(params);
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "detail":
+          if (!params.url) {
+            return res.status(400).json({
+              error: "Parameter 'url' wajib diisi untuk action 'detail'.",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}.`,
+            availableActions: ["home", "kind", "photo", "search", "detail"],
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

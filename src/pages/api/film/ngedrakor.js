@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const CONFIG = {
   API_KEY: "Y8gUKumY7SyDpx3B2PuGjqzJw",
@@ -135,61 +133,70 @@ class NgedrakorService {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      actions: ["auth", "settings", "home", "search", "detail"],
-    });
-  }
-  const api = new NgedrakorService();
-  try {
-    let response;
-    switch (action) {
-      case "auth":
-        response = await api.auth();
-        break;
-      case "settings":
-        response = await api.settings(params);
-        break;
-      case "home":
-        response = await api.home(params);
-        break;
-      case "search":
-        const searchKeyword = params.keyword || params.query;
-        if (!searchKeyword) {
-          return res.status(400).json({
-            error: "Parameter 'keyword' wajib diisi untuk search.",
-          });
-        }
-        response = await api.search({
-          ...params,
-          keyword: searchKeyword,
-        });
-        break;
-      case "detail":
-        if (!params.content_id) {
-          return res.status(400).json({
-            error: "Parameter 'content_id' wajib diisi untuk detail.",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-          valid_actions: ["auth", "settings", "home", "search", "detail"],
-        });
+export default {
+  name: "ngedrakor",
+  aliases: [],
+  description: "Ngedrakor (sumber: ngedrakor.in)",
+  category: "film",
+  example: "/api/film/ngedrakor?action=auth",
+  required: ["action"],
+  optional: ["keyword", "query", "content_id"],
+  options: { action: ["auth", "settings", "home", "search", "detail"] },
+  methods: ["GET", "POST"],
+  path: "/api/film/ngedrakor",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        actions: ["auth", "settings", "home", "search", "detail"],
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Action '${action}':`, error.message);
-    return res.status(500).json({
-      status: false,
-      error: error?.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new NgedrakorService();
+    try {
+      let response;
+      switch (action) {
+        case "auth":
+          response = await api.auth();
+          break;
+        case "settings":
+          response = await api.settings(params);
+          break;
+        case "home":
+          response = await api.home(params);
+          break;
+        case "search":
+          const searchKeyword = params.keyword || params.query;
+          if (!searchKeyword) {
+            return res.status(400).json({
+              error: "Parameter 'keyword' wajib diisi untuk search.",
+            });
+          }
+          response = await api.search({
+            ...params,
+            keyword: searchKeyword,
+          });
+          break;
+        case "detail":
+          if (!params.content_id) {
+            return res.status(400).json({
+              error: "Parameter 'content_id' wajib diisi untuk detail.",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+            valid_actions: ["auth", "settings", "home", "search", "detail"],
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Action '${action}':`, error.message);
+      return res.status(500).json({
+        status: false,
+        error: error?.message || "Internal Server Error",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import crypto from "crypto";
@@ -724,75 +722,84 @@ class SenziaAI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
-  const validActions = ["models", "generate"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          models: "/?action=models&type=all (type: 'all' | 't2i' | 'i2i', state?: 'base64...')",
-          generate:
-            "/?action=generate (POST body: { prompt: 'A stylish futuristic girl', model: 'wan2.6-image', ratio: '16:9', image?: 'https://...', state?: 'base64...' })",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new SenziaAI();
-  try {
-    let response;
-    switch (action) {
-      case "models":
-        response = await api.models(params);
-        break;
-      case "generate":
-        if (!params.prompt && !params.image && !params.images) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' atau 'image' wajib diisi.",
-          });
-        }
-        response = await api.generate(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "senzia",
+  aliases: [],
+  description: "Endpoint Senzia",
+  category: "ai",
+  example: "/api/ai/senzia?action=models",
+  required: ["action"],
+  options: { action: ["models", "generate"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/senzia",
+  async execute({ req, res }) {
+    const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
+    const validActions = ["models", "generate"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        error: "Server target tidak memberikan respon atau data kosong.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            models: "/?action=models&type=all (type: 'all' | 't2i' | 'i2i', state?: 'base64...')",
+            generate:
+              "/?action=generate (POST body: { prompt: 'A stylish futuristic girl', model: 'wan2.6-image', ratio: '16:9', image?: 'https://...', state?: 'base64...' })",
+          },
+        },
       });
     }
-    if (response?.status === false) {
-      return res.status(400).json(response);
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new SenziaAI();
+    try {
+      let response;
+      switch (action) {
+        case "models":
+          response = await api.models(params);
+          break;
+        case "generate":
+          if (!params.prompt && !params.image && !params.images) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' atau 'image' wajib diisi.",
+            });
+          }
+          response = await api.generate(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          error: "Server target tidak memberikan respon atau data kosong.",
+        });
+      }
+      if (response?.status === false) {
+        return res.status(400).json(response);
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

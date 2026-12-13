@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import pkg from "javascript-obfuscator";
 import axios from "axios";
 import * as cfg from "@/config/api";
@@ -188,24 +186,31 @@ class ObfsMgr {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.code) {
-    return res.status(400).json({
-      error: "Code is required",
-    });
-  }
-  try {
-    const obfsManager = new ObfsMgr();
-    const response = await obfsManager.obfs(params);
-    return res.status(200).json({
-      result: response,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "js-obfuscator",
+  aliases: [],
+  description: "Endpoint Js Obfuscator",
+  category: "tools",
+  example: "/api/tools/js-obfuscator?code=test",
+  required: ["code"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/js-obfuscator",
+  async execute({ req, res, ...params }) {
+    if (!params.code) {
+      return res.status(400).json({
+        error: "Code is required",
+      });
+    }
+    try {
+      const obfsManager = new ObfsMgr();
+      const response = await obfsManager.obfs(params);
+      return res.status(200).json({
+        result: response,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

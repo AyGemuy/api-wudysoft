@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class PinDownloader {
@@ -65,25 +63,32 @@ class PinDownloader {
     });
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "URL query parameter is required.",
-    });
-  }
-  try {
-    const downloader = new PinDownloader(url);
-    const result = await downloader.fetchData();
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      error: "Error processing request: " + error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "pinterest-v2",
+  aliases: [],
+  description: "Pinterest V2 (sumber: savepin.app)",
+  category: "download",
+  example: "/api/download/pinterest/v2?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/pinterest/v2",
+  async execute({ url, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "URL query parameter is required.",
+      });
+    }
+    try {
+      const downloader = new PinDownloader(url);
+      const result = await downloader.fetchData();
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        error: "Error processing request: " + error.message,
+      });
+    }
+  },
+};

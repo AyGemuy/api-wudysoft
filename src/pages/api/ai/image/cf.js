@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class CloudflareAI {
   constructor() {
@@ -247,138 +245,161 @@ class CloudflareAI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const ai = new CloudflareAI();
-  const validActions = [
-    "run",
-    "generate",
-    "models",
-    "schema",
-    "tasks",
-    "authors",
-    "finetunes",
-    "get_finetune",
-    "create_finetune",
-    "update_finetune",
-    "public_finetunes",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/?action=models&task=Text-to-Image",
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: ${action}.`,
-      valid_actions: validActions,
-    });
-  }
-  try {
-    let response;
-    switch (action) {
-      case "run":
-        if (!params.model)
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'model' wajib diisi.",
-          });
-        response = await ai.run({
-          model: params.model,
-          body: params.body || {},
-        });
-        break;
-      case "generate":
-        if (!params.model)
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'model' wajib diisi.",
-          });
-        if (!params.prompt)
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' wajib diisi.",
-          });
-        response = await ai.generate(params);
-        break;
-      case "models":
-        response = await ai.models(params);
-        break;
-      case "schema":
-        if (!params.model)
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'model' wajib diisi.",
-          });
-        response = await ai.schema(params);
-        break;
-      case "tasks":
-        response = await ai.tasks(params);
-        break;
-      case "authors":
-        response = await ai.authors(params);
-        break;
-      case "finetunes":
-        response = await ai.finetunes(params);
-        break;
-      case "get_finetune":
-        if (!params.id)
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi.",
-          });
-        response = await ai.get_finetune(params);
-        break;
-      case "create_finetune":
-        if (!params.model)
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'model' wajib diisi.",
-          });
-        if (!params.name)
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'name' wajib diisi.",
-          });
-        response = await ai.create_finetune(params);
-        break;
-      case "update_finetune":
-        if (!params.id)
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi.",
-          });
-        response = await ai.update_finetune(params);
-        break;
-      case "public_finetunes":
-        response = await ai.public_finetunes(params);
-        break;
+export default {
+  name: "image-cf",
+  aliases: [],
+  description: "Image Cf (sumber: api.cloudflare.com)",
+  category: "ai",
+  example: "/api/ai/image/cf?action=run",
+  required: ["action"],
+  optional: ["model", "body", "prompt", "id", "name"],
+  options: {
+    action: [
+      "run",
+      "generate",
+      "models",
+      "schema",
+      "tasks",
+      "authors",
+      "finetunes",
+      "get_finetune",
+      "create_finetune",
+      "update_finetune",
+      "public_finetunes",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/ai/image/cf",
+  async execute({ action, req, res, ...params }) {
+    const ai = new CloudflareAI();
+    const validActions = [
+      "run",
+      "generate",
+      "models",
+      "schema",
+      "tasks",
+      "authors",
+      "finetunes",
+      "get_finetune",
+      "create_finetune",
+      "update_finetune",
+      "public_finetunes",
+    ];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/?action=models&task=Text-to-Image",
+        },
+      });
     }
-    if (response?.buffer instanceof Buffer) {
-      const ct = response.contentType || "image/png";
-      res.setHeader("Content-Type", ct);
-      res.setHeader("Content-Length", response.buffer.length);
-      return res.status(200).send(response.buffer);
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: ${action}.`,
+        valid_actions: validActions,
+      });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] action='${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      let response;
+      switch (action) {
+        case "run":
+          if (!params.model)
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'model' wajib diisi.",
+            });
+          response = await ai.run({
+            model: params.model,
+            body: params.body || {},
+          });
+          break;
+        case "generate":
+          if (!params.model)
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'model' wajib diisi.",
+            });
+          if (!params.prompt)
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' wajib diisi.",
+            });
+          response = await ai.generate(params);
+          break;
+        case "models":
+          response = await ai.models(params);
+          break;
+        case "schema":
+          if (!params.model)
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'model' wajib diisi.",
+            });
+          response = await ai.schema(params);
+          break;
+        case "tasks":
+          response = await ai.tasks(params);
+          break;
+        case "authors":
+          response = await ai.authors(params);
+          break;
+        case "finetunes":
+          response = await ai.finetunes(params);
+          break;
+        case "get_finetune":
+          if (!params.id)
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi.",
+            });
+          response = await ai.get_finetune(params);
+          break;
+        case "create_finetune":
+          if (!params.model)
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'model' wajib diisi.",
+            });
+          if (!params.name)
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'name' wajib diisi.",
+            });
+          response = await ai.create_finetune(params);
+          break;
+        case "update_finetune":
+          if (!params.id)
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi.",
+            });
+          response = await ai.update_finetune(params);
+          break;
+        case "public_finetunes":
+          response = await ai.public_finetunes(params);
+          break;
+      }
+      if (response?.buffer instanceof Buffer) {
+        const ct = response.contentType || "image/png";
+        res.setHeader("Content-Type", ct);
+        res.setHeader("Content-Length", response.buffer.length);
+        return res.status(200).send(response.buffer);
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] action='${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

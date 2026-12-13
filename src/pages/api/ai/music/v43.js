@@ -1,9 +1,8 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
 import crypto from "crypto";
+import { sleep } from "@/utils/time";
 const PUB = `-----BEGIN PUBLIC KEY-----
 MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwlO+boC6cwRo3UfXVBadaYwcX
 0zKS2fuVNY2qZ0dgwb1NJ+/Q9FeAosL4ONiosD71on3PVYqRUlL5045mvH2K9i8b
@@ -24,7 +23,7 @@ Oh, the sky is wide, the wind is clear,
 A brand-new map to guide me here.
 I'll carry the roots, but let go of the ground,
 A new chapter's calling, a new voice I've found.`;
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
 const attempt = async (fn, tries = 3, ms = 2e3) => {
   let last;
   for (let i = 0; i < tries; i++) {
@@ -219,23 +218,30 @@ class Text2Music {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.lyrics) {
-    return res.status(400).json({
-      error: "Parameter 'lyrics' diperlukan",
-    });
-  }
-  const api = new Text2Music();
-  try {
-    const data = await api.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "music-v43",
+  aliases: [],
+  description: "Music V43 (sumber: aifaceswap.io)",
+  category: "ai",
+  example: "/api/ai/music/v43?lyrics=test",
+  required: ["lyrics"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/v43",
+  async execute({ req, res, ...params }) {
+    if (!params.lyrics) {
+      return res.status(400).json({
+        error: "Parameter 'lyrics' diperlukan",
+      });
+    }
+    const api = new Text2Music();
+    try {
+      const data = await api.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

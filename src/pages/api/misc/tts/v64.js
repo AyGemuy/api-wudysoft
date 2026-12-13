@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const RAW_VOICES = `
 Clone|United States||english|en-US|cloning|commercial
@@ -576,96 +574,104 @@ class AIVoiceClient {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const rawData = req.method === "GET" ? req.query : req.body || {};
-    const { action, ...params } = typeof rawData === "string" ? JSON.parse(rawData) : rawData;
-    const validActions = ["create", "generate", "voice_list", "voices", "voice"];
-    if (!action) {
-      return res.status(400).json({
-        status: false,
-        error: "Parameter 'action' wajib diisi.",
-        available_actions: ["create", "generate", "voice_list", "voices"],
-        usage: {
-          method: "GET / POST",
-          examples: [
-            "/?action=create&text=Hello+world&speaker=Adam",
-            "/?action=create&text=Halo+dunia&speaker=Agus&type=mimic",
-            "/?action=voice_list&lang=english",
-            "/?action=voices&gender=female",
-          ],
-        },
-      });
-    }
-    if (!validActions.includes(action.toLowerCase())) {
-      return res.status(400).json({
-        status: false,
-        error: `Action tidak valid: "${action}".`,
-        valid_actions: ["create", "generate", "voice_list", "voices"],
-      });
-    }
-    const api = new AIVoiceClient();
-    let response;
-    const state = params.state || req.headers?.["x-aivoice-state"] || null;
-    switch (action.toLowerCase()) {
-      case "create":
-      case "generate": {
-        const text_input = params.text || params.prompt || "";
-        if (!text_input || !String(text_input).trim()) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'text' wajib diisi untuk action 'create'.",
+export default {
+  name: "tts-v64",
+  aliases: [],
+  description: "Tts V64 (sumber: voice.naturalvoice.org)",
+  category: "misc",
+  example: "/api/misc/tts/v64",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v64",
+  async execute({ req, res }) {
+    try {
+      const rawData = req.method === "GET" ? req.query : req.body || {};
+      const { action, ...params } = typeof rawData === "string" ? JSON.parse(rawData) : rawData;
+      const validActions = ["create", "generate", "voice_list", "voices", "voice"];
+      if (!action) {
+        return res.status(400).json({
+          status: false,
+          error: "Parameter 'action' wajib diisi.",
+          available_actions: ["create", "generate", "voice_list", "voices"],
+          usage: {
+            method: "GET / POST",
+            examples: [
+              "/?action=create&text=Hello+world&speaker=Adam",
+              "/?action=create&text=Halo+dunia&speaker=Agus&type=mimic",
+              "/?action=voice_list&lang=english",
+              "/?action=voices&gender=female",
+            ],
+          },
+        });
+      }
+      if (!validActions.includes(action.toLowerCase())) {
+        return res.status(400).json({
+          status: false,
+          error: `Action tidak valid: "${action}".`,
+          valid_actions: ["create", "generate", "voice_list", "voices"],
+        });
+      }
+      const api = new AIVoiceClient();
+      let response;
+      const state = params.state || req.headers?.["x-aivoice-state"] || null;
+      switch (action.toLowerCase()) {
+        case "create":
+        case "generate": {
+          const text_input = params.text || params.prompt || "";
+          if (!text_input || !String(text_input).trim()) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'text' wajib diisi untuk action 'create'.",
+            });
+          }
+          response = await api.generate({
+            state: state,
+            text: String(text_input).trim(),
+            speaker: params.speaker || params.voice || "Adam",
+            tts_type: params.tts_type || params.type || "kokoro",
+            cloning_audio_url: params.cloning_audio_url || params.clone_url || "",
+            mimic_speaker: params.mimic_speaker || params.mimic || "",
+            is_ai4_bharat: params.is_ai4_bharat || false,
+            ...params,
           });
+          break;
         }
-        response = await api.generate({
-          state: state,
-          text: String(text_input).trim(),
-          speaker: params.speaker || params.voice || "Adam",
-          tts_type: params.tts_type || params.type || "kokoro",
-          cloning_audio_url: params.cloning_audio_url || params.clone_url || "",
-          mimic_speaker: params.mimic_speaker || params.mimic || "",
-          is_ai4_bharat: params.is_ai4_bharat || false,
-          ...params,
-        });
-        break;
+        case "voice_list":
+        case "voices":
+        case "voice": {
+          response = await api.voice({
+            state: state,
+            language: params.language || params.lang,
+            country: params.country,
+            gender: params.gender,
+            tts_type: params.tts_type || params.type,
+            search: params.search || params.q || params.speaker,
+            ...params,
+          });
+          break;
+        }
       }
-      case "voice_list":
-      case "voices":
-      case "voice": {
-        response = await api.voice({
-          state: state,
-          language: params.language || params.lang,
-          country: params.country,
-          gender: params.gender,
-          tts_type: params.tts_type || params.type,
-          search: params.search || params.q || params.speaker,
-          ...params,
+      if (response && response.status) {
+        return res.status(200).json({
+          status: true,
+          action: action,
+          result: response.result,
+          state: response.state,
         });
-        break;
+      } else {
+        return res.status(400).json({
+          status: false,
+          action: action,
+          error: response?.result?.error || "Gagal memproses request ke Natural Voice API.",
+        });
       }
-    }
-    if (response && response.status) {
-      return res.status(200).json({
-        status: true,
-        action: action,
-        result: response.result,
-        state: response.state,
-      });
-    } else {
-      return res.status(400).json({
+    } catch (error) {
+      console.error("[FATAL ERROR] Kegagalan pada handler Natural Voice:", error);
+      return res.status(500).json({
         status: false,
-        action: action,
-        error: response?.result?.error || "Gagal memproses request ke Natural Voice API.",
+        message: "Terjadi kesalahan internal pada server.",
+        error: error?.message || "Unknown Error",
       });
     }
-  } catch (error) {
-    console.error("[FATAL ERROR] Kegagalan pada handler Natural Voice:", error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

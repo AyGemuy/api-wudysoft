@@ -1,6 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
-import fetch from "node-fetch";
 import FormData from "form-data";
 class NanoBananaEditor {
   constructor(config = {}) {
@@ -128,29 +125,36 @@ class NanoBananaEditor {
     return this.processImageOutput(rawImage);
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const { prompt, imageUrl, ...rest } = params;
-  if (!prompt) {
-    return res.status(400).json({
-      error: "Prompt is required",
-    });
-  }
-  try {
-    const api = new NanoBananaEditor();
-    const imageBuffer = await api.generate({
-      prompt: prompt,
-      imageUrl: imageUrl,
-      ...rest,
-    });
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(imageBuffer);
-  } catch (error) {
-    console.error("Image generation error:", error.message);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "nano-banana-v26",
+  aliases: [],
+  description: "Nano Banana V26 (sumber: us-central1-nano-banana-editor.cloudfunctions.net)",
+  category: "ai",
+  example: "/api/ai/nano-banana/v26?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/nano-banana/v26",
+  async execute({ req, res, ...params }) {
+    const { prompt, imageUrl, ...rest } = params;
+    if (!prompt) {
+      return res.status(400).json({
+        error: "Prompt is required",
+      });
+    }
+    try {
+      const api = new NanoBananaEditor();
+      const imageBuffer = await api.generate({
+        prompt: prompt,
+        imageUrl: imageUrl,
+        ...rest,
+      });
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(imageBuffer);
+    } catch (error) {
+      console.error("Image generation error:", error.message);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { Blob, FormData } from "formdata-node";
+import { Blob, FormData } from "@/utils/form";
 class ImageEnhancer {
   constructor() {
     this.url = "https://ihancer.com/api/enhance";
@@ -76,23 +74,31 @@ class ImageEnhancer {
     }
   }
 }
-async function handler(req, res) {
-  const { url, type = 2, level = "low" } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "Image URL is required",
-    });
-  }
-  try {
-    const imageEnhancer = new ImageEnhancer();
-    const result = await imageEnhancer.processImage(url, type, level);
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(Buffer.from(result));
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "upscale-v7",
+  aliases: [],
+  description: "Upscale V7 (sumber: ihancer.com)",
+  category: "tools",
+  example: "/api/tools/upscale/v7?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  optional: ["type", "level"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/upscale/v7",
+  async execute({ url, type = 2, level = "low", req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "Image URL is required",
+      });
+    }
+    try {
+      const imageEnhancer = new ImageEnhancer();
+      const result = await imageEnhancer.processImage(url, type, level);
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(Buffer.from(result));
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

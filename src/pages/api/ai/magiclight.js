@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import * as cfg from "@/config/api";
@@ -576,86 +574,95 @@ class MagicLightAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "register | video | image | audio | enhance | status | list_key | del_key",
-      },
-    });
-  }
-  const client = new MagicLightAPI();
-  try {
-    let result;
-    switch (action) {
-      case "register":
-        result = await client.register();
-        break;
-      case "video":
-        if (!params.voiceContent && !params.prompt) {
-          return res.status(400).json({
-            error: `Missing required field for 'video': voiceContent or prompt`,
-          });
-        }
-        result = await client.img2vid(params);
-        break;
-      case "image":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required field for 'image': prompt`,
-          });
-        }
-        result = await client.txt2img(params);
-        break;
-      case "audio":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required field for 'audio': prompt`,
-          });
-        }
-        result = await client.txt2music(params);
-        break;
-      case "enhance":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required field for 'enhance': prompt`,
-          });
-        }
-        result = await client.enhance(params);
-        break;
-      case "status":
-        if (!params.task_id && !params.loraGroupId && !params.musicIds) {
-          return res.status(400).json({
-            error: `Missing required field for 'status': task_id, loraGroupId, or musicIds`,
-          });
-        }
-        result = await client.status(params);
-        break;
-      case "list_key":
-        result = await client.list_key();
-        break;
-      case "del_key":
-        if (!params.key) {
-          return res.status(400).json({
-            error: `Missing required field for 'del_key': key`,
-          });
-        }
-        result = await client.del_key(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed actions are: register, video, image, audio, enhance, status, list_key, del_key.`,
-        });
+export default {
+  name: "magiclight",
+  aliases: [],
+  description: "Magiclight (sumber: api.magiclight.ai)",
+  category: "ai",
+  example: "/api/ai/magiclight?action=register",
+  required: ["action"],
+  optional: ["voiceContent", "prompt", "task_id", "loraGroupId", "musicIds", "key"],
+  options: { action: ["register", "video", "image", "audio", "enhance", "status", "list_key", "del_key"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/magiclight",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "register | video | image | audio | enhance | status | list_key | del_key",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error(`API Error for action ${action}:`, error.message);
-    return res.status(500).json({
-      error: `Processing error for action '${action}': ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const client = new MagicLightAPI();
+    try {
+      let result;
+      switch (action) {
+        case "register":
+          result = await client.register();
+          break;
+        case "video":
+          if (!params.voiceContent && !params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field for 'video': voiceContent or prompt`,
+            });
+          }
+          result = await client.img2vid(params);
+          break;
+        case "image":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field for 'image': prompt`,
+            });
+          }
+          result = await client.txt2img(params);
+          break;
+        case "audio":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field for 'audio': prompt`,
+            });
+          }
+          result = await client.txt2music(params);
+          break;
+        case "enhance":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field for 'enhance': prompt`,
+            });
+          }
+          result = await client.enhance(params);
+          break;
+        case "status":
+          if (!params.task_id && !params.loraGroupId && !params.musicIds) {
+            return res.status(400).json({
+              error: `Missing required field for 'status': task_id, loraGroupId, or musicIds`,
+            });
+          }
+          result = await client.status(params);
+          break;
+        case "list_key":
+          result = await client.list_key();
+          break;
+        case "del_key":
+          if (!params.key) {
+            return res.status(400).json({
+              error: `Missing required field for 'del_key': key`,
+            });
+          }
+          result = await client.del_key(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed actions are: register, video, image, audio, enhance, status, list_key, del_key.`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error(`API Error for action ${action}:`, error.message);
+      return res.status(500).json({
+        error: `Processing error for action '${action}': ${error.message}`,
+      });
+    }
+  },
+};

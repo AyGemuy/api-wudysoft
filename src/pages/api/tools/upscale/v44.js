@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 class ParadigmAI {
@@ -139,28 +137,35 @@ class ParadigmAI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.image) {
-    return res.status(400).json({
-      error: "Parameter 'image' diperlukan",
-    });
-  }
-  const api = new ParadigmAI();
-  try {
-    const data = await api.generate(params);
-    if (data?.status >= 400) {
-      return res.status(data.status).json({
-        error: data.message || "Gagal memproses request dari AI Client",
+export default {
+  name: "upscale-v44",
+  aliases: [],
+  description: "Upscale V44 (sumber: ai-services.visual-paradigm.com)",
+  category: "tools",
+  example: "/api/tools/upscale/v44?image=test",
+  required: ["image"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/upscale/v44",
+  async execute({ req, res, ...params }) {
+    if (!params.image) {
+      return res.status(400).json({
+        error: "Parameter 'image' diperlukan",
       });
     }
-    res.setHeader("Content-Type", data?.contentType || "image/jpeg");
-    return res.status(200).send(data.buffer);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan saat memproses request",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new ParadigmAI();
+    try {
+      const data = await api.generate(params);
+      if (data?.status >= 400) {
+        return res.status(data.status).json({
+          error: data.message || "Gagal memproses request dari AI Client",
+        });
+      }
+      res.setHeader("Content-Type", data?.contentType || "image/jpeg");
+      return res.status(200).send(data.buffer);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan saat memproses request",
+      });
+    }
+  },
+};

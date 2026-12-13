@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 import https from "https";
 class UnblurAI {
   constructor() {
@@ -344,22 +342,29 @@ class UnblurAI {
     };
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.url) {
-    return res.status(400).json({
-      error: "Url is required",
-    });
-  }
-  const unblurAI = new UnblurAI();
-  try {
-    const data = await unblurAI.processMedia(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "image-unblur-image",
+  aliases: [],
+  description: "Image Unblur Image (sumber: api.unblurimage.ai)",
+  category: "ai",
+  example: "/api/ai/image/unblur-image?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/image/unblur-image",
+  async execute({ req, res, ...params }) {
+    if (!params.url) {
+      return res.status(400).json({
+        error: "Url is required",
+      });
+    }
+    const unblurAI = new UnblurAI();
+    try {
+      const data = await unblurAI.processMedia(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

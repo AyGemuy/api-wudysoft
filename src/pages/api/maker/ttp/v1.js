@@ -1,8 +1,6 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
-import { FormData } from "formdata-node";
+import { FormData } from "@/utils/form";
 import https from "https";
 class TextEffect {
   constructor() {
@@ -83,24 +81,32 @@ class TextEffect {
     }
   }
 }
-async function handler(req, res) {
-  const { text, type = "1" } = req.method === "GET" ? req.query : req.body;
-  if (!text) {
-    return res.status(400).json({
-      error: 'Paramenter "text" required',
-    });
-  }
-  const textEffect = new TextEffect();
-  try {
-    const imageBuffer = await textEffect.getImageUrl(text, type);
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(imageBuffer);
-  } catch (error) {
-    console.error("Error in API handler:", error);
-    res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "ttp-v1",
+  aliases: [],
+  description: "Ttp V1 (sumber: picturetopeople.org)",
+  category: "maker",
+  example: "/api/maker/ttp/v1?text=halo",
+  required: ["text"],
+  optional: ["type"],
+  methods: ["GET", "POST"],
+  path: "/api/maker/ttp/v1",
+  async execute({ text, type = "1", req, res }) {
+    if (!text) {
+      return res.status(400).json({
+        error: 'Paramenter "text" required',
+      });
+    }
+    const textEffect = new TextEffect();
+    try {
+      const imageBuffer = await textEffect.getImageUrl(text, type);
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(imageBuffer);
+    } catch (error) {
+      console.error("Error in API handler:", error);
+      res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class SlideShare {
@@ -238,51 +236,60 @@ class SlideShare {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: ["search", "download"],
-      },
-    });
-  }
-  const api = new SlideShare();
-  try {
-    let result;
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: `Missing required field: query (required for ${action})`,
-          });
-        }
-        result = await api.search(params);
-        break;
-      case "download":
-        if (!params.url) {
-          return res.status(400).json({
-            error: `Missing required field: url (required for ${action})`,
-          });
-        }
-        result = await api.download(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}`,
-          allowed: ["search", "download"],
-        });
+export default {
+  name: "slideshare-v1",
+  aliases: [],
+  description: "Slideshare V1 (sumber: slideshare.net)",
+  category: "download",
+  example: "/api/download/slideshare/v1?action=search",
+  required: ["action"],
+  optional: ["query", "url"],
+  options: { action: ["search", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/download/slideshare/v1",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: ["search", "download"],
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("[API Error]", error);
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-      success: false,
-      code: 500,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new SlideShare();
+    try {
+      let result;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: `Missing required field: query (required for ${action})`,
+            });
+          }
+          result = await api.search(params);
+          break;
+        case "download":
+          if (!params.url) {
+            return res.status(400).json({
+              error: `Missing required field: url (required for ${action})`,
+            });
+          }
+          result = await api.download(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}`,
+            allowed: ["search", "download"],
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("[API Error]", error);
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+        success: false,
+        code: 500,
+      });
+    }
+  },
+};

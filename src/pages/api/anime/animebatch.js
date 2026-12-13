@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class AnimeBatch {
@@ -130,23 +128,32 @@ class AnimeBatch {
     }
   }
 }
-async function handler(req, res) {
-  const { method } = req;
-  const animeBatch = new AnimeBatch();
-  const { search, url } = req.method === "GET" ? req.query : req.body;
-  if (search) {
-    const searchResults = await animeBatch.search(search);
-    return res.status(200).json(searchResults);
-  }
-  if (url) {
-    const details = await animeBatch.detail(url);
-    return res.status(200).json(details);
-  }
-  return res.status(400).json({
-    creator: "Wudysoft",
-    status: false,
-    msg: "Search query or detail URL is required",
-  });
-}
+export default {
+  name: "animebatch",
+  aliases: [],
+  description: "Animebatch (sumber: animebatch.id)",
+  category: "anime",
+  example: "/api/anime/animebatch",
+  required: [],
+  optional: ["search", "url"],
+  methods: ["GET", "POST"],
+  path: "/api/anime/animebatch",
+  async execute({ search, url, req, res }) {
+    const { method } = req;
+    const animeBatch = new AnimeBatch();
 
-export default lg.wrap(rl.limit(handler));
+    if (search) {
+      const searchResults = await animeBatch.search(search);
+      return res.status(200).json(searchResults);
+    }
+    if (url) {
+      const details = await animeBatch.detail(url);
+      return res.status(200).json(details);
+    }
+    return res.status(400).json({
+      creator: "Wudysoft",
+      status: false,
+      msg: "Search query or detail URL is required",
+    });
+  },
+};

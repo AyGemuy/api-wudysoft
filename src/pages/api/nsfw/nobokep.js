@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 const fixUrl = (url) => (url.startsWith("//") ? url.replace(/^\/\//, "https://") : url);
@@ -47,40 +45,48 @@ class WebScraper {
     }
   }
 }
-async function handler(req, res) {
-  const { action, query, url } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
+export default {
+  name: "nobokep",
+  aliases: [],
+  description: "Nobokep (sumber: nobokep.life)",
+  category: "nsfw",
+  example: "/api/nsfw/nobokep?action=test",
+  required: ["action"],
+  optional: ["query", "url"],
+  methods: ["GET", "POST"],
+  path: "/api/nsfw/nobokep",
+  async execute({ action, query, url, req, res }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action parameter is required",
+      });
+    }
+    if (action === "search") {
+      if (!query) {
+        return res.status(400).json({
+          error: "Query parameter is required for search action",
+        });
+      }
+      const scraper = new WebScraper();
+      const results = await scraper.search(query);
+      return res.status(200).json({
+        result: results,
+      });
+    }
+    if (action === "detail") {
+      if (!url) {
+        return res.status(400).json({
+          error: "URL parameter is required for detail action",
+        });
+      }
+      const scraper = new WebScraper();
+      const resultDetail = await scraper.detail(url);
+      return res.status(200).json({
+        result: resultDetail,
+      });
+    }
     return res.status(400).json({
-      error: "Action parameter is required",
+      error: "Invalid action or missing query/url parameter",
     });
-  }
-  if (action === "search") {
-    if (!query) {
-      return res.status(400).json({
-        error: "Query parameter is required for search action",
-      });
-    }
-    const scraper = new WebScraper();
-    const results = await scraper.search(query);
-    return res.status(200).json({
-      result: results,
-    });
-  }
-  if (action === "detail") {
-    if (!url) {
-      return res.status(400).json({
-        error: "URL parameter is required for detail action",
-      });
-    }
-    const scraper = new WebScraper();
-    const resultDetail = await scraper.detail(url);
-    return res.status(200).json({
-      result: resultDetail,
-    });
-  }
-  return res.status(400).json({
-    error: "Invalid action or missing query/url parameter",
-  });
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

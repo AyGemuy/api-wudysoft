@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import QRCode from "qrcode";
@@ -176,74 +174,83 @@ const availableActions = {
   mutasi: [],
   saldoqr: [],
 };
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const { action } = params;
-  const DEFAULT_KEYORKUT = "611082517384237019863470KCT7FF7D7059AD0FD10DF40D93B7A6F6304";
-  const DEFAULT_MERCHANT = "OK1986347";
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: Object.keys(availableActions),
-    });
-  }
-  const actionsWithDefaults = ["status", "mutasi", "saldoqr"];
-  if (actionsWithDefaults.includes(action)) {
-    if (!params.keyorkut) {
-      params.keyorkut = DEFAULT_KEYORKUT;
-    }
-    if (!params.merchant) {
-      params.merchant = DEFAULT_MERCHANT;
-    }
-  }
-  const requiredParams = availableActions[action];
-  if (requiredParams === undefined) {
-    return res.status(400).json({
-      error: `Action tidak valid: '${action}'`,
-      available_actions: Object.keys(availableActions),
-    });
-  }
-  for (const param of requiredParams) {
-    if (!params[param]) {
+export default {
+  name: "orkut-v1",
+  aliases: [],
+  description: "Orkut V1 (sumber: gateway.okeconnect.com)",
+  category: "tools",
+  example: "/api/tools/orkut/v1?action=deposit",
+  required: ["action"],
+  optional: ["keyorkut", "merchant"],
+  options: { action: ["deposit", "status", "mutasi", "saldoqr"] },
+  methods: ["GET", "POST"],
+  path: "/api/tools/orkut/v1",
+  async execute({ req, res, ...params }) {
+    const { action } = params;
+    const DEFAULT_KEYORKUT = "611082517384237019863470KCT7FF7D7059AD0FD10DF40D93B7A6F6304";
+    const DEFAULT_MERCHANT = "OK1986347";
+    if (!action) {
       return res.status(400).json({
-        status: false,
-        creator: creator,
-        error: `Parameter '${param}' wajib diisi untuk action '${action}'.`,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: Object.keys(availableActions),
       });
     }
-  }
-  const api = new OrkutApi();
-  try {
-    let result;
-    switch (action) {
-      case "deposit":
-        result = await api.deposit(params);
-        break;
-      case "status":
-        result = await api.status(params);
-        break;
-      case "mutasi":
-        result = await api.mutasi(params);
-        break;
-      case "saldoqr":
-        result = await api.saldoqr(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: '${action}'`,
-          available_actions: Object.keys(availableActions),
-        });
+    const actionsWithDefaults = ["status", "mutasi", "saldoqr"];
+    if (actionsWithDefaults.includes(action)) {
+      if (!params.keyorkut) {
+        params.keyorkut = DEFAULT_KEYORKUT;
+      }
+      if (!params.merchant) {
+        params.merchant = DEFAULT_MERCHANT;
+      }
     }
-    return res.status(200).json(result);
-  } catch (err) {
-    console.error(`Handler error for action '${action}':`, err);
-    return res.status(500).json({
-      status: false,
-      creator: creator,
-      error: err.message || "Terjadi kesalahan pada server.",
-      action: action,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const requiredParams = availableActions[action];
+    if (requiredParams === undefined) {
+      return res.status(400).json({
+        error: `Action tidak valid: '${action}'`,
+        available_actions: Object.keys(availableActions),
+      });
+    }
+    for (const param of requiredParams) {
+      if (!params[param]) {
+        return res.status(400).json({
+          status: false,
+          creator: creator,
+          error: `Parameter '${param}' wajib diisi untuk action '${action}'.`,
+        });
+      }
+    }
+    const api = new OrkutApi();
+    try {
+      let result;
+      switch (action) {
+        case "deposit":
+          result = await api.deposit(params);
+          break;
+        case "status":
+          result = await api.status(params);
+          break;
+        case "mutasi":
+          result = await api.mutasi(params);
+          break;
+        case "saldoqr":
+          result = await api.saldoqr(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: '${action}'`,
+            available_actions: Object.keys(availableActions),
+          });
+      }
+      return res.status(200).json(result);
+    } catch (err) {
+      console.error(`Handler error for action '${action}':`, err);
+      return res.status(500).json({
+        status: false,
+        creator: creator,
+        error: err.message || "Terjadi kesalahan pada server.",
+        action: action,
+      });
+    }
+  },
+};

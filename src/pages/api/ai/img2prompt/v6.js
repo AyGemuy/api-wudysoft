@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class ImageToPrompt {
   constructor() {
@@ -62,27 +60,36 @@ class ImageToPrompt {
     }
   }
 }
-async function handler(req, res) {
-  const imageToPromptService = new ImageToPrompt();
-  const { imageUrl, model, language, resize } = req.method === "GET" ? req.query : req.body;
-  if (!imageUrl) {
-    return res.status(400).json({
-      error: 'Paramenter "imageUrl" diperlukan.',
-    });
-  }
-  try {
-    const promptData = await imageToPromptService.getPrompt(imageUrl, {
-      model: model,
-      language: language,
-      resize: resize,
-    });
-    return res.status(200).json(promptData);
-  } catch (error) {
-    console.error("Kesalahan di API:", error.message);
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
+export default {
+  name: "img2prompt-v6",
+  aliases: [],
+  description: "Img2prompt V6 (sumber: imagetoprompt.org)",
+  category: "ai",
+  example: "/api/ai/img2prompt/v6?imageUrl=https%3A%2F%2Fexample.com",
+  required: ["imageUrl"],
+  optional: ["model", "language", "resize"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/img2prompt/v6",
+  async execute({ imageUrl, model, language, resize, req, res }) {
+    const imageToPromptService = new ImageToPrompt();
 
-export default lg.wrap(rl.limit(handler));
+    if (!imageUrl) {
+      return res.status(400).json({
+        error: 'Paramenter "imageUrl" diperlukan.',
+      });
+    }
+    try {
+      const promptData = await imageToPromptService.getPrompt(imageUrl, {
+        model: model,
+        language: language,
+        resize: resize,
+      });
+      return res.status(200).json(promptData);
+    } catch (error) {
+      console.error("Kesalahan di API:", error.message);
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

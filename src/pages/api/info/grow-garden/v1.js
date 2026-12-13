@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import WebSocket from "ws";
 class WebSocketClient {
   constructor(url, origin) {
@@ -129,16 +127,24 @@ class WebSocketClient {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const client = new WebSocketClient();
-    const response = await client.connect();
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "grow-garden-v1",
+  aliases: [],
+  description: "Endpoint Grow Garden V1",
+  category: "info",
+  example: "/api/info/grow-garden/v1",
+  required: [],
+  methods: ["GET"],
+  path: "/api/info/grow-garden/v1",
+  async execute({ req, res }) {
+    try {
+      const client = new WebSocketClient();
+      const response = await client.connect();
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

@@ -1,8 +1,6 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { randomUUID as uuidv4 } from "node:crypto";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 import SpoofHead from "@/lib/spoof-head";
 const headers = {
   accept: "*/*",
@@ -52,23 +50,31 @@ async function postToTaoanhdep(imageBuffer) {
     throw new Error("Error processing image");
   }
 }
-async function handler(req, res) {
-  try {
-    const { url: imageUrl } = req.query;
-    if (!imageUrl) {
-      return res.status(400).json({
-        error: "Image URL is required.",
+export default {
+  name: "remove-bg-v2",
+  aliases: [],
+  description: "Remove Bg V2 (sumber: taoanhdep.com)",
+  category: "tools",
+  example: "/api/tools/remove-bg/v2",
+  required: [],
+  methods: ["GET"],
+  path: "/api/tools/remove-bg/v2",
+  async execute({ req, res }) {
+    try {
+      const { url: imageUrl } = req.query;
+      if (!imageUrl) {
+        return res.status(400).json({
+          error: "Image URL is required.",
+        });
+      }
+      const imageBuffer = await downloadImage(imageUrl);
+      const processedBuffer = await postToTaoanhdep(imageBuffer);
+      res.setHeader("Content-Type", "image/jpeg");
+      return res.status(200).send(processedBuffer);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
     }
-    const imageBuffer = await downloadImage(imageUrl);
-    const processedBuffer = await postToTaoanhdep(imageBuffer);
-    res.setHeader("Content-Type", "image/jpeg");
-    return res.status(200).send(processedBuffer);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

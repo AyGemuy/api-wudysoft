@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class Kumparan {
@@ -65,17 +63,24 @@ class Kumparan {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  try {
-    const scraper = new Kumparan();
-    const data = await scraper.getNews(params);
-    return res.status(200).json(data);
-  } catch (err) {
-    res.status(500).json({
-      error: err.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "kumparan",
+  aliases: [],
+  description: "Kumparan (sumber: m.kumparan.com)",
+  category: "news",
+  example: "/api/news/kumparan",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/news/kumparan",
+  async execute({ req, res, ...params }) {
+    try {
+      const scraper = new Kumparan();
+      const data = await scraper.getNews(params);
+      return res.status(200).json(data);
+    } catch (err) {
+      res.status(500).json({
+        error: err.message,
+      });
+    }
+  },
+};

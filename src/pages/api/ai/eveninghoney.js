@@ -1,11 +1,10 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+import { sleep } from "@/utils/time";
+
 class WudysoftAPI {
   constructor() {
     this.client = axios.create({
@@ -460,73 +459,82 @@ class EveningHoneyAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-    });
-  }
-  const api = new EveningHoneyAPI();
-  try {
-    let response;
-    switch (action) {
-      case "register":
-        response = await api.register();
-        break;
-      case "characters":
-        response = await api.characters(params);
-        break;
-      case "detail":
-        if (!params.slug) {
-          return res.status(400).json({
-            error: "Parameter 'slug' wajib diisi untuk action 'detail'.",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      case "chats":
-        response = await api.chats(params);
-        break;
-      case "send":
-        if (!params.chatId || !params.message) {
-          return res.status(400).json({
-            error: "Parameter 'chatId' dan 'message' wajib diisi untuk action 'send'.",
-          });
-        }
-        response = await api.send(params);
-        break;
-      case "message":
-        if (!params.chatId) {
-          return res.status(400).json({
-            error: "Parameter 'chatId' wajib diisi untuk action 'message'.",
-          });
-        }
-        response = await api.message(params);
-        break;
-      case "list_key":
-        response = await api.list_key();
-        break;
-      case "del_key":
-        if (!params.key) {
-          return res.status(400).json({
-            error: "Parameter 'key' wajib diisi untuk action 'del_key'.",
-          });
-        }
-        response = await api.del_key(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'register', 'characters', 'detail', 'chats', 'send', 'message', 'list_key', 'del_key'.`,
-        });
+export default {
+  name: "eveninghoney",
+  aliases: [],
+  description: "Eveninghoney (sumber: klyrfpimmchgehtqoozi.supabase.co)",
+  category: "ai",
+  example: "/api/ai/eveninghoney?action=register",
+  required: ["action"],
+  optional: ["slug", "chatId", "message", "key"],
+  options: { action: ["register", "characters", "detail", "chats", "send", "message", "list_key", "del_key"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/eveninghoney",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new EveningHoneyAPI();
+    try {
+      let response;
+      switch (action) {
+        case "register":
+          response = await api.register();
+          break;
+        case "characters":
+          response = await api.characters(params);
+          break;
+        case "detail":
+          if (!params.slug) {
+            return res.status(400).json({
+              error: "Parameter 'slug' wajib diisi untuk action 'detail'.",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        case "chats":
+          response = await api.chats(params);
+          break;
+        case "send":
+          if (!params.chatId || !params.message) {
+            return res.status(400).json({
+              error: "Parameter 'chatId' dan 'message' wajib diisi untuk action 'send'.",
+            });
+          }
+          response = await api.send(params);
+          break;
+        case "message":
+          if (!params.chatId) {
+            return res.status(400).json({
+              error: "Parameter 'chatId' wajib diisi untuk action 'message'.",
+            });
+          }
+          response = await api.message(params);
+          break;
+        case "list_key":
+          response = await api.list_key();
+          break;
+        case "del_key":
+          if (!params.key) {
+            return res.status(400).json({
+              error: "Parameter 'key' wajib diisi untuk action 'del_key'.",
+            });
+          }
+          response = await api.del_key(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'register', 'characters', 'detail', 'chats', 'send', 'message', 'list_key', 'del_key'.`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import zlib from "zlib";
@@ -854,102 +852,123 @@ class MuseLabAI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
-  const validActions = [
-    "generate",
-    "image_to_image",
-    "image_to_video",
-    "template_to_image",
-    "claim",
-    "status",
-    "templates",
-    "template_detail",
-    "profile",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          generate: "/api/muselab?action=generate&prompt=add+hat&image=https://example.com/img.jpg",
-          image_to_image:
-            "/api/muselab?action=image_to_image&prompt=add+cute+cat+hat&image=https://example.com/img.jpg",
-          image_to_video:
-            "/api/muselab?action=image_to_video&prompt=flying+in+the+sky&image=https://example.com/img.jpg&duration=4&resolution=540p&add_audio=1",
-          template_to_image:
-            "/api/muselab?action=template_to_image&unique_id=AIG_N1231_Sunny_Boy&image=https://example.com/img.jpg",
-          claim: "/api/muselab?action=claim&code_type=all&state=YOUR_STATE_BASE64",
-          status: "/api/muselab?action=status&task_id=boogui2i2edfe9dd-xxxx&state=YOUR_STATE_BASE64",
-          templates: "/api/muselab?action=templates&pageIndex=1&pageSize=20",
-          template_detail: "/api/muselab?action=template_detail&uniqueId=AIG_N1231_Sunny_Boy",
-          profile: "/api/muselab?action=profile&state=YOUR_STATE_BASE64",
-        },
-      },
-    });
-  }
-  const api = new MuseLabAI();
-  try {
-    let response;
-    switch (action) {
-      case "generate":
-        response = await api.generate(params);
-        break;
-      case "image_to_image":
-        response = await api.imageToImage(params);
-        break;
-      case "image_to_video":
-        response = await api.imageToVideo(params);
-        break;
-      case "template_to_image":
-        response = await api.templateToImage(params);
-        break;
-      case "claim":
-        response = await api.claim(params);
-        break;
-      case "status":
-        response = await api.status(params);
-        break;
-      case "templates":
-        response = await api.templates(params);
-        break;
-      case "template_detail":
-        response = await api.templateDetail(params);
-        break;
-      case "profile":
-        response = await api.profile(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: '${action}'.`,
-          valid_actions: validActions,
-        });
-    }
-    if (response && response.status === "error") {
+export default {
+  name: "muselab",
+  aliases: [],
+  description: "Muselab (sumber: api.muselab.tech)",
+  category: "ai",
+  example: "/api/ai/muselab?action=generate",
+  required: ["action"],
+  options: {
+    action: [
+      "generate",
+      "image_to_image",
+      "image_to_video",
+      "template_to_image",
+      "claim",
+      "status",
+      "templates",
+      "template_detail",
+      "profile",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/ai/muselab",
+  async execute({ req, res }) {
+    const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
+    const validActions = [
+      "generate",
+      "image_to_image",
+      "image_to_video",
+      "template_to_image",
+      "claim",
+      "status",
+      "templates",
+      "template_detail",
+      "profile",
+    ];
+    if (!action) {
       return res.status(400).json({
         status: false,
-        action: action,
-        error: response.message || "Gagal memproses request internal API.",
-        state: response.state || null,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            generate: "/api/muselab?action=generate&prompt=add+hat&image=https://example.com/img.jpg",
+            image_to_image:
+              "/api/muselab?action=image_to_image&prompt=add+cute+cat+hat&image=https://example.com/img.jpg",
+            image_to_video:
+              "/api/muselab?action=image_to_video&prompt=flying+in+the+sky&image=https://example.com/img.jpg&duration=4&resolution=540p&add_audio=1",
+            template_to_image:
+              "/api/muselab?action=template_to_image&unique_id=AIG_N1231_Sunny_Boy&image=https://example.com/img.jpg",
+            claim: "/api/muselab?action=claim&code_type=all&state=YOUR_STATE_BASE64",
+            status: "/api/muselab?action=status&task_id=boogui2i2edfe9dd-xxxx&state=YOUR_STATE_BASE64",
+            templates: "/api/muselab?action=templates&pageIndex=1&pageSize=20",
+            template_detail: "/api/muselab?action=template_detail&uniqueId=AIG_N1231_Sunny_Boy",
+            profile: "/api/muselab?action=profile&state=YOUR_STATE_BASE64",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      action: action,
-      error: error?.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new MuseLabAI();
+    try {
+      let response;
+      switch (action) {
+        case "generate":
+          response = await api.generate(params);
+          break;
+        case "image_to_image":
+          response = await api.imageToImage(params);
+          break;
+        case "image_to_video":
+          response = await api.imageToVideo(params);
+          break;
+        case "template_to_image":
+          response = await api.templateToImage(params);
+          break;
+        case "claim":
+          response = await api.claim(params);
+          break;
+        case "status":
+          response = await api.status(params);
+          break;
+        case "templates":
+          response = await api.templates(params);
+          break;
+        case "template_detail":
+          response = await api.templateDetail(params);
+          break;
+        case "profile":
+          response = await api.profile(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: '${action}'.`,
+            valid_actions: validActions,
+          });
+      }
+      if (response && response.status === "error") {
+        return res.status(400).json({
+          status: false,
+          action: action,
+          error: response.message || "Gagal memproses request internal API.",
+          state: response.state || null,
+        });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        action: action,
+        error: error?.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

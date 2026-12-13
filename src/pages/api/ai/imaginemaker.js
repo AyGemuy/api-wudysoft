@@ -1,6 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
-import fetch from "node-fetch";
 import crypto from "crypto";
 import FormData from "form-data";
 import * as cx from "@/lib/encoder";
@@ -323,84 +320,95 @@ class AIVideoScraper {
     throw new Error("Unsupported image format");
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-    });
-  }
-  const api = new AIVideoScraper();
-  try {
-    let response;
-    switch (action) {
-      case "txt2vid":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'txt2vid'.",
-          });
-        }
-        response = await api.txt2vid(params);
-        break;
-      case "img2vid":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: "Parameter 'imageUrl' wajib diisi untuk action 'img2vid'.",
-          });
-        }
-        response = await api.img2vid(params);
-        break;
-      case "img2img":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: "Parameter 'imageUrl' wajib diisi untuk action 'img2img'.",
-          });
-        }
-        response = await api.img2img(params);
-        break;
-      case "template2video":
-        if (!params.templateId) {
-          return res.status(400).json({
-            error: "Parameter 'templateId' wajib diisi untuk action 'template2video'.",
-          });
-        }
-        response = await api.template2video(params);
-        break;
-      case "template":
-        response = await api.template(params);
-        break;
-      case "templateDetail":
-        if (!params.templateId) {
-          return res.status(400).json({
-            error: "Parameter 'templateId' wajib diisi untuk action 'templateDetail'.",
-          });
-        }
-        response = await api.templateDetail(params);
-        break;
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "Parameter 'task_id' wajib diisi untuk action 'status'.",
-          });
-        }
-        response = await api.status(params);
-        break;
-      case "styles":
-        response = await api.styles();
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'txt2vid', 'img2vid', 'img2img', 'template2video', 'template', 'templateDetail', 'status', 'styles'.`,
-        });
+export default {
+  name: "imaginemaker",
+  aliases: [],
+  description: "Imaginemaker (sumber: api.imaginemaker.org)",
+  category: "ai",
+  example: "/api/ai/imaginemaker?action=txt2vid",
+  required: ["action"],
+  optional: ["prompt", "imageUrl", "templateId", "task_id"],
+  options: {
+    action: ["txt2vid", "img2vid", "img2img", "template2video", "template", "templateDetail", "status", "styles"],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/ai/imaginemaker",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      success: false,
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new AIVideoScraper();
+    try {
+      let response;
+      switch (action) {
+        case "txt2vid":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'txt2vid'.",
+            });
+          }
+          response = await api.txt2vid(params);
+          break;
+        case "img2vid":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: "Parameter 'imageUrl' wajib diisi untuk action 'img2vid'.",
+            });
+          }
+          response = await api.img2vid(params);
+          break;
+        case "img2img":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: "Parameter 'imageUrl' wajib diisi untuk action 'img2img'.",
+            });
+          }
+          response = await api.img2img(params);
+          break;
+        case "template2video":
+          if (!params.templateId) {
+            return res.status(400).json({
+              error: "Parameter 'templateId' wajib diisi untuk action 'template2video'.",
+            });
+          }
+          response = await api.template2video(params);
+          break;
+        case "template":
+          response = await api.template(params);
+          break;
+        case "templateDetail":
+          if (!params.templateId) {
+            return res.status(400).json({
+              error: "Parameter 'templateId' wajib diisi untuk action 'templateDetail'.",
+            });
+          }
+          response = await api.templateDetail(params);
+          break;
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "Parameter 'task_id' wajib diisi untuk action 'status'.",
+            });
+          }
+          response = await api.status(params);
+          break;
+        case "styles":
+          response = await api.styles();
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'txt2vid', 'img2vid', 'img2img', 'template2video', 'template', 'templateDetail', 'status', 'styles'.`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        success: false,
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

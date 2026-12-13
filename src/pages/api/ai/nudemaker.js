@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { randomBytes } from "crypto";
 import sizeOf from "image-size";
@@ -209,24 +207,31 @@ class NudeMaker {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.image) {
-    return res.status(400).json({
-      error: "Parameter 'image' diperlukan",
-    });
-  }
-  const api = new NudeMaker();
-  try {
-    const data = await api.generate(params);
-    res.setHeader("Content-Type", data.contentType || "image/png");
-    return res.status(200).send(data.buffer);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "nudemaker",
+  aliases: [],
+  description: "Nudemaker (sumber: nudemaker.app)",
+  category: "ai",
+  example: "/api/ai/nudemaker?image=test",
+  required: ["image"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/nudemaker",
+  async execute({ req, res, ...params }) {
+    if (!params.image) {
+      return res.status(400).json({
+        error: "Parameter 'image' diperlukan",
+      });
+    }
+    const api = new NudeMaker();
+    try {
+      const data = await api.generate(params);
+      res.setHeader("Content-Type", data.contentType || "image/png");
+      return res.status(200).send(data.buffer);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

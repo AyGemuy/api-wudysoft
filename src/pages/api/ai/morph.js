@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 
@@ -903,195 +901,206 @@ class SnapAI {
   }
 }
 
-async function handler(req, res) {
-  const { action, ...params } =
-    req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
+export default {
+  name: "morph",
+  aliases: [],
+  description: "Morph (sumber: ai.hardstonepte.ltd)",
+  category: "ai",
+  example: "/api/ai/morph?action=reg_dev",
+  required: ["action"],
+  options: {
+    action: ["reg_dev", "list_morph", "list_video", "morph", "video", "chk_video", "edit", "retake", "enhance"],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/ai/morph",
+  async execute({ req, res }) {
+    const { action, ...params } =
+      req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
 
-  const valid_actions = [
-    "reg_dev",
-    "list_morph",
-    "list_video",
-    "morph",
-    "video",
-    "chk_video",
-    "edit",
-    "retake",
-    "enhance",
-  ];
+    const valid_actions = [
+      "reg_dev",
+      "list_morph",
+      "list_video",
+      "morph",
+      "video",
+      "chk_video",
+      "edit",
+      "retake",
+      "enhance",
+    ];
 
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: valid_actions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          reg_dev: "/?action=reg_dev",
-          list_morph: "/?action=list_morph&search=anime",
-          list_video: "/?action=list_video&search=hug",
-          morph: {
-            url: "/?action=morph",
-            body: {
-              style: "Anime",
-              image: "https://.../photo.jpg atau base64",
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: valid_actions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            reg_dev: "/?action=reg_dev",
+            list_morph: "/?action=list_morph&search=anime",
+            list_video: "/?action=list_video&search=hug",
+            morph: {
+              url: "/?action=morph",
+              body: {
+                style: "Anime",
+                image: "https://.../photo.jpg atau base64",
+              },
             },
-          },
-          video: {
-            url: "/?action=video",
-            body: {
-              style: "Kiss",
-              image: "https://.../photo.jpg atau base64",
-              gender: "female",
-              wait: true,
+            video: {
+              url: "/?action=video",
+              body: {
+                style: "Kiss",
+                image: "https://.../photo.jpg atau base64",
+                gender: "female",
+                wait: true,
+              },
             },
-          },
-          chk_video: "/?action=chk_video&task_id=TASK_ID",
-          edit: {
-            url: "/?action=edit",
-            body: {
-              prompt: "Change background to cyberpunk city",
-              image: "https://.../photo.jpg atau base64",
-              style: "Native Sketch",
+            chk_video: "/?action=chk_video&task_id=TASK_ID",
+            edit: {
+              url: "/?action=edit",
+              body: {
+                prompt: "Change background to cyberpunk city",
+                image: "https://.../photo.jpg atau base64",
+                style: "Native Sketch",
+              },
             },
-          },
-          retake: {
-            url: "/?action=retake",
-            body: {
-              style: "Smile",
-              image: "https://.../photo.jpg atau base64",
+            retake: {
+              url: "/?action=retake",
+              body: {
+                style: "Smile",
+                image: "https://.../photo.jpg atau base64",
+              },
             },
-          },
-          enhance: {
-            url: "/?action=enhance",
-            body: {
-              image: "https://.../photo.jpg atau base64",
+            enhance: {
+              url: "/?action=enhance",
+              body: {
+                image: "https://.../photo.jpg atau base64",
+              },
             },
           },
         },
-      },
-    });
-  }
-
-  if (!valid_actions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions,
-    });
-  }
-
-  const api = new SnapAI();
-  try {
-    let response;
-    switch (action) {
-      case "reg_dev":
-        response = await api.reg_dev(params);
-        break;
-      case "list_morph":
-        response = await api.list_morph(params);
-        break;
-      case "list_video":
-        response = await api.list_video(params);
-        break;
-      case "morph": {
-        const style = params.style || params.style_id || params.template;
-        const image = params.image || params.img || params.url || params.file;
-        if (!style || !image) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'style' dan 'image' (URL/Base64/Buffer) wajib diisi.",
-          });
-        }
-        response = await api.morph(params);
-        break;
-      }
-      case "video": {
-        const style = params.style || params.template;
-        const image = params.image || params.img || params.url || params.file;
-        if (!style || !image) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'style' dan 'image' (URL/Base64/Buffer) wajib diisi.",
-          });
-        }
-        response = await api.video(params);
-        break;
-      }
-      case "chk_video": {
-        const task_id = params.task_id || params.id;
-        if (!task_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'task_id' (atau 'id') wajib diisi.",
-          });
-        }
-        response = await api.chk_video(params);
-        break;
-      }
-      case "edit": {
-        const prompt = params.prompt;
-        const image = params.image || params.img || params.url || params.file;
-        if (!prompt || !image) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' dan 'image' (URL/Base64/Buffer) wajib diisi.",
-          });
-        }
-        response = await api.edit(params);
-        break;
-      }
-      case "retake": {
-        const image = params.image || params.img || params.url || params.file;
-        if (!image) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'image' (URL/Base64/Buffer) wajib diisi.",
-          });
-        }
-        response = await api.retake(params);
-        break;
-      }
-      case "enhance": {
-        const image = params.image || params.img || params.url || params.file;
-        if (!image) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'image' (URL/Base64/Buffer) wajib diisi.",
-          });
-        }
-        response = await api.enhance(params);
-        break;
-      }
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-
-    if (!response || response?.status === false) {
-      return res.status(502).json({
-        status: false,
-        action,
-        error: response?.result?.error || "Gagal memproses request pada server SnapAI.",
-        result: response?.result || null,
-        state: response?.state || null,
       });
     }
 
-    return res.status(200).json({
-      action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API HANDLER ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada Serverless Handler.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
+    if (!valid_actions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions,
+      });
+    }
 
-export default lg.wrap(rl.limit(handler));
+    const api = new SnapAI();
+    try {
+      let response;
+      switch (action) {
+        case "reg_dev":
+          response = await api.reg_dev(params);
+          break;
+        case "list_morph":
+          response = await api.list_morph(params);
+          break;
+        case "list_video":
+          response = await api.list_video(params);
+          break;
+        case "morph": {
+          const style = params.style || params.style_id || params.template;
+          const image = params.image || params.img || params.url || params.file;
+          if (!style || !image) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'style' dan 'image' (URL/Base64/Buffer) wajib diisi.",
+            });
+          }
+          response = await api.morph(params);
+          break;
+        }
+        case "video": {
+          const style = params.style || params.template;
+          const image = params.image || params.img || params.url || params.file;
+          if (!style || !image) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'style' dan 'image' (URL/Base64/Buffer) wajib diisi.",
+            });
+          }
+          response = await api.video(params);
+          break;
+        }
+        case "chk_video": {
+          const task_id = params.task_id || params.id;
+          if (!task_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'task_id' (atau 'id') wajib diisi.",
+            });
+          }
+          response = await api.chk_video(params);
+          break;
+        }
+        case "edit": {
+          const prompt = params.prompt;
+          const image = params.image || params.img || params.url || params.file;
+          if (!prompt || !image) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' dan 'image' (URL/Base64/Buffer) wajib diisi.",
+            });
+          }
+          response = await api.edit(params);
+          break;
+        }
+        case "retake": {
+          const image = params.image || params.img || params.url || params.file;
+          if (!image) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'image' (URL/Base64/Buffer) wajib diisi.",
+            });
+          }
+          response = await api.retake(params);
+          break;
+        }
+        case "enhance": {
+          const image = params.image || params.img || params.url || params.file;
+          if (!image) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'image' (URL/Base64/Buffer) wajib diisi.",
+            });
+          }
+          response = await api.enhance(params);
+          break;
+        }
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+
+      if (!response || response?.status === false) {
+        return res.status(502).json({
+          status: false,
+          action,
+          error: response?.result?.error || "Gagal memproses request pada server SnapAI.",
+          result: response?.result || null,
+          state: response?.state || null,
+        });
+      }
+
+      return res.status(200).json({
+        action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API HANDLER ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada Serverless Handler.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

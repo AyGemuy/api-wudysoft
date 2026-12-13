@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import * as cfg from "@/config/api";
@@ -303,81 +301,90 @@ class Combot {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["popular", "trending", "top", "search"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          popular: "/?action=popular&page=1",
-          trending: "/?action=trending",
-          top: "/?action=top",
-          search: "/?action=search&query=cat&page=1",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new Combot();
-  try {
-    let response;
-    switch (action) {
-      case "popular":
-        response = await api.popular(params);
-        break;
-      case "trending":
-        response = await api.trending(params);
-        break;
-      case "top":
-        response = await api.top(params);
-        break;
-      case "search":
-        if (!params.query && !params.q && !params.title) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' (atau 'q' / 'title') wajib diisi untuk pencarian stiker.",
-          });
-        }
-        response = await api.search({
-          query: params.query || params.q || params.title,
-          ...params,
-        });
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "combot",
+  aliases: [],
+  description: "Combot (sumber: combot.org)",
+  category: "sticker",
+  example: "/api/sticker/combot?action=popular",
+  required: ["action"],
+  optional: ["query", "q", "title"],
+  options: { action: ["popular", "trending", "top", "search"] },
+  methods: ["GET", "POST"],
+  path: "/api/sticker/combot",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["popular", "trending", "top", "search"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        error: "Server target tidak memberikan respon atau data kosong.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            popular: "/?action=popular&page=1",
+            trending: "/?action=trending",
+            top: "/?action=top",
+            search: "/?action=search&query=cat&page=1",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new Combot();
+    try {
+      let response;
+      switch (action) {
+        case "popular":
+          response = await api.popular(params);
+          break;
+        case "trending":
+          response = await api.trending(params);
+          break;
+        case "top":
+          response = await api.top(params);
+          break;
+        case "search":
+          if (!params.query && !params.q && !params.title) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' (atau 'q' / 'title') wajib diisi untuk pencarian stiker.",
+            });
+          }
+          response = await api.search({
+            query: params.query || params.q || params.title,
+            ...params,
+          });
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          error: "Server target tidak memberikan respon atau data kosong.",
+        });
+      }
+      return res.status(200).json({
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

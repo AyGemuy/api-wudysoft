@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
 import * as cheerio from "cheerio";
@@ -40,21 +38,28 @@ class JarakChecker {
     }
   }
 }
-async function handler(req, res) {
-  const { from, to } = req.method === "GET" ? req.query : req.body;
-  if (!from || !to)
-    return res.status(400).json({
-      error: "Paramenter 'from' dan 'to' diperlukan",
-    });
-  try {
-    const jarakChecker = new JarakChecker();
-    const hasil = await jarakChecker.hitungJarak(from, to);
-    return res.status(200).json(hasil);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "jarak-v1",
+  aliases: [],
+  description: "Jarak V1 (sumber: google.com)",
+  category: "tools",
+  example: "/api/tools/jarak/v1?from=test&to=test",
+  required: ["from", "to"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/jarak/v1",
+  async execute({ from, to, req, res }) {
+    if (!from || !to)
+      return res.status(400).json({
+        error: "Paramenter 'from' dan 'to' diperlukan",
+      });
+    try {
+      const jarakChecker = new JarakChecker();
+      const hasil = await jarakChecker.hitungJarak(from, to);
+      return res.status(200).json(hasil);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

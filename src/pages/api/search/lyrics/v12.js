@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class LyricAPI {
   constructor() {
@@ -128,88 +126,97 @@ class LyricAPI {
     );
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-    });
-  }
-  const api = new LyricAPI();
-  try {
-    let response;
-    switch (action) {
-      case "search":
-      case "find":
-        if (!params.q) {
-          return res.status(400).json({
-            error: "Parameter 'q' (query) wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.find(params);
-        break;
-      case "topics":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Parameter 'id' (artist id) wajib diisi untuk action 'topics'.",
-          });
-        }
-        response = await api.topics(params);
-        break;
-      case "songs":
-        if (!params.artistId || !params.topicId) {
-          return res.status(400).json({
-            error: "Parameter 'artistId' dan 'topicId' wajib diisi untuk action 'songs'.",
-          });
-        }
-        response = await api.songs(params);
-        break;
-      case "info":
-      case "song":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Parameter 'id' (song id) wajib diisi untuk action 'info'.",
-          });
-        }
-        response = await api.song(params);
-        break;
-      case "lyrics":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Parameter 'id' (lyric id) wajib diisi untuk action 'lyrics'.",
-          });
-        }
-        response = await api.lyrics(params);
-        break;
-      case "phrases":
-        if (!params.artistId || !params.topicId) {
-          return res.status(400).json({
-            error: "Parameter 'artistId' dan 'topicId' wajib diisi untuk action 'phrases'.",
-          });
-        }
-        response = await api.phrases(params);
-        break;
-      case "youtube":
-      case "yt":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Parameter 'id' (song id) wajib diisi untuk action 'youtube'.",
-          });
-        }
-        response = await api.yt(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'search', 'topics', 'songs', 'info', 'lyrics', 'phrases', 'youtube'.`,
-        });
+export default {
+  name: "lyrics-v12",
+  aliases: [],
+  description: "Lyrics V12 (sumber: lyric-jumper-en.petitlyrics.com)",
+  category: "search",
+  example: "/api/search/lyrics/v12?action=search",
+  required: ["action"],
+  optional: ["q", "id", "artistId", "topicId"],
+  options: { action: ["search", "find", "topics", "songs", "info", "song", "lyrics", "phrases", "youtube", "yt"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/lyrics/v12",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new LyricAPI();
+    try {
+      let response;
+      switch (action) {
+        case "search":
+        case "find":
+          if (!params.q) {
+            return res.status(400).json({
+              error: "Parameter 'q' (query) wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.find(params);
+          break;
+        case "topics":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Parameter 'id' (artist id) wajib diisi untuk action 'topics'.",
+            });
+          }
+          response = await api.topics(params);
+          break;
+        case "songs":
+          if (!params.artistId || !params.topicId) {
+            return res.status(400).json({
+              error: "Parameter 'artistId' dan 'topicId' wajib diisi untuk action 'songs'.",
+            });
+          }
+          response = await api.songs(params);
+          break;
+        case "info":
+        case "song":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Parameter 'id' (song id) wajib diisi untuk action 'info'.",
+            });
+          }
+          response = await api.song(params);
+          break;
+        case "lyrics":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Parameter 'id' (lyric id) wajib diisi untuk action 'lyrics'.",
+            });
+          }
+          response = await api.lyrics(params);
+          break;
+        case "phrases":
+          if (!params.artistId || !params.topicId) {
+            return res.status(400).json({
+              error: "Parameter 'artistId' dan 'topicId' wajib diisi untuk action 'phrases'.",
+            });
+          }
+          response = await api.phrases(params);
+          break;
+        case "youtube":
+        case "yt":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Parameter 'id' (song id) wajib diisi untuk action 'youtube'.",
+            });
+          }
+          response = await api.yt(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'search', 'topics', 'songs', 'info', 'lyrics', 'phrases', 'youtube'.`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper as axiosCookiejarSupport } from "axios-cookiejar-support";
@@ -220,62 +218,71 @@ class Imagable {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Paramenter 'action' diperlukan. Pilihan: 'txt2img', 'img2img', 'figure', 'ghibli'.",
-    });
-  }
-  const imagable = new Imagable();
-  try {
-    let response;
-    switch (action) {
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Paramenter 'prompt' diperlukan untuk action 'txt2img'.",
-          });
-        }
-        response = await imagable.generate({
-          action: action,
-          ...params,
-        });
-        return res.status(200).json(response);
-      case "img2img":
-        if (!params.prompt || !params.imageUrl) {
-          return res.status(400).json({
-            error: "Paramenter 'prompt' dan 'imageUrl' diperlukan untuk action 'img2img'.",
-          });
-        }
-        response = await imagable.generate({
-          action: action,
-          ...params,
-        });
-        return res.status(200).json(response);
-      case "figure":
-      case "ghibli":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: `Paramenter 'imageUrl' diperlukan untuk action '${action}'.`,
-          });
-        }
-        response = await imagable.generate({
-          action: action,
-          ...params,
-        });
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: '${action}'. Action yang didukung adalah 'txt2img', 'img2img', 'figure', dan 'ghibli'.`,
-        });
+export default {
+  name: "img2img-gen-v7",
+  aliases: [],
+  description: "Img2img Gen V7 (sumber: imagable.ai)",
+  category: "ai",
+  example: "/api/ai/img2img/gen/v7?action=txt2img",
+  required: ["action"],
+  optional: ["prompt", "imageUrl"],
+  options: { action: ["txt2img", "img2img", "figure", "ghibli"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/img2img/gen/v7",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Paramenter 'action' diperlukan. Pilihan: 'txt2img', 'img2img', 'figure', 'ghibli'.",
+      });
     }
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const imagable = new Imagable();
+    try {
+      let response;
+      switch (action) {
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Paramenter 'prompt' diperlukan untuk action 'txt2img'.",
+            });
+          }
+          response = await imagable.generate({
+            action: action,
+            ...params,
+          });
+          return res.status(200).json(response);
+        case "img2img":
+          if (!params.prompt || !params.imageUrl) {
+            return res.status(400).json({
+              error: "Paramenter 'prompt' dan 'imageUrl' diperlukan untuk action 'img2img'.",
+            });
+          }
+          response = await imagable.generate({
+            action: action,
+            ...params,
+          });
+          return res.status(200).json(response);
+        case "figure":
+        case "ghibli":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: `Paramenter 'imageUrl' diperlukan untuk action '${action}'.`,
+            });
+          }
+          response = await imagable.generate({
+            action: action,
+            ...params,
+          });
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: '${action}'. Action yang didukung adalah 'txt2img', 'img2img', 'figure', dan 'ghibli'.`,
+          });
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

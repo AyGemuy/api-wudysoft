@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const sendInstagramFollowers = async (data) => {
   try {
@@ -24,27 +22,34 @@ const sendInstagramFollowers = async (data) => {
     throw error;
   }
 };
-async function handler(req, res) {
-  const { jumlah_followers, user_id, username } = req.method === "GET" ? req.query : req.body;
-  if (!jumlah_followers || !user_id || !username) {
-    return res.status(400).json({
-      error: "jumlah_followers, user_id, and username parameters are required",
-    });
-  }
-  const data = {
-    jumlah_followers: jumlah_followers,
-    user_id: user_id,
-    username: username,
-  };
-  try {
-    const result = await sendInstagramFollowers(data);
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      error: "Failed to send Instagram followers",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "ig-auto-follow",
+  aliases: [],
+  description: "Ig Auto Follow (sumber: ig.informatikamu.id)",
+  category: "tools",
+  example: "/api/tools/ig/auto-follow?jumlah_followers=test&user_id=1&username=Wudysoft",
+  required: ["jumlah_followers", "user_id", "username"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/ig/auto-follow",
+  async execute({ jumlah_followers, user_id, username, req, res }) {
+    if (!jumlah_followers || !user_id || !username) {
+      return res.status(400).json({
+        error: "jumlah_followers, user_id, and username parameters are required",
+      });
+    }
+    const data = {
+      jumlah_followers: jumlah_followers,
+      user_id: user_id,
+      username: username,
+    };
+    try {
+      const result = await sendInstagramFollowers(data);
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        error: "Failed to send Instagram followers",
+      });
+    }
+  },
+};

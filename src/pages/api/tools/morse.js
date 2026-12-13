@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class FunTranslations {
   constructor(apiKey = null) {
@@ -39,39 +37,48 @@ class FunTranslations {
     });
   }
 }
-async function handler(req, res) {
-  const { action, text, speed, tone } = req.method === "GET" ? req.query : req.body;
-  if (!text) {
-    return res.status(400).json({
-      error: "Missing text parameter.",
-    });
-  }
-  try {
-    const funTrans = new FunTranslations();
-    let result;
-    switch (action) {
-      case "enc":
-        result = await funTrans.encodeMorse(text);
-        break;
-      case "dec":
-        result = await funTrans.decodeMorse(text);
-        break;
-      case "sound":
-        result = await funTrans.generateMorseAudio(text, speed, tone);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action. Use enc, dec, or sound.",
-        });
+export default {
+  name: "morse",
+  aliases: [],
+  description: "Morse (sumber: api.funtranslations.com)",
+  category: "tools",
+  example: "/api/tools/morse?text=halo",
+  required: ["text"],
+  optional: ["action", "speed", "tone"],
+  options: { action: ["enc", "dec", "sound"] },
+  methods: ["GET", "POST"],
+  path: "/api/tools/morse",
+  async execute({ action, text, speed, tone, req, res }) {
+    if (!text) {
+      return res.status(400).json({
+        error: "Missing text parameter.",
+      });
     }
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      const funTrans = new FunTranslations();
+      let result;
+      switch (action) {
+        case "enc":
+          result = await funTrans.encodeMorse(text);
+          break;
+        case "dec":
+          result = await funTrans.decodeMorse(text);
+          break;
+        case "sound":
+          result = await funTrans.generateMorseAudio(text, speed, tone);
+          break;
+        default:
+          return res.status(400).json({
+            error: "Invalid action. Use enc, dec, or sound.",
+          });
+      }
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

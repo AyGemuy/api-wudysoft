@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 class Transcript {
   constructor(url) {
     this.videoId = this.extractVideoId(url);
@@ -41,23 +39,31 @@ class Transcript {
     });
   }
 }
-async function handler(req, res) {
-  try {
-    const { url, type = "1" } = req.method === "GET" ? req.query : req.body;
-    if (!url)
-      return res.status(400).json({
-        message: "No url provided",
+export default {
+  name: "transcript-yt-v2",
+  aliases: [],
+  description: "Transcript Yt V2 (sumber: notegpt.io)",
+  category: "tools",
+  example: "/api/tools/transcript/yt/v2",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/tools/transcript/yt/v2",
+  async execute({ req, res }) {
+    try {
+      const { url, type = "1" } = req.method === "GET" ? req.query : req.body;
+      if (!url)
+        return res.status(400).json({
+          message: "No url provided",
+        });
+      const transcript = new Transcript(url);
+      const result = type === "1" ? await transcript.notegpt() : await transcript.tactiq();
+      return res.status(200).json({
+        result: result,
       });
-    const transcript = new Transcript(url);
-    const result = type === "1" ? await transcript.notegpt() : await transcript.tactiq();
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

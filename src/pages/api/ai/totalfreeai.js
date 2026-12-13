@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { Blob, FormData } from "formdata-node";
+import { Blob, FormData } from "@/utils/form";
 import crypto from "crypto";
 import * as cheerio from "cheerio";
 import { wrapper } from "axios-cookiejar-support";
@@ -246,64 +244,73 @@ class TotalFreeAIApi {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "txt2img | chat | swap | img2stic",
-      },
-    });
-  }
-  const totalFreeAI = new TotalFreeAIApi();
-  try {
-    let result;
-    switch (action) {
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required field: prompt (required for ${action})`,
-          });
-        }
-        result = await totalFreeAI.txt2img(params);
-        break;
-      case "chat":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required field: prompt (required for ${action})`,
-          });
-        }
-        result = await totalFreeAI.chat(params);
-        break;
-      case "swap":
-        if (!params.faceUrl || !params.targetUrl) {
-          return res.status(400).json({
-            error: `Missing required fields: faceUrl and targetUrl (required for ${action})`,
-          });
-        }
-        result = await totalFreeAI.swap(params);
-        break;
-      case "img2stic":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: `Missing required field: imageUrl (required for ${action})`,
-          });
-        }
-        result = await totalFreeAI.img2stic(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: txt2img | chat | swap | img2stic`,
-        });
+export default {
+  name: "totalfreeai",
+  aliases: [],
+  description: "Totalfreeai (sumber: totalfreeai.com)",
+  category: "ai",
+  example: "/api/ai/totalfreeai?action=txt2img",
+  required: ["action"],
+  optional: ["prompt", "faceUrl", "targetUrl", "imageUrl"],
+  options: { action: ["txt2img", "chat", "swap", "img2stic"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/totalfreeai",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "txt2img | chat | swap | img2stic",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error(`[API ERROR] ${action}:`, error.message);
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const totalFreeAI = new TotalFreeAIApi();
+    try {
+      let result;
+      switch (action) {
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field: prompt (required for ${action})`,
+            });
+          }
+          result = await totalFreeAI.txt2img(params);
+          break;
+        case "chat":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field: prompt (required for ${action})`,
+            });
+          }
+          result = await totalFreeAI.chat(params);
+          break;
+        case "swap":
+          if (!params.faceUrl || !params.targetUrl) {
+            return res.status(400).json({
+              error: `Missing required fields: faceUrl and targetUrl (required for ${action})`,
+            });
+          }
+          result = await totalFreeAI.swap(params);
+          break;
+        case "img2stic":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: `Missing required field: imageUrl (required for ${action})`,
+            });
+          }
+          result = await totalFreeAI.img2stic(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: txt2img | chat | swap | img2stic`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error(`[API ERROR] ${action}:`, error.message);
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class NetflixApi {
@@ -515,74 +513,83 @@ class NetflixApi {
     };
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const valid_actions = ["search", "detail", "season", "episode", "download"];
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      actions: valid_actions,
-    });
-  }
-  const api = new NetflixApi();
-  try {
-    let response;
-    console.log(`[HANDLER] Action: ${action}`);
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Parameter 'query' wajib.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "detail":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Parameter 'id' wajib.",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      case "season":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Parameter 'id' wajib.",
-          });
-        }
-        response = await api.season(params);
-        break;
-      case "episode":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Parameter 'id' wajib.",
-          });
-        }
-        response = await api.episode(params);
-        break;
-      case "download":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Parameter 'id' wajib.",
-          });
-        }
-        response = await api.download(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: valid_actions,
-        });
+export default {
+  name: "netflix",
+  aliases: [],
+  description: "Netflix (sumber: web.prod.cloud.netflix.com)",
+  category: "film",
+  example: "/api/film/netflix?action=search",
+  required: ["action"],
+  optional: ["query", "id"],
+  options: { action: ["search", "detail", "season", "episode", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/film/netflix",
+  async execute({ action, req, res, ...params }) {
+    const valid_actions = ["search", "detail", "season", "episode", "download"];
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        actions: valid_actions,
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      error: error?.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new NetflixApi();
+    try {
+      let response;
+      console.log(`[HANDLER] Action: ${action}`);
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Parameter 'query' wajib.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "detail":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Parameter 'id' wajib.",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        case "season":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Parameter 'id' wajib.",
+            });
+          }
+          response = await api.season(params);
+          break;
+        case "episode":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Parameter 'id' wajib.",
+            });
+          }
+          response = await api.episode(params);
+          break;
+        case "download":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Parameter 'id' wajib.",
+            });
+          }
+          response = await api.download(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: valid_actions,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        error: error?.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

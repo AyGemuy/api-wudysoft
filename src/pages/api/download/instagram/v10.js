@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
 class IgramWorld {
@@ -54,26 +52,34 @@ class IgramWorld {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { url } = req.method === "GET" ? req.query : req.body;
-    if (!url) {
-      return res.status(400).json({
-        success: false,
-        message: "URL diperlukan.",
+export default {
+  name: "instagram-v10",
+  aliases: [],
+  description: "Instagram V10 (sumber: igram.world)",
+  category: "download",
+  example: "/api/download/instagram/v10",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/instagram/v10",
+  async execute({ req, res }) {
+    try {
+      const { url } = req.method === "GET" ? req.query : req.body;
+      if (!url) {
+        return res.status(400).json({
+          success: false,
+          message: "URL diperlukan.",
+        });
+      }
+      const igram = new IgramWorld();
+      const result = await igram.fetchData(url);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (err) {
+      res.status(500).json({
+        message: "Terjadi kesalahan.",
+        error: err.message,
       });
     }
-    const igram = new IgramWorld();
-    const result = await igram.fetchData(url);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (err) {
-    res.status(500).json({
-      message: "Terjadi kesalahan.",
-      error: err.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

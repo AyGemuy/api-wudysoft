@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class KiryuuSearch {
@@ -65,35 +63,44 @@ class KiryuuSearch {
     }
   }
 }
-async function handler(req, res) {
-  const { action, query, url } = req.method === "GET" ? req.query : req.body;
-  const kiryuu = new KiryuuSearch();
-  switch (action) {
-    case "search":
-      if (!query) {
-        return res.status(400).json({
-          message: "Query parameter is required",
-        });
-      }
-      const searchResults = await kiryuu.search(query);
-      return res.status(200).json(searchResults);
-    case "detail":
-      if (!url) {
-        return res.status(400).json({
-          message: "URL parameter is required",
-        });
-      }
-      const mangaDetail = await kiryuu.detail(url);
-      return mangaDetail
-        ? res.status(200).json(mangaDetail)
-        : res.status(404).json({
-            message: "Manga not found",
+export default {
+  name: "kiryuu-v1",
+  aliases: [],
+  description: "Kiryuu V1 (sumber: kiryuu.one)",
+  category: "anime",
+  example: "/api/anime/kiryuu/v1",
+  required: [],
+  optional: ["action", "query", "url"],
+  options: { action: ["search", "detail"] },
+  methods: ["GET", "POST"],
+  path: "/api/anime/kiryuu/v1",
+  async execute({ action, query, url, req, res }) {
+    const kiryuu = new KiryuuSearch();
+    switch (action) {
+      case "search":
+        if (!query) {
+          return res.status(400).json({
+            message: "Query parameter is required",
           });
-    default:
-      return res.status(400).json({
-        message: "Invalid action",
-      });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+        }
+        const searchResults = await kiryuu.search(query);
+        return res.status(200).json(searchResults);
+      case "detail":
+        if (!url) {
+          return res.status(400).json({
+            message: "URL parameter is required",
+          });
+        }
+        const mangaDetail = await kiryuu.detail(url);
+        return mangaDetail
+          ? res.status(200).json(mangaDetail)
+          : res.status(404).json({
+              message: "Manga not found",
+            });
+      default:
+        return res.status(400).json({
+          message: "Invalid action",
+        });
+    }
+  },
+};

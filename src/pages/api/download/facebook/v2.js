@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class VideoDownloader {
@@ -31,21 +29,29 @@ class VideoDownloader {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    if (!params.url)
-      return res.status(400).json({
-        error: "No URL",
+export default {
+  name: "facebook-v2",
+  aliases: [],
+  description: "Facebook V2 (sumber: getindevice.com)",
+  category: "download",
+  example: "/api/download/facebook/v2",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/facebook/v2",
+  async execute({ req, res }) {
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      if (!params.url)
+        return res.status(400).json({
+          error: "No URL",
+        });
+      const downloader = new VideoDownloader();
+      const result = await downloader.download(params);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
-    const downloader = new VideoDownloader();
-    const result = await downloader.download(params);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    }
+  },
+};

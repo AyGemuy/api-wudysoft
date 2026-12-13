@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class SudokuSolver {
   constructor() {
@@ -91,34 +89,43 @@ class SudokuSolver {
     }
   }
 }
-async function handler(req, res) {
-  const { action, difficulty, values } = req.method === "GET" ? req.query : req.body;
-  const solver = new SudokuSolver();
-  try {
-    switch (action) {
-      case "create":
-        const createResult = await solver.generateSudoku(difficulty || "easy");
-        return res.status(200).json(createResult);
-      case "set":
-        const setResult = await solver.setValues(values);
-        return res.status(200).json(setResult);
-      case "analyze":
-        const analyzeResult = await solver.analyzePuzzle(values);
-        return res.status(200).json(analyzeResult);
-      case "hint":
-        const hintResult = await solver.hintRecalculate(values);
-        return res.status(200).json(hintResult);
-      default:
-        return res.status(400).json({
-          error: "Invalid action",
-        });
+export default {
+  name: "sudoku",
+  aliases: [],
+  description: "Sudoku (sumber: sudokusolver.app)",
+  category: "info",
+  example: "/api/info/sudoku",
+  required: [],
+  optional: ["action", "difficulty", "values"],
+  options: { action: ["create", "set", "analyze", "hint"] },
+  methods: ["GET", "POST"],
+  path: "/api/info/sudoku",
+  async execute({ action, difficulty, values, req, res }) {
+    const solver = new SudokuSolver();
+    try {
+      switch (action) {
+        case "create":
+          const createResult = await solver.generateSudoku(difficulty || "easy");
+          return res.status(200).json(createResult);
+        case "set":
+          const setResult = await solver.setValues(values);
+          return res.status(200).json(setResult);
+        case "analyze":
+          const analyzeResult = await solver.analyzePuzzle(values);
+          return res.status(200).json(analyzeResult);
+        case "hint":
+          const hintResult = await solver.hintRecalculate(values);
+          return res.status(200).json(hintResult);
+        default:
+          return res.status(400).json({
+            error: "Invalid action",
+          });
+      }
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        error: "An error occurred while processing the request",
+      });
     }
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      error: "An error occurred while processing the request",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

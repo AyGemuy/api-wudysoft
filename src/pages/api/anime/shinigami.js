@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class ShinigamiAPI {
   constructor() {
@@ -265,201 +263,223 @@ class ShinigamiAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } =
-    req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
-  const valid_actions = [
-    "top",
-    "list",
-    "search",
-    "detail",
-    "chapters",
-    "read",
-    "announcements",
-    "ann_detail",
-    "notices",
-    "reactions",
-    "comments",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: valid_actions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          top: "/?action=top&filter=daily&page=1&page_size=10",
-          list: "/?action=list&page=1&page_size=24&sort=latest&sort_order=desc",
-          search: "/?action=search&q=Player",
-          detail: "/?action=detail&manga_id=b8a63a95-49da-40df-9003-5cf50c4604f5",
-          chapters: "/?action=chapters&manga_id=b8a63a95-49da-40df-9003-5cf50c4604f5&page=1&page_size=24",
-          read: "/?action=read&chapter_id=af44ce94-b9a5-4329-8636-82af77a894da",
-          announcements: "/?action=announcements&page=1&page_size=10",
-          ann_detail: "/?action=ann_detail&announcement_id=8dfa0456-9c8a-4f0e-a1de-5153a26e13e5",
-          notices: "/?action=notices&manga_id=b8a63a95-49da-40df-9003-5cf50c4604f5",
-          reactions: "/?action=reactions&manga_id=b8a63a95-49da-40df-9003-5cf50c4604f5",
-          comments: "/?action=comments&manga_id=b8a63a95-49da-40df-9003-5cf50c4604f5&page=1&page_size=10",
-        },
-      },
-    });
-  }
-  if (!valid_actions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: valid_actions,
-    });
-  }
-  const api = new ShinigamiAPI();
-  try {
-    let response;
-    switch (action) {
-      case "top":
-        response = await api.top(params);
-        break;
-      case "list":
-        response = await api.list(params);
-        break;
-      case "search":
-        if (!params.q && !params.title && !params.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'q' wajib diisi untuk search.",
-          });
-        }
-        response = await api.search({
-          q: params.q || params.title || params.query,
-          ...params,
-        });
-        break;
-      case "detail": {
-        const manga_id = params.manga_id || params.id;
-        if (!manga_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'manga_id' (atau 'id') wajib diisi.",
-          });
-        }
-        response = await api.detail({
-          manga_id: manga_id,
-          ...params,
-        });
-        break;
-      }
-      case "chapters": {
-        const manga_id = params.manga_id || params.id;
-        if (!manga_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'manga_id' (atau 'id') wajib diisi.",
-          });
-        }
-        response = await api.chapters({
-          manga_id: manga_id,
-          ...params,
-        });
-        break;
-      }
-      case "read": {
-        const chapter_id = params.chapter_id || params.id;
-        if (!chapter_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'chapter_id' (atau 'id') wajib diisi.",
-          });
-        }
-        response = await api.read({
-          chapter_id: chapter_id,
-          ...params,
-        });
-        break;
-      }
-      case "announcements":
-        response = await api.announcements(params);
-        break;
-      case "ann_detail": {
-        const announcement_id = params.announcement_id || params.id;
-        if (!announcement_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'announcement_id' (atau 'id') wajib diisi.",
-          });
-        }
-        response = await api.ann_detail({
-          announcement_id: announcement_id,
-          ...params,
-        });
-        break;
-      }
-      case "notices": {
-        const manga_id = params.manga_id || params.id;
-        if (!manga_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'manga_id' (atau 'id') wajib diisi.",
-          });
-        }
-        response = await api.notices({
-          manga_id: manga_id,
-          ...params,
-        });
-        break;
-      }
-      case "reactions": {
-        const manga_id = params.manga_id || params.id;
-        if (!manga_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'manga_id' (atau 'id') wajib diisi.",
-          });
-        }
-        response = await api.reactions({
-          manga_id: manga_id,
-          ...params,
-        });
-        break;
-      }
-      case "comments": {
-        const manga_id = params.manga_id || params.id;
-        if (!manga_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'manga_id' (atau 'id') wajib diisi.",
-          });
-        }
-        response = await api.comments({
-          manga_id: manga_id,
-          ...params,
-        });
-        break;
-      }
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response || response?.status === "error" || !response?.result) {
-      return res.status(502).json({
+export default {
+  name: "shinigami",
+  aliases: [],
+  description: "Shinigami (sumber: api.shngm.io)",
+  category: "anime",
+  example: "/api/anime/shinigami?action=top",
+  required: ["action"],
+  options: {
+    action: [
+      "top",
+      "list",
+      "search",
+      "detail",
+      "chapters",
+      "read",
+      "announcements",
+      "ann_detail",
+      "notices",
+      "reactions",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/anime/shinigami",
+  async execute({ req, res }) {
+    const { action, ...params } =
+      req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
+    const valid_actions = [
+      "top",
+      "list",
+      "search",
+      "detail",
+      "chapters",
+      "read",
+      "announcements",
+      "ann_detail",
+      "notices",
+      "reactions",
+      "comments",
+    ];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action: action,
-        error: "Server target tidak memberikan respon atau data kosong.",
-        result: response?.result || null,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: valid_actions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            top: "/?action=top&filter=daily&page=1&page_size=10",
+            list: "/?action=list&page=1&page_size=24&sort=latest&sort_order=desc",
+            search: "/?action=search&q=Player",
+            detail: "/?action=detail&manga_id=b8a63a95-49da-40df-9003-5cf50c4604f5",
+            chapters: "/?action=chapters&manga_id=b8a63a95-49da-40df-9003-5cf50c4604f5&page=1&page_size=24",
+            read: "/?action=read&chapter_id=af44ce94-b9a5-4329-8636-82af77a894da",
+            announcements: "/?action=announcements&page=1&page_size=10",
+            ann_detail: "/?action=ann_detail&announcement_id=8dfa0456-9c8a-4f0e-a1de-5153a26e13e5",
+            notices: "/?action=notices&manga_id=b8a63a95-49da-40df-9003-5cf50c4604f5",
+            reactions: "/?action=reactions&manga_id=b8a63a95-49da-40df-9003-5cf50c4604f5",
+            comments: "/?action=comments&manga_id=b8a63a95-49da-40df-9003-5cf50c4604f5&page=1&page_size=10",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!valid_actions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: valid_actions,
+      });
+    }
+    const api = new ShinigamiAPI();
+    try {
+      let response;
+      switch (action) {
+        case "top":
+          response = await api.top(params);
+          break;
+        case "list":
+          response = await api.list(params);
+          break;
+        case "search":
+          if (!params.q && !params.title && !params.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'q' wajib diisi untuk search.",
+            });
+          }
+          response = await api.search({
+            q: params.q || params.title || params.query,
+            ...params,
+          });
+          break;
+        case "detail": {
+          const manga_id = params.manga_id || params.id;
+          if (!manga_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'manga_id' (atau 'id') wajib diisi.",
+            });
+          }
+          response = await api.detail({
+            manga_id: manga_id,
+            ...params,
+          });
+          break;
+        }
+        case "chapters": {
+          const manga_id = params.manga_id || params.id;
+          if (!manga_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'manga_id' (atau 'id') wajib diisi.",
+            });
+          }
+          response = await api.chapters({
+            manga_id: manga_id,
+            ...params,
+          });
+          break;
+        }
+        case "read": {
+          const chapter_id = params.chapter_id || params.id;
+          if (!chapter_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'chapter_id' (atau 'id') wajib diisi.",
+            });
+          }
+          response = await api.read({
+            chapter_id: chapter_id,
+            ...params,
+          });
+          break;
+        }
+        case "announcements":
+          response = await api.announcements(params);
+          break;
+        case "ann_detail": {
+          const announcement_id = params.announcement_id || params.id;
+          if (!announcement_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'announcement_id' (atau 'id') wajib diisi.",
+            });
+          }
+          response = await api.ann_detail({
+            announcement_id: announcement_id,
+            ...params,
+          });
+          break;
+        }
+        case "notices": {
+          const manga_id = params.manga_id || params.id;
+          if (!manga_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'manga_id' (atau 'id') wajib diisi.",
+            });
+          }
+          response = await api.notices({
+            manga_id: manga_id,
+            ...params,
+          });
+          break;
+        }
+        case "reactions": {
+          const manga_id = params.manga_id || params.id;
+          if (!manga_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'manga_id' (atau 'id') wajib diisi.",
+            });
+          }
+          response = await api.reactions({
+            manga_id: manga_id,
+            ...params,
+          });
+          break;
+        }
+        case "comments": {
+          const manga_id = params.manga_id || params.id;
+          if (!manga_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'manga_id' (atau 'id') wajib diisi.",
+            });
+          }
+          response = await api.comments({
+            manga_id: manga_id,
+            ...params,
+          });
+          break;
+        }
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response || response?.status === "error" || !response?.result) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: "Server target tidak memberikan respon atau data kosong.",
+          result: response?.result || null,
+        });
+      }
+      return res.status(200).json({
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class KbbiScraper {
@@ -189,22 +187,29 @@ class KbbiScraper {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.query) {
-    return res.status(400).json({
-      error: "Parameter 'query' diperlukan",
-    });
-  }
-  const api = new KbbiScraper();
-  try {
-    const data = await api.search(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan saat memproses.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "kbbi-v4",
+  aliases: [],
+  description: "Kbbi V4 (sumber: kbbi.co.id)",
+  category: "search",
+  example: "/api/search/kbbi/v4?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/search/kbbi/v4",
+  async execute({ req, res, ...params }) {
+    if (!params.query) {
+      return res.status(400).json({
+        error: "Parameter 'query' diperlukan",
+      });
+    }
+    const api = new KbbiScraper();
+    try {
+      const data = await api.search(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan saat memproses.",
+      });
+    }
+  },
+};

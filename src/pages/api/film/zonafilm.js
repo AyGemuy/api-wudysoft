@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class Zonafilm {
@@ -129,44 +127,52 @@ class Zonafilm {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action parameter is required",
-    });
-  }
-  const zonafilm = new Zonafilm();
-  try {
-    switch (action) {
-      case "detail":
-        const { url } = params;
-        if (!url) {
-          return res.status(400).json({
-            error: "URL parameter is required for detail",
-          });
-        }
-        const movieDetails = await zonafilm.detail(url);
-        return res.status(200).json(JSON.parse(movieDetails));
-      case "search":
-        const { query } = params;
-        if (!query) {
-          return res.status(400).json({
-            error: "Query parameter is required for search",
-          });
-        }
-        const searchResults = await zonafilm.search(query);
-        return res.status(200).json(searchResults);
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}`,
-        });
+export default {
+  name: "zonafilm",
+  aliases: [],
+  description: "Zonafilm (sumber: zonafilm.fit)",
+  category: "film",
+  example: "/api/film/zonafilm?action=detail",
+  required: ["action"],
+  options: { action: ["detail", "search"] },
+  methods: ["GET", "POST"],
+  path: "/api/film/zonafilm",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action parameter is required",
+      });
     }
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const zonafilm = new Zonafilm();
+    try {
+      switch (action) {
+        case "detail":
+          const { url } = params;
+          if (!url) {
+            return res.status(400).json({
+              error: "URL parameter is required for detail",
+            });
+          }
+          const movieDetails = await zonafilm.detail(url);
+          return res.status(200).json(JSON.parse(movieDetails));
+        case "search":
+          const { query } = params;
+          if (!query) {
+            return res.status(400).json({
+              error: "Query parameter is required for search",
+            });
+          }
+          const searchResults = await zonafilm.search(query);
+          return res.status(200).json(searchResults);
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}`,
+          });
+      }
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

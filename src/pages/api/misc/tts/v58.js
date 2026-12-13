@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import WebSocket from "ws";
 
@@ -1100,88 +1098,96 @@ class CartesiaTTS {
   }
 }
 
-async function handler(req, res) {
-  try {
-    const { action, ...params } = req.method === "GET" ? req.query : req.body;
-    const validActions = ["create", "voice_list", "voices"];
+export default {
+  name: "tts-v58",
+  aliases: [],
+  description: "Tts V58 (sumber: backend.cartesia.ai)",
+  category: "misc",
+  example: "/api/misc/tts/v58",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v58",
+  async execute({ req, res }) {
+    try {
+      const { action, ...params } = req.method === "GET" ? req.query : req.body;
+      const validActions = ["create", "voice_list", "voices"];
 
-    if (!action) {
-      return res.status(400).json({
-        status: false,
-        error: "Parameter 'action' wajib diisi.",
-        available_actions: validActions,
-        usage: {
-          method: "GET / POST",
-          examples: [
-            "/?action=create&text=Halo+dunia&lang=id",
-            "/?action=create&text=Hello+world&voice=Tessa&lang=en",
-            "/?action=voice_list&lang=id",
-          ],
-        },
-      });
-    }
+      if (!action) {
+        return res.status(400).json({
+          status: false,
+          error: "Parameter 'action' wajib diisi.",
+          available_actions: validActions,
+          usage: {
+            method: "GET / POST",
+            examples: [
+              "/?action=create&text=Halo+dunia&lang=id",
+              "/?action=create&text=Hello+world&voice=Tessa&lang=en",
+              "/?action=voice_list&lang=id",
+            ],
+          },
+        });
+      }
 
-    if (!validActions.includes(action)) {
-      return res.status(400).json({
-        status: false,
-        error: `Action tidak valid: "${action}".`,
-        valid_actions: validActions,
-      });
-    }
+      if (!validActions.includes(action)) {
+        return res.status(400).json({
+          status: false,
+          error: `Action tidak valid: "${action}".`,
+          valid_actions: validActions,
+        });
+      }
 
-    const api = new CartesiaTTS();
-    let response;
+      const api = new CartesiaTTS();
+      let response;
 
-    switch (action) {
-      case "create": {
-        const text_input = params.text || params.prompt || "";
-        if (!text_input || !String(text_input).trim()) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'text' wajib diisi untuk action 'create'.",
+      switch (action) {
+        case "create": {
+          const text_input = params.text || params.prompt || "";
+          if (!text_input || !String(text_input).trim()) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'text' wajib diisi untuk action 'create'.",
+            });
+          }
+          response = await api.create({
+            text: text_input,
+            voice: params.voice,
+            lang: params.lang || "id",
+            model: params.model || "sonic-3.6",
+            sample_rate: params.sample_rate || 44100,
+            ...params,
           });
+          break;
         }
-        response = await api.create({
-          text: text_input,
-          voice: params.voice,
-          lang: params.lang || "id",
-          model: params.model || "sonic-3.6",
-          sample_rate: params.sample_rate || 44100,
-          ...params,
-        });
-        break;
+        case "voice_list":
+        case "voices": {
+          response = await api.voice_list({
+            lang: params.lang,
+            ...params,
+          });
+          break;
+        }
       }
-      case "voice_list":
-      case "voices": {
-        response = await api.voice_list({
-          lang: params.lang,
-          ...params,
-        });
-        break;
-      }
-    }
 
-    if (response && response.status) {
-      return res.status(200).json({
-        status: true,
-        action: action,
-        result: response.result,
-      });
-    } else {
-      return res.status(400).json({
+      if (response && response.status) {
+        return res.status(200).json({
+          status: true,
+          action: action,
+          result: response.result,
+        });
+      } else {
+        return res.status(400).json({
+          status: false,
+          action: action,
+          error: response?.result?.message || "Gagal memproses request ke Cartesia TTS.",
+        });
+      }
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada handler Cartesia:`, error);
+      return res.status(500).json({
         status: false,
-        action: action,
-        error: response?.result?.message || "Gagal memproses request ke Cartesia TTS.",
+        message: "Terjadi kesalahan internal pada server.",
+        error: error?.message || "Unknown Error",
       });
     }
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada handler Cartesia:`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

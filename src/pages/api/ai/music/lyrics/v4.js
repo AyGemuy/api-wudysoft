@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import SpoofHead from "@/lib/spoof-head";
 class LyricsGenerator {
@@ -32,23 +30,31 @@ class LyricsGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "POST" ? req.body : req.query;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "Prompt are required",
-    });
-  }
-  try {
-    const generator = new LyricsGenerator();
-    const generated = await generator.generate(params);
-    return res.status(200).json(generated);
-  } catch (error) {
-    console.error("Error in API handler:", error);
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "music-lyrics-v4",
+  aliases: [],
+  description: "Music Lyrics V4 (sumber: generate-lyrics-f6fwlxnsuq-uc.a.run.app)",
+  category: "ai",
+  example: "/api/ai/music/lyrics/v4?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/lyrics/v4",
+  async execute({ req, res }) {
+    const params = req.method === "POST" ? req.body : req.query;
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "Prompt are required",
+      });
+    }
+    try {
+      const generator = new LyricsGenerator();
+      const generated = await generator.generate(params);
+      return res.status(200).json(generated);
+    } catch (error) {
+      console.error("Error in API handler:", error);
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

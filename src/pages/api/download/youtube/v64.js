@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import SpoofHead from "@/lib/spoof-head";
 class ChordMiniAPI {
@@ -82,22 +80,29 @@ class ChordMiniAPI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.query) {
-    return res.status(400).json({
-      error: "query are required",
-    });
-  }
-  try {
-    const downloader = new ChordMiniAPI();
-    const response = await downloader.search(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "youtube-v64",
+  aliases: [],
+  description: "Youtube V64 (sumber: chordmini.me)",
+  category: "download",
+  example: "/api/download/youtube/v64?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/v64",
+  async execute({ req, res, ...params }) {
+    if (!params.query) {
+      return res.status(400).json({
+        error: "query are required",
+      });
+    }
+    try {
+      const downloader = new ChordMiniAPI();
+      const response = await downloader.search(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

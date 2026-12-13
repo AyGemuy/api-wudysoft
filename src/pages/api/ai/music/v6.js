@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import SpoofHead from "@/lib/spoof-head";
 class AiMusicGen {
@@ -74,41 +72,50 @@ class AiMusicGen {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const musicGen = new AiMusicGen();
-  switch (action) {
-    case "create":
-      try {
-        const song = await musicGen.generate(params);
-        if (!song)
+export default {
+  name: "music-v6",
+  aliases: [],
+  description: "Music V6 (sumber: aimusicgen.ai)",
+  category: "ai",
+  example: "/api/ai/music/v6",
+  required: [],
+  optional: ["action"],
+  options: { action: ["create", "list"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/v6",
+  async execute({ action, req, res, ...params }) {
+    const musicGen = new AiMusicGen();
+    switch (action) {
+      case "create":
+        try {
+          const song = await musicGen.generate(params);
+          if (!song)
+            return res.status(500).json({
+              error: "Gagal membuat lagu",
+            });
+          return res.status(200).json(song);
+        } catch (error) {
           return res.status(500).json({
-            error: "Gagal membuat lagu",
+            error: error.message,
           });
-        return res.status(200).json(song);
-      } catch (error) {
-        return res.status(500).json({
-          error: error.message,
-        });
-      }
-    case "list":
-      try {
-        const musicList = await musicGen.fetchMusicList(params);
-        if (!musicList)
+        }
+      case "list":
+        try {
+          const musicList = await musicGen.fetchMusicList(params);
+          if (!musicList)
+            return res.status(500).json({
+              error: "Gagal mengambil daftar lagu",
+            });
+          return res.status(200).json(musicList);
+        } catch (error) {
           return res.status(500).json({
-            error: "Gagal mengambil daftar lagu",
+            error: error.message,
           });
-        return res.status(200).json(musicList);
-      } catch (error) {
-        return res.status(500).json({
-          error: error.message,
+        }
+      default:
+        return res.status(400).json({
+          error: "Action tidak valid. Gunakan ?action=create atau ?action=list",
         });
-      }
-    default:
-      return res.status(400).json({
-        error: "Action tidak valid. Gunakan ?action=create atau ?action=list",
-      });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    }
+  },
+};

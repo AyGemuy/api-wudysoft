@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class SearchEmoji {
@@ -207,23 +205,30 @@ class SearchEmoji {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.emoji) {
-    return res.status(400).json({
-      error: "Parameter 'emoji' diperlukan",
-    });
-  }
-  const api = new SearchEmoji();
-  try {
-    const data = await api.search(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "searchemoji",
+  aliases: [],
+  description: "Searchemoji (sumber: searchemoji.app)",
+  category: "search",
+  example: "/api/search/searchemoji?emoji=test",
+  required: ["emoji"],
+  methods: ["GET", "POST"],
+  path: "/api/search/searchemoji",
+  async execute({ req, res, ...params }) {
+    if (!params.emoji) {
+      return res.status(400).json({
+        error: "Parameter 'emoji' diperlukan",
+      });
+    }
+    const api = new SearchEmoji();
+    try {
+      const data = await api.search(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

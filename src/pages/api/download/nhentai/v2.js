@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import WebSocket from "ws";
 class NHentai {
@@ -277,22 +275,29 @@ class NHentai {
     return this.result;
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.id) {
-    return res.status(400).json({
-      error: "id are required",
-    });
-  }
-  try {
-    const api = new NHentai();
-    const response = await api.download(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "nhentai-v2",
+  aliases: [],
+  description: "Nhentai V2 (sumber: nhentai.zip)",
+  category: "download",
+  example: "/api/download/nhentai/v2?id=1",
+  required: ["id"],
+  methods: ["GET", "POST"],
+  path: "/api/download/nhentai/v2",
+  async execute({ req, res, ...params }) {
+    if (!params.id) {
+      return res.status(400).json({
+        error: "id are required",
+      });
+    }
+    try {
+      const api = new NHentai();
+      const response = await api.download(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

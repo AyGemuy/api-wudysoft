@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class TogetherAPI {
   constructor() {
@@ -163,17 +161,24 @@ class TogetherAPI {
     return await this.request(actionConfig, payload);
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  try {
-    const ai = new TogetherAPI();
-    const response = await ai.run(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "together",
+  aliases: [],
+  description: "Together (sumber: api.together.xyz)",
+  category: "ai",
+  example: "/api/ai/together",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/together",
+  async execute({ req, res, ...params }) {
+    try {
+      const ai = new TogetherAPI();
+      const response = await ai.run(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

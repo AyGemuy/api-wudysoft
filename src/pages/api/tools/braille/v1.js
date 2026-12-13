@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 class BrailleGenerator {
   constructor() {
     this.baseUrl = "https://lazesoftware.com/en/tool/brailleaagen";
@@ -94,35 +92,43 @@ class BrailleGenerator {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { action, imageUrl, text, ...options } = req.method === "GET" ? req.query : req.body;
-    const brailleGen = new BrailleGenerator();
-    switch (action) {
-      case "image":
-        if (!imageUrl)
+export default {
+  name: "braille-v1",
+  aliases: [],
+  description: "Braille V1 (sumber: lazesoftware.com)",
+  category: "tools",
+  example: "/api/tools/braille/v1",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/tools/braille/v1",
+  async execute({ req, res }) {
+    try {
+      const { action, imageUrl, text, ...options } = req.method === "GET" ? req.query : req.body;
+      const brailleGen = new BrailleGenerator();
+      switch (action) {
+        case "image":
+          if (!imageUrl)
+            return res.status(400).json({
+              error: "imageUrl is required",
+            });
+          const imageResult = await brailleGen.generateFromImage(imageUrl, options);
+          return res.status(200).json(imageResult);
+        case "text":
+          if (!text)
+            return res.status(400).json({
+              error: "text is required",
+            });
+          const textResult = await brailleGen.generateFromText(text, options);
+          return res.status(200).json(textResult);
+        default:
           return res.status(400).json({
-            error: "imageUrl is required",
+            error: "Invalid action. Use 'image' or 'text'.",
           });
-        const imageResult = await brailleGen.generateFromImage(imageUrl, options);
-        return res.status(200).json(imageResult);
-      case "text":
-        if (!text)
-          return res.status(400).json({
-            error: "text is required",
-          });
-        const textResult = await brailleGen.generateFromText(text, options);
-        return res.status(200).json(textResult);
-      default:
-        return res.status(400).json({
-          error: "Invalid action. Use 'image' or 'text'.",
-        });
+      }
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
     }
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

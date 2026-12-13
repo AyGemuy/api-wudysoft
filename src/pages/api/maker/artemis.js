@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cf from "@/config/api";
 class ArtemisGen {
@@ -116,24 +114,31 @@ window.addEventListener('resize',r)
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.name) {
-    return res.status(400).json({
-      error: "Parameter 'name' diperlukan",
-    });
-  }
-  try {
-    const api = new ArtemisGen();
-    const result = await api.generate(params);
-    res.setHeader("Content-Type", result.contentType);
-    return res.status(200).send(result.buffer);
-  } catch (error) {
-    console.error("Terjadi kesalahan di handler API:", error.message);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "artemis",
+  aliases: [],
+  description: "Artemis (sumber: www3.nasa.gov)",
+  category: "maker",
+  example: "/api/maker/artemis?name=Wudysoft",
+  required: ["name"],
+  methods: ["GET", "POST"],
+  path: "/api/maker/artemis",
+  async execute({ req, res, ...params }) {
+    if (!params.name) {
+      return res.status(400).json({
+        error: "Parameter 'name' diperlukan",
+      });
+    }
+    try {
+      const api = new ArtemisGen();
+      const result = await api.generate(params);
+      res.setHeader("Content-Type", result.contentType);
+      return res.status(200).send(result.buffer);
+    } catch (error) {
+      console.error("Terjadi kesalahan di handler API:", error.message);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

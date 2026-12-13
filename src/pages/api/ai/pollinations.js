@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import qs from "qs";
 import FormData from "form-data";
@@ -263,21 +261,28 @@ class PolliNations {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const api = new PolliNations();
-  try {
-    const result = await api.run(params);
-    if (result.type === "buffer") {
-      res.setHeader("Content-Type", result.mime);
-      return res.status(200).send(result.data);
+export default {
+  name: "pollinations",
+  aliases: [],
+  description: "Pollinations (sumber: freeimage.host)",
+  category: "ai",
+  example: "/api/ai/pollinations",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/pollinations",
+  async execute({ req, res, ...params }) {
+    const api = new PolliNations();
+    try {
+      const result = await api.run(params);
+      if (result.type === "buffer") {
+        res.setHeader("Content-Type", result.mime);
+        return res.status(200).send(result.data);
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

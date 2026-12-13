@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Spotify {
   constructor() {
@@ -65,33 +63,42 @@ class Spotify {
     }
   }
 }
-async function handler(req, res) {
-  const { action, query, type = "track", limit = 10, url } = req.method === "GET" ? req.query : req.body;
-  const spotify = new Spotify();
-  try {
-    switch (action) {
-      case "search":
-        if (!query)
+export default {
+  name: "spotify-v1",
+  aliases: [],
+  description: "Spotify V1 (sumber: open.spotify.com)",
+  category: "search",
+  example: "/api/search/spotify/v1",
+  required: [],
+  optional: ["action", "query", "type", "limit", "url"],
+  options: { action: ["search", "track"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/spotify/v1",
+  async execute({ action, query, type = "track", limit = 10, url, req, res }) {
+    const spotify = new Spotify();
+    try {
+      switch (action) {
+        case "search":
+          if (!query)
+            return res.status(400).json({
+              error: "Query tidak boleh kosong",
+            });
+          return res.status(200).json(await spotify.search(query, type, limit));
+        case "track":
+          if (!url)
+            return res.status(400).json({
+              error: "URL tidak boleh kosong",
+            });
+          return res.status(200).json(await spotify.getTrackInfo(url));
+        default:
           return res.status(400).json({
-            error: "Query tidak boleh kosong",
+            error: "Action tidak valid",
           });
-        return res.status(200).json(await spotify.search(query, type, limit));
-      case "track":
-        if (!url)
-          return res.status(400).json({
-            error: "URL tidak boleh kosong",
-          });
-        return res.status(200).json(await spotify.getTrackInfo(url));
-      default:
-        return res.status(400).json({
-          error: "Action tidak valid",
-        });
+      }
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
     }
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

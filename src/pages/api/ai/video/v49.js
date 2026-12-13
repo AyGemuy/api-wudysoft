@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import https from "https";
@@ -346,44 +344,51 @@ class AritekT2P {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const { mode } = params;
-  if (!mode) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'mode' wajib diisi.",
-      valid_modes: ["t2i", "t2v", "i2v"],
-      usage: {
-        examples: {
-          t2i: "/api?mode=t2i&prompt=cute+car",
-          t2v: "/api?mode=t2v&prompt=beavers+dressed+as+construction+workers",
-          i2v: "/api?mode=i2v&media=URL_GAMBAR&prompt=make+it+move",
-        },
-      },
-    });
-  }
-  const scraper = new AritekT2P();
-  try {
-    const response = await scraper.generate(params);
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "video-v49",
+  aliases: [],
+  description: "Video V49 (sumber: t2p.aritek.app)",
+  category: "ai",
+  example: "/api/ai/video/v49?mode=test",
+  required: ["mode"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/video/v49",
+  async execute({ req, res, ...params }) {
+    const { mode } = params;
+    if (!mode) {
+      return res.status(400).json({
         status: false,
-        error: "Server target tidak memberikan respons.",
+        error: "Parameter 'mode' wajib diisi.",
+        valid_modes: ["t2i", "t2v", "i2v"],
+        usage: {
+          examples: {
+            t2i: "/api?mode=t2i&prompt=cute+car",
+            t2v: "/api?mode=t2v&prompt=beavers+dressed+as+construction+workers",
+            i2v: "/api?mode=i2v&media=URL_GAMBAR&prompt=make+it+move",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      status: response.status === "success" || response.success ? true : false,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on generation:`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const scraper = new AritekT2P();
+    try {
+      const response = await scraper.generate(params);
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          error: "Server target tidak memberikan respons.",
+        });
+      }
+      return res.status(200).json({
+        status: response.status === "success" || response.success ? true : false,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on generation:`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

@@ -1,7 +1,4 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
-import * as cfg from "@/config/api";
-import axios from "axios";
+import { runPlaywrightCode } from "@/utils/http";
 
 function escapeHTML(str) {
   return str.replace(
@@ -16,27 +13,7 @@ function escapeHTML(str) {
       })[char]
   );
 }
-const runPlaywrightCode = async (code) => {
-  try {
-    const url = `https://${cfg.DOMAIN_URL}/api/tools/playwright`;
-    const headers = {
-      accept: "*/*",
-      "content-type": "application/json",
-      "user-agent": "Postify/1.0.0",
-    };
-    const data = {
-      code: code,
-      language: "javascript",
-    };
-    const response = await axios.post(url, data, {
-      headers: headers,
-    });
-    return response.data;
-  } catch (error) {
-    console.error("Error running playwright code:", error);
-    throw error;
-  }
-};
+
 const priceMaker = async (a, b, c, d) => {
   const desc = escapeHTML(text);
   const code = `const { chromium } = require('playwright');
@@ -186,24 +163,33 @@ price('${a}', '${b}', '${c}', '${d}').then(a => console.log(a));`;
   const { output } = await runPlaywrightCode(code.trim());
   return output;
 };
-async function handler(req, res) {
-  const { method } = req;
-  let { title, text, usd, button } = req.method === "GET" ? req.query : req.body;
-  if (!text) {
-    return res.status(400).json({
-      error: "Text parameter is required",
-    });
-  }
-  try {
-    const result = await priceMaker((title = "Title"), (text = "Text"), (usd = "50"), (button = "Get it"));
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(Buffer.from(result, "base64"));
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      error: "Failed to generate price image",
-    });
-  }
-}
+export default {
+  name: "price",
+  aliases: [],
+  description: "Price (sumber: cdnjs.cloudflare.com)",
+  category: "maker",
+  example: "/api/maker/price?text=halo",
+  required: ["text"],
+  optional: ["title", "usd", "button"],
+  methods: ["GET", "POST"],
+  path: "/api/maker/price",
+  async execute({ title, text, usd, button, req, res }) {
+    const { method } = req;
 
-export default lg.wrap(rl.limit(handler));
+    if (!text) {
+      return res.status(400).json({
+        error: "Text parameter is required",
+      });
+    }
+    try {
+      const result = await priceMaker((title = "Title"), (text = "Text"), (usd = "50"), (button = "Get it"));
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(Buffer.from(result, "base64"));
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        error: "Failed to generate price image",
+      });
+    }
+  },
+};

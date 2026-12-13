@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 const alquran = async (surah, ayat) => {
   try {
@@ -139,26 +137,33 @@ const ayatCountData = {
   113: 5,
   114: 6,
 };
-async function handler(req, res) {
-  const { surah, ayat } = req.method === "GET" ? req.query : req.body;
-  if (!surah || !ayat) {
-    return res.status(400).json({
-      error: "Paramenter surah dan ayat wajib diisi",
-    });
-  }
-  if (!ayatCountData[surah] || ayat > ayatCountData[surah]) {
-    return res.status(404).json({
-      error: "Surah atau ayat tidak ditemukan",
-    });
-  }
-  try {
-    const data = await alquran(surah, ayat);
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "alquran-v3",
+  aliases: [],
+  description: "Alquran V3 (sumber: kalam.sindonews.com)",
+  category: "islami",
+  example: "/api/islami/alquran/v3?surah=test&ayat=test",
+  required: ["surah", "ayat"],
+  methods: ["GET", "POST"],
+  path: "/api/islami/alquran/v3",
+  async execute({ surah, ayat, req, res }) {
+    if (!surah || !ayat) {
+      return res.status(400).json({
+        error: "Paramenter surah dan ayat wajib diisi",
+      });
+    }
+    if (!ayatCountData[surah] || ayat > ayatCountData[surah]) {
+      return res.status(404).json({
+        error: "Surah atau ayat tidak ditemukan",
+      });
+    }
+    try {
+      const data = await alquran(surah, ayat);
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

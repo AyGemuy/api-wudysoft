@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import crypto from "crypto";
@@ -466,101 +464,110 @@ class EaseUsVoice {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["list", "generate"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          list: "/api/voice-changer?action=list&page=1",
-          generate: {
-            method: "POST",
-            payload: {
-              action: "generate",
-              voice: "150",
-              audio: "https://example.com/audio.mp3",
-              filename: "audio.mp3",
-              file_type: "audio/mpeg",
+export default {
+  name: "voice-changer-v2",
+  aliases: [],
+  description: "Voice Changer V2 (sumber: voicechanger.easeus.com)",
+  category: "misc",
+  example: "/api/misc/voice-changer/v2?action=list",
+  required: ["action"],
+  optional: ["page", "voice", "voice_id", "tone_id", "audio", "url", "file"],
+  options: { action: ["list", "generate"] },
+  methods: ["GET", "POST"],
+  path: "/api/misc/voice-changer/v2",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["list", "generate"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            list: "/api/voice-changer?action=list&page=1",
+            generate: {
+              method: "POST",
+              payload: {
+                action: "generate",
+                voice: "150",
+                audio: "https://example.com/audio.mp3",
+                filename: "audio.mp3",
+                file_type: "audio/mpeg",
+              },
             },
           },
         },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new EaseUsVoice();
-  try {
-    let response;
-    switch (action) {
-      case "list":
-        const listParams = {
-          page: params.page ? parseInt(params.page, 10) : 1,
-        };
-        response = await api.voice_list(listParams);
-        break;
-      case "generate":
-        const targetVoice = params.voice || params.voice_id || params.tone_id;
-        const audioInput = params.audio || params.url || params.file;
-        if (!targetVoice) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'voice' (tone_id atau nama suara) wajib diisi untuk melakukan generasi.",
-          });
-        }
-        if (!audioInput) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'audio' (Buffer, Base64, atau URL) wajib diisi untuk melakukan generasi.",
-          });
-        }
-        const generateParams = {
-          voice: targetVoice,
-          audio: audioInput,
-          ...params,
-        };
-        response = await api.generate(generateParams);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
-        status: false,
-        error: "Server target tidak memberikan respon atau data kosong.",
       });
     }
-    if (response.status === "error" || response.status === false) {
-      return res.status(422).json({
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new EaseUsVoice();
+    try {
+      let response;
+      switch (action) {
+        case "list":
+          const listParams = {
+            page: params.page ? parseInt(params.page, 10) : 1,
+          };
+          response = await api.voice_list(listParams);
+          break;
+        case "generate":
+          const targetVoice = params.voice || params.voice_id || params.tone_id;
+          const audioInput = params.audio || params.url || params.file;
+          if (!targetVoice) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'voice' (tone_id atau nama suara) wajib diisi untuk melakukan generasi.",
+            });
+          }
+          if (!audioInput) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'audio' (Buffer, Base64, atau URL) wajib diisi untuk melakukan generasi.",
+            });
+          }
+          const generateParams = {
+            voice: targetVoice,
+            audio: audioInput,
+            ...params,
+          };
+          response = await api.generate(generateParams);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          error: "Server target tidak memberikan respon atau data kosong.",
+        });
+      }
+      if (response.status === "error" || response.status === false) {
+        return res.status(422).json({
+          action: action,
+          ...response,
+        });
+      }
+      return res.status(200).json({
         action: action,
         ...response,
       });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error.message || "Unknown Error",
+      });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

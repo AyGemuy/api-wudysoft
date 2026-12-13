@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
@@ -338,54 +336,63 @@ class FacewowClient {
     return Object.fromEntries(this.cookies);
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required.",
-    });
-  }
-  const client = new FacewowClient();
-  try {
-    let response;
-    switch (action) {
-      case "create":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: "imageUrl is required for create.",
-          });
-        }
-        const create_task = await client.generate({
-          imageUrl: params.imageUrl,
-          filter: parseInt(params.filter) || 1,
-        });
-        return res.status(200).json(create_task);
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "task_id is required for status.",
-          });
-        }
-        response = await client.status(params);
-        return res.status(200).json(response);
-      case "templates":
-        const templates = client.getAvailableTemplates();
-        return res.status(200).json({
-          success: true,
-          templates: templates,
-          message: "Available templates retrieved successfully",
-        });
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Supported actions are 'create', 'status', and 'templates'.`,
-        });
+export default {
+  name: "image-facewow",
+  aliases: [],
+  description: "Image Facewow (sumber: api.facewow.ai)",
+  category: "ai",
+  example: "/api/ai/image/facewow?action=create",
+  required: ["action"],
+  optional: ["imageUrl", "filter", "task_id"],
+  options: { action: ["create", "status", "templates"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/image/facewow",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action is required.",
+      });
     }
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const client = new FacewowClient();
+    try {
+      let response;
+      switch (action) {
+        case "create":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: "imageUrl is required for create.",
+            });
+          }
+          const create_task = await client.generate({
+            imageUrl: params.imageUrl,
+            filter: parseInt(params.filter) || 1,
+          });
+          return res.status(200).json(create_task);
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "task_id is required for status.",
+            });
+          }
+          response = await client.status(params);
+          return res.status(200).json(response);
+        case "templates":
+          const templates = client.getAvailableTemplates();
+          return res.status(200).json({
+            success: true,
+            templates: templates,
+            message: "Available templates retrieved successfully",
+          });
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Supported actions are 'create', 'status', and 'templates'.`,
+          });
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

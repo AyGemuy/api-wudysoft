@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import FormData from "form-data";
@@ -347,29 +345,37 @@ class Html5ToVideo {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params?.html) {
-    return res.status(400).json({
-      error: "Parameter 'html' diperlukan",
-    });
-  }
-  const api = new Html5ToVideo();
-  try {
-    const data = await api.generate(params);
-    if (!data?.status || !data?.buffer) {
-      return res.status(500).json({
-        error: data?.error || "Gagal memproses video",
+export default {
+  name: "html2vid-v1",
+  aliases: [],
+  description: "Html2vid V1 (sumber: html5animationtogif.com)",
+  category: "tools",
+  example: "/api/tools/html2vid/v1",
+  required: [],
+  optional: ["html"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/html2vid/v1",
+  async execute({ req, res, ...params }) {
+    if (!params?.html) {
+      return res.status(400).json({
+        error: "Parameter 'html' diperlukan",
       });
     }
-    res.setHeader("Content-Type", data?.contentType || "video/mp4");
-    return res.status(200).send(data.buffer);
-  } catch (error) {
-    const errorMessage = error?.message || "Terjadi kesalahan saat memproses request";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new Html5ToVideo();
+    try {
+      const data = await api.generate(params);
+      if (!data?.status || !data?.buffer) {
+        return res.status(500).json({
+          error: data?.error || "Gagal memproses video",
+        });
+      }
+      res.setHeader("Content-Type", data?.contentType || "video/mp4");
+      return res.status(200).send(data.buffer);
+    } catch (error) {
+      const errorMessage = error?.message || "Terjadi kesalahan saat memproses request";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 import { fileTypeFromBuffer } from "file-type";
 async function fetchImageBuffer(url) {
   try {
@@ -73,59 +71,68 @@ async function fetchEffectsList() {
     throw new Error("Failed to fetch effects list: " + error.message);
   }
 }
-async function handler(req, res) {
-  if (req.method === "GET" || req.method === "POST") {
-    try {
-      const input = req.method === "GET" ? req.query.effectIndex : req.body.effectIndex;
-      if (!input) {
-        return res.status(400).json({
-          error: "Please provide the desired effect index.\nUsage: *photomania <effectIndex>*",
+export default {
+  name: "photomania",
+  aliases: [],
+  description: "Photomania (sumber: photomania.net)",
+  category: "maker",
+  example: "/api/maker/photomania",
+  required: [],
+  optional: ["effectIndex", "imageUrl"],
+  methods: ["GET", "POST"],
+  path: "/api/maker/photomania",
+  async execute({ req, res }) {
+    if (req.method === "GET" || req.method === "POST") {
+      try {
+        const input = req.method === "GET" ? req.query.effectIndex : req.body.effectIndex;
+        if (!input) {
+          return res.status(400).json({
+            error: "Please provide the desired effect index.\nUsage: *photomania <effectIndex>*",
+          });
+        }
+        const effectIndex = parseInt(input.trim(), 10);
+        const effects = await fetchEffectsList();
+        if (isNaN(effectIndex) || effectIndex < 1 || effectIndex > effects.length) {
+          const itemsList = effects.map((effect, index) => `${index + 1}. ${effect.name}`).join("\n");
+          return res.status(400).json({
+            error: `Invalid effect index. Please provide a valid index.\n\nAvailable options:\n${itemsList}\n\nUsage: *photomania <effectIndex>*`,
+          });
+        }
+        const selectedEffect = effects[effectIndex - 1];
+        const imageUrl = req.method === "GET" ? req.query.imageUrl : req.body.imageUrl;
+        if (!imageUrl) {
+          return res.status(400).json({
+            error: "No image URL provided",
+          });
+        }
+        const buffer = await fetchImageBuffer(imageUrl);
+        const { ext, mime } = (await fileTypeFromBuffer(buffer)) || {};
+        if (!mime) throw new Error("No media found or unsupported media type");
+        const blob = new Blob([buffer], {
+          type: mime,
+        });
+        const photoManipulationResult = await photoManipulation("image", blob, selectedEffect.api_id, ext, mime);
+        if (photoManipulationResult.error) {
+          throw new Error(photoManipulationResult.error);
+        }
+        return res.status(200).json({
+          result: {
+            url: photoManipulationResult.result.url,
+            url_secure: photoManipulationResult.result.url_secure,
+            ukuran: photoManipulationResult.result.ukuran,
+            expires_at: photoManipulationResult.result.expires_at,
+          },
+        });
+      } catch (error) {
+        console.error("Error:", error);
+        return res.status(500).json({
+          error: error.message,
         });
       }
-      const effectIndex = parseInt(input.trim(), 10);
-      const effects = await fetchEffectsList();
-      if (isNaN(effectIndex) || effectIndex < 1 || effectIndex > effects.length) {
-        const itemsList = effects.map((effect, index) => `${index + 1}. ${effect.name}`).join("\n");
-        return res.status(400).json({
-          error: `Invalid effect index. Please provide a valid index.\n\nAvailable options:\n${itemsList}\n\nUsage: *photomania <effectIndex>*`,
-        });
-      }
-      const selectedEffect = effects[effectIndex - 1];
-      const imageUrl = req.method === "GET" ? req.query.imageUrl : req.body.imageUrl;
-      if (!imageUrl) {
-        return res.status(400).json({
-          error: "No image URL provided",
-        });
-      }
-      const buffer = await fetchImageBuffer(imageUrl);
-      const { ext, mime } = (await fileTypeFromBuffer(buffer)) || {};
-      if (!mime) throw new Error("No media found or unsupported media type");
-      const blob = new Blob([buffer], {
-        type: mime,
-      });
-      const photoManipulationResult = await photoManipulation("image", blob, selectedEffect.api_id, ext, mime);
-      if (photoManipulationResult.error) {
-        throw new Error(photoManipulationResult.error);
-      }
-      return res.status(200).json({
-        result: {
-          url: photoManipulationResult.result.url,
-          url_secure: photoManipulationResult.result.url_secure,
-          ukuran: photoManipulationResult.result.ukuran,
-          expires_at: photoManipulationResult.result.expires_at,
-        },
-      });
-    } catch (error) {
-      console.error("Error:", error);
-      return res.status(500).json({
-        error: error.message,
+    } else {
+      res.status(405).json({
+        error: "Method Not Allowed",
       });
     }
-  } else {
-    res.status(405).json({
-      error: "Method Not Allowed",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

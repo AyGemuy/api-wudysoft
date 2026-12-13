@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 const API_KEY = "E64FUZgN4AGZ8yZr";
 const BASE = "https://getimg-x4mrsuupda-uc.a.run.app";
 class Gen {
@@ -33,22 +31,29 @@ class Gen {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "prompt is required",
-    });
-  }
-  try {
-    const api = new Gen();
-    const response = await api.generate(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "txt2img-gen-v48",
+  aliases: [],
+  description: "Txt2img Gen V48 (sumber: getimg-x4mrsuupda-uc.a.run.app)",
+  category: "ai",
+  example: "/api/ai/txt2img/gen/v48?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/gen/v48",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "prompt is required",
+      });
+    }
+    try {
+      const api = new Gen();
+      const response = await api.generate(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

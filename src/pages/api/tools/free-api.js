@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { wrapper } from "axios-cookiejar-support";
@@ -61,22 +59,30 @@ class ApiService {
     }
   }
 }
-async function handler(req, res) {
-  const { fzsid = "652", ...params } = req.method === "POST" ? req.body : req.query;
-  try {
-    const apiService = new ApiService();
-    const result = await apiService.sendRequest({
-      fzsid: fzsid,
-      ...params,
-    });
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "free-api",
+  aliases: [],
+  description: "Free Api (sumber: free-api.com)",
+  category: "tools",
+  example: "/api/tools/free-api",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/tools/free-api",
+  async execute({ req, res }) {
+    const { fzsid = "652", ...params } = req.method === "POST" ? req.body : req.query;
+    try {
+      const apiService = new ApiService();
+      const result = await apiService.sendRequest({
+        fzsid: fzsid,
+        ...params,
+      });
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

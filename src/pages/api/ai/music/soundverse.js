@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { URLSearchParams } from "url";
 import { wrapper as axiosCookieJarSupport } from "axios-cookiejar-support";
@@ -8,7 +6,8 @@ import { randomBytes } from "crypto";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
 import * as cx from "@/lib/encoder";
-const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+import { delay } from "@/utils/time";
+
 class SoundverseAPI {
   constructor() {
     this.jar = new CookieJar();
@@ -332,42 +331,51 @@ class SoundverseAPI {
     await this._getApiSessionData();
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action (create or status) is required.",
-    });
-  }
-  const generator = new SoundverseAPI();
-  try {
-    switch (action) {
-      case "create":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "prompt is required for 'create' action.",
-          });
-        }
-        const createResponse = await generator.create(params);
-        return res.status(200).json(createResponse);
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "task_id is required for 'status' action.",
-          });
-        }
-        const statusResponse = await generator.status(params);
-        return res.status(200).json(statusResponse);
-      default:
-        return res.status(400).json({
-          error: "Invalid action. Supported actions are 'create' and 'status'.",
-        });
+export default {
+  name: "music-soundverse",
+  aliases: [],
+  description: "Music Soundverse (sumber: api.soundverse.ai)",
+  category: "ai",
+  example: "/api/ai/music/soundverse?action=create",
+  required: ["action"],
+  optional: ["prompt", "task_id"],
+  options: { action: ["create", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/soundverse",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action (create or status) is required.",
+      });
     }
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const generator = new SoundverseAPI();
+    try {
+      switch (action) {
+        case "create":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "prompt is required for 'create' action.",
+            });
+          }
+          const createResponse = await generator.create(params);
+          return res.status(200).json(createResponse);
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "task_id is required for 'status' action.",
+            });
+          }
+          const statusResponse = await generator.status(params);
+          return res.status(200).json(statusResponse);
+        default:
+          return res.status(400).json({
+            error: "Invalid action. Supported actions are 'create' and 'status'.",
+          });
+      }
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

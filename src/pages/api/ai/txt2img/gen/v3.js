@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
@@ -67,23 +65,30 @@ class AiImageGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt)
-    return res.status(400).json({
-      error: 'Paramenter "prompt" wajib disertakan.',
-    });
-  const aiimg = new AiImageGenerator();
-  try {
-    const result = await aiimg.generate(params);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "txt2img-gen-v3",
+  aliases: [],
+  description: "Txt2img Gen V3 (sumber: aiimage.skytiming.site)",
+  category: "ai",
+  example: "/api/ai/txt2img/gen/v3?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/gen/v3",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt)
+      return res.status(400).json({
+        error: 'Paramenter "prompt" wajib disertakan.',
+      });
+    const aiimg = new AiImageGenerator();
+    try {
+      const result = await aiimg.generate(params);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

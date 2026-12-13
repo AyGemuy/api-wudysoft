@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
 import * as cx from "@/lib/encoder";
@@ -669,64 +667,73 @@ class DigenClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "txt2vid | txt2img | enhance | status",
-      },
-    });
-  }
-  const client = new DigenClient();
-  try {
-    let result;
-    switch (action) {
-      case "txt2vid":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required fields for 'txt2vid': prompt`,
-          });
-        }
-        result = await client.txt2vid(params);
-        break;
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required field for 'txt2img': prompt`,
-          });
-        }
-        result = await client.txt2img(params);
-        break;
-      case "enhance":
-        if (!params.imageUrl || !params.prompt) {
-          return res.status(400).json({
-            error: `Missing required fields for 'enhance': imageUrl, prompt`,
-          });
-        }
-        result = await client.enhance(params);
-        break;
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: `Missing required field for 'status': task_id`,
-          });
-        }
-        result = await client.status(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed actions are: txt2vid, txt2img, enhance, status.`,
-        });
+export default {
+  name: "video-v1",
+  aliases: [],
+  description: "Video V1 (sumber: api.digen.ai)",
+  category: "ai",
+  example: "/api/ai/video/v1?action=txt2vid",
+  required: ["action"],
+  optional: ["prompt", "imageUrl", "task_id"],
+  options: { action: ["txt2vid", "txt2img", "enhance", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/video/v1",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "txt2vid | txt2img | enhance | status",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error(`API Error for action ${action}:`, error.message);
-    return res.status(500).json({
-      error: `Processing error for action '${action}': ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const client = new DigenClient();
+    try {
+      let result;
+      switch (action) {
+        case "txt2vid":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required fields for 'txt2vid': prompt`,
+            });
+          }
+          result = await client.txt2vid(params);
+          break;
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field for 'txt2img': prompt`,
+            });
+          }
+          result = await client.txt2img(params);
+          break;
+        case "enhance":
+          if (!params.imageUrl || !params.prompt) {
+            return res.status(400).json({
+              error: `Missing required fields for 'enhance': imageUrl, prompt`,
+            });
+          }
+          result = await client.enhance(params);
+          break;
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: `Missing required field for 'status': task_id`,
+            });
+          }
+          result = await client.status(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed actions are: txt2vid, txt2img, enhance, status.`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error(`API Error for action ${action}:`, error.message);
+      return res.status(500).json({
+        error: `Processing error for action '${action}': ${error.message}`,
+      });
+    }
+  },
+};

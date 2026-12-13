@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class MyMapAI {
@@ -58,26 +56,34 @@ class MyMapAI {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    if (!params.prompt) {
-      return res.status(400).json({
-        success: false,
-        message: "Prompt diperlukan.",
+export default {
+  name: "mymap",
+  aliases: [],
+  description: "Mymap (sumber: mymap.ai)",
+  category: "ai",
+  example: "/api/ai/mymap",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/mymap",
+  async execute({ req, res }) {
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      if (!params.prompt) {
+        return res.status(400).json({
+          success: false,
+          message: "Prompt diperlukan.",
+        });
+      }
+      const mymap = new MyMapAI();
+      const result = await mymap.chat(params);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (err) {
+      res.status(500).json({
+        message: "Terjadi kesalahan.",
+        error: err.message,
       });
     }
-    const mymap = new MyMapAI();
-    const result = await mymap.chat(params);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (err) {
-    res.status(500).json({
-      message: "Terjadi kesalahan.",
-      error: err.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

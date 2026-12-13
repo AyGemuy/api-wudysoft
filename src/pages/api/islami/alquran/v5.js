@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class NuQuran {
   constructor() {
@@ -213,44 +211,52 @@ class NuQuran {
     };
   }
 }
-async function handler(req, res) {
-  try {
-    const { action, ...params } = req.method === "GET" ? req.query : req.body;
-    const args = Object.values(params).map((p) => (isNaN(p) ? p : Number(p)));
-    const nuQuran = new NuQuran();
-    let response;
-    switch (action) {
-      case "surah_all":
-        response = await nuQuran.getAllSurahs();
-        break;
-      case "surah_number":
-        response = await nuQuran.getSurahByNumber(args[0]);
-        break;
-      case "surah_name":
-        response = await nuQuran.getSurahByName(args[0]);
-        break;
-      case "qori_id":
-        response = nuQuran.getQoriById(args[0]);
-        break;
-      case "qori_name":
-        response = nuQuran.getQoriByName(args[0]);
-        break;
-      case "audio":
-        response = await nuQuran.getAudio(args[0], args[1], args[2]);
-        break;
-      default:
-        throw {
-          status: false,
-          code: 400,
-          result: {
-            message: "Aksi tidak ditemukan. Gunakan action yang valid.",
-          },
-        };
+export default {
+  name: "alquran-v5",
+  aliases: [],
+  description: "Alquran V5 (sumber: konten.nu.or.id)",
+  category: "islami",
+  example: "/api/islami/alquran/v5",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/islami/alquran/v5",
+  async execute({ req, res }) {
+    try {
+      const { action, ...params } = req.method === "GET" ? req.query : req.body;
+      const args = Object.values(params).map((p) => (isNaN(p) ? p : Number(p)));
+      const nuQuran = new NuQuran();
+      let response;
+      switch (action) {
+        case "surah_all":
+          response = await nuQuran.getAllSurahs();
+          break;
+        case "surah_number":
+          response = await nuQuran.getSurahByNumber(args[0]);
+          break;
+        case "surah_name":
+          response = await nuQuran.getSurahByName(args[0]);
+          break;
+        case "qori_id":
+          response = nuQuran.getQoriById(args[0]);
+          break;
+        case "qori_name":
+          response = nuQuran.getQoriByName(args[0]);
+          break;
+        case "audio":
+          response = await nuQuran.getAudio(args[0], args[1], args[2]);
+          break;
+        default:
+          throw {
+            status: false,
+            code: 400,
+            result: {
+              message: "Aksi tidak ditemukan. Gunakan action yang valid.",
+            },
+          };
+      }
+      return res.status(response.code).json(response);
+    } catch (error) {
+      return res.status(error.code || 500).json(error);
     }
-    return res.status(response.code).json(response);
-  } catch (error) {
-    return res.status(error.code || 500).json(error);
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

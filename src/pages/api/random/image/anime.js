@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 const availableFiles = [
   "aesthetic",
   "ahegao",
@@ -125,33 +123,41 @@ const availableFiles = [
   "yuri",
   "zettai",
 ];
-async function handler(req, res) {
-  const { text, random } = req.method === "GET" ? req.query : req.body;
-  if (!text || !availableFiles.includes(text)) {
-    return res.status(400).json({
-      error: "Paramenter 'text' salah atau tidak tersedia.",
-      availableFiles: availableFiles,
-      message: "Gunakan salah satu nama file dari daftar yang tersedia.",
-    });
-  }
-  try {
-    const response = await fetch(`https://raw.githubusercontent.com/AyGemuy/RESTAPI/master/data/${text}.json`);
-    if (!response.ok) {
-      return res.status(404).json({
-        error: `Data untuk '${text}' tidak ditemukan.`,
+export default {
+  name: "image-anime",
+  aliases: [],
+  description: "Image Anime (sumber: raw.githubusercontent.com)",
+  category: "random",
+  example: "/api/random/image/anime",
+  required: [],
+  optional: ["text", "random"],
+  methods: ["GET", "POST"],
+  path: "/api/random/image/anime",
+  async execute({ text, random, req, res }) {
+    if (!text || !availableFiles.includes(text)) {
+      return res.status(400).json({
+        error: "Paramenter 'text' salah atau tidak tersedia.",
+        availableFiles: availableFiles,
+        message: "Gunakan salah satu nama file dari daftar yang tersedia.",
       });
     }
-    const data = await response.json();
-    if (random === "true") {
-      const randomItem = data[Math.floor(Math.random() * data.length)];
-      return res.status(200).json(randomItem);
+    try {
+      const response = await fetch(`https://raw.githubusercontent.com/AyGemuy/RESTAPI/master/data/${text}.json`);
+      if (!response.ok) {
+        return res.status(404).json({
+          error: `Data untuk '${text}' tidak ditemukan.`,
+        });
+      }
+      const data = await response.json();
+      if (random === "true") {
+        const randomItem = data[Math.floor(Math.random() * data.length)];
+        return res.status(200).json(randomItem);
+      }
+      return res.status(200).json(data);
+    } catch (error) {
+      return res.status(500).json({
+        error: "Terjadi kesalahan saat mengambil data.",
+      });
     }
-    return res.status(200).json(data);
-  } catch (error) {
-    return res.status(500).json({
-      error: "Terjadi kesalahan saat mengambil data.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class DramaShortsApi {
@@ -309,119 +307,146 @@ class DramaShortsApi {
     );
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const availableActions = [
-    "auth",
-    "home",
-    "discover",
-    "shorts",
-    "continue",
-    "tags",
-    "trending",
-    "search",
-    "detail",
-    "episodes",
-    "recommended",
-    "stream",
-    "profile",
-    "gift_config",
-    "gift_checkin",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      actions: availableActions,
-    });
-  }
-  const api = new DramaShortsApi();
-  try {
-    let response;
-    switch (action) {
-      case "auth":
-        response = await api.auth();
-        break;
-      case "home":
-        response = await api.home(params);
-        break;
-      case "discover":
-        response = await api.discoverTab(params);
-        break;
-      case "shorts":
-        response = await api.shorts(params);
-        break;
-      case "continue":
-        response = await api.continueWatching(params);
-        break;
-      case "tags":
-        response = await api.trendingTags(params);
-        break;
-      case "trending":
-        response = await api.trendingMovies(params);
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Param 'query' is required",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "detail":
-        if (!params.movie_id) {
-          return res.status(400).json({
-            error: "Param 'movie_id' is required",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      case "episodes":
-        if (!params.movie_id) {
-          return res.status(400).json({
-            error: "Param 'movie_id' is required",
-          });
-        }
-        response = await api.episodes(params);
-        break;
-      case "recommended":
-        if (!params.movie_id) {
-          return res.status(400).json({
-            error: "Param 'movie_id' is required",
-          });
-        }
-        response = await api.recommended(params);
-        break;
-      case "stream":
-        if (!params.movie_id || !params.episode_id) {
-          return res.status(400).json({
-            error: "Params 'movie_id' and 'episode_id' are required",
-          });
-        }
-        response = await api.stream(params);
-        break;
-      case "profile":
-        response = await api.profile(params);
-        break;
-      case "gift_config":
-        response = await api.giftConfig(params);
-        break;
-      case "gift_checkin":
-        response = await api.giftCheckin(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: availableActions,
-        });
+export default {
+  name: "dramashorts",
+  aliases: [],
+  description: "Dramashorts (sumber: api.dramashorts.io)",
+  category: "film",
+  example: "/api/film/dramashorts?action=auth",
+  required: ["action"],
+  optional: ["query", "movie_id", "episode_id"],
+  options: {
+    action: [
+      "auth",
+      "home",
+      "discover",
+      "shorts",
+      "continue",
+      "tags",
+      "trending",
+      "search",
+      "detail",
+      "episodes",
+      "recommended",
+      "stream",
+      "profile",
+      "gift_config",
+      "gift_checkin",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/film/dramashorts",
+  async execute({ action, req, res, ...params }) {
+    const availableActions = [
+      "auth",
+      "home",
+      "discover",
+      "shorts",
+      "continue",
+      "tags",
+      "trending",
+      "search",
+      "detail",
+      "episodes",
+      "recommended",
+      "stream",
+      "profile",
+      "gift_config",
+      "gift_checkin",
+    ];
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        actions: availableActions,
+      });
     }
-    return res.status(200).json(response);
-  } catch (err) {
-    console.error(`[FATAL] ${action}:`, err.message);
-    return res.status(500).json({
-      success: false,
-      error: err.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new DramaShortsApi();
+    try {
+      let response;
+      switch (action) {
+        case "auth":
+          response = await api.auth();
+          break;
+        case "home":
+          response = await api.home(params);
+          break;
+        case "discover":
+          response = await api.discoverTab(params);
+          break;
+        case "shorts":
+          response = await api.shorts(params);
+          break;
+        case "continue":
+          response = await api.continueWatching(params);
+          break;
+        case "tags":
+          response = await api.trendingTags(params);
+          break;
+        case "trending":
+          response = await api.trendingMovies(params);
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Param 'query' is required",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "detail":
+          if (!params.movie_id) {
+            return res.status(400).json({
+              error: "Param 'movie_id' is required",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        case "episodes":
+          if (!params.movie_id) {
+            return res.status(400).json({
+              error: "Param 'movie_id' is required",
+            });
+          }
+          response = await api.episodes(params);
+          break;
+        case "recommended":
+          if (!params.movie_id) {
+            return res.status(400).json({
+              error: "Param 'movie_id' is required",
+            });
+          }
+          response = await api.recommended(params);
+          break;
+        case "stream":
+          if (!params.movie_id || !params.episode_id) {
+            return res.status(400).json({
+              error: "Params 'movie_id' and 'episode_id' are required",
+            });
+          }
+          response = await api.stream(params);
+          break;
+        case "profile":
+          response = await api.profile(params);
+          break;
+        case "gift_config":
+          response = await api.giftConfig(params);
+          break;
+        case "gift_checkin":
+          response = await api.giftCheckin(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: availableActions,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (err) {
+      console.error(`[FATAL] ${action}:`, err.message);
+      return res.status(500).json({
+        success: false,
+        error: err.message,
+      });
+    }
+  },
+};

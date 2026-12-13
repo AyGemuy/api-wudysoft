@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 class LogoGenerator {
   constructor() {
@@ -53,20 +51,28 @@ class LogoGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const { text, style = 1, page = 1 } = req.method === "GET" ? req.query : req.body;
-  try {
-    const logoGen = new LogoGenerator();
-    const result = await logoGen.create(text, Number(style), Number(page));
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: "Something went wrong",
-      details: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "textgiraffe",
+  aliases: [],
+  description: "Textgiraffe (sumber: textgiraffe.com)",
+  category: "maker",
+  example: "/api/maker/textgiraffe",
+  required: [],
+  optional: ["text", "style", "page"],
+  methods: ["GET", "POST"],
+  path: "/api/maker/textgiraffe",
+  async execute({ text, style = 1, page = 1, req, res }) {
+    try {
+      const logoGen = new LogoGenerator();
+      const result = await logoGen.create(text, Number(style), Number(page));
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: "Something went wrong",
+        details: error.message,
+      });
+    }
+  },
+};

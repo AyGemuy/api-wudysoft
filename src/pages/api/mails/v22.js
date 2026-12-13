@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import SpoofHead from "@/lib/spoof-head";
@@ -150,50 +148,59 @@ class AkunLamaMail {
     };
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const api = new AkunLamaMail();
-  try {
-    let result;
-    let status = 200;
-    switch (action) {
-      case "create":
-        console.log(`API Proses: Menerima permintaan 'create' dengan params: ${JSON.stringify(params)}`);
-        result = await api.create(params);
-        status = 201;
-        break;
-      case "inbox":
-        if (!params.id) {
+export default {
+  name: "v22",
+  aliases: [],
+  description: "V22 (sumber: akunlama.com)",
+  category: "mails",
+  example: "/api/mails/v22",
+  required: [],
+  optional: ["action", "id", "region", "key"],
+  options: { action: ["create", "inbox", "message"] },
+  methods: ["GET", "POST"],
+  path: "/api/mails/v22",
+  async execute({ action, req, res, ...params }) {
+    const api = new AkunLamaMail();
+    try {
+      let result;
+      let status = 200;
+      switch (action) {
+        case "create":
+          console.log(`API Proses: Menerima permintaan 'create' dengan params: ${JSON.stringify(params)}`);
+          result = await api.create(params);
+          status = 201;
+          break;
+        case "inbox":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Missing 'id' parameter. Example: { id: 'Asep' } atau { id: 'email@akunlama.com' }",
+            });
+          }
+          console.log(`API Proses: Menerima permintaan 'inbox' untuk ID: ${params.id}`);
+          result = await api.inbox(params);
+          break;
+        case "message":
+          if (!params.region || !params.key) {
+            return res.status(400).json({
+              error: "Missing 'region' or 'key' parameters. Example: { region: 'us-west1', key: 'BAABA...' }",
+            });
+          }
+          console.log(`API Proses: Menerima permintaan 'message' untuk Key: ${params.key}`);
+          result = await api.message(params);
+          break;
+        default:
           return res.status(400).json({
-            error: "Missing 'id' parameter. Example: { id: 'Asep' } atau { id: 'email@akunlama.com' }",
+            error: "Invalid action. Use 'create', 'inbox', or 'message'.",
           });
-        }
-        console.log(`API Proses: Menerima permintaan 'inbox' untuk ID: ${params.id}`);
-        result = await api.inbox(params);
-        break;
-      case "message":
-        if (!params.region || !params.key) {
-          return res.status(400).json({
-            error: "Missing 'region' or 'key' parameters. Example: { region: 'us-west1', key: 'BAABA...' }",
-          });
-        }
-        console.log(`API Proses: Menerima permintaan 'message' untuk Key: ${params.key}`);
-        result = await api.message(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action. Use 'create', 'inbox', or 'message'.",
-        });
+      }
+      return res.status(status).json(result);
+    } catch (error) {
+      const status = error.statusCode || 500;
+      const errorMessage = error.message || "Internal Server Error";
+      console.error(`API Handler Error [Status ${status}]:`, errorMessage);
+      return res.status(status).json({
+        error: errorMessage,
+      });
     }
-    return res.status(status).json(result);
-  } catch (error) {
-    const status = error.statusCode || 500;
-    const errorMessage = error.message || "Internal Server Error";
-    console.error(`API Handler Error [Status ${status}]:`, errorMessage);
-    return res.status(status).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

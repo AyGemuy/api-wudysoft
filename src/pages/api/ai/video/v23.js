@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import https from "https";
 import SpoofHead from "@/lib/spoof-head";
@@ -409,44 +407,53 @@ class SoraVideo {
     return result;
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required.",
-    });
-  }
-  const api = new SoraVideo();
-  try {
-    let response;
-    switch (action) {
-      case "generate":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt is required for generate.",
-          });
-        }
-        response = await api.generate(params);
-        return res.status(200).json(response);
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "task_id is required for status.",
-          });
-        }
-        response = await api.status(params);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Supported actions are 'generate', and 'status'.`,
-        });
+export default {
+  name: "video-v23",
+  aliases: [],
+  description: "Video V23 (sumber: aiomnigen.com)",
+  category: "ai",
+  example: "/api/ai/video/v23?action=generate",
+  required: ["action"],
+  optional: ["prompt", "task_id"],
+  options: { action: ["generate", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/video/v23",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action is required.",
+      });
     }
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new SoraVideo();
+    try {
+      let response;
+      switch (action) {
+        case "generate":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt is required for generate.",
+            });
+          }
+          response = await api.generate(params);
+          return res.status(200).json(response);
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "task_id is required for status.",
+            });
+          }
+          response = await api.status(params);
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Supported actions are 'generate', and 'status'.`,
+          });
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

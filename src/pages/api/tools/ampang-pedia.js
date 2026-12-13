@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import { createHash } from "crypto";
 import axios from "axios";
 class AmpangPedia {
@@ -103,35 +101,43 @@ class AmpangPedia {
     };
   }
 }
-async function handler(req, res) {
-  const instance = new AmpangPedia("4IBPmfPZ", "9WMugYrv57cppyyEAZmb0LVXcWagTjr6YGbFqBZd1WeHDq1tTxKLwc2R2t0l36GA");
-  try {
-    const { type, action, params } = req.method === "POST" ? req.body : req.query;
-    if (!type) {
-      return res.status(400).json({
-        error: "Type parameter is required.",
+export default {
+  name: "ampang-pedia",
+  aliases: [],
+  description: "Ampang Pedia (sumber: ampangpedia.com)",
+  category: "tools",
+  example: "/api/tools/ampang-pedia",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/tools/ampang-pedia",
+  async execute({ req, res }) {
+    const instance = new AmpangPedia("4IBPmfPZ", "9WMugYrv57cppyyEAZmb0LVXcWagTjr6YGbFqBZd1WeHDq1tTxKLwc2R2t0l36GA");
+    try {
+      const { type, action, params } = req.method === "POST" ? req.body : req.query;
+      if (!type) {
+        return res.status(400).json({
+          error: "Type parameter is required.",
+        });
+      }
+      let result;
+      if (type === "profile") {
+        result = await instance.profile();
+      } else if (type === "prepaid") {
+        const prepaid = await instance.prepaid();
+        result = prepaid[action] ? await prepaid[action](...(params || [])) : null;
+      } else if (type === "media") {
+        const media = await instance.media();
+        result = media[action] ? await media[action](...(params || [])) : null;
+      } else {
+        return res.status(400).json({
+          error: "Invalid type provided.",
+        });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
     }
-    let result;
-    if (type === "profile") {
-      result = await instance.profile();
-    } else if (type === "prepaid") {
-      const prepaid = await instance.prepaid();
-      result = prepaid[action] ? await prepaid[action](...(params || [])) : null;
-    } else if (type === "media") {
-      const media = await instance.media();
-      result = media[action] ? await media[action](...(params || [])) : null;
-    } else {
-      return res.status(400).json({
-        error: "Invalid type provided.",
-      });
-    }
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

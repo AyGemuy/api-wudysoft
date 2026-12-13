@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import canvafy from "canvafy";
 import * as cfg from "@/config/api";
 class SecurityImageGenerator {
@@ -68,23 +66,31 @@ class SecurityImageGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const securityGenerator = new SecurityImageGenerator();
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    const config = {
-      ...securityGenerator.defaultConfig,
-      ...params,
-    };
-    const validatedConfig = securityGenerator.validateInputs(config);
-    const securityImage = await securityGenerator.generateSecurityImage(validatedConfig);
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(securityImage);
-  } catch (error) {
-    return res.status(400).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "canvafy-security",
+  aliases: [],
+  description: "Endpoint Canvafy Security",
+  category: "canvas",
+  example: "/api/canvas/canvafy/security",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/canvas/canvafy/security",
+  async execute({ req, res }) {
+    const securityGenerator = new SecurityImageGenerator();
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      const config = {
+        ...securityGenerator.defaultConfig,
+        ...params,
+      };
+      const validatedConfig = securityGenerator.validateInputs(config);
+      const securityImage = await securityGenerator.generateSecurityImage(validatedConfig);
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(securityImage);
+    } catch (error) {
+      return res.status(400).json({
+        error: error.message,
+      });
+    }
+  },
+};

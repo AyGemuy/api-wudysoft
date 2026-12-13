@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class RedPillChat {
   constructor() {
@@ -98,46 +96,55 @@ class RedPillChat {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "chat | model",
-      },
-    });
-  }
-  const redPill = new RedPillChat();
-  try {
-    let result;
-    switch (action) {
-      case "chat":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required field: 'prompt' (required for ${action})`,
-          });
-        }
-        result = await redPill[action](params);
-        break;
-      case "model":
-        result = await redPill[action](params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: chat | model`,
-        });
+export default {
+  name: "redpill",
+  aliases: [],
+  description: "Redpill (sumber: api.red-pill.ai)",
+  category: "ai",
+  example: "/api/ai/redpill?action=chat",
+  required: ["action"],
+  optional: ["prompt"],
+  options: { action: ["chat", "model"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/redpill",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "chat | model",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error(`API processing error for action "${action}":`, error);
-    const statusCode = error.response?.status || 500;
-    const errorMessage = error.response?.data?.message || error.message || "An unknown error occurred.";
-    return res.status(statusCode).json({
-      success: false,
-      error: `Processing error: ${errorMessage}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const redPill = new RedPillChat();
+    try {
+      let result;
+      switch (action) {
+        case "chat":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field: 'prompt' (required for ${action})`,
+            });
+          }
+          result = await redPill[action](params);
+          break;
+        case "model":
+          result = await redPill[action](params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: chat | model`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error(`API processing error for action "${action}":`, error);
+      const statusCode = error.response?.status || 500;
+      const errorMessage = error.response?.data?.message || error.message || "An unknown error occurred.";
+      return res.status(statusCode).json({
+        success: false,
+        error: `Processing error: ${errorMessage}`,
+      });
+    }
+  },
+};

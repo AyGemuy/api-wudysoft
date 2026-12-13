@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class Kusonime {
@@ -86,18 +84,27 @@ class Kusonime {
     }
   }
 }
-async function handler(req, res) {
-  const { method } = req;
-  const { query, url } = req.method === "GET" ? req.query : req.body;
-  const kusonime = new Kusonime();
-  const searchResult = query ? await kusonime.search(query) : null;
-  const detailResult = url ? await kusonime.detail(url) : null;
-  return res.status(200).json({
-    result: searchResult ||
-      detailResult || {
-        message: "Missing query or URL parameter",
-      },
-  });
-}
+export default {
+  name: "kusonime",
+  aliases: [],
+  description: "Kusonime (sumber: kusonime.com)",
+  category: "anime",
+  example: "/api/anime/kusonime",
+  required: [],
+  optional: ["query", "url"],
+  methods: ["GET", "POST"],
+  path: "/api/anime/kusonime",
+  async execute({ query, url, req, res }) {
+    const { method } = req;
 
-export default lg.wrap(rl.limit(handler));
+    const kusonime = new Kusonime();
+    const searchResult = query ? await kusonime.search(query) : null;
+    const detailResult = url ? await kusonime.detail(url) : null;
+    return res.status(200).json({
+      result: searchResult ||
+        detailResult || {
+          message: "Missing query or URL parameter",
+        },
+    });
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 class HypicAPI {
@@ -77,29 +75,36 @@ class HypicAPI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const hypic = new HypicAPI();
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: 'Paramenter "prompt" wajib disertakan.',
-    });
-  }
-  try {
-    const result = await hypic.generateImage(params);
-    if (!result.success) {
-      return res.status(500).json({
-        error: result.message,
+export default {
+  name: "txt2img-hypic",
+  aliases: [],
+  description: "Txt2img Hypic (sumber: hypic.app)",
+  category: "ai",
+  example: "/api/ai/txt2img/hypic?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/hypic",
+  async execute({ req, res, ...params }) {
+    const hypic = new HypicAPI();
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: 'Paramenter "prompt" wajib disertakan.',
       });
     }
-    return res.status(200).json({
-      url: result.url,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      const result = await hypic.generateImage(params);
+      if (!result.success) {
+        return res.status(500).json({
+          error: result.message,
+        });
+      }
+      return res.status(200).json({
+        url: result.url,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

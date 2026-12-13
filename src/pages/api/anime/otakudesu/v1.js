@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { url as PROXY } from "@/config/proxy";
@@ -699,140 +697,163 @@ class Otakudesu {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = [
-    "home",
-    "list",
-    "schedule",
-    "ongoing",
-    "complete",
-    "genres",
-    "genre",
-    "search",
-    "detail",
-    "episode",
-    "batch",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          home: "/otakudesu?action=home",
-          search: "/otakudesu?action=search&q=boku",
-          detail: "/otakudesu?action=detail&url=https://otakudesu.best/anime/...",
-          episode: "/otakudesu?action=episode&url=https://otakudesu.best/episode/...",
-          ongoing: "/otakudesu?action=ongoing&page=1",
-          genre: "/otakudesu?action=genre&slug=action&page=1",
+export default {
+  name: "otakudesu-v1",
+  aliases: [],
+  description: "Otakudesu V1 (sumber: otakudesu.best)",
+  category: "anime",
+  example: "/api/anime/otakudesu/v1?action=home",
+  required: ["action"],
+  optional: ["slug", "q", "url"],
+  options: {
+    action: [
+      "home",
+      "list",
+      "schedule",
+      "ongoing",
+      "complete",
+      "genres",
+      "genre",
+      "search",
+      "detail",
+      "episode",
+      "batch",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/anime/otakudesu/v1",
+  async execute({ action, req, res, ...params }) {
+    const validActions = [
+      "home",
+      "list",
+      "schedule",
+      "ongoing",
+      "complete",
+      "genres",
+      "genre",
+      "search",
+      "detail",
+      "episode",
+      "batch",
+    ];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            home: "/otakudesu?action=home",
+            search: "/otakudesu?action=search&q=boku",
+            detail: "/otakudesu?action=detail&url=https://otakudesu.best/anime/...",
+            episode: "/otakudesu?action=episode&url=https://otakudesu.best/episode/...",
+            ongoing: "/otakudesu?action=ongoing&page=1",
+            genre: "/otakudesu?action=genre&slug=action&page=1",
+          },
         },
-      },
-    });
-  }
-  const api = new Otakudesu();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.home(params);
-        break;
-      case "list":
-        response = await api.list(params);
-        break;
-      case "schedule":
-        response = await api.schedule(params);
-        break;
-      case "ongoing":
-        response = await api.ongoing(params);
-        break;
-      case "complete":
-        response = await api.complete(params);
-        break;
-      case "genres":
-        response = await api.genres(params);
-        break;
-      case "genre":
-        if (!params.slug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'slug' wajib diisi untuk action 'genre'.",
-            example: "/otakudesu?action=genre&slug=action&page=1",
-          });
-        }
-        response = await api.genre(params);
-        break;
-      case "search":
-        if (!params.q) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'q' wajib diisi untuk action 'search'.",
-            example: "/otakudesu?action=search&q=boku&page=1",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "detail":
-        if (!params.url && !params.slug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' atau 'slug' wajib diisi untuk action 'detail'.",
-            examples: {
-              url: "/otakudesu?action=detail&url=https://otakudesu.best/anime/vigilante-bnh-academia-illegals-s2-sub-indo/",
-              slug: "/otakudesu?action=detail&slug=vigilante-bnh-academia-illegals-s2-sub-indo",
-            },
-          });
-        }
-        response = await api.detail(params);
-        break;
-      case "episode":
-        if (!params.url && !params.slug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' atau 'slug' wajib diisi untuk action 'episode'.",
-            examples: {
-              url: "/otakudesu?action=episode&url=https://otakudesu.best/episode/myag-s2-episode-1-sub-indo/",
-              slug: "/otakudesu?action=episode&slug=myag-s2-episode-1-sub-indo",
-            },
-          });
-        }
-        response = await api.episode(params);
-        break;
-      case "batch":
-        if (!params.url && !params.slug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' atau 'slug' wajib diisi untuk action 'batch'.",
-            examples: {
-              url: "/otakudesu?action=batch&url=https://otakudesu.best/batch/vigilante-bnh-academia-illegals-s1-batch-sub-indo/",
-              slug: "/otakudesu?action=batch&slug=vigilante-bnh-academia-illegals-s1-batch-sub-indo",
-            },
-          });
-        }
-        response = await api.batch(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}`,
-          valid_actions: validActions,
-        });
+      });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server atau target website.",
-      error: error.message || "Unknown Error",
-      action: action,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new Otakudesu();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.home(params);
+          break;
+        case "list":
+          response = await api.list(params);
+          break;
+        case "schedule":
+          response = await api.schedule(params);
+          break;
+        case "ongoing":
+          response = await api.ongoing(params);
+          break;
+        case "complete":
+          response = await api.complete(params);
+          break;
+        case "genres":
+          response = await api.genres(params);
+          break;
+        case "genre":
+          if (!params.slug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'slug' wajib diisi untuk action 'genre'.",
+              example: "/otakudesu?action=genre&slug=action&page=1",
+            });
+          }
+          response = await api.genre(params);
+          break;
+        case "search":
+          if (!params.q) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'q' wajib diisi untuk action 'search'.",
+              example: "/otakudesu?action=search&q=boku&page=1",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "detail":
+          if (!params.url && !params.slug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' atau 'slug' wajib diisi untuk action 'detail'.",
+              examples: {
+                url: "/otakudesu?action=detail&url=https://otakudesu.best/anime/vigilante-bnh-academia-illegals-s2-sub-indo/",
+                slug: "/otakudesu?action=detail&slug=vigilante-bnh-academia-illegals-s2-sub-indo",
+              },
+            });
+          }
+          response = await api.detail(params);
+          break;
+        case "episode":
+          if (!params.url && !params.slug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' atau 'slug' wajib diisi untuk action 'episode'.",
+              examples: {
+                url: "/otakudesu?action=episode&url=https://otakudesu.best/episode/myag-s2-episode-1-sub-indo/",
+                slug: "/otakudesu?action=episode&slug=myag-s2-episode-1-sub-indo",
+              },
+            });
+          }
+          response = await api.episode(params);
+          break;
+        case "batch":
+          if (!params.url && !params.slug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' atau 'slug' wajib diisi untuk action 'batch'.",
+              examples: {
+                url: "/otakudesu?action=batch&url=https://otakudesu.best/batch/vigilante-bnh-academia-illegals-s1-batch-sub-indo/",
+                slug: "/otakudesu?action=batch&slug=vigilante-bnh-academia-illegals-s1-batch-sub-indo",
+              },
+            });
+          }
+          response = await api.batch(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}`,
+            valid_actions: validActions,
+          });
+      }
+      return res.status(200).json({
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server atau target website.",
+        error: error.message || "Unknown Error",
+        action: action,
+      });
+    }
+  },
+};

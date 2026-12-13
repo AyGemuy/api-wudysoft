@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 class Generator {
@@ -614,31 +612,38 @@ class Generator {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.image) {
-    return res.status(400).json({
-      error: "Parameter 'image' diperlukan",
-    });
-  }
-  const api = new Generator();
-  try {
-    const data = await api.generate(params);
-    if (data?.status >= 400 || data?.error) {
-      return res.status(data.status || 400).json({
-        error: data.error || "Gagal memproses request dari AI Client",
-        ...(data.available_styles && {
-          available_styles: data.available_styles,
-        }),
+export default {
+  name: "aiphotogen",
+  aliases: [],
+  description: "Endpoint Aiphotogen",
+  category: "ai",
+  example: "/api/ai/aiphotogen?image=test",
+  required: ["image"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/aiphotogen",
+  async execute({ req, res, ...params }) {
+    if (!params.image) {
+      return res.status(400).json({
+        error: "Parameter 'image' diperlukan",
       });
     }
-    res.setHeader("Content-Type", data?.contentType || "image/webp");
-    return res.status(200).send(data.buffer);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan saat memproses request",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new Generator();
+    try {
+      const data = await api.generate(params);
+      if (data?.status >= 400 || data?.error) {
+        return res.status(data.status || 400).json({
+          error: data.error || "Gagal memproses request dari AI Client",
+          ...(data.available_styles && {
+            available_styles: data.available_styles,
+          }),
+        });
+      }
+      res.setHeader("Content-Type", data?.contentType || "image/webp");
+      return res.status(200).send(data.buffer);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan saat memproses request",
+      });
+    }
+  },
+};

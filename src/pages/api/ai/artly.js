@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import SpoofHead from "@/lib/spoof-head";
 class Artly {
@@ -258,44 +256,53 @@ class Artly {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required.",
-    });
-  }
-  const artly = new Artly();
-  try {
-    let response;
-    switch (action) {
-      case "img2img":
-        if (!params.prompt || !params.imageUrl) {
-          return res.status(400).json({
-            error: "Prompt and imageUrl are required for img2img.",
-          });
-        }
-        response = await artly.img2img(params);
-        return res.status(200).json(response);
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt is required for txt2img.",
-          });
-        }
-        response = await artly.txt2img(params);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Supported actions are 'img2img', and 'txt2img'.`,
-        });
+export default {
+  name: "artly",
+  aliases: [],
+  description: "Artly (sumber: getimg-x4mrsuupda-uc.a.run.app)",
+  category: "ai",
+  example: "/api/ai/artly?action=img2img",
+  required: ["action"],
+  optional: ["prompt", "imageUrl"],
+  options: { action: ["img2img", "txt2img"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/artly",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action is required.",
+      });
     }
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const artly = new Artly();
+    try {
+      let response;
+      switch (action) {
+        case "img2img":
+          if (!params.prompt || !params.imageUrl) {
+            return res.status(400).json({
+              error: "Prompt and imageUrl are required for img2img.",
+            });
+          }
+          response = await artly.img2img(params);
+          return res.status(200).json(response);
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt is required for txt2img.",
+            });
+          }
+          response = await artly.txt2img(params);
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Supported actions are 'img2img', and 'txt2img'.`,
+          });
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

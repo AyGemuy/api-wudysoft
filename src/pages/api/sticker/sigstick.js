@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class SigstickSearch {
   constructor() {
@@ -34,24 +32,31 @@ class SigstickSearch {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const sigstick = new SigstickSearch();
-  if (!params.query) {
-    return res.status(400).json({
-      success: false,
-      message: "Query diperlukan",
-    });
-  }
-  try {
-    const searchResult = await sigstick.search(params);
-    return res.status(200).json(searchResult);
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "sigstick",
+  aliases: [],
+  description: "Sigstick (sumber: sigstick.com)",
+  category: "sticker",
+  example: "/api/sticker/sigstick?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/sticker/sigstick",
+  async execute({ req, res, ...params }) {
+    const sigstick = new SigstickSearch();
+    if (!params.query) {
+      return res.status(400).json({
+        success: false,
+        message: "Query diperlukan",
+      });
+    }
+    try {
+      const searchResult = await sigstick.search(params);
+      return res.status(200).json(searchResult);
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
+  },
+};

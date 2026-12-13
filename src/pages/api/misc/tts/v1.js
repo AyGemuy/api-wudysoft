@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { randomUUID } from "crypto";
 class FakeYouAPI {
@@ -74,47 +72,56 @@ class FakeYouAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "search | create",
-      },
-    });
-  }
-  const fakeyou = new FakeYouAPI();
-  try {
-    let result;
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: `Missing required field: query (required for ${action})`,
-          });
-        }
-        result = await fakeyou[action](params);
-        break;
-      case "create":
-        if (!params.text) {
-          return res.status(400).json({
-            error: `Missing required field: text (required for ${action})`,
-          });
-        }
-        result = await fakeyou[action](params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: search | create`,
-        });
+export default {
+  name: "tts-v1",
+  aliases: [],
+  description: "Tts V1 (sumber: api.fakeyou.com)",
+  category: "misc",
+  example: "/api/misc/tts/v1?action=search",
+  required: ["action"],
+  optional: ["query", "text"],
+  options: { action: ["search", "create"] },
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v1",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "search | create",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const fakeyou = new FakeYouAPI();
+    try {
+      let result;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: `Missing required field: query (required for ${action})`,
+            });
+          }
+          result = await fakeyou[action](params);
+          break;
+        case "create":
+          if (!params.text) {
+            return res.status(400).json({
+              error: `Missing required field: text (required for ${action})`,
+            });
+          }
+          result = await fakeyou[action](params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: search | create`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

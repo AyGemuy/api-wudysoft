@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { url as PROXY } from "@/config/proxy";
@@ -391,72 +389,81 @@ class Kurama {
     }
   }
 }
-async function handler(req, res) {
-  const { action, host, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "home | schedule | ongoing | finished | movie | search | detail | download",
-      },
-    });
-  }
-  const kurama = new Kurama({
-    host: host,
-  });
-  try {
-    let result;
-    switch (action) {
-      case "home":
-        result = await kurama.home();
-        break;
-      case "schedule":
-        result = await kurama.schedule(params);
-        break;
-      case "ongoing":
-        result = await kurama.ongoing(params);
-        break;
-      case "finished":
-        result = await kurama.finished(params);
-        break;
-      case "movie":
-        result = await kurama.movie(params);
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Missing required field: query (required for search)",
-          });
-        }
-        result = await kurama.search(params);
-        break;
-      case "detail":
-        if (!params.url) {
-          return res.status(400).json({
-            error: "Missing required field: url (required for detail)",
-          });
-        }
-        result = await kurama.detail(params);
-        break;
-      case "download":
-        if (!params.url) {
-          return res.status(400).json({
-            error: "Missing required field: url (required for download)",
-          });
-        }
-        result = await kurama.download(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed actions: home | schedule | ongoing | finished | movie | search | detail | download`,
-        });
+export default {
+  name: "kurama-v1",
+  aliases: [],
+  description: "Endpoint Kurama V1",
+  category: "anime",
+  example: "/api/anime/kurama/v1?action=home",
+  required: ["action"],
+  optional: ["host", "query", "url"],
+  options: { action: ["home", "schedule", "ongoing", "finished", "movie", "search", "detail", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/anime/kurama/v1",
+  async execute({ action, host, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "home | schedule | ongoing | finished | movie | search | detail | download",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
+    const kurama = new Kurama({
+      host: host,
     });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      let result;
+      switch (action) {
+        case "home":
+          result = await kurama.home();
+          break;
+        case "schedule":
+          result = await kurama.schedule(params);
+          break;
+        case "ongoing":
+          result = await kurama.ongoing(params);
+          break;
+        case "finished":
+          result = await kurama.finished(params);
+          break;
+        case "movie":
+          result = await kurama.movie(params);
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Missing required field: query (required for search)",
+            });
+          }
+          result = await kurama.search(params);
+          break;
+        case "detail":
+          if (!params.url) {
+            return res.status(400).json({
+              error: "Missing required field: url (required for detail)",
+            });
+          }
+          result = await kurama.detail(params);
+          break;
+        case "download":
+          if (!params.url) {
+            return res.status(400).json({
+              error: "Missing required field: url (required for download)",
+            });
+          }
+          result = await kurama.download(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed actions: home | schedule | ongoing | finished | movie | search | detail | download`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

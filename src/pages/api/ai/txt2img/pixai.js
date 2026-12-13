@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 const baseURL = "https://api.pixai.art/graphql";
 async function getImages(q, n = 5, isNsfw = false) {
   try {
@@ -93,39 +91,47 @@ async function apiResponse(artworkId) {
     return {};
   }
 }
-async function handler(req, res) {
-  if (req.method === "GET" || req.method === "POST") {
-    const { prompt: text, image = 0, isNsfw = false } = req.method === "GET" ? req.query : req.body;
-    if (!text) {
-      return res.status(400).json({
-        error: "Input Prompt is required",
-      });
-    }
-    try {
-      const images = await getImages(encodeURIComponent(text), 1, isNsfw);
-      if (!images || images.length === 0) {
-        return res.status(404).json({
-          error: "No results found for the given text.",
+export default {
+  name: "txt2img-pixai",
+  aliases: [],
+  description: "Txt2img Pixai (sumber: api.pixai.art)",
+  category: "ai",
+  example: "/api/ai/txt2img/pixai",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/pixai",
+  async execute({ req, res }) {
+    if (req.method === "GET" || req.method === "POST") {
+      const { prompt: text, image = 0, isNsfw = false } = req.method === "GET" ? req.query : req.body;
+      if (!text) {
+        return res.status(400).json({
+          error: "Input Prompt is required",
         });
       }
-      const output = await apiResponse(images[image].node.id);
-      if (!output || !output.media || !output.media.urls) {
+      try {
+        const images = await getImages(encodeURIComponent(text), 1, isNsfw);
+        if (!images || images.length === 0) {
+          return res.status(404).json({
+            error: "No results found for the given text.",
+          });
+        }
+        const output = await apiResponse(images[image].node.id);
+        if (!output || !output.media || !output.media.urls) {
+          return res.status(500).json({
+            error: "Error fetching artwork information.",
+          });
+        }
+        return res.json(output);
+      } catch (error) {
+        console.error(error);
         return res.status(500).json({
-          error: "Error fetching artwork information.",
+          error: "Internal Server Error",
         });
       }
-      return res.json(output);
-    } catch (error) {
-      console.error(error);
-      return res.status(500).json({
-        error: "Internal Server Error",
+    } else {
+      return res.status(405).json({
+        error: "Method Not Allowed",
       });
     }
-  } else {
-    return res.status(405).json({
-      error: "Method Not Allowed",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

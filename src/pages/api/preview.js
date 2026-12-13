@@ -1,4 +1,4 @@
-import spec from "@/generated/openapi.json";
+import * as oa from "@/lib/openapi";
 import * as site from "@/config/site";
 
 /**
@@ -19,7 +19,7 @@ const clip = (s, n) => {
 };
 
 function specInfo(pathname) {
-  const ops = spec?.paths?.[pathname];
+  const ops = oa.getSpec().paths?.[pathname];
   const get = ops?.get || Object.values(ops || {})[0];
   return get ? { summary: get.summary, description: get.description } : null;
 }

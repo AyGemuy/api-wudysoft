@@ -1,8 +1,7 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import https from "https";
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+import { sleep } from "@/utils/time";
+
 class IgDownloader {
   constructor(config = {}) {
     this.client = axios.create({
@@ -102,29 +101,36 @@ class IgDownloader {
     return null;
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.url) {
-    return res.status(400).json({
-      error: "Parameter 'url' diperlukan",
-    });
-  }
-  const api = new IgDownloader();
-  try {
-    const data = await api.download(params);
-    if (data) {
-      return res.status(200).json(data);
-    } else {
-      return res.status(500).json({
-        error: "Gagal mengambil data setelah mencoba berulang kali.",
-        info: "Server Instagram mungkin sedang membatasi akses.",
+export default {
+  name: "instagram-v7",
+  aliases: [],
+  description: "Instagram V7 (sumber: instagram.com)",
+  category: "download",
+  example: "/api/download/instagram/v7?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/instagram/v7",
+  async execute({ req, res, ...params }) {
+    if (!params.url) {
+      return res.status(400).json({
+        error: "Parameter 'url' diperlukan",
       });
     }
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new IgDownloader();
+    try {
+      const data = await api.download(params);
+      if (data) {
+        return res.status(200).json(data);
+      } else {
+        return res.status(500).json({
+          error: "Gagal mengambil data setelah mencoba berulang kali.",
+          info: "Server Instagram mungkin sedang membatasi akses.",
+        });
+      }
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal",
+      });
+    }
+  },
+};

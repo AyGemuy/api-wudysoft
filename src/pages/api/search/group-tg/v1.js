@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class TelegramSearchScraper {
@@ -150,42 +148,51 @@ class TelegramSearchScraper {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action (search or detail) is required.",
-    });
-  }
-  const telegramScraper = new TelegramSearchScraper();
-  try {
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Query is required for 'search' action.",
-          });
-        }
-        const search_response = await telegramScraper.search(params);
-        return res.status(200).json(search_response);
-      case "detail":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "ID is required for 'detail' action.",
-          });
-        }
-        const detail_response = await telegramScraper.detail(params);
-        return res.status(200).json(detail_response);
-      default:
-        return res.status(400).json({
-          error: "Invalid action. Supported actions are 'search' and 'detail'.",
-        });
+export default {
+  name: "group-tg-v1",
+  aliases: [],
+  description: "Group Tg V1 (sumber: en.tgramsearch.com)",
+  category: "search",
+  example: "/api/search/group-tg/v1?action=search",
+  required: ["action"],
+  optional: ["query", "id"],
+  options: { action: ["search", "detail"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/group-tg/v1",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action (search or detail) is required.",
+      });
     }
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const telegramScraper = new TelegramSearchScraper();
+    try {
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Query is required for 'search' action.",
+            });
+          }
+          const search_response = await telegramScraper.search(params);
+          return res.status(200).json(search_response);
+        case "detail":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "ID is required for 'detail' action.",
+            });
+          }
+          const detail_response = await telegramScraper.detail(params);
+          return res.status(200).json(detail_response);
+        default:
+          return res.status(400).json({
+            error: "Invalid action. Supported actions are 'search' and 'detail'.",
+          });
+      }
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

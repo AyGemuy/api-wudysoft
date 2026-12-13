@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class TlgrmClient {
   constructor() {
@@ -109,50 +107,59 @@ class TlgrmClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "search | feed | recent",
-      },
-    });
-  }
-  const tlgrm = new TlgrmClient();
-  try {
-    let result;
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: `Missing required field: query (required for ${action})`,
-          });
-        }
-        result = await tlgrm[action](params);
-        break;
-      case "feed":
-      case "recent":
-        if (!params.id) {
-          return res.status(400).json({
-            error: `Missing required field: id (required for ${action})`,
-          });
-        }
-        result = await tlgrm[action](params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: search | feed | recent`,
-        });
+export default {
+  name: "group-tg-v5",
+  aliases: [],
+  description: "Group Tg V5 (sumber: typesense.tlgrm.app)",
+  category: "search",
+  example: "/api/search/group-tg/v5?action=search",
+  required: ["action"],
+  optional: ["query", "id"],
+  options: { action: ["search", "feed", "recent"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/group-tg/v5",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "search | feed | recent",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error(`Processing error for action '${action}':`, error);
-    return res.status(500).json({
-      success: false,
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const tlgrm = new TlgrmClient();
+    try {
+      let result;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: `Missing required field: query (required for ${action})`,
+            });
+          }
+          result = await tlgrm[action](params);
+          break;
+        case "feed":
+        case "recent":
+          if (!params.id) {
+            return res.status(400).json({
+              error: `Missing required field: id (required for ${action})`,
+            });
+          }
+          result = await tlgrm[action](params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: search | feed | recent`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error(`Processing error for action '${action}':`, error);
+      return res.status(500).json({
+        success: false,
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

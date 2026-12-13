@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class TeraboxSearch {
   constructor(config = {}) {
@@ -113,79 +111,88 @@ class TeraboxSearch {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      tip: "Gunakan action=search atau action=detail",
-      example: {
-        search: "?action=search&query=anime&limit=5&detail=true",
-        detail: "?action=detail&id=4402320787247&lastPostTime=0",
-      },
-    });
-  }
-  const api = new TeraboxSearch();
-  try {
-    let response;
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          console.log(`[AUTO] 'query' kosong pada action 'search'.`);
-          return res.status(400).json({
-            error: "Parameter 'query' wajib untuk search.",
-            tip: "Gunakan action=search&query=keyword untuk mencari.",
-            example: "?action=search&query=anime&limit=5&detail=true",
-            params: {
-              query: "string (required) - Kata kunci pencarian",
-              limit: "number (optional, default: 5) - Jumlah hasil",
-              detail: "boolean (optional, default: true) - Ambil detail channel",
-            },
-          });
-        }
-        response = await api.search({
-          query: params.query,
-          limit: params.limit ? parseInt(params.limit) : 5,
-          detail: params.detail !== "false" && params.detail !== false,
-        });
-        break;
-      case "detail":
-        if (!params.id) {
-          console.log(`[AUTO] 'id' kosong pada action 'detail'.`);
-          return res.status(400).json({
-            error: "Parameter 'id' wajib untuk detail.",
-            tip: "Gunakan action=detail&id=channel_id untuk melihat detail channel.",
-            example: "?action=detail&id=4402320787247&lastPostTime=0",
-            params: {
-              id: "string (required) - Channel ID",
-              lastPostTime: "number (optional, default: 0) - Timestamp untuk pagination",
-            },
-          });
-        }
-        response = await api.detail({
-          id: params.id,
-          lastPostTime: params.lastPostTime ? parseInt(params.lastPostTime) : 0,
-        });
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Didukung: search, detail`,
-          supported: ["search", "detail"],
-          examples: {
-            search: "?action=search&query=anime&limit=5&detail=true",
-            detail: "?action=detail&id=4402320787247",
-          },
-        });
+export default {
+  name: "terabox-v1",
+  aliases: [],
+  description: "Terabox V1 (sumber: teraboxsearch.xyz)",
+  category: "search",
+  example: "/api/search/terabox/v1?action=search",
+  required: ["action"],
+  optional: ["query", "limit", "detail", "id", "lastPostTime"],
+  options: { action: ["search", "detail"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/terabox/v1",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        tip: "Gunakan action=search atau action=detail",
+        example: {
+          search: "?action=search&query=anime&limit=5&detail=true",
+          detail: "?action=detail&id=4402320787247&lastPostTime=0",
+        },
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Action '${action}':`, error.message);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal.",
-      action: action,
-      params: params,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new TeraboxSearch();
+    try {
+      let response;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            console.log(`[AUTO] 'query' kosong pada action 'search'.`);
+            return res.status(400).json({
+              error: "Parameter 'query' wajib untuk search.",
+              tip: "Gunakan action=search&query=keyword untuk mencari.",
+              example: "?action=search&query=anime&limit=5&detail=true",
+              params: {
+                query: "string (required) - Kata kunci pencarian",
+                limit: "number (optional, default: 5) - Jumlah hasil",
+                detail: "boolean (optional, default: true) - Ambil detail channel",
+              },
+            });
+          }
+          response = await api.search({
+            query: params.query,
+            limit: params.limit ? parseInt(params.limit) : 5,
+            detail: params.detail !== "false" && params.detail !== false,
+          });
+          break;
+        case "detail":
+          if (!params.id) {
+            console.log(`[AUTO] 'id' kosong pada action 'detail'.`);
+            return res.status(400).json({
+              error: "Parameter 'id' wajib untuk detail.",
+              tip: "Gunakan action=detail&id=channel_id untuk melihat detail channel.",
+              example: "?action=detail&id=4402320787247&lastPostTime=0",
+              params: {
+                id: "string (required) - Channel ID",
+                lastPostTime: "number (optional, default: 0) - Timestamp untuk pagination",
+              },
+            });
+          }
+          response = await api.detail({
+            id: params.id,
+            lastPostTime: params.lastPostTime ? parseInt(params.lastPostTime) : 0,
+          });
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Didukung: search, detail`,
+            supported: ["search", "detail"],
+            examples: {
+              search: "?action=search&query=anime&limit=5&detail=true",
+              detail: "?action=detail&id=4402320787247",
+            },
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Action '${action}':`, error.message);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal.",
+        action: action,
+        params: params,
+      });
+    }
+  },
+};

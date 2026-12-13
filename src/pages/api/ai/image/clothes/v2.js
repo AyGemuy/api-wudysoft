@@ -1,6 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
-import fetch from "node-fetch";
 import FormData from "form-data";
 class FaceSwapClient {
   constructor() {
@@ -94,29 +91,36 @@ class FaceSwapClient {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.source || !params.target) {
-    return res.status(400).json({
-      error: "source and target images are required",
-    });
-  }
-  try {
-    const api = new FaceSwapClient();
-    const result = await api.generate(params);
-    if (!result) {
-      return res.status(500).json({
-        error: "Image generation failed",
+export default {
+  name: "image-clothes-v2",
+  aliases: [],
+  description: "Image Clothes V2 (sumber: hap.ai-journey.dev)",
+  category: "ai",
+  example: "/api/ai/image/clothes/v2?source=test&target=test",
+  required: ["source", "target"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/image/clothes/v2",
+  async execute({ req, res, ...params }) {
+    if (!params.source || !params.target) {
+      return res.status(400).json({
+        error: "source and target images are required",
       });
     }
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(result);
-  } catch (error) {
-    console.error("Terjadi kesalahan di handler API:", error.message);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      const api = new FaceSwapClient();
+      const result = await api.generate(params);
+      if (!result) {
+        return res.status(500).json({
+          error: "Image generation failed",
+        });
+      }
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(result);
+    } catch (error) {
+      console.error("Terjadi kesalahan di handler API:", error.message);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as log_ from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class InstagramAnalyzer {
@@ -108,23 +106,30 @@ class InstagramAnalyzer {
       .filter((v) => v.link);
   }
 }
-async function handler(req, res) {
-  const { query } = req.method === "GET" ? req.query : req.body;
-  if (!query) {
-    return res.status(400).json({
-      message: "query is required.",
-    });
-  }
-  const fetcher = new InstagramAnalyzer(query);
-  try {
-    const result = await fetcher.fetchData();
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: "Failed to fetch data",
-      details: error.message,
-    });
-  }
-}
-
-export default log_.wrap(rl.limit(handler));
+export default {
+  name: "instagram-v7",
+  aliases: [],
+  description: "Instagram V7 (sumber: instaanalyzer.com)",
+  category: "stalker",
+  example: "/api/stalker/instagram/v7?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/stalker/instagram/v7",
+  async execute({ query, req, res }) {
+    if (!query) {
+      return res.status(400).json({
+        message: "query is required.",
+      });
+    }
+    const fetcher = new InstagramAnalyzer(query);
+    try {
+      const result = await fetcher.fetchData();
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: "Failed to fetch data",
+        details: error.message,
+      });
+    }
+  },
+};

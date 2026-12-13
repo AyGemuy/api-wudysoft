@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const tiktokenMock = {
   get_encoding: (encodingName) => {
@@ -342,22 +340,29 @@ class ApiService {
     return table;
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.text) {
-    return res.status(400).json({
-      error: "Text are required",
-    });
-  }
-  try {
-    const apiClient = new ApiService();
-    const response = await apiClient.token(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "ai-token",
+  aliases: [],
+  description: "Ai Token (sumber: metaschool.so)",
+  category: "info",
+  example: "/api/info/ai-token?text=halo",
+  required: ["text"],
+  methods: ["GET", "POST"],
+  path: "/api/info/ai-token",
+  async execute({ req, res, ...params }) {
+    if (!params.text) {
+      return res.status(400).json({
+        error: "Text are required",
+      });
+    }
+    try {
+      const apiClient = new ApiService();
+      const response = await apiClient.token(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

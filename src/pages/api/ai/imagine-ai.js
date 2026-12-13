@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 class ImagineAI {
@@ -224,84 +222,92 @@ class ImagineAI {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const queryParams =
-      req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
-    const { action, ...params } = queryParams || {};
-    const validActions = ["template", "templates", "styles", "style", "generate", "create"];
-    if (!action) {
-      return res.status(400).json({
-        status: false,
-        error: "Parameter 'action' wajib diisi.",
-        available_actions: ["template", "styles", "generate"],
-        usage: {
-          method: "GET / POST",
-          examples: [
-            "/?action=template&limit=20",
-            "/?action=styles",
-            "/?action=generate&prompt=cyberpunk anime warrior&style_id=Cyberpunk&image=https://example.com/foto.jpg",
-          ],
-        },
-      });
-    }
-    const normalizedAction = action.toLowerCase();
-    if (!validActions.includes(normalizedAction)) {
-      return res.status(400).json({
-        status: false,
-        error: `Action tidak valid: "${action}".`,
-        valid_actions: ["template", "styles", "generate"],
-      });
-    }
-    const api = new ImagineAI();
-    let response;
-    switch (normalizedAction) {
-      case "template":
-      case "templates":
-      case "styles":
-      case "style": {
-        response = await api.template(params);
-        break;
-      }
-      case "generate":
-      case "create": {
-        const image = params.image || params.images || params.file || params.files || params.media;
-        if (!image) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'image' atau 'images' (URL, Base64, atau Buffer) wajib diisi untuk action 'generate'.",
-          });
-        }
-        response = await api.generate({
-          image: image,
-          prompt: params.prompt || params.user_prompt || params.text,
-          style_id: params.style_id || params.styleId || params.style,
-          ...params,
+export default {
+  name: "imagine-ai",
+  aliases: [],
+  description: "Imagine Ai (sumber: imagine-ai-dot-calaiproject-471016.uc.r.appspot.com)",
+  category: "ai",
+  example: "/api/ai/imagine-ai",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/imagine-ai",
+  async execute({ req, res }) {
+    try {
+      const queryParams =
+        req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
+      const { action, ...params } = queryParams || {};
+      const validActions = ["template", "templates", "styles", "style", "generate", "create"];
+      if (!action) {
+        return res.status(400).json({
+          status: false,
+          error: "Parameter 'action' wajib diisi.",
+          available_actions: ["template", "styles", "generate"],
+          usage: {
+            method: "GET / POST",
+            examples: [
+              "/?action=template&limit=20",
+              "/?action=styles",
+              "/?action=generate&prompt=cyberpunk anime warrior&style_id=Cyberpunk&image=https://example.com/foto.jpg",
+            ],
+          },
         });
-        break;
       }
-    }
-    if (response && response.status) {
-      return res.status(200).json({
-        status: true,
-        action: normalizedAction,
-        result: response.result,
-      });
-    } else {
-      return res.status(400).json({
+      const normalizedAction = action.toLowerCase();
+      if (!validActions.includes(normalizedAction)) {
+        return res.status(400).json({
+          status: false,
+          error: `Action tidak valid: "${action}".`,
+          valid_actions: ["template", "styles", "generate"],
+        });
+      }
+      const api = new ImagineAI();
+      let response;
+      switch (normalizedAction) {
+        case "template":
+        case "templates":
+        case "styles":
+        case "style": {
+          response = await api.template(params);
+          break;
+        }
+        case "generate":
+        case "create": {
+          const image = params.image || params.images || params.file || params.files || params.media;
+          if (!image) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'image' atau 'images' (URL, Base64, atau Buffer) wajib diisi untuk action 'generate'.",
+            });
+          }
+          response = await api.generate({
+            image: image,
+            prompt: params.prompt || params.user_prompt || params.text,
+            style_id: params.style_id || params.styleId || params.style,
+            ...params,
+          });
+          break;
+        }
+      }
+      if (response && response.status) {
+        return res.status(200).json({
+          status: true,
+          action: normalizedAction,
+          result: response.result,
+        });
+      } else {
+        return res.status(400).json({
+          status: false,
+          action: normalizedAction,
+          error: response?.error || response?.result?.error || "Gagal memproses request.",
+        });
+      }
+    } catch (error) {
+      console.error(`[FATAL ERROR] Handler ImagineAI:`, error);
+      return res.status(500).json({
         status: false,
-        action: normalizedAction,
-        error: response?.error || response?.result?.error || "Gagal memproses request.",
+        message: "Terjadi kesalahan internal pada server ImagineAI.",
+        error: error?.message || "Unknown Error",
       });
     }
-  } catch (error) {
-    console.error(`[FATAL ERROR] Handler ImagineAI:`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server ImagineAI.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

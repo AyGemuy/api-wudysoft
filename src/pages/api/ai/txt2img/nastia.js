@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class NastiaAI {
   constructor() {
@@ -42,24 +40,31 @@ class NastiaAI {
     }
   }
 }
-async function handler(req, res) {
-  const { prompt } = req.method === "GET" ? req.query : req.body;
-  if (!prompt) {
-    return res.status(400).json({
-      error: "Prompt parameter is required",
-    });
-  }
-  try {
-    const nastiaAI = new NastiaAI();
-    const imageData = await nastiaAI.generateImage(prompt);
-    res.setHeader("Content-Type", "image/png");
-    res.send(imageData);
-  } catch (error) {
-    console.error("Failed to generate image:", error);
-    return res.status(500).json({
-      error: "Failed to fetch the image",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "txt2img-nastia",
+  aliases: [],
+  description: "Txt2img Nastia (sumber: nastia.ai)",
+  category: "ai",
+  example: "/api/ai/txt2img/nastia?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/nastia",
+  async execute({ prompt, req, res }) {
+    if (!prompt) {
+      return res.status(400).json({
+        error: "Prompt parameter is required",
+      });
+    }
+    try {
+      const nastiaAI = new NastiaAI();
+      const imageData = await nastiaAI.generateImage(prompt);
+      res.setHeader("Content-Type", "image/png");
+      res.send(imageData);
+    } catch (error) {
+      console.error("Failed to generate image:", error);
+      return res.status(500).json({
+        error: "Failed to fetch the image",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 
@@ -851,189 +849,200 @@ class SonivaMusic {
   }
 }
 
-async function handler(req, res) {
-  const { action, ...params } =
-    req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
+export default {
+  name: "music-soniva",
+  aliases: [],
+  description: "Music Soniva (sumber: api.sonivamusic.com)",
+  category: "ai",
+  example: "/api/ai/music/soniva?action=reg_dev",
+  required: ["action"],
+  options: {
+    action: ["reg_dev", "info", "genres", "moods", "lyrics", "create", "search", "library", "song", "job", "wait"],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/soniva",
+  async execute({ req, res }) {
+    const { action, ...params } =
+      req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
 
-  const valid_actions = [
-    "reg_dev",
-    "info",
-    "genres",
-    "moods",
-    "lyrics",
-    "create",
-    "search",
-    "library",
-    "song",
-    "job",
-    "wait",
-  ];
+    const valid_actions = [
+      "reg_dev",
+      "info",
+      "genres",
+      "moods",
+      "lyrics",
+      "create",
+      "search",
+      "library",
+      "song",
+      "job",
+      "wait",
+    ];
 
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: valid_actions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          reg_dev: "/?action=reg_dev",
-          info: "/?action=info&state=BASE64_STATE",
-          genres: "/?action=genres",
-          moods: "/?action=moods",
-          lyrics: "/?action=lyrics&prompt=Lagu+tentang+senja+di+pantai",
-          create_from_desc: {
-            url: "/?action=create",
-            body: {
-              description: "Lagu pop ceria tentang pagi hari",
-              genre: "Pop",
-              mood: "Happy",
-              gender: "female",
-              record: "studio",
-              wait: true,
-            },
-          },
-          create_from_lyrics: {
-            url: "/?action=create",
-            body: {
-              title: "Senja",
-              lyrics: "[Verse]\nMatahari terbenam...",
-              genre: "Indie",
-              mood: "Chill",
-              wait: false,
-            },
-          },
-          search: "/?action=search&type=popular&page=1&limit=20&range=week",
-          library: "/?action=library&state=BASE64_STATE&page=1&limit=20",
-          song: "/?action=song&song_id=SONG_ID",
-          job: "/?action=job&job_id=JOB_ID",
-          wait: "/?action=wait&job_id=JOB_ID",
-        },
-      },
-    });
-  }
-
-  if (!valid_actions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions,
-    });
-  }
-
-  const api = new SonivaMusic();
-  try {
-    let response;
-    switch (action) {
-      case "reg_dev":
-        response = await api.reg_dev(params);
-        break;
-      case "info":
-        response = await api.info(params);
-        break;
-      case "genres":
-        response = await api.genres(params);
-        break;
-      case "moods":
-        response = await api.moods(params);
-        break;
-      case "lyrics": {
-        const prompt = params.prompt || params.content;
-        if (!prompt) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' (atau 'content') wajib diisi.",
-          });
-        }
-        response = await api.lyrics(params);
-        break;
-      }
-      case "create": {
-        const hasLyrics = Boolean(params.lyrics && String(params.lyrics).trim());
-        const hasDesc = Boolean((params.description || params.desc || params.prompt || "").trim());
-        if (hasLyrics && !params.title) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'title' wajib diisi saat membuat lagu dengan 'lyrics'.",
-          });
-        }
-        if (!hasLyrics && !hasDesc) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'description' (atau 'prompt'/'lyrics') wajib diisi.",
-          });
-        }
-        response = await api.create(params);
-        break;
-      }
-      case "search":
-        response = await api.search(params);
-        break;
-      case "library":
-        response = await api.library(params);
-        break;
-      case "song": {
-        const songId = params.song_id || params.songId || params.id;
-        if (!songId) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'song_id' (atau 'id') wajib diisi.",
-          });
-        }
-        response = await api.song(params);
-        break;
-      }
-      case "job": {
-        const jobId = params.job_id || params.jobId || params.id;
-        if (!jobId) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'job_id' (atau 'id') wajib diisi.",
-          });
-        }
-        response = await api.job(params);
-        break;
-      }
-      case "wait": {
-        const jobId = params.job_id || params.jobId || params.id;
-        if (!jobId) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'job_id' (atau 'id') wajib diisi.",
-          });
-        }
-        response = await api.wait(params);
-        break;
-      }
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-
-    if (!response || response.status === false) {
-      return res.status(502).json({
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action,
-        error: response?.result?.error || "Gagal memproses request pada server SonivaMusic.",
-        result: response?.result || null,
-        state: response?.state || null,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: valid_actions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            reg_dev: "/?action=reg_dev",
+            info: "/?action=info&state=BASE64_STATE",
+            genres: "/?action=genres",
+            moods: "/?action=moods",
+            lyrics: "/?action=lyrics&prompt=Lagu+tentang+senja+di+pantai",
+            create_from_desc: {
+              url: "/?action=create",
+              body: {
+                description: "Lagu pop ceria tentang pagi hari",
+                genre: "Pop",
+                mood: "Happy",
+                gender: "female",
+                record: "studio",
+                wait: true,
+              },
+            },
+            create_from_lyrics: {
+              url: "/?action=create",
+              body: {
+                title: "Senja",
+                lyrics: "[Verse]\nMatahari terbenam...",
+                genre: "Indie",
+                mood: "Chill",
+                wait: false,
+              },
+            },
+            search: "/?action=search&type=popular&page=1&limit=20&range=week",
+            library: "/?action=library&state=BASE64_STATE&page=1&limit=20",
+            song: "/?action=song&song_id=SONG_ID",
+            job: "/?action=job&job_id=JOB_ID",
+            wait: "/?action=wait&job_id=JOB_ID",
+          },
+        },
       });
     }
 
-    return res.status(200).json({
-      action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API HANDLER ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada Serverless Handler.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
+    if (!valid_actions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions,
+      });
+    }
 
-export default lg.wrap(rl.limit(handler));
+    const api = new SonivaMusic();
+    try {
+      let response;
+      switch (action) {
+        case "reg_dev":
+          response = await api.reg_dev(params);
+          break;
+        case "info":
+          response = await api.info(params);
+          break;
+        case "genres":
+          response = await api.genres(params);
+          break;
+        case "moods":
+          response = await api.moods(params);
+          break;
+        case "lyrics": {
+          const prompt = params.prompt || params.content;
+          if (!prompt) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' (atau 'content') wajib diisi.",
+            });
+          }
+          response = await api.lyrics(params);
+          break;
+        }
+        case "create": {
+          const hasLyrics = Boolean(params.lyrics && String(params.lyrics).trim());
+          const hasDesc = Boolean((params.description || params.desc || params.prompt || "").trim());
+          if (hasLyrics && !params.title) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'title' wajib diisi saat membuat lagu dengan 'lyrics'.",
+            });
+          }
+          if (!hasLyrics && !hasDesc) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'description' (atau 'prompt'/'lyrics') wajib diisi.",
+            });
+          }
+          response = await api.create(params);
+          break;
+        }
+        case "search":
+          response = await api.search(params);
+          break;
+        case "library":
+          response = await api.library(params);
+          break;
+        case "song": {
+          const songId = params.song_id || params.songId || params.id;
+          if (!songId) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'song_id' (atau 'id') wajib diisi.",
+            });
+          }
+          response = await api.song(params);
+          break;
+        }
+        case "job": {
+          const jobId = params.job_id || params.jobId || params.id;
+          if (!jobId) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'job_id' (atau 'id') wajib diisi.",
+            });
+          }
+          response = await api.job(params);
+          break;
+        }
+        case "wait": {
+          const jobId = params.job_id || params.jobId || params.id;
+          if (!jobId) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'job_id' (atau 'id') wajib diisi.",
+            });
+          }
+          response = await api.wait(params);
+          break;
+        }
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+
+      if (!response || response.status === false) {
+        return res.status(502).json({
+          status: false,
+          action,
+          error: response?.result?.error || "Gagal memproses request pada server SonivaMusic.",
+          result: response?.result || null,
+          state: response?.state || null,
+        });
+      }
+
+      return res.status(200).json({
+        action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API HANDLER ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada Serverless Handler.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

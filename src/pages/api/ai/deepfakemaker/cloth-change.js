@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import CryptoJS from "crypto-js";
@@ -262,22 +260,29 @@ class DeepFakeAPI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.imageUrl) {
-    return res.status(400).json({
-      error: "imageUrl is required",
-    });
-  }
-  try {
-    const api = new DeepFakeAPI();
-    const response = await api.generate(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "deepfakemaker-cloth-change",
+  aliases: [],
+  description: "Deepfakemaker Cloth Change (sumber: api.deepfakemaker.io)",
+  category: "ai",
+  example: "/api/ai/deepfakemaker/cloth-change?imageUrl=https%3A%2F%2Fexample.com",
+  required: ["imageUrl"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/deepfakemaker/cloth-change",
+  async execute({ req, res, ...params }) {
+    if (!params.imageUrl) {
+      return res.status(400).json({
+        error: "imageUrl is required",
+      });
+    }
+    try {
+      const api = new DeepFakeAPI();
+      const response = await api.generate(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

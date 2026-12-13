@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { randomBytes, randomInt } from "crypto";
 class Quotly {
@@ -67,19 +65,26 @@ class Quotly {
     throw new Error("Quotly generation failed: All APIs are unreachable.");
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  try {
-    const api = new Quotly();
-    const result = await api.generate(params);
-    res.setHeader("Content-Type", result.contentType);
-    return res.status(200).send(result.buffer);
-  } catch (error) {
-    console.error("Terjadi kesalahan di handler API:", error.message);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "quotly-v1",
+  aliases: [],
+  description: "Quotly V1 (sumber: quotly.netorare.codes)",
+  category: "maker",
+  example: "/api/maker/quotly/v1",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/maker/quotly/v1",
+  async execute({ req, res, ...params }) {
+    try {
+      const api = new Quotly();
+      const result = await api.generate(params);
+      res.setHeader("Content-Type", result.contentType);
+      return res.status(200).send(result.buffer);
+    } catch (error) {
+      console.error("Terjadi kesalahan di handler API:", error.message);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

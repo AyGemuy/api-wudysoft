@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
 import * as cx from "@/lib/encoder";
@@ -473,68 +471,77 @@ class AdpexAIClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required.",
-    });
-  }
-  const client = new AdpexAIClient();
-  try {
-    let response;
-    switch (action) {
-      case "img2vid":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: "imageUrl are required for img2vid.",
-          });
-        }
-        const img2vid_task_id = await client.img2vid(params);
-        return res.status(200).json(img2vid_task_id);
-      case "img2img":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: "imageUrl are required for img2img.",
-          });
-        }
-        const img2img_task_id = await client.img2img(params);
-        return res.status(200).json(img2img_task_id);
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt is required for txt2img.",
-          });
-        }
-        const txt2img_task_id = await client.txt2img(params);
-        return res.status(200).json(txt2img_task_id);
-      case "prompt_enhance":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt is required for prompt_enhance.",
-          });
-        }
-        const prompt_enhance_task_id = await client.prompt_enhance(params);
-        return res.status(200).json(prompt_enhance_task_id);
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "task_id is required for status.",
-          });
-        }
-        response = await client.status(params);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Supported actions are 'img2vid', 'img2img', 'txt2img', 'prompt_enhance', and 'status'.`,
-        });
+export default {
+  name: "adpexai",
+  aliases: [],
+  description: "Adpexai (sumber: api.adpexai.com)",
+  category: "ai",
+  example: "/api/ai/adpexai?action=img2vid",
+  required: ["action"],
+  optional: ["imageUrl", "prompt", "task_id"],
+  options: { action: ["img2vid", "img2img", "txt2img", "prompt_enhance", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/adpexai",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action is required.",
+      });
     }
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const client = new AdpexAIClient();
+    try {
+      let response;
+      switch (action) {
+        case "img2vid":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: "imageUrl are required for img2vid.",
+            });
+          }
+          const img2vid_task_id = await client.img2vid(params);
+          return res.status(200).json(img2vid_task_id);
+        case "img2img":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: "imageUrl are required for img2img.",
+            });
+          }
+          const img2img_task_id = await client.img2img(params);
+          return res.status(200).json(img2img_task_id);
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt is required for txt2img.",
+            });
+          }
+          const txt2img_task_id = await client.txt2img(params);
+          return res.status(200).json(txt2img_task_id);
+        case "prompt_enhance":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt is required for prompt_enhance.",
+            });
+          }
+          const prompt_enhance_task_id = await client.prompt_enhance(params);
+          return res.status(200).json(prompt_enhance_task_id);
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "task_id is required for status.",
+            });
+          }
+          response = await client.status(params);
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Supported actions are 'img2vid', 'img2img', 'txt2img', 'prompt_enhance', and 'status'.`,
+          });
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

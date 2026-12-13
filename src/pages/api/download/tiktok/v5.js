@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import SpoofHead from "@/lib/spoof-head";
@@ -43,23 +41,30 @@ class TikDD {
     return response.data;
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "URL parameter is required",
-    });
-  }
-  try {
-    const tikdd = new TikDD();
-    const data = await tikdd.download(url);
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: "Internal Server Error",
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "tiktok-v5",
+  aliases: [],
+  description: "Tiktok V5 (sumber: tikdd.cc)",
+  category: "download",
+  example: "/api/download/tiktok/v5?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/tiktok/v5",
+  async execute({ url, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "URL parameter is required",
+      });
+    }
+    try {
+      const tikdd = new TikDD();
+      const data = await tikdd.download(url);
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: "Internal Server Error",
+        message: error.message,
+      });
+    }
+  },
+};

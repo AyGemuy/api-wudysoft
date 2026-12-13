@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class AnilistClient {
@@ -112,44 +110,52 @@ class AnilistClient {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { action, query, url } = req.method === "GET" ? req.query : req.body;
-    const Anilist = new AnilistClient();
-    if (!action)
-      return res.status(400).json({
-        error: "Missing action parameter",
-      });
-    switch (action) {
-      case "populer":
-        const populerData = await Anilist.populer();
-        return res.status(200).json(populerData);
-      case "search":
-        if (!query)
-          return res.status(400).json({
-            error: "Missing query parameter",
-          });
-        const searchData = await Anilist.search(query);
-        return res.status(200).json(searchData);
-      case "detail":
-        if (!url)
-          return res.status(400).json({
-            error: "Missing url parameter",
-          });
-        const detailData = await Anilist.detail(url);
-        return res.status(200).json(detailData);
-      default:
+export default {
+  name: "anilist",
+  aliases: [],
+  description: "Anilist (sumber: anilist.co)",
+  category: "anime",
+  example: "/api/anime/anilist",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/anime/anilist",
+  async execute({ req, res }) {
+    try {
+      const { action, query, url } = req.method === "GET" ? req.query : req.body;
+      const Anilist = new AnilistClient();
+      if (!action)
         return res.status(400).json({
-          error: "Invalid action parameter",
+          error: "Missing action parameter",
         });
+      switch (action) {
+        case "populer":
+          const populerData = await Anilist.populer();
+          return res.status(200).json(populerData);
+        case "search":
+          if (!query)
+            return res.status(400).json({
+              error: "Missing query parameter",
+            });
+          const searchData = await Anilist.search(query);
+          return res.status(200).json(searchData);
+        case "detail":
+          if (!url)
+            return res.status(400).json({
+              error: "Missing url parameter",
+            });
+          const detailData = await Anilist.detail(url);
+          return res.status(200).json(detailData);
+        default:
+          return res.status(400).json({
+            error: "Invalid action parameter",
+          });
+      }
+    } catch (error) {
+      console.error("API Handler Error:", error);
+      return res.status(500).json({
+        error: "Internal Server Error",
+        details: error.message,
+      });
     }
-  } catch (error) {
-    console.error("API Handler Error:", error);
-    return res.status(500).json({
-      error: "Internal Server Error",
-      details: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

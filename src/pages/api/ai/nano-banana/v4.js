@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import SpoofHead from "@/lib/spoof-head";
 class NanoBananaAI {
@@ -147,44 +145,53 @@ class NanoBananaAI {
     return prompts;
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required.",
-    });
-  }
-  const api = new NanoBananaAI();
-  try {
-    let response;
-    switch (action) {
-      case "img2img":
-        if (!params.prompt || !params.init_image) {
-          return res.status(400).json({
-            error: "Prompt and init_image are required for img2img.",
-          });
-        }
-        response = await api.img2img(params);
-        return res.status(200).json(response);
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt is required for txt2img.",
-          });
-        }
-        response = await api.txt2img(params);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Supported actions are 'img2img' and 'txt2img'.`,
-        });
+export default {
+  name: "nano-banana-v4",
+  aliases: [],
+  description: "Nano Banana V4 (sumber: nanobananaai.dev)",
+  category: "ai",
+  example: "/api/ai/nano-banana/v4?action=img2img",
+  required: ["action"],
+  optional: ["prompt", "init_image"],
+  options: { action: ["img2img", "txt2img"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/nano-banana/v4",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action is required.",
+      });
     }
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new NanoBananaAI();
+    try {
+      let response;
+      switch (action) {
+        case "img2img":
+          if (!params.prompt || !params.init_image) {
+            return res.status(400).json({
+              error: "Prompt and init_image are required for img2img.",
+            });
+          }
+          response = await api.img2img(params);
+          return res.status(200).json(response);
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt is required for txt2img.",
+            });
+          }
+          response = await api.txt2img(params);
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Supported actions are 'img2img' and 'txt2img'.`,
+          });
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

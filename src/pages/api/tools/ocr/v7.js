@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import crypto from "crypto";
@@ -143,35 +141,43 @@ class OCR {
     }
   }
 }
-async function handler(req, res) {
-  const ocr = new OCR();
-  const startTime = Date.now();
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    if (!params.image) {
-      return res.status(400).json({
-        error: "Field 'image' (URL/Base64) diperlukan.",
+export default {
+  name: "ocr-v7",
+  aliases: [],
+  description: "Ocr V7 (sumber: nmwe4beyw1.execute-api.us-east-1.amazonaws.com)",
+  category: "tools",
+  example: "/api/tools/ocr/v7",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/tools/ocr/v7",
+  async execute({ req, res }) {
+    const ocr = new OCR();
+    const startTime = Date.now();
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      if (!params.image) {
+        return res.status(400).json({
+          error: "Field 'image' (URL/Base64) diperlukan.",
+        });
+      }
+      console.log("--- START OCR JOB ---");
+      const result = await ocr.processImage(params.image, {
+        contentType: params.contentType,
+        filename: params.filename,
+      });
+      const duration = (Date.now() - startTime) / 1e3;
+      console.log(`--- END OCR JOB (Total: ${duration}s) ---`);
+      return res.status(200).json({
+        success: true,
+        duration: `${duration}s`,
+        ...result,
+      });
+    } catch (error) {
+      console.error("[HANDLER_ERROR]", error.message);
+      return res.status(500).json({
+        success: false,
+        error: error.message,
       });
     }
-    console.log("--- START OCR JOB ---");
-    const result = await ocr.processImage(params.image, {
-      contentType: params.contentType,
-      filename: params.filename,
-    });
-    const duration = (Date.now() - startTime) / 1e3;
-    console.log(`--- END OCR JOB (Total: ${duration}s) ---`);
-    return res.status(200).json({
-      success: true,
-      duration: `${duration}s`,
-      ...result,
-    });
-  } catch (error) {
-    console.error("[HANDLER_ERROR]", error.message);
-    return res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

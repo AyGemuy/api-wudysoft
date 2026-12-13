@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class SnapSave {
@@ -105,24 +103,32 @@ class SnapSave {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { url } = req.method === "GET" ? req.query : req.body;
-    if (!url) {
-      return res.status(400).json({
-        error: "Invalid Instagram URL",
+export default {
+  name: "instagram-v11",
+  aliases: [],
+  description: "Instagram V11 (sumber: snapsave.app)",
+  category: "download",
+  example: "/api/download/instagram/v11",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/instagram/v11",
+  async execute({ req, res }) {
+    try {
+      const { url } = req.method === "GET" ? req.query : req.body;
+      if (!url) {
+        return res.status(400).json({
+          error: "Invalid Instagram URL",
+        });
+      }
+      const snapsave = new SnapSave(url);
+      const result = await snapsave.fetchData();
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      res.status(500).json({
+        msg: error.message,
       });
     }
-    const snapsave = new SnapSave(url);
-    const result = await snapsave.fetchData();
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      msg: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

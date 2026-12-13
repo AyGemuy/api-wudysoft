@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { Blob, FormData } from "formdata-node";
+import { Blob, FormData } from "@/utils/form";
 import { randomUUID as uuidv4 } from "node:crypto";
 import crypto from "crypto";
 class ImageAPI {
@@ -148,29 +146,37 @@ class ImageAPI {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
 }
-async function handler(req, res) {
-  const { url, scale = 2, provider = 2 } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "Image URL is required",
-    });
-  }
-  try {
-    const imageApi = new ImageAPI(provider);
-    const uploadResponse = await imageApi.uploadImage(url);
-    const token = uploadResponse.token;
-    const e_id = uploadResponse.e_id;
-    const srResponse = await imageApi.sendData(token, scale, e_id);
-    const statusCode = srResponse.key;
-    const statusResponse = await imageApi.pollStatus(statusCode);
-    return res.status(200).json({
-      result: statusResponse,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "upscale-v6",
+  aliases: [],
+  description: "Upscale V6 (sumber: ai-api.avaide.com)",
+  category: "tools",
+  example: "/api/tools/upscale/v6?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  optional: ["scale", "provider"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/upscale/v6",
+  async execute({ url, scale = 2, provider = 2, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "Image URL is required",
+      });
+    }
+    try {
+      const imageApi = new ImageAPI(provider);
+      const uploadResponse = await imageApi.uploadImage(url);
+      const token = uploadResponse.token;
+      const e_id = uploadResponse.e_id;
+      const srResponse = await imageApi.sendData(token, scale, e_id);
+      const statusCode = srResponse.key;
+      const statusResponse = await imageApi.pollStatus(statusCode);
+      return res.status(200).json({
+        result: statusResponse,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

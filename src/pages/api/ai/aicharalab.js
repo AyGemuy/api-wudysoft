@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
@@ -7,7 +5,8 @@ import FormData from "form-data";
 import * as cheerio from "cheerio";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+import { sleep } from "@/utils/time";
+
 class WudysoftAPI {
   constructor() {
     this.client = axios.create({
@@ -732,102 +731,125 @@ class AicharalabAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-    });
-  }
-  const api = new AicharalabAPI();
-  try {
-    let response;
-    switch (action) {
-      case "register":
-        response = await api.register();
-        break;
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'txt2img'.",
-          });
-        }
-        response = await api.txt2img(params);
-        break;
-      case "img2img":
-        if (!params.prompt || !params.image_url) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' dan 'image_url' wajib diisi untuk action 'img2img'.",
-          });
-        }
-        response = await api.img2img(params);
-        break;
-      case "txt2vid":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'txt2vid'.",
-          });
-        }
-        response = await api.txt2vid(params);
-        break;
-      case "img2vid":
-        if (!params.prompt || !params.image_url) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' dan 'image_url' wajib diisi untuk action 'img2vid'.",
-          });
-        }
-        response = await api.img2vid(params);
-        break;
-      case "character":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'character'.",
-          });
-        }
-        response = await api.character(params);
-        break;
-      case "clothes":
-        if (!params.prompt || !params.image_url) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' dan 'image_url' wajib diisi untuk action 'clothes'.",
-          });
-        }
-        response = await api.clothes(params);
-        break;
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "Parameter 'task_id' wajib diisi untuk action 'status'.",
-          });
-        }
-        response = await api.status(params);
-        break;
-      case "credits":
-        response = await api.credits(params);
-        break;
-      case "list_key":
-        response = await api.list_key();
-        break;
-      case "del_key":
-        if (!params.key) {
-          return res.status(400).json({
-            error: "Parameter 'key' wajib diisi untuk action 'del_key'.",
-          });
-        }
-        response = await api.del_key(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'register', 'txt2img', 'img2img', 'txt2vid', 'img2vid', 'character', 'clothes', 'status', 'credits', 'list_key', 'del_key'.`,
-        });
+export default {
+  name: "aicharalab",
+  aliases: [],
+  description: "Aicharalab (sumber: aicharalab.com)",
+  category: "ai",
+  example: "/api/ai/aicharalab?action=register",
+  required: ["action"],
+  optional: ["prompt", "image_url", "task_id", "key"],
+  options: {
+    action: [
+      "register",
+      "txt2img",
+      "img2img",
+      "txt2vid",
+      "img2vid",
+      "character",
+      "clothes",
+      "status",
+      "credits",
+      "list_key",
+      "del_key",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/ai/aicharalab",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new AicharalabAPI();
+    try {
+      let response;
+      switch (action) {
+        case "register":
+          response = await api.register();
+          break;
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'txt2img'.",
+            });
+          }
+          response = await api.txt2img(params);
+          break;
+        case "img2img":
+          if (!params.prompt || !params.image_url) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' dan 'image_url' wajib diisi untuk action 'img2img'.",
+            });
+          }
+          response = await api.img2img(params);
+          break;
+        case "txt2vid":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'txt2vid'.",
+            });
+          }
+          response = await api.txt2vid(params);
+          break;
+        case "img2vid":
+          if (!params.prompt || !params.image_url) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' dan 'image_url' wajib diisi untuk action 'img2vid'.",
+            });
+          }
+          response = await api.img2vid(params);
+          break;
+        case "character":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'character'.",
+            });
+          }
+          response = await api.character(params);
+          break;
+        case "clothes":
+          if (!params.prompt || !params.image_url) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' dan 'image_url' wajib diisi untuk action 'clothes'.",
+            });
+          }
+          response = await api.clothes(params);
+          break;
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "Parameter 'task_id' wajib diisi untuk action 'status'.",
+            });
+          }
+          response = await api.status(params);
+          break;
+        case "credits":
+          response = await api.credits(params);
+          break;
+        case "list_key":
+          response = await api.list_key();
+          break;
+        case "del_key":
+          if (!params.key) {
+            return res.status(400).json({
+              error: "Parameter 'key' wajib diisi untuk action 'del_key'.",
+            });
+          }
+          response = await api.del_key(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'register', 'txt2img', 'img2img', 'txt2vid', 'img2vid', 'character', 'clothes', 'status', 'credits', 'list_key', 'del_key'.`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class SaveMedia {
@@ -44,25 +42,32 @@ class SaveMedia {
     }
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url)
-    return res.status(400).json({
-      message: "No url provided",
-    });
-  const saveMedia = new SaveMedia();
-  try {
-    const result = await saveMedia.getMedia(url);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    console.error("Error during media download:", error);
-    return res.status(500).json({
-      message: "Error during media download",
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "instagram-v16",
+  aliases: [],
+  description: "Instagram V16 (sumber: savevideo.me)",
+  category: "download",
+  example: "/api/download/instagram/v16?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/instagram/v16",
+  async execute({ url, req, res }) {
+    if (!url)
+      return res.status(400).json({
+        message: "No url provided",
+      });
+    const saveMedia = new SaveMedia();
+    try {
+      const result = await saveMedia.getMedia(url);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      console.error("Error during media download:", error);
+      return res.status(500).json({
+        message: "Error during media download",
+        error: error.message,
+      });
+    }
+  },
+};

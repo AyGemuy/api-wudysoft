@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class SomioAI {
@@ -488,91 +486,100 @@ class SomioAI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["register", "user", "credits", "models", "options", "lyrics", "create", "status", "history"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/api/somio?action=create&prompt=Happy acoustic pop",
-      },
-    });
-  }
-  const api = new SomioAI();
-  try {
-    let response;
-    switch (action) {
-      case "register":
-        response = await api.register(params);
-        break;
-      case "user":
-        response = await api.userInfo(params);
-        break;
-      case "credits":
-        response = await api.credits(params);
-        break;
-      case "models":
-        response = await api.models(params);
-        break;
-      case "options":
-        response = await api.options(params);
-        break;
-      case "lyrics":
-        if (!params.prompt && !params.text) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' wajib diisi untuk action 'lyrics'.",
-          });
-        }
-        response = await api.lyrics(params);
-        break;
-      case "create":
-        if (!params.prompt && !params.lyrics && !params.text) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' atau 'lyrics' wajib diisi untuk action 'create'.",
-          });
-        }
-        response = await api.create(params);
-        break;
-      case "status":
-        response = await api.status(params);
-        break;
-      case "history":
-        response = await api.history(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: '${action}'.`,
-          valid_actions: validActions,
-        });
+export default {
+  name: "music-v50",
+  aliases: [],
+  description: "Music V50 (sumber: somio.1010diy.com)",
+  category: "ai",
+  example: "/api/ai/music/v50?action=register",
+  required: ["action"],
+  optional: ["prompt", "text", "lyrics"],
+  options: { action: ["register", "user", "credits", "models", "options", "lyrics", "create", "status", "history"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/v50",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["register", "user", "credits", "models", "options", "lyrics", "create", "status", "history"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/api/somio?action=create&prompt=Happy acoustic pop",
+        },
+      });
     }
-    if (response && response.status === false) {
+    const api = new SomioAI();
+    try {
+      let response;
+      switch (action) {
+        case "register":
+          response = await api.register(params);
+          break;
+        case "user":
+          response = await api.userInfo(params);
+          break;
+        case "credits":
+          response = await api.credits(params);
+          break;
+        case "models":
+          response = await api.models(params);
+          break;
+        case "options":
+          response = await api.options(params);
+          break;
+        case "lyrics":
+          if (!params.prompt && !params.text) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' wajib diisi untuk action 'lyrics'.",
+            });
+          }
+          response = await api.lyrics(params);
+          break;
+        case "create":
+          if (!params.prompt && !params.lyrics && !params.text) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' atau 'lyrics' wajib diisi untuk action 'create'.",
+            });
+          }
+          response = await api.create(params);
+          break;
+        case "status":
+          response = await api.status(params);
+          break;
+        case "history":
+          response = await api.history(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: '${action}'.`,
+            valid_actions: validActions,
+          });
+      }
+      if (response && response.status === false) {
+        return res.status(500).json({
+          status: false,
+          action: action,
+          error: response.result?.error || "Gagal memproses request internal API.",
+          session: response.session,
+        });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
       return res.status(500).json({
         status: false,
         action: action,
-        error: response.result?.error || "Gagal memproses request internal API.",
-        session: response.session,
+        error: error?.message || "Terjadi kesalahan internal pada server.",
       });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      action: action,
-      error: error?.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

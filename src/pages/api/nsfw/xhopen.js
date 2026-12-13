@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import qs from "qs";
@@ -436,66 +434,75 @@ class Xhopen {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["home", "search", "detail"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/api/xhopen?action=search&keyword=coco",
-      },
-    });
-  }
-  const api = new Xhopen();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.home(params);
-        break;
-      case "search":
-        if (!params.keyword) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'keyword' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "detail":
-        if (!params.url) {
-          return res.status(400).json({
-            status: false,
-            error:
-              "Parameter 'url' wajib diisi untuk action 'detail'. Bisa berupa URL penuh atau slug (contoh: videos/coco-lovelock-confesses-desire-and-turns-up-the-heat-at-home-xhETlaJ).",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
+export default {
+  name: "xhopen",
+  aliases: [],
+  description: "Xhopen (sumber: xhopen.com)",
+  category: "nsfw",
+  example: "/api/nsfw/xhopen?action=home",
+  required: ["action"],
+  optional: ["keyword", "url"],
+  options: { action: ["home", "search", "detail"] },
+  methods: ["GET", "POST"],
+  path: "/api/nsfw/xhopen",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["home", "search", "detail"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/api/xhopen?action=search&keyword=coco",
+        },
+      });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server atau target website.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new Xhopen();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.home(params);
+          break;
+        case "search":
+          if (!params.keyword) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'keyword' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "detail":
+          if (!params.url) {
+            return res.status(400).json({
+              status: false,
+              error:
+                "Parameter 'url' wajib diisi untuk action 'detail'. Bisa berupa URL penuh atau slug (contoh: videos/coco-lovelock-confesses-desire-and-turns-up-the-heat-at-home-xhETlaJ).",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
+          });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server atau target website.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

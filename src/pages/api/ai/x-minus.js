@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import FormData from "form-data";
@@ -141,22 +139,29 @@ class XMinus {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.input) {
-    return res.status(400).json({
-      error: "input is required",
-    });
-  }
-  const api = new XMinus();
-  try {
-    const data = await api.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "x-minus",
+  aliases: [],
+  description: "X Minus (sumber: x-minus.pro)",
+  category: "ai",
+  example: "/api/ai/x-minus?input=test",
+  required: ["input"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/x-minus",
+  async execute({ req, res, ...params }) {
+    if (!params.input) {
+      return res.status(400).json({
+        error: "input is required",
+      });
+    }
+    const api = new XMinus();
+    try {
+      const data = await api.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

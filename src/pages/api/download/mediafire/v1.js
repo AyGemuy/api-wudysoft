@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
 class MediafireDownloader {
@@ -32,21 +30,28 @@ class MediafireDownloader {
     }
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url)
-    return res.status(400).json({
-      error: "URL is required",
-    });
-  const downloader = new MediafireDownloader();
-  try {
-    const result = await downloader.fetchMediafireData(url);
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "mediafire-v1",
+  aliases: [],
+  description: "Endpoint Mediafire V1",
+  category: "download",
+  example: "/api/download/mediafire/v1?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/mediafire/v1",
+  async execute({ url, req, res }) {
+    if (!url)
+      return res.status(400).json({
+        error: "URL is required",
+      });
+    const downloader = new MediafireDownloader();
+    try {
+      const result = await downloader.fetchMediafireData(url);
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

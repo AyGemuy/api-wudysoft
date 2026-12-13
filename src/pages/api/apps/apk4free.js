@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import * as cheerio from "cheerio";
 const proxyUrls = [`https://${cfg.DOMAIN_URL}/api/tools/web/html/v1?url=`];
@@ -94,36 +92,45 @@ async function getApk4free(url) {
     throw new Error("Error fetching additional information: " + error.message);
   }
 }
-async function handler(req, res) {
-  const { method } = req;
-  const { action, query, url } = req.method === "GET" ? req.query : req.body;
-  try {
-    if (action === "search") {
-      if (!query) {
+export default {
+  name: "apk4free",
+  aliases: [],
+  description: "Apk4free (sumber: apk4free.net)",
+  category: "apps",
+  example: "/api/apps/apk4free",
+  required: [],
+  optional: ["action", "query", "url"],
+  methods: ["GET", "POST"],
+  path: "/api/apps/apk4free",
+  async execute({ action, query, url, req, res }) {
+    const { method } = req;
+
+    try {
+      if (action === "search") {
+        if (!query) {
+          return res.status(400).json({
+            message: "Query is required",
+          });
+        }
+        const results = await searchApk4free(query);
+        return res.status(200).json(results);
+      } else if (action === "detail") {
+        if (!url) {
+          return res.status(400).json({
+            message: "URL is required",
+          });
+        }
+        const apkDetails = await getApk4free(url);
+        return res.status(200).json(apkDetails);
+      } else {
         return res.status(400).json({
-          message: "Query is required",
+          message: "Invalid action",
         });
       }
-      const results = await searchApk4free(query);
-      return res.status(200).json(results);
-    } else if (action === "detail") {
-      if (!url) {
-        return res.status(400).json({
-          message: "URL is required",
-        });
-      }
-      const apkDetails = await getApk4free(url);
-      return res.status(200).json(apkDetails);
-    } else {
-      return res.status(400).json({
-        message: "Invalid action",
+    } catch (error) {
+      return res.status(500).json({
+        message: error.message,
       });
     }
-  } catch (error) {
-    return res.status(500).json({
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

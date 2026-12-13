@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Carbonara {
   constructor() {
@@ -62,35 +60,42 @@ class Carbonara {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.code) {
-    return res.status(400).json({
-      error: "Parameter 'code' diperlukan",
-    });
-  }
-  try {
-    const api = new Carbonara();
-    const result = await api.generate(params);
-    if (result.error) {
-      console.error("Carbonara Error:", result.message);
-      return res.status(500).json({
-        error: "Gagal membuat gambar",
-        details: result.message,
+export default {
+  name: "carbon-v1",
+  aliases: [],
+  description: "Carbon V1 (sumber: carbonara.solopov.dev)",
+  category: "maker",
+  example: "/api/maker/carbon/v1?code=test",
+  required: ["code"],
+  methods: ["GET", "POST"],
+  path: "/api/maker/carbon/v1",
+  async execute({ req, res, ...params }) {
+    if (!params.code) {
+      return res.status(400).json({
+        error: "Parameter 'code' diperlukan",
       });
     }
-    const finalContentType = result.contentType || "image/png";
-    res.setHeader("Content-Type", finalContentType);
-    if (result.buffer) {
-      res.setHeader("Content-Length", result.buffer.length);
+    try {
+      const api = new Carbonara();
+      const result = await api.generate(params);
+      if (result.error) {
+        console.error("Carbonara Error:", result.message);
+        return res.status(500).json({
+          error: "Gagal membuat gambar",
+          details: result.message,
+        });
+      }
+      const finalContentType = result.contentType || "image/png";
+      res.setHeader("Content-Type", finalContentType);
+      if (result.buffer) {
+        res.setHeader("Content-Length", result.buffer.length);
+      }
+      return res.status(200).send(result.buffer);
+    } catch (error) {
+      console.error("Terjadi kesalahan di handler API:", error.message);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
     }
-    return res.status(200).send(result.buffer);
-  } catch (error) {
-    console.error("Terjadi kesalahan di handler API:", error.message);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

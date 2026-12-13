@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class ChatAPI {
   constructor() {
@@ -25,33 +23,37 @@ class ChatAPI {
     }
   }
 }
-async function handler(req, res) {
-  const {
-    prompt = "Hai",
-    system = "You are a helpful and informative AI assistant.",
-    messages,
-  } = req.method === "GET" ? req.query : req.body;
-  const finalQuery = messages
-    ? JSON.parse(messages)
-    : [
-        {
-          role: "system",
-          content: system,
-        },
-        {
-          role: "user",
-          content: prompt,
-        },
-      ];
-  const chatAPI = new ChatAPI();
-  try {
-    const result = await chatAPI.sendMessage(finalQuery);
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: "Failed to get response from the chat API.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "writecream",
+  aliases: [],
+  description: "Writecream (sumber: 8pe3nv3qha.execute-api.us-east-1.amazonaws.com)",
+  category: "ai",
+  example: "/api/ai/writecream",
+  required: [],
+  optional: ["prompt", "system", "messages"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/writecream",
+  async execute({ prompt = "Hai", system = "You are a helpful and informative AI assistant.", messages, req, res }) {
+    const finalQuery = messages
+      ? JSON.parse(messages)
+      : [
+          {
+            role: "system",
+            content: system,
+          },
+          {
+            role: "user",
+            content: prompt,
+          },
+        ];
+    const chatAPI = new ChatAPI();
+    try {
+      const result = await chatAPI.sendMessage(finalQuery);
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: "Failed to get response from the chat API.",
+      });
+    }
+  },
+};

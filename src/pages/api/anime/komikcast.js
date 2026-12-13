@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class Komikcast {
@@ -251,44 +249,53 @@ class Komikcast {
     });
   }
 }
-async function handler(req, res) {
-  const { action, query, page, url } = req.method === "GET" ? req.query : req.body;
-  const komikcast = new Komikcast();
-  try {
-    switch (action) {
-      case "getHotUpdate":
-        const hotUpdate = await komikcast.getHotUpdate();
-        return res.status(200).json(hotUpdate);
-      case "getProjectList":
-        const projectList = await komikcast.getProjectList(page);
-        return res.status(200).json(projectList);
-      case "getKomik":
-        const komikList = await komikcast.getKomik({
-          page: page,
-        });
-        return res.status(200).json(komikList);
-      case "getSearch":
-        if (!query) throw new Error("Query is required for search!");
-        const searchResult = await komikcast.getSearch(query);
-        return res.status(200).json(searchResult);
-      case "getDetails":
-        if (!url) throw new Error("URL is required for details!");
-        const details = await komikcast.getDetails(url);
-        return res.status(200).json(details);
-      case "getChapter":
-        if (!url) throw new Error("URL is required for chapter!");
-        const chapter = await komikcast.getChapter(url);
-        return res.status(200).json(chapter);
-      default:
-        return res.status(400).json({
-          error: "Invalid action!",
-        });
+export default {
+  name: "komikcast",
+  aliases: [],
+  description: "Komikcast (sumber: komikcast.bz)",
+  category: "anime",
+  example: "/api/anime/komikcast",
+  required: [],
+  optional: ["action", "query", "page", "url"],
+  options: { action: ["getHotUpdate", "getProjectList", "getKomik", "getSearch", "getDetails", "getChapter"] },
+  methods: ["GET", "POST"],
+  path: "/api/anime/komikcast",
+  async execute({ action, query, page, url, req, res }) {
+    const komikcast = new Komikcast();
+    try {
+      switch (action) {
+        case "getHotUpdate":
+          const hotUpdate = await komikcast.getHotUpdate();
+          return res.status(200).json(hotUpdate);
+        case "getProjectList":
+          const projectList = await komikcast.getProjectList(page);
+          return res.status(200).json(projectList);
+        case "getKomik":
+          const komikList = await komikcast.getKomik({
+            page: page,
+          });
+          return res.status(200).json(komikList);
+        case "getSearch":
+          if (!query) throw new Error("Query is required for search!");
+          const searchResult = await komikcast.getSearch(query);
+          return res.status(200).json(searchResult);
+        case "getDetails":
+          if (!url) throw new Error("URL is required for details!");
+          const details = await komikcast.getDetails(url);
+          return res.status(200).json(details);
+        case "getChapter":
+          if (!url) throw new Error("URL is required for chapter!");
+          const chapter = await komikcast.getChapter(url);
+          return res.status(200).json(chapter);
+        default:
+          return res.status(400).json({
+            error: "Invalid action!",
+          });
+      }
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
     }
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

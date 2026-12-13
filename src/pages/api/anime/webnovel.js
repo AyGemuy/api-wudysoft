@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { url as PROXY } from "@/config/proxy";
@@ -224,95 +222,104 @@ class Webnovel {
     };
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["hot", "rank", "search", "detail", "chapter"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          hot: "/webnovel?action=hot",
-          rank: "/webnovel?action=rank&page=1&rankId=power_rank",
-          search: "/webnovel?action=search&query=terlahir&page=1",
-          detail: "/webnovel?action=detail&bid=33396219500746405",
-          chapter: "/webnovel?action=chapter&bid=33396219500746405&cid=89724110933916535",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new Webnovel();
-  try {
-    let response;
-    switch (action) {
-      case "hot":
-        response = await api.hot(params);
-        break;
-      case "rank":
-        response = await api.rank(params);
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk search.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "detail":
-        if (!params.bid) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'bid' wajib diisi.",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      case "chapter":
-        if (!params.bid && !params.cid) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'bid' dan 'cid' wajib diisi.",
-          });
-        }
-        response = await api.chapter(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "webnovel",
+  aliases: [],
+  description: "Webnovel (sumber: m.webnovel.com)",
+  category: "anime",
+  example: "/api/anime/webnovel?action=hot",
+  required: ["action"],
+  optional: ["query", "bid", "cid"],
+  options: { action: ["hot", "rank", "search", "detail", "chapter"] },
+  methods: ["GET", "POST"],
+  path: "/api/anime/webnovel",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["hot", "rank", "search", "detail", "chapter"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        error: "Server target tidak memberikan respon atau data kosong.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            hot: "/webnovel?action=hot",
+            rank: "/webnovel?action=rank&page=1&rankId=power_rank",
+            search: "/webnovel?action=search&query=terlahir&page=1",
+            detail: "/webnovel?action=detail&bid=33396219500746405",
+            chapter: "/webnovel?action=chapter&bid=33396219500746405&cid=89724110933916535",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      result: response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new Webnovel();
+    try {
+      let response;
+      switch (action) {
+        case "hot":
+          response = await api.hot(params);
+          break;
+        case "rank":
+          response = await api.rank(params);
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk search.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "detail":
+          if (!params.bid) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'bid' wajib diisi.",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        case "chapter":
+          if (!params.bid && !params.cid) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'bid' dan 'cid' wajib diisi.",
+            });
+          }
+          response = await api.chapter(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          error: "Server target tidak memberikan respon atau data kosong.",
+        });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        result: response,
+      });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

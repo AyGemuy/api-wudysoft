@@ -1,7 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
-import fetch from "node-fetch";
-import { FormData, Blob } from "formdata-node";
 import * as cheerio from "cheerio";
 async function Lens(imgUrl) {
   try {
@@ -71,20 +67,28 @@ async function Lens(imgUrl) {
     return `Error fetching or processing data: ${error}`;
   }
 }
-async function handler(req, res) {
-  try {
-    const { imgUrl } = req.method === "POST" ? req.body : req.query;
-    if (!imgUrl)
-      return res.status(400).json({
-        error: "imgUrl parameter is required.",
+export default {
+  name: "lens",
+  aliases: [],
+  description: "Lens (sumber: lens.google.com)",
+  category: "tools",
+  example: "/api/tools/lens",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/tools/lens",
+  async execute({ req, res }) {
+    try {
+      const { imgUrl } = req.method === "POST" ? req.body : req.query;
+      if (!imgUrl)
+        return res.status(400).json({
+          error: "imgUrl parameter is required.",
+        });
+      const result = await Lens(imgUrl);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
-    const result = await Lens(imgUrl);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    }
+  },
+};

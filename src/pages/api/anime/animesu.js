@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 class AnimeSu {
   constructor() {
@@ -119,48 +117,57 @@ class AnimeSu {
     }
   }
 }
-async function handler(req, res) {
-  const { action, query, url } = req.method === "GET" ? req.query : req.body;
-  const animesu = new AnimeSu();
-  try {
-    switch (action) {
-      case "search":
-        if (query) {
-          const searchResult = await animesu.search(query);
-          return res.status(200).json(searchResult);
-        } else {
+export default {
+  name: "animesu",
+  aliases: [],
+  description: "Animesu (sumber: animesu.vip)",
+  category: "anime",
+  example: "/api/anime/animesu",
+  required: [],
+  optional: ["action", "query", "url"],
+  options: { action: ["search", "detail", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/anime/animesu",
+  async execute({ action, query, url, req, res }) {
+    const animesu = new AnimeSu();
+    try {
+      switch (action) {
+        case "search":
+          if (query) {
+            const searchResult = await animesu.search(query);
+            return res.status(200).json(searchResult);
+          } else {
+            return res.status(400).json({
+              error: "Query is required for search",
+            });
+          }
+        case "detail":
+          if (url) {
+            const detailResult = await animesu.detail(url);
+            return res.status(200).json(detailResult);
+          } else {
+            return res.status(400).json({
+              error: "Url is required for search",
+            });
+          }
+        case "download":
+          if (url) {
+            const downloadResult = await animesu.download(url);
+            return res.status(200).json(downloadResult);
+          } else {
+            return res.status(400).json({
+              error: "Url is required for search",
+            });
+          }
+        default:
           return res.status(400).json({
-            error: "Query is required for search",
+            error: "Invalid action",
           });
-        }
-      case "detail":
-        if (url) {
-          const detailResult = await animesu.detail(url);
-          return res.status(200).json(detailResult);
-        } else {
-          return res.status(400).json({
-            error: "Url is required for search",
-          });
-        }
-      case "download":
-        if (url) {
-          const downloadResult = await animesu.download(url);
-          return res.status(200).json(downloadResult);
-        } else {
-          return res.status(400).json({
-            error: "Url is required for search",
-          });
-        }
-      default:
-        return res.status(400).json({
-          error: "Invalid action",
-        });
+      }
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
     }
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

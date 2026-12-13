@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const ENDPOINT = "https://graphql.aws.mapquest.com/";
 const HEADERS = {
@@ -326,80 +324,89 @@ class MapQuest {
     });
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-    });
-  }
-  const api = new MapQuest();
-  try {
-    let response;
-    switch (action) {
-      case "locate":
-        response = await api.locate();
-        break;
-      case "search":
-        if (!params.q || !params.lat || !params.lng) {
-          return res.status(400).json({
-            error: "Parameter 'q', 'lat', dan 'lng' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "suggest":
-        if (!params.q || !params.lat || !params.lng) {
-          return res.status(400).json({
-            error: "Parameter 'q', 'lat', dan 'lng' wajib diisi untuk action 'suggest'.",
-          });
-        }
-        response = await api.suggest(params);
-        break;
-      case "reverse":
-        if (!params.lat || !params.lng) {
-          return res.status(400).json({
-            error: "Parameter 'lat' dan 'lng' wajib diisi untuk action 'reverse'.",
-          });
-        }
-        response = await api.reverse(params);
-        break;
-      case "route":
-        if (!params.fromLat || !params.fromLng || !params.toLat || !params.toLng) {
-          return res.status(400).json({
-            error: "Parameter 'fromLat', 'fromLng', 'toLat', dan 'toLng' wajib diisi untuk action 'route'.",
-          });
-        }
-        response = await api.route(params);
-        break;
-      case "place":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Parameter 'id' wajib diisi untuk action 'place'.",
-          });
-        }
-        response = await api.place(params);
-        break;
-      case "info":
-        if (!params.id && (!params.lat || !params.lng)) {
-          return res.status(400).json({
-            error: "Action 'info' membutuhkan 'id' ATAU ('lat' dan 'lng').",
-          });
-        }
-        response = await api.info(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'locate', 'search', 'suggest', 'reverse', 'route', 'place', 'info'.`,
-        });
+export default {
+  name: "mapquest",
+  aliases: [],
+  description: "Mapquest (sumber: graphql.aws.mapquest.com)",
+  category: "search",
+  example: "/api/search/mapquest?action=locate",
+  required: ["action"],
+  optional: ["q", "lat", "lng", "fromLat", "fromLng", "toLat", "toLng", "id"],
+  options: { action: ["locate", "search", "suggest", "reverse", "route", "place", "info"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/mapquest",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new MapQuest();
+    try {
+      let response;
+      switch (action) {
+        case "locate":
+          response = await api.locate();
+          break;
+        case "search":
+          if (!params.q || !params.lat || !params.lng) {
+            return res.status(400).json({
+              error: "Parameter 'q', 'lat', dan 'lng' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "suggest":
+          if (!params.q || !params.lat || !params.lng) {
+            return res.status(400).json({
+              error: "Parameter 'q', 'lat', dan 'lng' wajib diisi untuk action 'suggest'.",
+            });
+          }
+          response = await api.suggest(params);
+          break;
+        case "reverse":
+          if (!params.lat || !params.lng) {
+            return res.status(400).json({
+              error: "Parameter 'lat' dan 'lng' wajib diisi untuk action 'reverse'.",
+            });
+          }
+          response = await api.reverse(params);
+          break;
+        case "route":
+          if (!params.fromLat || !params.fromLng || !params.toLat || !params.toLng) {
+            return res.status(400).json({
+              error: "Parameter 'fromLat', 'fromLng', 'toLat', dan 'toLng' wajib diisi untuk action 'route'.",
+            });
+          }
+          response = await api.route(params);
+          break;
+        case "place":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Parameter 'id' wajib diisi untuk action 'place'.",
+            });
+          }
+          response = await api.place(params);
+          break;
+        case "info":
+          if (!params.id && (!params.lat || !params.lng)) {
+            return res.status(400).json({
+              error: "Action 'info' membutuhkan 'id' ATAU ('lat' dan 'lng').",
+            });
+          }
+          response = await api.info(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'locate', 'search', 'suggest', 'reverse', 'route', 'place', 'info'.`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

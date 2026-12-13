@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class UhdPaper {
@@ -41,30 +39,38 @@ class UhdPaper {
     ).then((results) => results.filter(Boolean));
   }
 }
-async function handler(req, res) {
-  const { action = "search", query = "cars", url } = req.method === "GET" ? req.query : req.body;
-  const uhdPaper = new UhdPaper();
-  if (
-    (action !== "search" && action !== "download") ||
-    (action === "search" && !query) ||
-    (action === "download" && !url)
-  ) {
-    return res.status(400).json({
-      result: [],
-      message: "Invalid action or missing parameters",
-    });
-  }
-  try {
-    const results = action === "search" ? await uhdPaper.search(query) : await uhdPaper.download(url);
-    return res.status(200).json({
-      result: results.length ? results : [],
-    });
-  } catch (err) {
-    return res.status(500).json({
-      result: [],
-      message: err.message || "Unexpected error occurred",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "wallpaper-uhd",
+  aliases: [],
+  description: "Wallpaper Uhd (sumber: uhdpaper.com)",
+  category: "random",
+  example: "/api/random/wallpaper/uhd",
+  required: [],
+  optional: ["action", "query", "url"],
+  methods: ["GET", "POST"],
+  path: "/api/random/wallpaper/uhd",
+  async execute({ action = "search", query = "cars", url, req, res }) {
+    const uhdPaper = new UhdPaper();
+    if (
+      (action !== "search" && action !== "download") ||
+      (action === "search" && !query) ||
+      (action === "download" && !url)
+    ) {
+      return res.status(400).json({
+        result: [],
+        message: "Invalid action or missing parameters",
+      });
+    }
+    try {
+      const results = action === "search" ? await uhdPaper.search(query) : await uhdPaper.download(url);
+      return res.status(200).json({
+        result: results.length ? results : [],
+      });
+    } catch (err) {
+      return res.status(500).json({
+        result: [],
+        message: err.message || "Unexpected error occurred",
+      });
+    }
+  },
+};

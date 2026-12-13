@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
 class HtmlToImg {
@@ -149,26 +147,33 @@ class HtmlToImg {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const htmlToImg = new HtmlToImg();
-  try {
-    const imageUrl = await htmlToImg.generate(params);
-    if (imageUrl) {
-      const imageBuffer = await htmlToImg.getImageBuffer(imageUrl);
-      res.setHeader("Content-Type", "image/png");
-      return res.status(200).send(imageBuffer);
-    } else {
-      res.status(400).json({
-        error: "No image URL returned from the service",
+export default {
+  name: "profile-ml",
+  aliases: [],
+  description: "Profile Ml (sumber: files.catbox.moe)",
+  category: "maker",
+  example: "/api/maker/profile/ml",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/maker/profile/ml",
+  async execute({ req, res, ...params }) {
+    const htmlToImg = new HtmlToImg();
+    try {
+      const imageUrl = await htmlToImg.generate(params);
+      if (imageUrl) {
+        const imageBuffer = await htmlToImg.getImageBuffer(imageUrl);
+        res.setHeader("Content-Type", "image/png");
+        return res.status(200).send(imageBuffer);
+      } else {
+        res.status(400).json({
+          error: "No image URL returned from the service",
+        });
+      }
+    } catch (error) {
+      console.error("Error API:", error);
+      res.status(500).json({
+        error: "API Error",
       });
     }
-  } catch (error) {
-    console.error("Error API:", error);
-    res.status(500).json({
-      error: "API Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

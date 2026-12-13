@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
 import * as cheerio from "cheerio";
@@ -51,24 +49,32 @@ class VideoDownloader {
     return Object.fromEntries(Object.entries(result).filter(([_, v]) => v));
   }
 }
-async function handler(req, res) {
-  try {
-    const { url } = req.method === "GET" ? req.query : req.body;
-    if (!url) {
-      return res.status(400).json({
-        error: 'Paramenter "url" wajib diisi.',
+export default {
+  name: "all-v12",
+  aliases: [],
+  description: "All V12 (sumber: tubeninja.net)",
+  category: "download",
+  example: "/api/download/all/v12",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/all/v12",
+  async execute({ req, res }) {
+    try {
+      const { url } = req.method === "GET" ? req.query : req.body;
+      if (!url) {
+        return res.status(400).json({
+          error: 'Paramenter "url" wajib diisi.',
+        });
+      }
+      const downloader = new VideoDownloader();
+      const result = await downloader.fetchVideo(url);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
     }
-    const downloader = new VideoDownloader();
-    const result = await downloader.fetchVideo(url);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

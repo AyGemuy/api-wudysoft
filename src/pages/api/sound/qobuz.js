@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 class QobuzAPI {
   constructor() {
     this.baseURL = "https://us.qobuz.squid.wtf/api";
@@ -100,34 +98,41 @@ class QobuzAPI {
     });
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: "search_music | get_album | download_track | get_releases | get_artist",
-    });
-  }
-  const qobuz = new QobuzAPI();
-  const allowed_actions = ["search_music", "get_album", "download_track", "get_releases", "get_artist"];
-  if (!allowed_actions.includes(action)) {
-    return res.status(400).json({
-      error: `Invalid action: ${action}. Allowed: ${allowed_actions.join(" | ")}`,
-    });
-  }
-  try {
-    const result = await qobuz[action](params);
-    if (result === null) {
-      return res.status(500).json({
-        error: `Failed to process action: ${action}. Check the server logs.`,
+export default {
+  name: "qobuz",
+  aliases: [],
+  description: "Qobuz (sumber: us.qobuz.squid.wtf)",
+  category: "sound",
+  example: "/api/sound/qobuz?action=test",
+  required: ["action"],
+  methods: ["GET", "POST"],
+  path: "/api/sound/qobuz",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: "search_music | get_album | download_track | get_releases | get_artist",
       });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const qobuz = new QobuzAPI();
+    const allowed_actions = ["search_music", "get_album", "download_track", "get_releases", "get_artist"];
+    if (!allowed_actions.includes(action)) {
+      return res.status(400).json({
+        error: `Invalid action: ${action}. Allowed: ${allowed_actions.join(" | ")}`,
+      });
+    }
+    try {
+      const result = await qobuz[action](params);
+      if (result === null) {
+        return res.status(500).json({
+          error: `Failed to process action: ${action}. Check the server logs.`,
+        });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

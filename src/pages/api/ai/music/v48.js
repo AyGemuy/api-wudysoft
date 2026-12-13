@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import crypto from "crypto";
@@ -401,127 +399,136 @@ class MusicAI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["account", "credits", "create", "status", "lyrics", "video", "voice"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/?action=create&prompt=A song for Christmas",
-      },
-    });
-  }
-  const api = new MusicAI();
-  try {
-    let response;
-    switch (action) {
-      case "account":
-        response = await api.get_account_info(params.token);
-        break;
-      case "credits":
-        response = await api.credits(params.token);
-        break;
-      case "create":
-        if (!params.prompt) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' wajib diisi untuk action 'create'.",
-          });
-        }
-        response = await api.create(params);
-        break;
-      case "status":
-        if (!params.token) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'token' wajib diisi untuk action 'status'.",
-          });
-        }
-        if (!params.task_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'task_id' wajib diisi untuk action 'status'.",
-          });
-        }
-        response = await api.status(params);
-        break;
-      case "lyrics":
-        if (!params.prompt) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' wajib diisi untuk action 'lyrics'.",
-          });
-        }
-        response = await api.lyrics(params);
-        break;
-      case "video":
-        if (!params.prompt) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' wajib diisi untuk action 'video'.",
-          });
-        }
-        response = await api.video(params);
-        break;
-      case "voice":
-        if (!params.type) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'type' wajib diisi untuk action 'voice' (clone | train | cover).",
-          });
-        }
-        if (params.type === "clone" && !params.audio) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'audio' wajib diisi untuk action 'voice' type 'clone'.",
-          });
-        }
-        if (params.type === "train" && (!params.audio || !params.voice)) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'audio' dan 'voice' wajib diisi untuk action 'voice' type 'train'.",
-          });
-        }
-        if (params.type === "cover" && !params.pureAudio && !params.coverAudio) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'pureAudio' atau 'coverAudio' wajib diisi untuk action 'voice' type 'cover'.",
-          });
-        }
-        response = await api.voice(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
-    }
-    if (response && response.status === false) {
-      return res.status(500).json({
+export default {
+  name: "music-v48",
+  aliases: [],
+  description: "Music V48 (sumber: bot.talkyrunner.com)",
+  category: "ai",
+  example: "/api/ai/music/v48?action=account",
+  required: ["action"],
+  optional: ["token", "prompt", "task_id", "type", "audio", "voice", "pureAudio", "coverAudio"],
+  options: { action: ["account", "credits", "create", "status", "lyrics", "video", "voice"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/v48",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["account", "credits", "create", "status", "lyrics", "video", "voice"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action: action,
-        message: "Terjadi kegagalan pada pemrosesan internal API.",
-        error: response.error || "Unknown internal error",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/?action=create&prompt=A song for Christmas",
+        },
       });
     }
-    return res.status(200).json({
-      ...response,
-      status: true,
-      action: action,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new MusicAI();
+    try {
+      let response;
+      switch (action) {
+        case "account":
+          response = await api.get_account_info(params.token);
+          break;
+        case "credits":
+          response = await api.credits(params.token);
+          break;
+        case "create":
+          if (!params.prompt) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' wajib diisi untuk action 'create'.",
+            });
+          }
+          response = await api.create(params);
+          break;
+        case "status":
+          if (!params.token) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'token' wajib diisi untuk action 'status'.",
+            });
+          }
+          if (!params.task_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'task_id' wajib diisi untuk action 'status'.",
+            });
+          }
+          response = await api.status(params);
+          break;
+        case "lyrics":
+          if (!params.prompt) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' wajib diisi untuk action 'lyrics'.",
+            });
+          }
+          response = await api.lyrics(params);
+          break;
+        case "video":
+          if (!params.prompt) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' wajib diisi untuk action 'video'.",
+            });
+          }
+          response = await api.video(params);
+          break;
+        case "voice":
+          if (!params.type) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'type' wajib diisi untuk action 'voice' (clone | train | cover).",
+            });
+          }
+          if (params.type === "clone" && !params.audio) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'audio' wajib diisi untuk action 'voice' type 'clone'.",
+            });
+          }
+          if (params.type === "train" && (!params.audio || !params.voice)) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'audio' dan 'voice' wajib diisi untuk action 'voice' type 'train'.",
+            });
+          }
+          if (params.type === "cover" && !params.pureAudio && !params.coverAudio) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'pureAudio' atau 'coverAudio' wajib diisi untuk action 'voice' type 'cover'.",
+            });
+          }
+          response = await api.voice(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
+          });
+      }
+      if (response && response.status === false) {
+        return res.status(500).json({
+          status: false,
+          action: action,
+          message: "Terjadi kegagalan pada pemrosesan internal API.",
+          error: response.error || "Unknown internal error",
+        });
+      }
+      return res.status(200).json({
+        ...response,
+        status: true,
+        action: action,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

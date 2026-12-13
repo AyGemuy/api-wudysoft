@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class TypliAI {
   constructor(apiKey = "undefined") {
@@ -45,24 +43,32 @@ class TypliAI {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { prompt, temperature } = req.method === "GET" ? req.query : req.body;
-    if (!prompt)
-      return res.status(400).json({
-        error: "Prompt is required",
+export default {
+  name: "typli",
+  aliases: [],
+  description: "Typli (sumber: typli.ai)",
+  category: "ai",
+  example: "/api/ai/typli",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/typli",
+  async execute({ req, res }) {
+    try {
+      const { prompt, temperature } = req.method === "GET" ? req.query : req.body;
+      if (!prompt)
+        return res.status(400).json({
+          error: "Prompt is required",
+        });
+      const typli = new TypliAI();
+      const response = await typli.generate(prompt, temperature);
+      if (response.startsWith("Error:")) throw new Error(response);
+      return res.status(200).json({
+        result: response,
       });
-    const typli = new TypliAI();
-    const response = await typli.generate(prompt, temperature);
-    if (response.startsWith("Error:")) throw new Error(response);
-    return res.status(200).json({
-      result: response,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class Retatube {
@@ -86,28 +84,36 @@ class Retatube {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { url: vidLink, host } = req.method === "GET" ? req.query : req.body;
-    if (!vidLink) {
-      return res.status(400).json({
-        error: "URL tidak boleh kosong.",
+export default {
+  name: "retatube",
+  aliases: [],
+  description: "Retatube (sumber: retatube.com)",
+  category: "download",
+  example: "/api/download/retatube",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/retatube",
+  async execute({ req, res }) {
+    try {
+      const { url: vidLink, host } = req.method === "GET" ? req.query : req.body;
+      if (!vidLink) {
+        return res.status(400).json({
+          error: "URL tidak boleh kosong.",
+        });
+      }
+      const selectedHost = parseInt(host, 10) || 1;
+      const retatube = new Retatube(selectedHost);
+      const prefix = await retatube.getPrefix();
+      const videoData = await retatube.requestVideoData(prefix, vidLink);
+      return res.status(200).json({
+        success: true,
+        data: videoData,
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        error: error.message,
       });
     }
-    const selectedHost = parseInt(host, 10) || 1;
-    const retatube = new Retatube(selectedHost);
-    const prefix = await retatube.getPrefix();
-    const videoData = await retatube.requestVideoData(prefix, vidLink);
-    return res.status(200).json({
-      success: true,
-      data: videoData,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

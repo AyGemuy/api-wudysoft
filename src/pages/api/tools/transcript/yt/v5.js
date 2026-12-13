@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class YouTubeData {
   constructor(url) {
@@ -61,23 +59,30 @@ class YouTubeData {
     };
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url)
-    return res.status(400).json({
-      message: "No url provided",
-    });
-  try {
-    const yt = new YouTubeData(url);
-    const result = await yt.fetchAll();
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "transcript-yt-v5",
+  aliases: [],
+  description: "Transcript Yt V5 (sumber: examup-ai-app-g7ebe.ondigitalocean.app)",
+  category: "tools",
+  example: "/api/tools/transcript/yt/v5?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/transcript/yt/v5",
+  async execute({ url, req, res }) {
+    if (!url)
+      return res.status(400).json({
+        message: "No url provided",
+      });
+    try {
+      const yt = new YouTubeData(url);
+      const result = await yt.fetchAll();
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

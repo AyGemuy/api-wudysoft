@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
@@ -401,34 +399,42 @@ class KazeAI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.imageUrl && (params.mode === "remove" || params.mode === "upscale" || params.mode === "restore")) {
-    return res.status(400).json({
-      error: `Parameter 'imageUrl' diperlukan untuk mode ${params.mode}`,
-    });
-  }
-  const api = new KazeAI({
-    refreshToken: params.refreshToken,
-  });
-  try {
-    const data = await api.generate(params);
-    const code = data.status ? 200 : 400;
-    if (data.status) {
-      data.credentials = {
-        token: api.token,
-        refreshToken: api.refreshToken,
-        deviceId: api.deviceId,
-        userId: api.userId,
-      };
+export default {
+  name: "kaze-v2",
+  aliases: [],
+  description: "Kaze V2 (sumber: identitytoolkit.googleapis.com)",
+  category: "ai",
+  example: "/api/ai/kaze/v2",
+  required: [],
+  optional: ["imageUrl", "mode", "refreshToken"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/kaze/v2",
+  async execute({ req, res, ...params }) {
+    if (!params.imageUrl && (params.mode === "remove" || params.mode === "upscale" || params.mode === "restore")) {
+      return res.status(400).json({
+        error: `Parameter 'imageUrl' diperlukan untuk mode ${params.mode}`,
+      });
     }
-    return res.status(code).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
-    return res.status(500).json({
-      error: errorMessage,
+    const api = new KazeAI({
+      refreshToken: params.refreshToken,
     });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      const data = await api.generate(params);
+      const code = data.status ? 200 : 400;
+      if (data.status) {
+        data.credentials = {
+          token: api.token,
+          refreshToken: api.refreshToken,
+          deviceId: api.deviceId,
+          userId: api.userId,
+        };
+      }
+      return res.status(code).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

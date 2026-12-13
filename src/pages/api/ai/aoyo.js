@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 async function Aoyo(content) {
   try {
     const response = await fetch("https://aoyo.ai/Api/AISearch/AISearch", {
@@ -29,18 +27,25 @@ async function Aoyo(content) {
     return null;
   }
 }
-async function handler(req, res) {
-  const { prompt } = req.method === "GET" ? req.query : req.body;
-  if (!prompt)
-    return res.status(400).json({
-      message: "No prompt provided",
+export default {
+  name: "aoyo",
+  aliases: [],
+  description: "Aoyo (sumber: aoyo.ai)",
+  category: "ai",
+  example: "/api/ai/aoyo?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/aoyo",
+  async execute({ prompt, req, res }) {
+    if (!prompt)
+      return res.status(400).json({
+        message: "No prompt provided",
+      });
+    const result = await Aoyo(prompt);
+    return res.status(200).json({
+      result: {
+        result: typeof result === "object" ? result : result,
+      },
     });
-  const result = await Aoyo(prompt);
-  return res.status(200).json({
-    result: {
-      result: typeof result === "object" ? result : result,
-    },
-  });
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

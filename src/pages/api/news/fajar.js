@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class FajarNews {
@@ -73,17 +71,24 @@ class FajarNews {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const scraper = new FajarNews();
-  try {
-    const data = await scraper.getNews(params);
-    return res.status(200).json(data);
-  } catch (err) {
-    res.status(500).json({
-      error: err.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "fajar",
+  aliases: [],
+  description: "Fajar (sumber: fajar.co.id)",
+  category: "news",
+  example: "/api/news/fajar",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/news/fajar",
+  async execute({ req, res, ...params }) {
+    const scraper = new FajarNews();
+    try {
+      const data = await scraper.getNews(params);
+      return res.status(200).json(data);
+    } catch (err) {
+      res.status(500).json({
+        error: err.message,
+      });
+    }
+  },
+};

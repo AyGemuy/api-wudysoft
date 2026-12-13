@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class SomeRandomApi {
   constructor() {
@@ -133,28 +131,35 @@ class SomeRandomApi {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.type || !params.query) {
-    return res.status(400).json({
-      error: "Parameter 'type' dan 'query' wajib diisi.",
-    });
-  }
-  const api = new SomeRandomApi();
-  try {
-    const result = await api.run(params);
-    if (result.type === "image") {
-      res.setHeader("Content-Type", result.contentType);
-      return res.status(200).send(result.data);
+export default {
+  name: "some",
+  aliases: [],
+  description: "Some (sumber: some-random-api.com)",
+  category: "random",
+  example: "/api/random/some?type=test&query=halo",
+  required: ["type", "query"],
+  methods: ["GET", "POST"],
+  path: "/api/random/some",
+  async execute({ req, res, ...params }) {
+    if (!params.type || !params.query) {
+      return res.status(400).json({
+        error: "Parameter 'type' dan 'query' wajib diisi.",
+      });
     }
-    return res.status(200).json(result.data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
-    const statusCode = errorMessage.includes("❌") ? 400 : 500;
-    return res.status(statusCode).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new SomeRandomApi();
+    try {
+      const result = await api.run(params);
+      if (result.type === "image") {
+        res.setHeader("Content-Type", result.contentType);
+        return res.status(200).send(result.data);
+      }
+      return res.status(200).json(result.data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
+      const statusCode = errorMessage.includes("❌") ? 400 : 500;
+      return res.status(statusCode).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

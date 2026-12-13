@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 import axios from "axios";
 import { Parser } from "xml2js";
@@ -109,51 +107,61 @@ class DeviantArt {
     return await parseXml(xml);
   }
 }
-async function handler(req, res) {
-  const { method } = req;
-  const { action, url, query } = req.method === "GET" ? req.query : req.body;
-  const deviantArt = new DeviantArt();
-  if (method === "GET") {
-    try {
-      switch (action) {
-        case "search":
-          if (!query)
+export default {
+  name: "wallpaper-v4",
+  aliases: [],
+  description: "Wallpaper V4 (sumber: backend.deviantart.com)",
+  category: "search",
+  example: "/api/search/wallpaper/v4",
+  required: [],
+  optional: ["action", "url", "query"],
+  options: { action: ["search", "info", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/wallpaper/v4",
+  async execute({ action, url, query, req, res }) {
+    const { method } = req;
+
+    const deviantArt = new DeviantArt();
+    if (method === "GET") {
+      try {
+        switch (action) {
+          case "search":
+            if (!query)
+              return res.status(400).json({
+                error: "Search query is required",
+              });
+            const searchResults = await deviantArt.search(query);
+            return res.status(200).json(searchResults);
+          case "info":
+            if (!url)
+              return res.status(400).json({
+                error: "URL is required for info",
+              });
+            const info = await deviantArt.info(url);
+            return res.status(200).json(info);
+          case "download":
+            if (!url)
+              return res.status(400).json({
+                error: "URL is required for download",
+              });
+            const downloadData = await deviantArt.download(url);
+            res.setHeader("Content-Type", "application/octet-stream");
+            return res.status(200).send(downloadData);
+          default:
             return res.status(400).json({
-              error: "Search query is required",
+              error: "Invalid action",
             });
-          const searchResults = await deviantArt.search(query);
-          return res.status(200).json(searchResults);
-        case "info":
-          if (!url)
-            return res.status(400).json({
-              error: "URL is required for info",
-            });
-          const info = await deviantArt.info(url);
-          return res.status(200).json(info);
-        case "download":
-          if (!url)
-            return res.status(400).json({
-              error: "URL is required for download",
-            });
-          const downloadData = await deviantArt.download(url);
-          res.setHeader("Content-Type", "application/octet-stream");
-          return res.status(200).send(downloadData);
-        default:
-          return res.status(400).json({
-            error: "Invalid action",
-          });
+        }
+      } catch (error) {
+        console.error(error);
+        return res.status(500).json({
+          error: "An error occurred",
+        });
       }
-    } catch (error) {
-      console.error(error);
-      return res.status(500).json({
-        error: "An error occurred",
+    } else {
+      return res.status(405).json({
+        error: "Method Not Allowed",
       });
     }
-  } else {
-    return res.status(405).json({
-      error: "Method Not Allowed",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

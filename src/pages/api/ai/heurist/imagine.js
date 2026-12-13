@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const parseResponse = (response) => {
   const lines = response.split("\n");
@@ -72,33 +70,41 @@ class Heurist {
     }
   }
 }
-async function handler(req, res) {
-  const heurist = new Heurist();
-  const { query, body } = req;
-  try {
-    const payload =
-      req.method === "POST"
-        ? body
-        : {
-            prompt: query.prompt || "Master",
-            neg_prompt: query.neg_prompt || "(worst quality: 1.4), bad quality, nsfw",
-            num_iterations: query.num_iterations || 25,
-            guidance_scale: query.guidance_scale || 5,
-            width: query.width || 512,
-            height: query.height || 768,
-            seed: query.seed || -1,
-            model: query.model || "BrainDance",
-          };
-    const result = await heurist.generateImage(payload);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "heurist-imagine",
+  aliases: [],
+  description: "Heurist Imagine (sumber: imagine.heurist.ai)",
+  category: "ai",
+  example: "/api/ai/heurist/imagine",
+  required: [],
+  methods: ["GET"],
+  path: "/api/ai/heurist/imagine",
+  async execute({ req, res }) {
+    const heurist = new Heurist();
+    const { query, body } = req;
+    try {
+      const payload =
+        req.method === "POST"
+          ? body
+          : {
+              prompt: query.prompt || "Master",
+              neg_prompt: query.neg_prompt || "(worst quality: 1.4), bad quality, nsfw",
+              num_iterations: query.num_iterations || 25,
+              guidance_scale: query.guidance_scale || 5,
+              width: query.width || 512,
+              height: query.height || 768,
+              seed: query.seed || -1,
+              model: query.model || "BrainDance",
+            };
+      const result = await heurist.generateImage(payload);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

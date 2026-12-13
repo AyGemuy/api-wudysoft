@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 async function downloadv1(url) {
   try {
@@ -348,62 +346,70 @@ async function trending() {
     throw new Error("Failed to fetch trending data from ssscap.net");
   }
 }
-async function handler(req, res) {
-  const { url, type = "downloadv1", query = "oklin" } = req.query;
-  try {
-    let result;
-    switch (type) {
-      case "downloadv1":
-        if (!url)
+export default {
+  name: "capcut-v1",
+  aliases: [],
+  description: "Capcut V1 (sumber: ssscap.net)",
+  category: "download",
+  example: "/api/download/capcut/v1",
+  required: [],
+  methods: ["GET"],
+  path: "/api/download/capcut/v1",
+  async execute({ req, res }) {
+    const { url, type = "downloadv1", query = "oklin" } = req.query;
+    try {
+      let result;
+      switch (type) {
+        case "downloadv1":
+          if (!url)
+            return res.status(400).json({
+              error: "URL is required for downloadv1",
+            });
+          result = await downloadv1(url);
+          break;
+        case "downloadv2":
+          if (!url)
+            return res.status(400).json({
+              error: "URL is required for downloadv2",
+            });
+          result = await downloadv2(url);
+          break;
+        case "search":
+          if (!query)
+            return res.status(400).json({
+              error: "Search query is required for search",
+            });
+          result = await search(query);
+          break;
+        case "info":
+          if (!url)
+            return res.status(400).json({
+              error: "URL is required for info",
+            });
+          result = await info(url);
+          break;
+        case "post":
+          if (!url)
+            return res.status(400).json({
+              error: "URL is required for post",
+            });
+          result = await post(url);
+          break;
+        case "trending":
+          result = await trending();
+          break;
+        default:
           return res.status(400).json({
-            error: "URL is required for downloadv1",
+            error: "Invalid type",
           });
-        result = await downloadv1(url);
-        break;
-      case "downloadv2":
-        if (!url)
-          return res.status(400).json({
-            error: "URL is required for downloadv2",
-          });
-        result = await downloadv2(url);
-        break;
-      case "search":
-        if (!query)
-          return res.status(400).json({
-            error: "Search query is required for search",
-          });
-        result = await search(query);
-        break;
-      case "info":
-        if (!url)
-          return res.status(400).json({
-            error: "URL is required for info",
-          });
-        result = await info(url);
-        break;
-      case "post":
-        if (!url)
-          return res.status(400).json({
-            error: "URL is required for post",
-          });
-        result = await post(url);
-        break;
-      case "trending":
-        result = await trending();
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid type",
-        });
+      }
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
     }
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

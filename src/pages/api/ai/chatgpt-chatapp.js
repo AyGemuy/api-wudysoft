@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import MD5 from "crypto-js/md5.js";
 import axios from "axios";
 class ChatAPI {
@@ -179,22 +177,29 @@ class ChatAPI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "Prompt are required",
-    });
-  }
-  try {
-    const chatAPI = new ChatAPI();
-    const response = await chatAPI.chat(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "chatgpt-chatapp",
+  aliases: [],
+  description: "Chatgpt Chatapp (sumber: chatgptchatapp.com)",
+  category: "ai",
+  example: "/api/ai/chatgpt-chatapp?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/chatgpt-chatapp",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "Prompt are required",
+      });
+    }
+    try {
+      const chatAPI = new ChatAPI();
+      const response = await chatAPI.chat(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

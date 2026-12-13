@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 async function searchApp(query) {
   const url = `https://gamedva.com/?s=${encodeURIComponent(query)}&asl_active=1&p_asl_data=1&customset[]=post&asl_gen[]=title&polylang_lang=en&qtranslate_lang=0&filters_initial=1&filters_changed=0`;
@@ -71,26 +69,35 @@ async function getDownloadInfo(url) {
     throw new Error("Failed to fetch download information");
   }
 }
-async function handler(req, res) {
-  const { method } = req;
-  const { action, query } = req.method === "GET" ? req.query : req.body;
-  try {
-    if (action === "search") {
-      const results = await searchApp(query);
-      return res.status(200).json(results);
-    } else if (action === "detail") {
-      const result = await getDownloadInfo(query);
-      return res.status(200).json(result);
-    } else {
-      return res.status(400).json({
-        message: "Invalid action",
+export default {
+  name: "gamedva",
+  aliases: [],
+  description: "Gamedva (sumber: gamedva.com)",
+  category: "apps",
+  example: "/api/apps/gamedva",
+  required: [],
+  optional: ["action", "query"],
+  methods: ["GET", "POST"],
+  path: "/api/apps/gamedva",
+  async execute({ action, query, req, res }) {
+    const { method } = req;
+
+    try {
+      if (action === "search") {
+        const results = await searchApp(query);
+        return res.status(200).json(results);
+      } else if (action === "detail") {
+        const result = await getDownloadInfo(query);
+        return res.status(200).json(result);
+      } else {
+        return res.status(400).json({
+          message: "Invalid action",
+        });
+      }
+    } catch (error) {
+      return res.status(500).json({
+        message: error.message,
       });
     }
-  } catch (error) {
-    return res.status(500).json({
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

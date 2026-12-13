@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class CaptchaSolver {
   constructor() {
@@ -232,22 +230,29 @@ class CaptchaSolver {
     return null;
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.url || !params.sitekey) {
-    return res.status(400).json({
-      error: "Parameter 'url' dan 'sitekey' diperlukan",
-    });
-  }
-  const api = new CaptchaSolver();
-  try {
-    const data = await api.solve(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan sistem",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "captcha-solver",
+  aliases: [],
+  description: "Captcha Solver (sumber: captcha.solvium.io)",
+  category: "tools",
+  example: "/api/tools/captcha-solver?url=https%3A%2F%2Fexample.com&sitekey=test",
+  required: ["url", "sitekey"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/captcha-solver",
+  async execute({ req, res, ...params }) {
+    if (!params.url || !params.sitekey) {
+      return res.status(400).json({
+        error: "Parameter 'url' dan 'sitekey' diperlukan",
+      });
+    }
+    const api = new CaptchaSolver();
+    try {
+      const data = await api.solve(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan sistem",
+      });
+    }
+  },
+};

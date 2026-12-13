@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import ApiKey from "@/config/api-key";
 class Sticky {
@@ -76,61 +74,71 @@ class Sticky {
     }
   }
 }
-async function handler(req, res) {
-  const sticky = new Sticky();
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  switch (action) {
-    case "generate":
-      const { prompt, num } = params;
-      if (!prompt || !num) {
-        return res.status(400).json({
-          error: "Missing prompt or num parameter",
-        });
-      }
-      try {
-        const result = await sticky.generateImage(prompt, parseInt(num));
-        return res.status(200).json(result);
-      } catch (error) {
-        return res.status(500).json({
-          error: "Error generating image",
-        });
-      }
-    case "sticky":
-      const dataSticky =
-        req.method === "GET"
-          ? {
-              url: params.url,
-            }
-          : {
-              imgList: params.imgList
-                ? params.imgList.map((img) => ({
-                    url: img.url,
-                  }))
-                : [],
-            };
-      if (req.method === "GET" && !dataSticky.url) {
-        return res.status(400).json({
-          error: "Missing url parameter",
-        });
-      }
-      if (req.method === "POST" && (!dataSticky.imgList || !Array.isArray(dataSticky.imgList))) {
-        return res.status(400).json({
-          error: "Invalid image list",
-        });
-      }
-      try {
-        const result = await sticky.sendImageData(req.method === "GET" ? [dataSticky] : dataSticky.imgList);
-        return res.status(200).json(result);
-      } catch (error) {
-        return res.status(500).json({
-          error: "Error sending image data",
-        });
-      }
-    default:
-      return res.status(400).json({
-        error: "Unknown action",
-      });
-  }
-}
+export default {
+  name: "sticky",
+  aliases: [],
+  description: "Sticky (sumber: sticky.cool)",
+  category: "ai",
+  example: "/api/ai/sticky",
+  required: [],
+  optional: ["action", "url", "imgList"],
+  options: { action: ["generate", "sticky"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/sticky",
+  async execute({ action, req, res, ...params }) {
+    const sticky = new Sticky();
 
-export default lg.wrap(rl.limit(handler));
+    switch (action) {
+      case "generate":
+        const { prompt, num } = params;
+        if (!prompt || !num) {
+          return res.status(400).json({
+            error: "Missing prompt or num parameter",
+          });
+        }
+        try {
+          const result = await sticky.generateImage(prompt, parseInt(num));
+          return res.status(200).json(result);
+        } catch (error) {
+          return res.status(500).json({
+            error: "Error generating image",
+          });
+        }
+      case "sticky":
+        const dataSticky =
+          req.method === "GET"
+            ? {
+                url: params.url,
+              }
+            : {
+                imgList: params.imgList
+                  ? params.imgList.map((img) => ({
+                      url: img.url,
+                    }))
+                  : [],
+              };
+        if (req.method === "GET" && !dataSticky.url) {
+          return res.status(400).json({
+            error: "Missing url parameter",
+          });
+        }
+        if (req.method === "POST" && (!dataSticky.imgList || !Array.isArray(dataSticky.imgList))) {
+          return res.status(400).json({
+            error: "Invalid image list",
+          });
+        }
+        try {
+          const result = await sticky.sendImageData(req.method === "GET" ? [dataSticky] : dataSticky.imgList);
+          return res.status(200).json(result);
+        } catch (error) {
+          return res.status(500).json({
+            error: "Error sending image data",
+          });
+        }
+      default:
+        return res.status(400).json({
+          error: "Unknown action",
+        });
+    }
+  },
+};

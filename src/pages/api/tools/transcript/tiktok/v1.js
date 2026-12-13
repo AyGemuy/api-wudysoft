@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class TokAudit {
   constructor() {
@@ -103,21 +101,29 @@ class TokAudit {
     };
   }
 }
-async function handler(req, res) {
-  const { url, transcript } = req.method === "GET" ? req.query : req.body;
-  if (!url)
-    return res.status(400).json({
-      message: "No url provided",
-    });
-  try {
-    const tokAudit = new TokAudit();
-    const result = await tokAudit.fetchVideoData(url, transcript);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "transcript-tiktok-v1",
+  aliases: [],
+  description: "Transcript Tiktok V1 (sumber: scriptadmin.toktools.online)",
+  category: "tools",
+  example: "/api/tools/transcript/tiktok/v1?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  optional: ["transcript"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/transcript/tiktok/v1",
+  async execute({ url, transcript, req, res }) {
+    if (!url)
+      return res.status(400).json({
+        message: "No url provided",
+      });
+    try {
+      const tokAudit = new TokAudit();
+      const result = await tokAudit.fetchVideoData(url, transcript);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

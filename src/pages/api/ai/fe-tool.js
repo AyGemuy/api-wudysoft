@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class FeToolClient {
   constructor(apiKey, model, temperature) {
@@ -47,8 +45,17 @@ class FeToolClient {
     }
   }
 }
-async function handler(req, res) {
-  const {
+export default {
+  name: "fe-tool",
+  aliases: [],
+  description: "Fe Tool (sumber: api.fe-tool.com)",
+  category: "ai",
+  example: "/api/ai/fe-tool",
+  required: [],
+  optional: ["prompt", "messages", "model", "temperature", "apiKey", "system", "assistant"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/fe-tool",
+  async execute({
     prompt = "Halo",
     messages,
     model = "gpt-4o-mini",
@@ -56,44 +63,45 @@ async function handler(req, res) {
     apiKey = "FAKE_KEY",
     system,
     assistant,
-  } = req.method === "GET" ? req.query : req.body;
-  const client = new FeToolClient(apiKey, model, parseFloat(temperature));
-  try {
-    const messagePayload = messages
-      ? JSON.parse(messages)
-      : [
-          ...(system
-            ? [
-                {
-                  role: "system",
-                  content: system,
-                },
-              ]
-            : []),
-          {
-            role: "user",
-            content: prompt,
-          },
-          ...(assistant
-            ? [
-                {
-                  role: "assistant",
-                  content: assistant,
-                },
-              ]
-            : []),
-        ];
-    const response = await client.sendMessage(messagePayload);
-    return res.status(200).json({
-      success: true,
-      data: response,
-    });
-  } catch {
-    res.status(500).json({
-      success: false,
-      error: "Terjadi kesalahan",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    req,
+    res,
+  }) {
+    const client = new FeToolClient(apiKey, model, parseFloat(temperature));
+    try {
+      const messagePayload = messages
+        ? JSON.parse(messages)
+        : [
+            ...(system
+              ? [
+                  {
+                    role: "system",
+                    content: system,
+                  },
+                ]
+              : []),
+            {
+              role: "user",
+              content: prompt,
+            },
+            ...(assistant
+              ? [
+                  {
+                    role: "assistant",
+                    content: assistant,
+                  },
+                ]
+              : []),
+          ];
+      const response = await client.sendMessage(messagePayload);
+      return res.status(200).json({
+        success: true,
+        data: response,
+      });
+    } catch {
+      res.status(500).json({
+        success: false,
+        error: "Terjadi kesalahan",
+      });
+    }
+  },
+};

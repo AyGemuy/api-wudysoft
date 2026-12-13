@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const CONFIG = {
   BASE_URL: "https://acc-swap-ai-production.up.railway.app",
@@ -124,56 +122,65 @@ class VeoBackend {
     throw new Error(msg);
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi",
-      actions: ["generate", "status"],
-    });
-  }
-  const sora = new VeoBackend();
-  try {
-    let result;
-    switch (action) {
-      case "generate":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'generate'",
-            example: {
-              prompt: "A futuristic car driving through neon city",
-            },
-          });
-        }
-        result = await sora.generate(params);
-        break;
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "Parameter 'task_id' wajib diisi untuk action 'status'",
-            example: {
-              action: "status",
-              task_id: "xxxxxxxxx",
-            },
-          });
-        }
-        result = await sora.status(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-          valid_actions: ["generate", "status"],
-        });
+export default {
+  name: "video-v40",
+  aliases: [],
+  description: "Video V40 (sumber: acc-swap-ai-production.up.railway.app)",
+  category: "ai",
+  example: "/api/ai/video/v40?action=generate",
+  required: ["action"],
+  optional: ["prompt", "task_id"],
+  options: { action: ["generate", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/video/v40",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi",
+        actions: ["generate", "status"],
+      });
     }
-    return res.status(200).json(result);
-  } catch (e) {
-    console.error(`[API ERROR] Action '${action}':`, e?.message);
-    return res.status(500).json({
-      status: false,
-      error: e?.message || "Terjadi kesalahan internal pada server",
-      action: action,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const sora = new VeoBackend();
+    try {
+      let result;
+      switch (action) {
+        case "generate":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'generate'",
+              example: {
+                prompt: "A futuristic car driving through neon city",
+              },
+            });
+          }
+          result = await sora.generate(params);
+          break;
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "Parameter 'task_id' wajib diisi untuk action 'status'",
+              example: {
+                action: "status",
+                task_id: "xxxxxxxxx",
+              },
+            });
+          }
+          result = await sora.status(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+            valid_actions: ["generate", "status"],
+          });
+      }
+      return res.status(200).json(result);
+    } catch (e) {
+      console.error(`[API ERROR] Action '${action}':`, e?.message);
+      return res.status(500).json({
+        status: false,
+        error: e?.message || "Terjadi kesalahan internal pada server",
+        action: action,
+      });
+    }
+  },
+};

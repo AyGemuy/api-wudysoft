@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import qs from "qs";
@@ -125,23 +123,30 @@ class PlnConnection {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.id) {
-    return res.status(400).json({
-      error: "Parameter 'id' diperlukan",
-    });
-  }
-  const api = new PlnConnection();
-  try {
-    const data = await api.check(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "cek-pln-v1",
+  aliases: [],
+  description: "Cek Pln V1 (sumber: kau-tau-link-ini-dak-ikhlas-aku.my.id)",
+  category: "tools",
+  example: "/api/tools/cek-pln/v1?id=1",
+  required: ["id"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/cek-pln/v1",
+  async execute({ req, res, ...params }) {
+    if (!params.id) {
+      return res.status(400).json({
+        error: "Parameter 'id' diperlukan",
+      });
+    }
+    const api = new PlnConnection();
+    try {
+      const data = await api.check(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

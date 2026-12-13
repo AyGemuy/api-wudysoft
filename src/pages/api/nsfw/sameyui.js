@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 
 function parseResult(data) {
@@ -11,63 +9,71 @@ function parseResult(data) {
     cover: x.cover.t.replace(/a.kontol|b.kontol/, "c.kontol") || x.cover.replace(/a.kontol|b.kontol/, "c.kontol"),
   }));
 }
-async function handler(req, res) {
-  const { method } = req;
-  const { action, query, sort = "latest", page = 1, id, type = "latest" } = method === "GET" ? req.query : req.body;
-  try {
-    switch (action) {
-      case "home":
-        const typeMap = {
-          latest: "all",
-          popular: "popular",
-        };
-        const selectedType = typeMap[type] || "all";
-        const homeResponse = await axios.get("https://same.yui.pw/api/v4/home");
-        const homeResult = parseResult(homeResponse.data[selectedType]);
-        return res.status(200).json({
-          result: homeResult,
-        });
-      case "search":
-        if (!query) {
-          return res.status(400).json({
-            error: 'Paramenter "query" is required',
+export default {
+  name: "sameyui",
+  aliases: [],
+  description: "Sameyui (sumber: same.yui.pw)",
+  category: "nsfw",
+  example: "/api/nsfw/sameyui",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/nsfw/sameyui",
+  async execute({ req, res }) {
+    const { method } = req;
+    const { action, query, sort = "latest", page = 1, id, type = "latest" } = method === "GET" ? req.query : req.body;
+    try {
+      switch (action) {
+        case "home":
+          const typeMap = {
+            latest: "all",
+            popular: "popular",
+          };
+          const selectedType = typeMap[type] || "all";
+          const homeResponse = await axios.get("https://same.yui.pw/api/v4/home");
+          const homeResult = parseResult(homeResponse.data[selectedType]);
+          return res.status(200).json({
+            result: homeResult,
           });
-        }
-        const searchResponse = await axios.get(`https://same.yui.pw/api/v4/search/${query}/${sort}/${page}/`);
-        const searchResult = parseResult(searchResponse.data.result);
-        return res.status(200).json({
-          result: searchResult,
-        });
-      case "book":
-        if (!id) {
-          return res.status(400).json({
-            error: 'Paramenter "id" is required',
+        case "search":
+          if (!query) {
+            return res.status(400).json({
+              error: 'Paramenter "query" is required',
+            });
+          }
+          const searchResponse = await axios.get(`https://same.yui.pw/api/v4/search/${query}/${sort}/${page}/`);
+          const searchResult = parseResult(searchResponse.data.result);
+          return res.status(200).json({
+            result: searchResult,
           });
-        }
-        const bookResponse = await axios.get(`https://same.yui.pw/api/v4/book/${id}`);
-        return res.status(200).json(bookResponse.data);
-      case "related":
-        if (!id) {
-          return res.status(400).json({
-            error: 'Paramenter "id" is required',
+        case "book":
+          if (!id) {
+            return res.status(400).json({
+              error: 'Paramenter "id" is required',
+            });
+          }
+          const bookResponse = await axios.get(`https://same.yui.pw/api/v4/book/${id}`);
+          return res.status(200).json(bookResponse.data);
+        case "related":
+          if (!id) {
+            return res.status(400).json({
+              error: 'Paramenter "id" is required',
+            });
+          }
+          const relatedResponse = await axios.get(`https://same.yui.pw/api/v4/book/${id}/related/`);
+          const relatedResult = parseResult(relatedResponse.data.books);
+          return res.status(200).json({
+            result: relatedResult,
           });
-        }
-        const relatedResponse = await axios.get(`https://same.yui.pw/api/v4/book/${id}/related/`);
-        const relatedResult = parseResult(relatedResponse.data.books);
-        return res.status(200).json({
-          result: relatedResult,
-        });
-      default:
-        return res.status(400).json({
-          error: "Invalid action",
-        });
+        default:
+          return res.status(400).json({
+            error: "Invalid action",
+          });
+      }
+    } catch (error) {
+      console.error("Error occurred:", error.message);
+      return res.status(500).json({
+        error: "Internal Server Error",
+      });
     }
-  } catch (error) {
-    console.error("Error occurred:", error.message);
-    return res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

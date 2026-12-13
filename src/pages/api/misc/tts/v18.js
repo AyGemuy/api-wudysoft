@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class TextToSpeech {
   async generate({ text }) {
@@ -25,22 +23,29 @@ class TextToSpeech {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.text) {
-    return res.status(400).json({
-      error: "text are required",
-    });
-  }
-  try {
-    const ttsGenerator = new TextToSpeech();
-    const response = await ttsGenerator.generate(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "tts-v18",
+  aliases: [],
+  description: "Tts V18 (sumber: seomagnifier.com)",
+  category: "misc",
+  example: "/api/misc/tts/v18?text=halo",
+  required: ["text"],
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v18",
+  async execute({ req, res, ...params }) {
+    if (!params.text) {
+      return res.status(400).json({
+        error: "text are required",
+      });
+    }
+    try {
+      const ttsGenerator = new TextToSpeech();
+      const response = await ttsGenerator.generate(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

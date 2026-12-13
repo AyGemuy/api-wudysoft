@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 
@@ -494,112 +492,121 @@ class FishAudio {
   }
 }
 
-async function handler(req, res) {
-  const { action, ...params } =
-    req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
+export default {
+  name: "voice-fishaudio",
+  aliases: [],
+  description: "Voice Fishaudio (sumber: fishaudiobackend-production.up.railway.app)",
+  category: "misc",
+  example: "/api/misc/voice/fishaudio?action=reg_dev",
+  required: ["action"],
+  options: { action: ["reg_dev", "list_voice", "search_voice", "voice_detail", "tts"] },
+  methods: ["GET", "POST"],
+  path: "/api/misc/voice/fishaudio",
+  async execute({ req, res }) {
+    const { action, ...params } =
+      req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
 
-  const valid_actions = ["reg_dev", "list_voice", "search_voice", "voice_detail", "tts"];
-  const api = new FishAudio();
+    const valid_actions = ["reg_dev", "list_voice", "search_voice", "voice_detail", "tts"];
+    const api = new FishAudio();
 
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: valid_actions,
-      categories: api.knownCategories,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          reg_dev: "/?action=reg_dev",
-          list_voice: "/?action=list_voice&category=trending",
-          search_voice: "/?action=search_voice&query=Trump",
-          voice_detail: "/?action=voice_detail&voice=Donald+Trump",
-          tts: "/?action=tts&text=Halo+Dunia&voice=Donald+Trump&speed=1.0&temperature=0.7",
-        },
-      },
-    });
-  }
-
-  if (!valid_actions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions,
-    });
-  }
-
-  try {
-    let response;
-    switch (action) {
-      case "reg_dev":
-        response = await api.reg_dev(params);
-        break;
-      case "list_voice":
-        response = await api.list_voice(params);
-        break;
-      case "search_voice": {
-        const query = params.query ?? params.q ?? params.search ?? params.keyword;
-        if (!query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' (atau 'q'/'search') wajib diisi.",
-          });
-        }
-        response = await api.search_voice(params);
-        break;
-      }
-      case "voice_detail": {
-        const voice = params.voice || params.voice_id || params.id || params.name;
-        if (!voice) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'voice' (atau 'voice_id'/'id') wajib diisi.",
-          });
-        }
-        response = await api.voice_detail(params);
-        break;
-      }
-      case "tts": {
-        const text = params.text;
-        const voice = params.voice || params.voice_id || params.id;
-        if (!text || !voice) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'text' dan 'voice' (atau 'voice_id'/'id') wajib diisi.",
-          });
-        }
-        response = await api.tts(params);
-        break;
-      }
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-
-    if (!response || response?.status === false) {
-      return res.status(502).json({
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action,
-        error: response?.result?.error || "Gagal memproses request pada server Fish Audio.",
-        result: response?.result || null,
-        state: response?.state || null,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: valid_actions,
+        categories: api.knownCategories,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            reg_dev: "/?action=reg_dev",
+            list_voice: "/?action=list_voice&category=trending",
+            search_voice: "/?action=search_voice&query=Trump",
+            voice_detail: "/?action=voice_detail&voice=Donald+Trump",
+            tts: "/?action=tts&text=Halo+Dunia&voice=Donald+Trump&speed=1.0&temperature=0.7",
+          },
+        },
       });
     }
 
-    return res.status(200).json({
-      action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API HANDLER ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada Serverless Handler.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
+    if (!valid_actions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions,
+      });
+    }
 
-export default lg.wrap(rl.limit(handler));
+    try {
+      let response;
+      switch (action) {
+        case "reg_dev":
+          response = await api.reg_dev(params);
+          break;
+        case "list_voice":
+          response = await api.list_voice(params);
+          break;
+        case "search_voice": {
+          const query = params.query ?? params.q ?? params.search ?? params.keyword;
+          if (!query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' (atau 'q'/'search') wajib diisi.",
+            });
+          }
+          response = await api.search_voice(params);
+          break;
+        }
+        case "voice_detail": {
+          const voice = params.voice || params.voice_id || params.id || params.name;
+          if (!voice) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'voice' (atau 'voice_id'/'id') wajib diisi.",
+            });
+          }
+          response = await api.voice_detail(params);
+          break;
+        }
+        case "tts": {
+          const text = params.text;
+          const voice = params.voice || params.voice_id || params.id;
+          if (!text || !voice) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'text' dan 'voice' (atau 'voice_id'/'id') wajib diisi.",
+            });
+          }
+          response = await api.tts(params);
+          break;
+        }
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+
+      if (!response || response?.status === false) {
+        return res.status(502).json({
+          status: false,
+          action,
+          error: response?.result?.error || "Gagal memproses request pada server Fish Audio.",
+          result: response?.result || null,
+          state: response?.state || null,
+        });
+      }
+
+      return res.status(200).json({
+        action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API HANDLER ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada Serverless Handler.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

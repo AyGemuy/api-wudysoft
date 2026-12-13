@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Web2zipService {
   constructor() {
@@ -66,31 +64,39 @@ class Web2zipService {
     }
   }
 }
-async function handler(req, res) {
-  const { url, rename = false, structure = false, altAlgo = false, mobile = false, output = "link" } = req.query;
-  if (!url)
+export default {
+  name: "web-save-v1",
+  aliases: [],
+  description: "Web Save V1 (sumber: copier.saveweb2zip.com)",
+  category: "tools",
+  example: "/api/tools/web/save/v1?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET"],
+  path: "/api/tools/web/save/v1",
+  async execute({ req, res }) {
+    const { url, rename = false, structure = false, altAlgo = false, mobile = false, output = "link" } = req.query;
+    if (!url)
+      return res.status(400).json({
+        message: "No link provided",
+      });
+    const web2zipService = new Web2zipService();
+    const result = await web2zipService.saveWebsiteToZip(url, rename, structure, altAlgo, mobile);
+    if (!result)
+      return res.status(500).json({
+        message: "Failed to process the link",
+      });
+    if (output === "link") {
+      return res.status(200).json({
+        link: result.link,
+      });
+    }
+    if (output === "media") {
+      res.setHeader("Content-Disposition", `attachment; filename="${result.name}"`);
+      res.setHeader("Content-Type", "application/zip");
+      return res.status(200).send(Buffer.from(result.media, "base64"));
+    }
     return res.status(400).json({
-      message: "No link provided",
+      message: "Invalid output parameter, must be 'link' or 'media'",
     });
-  const web2zipService = new Web2zipService();
-  const result = await web2zipService.saveWebsiteToZip(url, rename, structure, altAlgo, mobile);
-  if (!result)
-    return res.status(500).json({
-      message: "Failed to process the link",
-    });
-  if (output === "link") {
-    return res.status(200).json({
-      link: result.link,
-    });
-  }
-  if (output === "media") {
-    res.setHeader("Content-Disposition", `attachment; filename="${result.name}"`);
-    res.setHeader("Content-Type", "application/zip");
-    return res.status(200).send(Buffer.from(result.media, "base64"));
-  }
-  return res.status(400).json({
-    message: "Invalid output parameter, must be 'link' or 'media'",
-  });
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

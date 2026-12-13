@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class WhatOnEarthSearch {
   constructor() {
@@ -32,23 +30,31 @@ class WhatOnEarthSearch {
     }
   }
 }
-async function handler(req, res) {
-  const { query, offline = true, web = "" } = req.method === "GET" ? req.query : req.body;
-  if (!query)
-    return res.status(400).json({
-      error: "Query is required",
-    });
-  try {
-    const searchAPI = new WhatOnEarthSearch();
-    const result = await searchAPI.search(query, offline, web);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "what-on-earth",
+  aliases: [],
+  description: "What On Earth (sumber: whatonearth.ai)",
+  category: "ai",
+  example: "/api/ai/what-on-earth?query=halo",
+  required: ["query"],
+  optional: ["offline", "web"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/what-on-earth",
+  async execute({ query, offline = true, web = "", req, res }) {
+    if (!query)
+      return res.status(400).json({
+        error: "Query is required",
+      });
+    try {
+      const searchAPI = new WhatOnEarthSearch();
+      const result = await searchAPI.search(query, offline, web);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

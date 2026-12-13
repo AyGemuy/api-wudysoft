@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 class QRCodeAPI {
@@ -76,57 +74,66 @@ class QRCodeAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "create | read",
-      },
-    });
-  }
-  const qr = new QRCodeAPI();
-  try {
-    let result;
-    switch (action) {
-      case "create":
-        if (!params.data) {
-          return res.status(400).json({
-            error: `Missing required field: data (for action 'create')`,
-          });
-        }
-        const qrImageBuffer = await qr.create(params);
-        res.setHeader("Content-Type", "image/png");
-        res.setHeader("Content-Disposition", 'inline; filename="qrcode.png"');
-        return res.status(200).send(qrImageBuffer);
-      case "read":
-        if (params.url) {
-          result = await qr.read({
-            url: params.url,
-          });
-        } else if (params.base64Image) {
-          const imageBuffer = Buffer.from(params.base64Image, "base64");
-          result = await qr.read({
-            imageBuffer: imageBuffer,
-          });
-        } else {
-          return res.status(400).json({
-            error: `Missing required field: url or base64Image (for action 'read')`,
-          });
-        }
-        return res.status(200).json(result);
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed actions: create | read`,
-        });
+export default {
+  name: "qr-v5",
+  aliases: [],
+  description: "Qr V5 (sumber: api.qrserver.com)",
+  category: "maker",
+  example: "/api/maker/qr/v5?action=create",
+  required: ["action"],
+  optional: ["data", "url", "base64Image"],
+  options: { action: ["create", "read"] },
+  methods: ["GET", "POST"],
+  path: "/api/maker/qr/v5",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "create | read",
+        },
+      });
     }
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const qr = new QRCodeAPI();
+    try {
+      let result;
+      switch (action) {
+        case "create":
+          if (!params.data) {
+            return res.status(400).json({
+              error: `Missing required field: data (for action 'create')`,
+            });
+          }
+          const qrImageBuffer = await qr.create(params);
+          res.setHeader("Content-Type", "image/png");
+          res.setHeader("Content-Disposition", 'inline; filename="qrcode.png"');
+          return res.status(200).send(qrImageBuffer);
+        case "read":
+          if (params.url) {
+            result = await qr.read({
+              url: params.url,
+            });
+          } else if (params.base64Image) {
+            const imageBuffer = Buffer.from(params.base64Image, "base64");
+            result = await qr.read({
+              imageBuffer: imageBuffer,
+            });
+          } else {
+            return res.status(400).json({
+              error: `Missing required field: url or base64Image (for action 'read')`,
+            });
+          }
+          return res.status(200).json(result);
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed actions: create | read`,
+          });
+      }
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

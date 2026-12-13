@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 const DEFS = {
@@ -434,85 +432,94 @@ class Code12 {
   }
 }
 const validActions = ["credits", "models", "generate"];
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new Code12();
-  if (action === "generate") {
-    const normalizedMode = params.mode?.toLowerCase().replace("-", "");
-    const allowedModes = Object.keys(api.availableModes);
-    if (!params.mode || !allowedModes.includes(normalizedMode)) {
+export default {
+  name: "code12",
+  aliases: [],
+  description: "Code12 (sumber: api.code12.cloud)",
+  category: "ai",
+  example: "/api/ai/code12?action=credits",
+  required: ["action"],
+  optional: ["mode", "image"],
+  options: { action: ["credits", "models", "generate"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/code12",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
       return res.status(400).json({
         status: false,
-        error: `Parameter 'mode' tidak valid atau kosong. Mode yang tersedia: ${allowedModes.join(", ")}`,
-        available_modes: api.availableModes,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
       });
     }
-    if (!params.image) {
+    if (!validActions.includes(action)) {
       return res.status(400).json({
         status: false,
-        error: `Parameter 'image' (URL / Base64) wajib disertakan untuk mode '${params.mode}'.`,
-        mode_schema: api.availableModes[normalizedMode],
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
       });
     }
-  }
-  try {
-    let response;
-    switch (action) {
-      case "credits":
-        response = {
-          success: true,
-          message: "Mekanisme sisa kuota terikat pada token kredensial aktif.",
-          available_modes: api.availableModes,
-        };
-        break;
-      case "models":
-        response = await api.models(params);
-        break;
-      case "generate":
-        response = await api.generate(params);
-        break;
-      default:
+    const api = new Code12();
+    if (action === "generate") {
+      const normalizedMode = params.mode?.toLowerCase().replace("-", "");
+      const allowedModes = Object.keys(api.availableModes);
+      if (!params.mode || !allowedModes.includes(normalizedMode)) {
         return res.status(400).json({
           status: false,
-          error: `Action tidak dikenali: '${action}'.`,
-          valid_actions: validActions,
+          error: `Parameter 'mode' tidak valid atau kosong. Mode yang tersedia: ${allowedModes.join(", ")}`,
+          available_modes: api.availableModes,
         });
+      }
+      if (!params.image) {
+        return res.status(400).json({
+          status: false,
+          error: `Parameter 'image' (URL / Base64) wajib disertakan untuk mode '${params.mode}'.`,
+          mode_schema: api.availableModes[normalizedMode],
+        });
+      }
     }
-    if (!response) {
-      return res.status(502).json({
+    try {
+      let response;
+      switch (action) {
+        case "credits":
+          response = {
+            success: true,
+            message: "Mekanisme sisa kuota terikat pada token kredensial aktif.",
+            available_modes: api.availableModes,
+          };
+          break;
+        case "models":
+          response = await api.models(params);
+          break;
+        case "generate":
+          response = await api.generate(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak dikenali: '${action}'.`,
+            valid_actions: validActions,
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: "Tidak ada respons dari server Code12. Coba lagi nanti.",
+        });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
         status: false,
         action: action,
-        error: "Tidak ada respons dari server Code12. Coba lagi nanti.",
+        message: "Terjadi kesalahan internal pada server atau cloud API gateway.",
+        error: error.message || "Unknown Error",
       });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      action: action,
-      message: "Terjadi kesalahan internal pada server atau cloud API gateway.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,52 +1,60 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-async function handler(req, res) {
-  const tikTokUserIds = [
-    "6966254204646441989",
-    "7093800451225322502",
-    "6572773017842352130",
-    "6880529154954068998",
-    "6958125517749896198",
-    "7086868979805766658",
-    "7403912348879504389",
-    "6806145845533344769",
-    "7108701608724513798",
-    "7010288109087523845",
-    "6822271197663036422",
-  ];
-  try {
-    const videos = await fetchTikTokUsersVideos(tikTokUserIds);
-    if (!videos || videos.length === 0) {
-      return res.status(404).json({
-        error: "No anime videos found.",
+export default {
+  name: "video",
+  aliases: [],
+  description: "Video (sumber: tiktok-scraper7.p.rapidapi.com)",
+  category: "anime",
+  example: "/api/anime/video",
+  required: [],
+  methods: ["GET"],
+  path: "/api/anime/video",
+  async execute({ req, res }) {
+    const tikTokUserIds = [
+      "6966254204646441989",
+      "7093800451225322502",
+      "6572773017842352130",
+      "6880529154954068998",
+      "6958125517749896198",
+      "7086868979805766658",
+      "7403912348879504389",
+      "6806145845533344769",
+      "7108701608724513798",
+      "7010288109087523845",
+      "6822271197663036422",
+    ];
+    try {
+      const videos = await fetchTikTokUsersVideos(tikTokUserIds);
+      if (!videos || videos.length === 0) {
+        return res.status(404).json({
+          error: "No anime videos found.",
+        });
+      }
+      const randomVideo = videos[Math.floor(Math.random() * videos.length)];
+      const importantDetails = {
+        author: "AceGerome",
+        videoId: randomVideo.video_id,
+        title: randomVideo.title,
+        cover: randomVideo.cover,
+        playUrl: randomVideo.play,
+        user: {
+          nickname: randomVideo.author.nickname,
+          avatar: randomVideo.author.avatar,
+        },
+        playCount: randomVideo.play_count,
+        diggCount: randomVideo.digg_count,
+        commentCount: randomVideo.comment_count,
+        shareCount: randomVideo.share_count,
+        downloadCount: randomVideo.download_count,
+      };
+      return res.json(importantDetails);
+    } catch (error) {
+      console.error("Error fetching anime video:", error);
+      return res.status(500).json({
+        error: "An error occurred while fetching anime videos.",
       });
     }
-    const randomVideo = videos[Math.floor(Math.random() * videos.length)];
-    const importantDetails = {
-      author: "AceGerome",
-      videoId: randomVideo.video_id,
-      title: randomVideo.title,
-      cover: randomVideo.cover,
-      playUrl: randomVideo.play,
-      user: {
-        nickname: randomVideo.author.nickname,
-        avatar: randomVideo.author.avatar,
-      },
-      playCount: randomVideo.play_count,
-      diggCount: randomVideo.digg_count,
-      commentCount: randomVideo.comment_count,
-      shareCount: randomVideo.share_count,
-      downloadCount: randomVideo.download_count,
-    };
-    return res.json(importantDetails);
-  } catch (error) {
-    console.error("Error fetching anime video:", error);
-    return res.status(500).json({
-      error: "An error occurred while fetching anime videos.",
-    });
-  }
-}
+  },
+};
 async function fetchTikTokUsersVideos(userIds) {
   const allVideos = [];
   for (const userId of userIds) {
@@ -78,5 +86,3 @@ async function fetchTikTokUserVideos(userId) {
     return [];
   }
 }
-
-export default lg.wrap(rl.limit(handler));

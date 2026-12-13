@@ -1,7 +1,6 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
+import { delay } from "@/utils/time";
 const COMMON_HEADERS = {
   "User-Agent":
     "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
@@ -20,7 +19,7 @@ const COMMON_HEADERS = {
   "accept-language": "id-ID,id;q=0.9,en;q=0.8",
   priority: "u=1, i",
 };
-const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 const buildCookieHeader = (jar) => {
   return Object.entries(jar)
     .map(([k, v]) => `${k}=${v}`)
@@ -236,23 +235,30 @@ class Supawork {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "Parameter 'prompt' diperlukan",
-    });
-  }
-  const api = new Supawork();
-  try {
-    const data = await api.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "nano-banana-v27",
+  aliases: [],
+  description: "Nano Banana V27 (sumber: supawork.ai)",
+  category: "ai",
+  example: "/api/ai/nano-banana/v27?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/nano-banana/v27",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "Parameter 'prompt' diperlukan",
+      });
+    }
+    const api = new Supawork();
+    try {
+      const data = await api.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

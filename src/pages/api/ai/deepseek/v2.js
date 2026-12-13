@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class FutureChat {
@@ -168,24 +166,32 @@ class FutureChat {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    if (!params.prompt) {
-      return res.status(400).json({
-        success: false,
-        message: "Prompt diperlukan.",
+export default {
+  name: "deepseek-v2",
+  aliases: [],
+  description: "Deepseek V2 (sumber: qfjcjtsklspbzxszcwmf.supabase.co)",
+  category: "ai",
+  example: "/api/ai/deepseek/v2",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/deepseek/v2",
+  async execute({ req, res }) {
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      if (!params.prompt) {
+        return res.status(400).json({
+          success: false,
+          message: "Prompt diperlukan.",
+        });
+      }
+      const bot = new FutureChat();
+      const result = await bot.send(params);
+      return res.status(200).json(result);
+    } catch (err) {
+      res.status(500).json({
+        message: "Terjadi kesalahan.",
+        error: err.message,
       });
     }
-    const bot = new FutureChat();
-    const result = await bot.send(params);
-    return res.status(200).json(result);
-  } catch (err) {
-    res.status(500).json({
-      message: "Terjadi kesalahan.",
-      error: err.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class AnimeIndo {
@@ -242,54 +240,62 @@ class AnimeIndo {
     throw new Error("No GDRIVE link found or all GDrive processing methods failed.");
   }
 }
-async function handler(req, res) {
-  const animeindo = new AnimeIndo();
-  try {
-    const { action, query, url } = req.method === "GET" ? req.query : req.body;
-    switch (action) {
-      case "latest":
-        const latestAnimes = await animeindo.latest();
-        return res.status(200).json({
-          data: latestAnimes,
-        });
-      case "search":
-        if (!query)
-          return res.status(400).json({
-            error: 'Query parameter "query" is required',
+export default {
+  name: "animeindo",
+  aliases: [],
+  description: "Animeindo (sumber: anime-indo.lol)",
+  category: "anime",
+  example: "/api/anime/animeindo",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/anime/animeindo",
+  async execute({ req, res }) {
+    const animeindo = new AnimeIndo();
+    try {
+      const { action, query, url } = req.method === "GET" ? req.query : req.body;
+      switch (action) {
+        case "latest":
+          const latestAnimes = await animeindo.latest();
+          return res.status(200).json({
+            data: latestAnimes,
           });
-        const searchResults = await animeindo.search(query);
-        return res.status(200).json({
-          data: searchResults,
-        });
-      case "detail":
-        if (!url)
-          return res.status(400).json({
-            error: 'URL parameter "url" is required',
+        case "search":
+          if (!query)
+            return res.status(400).json({
+              error: 'Query parameter "query" is required',
+            });
+          const searchResults = await animeindo.search(query);
+          return res.status(200).json({
+            data: searchResults,
           });
-        const animeDetail = await animeindo.detail(url);
-        return res.status(200).json({
-          data: animeDetail,
-        });
-      case "download":
-        if (!url)
-          return res.status(400).json({
-            error: 'URL parameter "url" is required',
+        case "detail":
+          if (!url)
+            return res.status(400).json({
+              error: 'URL parameter "url" is required',
+            });
+          const animeDetail = await animeindo.detail(url);
+          return res.status(200).json({
+            data: animeDetail,
           });
-        const downloadData = await animeindo.download(url);
-        return res.status(200).json({
-          data: downloadData,
-        });
-      default:
-        return res.status(400).json({
-          error: "Invalid action",
-        });
+        case "download":
+          if (!url)
+            return res.status(400).json({
+              error: 'URL parameter "url" is required',
+            });
+          const downloadData = await animeindo.download(url);
+          return res.status(200).json({
+            data: downloadData,
+          });
+        default:
+          return res.status(400).json({
+            error: "Invalid action",
+          });
+      }
+    } catch (error) {
+      console.error("API error:", error);
+      return res.status(500).json({
+        error: "Internal Server Error",
+      });
     }
-  } catch (error) {
-    console.error("API error:", error);
-    return res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

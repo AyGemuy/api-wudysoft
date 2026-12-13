@@ -1,7 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
-import fetch from "node-fetch";
-import { FormData, Blob } from "formdata-node";
 import * as cheerio from "cheerio";
 class GPTService {
   constructor() {
@@ -58,31 +54,39 @@ class GPTService {
     return await response.text();
   }
 }
-async function handler(req, res) {
-  const { action, prompt, url, type } = req.method === "GET" ? req.query : req.body;
-  const gptService = new GPTService();
-  const typeIndex = parseInt(type, 10) || 0;
-  try {
-    if (action === "chat" && prompt) {
-      const result = await gptService.gptChat(prompt, typeIndex);
-      return res.status(200).json({
-        result: result,
+export default {
+  name: "random",
+  aliases: [],
+  description: "Random (sumber: bartai.org)",
+  category: "gpt",
+  example: "/api/gpt/random",
+  required: [],
+  optional: ["action", "prompt", "url", "type"],
+  methods: ["GET", "POST"],
+  path: "/api/gpt/random",
+  async execute({ action, prompt, url, type, req, res }) {
+    const gptService = new GPTService();
+    const typeIndex = parseInt(type, 10) || 0;
+    try {
+      if (action === "chat" && prompt) {
+        const result = await gptService.gptChat(prompt, typeIndex);
+        return res.status(200).json({
+          result: result,
+        });
+      }
+      if (action === "audio" && url) {
+        const result = await gptService.gptAudio(url, typeIndex);
+        return res.status(200).json({
+          result: result,
+        });
+      }
+      return res.status(400).json({
+        error: "Invalid parameters or missing required fields",
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
       });
     }
-    if (action === "audio" && url) {
-      const result = await gptService.gptAudio(url, typeIndex);
-      return res.status(200).json({
-        result: result,
-      });
-    }
-    return res.status(400).json({
-      error: "Invalid parameters or missing required fields",
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

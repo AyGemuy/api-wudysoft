@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 const AVAILABLE_MODELS = [
   "neversleep/llama-3-lumimaid-8b",
   "anthropic/claude-3.5-sonnet:beta",
@@ -39,16 +37,24 @@ async function ChatNetwrck(prompt, model) {
     throw error;
   }
 }
-async function handler(req, res) {
-  const { prompt, model } = req.method === "GET" ? req.query : req.body;
-  if (!(prompt, model))
-    return res.status(400).json({
-      message: "No prompt provided",
+export default {
+  name: "netwrck",
+  aliases: [],
+  description: "Netwrck (sumber: netwrck.com)",
+  category: "ai",
+  example: "/api/ai/netwrck",
+  required: [],
+  optional: ["prompt", "model"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/netwrck",
+  async execute({ prompt, model, req, res }) {
+    if (!(prompt, model))
+      return res.status(400).json({
+        message: "No prompt provided",
+      });
+    const result = await ChatNetwrck(prompt, model);
+    return res.status(200).json({
+      result: typeof result === "object" ? result : result,
     });
-  const result = await ChatNetwrck(prompt, model);
-  return res.status(200).json({
-    result: typeof result === "object" ? result : result,
-  });
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
 class AppMaker {
@@ -126,31 +124,40 @@ class AppMaker {
     }
   }
 }
-async function handler(req, res) {
-  const { action, appId, ...body } = req.method === "GET" ? req.query : req.body;
-  const appMaker = new AppMaker();
-  try {
-    switch (action) {
-      case "create":
-        const createResponse = await appMaker.createApp(body);
-        return res.json(createResponse);
-      case "check":
-        if (!appId)
+export default {
+  name: "appmaker",
+  aliases: [],
+  description: "Appmaker (sumber: standalone-app-api.appmaker.xyz)",
+  category: "tools",
+  example: "/api/tools/appmaker",
+  required: [],
+  optional: ["action", "appId"],
+  options: { action: ["create", "check"] },
+  methods: ["GET", "POST"],
+  path: "/api/tools/appmaker",
+  async execute({ action, appId, req, res, ...body }) {
+    const appMaker = new AppMaker();
+    try {
+      switch (action) {
+        case "create":
+          const createResponse = await appMaker.createApp(body);
+          return res.json(createResponse);
+        case "check":
+          if (!appId)
+            return res.status(400).json({
+              error: "appId is required",
+            });
+          const checkResponse = await appMaker.checkStatus(appId);
+          return res.json(checkResponse);
+        default:
           return res.status(400).json({
-            error: "appId is required",
+            error: "Invalid action",
           });
-        const checkResponse = await appMaker.checkStatus(appId);
-        return res.json(checkResponse);
-      default:
-        return res.status(400).json({
-          error: "Invalid action",
-        });
+      }
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
     }
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

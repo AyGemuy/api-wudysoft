@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import ApiKey from "@/config/api-key";
 const VOICE_MAP = {
@@ -179,79 +177,88 @@ class ElevenLabsClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["generate", "voices", "balance"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/?action=generate&text=Halo+dunia&voice=rom",
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action '${action}' tidak valid.`,
-      valid_actions: validActions,
-    });
-  }
-  const client = new ElevenLabsClient(params.api_key || params.keys);
-  try {
-    let response;
-    switch (action) {
-      case "generate": {
-        if (!params.text) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'text' wajib diisi untuk generate audio.",
-          });
-        }
-        response = await client.generate(params);
-        if (params.raw === "true" && response.status === "success") {
-          const buffer = response.result.buffer;
-          res.setHeader("Content-Type", "audio/mpeg");
-          res.setHeader("Content-Length", buffer.length);
-          return res.status(200).send(buffer);
-        }
-        if (response.result?.buffer) {
-          delete response.result.buffer;
-        }
-        break;
-      }
-      case "voices": {
-        response = await client.getVoices(params.query || "");
-        response = {
-          status: "success",
-          ...response,
-        };
-        break;
-      }
-      case "balance": {
-        const bal = await client.getBalance();
-        response = {
-          status: bal ? "success" : "error",
-          result: bal || "Semua key gagal atau kuota habis.",
-        };
-        break;
-      }
+export default {
+  name: "tts-v65",
+  aliases: [],
+  description: "Tts V65 (sumber: api.elevenlabs.io)",
+  category: "misc",
+  example: "/api/misc/tts/v65?action=generate",
+  required: ["action"],
+  optional: ["api_key", "keys", "text", "raw", "query"],
+  options: { action: ["generate", "voices", "balance"] },
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v65",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["generate", "voices", "balance"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/?action=generate&text=Halo+dunia&voice=rom",
+        },
+      });
     }
-    return res.status(200).json({
-      status: response.status === "success",
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan server.",
-      error: error.message || "Unknown error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action '${action}' tidak valid.`,
+        valid_actions: validActions,
+      });
+    }
+    const client = new ElevenLabsClient(params.api_key || params.keys);
+    try {
+      let response;
+      switch (action) {
+        case "generate": {
+          if (!params.text) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'text' wajib diisi untuk generate audio.",
+            });
+          }
+          response = await client.generate(params);
+          if (params.raw === "true" && response.status === "success") {
+            const buffer = response.result.buffer;
+            res.setHeader("Content-Type", "audio/mpeg");
+            res.setHeader("Content-Length", buffer.length);
+            return res.status(200).send(buffer);
+          }
+          if (response.result?.buffer) {
+            delete response.result.buffer;
+          }
+          break;
+        }
+        case "voices": {
+          response = await client.getVoices(params.query || "");
+          response = {
+            status: "success",
+            ...response,
+          };
+          break;
+        }
+        case "balance": {
+          const bal = await client.getBalance();
+          response = {
+            status: bal ? "success" : "error",
+            result: bal || "Semua key gagal atau kuota habis.",
+          };
+          break;
+        }
+      }
+      return res.status(200).json({
+        status: response.status === "success",
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan server.",
+        error: error.message || "Unknown error",
+      });
+    }
+  },
+};

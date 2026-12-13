@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 async function RefinePrompt(prompt) {
   const url =
     "https://imagine-anything-backend-container.ll7be3d1enog6.eu-west-2.cs.amazonlightsail.com/api/refine-prompt/";
@@ -26,16 +24,24 @@ async function RefinePrompt(prompt) {
     console.error(error);
   }
 }
-async function handler(req, res) {
-  const { prompt } = req.method === "GET" ? req.query : req.body;
-  if (!prompt)
-    return res.status(400).json({
-      message: "No prompt provided",
+export default {
+  name: "txt2prompt-refine",
+  aliases: [],
+  description:
+    "Txt2prompt Refine (sumber: imagine-anything-backend-container.ll7be3d1enog6.eu-west-2.cs.amazonlightsail.com)",
+  category: "ai",
+  example: "/api/ai/txt2prompt/refine?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2prompt/refine",
+  async execute({ prompt, req, res }) {
+    if (!prompt)
+      return res.status(400).json({
+        message: "No prompt provided",
+      });
+    const result = await RefinePrompt(prompt);
+    return res.status(200).json({
+      result: typeof result === "object" ? result : result,
     });
-  const result = await RefinePrompt(prompt);
-  return res.status(200).json({
-    result: typeof result === "object" ? result : result,
-  });
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

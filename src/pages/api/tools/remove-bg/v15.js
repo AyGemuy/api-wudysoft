@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import * as cfg from "@/config/api";
@@ -106,23 +104,30 @@ class ApiHandler {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.imageUrl) {
-    return res.status(400).json({
-      error: "Paramenter 'imageUrl' is required",
-    });
-  }
-  try {
-    const api = new ApiHandler();
-    const result = await api.generate(params);
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("Error processing request:", error);
-    return res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "remove-bg-v15",
+  aliases: [],
+  description: "Remove Bg V15 (sumber: removebackground.dev)",
+  category: "tools",
+  example: "/api/tools/remove-bg/v15?imageUrl=https%3A%2F%2Fexample.com",
+  required: ["imageUrl"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/remove-bg/v15",
+  async execute({ req, res, ...params }) {
+    if (!params.imageUrl) {
+      return res.status(400).json({
+        error: "Paramenter 'imageUrl' is required",
+      });
+    }
+    try {
+      const api = new ApiHandler();
+      const result = await api.generate(params);
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("Error processing request:", error);
+      return res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

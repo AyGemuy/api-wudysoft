@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class QRTigerQRCodeGenerator {
   constructor() {
@@ -59,24 +57,31 @@ class QRTigerQRCodeGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const generator = new QRTigerQRCodeGenerator();
-  if (!params.data) {
-    return res.status(400).json({
-      error: "Data parameter is required",
-    });
-  }
-  try {
-    const result = await generator.generateQRCode(params);
-    res.setHeader("Content-Type", "image/png");
-    res.setHeader("Content-Disposition", 'inline; filename="qrcode.png"');
-    return res.status(200).send(result);
-  } catch (error) {
-    res.status(500).json({
-      error: "Failed to generate QR code",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "qr-v7",
+  aliases: [],
+  description: "Qr V7 (sumber: qrtiger.com)",
+  category: "maker",
+  example: "/api/maker/qr/v7?data=test",
+  required: ["data"],
+  methods: ["GET", "POST"],
+  path: "/api/maker/qr/v7",
+  async execute({ req, res, ...params }) {
+    const generator = new QRTigerQRCodeGenerator();
+    if (!params.data) {
+      return res.status(400).json({
+        error: "Data parameter is required",
+      });
+    }
+    try {
+      const result = await generator.generateQRCode(params);
+      res.setHeader("Content-Type", "image/png");
+      res.setHeader("Content-Disposition", 'inline; filename="qrcode.png"');
+      return res.status(200).send(result);
+    } catch (error) {
+      res.status(500).json({
+        error: "Failed to generate QR code",
+      });
+    }
+  },
+};

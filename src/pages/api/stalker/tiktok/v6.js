@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class TikTokCalculator {
   constructor() {
@@ -49,22 +47,29 @@ class TikTokCalculator {
     }
   }
 }
-async function handler(req, res) {
-  const { username } = req.method === "GET" ? req.query : req.body;
-  if (!username) {
-    return res.status(400).json({
-      error: "username is required",
-    });
-  }
-  try {
-    const calculator = new TikTokCalculator();
-    const result = await calculator.tiktokCalculator(username);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "tiktok-v6",
+  aliases: [],
+  description: "Tiktok V6 (sumber: tikcalculator.com)",
+  category: "stalker",
+  example: "/api/stalker/tiktok/v6?username=Wudysoft",
+  required: ["username"],
+  methods: ["GET", "POST"],
+  path: "/api/stalker/tiktok/v6",
+  async execute({ username, req, res }) {
+    if (!username) {
+      return res.status(400).json({
+        error: "username is required",
+      });
+    }
+    try {
+      const calculator = new TikTokCalculator();
+      const result = await calculator.tiktokCalculator(username);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

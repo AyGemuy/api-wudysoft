@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { CookieJar } from "tough-cookie";
@@ -229,22 +227,29 @@ class JadwalSholat {
     };
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.city) {
-    return res.status(400).json({
-      error: "Paramenter 'city' wajib diisi untuk action 'search'.",
-    });
-  }
-  try {
-    const api = new JadwalSholat();
-    const response = await api.search(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "jadwal-sholat-v5",
+  aliases: [],
+  description: "Jadwal Sholat V5 (sumber: jadwalsholat.arina.id)",
+  category: "info",
+  example: "/api/info/jadwal-sholat/v5?city=test",
+  required: ["city"],
+  methods: ["GET", "POST"],
+  path: "/api/info/jadwal-sholat/v5",
+  async execute({ req, res, ...params }) {
+    if (!params.city) {
+      return res.status(400).json({
+        error: "Paramenter 'city' wajib diisi untuk action 'search'.",
+      });
+    }
+    try {
+      const api = new JadwalSholat();
+      const response = await api.search(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

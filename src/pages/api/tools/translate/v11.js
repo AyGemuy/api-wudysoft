@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class TranslationService {
   constructor() {
@@ -172,23 +170,30 @@ class TranslationService {
     };
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.text) {
-    return res.status(400).json({
-      error: "Parameter 'text' diperlukan",
-    });
-  }
-  const api = new TranslationService();
-  try {
-    const data = await api.translate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "translate-v11",
+  aliases: [],
+  description: "Translate V11 (sumber: deeptranslate.ai)",
+  category: "tools",
+  example: "/api/tools/translate/v11?text=halo",
+  required: ["text"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/translate/v11",
+  async execute({ req, res, ...params }) {
+    if (!params.text) {
+      return res.status(400).json({
+        error: "Parameter 'text' diperlukan",
+      });
+    }
+    const api = new TranslationService();
+    try {
+      const data = await api.translate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

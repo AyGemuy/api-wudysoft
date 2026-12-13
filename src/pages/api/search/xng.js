@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class SearxNG {
   constructor(searxngInstanceUrl = "") {
@@ -42,25 +40,32 @@ class SearxNG {
     }
   }
 }
-async function handler(req, res) {
-  const { query } = req.method === "GET" ? req.query : req.body;
-  if (!query) {
-    return res.status(400).json({
-      error: "Missing required parameter: query",
-    });
-  }
-  const searx = new SearxNG();
-  try {
-    const results = await searx.search(query);
-    return res.status(200).json({
-      results: results,
-    });
-  } catch (error) {
-    console.error("Error:", error.message);
-    res.status(500).json({
-      error: "Failed to fetch search results",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "xng",
+  aliases: [],
+  description: "Xng (sumber: searx.space)",
+  category: "search",
+  example: "/api/search/xng?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/search/xng",
+  async execute({ query, req, res }) {
+    if (!query) {
+      return res.status(400).json({
+        error: "Missing required parameter: query",
+      });
+    }
+    const searx = new SearxNG();
+    try {
+      const results = await searx.search(query);
+      return res.status(200).json({
+        results: results,
+      });
+    } catch (error) {
+      console.error("Error:", error.message);
+      res.status(500).json({
+        error: "Failed to fetch search results",
+      });
+    }
+  },
+};

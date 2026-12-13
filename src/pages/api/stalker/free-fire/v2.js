@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import * as cfg from "@/config/api";
@@ -138,23 +136,31 @@ class FreeFireInfoScraper {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    if (!params.uid) {
-      return res.status(400).json({
-        error: "uid are required",
+export default {
+  name: "free-fire-v2",
+  aliases: [],
+  description: "Free Fire V2 (sumber: freefireinfo.in)",
+  category: "stalker",
+  example: "/api/stalker/free-fire/v2",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/stalker/free-fire/v2",
+  async execute({ req, res }) {
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      if (!params.uid) {
+        return res.status(400).json({
+          error: "uid are required",
+        });
+      }
+      const scraper = new FreeFireInfoScraper();
+      const response = await scraper.search(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        error: error.message || "Internal server error",
       });
     }
-    const scraper = new FreeFireInfoScraper();
-    const response = await scraper.search(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      error: error.message || "Internal server error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

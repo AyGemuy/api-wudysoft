@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { url as PROXY } from "@/config/proxy";
@@ -474,68 +472,77 @@ class SamehadakuScraper {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Paramenter 'action' wajib diisi. Contoh: ?action=home",
-    });
-  }
-  const api = new SamehadakuScraper();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.home();
-        break;
-      case "schedule":
-        response = await api.releaseSchedule(params);
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Paramenter 'query' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "detail":
-        if (!params.url) {
-          return res.status(400).json({
-            error: "Paramenter 'url' wajib diisi untuk action 'detail'.",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      case "download":
-        if (!params.url) {
-          return res.status(400).json({
-            error: "Paramenter 'url' wajib diisi untuk action 'download'.",
-          });
-        }
-        response = await api.download(params);
-        break;
-      case "stream":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Paramenter 'id' wajib diisi untuk action 'stream'.",
-          });
-        }
-        response = await api.stream(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'home', 'schedule', 'search', 'detail', 'stream', dan 'download'.`,
-        });
+export default {
+  name: "samehadaku-v3",
+  aliases: [],
+  description: "Samehadaku V3 (sumber: v1.samehadaku.how)",
+  category: "anime",
+  example: "/api/anime/samehadaku/v3?action=home",
+  required: ["action"],
+  optional: ["query", "url", "id"],
+  options: { action: ["home", "schedule", "search", "detail", "download", "stream"] },
+  methods: ["GET", "POST"],
+  path: "/api/anime/samehadaku/v3",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Paramenter 'action' wajib diisi. Contoh: ?action=home",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      ok: false,
-      error: error?.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new SamehadakuScraper();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.home();
+          break;
+        case "schedule":
+          response = await api.releaseSchedule(params);
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Paramenter 'query' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "detail":
+          if (!params.url) {
+            return res.status(400).json({
+              error: "Paramenter 'url' wajib diisi untuk action 'detail'.",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        case "download":
+          if (!params.url) {
+            return res.status(400).json({
+              error: "Paramenter 'url' wajib diisi untuk action 'download'.",
+            });
+          }
+          response = await api.download(params);
+          break;
+        case "stream":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Paramenter 'id' wajib diisi untuk action 'stream'.",
+            });
+          }
+          response = await api.stream(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'home', 'schedule', 'search', 'detail', 'stream', dan 'download'.`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        ok: false,
+        error: error?.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

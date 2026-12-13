@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import SpoofHead from "@/lib/spoof-head";
 class GazouLab {
@@ -119,53 +117,62 @@ class GazouLab {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Paramenter 'action' dibutuhkan.",
-    });
-  }
-  const api = new GazouLab();
-  try {
-    let response;
-    switch (action) {
-      case "replace_bg":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: "Paramenter 'imageUrl' dibutuhkan untuk action 'replace_bg'.",
-          });
-        }
-        response = await api.replace_bg(params);
-        return res.status(200).json(response);
-      case "remove_bg":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: "Paramenter 'imageUrl' dibutuhkan untuk action 'remove_bg'.",
-          });
-        }
-        response = await api.remove_bg(params);
-        return res.status(200).json(response);
-      case "upscale":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: "Paramenter 'imageUrl' dibutuhkan untuk action 'upscale'.",
-          });
-        }
-        response = await api.upscale(params);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung adalah 'replace_bg', 'remove_bg', dan 'upscale'.`,
-        });
+export default {
+  name: "gazoulab",
+  aliases: [],
+  description: "Gazoulab (sumber: gazoulab.com)",
+  category: "ai",
+  example: "/api/ai/gazoulab?action=replace_bg",
+  required: ["action"],
+  optional: ["imageUrl"],
+  options: { action: ["replace_bg", "remove_bg", "upscale"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/gazoulab",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Paramenter 'action' dibutuhkan.",
+      });
     }
-  } catch (error) {
-    console.error("API Error:", error);
-    const errorMessage = error.response?.data?.error || error.message || "Internal Server Error";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new GazouLab();
+    try {
+      let response;
+      switch (action) {
+        case "replace_bg":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: "Paramenter 'imageUrl' dibutuhkan untuk action 'replace_bg'.",
+            });
+          }
+          response = await api.replace_bg(params);
+          return res.status(200).json(response);
+        case "remove_bg":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: "Paramenter 'imageUrl' dibutuhkan untuk action 'remove_bg'.",
+            });
+          }
+          response = await api.remove_bg(params);
+          return res.status(200).json(response);
+        case "upscale":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: "Paramenter 'imageUrl' dibutuhkan untuk action 'upscale'.",
+            });
+          }
+          response = await api.upscale(params);
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung adalah 'replace_bg', 'remove_bg', dan 'upscale'.`,
+          });
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      const errorMessage = error.response?.data?.error || error.message || "Internal Server Error";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

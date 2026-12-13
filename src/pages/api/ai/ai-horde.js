@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class AiHorde {
   constructor({ apiKey = "0000000000" } = {}) {
@@ -122,50 +120,59 @@ class AiHorde {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required.",
-    });
-  }
-  const api = new AiHorde();
-  try {
-    let response;
-    switch (action) {
-      case "image":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt is required for image.",
-          });
-        }
-        response = await api.image(params);
-        return res.status(200).json(response);
-      case "chat":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt is required for chat.",
-          });
-        }
-        response = await api.chat(params);
-        return res.status(200).json(response);
-      case "models":
-        response = await api.models();
-        return res.status(200).json(response);
-      case "styles":
-        response = await api.styles();
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Supported actions are 'image', 'chat', 'models', and 'styles'.`,
-        });
+export default {
+  name: "ai-horde",
+  aliases: [],
+  description: "Ai Horde (sumber: aihorde.net)",
+  category: "ai",
+  example: "/api/ai/ai-horde?action=image",
+  required: ["action"],
+  optional: ["prompt"],
+  options: { action: ["image", "chat", "models", "styles"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/ai-horde",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action is required.",
+      });
     }
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new AiHorde();
+    try {
+      let response;
+      switch (action) {
+        case "image":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt is required for image.",
+            });
+          }
+          response = await api.image(params);
+          return res.status(200).json(response);
+        case "chat":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt is required for chat.",
+            });
+          }
+          response = await api.chat(params);
+          return res.status(200).json(response);
+        case "models":
+          response = await api.models();
+          return res.status(200).json(response);
+        case "styles":
+          response = await api.styles();
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Supported actions are 'image', 'chat', 'models', and 'styles'.`,
+          });
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

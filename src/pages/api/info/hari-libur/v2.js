@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 async function Calendar(year = new Date().getFullYear()) {
@@ -29,21 +27,29 @@ async function Calendar(year = new Date().getFullYear()) {
     return [];
   }
 }
-async function handler(req, res) {
-  const { year } = req.method === "GET" ? req.query : req.body;
-  if (year && isNaN(year)) {
-    return res.status(400).json({
-      message: "Paramenter tahun tidak valid.",
-    });
-  }
-  try {
-    const holidays = await Calendar(year || undefined);
-    return res.status(200).json(holidays);
-  } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "hari-libur-v2",
+  aliases: [],
+  description: "Hari Libur V2 (sumber: tanggalan.com)",
+  category: "info",
+  example: "/api/info/hari-libur/v2",
+  required: [],
+  optional: ["year"],
+  methods: ["GET", "POST"],
+  path: "/api/info/hari-libur/v2",
+  async execute({ year, req, res }) {
+    if (year && isNaN(year)) {
+      return res.status(400).json({
+        message: "Paramenter tahun tidak valid.",
+      });
+    }
+    try {
+      const holidays = await Calendar(year || undefined);
+      return res.status(200).json(holidays);
+    } catch (error) {
+      res.status(500).json({
+        message: error.message,
+      });
+    }
+  },
+};

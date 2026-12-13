@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class JFtechzoneClient {
   constructor() {
@@ -63,22 +61,29 @@ class JFtechzoneClient {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.title) {
-    return res.status(400).json({
-      error: "Title are required",
-    });
-  }
-  try {
-    const client = new JFtechzoneClient();
-    const response = await client.search(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "genprompt",
+  aliases: [],
+  description: "Genprompt (sumber: jftechzone.com)",
+  category: "ai",
+  example: "/api/ai/genprompt?title=test",
+  required: ["title"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/genprompt",
+  async execute({ req, res, ...params }) {
+    if (!params.title) {
+      return res.status(400).json({
+        error: "Title are required",
+      });
+    }
+    try {
+      const client = new JFtechzoneClient();
+      const response = await client.search(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

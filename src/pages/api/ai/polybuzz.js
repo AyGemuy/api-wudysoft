@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { wrapper } from "axios-cookiejar-support";
 import { CookieJar } from "tough-cookie";
@@ -92,43 +90,51 @@ class Polybuzz {
     }
   }
 }
-async function handler(req, res) {
-  const { action, prompt, ...params } = req.body;
-  const polybuzz = new Polybuzz();
-  try {
-    let result;
-    switch (action) {
-      case "search":
-        if (!params.query) {
+export default {
+  name: "polybuzz",
+  aliases: [],
+  description: "Polybuzz (sumber: api.polybuzz.ai)",
+  category: "ai",
+  example: "/api/ai/polybuzz",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/polybuzz",
+  async execute({ req, res }) {
+    const { action, prompt, ...params } = req.body;
+    const polybuzz = new Polybuzz();
+    try {
+      let result;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Missing required parameter: query",
+            });
+          }
+          result = await polybuzz.search(params);
+          break;
+        case "chat":
+          if (!prompt) {
+            return res.status(400).json({
+              error: "Missing required parameters: prompt",
+            });
+          }
+          params.speechText = prompt || params.speechText;
+          result = await polybuzz.chat(params);
+          break;
+        default:
           return res.status(400).json({
-            error: "Missing required parameter: query",
+            error: "Invalid action",
           });
-        }
-        result = await polybuzz.search(params);
-        break;
-      case "chat":
-        if (!prompt) {
-          return res.status(400).json({
-            error: "Missing required parameters: prompt",
-          });
-        }
-        params.speechText = prompt || params.speechText;
-        result = await polybuzz.chat(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action",
-        });
+      }
+      return res.status(200).json({
+        success: true,
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
     }
-    return res.status(200).json({
-      success: true,
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

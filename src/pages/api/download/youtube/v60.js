@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cx from "@/lib/encoder";
 class Ytmp3Converter {
   constructor() {
@@ -417,48 +415,57 @@ class Ytmp3Converter {
     }
   }
 }
-async function handler(req, res) {
-  const input = req.method === "GET" ? req.query : req.body;
-  const action = input.action || "download";
-  const params = {
-    ...input,
-  };
-  const client = new Ytmp3Converter();
-  try {
-    let result;
-    switch (action) {
-      case "download":
-        if (!params.url) {
-          return res.status(400).json({
-            error: `Missing required field: url (required for ${action})`,
+export default {
+  name: "youtube-v60",
+  aliases: [],
+  description: "Youtube V60 (sumber: ytmp3.as)",
+  category: "download",
+  example: "/api/download/youtube/v60",
+  required: [],
+  optional: ["action"],
+  options: { action: ["download", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/v60",
+  async execute({ req, res, ...input }) {
+    const action = input.action || "download";
+    const params = {
+      ...input,
+    };
+    const client = new Ytmp3Converter();
+    try {
+      let result;
+      switch (action) {
+        case "download":
+          if (!params.url) {
+            return res.status(400).json({
+              error: `Missing required field: url (required for ${action})`,
+            });
+          }
+          result = await client.download({
+            url: params.url,
+            format: params.format || "mp4",
           });
-        }
-        result = await client.download({
-          url: params.url,
-          format: params.format || "mp4",
-        });
-        break;
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: `Missing required field: task_id (required for ${action})`,
+          break;
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: `Missing required field: task_id (required for ${action})`,
+            });
+          }
+          result = await client.status({
+            task_id: params.task_id,
           });
-        }
-        result = await client.status({
-          task_id: params.task_id,
-        });
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: download | status`,
-        });
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: download | status`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

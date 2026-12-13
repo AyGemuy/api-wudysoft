@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { createHash, randomBytes } from "crypto";
 import FormData from "form-data";
@@ -555,18 +553,25 @@ class Picify {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const api = new Picify();
-  try {
-    const data = await api.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "picify",
+  aliases: [],
+  description: "Picify (sumber: api.picify.net)",
+  category: "ai",
+  example: "/api/ai/picify",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/picify",
+  async execute({ req, res, ...params }) {
+    const api = new Picify();
+    try {
+      const data = await api.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

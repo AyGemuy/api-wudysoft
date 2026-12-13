@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
@@ -105,35 +103,44 @@ class LyricsToSong {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const cuzi = new LyricsToSong();
-  try {
-    let result;
-    switch (action) {
-      case "lyrics":
-        result = await cuzi.getRandomLyrics();
-        break;
-      case "create":
-        result = await cuzi.create(params);
-        break;
-      case "status":
-        result = await cuzi.status(params);
-        break;
-      case "detail":
-        result = await cuzi.detail(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action. Use ?action=lyrics|create|status|detail",
-        });
+export default {
+  name: "music-v9",
+  aliases: [],
+  description: "Music V9 (sumber: cuzi.ai)",
+  category: "ai",
+  example: "/api/ai/music/v9",
+  required: [],
+  optional: ["action"],
+  options: { action: ["lyrics", "create", "status", "detail"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/v9",
+  async execute({ action, req, res, ...params }) {
+    const cuzi = new LyricsToSong();
+    try {
+      let result;
+      switch (action) {
+        case "lyrics":
+          result = await cuzi.getRandomLyrics();
+          break;
+        case "create":
+          result = await cuzi.create(params);
+          break;
+        case "status":
+          result = await cuzi.status(params);
+          break;
+        case "detail":
+          result = await cuzi.detail(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: "Invalid action. Use ?action=lyrics|create|status|detail",
+          });
+      }
+      return res.status(200).json(result);
+    } catch (err) {
+      return res.status(500).json({
+        error: err.message,
+      });
     }
-    return res.status(200).json(result);
-  } catch (err) {
-    return res.status(500).json({
-      error: err.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

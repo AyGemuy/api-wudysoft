@@ -1,56 +1,64 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-async function handler(req, res) {
-  try {
-    const {
-      url: img,
-      prompt = "Analyze this image in detail, including its main elements, style, composition, and any notable features.",
-    } = req.method === "GET" ? req.query : req.body;
-    if (!img) {
-      return res.status(400).json({
-        error: "Url tidak ditemukan",
-      });
-    }
-    let imgBase64, mimeType;
-    if (img.startsWith("http://") || img.startsWith("https://")) {
-      const response = await axios.get(img, {
-        responseType: "arraybuffer",
-      });
-      imgBase64 = Buffer.from(response.data, "binary").toString("base64");
-      mimeType = response.headers["content-type"];
-    } else {
-      return res.status(400).json({
-        error: "Hanya mendukung URL gambar",
-      });
-    }
-    const response = await axios.post(
-      "https://aiimageanalyzer.online/api/analyze",
-      {
-        image: `data:${mimeType};base64,${imgBase64}`,
-        prompt: prompt,
-      },
-      {
-        headers: {
-          "content-type": "application/json",
-          origin: "https://aiimageanalyzer.online",
-          referer: "https://aiimageanalyzer.online",
-          "user-agent": "Postify/1.0.0",
-        },
-        responseType: "text",
+export default {
+  name: "image-analyzer",
+  aliases: [],
+  description: "Image Analyzer (sumber: aiimageanalyzer.online)",
+  category: "ai",
+  example: "/api/ai/image/analyzer",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/image/analyzer",
+  async execute({ req, res }) {
+    try {
+      const {
+        url: img,
+        prompt = "Analyze this image in detail, including its main elements, style, composition, and any notable features.",
+      } = req.method === "GET" ? req.query : req.body;
+      if (!img) {
+        return res.status(400).json({
+          error: "Url tidak ditemukan",
+        });
       }
-    );
-    const result = parse(response.data);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    console.error("Error:", error.message);
-    return res.status(500).json({
-      error: "Terjadi kesalahan",
-    });
-  }
-}
+      let imgBase64, mimeType;
+      if (img.startsWith("http://") || img.startsWith("https://")) {
+        const response = await axios.get(img, {
+          responseType: "arraybuffer",
+        });
+        imgBase64 = Buffer.from(response.data, "binary").toString("base64");
+        mimeType = response.headers["content-type"];
+      } else {
+        return res.status(400).json({
+          error: "Hanya mendukung URL gambar",
+        });
+      }
+      const response = await axios.post(
+        "https://aiimageanalyzer.online/api/analyze",
+        {
+          image: `data:${mimeType};base64,${imgBase64}`,
+          prompt: prompt,
+        },
+        {
+          headers: {
+            "content-type": "application/json",
+            origin: "https://aiimageanalyzer.online",
+            referer: "https://aiimageanalyzer.online",
+            "user-agent": "Postify/1.0.0",
+          },
+          responseType: "text",
+        }
+      );
+      const result = parse(response.data);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      console.error("Error:", error.message);
+      return res.status(500).json({
+        error: "Terjadi kesalahan",
+      });
+    }
+  },
+};
 
 function parse(data) {
   let result = "";
@@ -68,5 +76,3 @@ function parse(data) {
   });
   return result.trim();
 }
-
-export default lg.wrap(rl.limit(handler));

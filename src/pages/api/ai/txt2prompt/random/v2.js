@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 class GetimgAI {
   async getRandomPrompt() {
     try {
@@ -22,17 +20,25 @@ class GetimgAI {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const getimgAI = new GetimgAI();
-    const data = await getimgAI.getRandomPrompt();
-    return res.status(200).json(data);
-  } catch (error) {
-    return res.status(500).json({
-      error: "Internal Server Error",
-      details: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "txt2prompt-random-v2",
+  aliases: [],
+  description: "Txt2prompt Random V2 (sumber: getimg.ai)",
+  category: "ai",
+  example: "/api/ai/txt2prompt/random/v2",
+  required: [],
+  methods: ["GET"],
+  path: "/api/ai/txt2prompt/random/v2",
+  async execute({ req, res }) {
+    try {
+      const getimgAI = new GetimgAI();
+      const data = await getimgAI.getRandomPrompt();
+      return res.status(200).json(data);
+    } catch (error) {
+      return res.status(500).json({
+        error: "Internal Server Error",
+        details: error.message,
+      });
+    }
+  },
+};

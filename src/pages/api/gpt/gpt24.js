@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class GPT24Handler {
   constructor() {
@@ -89,38 +87,46 @@ class GPT24Handler {
     }
   }
 }
-async function handler(req, res) {
-  const { action, prompt, question, imageUrl, model } = req.query;
-  if (!action || !prompt || !question) {
-    return res.status(400).json({
-      error: "Missing required parameters: action, prompt, or question",
-    });
-  }
-  const gptHandler = new GPT24Handler();
-  try {
-    let result;
-    if (action === "chat") {
-      result = await gptHandler.chat(prompt, question, model);
-    } else if (action === "image") {
-      if (!imageUrl) {
-        return res.status(400).json({
-          error: "Missing required parameter: imageUrl for action=image",
-        });
-      }
-      result = await gptHandler.chatWithImage(prompt, question, imageUrl, model);
-    } else {
+export default {
+  name: "gpt24",
+  aliases: [],
+  description: "Gpt24 (sumber: gpt24-ecru.vercel.app)",
+  category: "gpt",
+  example: "/api/gpt/gpt24?action=test&prompt=halo&question=halo",
+  required: ["action", "prompt", "question"],
+  methods: ["GET"],
+  path: "/api/gpt/gpt24",
+  async execute({ req, res }) {
+    const { action, prompt, question, imageUrl, model } = req.query;
+    if (!action || !prompt || !question) {
       return res.status(400).json({
-        error: 'Invalid action. Use "chat" or "image"',
+        error: "Missing required parameters: action, prompt, or question",
       });
     }
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const gptHandler = new GPT24Handler();
+    try {
+      let result;
+      if (action === "chat") {
+        result = await gptHandler.chat(prompt, question, model);
+      } else if (action === "image") {
+        if (!imageUrl) {
+          return res.status(400).json({
+            error: "Missing required parameter: imageUrl for action=image",
+          });
+        }
+        result = await gptHandler.chatWithImage(prompt, question, imageUrl, model);
+      } else {
+        return res.status(400).json({
+          error: 'Invalid action. Use "chat" or "image"',
+        });
+      }
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

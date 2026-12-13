@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
@@ -118,29 +116,37 @@ class BagusPulsaService {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...body } = req.method === "POST" ? req.body : req.query;
-  const api = new BagusPulsaService();
-  try {
-    let result;
-    switch (action) {
-      case "create":
-        result = await api.orderPulsa(body);
-        break;
-      case "check":
-        result = await api.checkTransaction(body);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action",
-        });
+export default {
+  name: "v3",
+  aliases: [],
+  description: "V3 (sumber: baguspulsa.com)",
+  category: "top-up",
+  example: "/api/top-up/v3",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/top-up/v3",
+  async execute({ req, res }) {
+    const { action, ...body } = req.method === "POST" ? req.body : req.query;
+    const api = new BagusPulsaService();
+    try {
+      let result;
+      switch (action) {
+        case "create":
+          result = await api.orderPulsa(body);
+          break;
+        case "check":
+          result = await api.checkTransaction(body);
+          break;
+        default:
+          return res.status(400).json({
+            error: "Invalid action",
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

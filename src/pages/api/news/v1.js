@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const sourceMap = {
   tribun: {
@@ -48,21 +46,29 @@ class NewsAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { news, type, slug } = req.method === "GET" ? req.query : req.body;
-  if (!news || !type)
-    return res.status(400).json({
-      error: 'Paramenter "news" dan "type" diperlukan',
-    });
-  try {
-    const api = new NewsAPI(news, type, slug);
-    const data = await api.getData();
-    return res.status(200).json(data);
-  } catch (err) {
-    res.status(500).json({
-      error: err.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "v1",
+  aliases: [],
+  description: "V1 (sumber: scraping-berita.vercel.app)",
+  category: "news",
+  example: "/api/news/v1?news=test&type=test",
+  required: ["news", "type"],
+  optional: ["slug"],
+  methods: ["GET", "POST"],
+  path: "/api/news/v1",
+  async execute({ news, type, slug, req, res }) {
+    if (!news || !type)
+      return res.status(400).json({
+        error: 'Paramenter "news" dan "type" diperlukan',
+      });
+    try {
+      const api = new NewsAPI(news, type, slug);
+      const data = await api.getData();
+      return res.status(200).json(data);
+    } catch (err) {
+      res.status(500).json({
+        error: err.message,
+      });
+    }
+  },
+};

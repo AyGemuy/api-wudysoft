@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class VideoDownloader {
@@ -120,21 +118,29 @@ class VideoDownloader {
     };
   }
 }
-async function handler(req, res) {
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    if (!params.url)
-      return res.status(400).json({
-        error: "No URL",
+export default {
+  name: "youtube-v38",
+  aliases: [],
+  description: "Youtube V38 (sumber: api5.apiapi.lat)",
+  category: "download",
+  example: "/api/download/youtube/v38",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/v38",
+  async execute({ req, res }) {
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      if (!params.url)
+        return res.status(400).json({
+          error: "No URL",
+        });
+      const downloader = new VideoDownloader();
+      const result = await downloader.downloadVideo(params);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
-    const downloader = new VideoDownloader();
-    const result = await downloader.downloadVideo(params);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    }
+  },
+};

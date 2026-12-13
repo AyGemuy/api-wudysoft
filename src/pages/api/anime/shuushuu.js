@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 const shuuShuu = async () => {
   try {
@@ -37,19 +35,27 @@ const shuuShuu = async () => {
     throw error;
   }
 };
-async function handler(req, res) {
-  try {
-    const result = await shuuShuu();
-    if (!result)
-      return res.status(404).json({
-        error: "No image threads found",
+export default {
+  name: "shuushuu",
+  aliases: [],
+  description: "Shuushuu (sumber: e-shuushuu.net)",
+  category: "anime",
+  example: "/api/anime/shuushuu",
+  required: [],
+  methods: ["GET"],
+  path: "/api/anime/shuushuu",
+  async execute({ req, res }) {
+    try {
+      const result = await shuuShuu();
+      if (!result)
+        return res.status(404).json({
+          error: "No image threads found",
+        });
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    }
+  },
+};

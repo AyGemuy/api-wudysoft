@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const API_URL = "https://pastebin.com/api/api_post.php";
 const API_KEY = "_L_ZkBp7K3aZMY7z4ombPIztLxITOOpD";
@@ -24,24 +22,32 @@ async function createPaste({ title = "", content }) {
     raw: rawUrl,
   };
 }
-async function handler(req, res) {
-  const { title, content } = req.method === "POST" ? req.body : req.query;
-  if (!content)
-    return res.status(400).json({
-      error: "Content is required",
-    });
-  try {
-    const result = await createPaste({
-      title: title,
-      content: content,
-    });
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("Error:", error);
-    return res.status(500).json({
-      error: "Failed to create paste",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "paste-v3",
+  aliases: [],
+  description: "Paste V3 (sumber: pastebin.com)",
+  category: "tools",
+  example: "/api/tools/paste/v3?content=halo",
+  required: ["content"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/paste/v3",
+  async execute({ req, res }) {
+    const { title, content } = req.method === "POST" ? req.body : req.query;
+    if (!content)
+      return res.status(400).json({
+        error: "Content is required",
+      });
+    try {
+      const result = await createPaste({
+        title: title,
+        content: content,
+      });
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("Error:", error);
+      return res.status(500).json({
+        error: "Failed to create paste",
+      });
+    }
+  },
+};

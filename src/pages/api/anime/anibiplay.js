@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class AnibiPlay {
@@ -567,101 +565,122 @@ class AnibiPlay {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = [
-    "quick_search",
-    "anime_list",
-    "anime_detail",
-    "anime_stream",
-    "manga_list",
-    "manga_detail",
-    "manga_read",
-    "novel_list",
-    "novel_detail",
-    "novel_read",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      result: {
-        error: "Parameter 'action' wajib diisi.",
-        available_actions: validActions,
-        usage: {
-          method: "GET / POST",
-          examples: [
-            "/?action=quick_search&query=One",
-            "/?action=anime_list&page=1&query=One",
-            "/?action=anime_detail&slug=shimoneta-to-iu-gainen-ga-sonzai-shinai-taikutsu-na-sekai",
-            "/?action=anime_stream&slug=shimoneta-to-iu-gainen-ga-sonzai-shinai-taikutsu-na-sekai&episode=1",
-            "/?action=manga_list&page=1&query=Shi",
-            "/?action=manga_detail&slug=shijou-saikyou-no-mahou-kenshi-f-rank-boukensha-ni-tensei-surushijou-saikyou-no-mahou-kenshi-f-rank-boukensha-ni-tensei-suru",
-            "/?action=manga_read&slug=shijou-saikyou-no-mahou-kenshi-f-rank-boukensha-ni-tensei-surushijou-saikyou-no-mahou-kenshi-f-rank-boukensha-ni-tensei-suru&chapter=148",
-            "/?action=novel_list&page=1&query=Bin",
-            "/?action=novel_detail&slug=master-pedang-dengan-bintang",
-            "/?action=novel_read&slug=master-pedang-dengan-bintang&chapter=chapter-281",
-          ],
-        },
-      },
-    });
-  }
-  const api = new AnibiPlay();
-  try {
-    let resultData;
-    switch (action) {
-      case "quick_search":
-        resultData = await api.quickSearch(params);
-        break;
-      case "anime_list":
-        resultData = await api.animeList(params);
-        break;
-      case "anime_detail":
-        resultData = await api.animeDetail(params);
-        break;
-      case "anime_stream":
-        resultData = await api.animeStream(params);
-        break;
-      case "manga_list":
-        resultData = await api.mangaList(params);
-        break;
-      case "manga_detail":
-        resultData = await api.mangaDetail(params);
-        break;
-      case "manga_read":
-        resultData = await api.mangaRead(params);
-        break;
-      case "novel_list":
-        resultData = await api.novelList(params);
-        break;
-      case "novel_detail":
-        resultData = await api.novelDetail(params);
-        break;
-      case "novel_read":
-        resultData = await api.novelRead(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          result: {
-            error: `Action '${action}' tidak valid.`,
-            valid_actions: validActions,
+export default {
+  name: "anibiplay",
+  aliases: [],
+  description: "Anibiplay (sumber: anibiplay.net)",
+  category: "anime",
+  example: "/api/anime/anibiplay?action=quick_search",
+  required: ["action"],
+  options: {
+    action: [
+      "quick_search",
+      "anime_list",
+      "anime_detail",
+      "anime_stream",
+      "manga_list",
+      "manga_detail",
+      "manga_read",
+      "novel_list",
+      "novel_detail",
+      "novel_read",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/anime/anibiplay",
+  async execute({ action, req, res, ...params }) {
+    const validActions = [
+      "quick_search",
+      "anime_list",
+      "anime_detail",
+      "anime_stream",
+      "manga_list",
+      "manga_detail",
+      "manga_read",
+      "novel_list",
+      "novel_detail",
+      "novel_read",
+    ];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        result: {
+          error: "Parameter 'action' wajib diisi.",
+          available_actions: validActions,
+          usage: {
+            method: "GET / POST",
+            examples: [
+              "/?action=quick_search&query=One",
+              "/?action=anime_list&page=1&query=One",
+              "/?action=anime_detail&slug=shimoneta-to-iu-gainen-ga-sonzai-shinai-taikutsu-na-sekai",
+              "/?action=anime_stream&slug=shimoneta-to-iu-gainen-ga-sonzai-shinai-taikutsu-na-sekai&episode=1",
+              "/?action=manga_list&page=1&query=Shi",
+              "/?action=manga_detail&slug=shijou-saikyou-no-mahou-kenshi-f-rank-boukensha-ni-tensei-surushijou-saikyou-no-mahou-kenshi-f-rank-boukensha-ni-tensei-suru",
+              "/?action=manga_read&slug=shijou-saikyou-no-mahou-kenshi-f-rank-boukensha-ni-tensei-surushijou-saikyou-no-mahou-kenshi-f-rank-boukensha-ni-tensei-suru&chapter=148",
+              "/?action=novel_list&page=1&query=Bin",
+              "/?action=novel_detail&slug=master-pedang-dengan-bintang",
+              "/?action=novel_read&slug=master-pedang-dengan-bintang&chapter=chapter-281",
+            ],
           },
-        });
+        },
+      });
     }
-    return res.status(200).json({
-      status: true,
-      result: resultData,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      result: {
-        message: "Terjadi kesalahan pada parser AnibiPlay.",
-        error: error.message || "Unknown Error",
-      },
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new AnibiPlay();
+    try {
+      let resultData;
+      switch (action) {
+        case "quick_search":
+          resultData = await api.quickSearch(params);
+          break;
+        case "anime_list":
+          resultData = await api.animeList(params);
+          break;
+        case "anime_detail":
+          resultData = await api.animeDetail(params);
+          break;
+        case "anime_stream":
+          resultData = await api.animeStream(params);
+          break;
+        case "manga_list":
+          resultData = await api.mangaList(params);
+          break;
+        case "manga_detail":
+          resultData = await api.mangaDetail(params);
+          break;
+        case "manga_read":
+          resultData = await api.mangaRead(params);
+          break;
+        case "novel_list":
+          resultData = await api.novelList(params);
+          break;
+        case "novel_detail":
+          resultData = await api.novelDetail(params);
+          break;
+        case "novel_read":
+          resultData = await api.novelRead(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            result: {
+              error: `Action '${action}' tidak valid.`,
+              valid_actions: validActions,
+            },
+          });
+      }
+      return res.status(200).json({
+        status: true,
+        result: resultData,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        result: {
+          message: "Terjadi kesalahan pada parser AnibiPlay.",
+          error: error.message || "Unknown Error",
+        },
+      });
+    }
+  },
+};

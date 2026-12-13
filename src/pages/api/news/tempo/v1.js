@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const URL_TM = "https://api-tm.tempo.co";
 const URL_API = "https://api.tempo.co";
@@ -746,291 +744,345 @@ const VALID_ACTIONS = [
   "privasi",
   "syarat",
 ];
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: VALID_ACTIONS,
-      usage: {
-        method: "GET / POST",
-        example: "/api/news/tempo/v1?action=cari&q=kpk",
-      },
-    });
-  }
-  if (!VALID_ACTIONS.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: VALID_ACTIONS,
-    });
-  }
-  const t = new TempoApi();
-  try {
-    let data;
-    switch (action) {
-      case "home":
-        data = await t.home();
-        break;
-      case "kanal_topbar":
-        data = await t.kanal_topbar();
-        break;
-      case "foto_list":
-        data = await t.foto_list();
-        break;
-      case "video_list":
-        data = await t.video_list();
-        break;
-      case "podcast_list":
-        data = await t.podcast_list();
-        break;
-      case "manfaat":
-        data = await t.manfaat();
-        break;
-      case "paket":
-        data = await t.paket();
-        break;
-      case "plus_home":
-        data = await t.plus_home();
-        break;
-      case "koran_home":
-        data = await t.koran_home();
-        break;
-      case "majalah":
-        data = await t.majalah();
-        break;
-      case "privasi":
-        data = await t.privasi();
-        break;
-      case "syarat":
-        data = await t.syarat();
-        break;
-      case "kanal_home":
-        data = await t.kanal_home(params);
-        break;
-      case "kanal":
-        data = await t.kanal(params);
-        break;
-      case "kanal_menu":
-        data = await t.kanal_menu(params);
-        break;
-      case "indeks":
-        data = await t.indeks(params);
-        break;
-      case "populer":
-        data = await t.populer(params);
-        break;
-      case "reporter":
-        data = await t.reporter(params);
-        break;
-      case "edisi_latest":
-        data = await t.edisi_latest(params);
-        break;
-      case "edisi_list":
-        data = await t.edisi_list(params);
-        break;
-      case "edisi_home":
-        data = await t.edisi_home(params);
-        break;
-      case "edisi_home2":
-        data = await t.edisi_home2(params);
-        break;
-      case "edisi_editor":
-        data = await t.edisi_editor(params);
-        break;
-      case "cari":
-        if (!params.q)
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'q' wajib diisi untuk action 'cari'.",
-            example: "/api/news/tempo/v1?action=cari&q=kpk&kanal=pemilu",
-          });
-        data = await t.cari(params);
-        break;
-      case "edisi_cari":
-        if (!params.q)
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'q' wajib diisi untuk action 'edisi_cari'.",
-            example: "/api/news/tempo/v1?action=edisi_cari&type=koran&q=kpk",
-          });
-        data = await t.edisi_cari(params);
-        break;
-      case "tag":
-        if (!params.tag)
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'tag' wajib diisi untuk action 'tag'.",
-            example: "/api/news/tempo/v1?action=tag&tag=kpk",
-          });
-        data = await t.tag(params);
-        break;
-      case "edisi_tag":
-        if (!params.tag)
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'tag' wajib diisi untuk action 'edisi_tag'.",
-            example: "/api/news/tempo/v1?action=edisi_tag&type=koran&tag=kpk",
-          });
-        data = await t.edisi_tag(params);
-        break;
-      case "artikel":
-        if (!params.id)
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi untuk action 'artikel'.",
-            example: "/api/news/tempo/v1?action=artikel&id=1947946&page=artikel",
-          });
-        data = await t.artikel(params);
-        break;
-      case "foto":
-        if (!params.id)
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi untuk action 'foto'.",
-            example: "/api/news/tempo/v1?action=foto&id=1",
-          });
-        data = await t.foto(params);
-        break;
-      case "video":
-        if (!params.id)
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi untuk action 'video'.",
-            example: "/api/news/tempo/v1?action=video&id=1",
-          });
-        data = await t.video(params);
-        break;
-      case "podcast":
-        if (!params.id)
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi untuk action 'podcast'.",
-            example: "/api/news/tempo/v1?action=podcast&id=1",
-          });
-        data = await t.podcast(params);
-        break;
-      case "kanal_sub":
-        if (!params.kanal_name || !params.sub_kanal)
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'kanal_name' dan 'sub_kanal' wajib diisi untuk action 'kanal_sub'.",
-            example: "/api/news/tempo/v1?action=kanal_sub&kanal_name=nasional&sub_kanal=hukum",
-          });
-        data = await t.kanal_sub(params);
-        break;
-      case "subkanal":
-        if (!params.sub_kanal)
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'sub_kanal' wajib diisi untuk action 'subkanal'.",
-            example: "/api/news/tempo/v1?action=subkanal&sub_kanal=hukum",
-          });
-        data = await t.subkanal(params);
-        break;
-      case "koran_rubrik":
-        if (!params.id_edition)
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id_edition' wajib diisi untuk action 'koran_rubrik'.",
-            example: "/api/news/tempo/v1?action=koran_rubrik&id_edition=1&kanal=nasional",
-          });
-        data = await t.koran_rubrik(params);
-        break;
-      case "koran_detail":
-        if (!params.id_edition)
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id_edition' wajib diisi untuk action 'koran_detail'.",
-            example: "/api/news/tempo/v1?action=koran_detail&id_edition=1",
-          });
-        data = await t.koran_detail(params);
-        break;
-      case "edisi_detail":
-        if (!params.type || !params.id_edition)
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'type' dan 'id_edition' wajib diisi untuk action 'edisi_detail'.",
-            example: "/api/news/tempo/v1?action=edisi_detail&type=koran&id_edition=1",
-          });
-        data = await t.edisi_detail(params);
-        break;
-      case "edisi_detail2":
-        if (!params.type || !params.id_edition)
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'type' dan 'id_edition' wajib diisi untuk action 'edisi_detail2'.",
-            example: "/api/news/tempo/v1?action=edisi_detail2&type=koran&id_edition=1",
-          });
-        data = await t.edisi_detail2(params);
-        break;
-      case "edisi_rubrik":
-        if (!params.type || !params.id_edition || !params.rubrik)
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'type', 'id_edition', dan 'rubrik' wajib diisi untuk action 'edisi_rubrik'.",
-            example: "/api/news/tempo/v1?action=edisi_rubrik&type=koran&id_edition=1&rubrik=nasional",
-          });
-        data = await t.edisi_rubrik(params);
-        break;
-      case "edisi_rubrik_related":
-        if (!params.type || !params.alias_rubrik || !params.id_edition)
-          return res.status(400).json({
-            status: false,
-            error:
-              "Parameter 'type', 'alias_rubrik', dan 'id_edition' wajib diisi untuk action 'edisi_rubrik_related'.",
-            example: "/api/news/tempo/v1?action=edisi_rubrik_related&type=koran&alias_rubrik=nasional&id_edition=1",
-          });
-        data = await t.edisi_rubrik_related(params);
-        break;
-      case "edisi_kanal":
-        if (!params.edition || !params.kanal)
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'edition' dan 'kanal' wajib diisi untuk action 'edisi_kanal'.",
-            example: "/api/news/tempo/v1?action=edisi_kanal&edition=koran&kanal=nasional",
-          });
-        data = await t.edisi_kanal(params);
-        break;
-      case "edisi_artikel":
-        if (!params.type || !params.id_article)
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'type' dan 'id_article' wajib diisi untuk action 'edisi_artikel'.",
-            example: "/api/news/tempo/v1?action=edisi_artikel&type=koran&id_article=1",
-          });
-        data = await t.edisi_artikel(params);
-        break;
-      case "edisi_by_date":
-        if (!params.type || !params.month || !params.year)
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'type', 'month', dan 'year' wajib diisi untuk action 'edisi_by_date'.",
-            example: "/api/news/tempo/v1?action=edisi_by_date&type=koran&month=02&year=2026",
-          });
-        data = await t.edisi_by_date(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak dikenali: '${action}'.`,
-          valid_actions: VALID_ACTIONS,
-        });
+export default {
+  name: "tempo-v1",
+  aliases: [],
+  description: "Tempo V1 (sumber: api-tm.tempo.co)",
+  category: "news",
+  example: "/api/news/tempo/v1?action=home",
+  required: ["action"],
+  optional: [
+    "q",
+    "tag",
+    "id",
+    "kanal_name",
+    "sub_kanal",
+    "id_edition",
+    "type",
+    "rubrik",
+    "alias_rubrik",
+    "edition",
+    "kanal",
+    "id_article",
+    "month",
+    "year",
+  ],
+  options: {
+    action: [
+      "home",
+      "kanal_topbar",
+      "foto_list",
+      "video_list",
+      "podcast_list",
+      "manfaat",
+      "paket",
+      "plus_home",
+      "koran_home",
+      "majalah",
+      "privasi",
+      "syarat",
+      "kanal_home",
+      "kanal",
+      "kanal_menu",
+      "indeks",
+      "populer",
+      "reporter",
+      "edisi_latest",
+      "edisi_list",
+      "edisi_home",
+      "edisi_home2",
+      "edisi_editor",
+      "cari",
+      "edisi_cari",
+      "tag",
+      "edisi_tag",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/news/tempo/v1",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: VALID_ACTIONS,
+        usage: {
+          method: "GET / POST",
+          example: "/api/news/tempo/v1?action=cari&q=kpk",
+        },
+      });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...data,
-    });
-  } catch (error) {
-    console.error(`[FATAL] action='${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!VALID_ACTIONS.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: VALID_ACTIONS,
+      });
+    }
+    const t = new TempoApi();
+    try {
+      let data;
+      switch (action) {
+        case "home":
+          data = await t.home();
+          break;
+        case "kanal_topbar":
+          data = await t.kanal_topbar();
+          break;
+        case "foto_list":
+          data = await t.foto_list();
+          break;
+        case "video_list":
+          data = await t.video_list();
+          break;
+        case "podcast_list":
+          data = await t.podcast_list();
+          break;
+        case "manfaat":
+          data = await t.manfaat();
+          break;
+        case "paket":
+          data = await t.paket();
+          break;
+        case "plus_home":
+          data = await t.plus_home();
+          break;
+        case "koran_home":
+          data = await t.koran_home();
+          break;
+        case "majalah":
+          data = await t.majalah();
+          break;
+        case "privasi":
+          data = await t.privasi();
+          break;
+        case "syarat":
+          data = await t.syarat();
+          break;
+        case "kanal_home":
+          data = await t.kanal_home(params);
+          break;
+        case "kanal":
+          data = await t.kanal(params);
+          break;
+        case "kanal_menu":
+          data = await t.kanal_menu(params);
+          break;
+        case "indeks":
+          data = await t.indeks(params);
+          break;
+        case "populer":
+          data = await t.populer(params);
+          break;
+        case "reporter":
+          data = await t.reporter(params);
+          break;
+        case "edisi_latest":
+          data = await t.edisi_latest(params);
+          break;
+        case "edisi_list":
+          data = await t.edisi_list(params);
+          break;
+        case "edisi_home":
+          data = await t.edisi_home(params);
+          break;
+        case "edisi_home2":
+          data = await t.edisi_home2(params);
+          break;
+        case "edisi_editor":
+          data = await t.edisi_editor(params);
+          break;
+        case "cari":
+          if (!params.q)
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'q' wajib diisi untuk action 'cari'.",
+              example: "/api/news/tempo/v1?action=cari&q=kpk&kanal=pemilu",
+            });
+          data = await t.cari(params);
+          break;
+        case "edisi_cari":
+          if (!params.q)
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'q' wajib diisi untuk action 'edisi_cari'.",
+              example: "/api/news/tempo/v1?action=edisi_cari&type=koran&q=kpk",
+            });
+          data = await t.edisi_cari(params);
+          break;
+        case "tag":
+          if (!params.tag)
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'tag' wajib diisi untuk action 'tag'.",
+              example: "/api/news/tempo/v1?action=tag&tag=kpk",
+            });
+          data = await t.tag(params);
+          break;
+        case "edisi_tag":
+          if (!params.tag)
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'tag' wajib diisi untuk action 'edisi_tag'.",
+              example: "/api/news/tempo/v1?action=edisi_tag&type=koran&tag=kpk",
+            });
+          data = await t.edisi_tag(params);
+          break;
+        case "artikel":
+          if (!params.id)
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi untuk action 'artikel'.",
+              example: "/api/news/tempo/v1?action=artikel&id=1947946&page=artikel",
+            });
+          data = await t.artikel(params);
+          break;
+        case "foto":
+          if (!params.id)
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi untuk action 'foto'.",
+              example: "/api/news/tempo/v1?action=foto&id=1",
+            });
+          data = await t.foto(params);
+          break;
+        case "video":
+          if (!params.id)
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi untuk action 'video'.",
+              example: "/api/news/tempo/v1?action=video&id=1",
+            });
+          data = await t.video(params);
+          break;
+        case "podcast":
+          if (!params.id)
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi untuk action 'podcast'.",
+              example: "/api/news/tempo/v1?action=podcast&id=1",
+            });
+          data = await t.podcast(params);
+          break;
+        case "kanal_sub":
+          if (!params.kanal_name || !params.sub_kanal)
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'kanal_name' dan 'sub_kanal' wajib diisi untuk action 'kanal_sub'.",
+              example: "/api/news/tempo/v1?action=kanal_sub&kanal_name=nasional&sub_kanal=hukum",
+            });
+          data = await t.kanal_sub(params);
+          break;
+        case "subkanal":
+          if (!params.sub_kanal)
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'sub_kanal' wajib diisi untuk action 'subkanal'.",
+              example: "/api/news/tempo/v1?action=subkanal&sub_kanal=hukum",
+            });
+          data = await t.subkanal(params);
+          break;
+        case "koran_rubrik":
+          if (!params.id_edition)
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id_edition' wajib diisi untuk action 'koran_rubrik'.",
+              example: "/api/news/tempo/v1?action=koran_rubrik&id_edition=1&kanal=nasional",
+            });
+          data = await t.koran_rubrik(params);
+          break;
+        case "koran_detail":
+          if (!params.id_edition)
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id_edition' wajib diisi untuk action 'koran_detail'.",
+              example: "/api/news/tempo/v1?action=koran_detail&id_edition=1",
+            });
+          data = await t.koran_detail(params);
+          break;
+        case "edisi_detail":
+          if (!params.type || !params.id_edition)
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'type' dan 'id_edition' wajib diisi untuk action 'edisi_detail'.",
+              example: "/api/news/tempo/v1?action=edisi_detail&type=koran&id_edition=1",
+            });
+          data = await t.edisi_detail(params);
+          break;
+        case "edisi_detail2":
+          if (!params.type || !params.id_edition)
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'type' dan 'id_edition' wajib diisi untuk action 'edisi_detail2'.",
+              example: "/api/news/tempo/v1?action=edisi_detail2&type=koran&id_edition=1",
+            });
+          data = await t.edisi_detail2(params);
+          break;
+        case "edisi_rubrik":
+          if (!params.type || !params.id_edition || !params.rubrik)
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'type', 'id_edition', dan 'rubrik' wajib diisi untuk action 'edisi_rubrik'.",
+              example: "/api/news/tempo/v1?action=edisi_rubrik&type=koran&id_edition=1&rubrik=nasional",
+            });
+          data = await t.edisi_rubrik(params);
+          break;
+        case "edisi_rubrik_related":
+          if (!params.type || !params.alias_rubrik || !params.id_edition)
+            return res.status(400).json({
+              status: false,
+              error:
+                "Parameter 'type', 'alias_rubrik', dan 'id_edition' wajib diisi untuk action 'edisi_rubrik_related'.",
+              example: "/api/news/tempo/v1?action=edisi_rubrik_related&type=koran&alias_rubrik=nasional&id_edition=1",
+            });
+          data = await t.edisi_rubrik_related(params);
+          break;
+        case "edisi_kanal":
+          if (!params.edition || !params.kanal)
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'edition' dan 'kanal' wajib diisi untuk action 'edisi_kanal'.",
+              example: "/api/news/tempo/v1?action=edisi_kanal&edition=koran&kanal=nasional",
+            });
+          data = await t.edisi_kanal(params);
+          break;
+        case "edisi_artikel":
+          if (!params.type || !params.id_article)
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'type' dan 'id_article' wajib diisi untuk action 'edisi_artikel'.",
+              example: "/api/news/tempo/v1?action=edisi_artikel&type=koran&id_article=1",
+            });
+          data = await t.edisi_artikel(params);
+          break;
+        case "edisi_by_date":
+          if (!params.type || !params.month || !params.year)
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'type', 'month', dan 'year' wajib diisi untuk action 'edisi_by_date'.",
+              example: "/api/news/tempo/v1?action=edisi_by_date&type=koran&month=02&year=2026",
+            });
+          data = await t.edisi_by_date(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak dikenali: '${action}'.`,
+            valid_actions: VALID_ACTIONS,
+          });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...data,
+      });
+    } catch (error) {
+      console.error(`[FATAL] action='${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

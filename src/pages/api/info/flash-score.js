@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class SportsDataFetcher {
   constructor() {
@@ -156,43 +154,52 @@ class SportsDataFetcher {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "feed | detail",
-      },
-    });
-  }
-  const dataFetcher = new SportsDataFetcher();
-  try {
-    let result;
-    switch (action) {
-      case "feed":
-        result = await dataFetcher.feed(params);
-        break;
-      case "detail":
-        if (!params.id) {
-          return res.status(400).json({
-            error: `Missing required field: id (required for ${action})`,
-          });
-        }
-        result = await dataFetcher.detail(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: feed | detail`,
-        });
+export default {
+  name: "flash-score",
+  aliases: [],
+  description: "Flash Score (sumber: global.flashscore.ninja)",
+  category: "info",
+  example: "/api/info/flash-score?action=feed",
+  required: ["action"],
+  optional: ["id"],
+  options: { action: ["feed", "detail"] },
+  methods: ["GET", "POST"],
+  path: "/api/info/flash-score",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "feed | detail",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const dataFetcher = new SportsDataFetcher();
+    try {
+      let result;
+      switch (action) {
+        case "feed":
+          result = await dataFetcher.feed(params);
+          break;
+        case "detail":
+          if (!params.id) {
+            return res.status(400).json({
+              error: `Missing required field: id (required for ${action})`,
+            });
+          }
+          result = await dataFetcher.detail(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: feed | detail`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

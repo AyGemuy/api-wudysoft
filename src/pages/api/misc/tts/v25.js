@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import WebSocket from "ws";
 import { URL } from "url";
 import FormData from "form-data";
@@ -240,42 +238,51 @@ class TtsService {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "generate | voice_list",
-      },
-    });
-  }
-  const mic = new TtsService();
-  try {
-    let result;
-    switch (action) {
-      case "generate":
-        if (!params.text) {
-          return res.status(400).json({
-            error: `Missing required field: text (required for ${action})`,
-          });
-        }
-        result = await mic[action](params);
-        break;
-      case "voice_list":
-        result = mic[action](params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: generate | voice_list`,
-        });
+export default {
+  name: "tts-v25",
+  aliases: [],
+  description: "Tts V25 (sumber: kyutai.org)",
+  category: "misc",
+  example: "/api/misc/tts/v25?action=generate",
+  required: ["action"],
+  optional: ["text"],
+  options: { action: ["generate", "voice_list"] },
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v25",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "generate | voice_list",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const mic = new TtsService();
+    try {
+      let result;
+      switch (action) {
+        case "generate":
+          if (!params.text) {
+            return res.status(400).json({
+              error: `Missing required field: text (required for ${action})`,
+            });
+          }
+          result = await mic[action](params);
+          break;
+        case "voice_list":
+          result = mic[action](params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: generate | voice_list`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

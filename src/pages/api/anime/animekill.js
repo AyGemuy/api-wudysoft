@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class AnimeKill {
   constructor() {
@@ -78,152 +76,174 @@ class AnimeKill {
     return await this._req("GET", "/users/fetchSchduleWiseAnime");
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = [
-    "home",
-    "home_static",
-    "search",
-    "detail",
-    "episodes",
-    "stream",
-    "comments",
-    "by_genre",
-    "genres",
-    "schedule",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          home: "/?action=home",
-          home_static: "/?action=home_static",
-          search: "/?action=search&query=naruto",
-          detail: "/?action=detail&anime_id=123",
-          episodes: "/?action=episodes&anime_id=123&order=asc",
-          stream: "/?action=stream&anime_id=123&ep_num=1",
-          comments: "/?action=comments&anime_id=123&offset=0",
-          by_genre: "/?action=by_genre&genre=action&offset=0",
-          genres: "/?action=genres",
-          schedule: "/?action=schedule",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new AnimeKill();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.home();
-        break;
-      case "home_static":
-        response = await api.home_static();
-        break;
-      case "genres":
-        response = await api.genres();
-        break;
-      case "schedule":
-        response = await api.schedule();
-        break;
-      case "search":
-        if (!params.query && !params.name) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-            example: "/?action=search&query=naruto",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "detail":
-        if (!params.anime_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'anime_id' wajib diisi untuk action 'detail'.",
-            example: "/?action=detail&anime_id=123",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      case "episodes":
-        if (!params.anime_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'anime_id' wajib diisi untuk action 'episodes'.",
-            example: "/?action=episodes&anime_id=123&order=asc",
-          });
-        }
-        response = await api.episodes(params);
-        break;
-      case "comments":
-        if (!params.anime_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'anime_id' wajib diisi untuk action 'comments'.",
-            example: "/?action=comments&anime_id=123&offset=0",
-          });
-        }
-        response = await api.comments(params);
-        break;
-      case "stream":
-        if (!params.anime_id || !params.ep_num) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'anime_id' dan 'ep_num' wajib diisi untuk action 'stream'.",
-            example: "/?action=stream&anime_id=123&ep_num=1",
-          });
-        }
-        response = await api.stream(params);
-        break;
-      case "by_genre":
-        if (!params.genre) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'genre' wajib diisi untuk action 'by_genre'.",
-            example: "/?action=by_genre&genre=action&offset=0",
-          });
-        }
-        response = await api.by_genre(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak dikenali: '${action}'.`,
-          valid_actions: validActions,
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "animekill",
+  aliases: [],
+  description: "Animekill (sumber: apis.animekill.com)",
+  category: "anime",
+  example: "/api/anime/animekill?action=home",
+  required: ["action"],
+  optional: ["query", "name", "anime_id", "ep_num", "genre"],
+  options: {
+    action: [
+      "home",
+      "home_static",
+      "genres",
+      "schedule",
+      "search",
+      "detail",
+      "episodes",
+      "comments",
+      "stream",
+      "by_genre",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/anime/animekill",
+  async execute({ action, req, res, ...params }) {
+    const validActions = [
+      "home",
+      "home_static",
+      "search",
+      "detail",
+      "episodes",
+      "stream",
+      "comments",
+      "by_genre",
+      "genres",
+      "schedule",
+    ];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action: action,
-        error: "Tidak ada respons dari server AnimeKill. Coba lagi nanti.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            home: "/?action=home",
+            home_static: "/?action=home_static",
+            search: "/?action=search&query=naruto",
+            detail: "/?action=detail&anime_id=123",
+            episodes: "/?action=episodes&anime_id=123&order=asc",
+            stream: "/?action=stream&anime_id=123&ep_num=1",
+            comments: "/?action=comments&anime_id=123&offset=0",
+            by_genre: "/?action=by_genre&genre=action&offset=0",
+            genres: "/?action=genres",
+            schedule: "/?action=schedule",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server atau target website.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new AnimeKill();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.home();
+          break;
+        case "home_static":
+          response = await api.home_static();
+          break;
+        case "genres":
+          response = await api.genres();
+          break;
+        case "schedule":
+          response = await api.schedule();
+          break;
+        case "search":
+          if (!params.query && !params.name) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+              example: "/?action=search&query=naruto",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "detail":
+          if (!params.anime_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'anime_id' wajib diisi untuk action 'detail'.",
+              example: "/?action=detail&anime_id=123",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        case "episodes":
+          if (!params.anime_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'anime_id' wajib diisi untuk action 'episodes'.",
+              example: "/?action=episodes&anime_id=123&order=asc",
+            });
+          }
+          response = await api.episodes(params);
+          break;
+        case "comments":
+          if (!params.anime_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'anime_id' wajib diisi untuk action 'comments'.",
+              example: "/?action=comments&anime_id=123&offset=0",
+            });
+          }
+          response = await api.comments(params);
+          break;
+        case "stream":
+          if (!params.anime_id || !params.ep_num) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'anime_id' dan 'ep_num' wajib diisi untuk action 'stream'.",
+              example: "/?action=stream&anime_id=123&ep_num=1",
+            });
+          }
+          response = await api.stream(params);
+          break;
+        case "by_genre":
+          if (!params.genre) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'genre' wajib diisi untuk action 'by_genre'.",
+              example: "/?action=by_genre&genre=action&offset=0",
+            });
+          }
+          response = await api.by_genre(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak dikenali: '${action}'.`,
+            valid_actions: validActions,
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: "Tidak ada respons dari server AnimeKill. Coba lagi nanti.",
+        });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server atau target website.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

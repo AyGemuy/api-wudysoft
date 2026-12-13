@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { randomUUID as uuidv4 } from "node:crypto";
 class AidocmakerAPI {
@@ -75,60 +73,69 @@ class AidocmakerAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, prompt, modelId, clientUrl, isNew, transcript } = req.method === "GET" ? req.query : req.body;
-  const aidocmaker = new AidocmakerAPI();
-  try {
-    switch (action) {
-      case "chat": {
-        const response = await aidocmaker.generateText(
-          prompt,
-          modelId,
-          clientUrl || "https://nextjs-docmaker.vercel.app/ai-text-generator"
-        );
-        return res.status(200).json({
-          success: true,
-          data: response,
-        });
-        break;
+export default {
+  name: "aidoc",
+  aliases: [],
+  description: "Aidoc (sumber: api-internal.aidocmaker.com)",
+  category: "ai",
+  example: "/api/ai/aidoc",
+  required: [],
+  optional: ["action", "prompt", "modelId", "clientUrl", "isNew", "transcript"],
+  options: { action: ["chat", "image", "audio"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/aidoc",
+  async execute({ action, prompt, modelId, clientUrl, isNew, transcript, req, res }) {
+    const aidocmaker = new AidocmakerAPI();
+    try {
+      switch (action) {
+        case "chat": {
+          const response = await aidocmaker.generateText(
+            prompt,
+            modelId,
+            clientUrl || "https://nextjs-docmaker.vercel.app/ai-text-generator"
+          );
+          return res.status(200).json({
+            success: true,
+            data: response,
+          });
+          break;
+        }
+        case "image": {
+          const response = await aidocmaker.createImage(
+            prompt,
+            isNew === "true",
+            clientUrl || "https://www.aidocmaker.com/text-to-image"
+          );
+          return res.status(200).json({
+            success: true,
+            data: response,
+          });
+          break;
+        }
+        case "audio": {
+          const response = await aidocmaker.createAudio(
+            transcript,
+            clientUrl || "https://www.aidocmaker.com/ai-voice-generator"
+          );
+          return res.status(200).json({
+            success: true,
+            data: response,
+          });
+          break;
+        }
+        default: {
+          res.status(400).json({
+            success: false,
+            message: "Invalid action",
+          });
+        }
       }
-      case "image": {
-        const response = await aidocmaker.createImage(
-          prompt,
-          isNew === "true",
-          clientUrl || "https://www.aidocmaker.com/text-to-image"
-        );
-        return res.status(200).json({
-          success: true,
-          data: response,
-        });
-        break;
-      }
-      case "audio": {
-        const response = await aidocmaker.createAudio(
-          transcript,
-          clientUrl || "https://www.aidocmaker.com/ai-voice-generator"
-        );
-        return res.status(200).json({
-          success: true,
-          data: response,
-        });
-        break;
-      }
-      default: {
-        res.status(400).json({
-          success: false,
-          message: "Invalid action",
-        });
-      }
+    } catch (error) {
+      console.error("Error:", error.message);
+      res.status(500).json({
+        success: false,
+        message: error.message,
+      });
     }
-  } catch (error) {
-    console.error("Error:", error.message);
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

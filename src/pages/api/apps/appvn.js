@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import * as cheerio from "cheerio";
 const proxyUrls = [`https://${cfg.DOMAIN_URL}/api/tools/web/html/v1?url=`];
@@ -97,53 +95,62 @@ async function downloadApk(latestVersion, sopcastId, package_name, version_code 
     console.error("Error:", error);
   }
 }
-async function handler(req, res) {
-  const { method } = req;
-  const { action, query, url } = req.method === "GET" ? req.query : req.body;
-  try {
-    if (action === "search") {
-      if (!query) {
+export default {
+  name: "appvn",
+  aliases: [],
+  description: "Appvn (sumber: appvn.com)",
+  category: "apps",
+  example: "/api/apps/appvn",
+  required: [],
+  optional: ["action", "query", "url"],
+  methods: ["GET", "POST"],
+  path: "/api/apps/appvn",
+  async execute({ action, query, url, req, res }) {
+    const { method } = req;
+
+    try {
+      if (action === "search") {
+        if (!query) {
+          return res.status(400).json({
+            message: "Query is required",
+          });
+        }
+        const results = await searchAppVn(query);
+        return res.status(200).json(results);
+      } else if (action === "detail") {
+        if (!url) {
+          return res.status(400).json({
+            message: "URL is required",
+          });
+        }
+        const appInfo = await infoAppVn(url);
+        return res.status(200).json(appInfo);
+      } else if (action === "app") {
+        if (!url) {
+          return res.status(400).json({
+            message: "URL is required",
+          });
+        }
+        const appData = await getAppVn(url);
+        return res.status(200).json(appData);
+      } else if (action === "download") {
+        const { latestVersion, sopcastId, package_name, version_code } = req.body;
+        if (!latestVersion || !sopcastId || !package_name) {
+          return res.status(400).json({
+            message: "Required fields are missing",
+          });
+        }
+        const downloadData = await downloadApk(latestVersion, sopcastId, package_name, version_code);
+        return res.status(200).json(downloadData);
+      } else {
         return res.status(400).json({
-          message: "Query is required",
+          message: "Invalid action",
         });
       }
-      const results = await searchAppVn(query);
-      return res.status(200).json(results);
-    } else if (action === "detail") {
-      if (!url) {
-        return res.status(400).json({
-          message: "URL is required",
-        });
-      }
-      const appInfo = await infoAppVn(url);
-      return res.status(200).json(appInfo);
-    } else if (action === "app") {
-      if (!url) {
-        return res.status(400).json({
-          message: "URL is required",
-        });
-      }
-      const appData = await getAppVn(url);
-      return res.status(200).json(appData);
-    } else if (action === "download") {
-      const { latestVersion, sopcastId, package_name, version_code } = req.body;
-      if (!latestVersion || !sopcastId || !package_name) {
-        return res.status(400).json({
-          message: "Required fields are missing",
-        });
-      }
-      const downloadData = await downloadApk(latestVersion, sopcastId, package_name, version_code);
-      return res.status(200).json(downloadData);
-    } else {
-      return res.status(400).json({
-        message: "Invalid action",
+    } catch (error) {
+      return res.status(500).json({
+        message: error.message,
       });
     }
-  } catch (error) {
-    return res.status(500).json({
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

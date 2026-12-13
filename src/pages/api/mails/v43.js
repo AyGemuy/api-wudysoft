@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class AiMail {
   constructor() {
@@ -206,48 +204,56 @@ class AiMail {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const valid = ["domains", "create", "message"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: valid,
-    });
-  }
-  const api = new AiMail();
-  try {
-    let response;
-    switch (action) {
-      case "domains":
-        response = await api.domains();
-        break;
-      case "create":
-        response = await api.create(params);
-        break;
-      case "message":
-        response = await api.message(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}`,
-          valid_actions: valid,
-        });
+export default {
+  name: "v43",
+  aliases: [],
+  description: "V43 (sumber: tempmailbackend.projonmoit.ltd)",
+  category: "mails",
+  example: "/api/mails/v43?action=domains",
+  required: ["action"],
+  options: { action: ["domains", "create", "message"] },
+  methods: ["GET", "POST"],
+  path: "/api/mails/v43",
+  async execute({ action, req, res, ...params }) {
+    const valid = ["domains", "create", "message"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: valid,
+      });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Gagal pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new AiMail();
+    try {
+      let response;
+      switch (action) {
+        case "domains":
+          response = await api.domains();
+          break;
+        case "create":
+          response = await api.create(params);
+          break;
+        case "message":
+          response = await api.message(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}`,
+            valid_actions: valid,
+          });
+      }
+      return res.status(200).json({
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Gagal pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

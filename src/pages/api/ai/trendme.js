@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import PROMPT from "@/config/ai-prompt";
 class GeminiService {
   constructor() {
@@ -127,24 +125,31 @@ class GeminiService {
     return `{${keys.join(", ")}${more}}`;
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.imageUrl) {
-    return res.status(400).json({
-      error: "imageUrl is required",
-    });
-  }
-  try {
-    const api = new GeminiService();
-    const result = await api.generate(params);
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(result);
-  } catch (error) {
-    console.error("Terjadi kesalahan di handler API:", error.message);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "trendme",
+  aliases: [],
+  description: "Trendme (sumber: generativelanguage.googleapis.com)",
+  category: "ai",
+  example: "/api/ai/trendme?imageUrl=https%3A%2F%2Fexample.com",
+  required: ["imageUrl"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/trendme",
+  async execute({ req, res, ...params }) {
+    if (!params.imageUrl) {
+      return res.status(400).json({
+        error: "imageUrl is required",
+      });
+    }
+    try {
+      const api = new GeminiService();
+      const result = await api.generate(params);
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(result);
+    } catch (error) {
+      console.error("Terjadi kesalahan di handler API:", error.message);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

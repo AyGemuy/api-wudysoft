@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import FormData from "form-data";
@@ -780,124 +778,146 @@ bwIDAQAB
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
-  const validActions = [
-    "models",
-    "user",
-    "create",
-    "status",
-    "genres",
-    "random_prompt",
-    "random_lyric",
-    "random_remark",
-    "upload",
-    "create_mv",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          models: "/?action=models",
-          user: "/?action=user&state=YOUR_STATE_B64",
-          random_prompt: "/?action=random_prompt",
-          random_lyric: "/?action=random_lyric",
-          random_remark: "/?action=random_remark",
-          genres: "/?action=genres",
-          create_prompt: "/?action=create&prompt=An+elegant+Classical+crossover+with+violin&model=chirp-v4-5+",
-          create_custom: "/?action=create&lyrics=[Intro]...&title=My+Song&tags=pop,rock&model=chirp-v5",
-          status: "/?action=status&music_id=17667&state=YOUR_STATE_B64",
-          upload: "/?action=upload&image=https://example.com/cover.jpg&category=image&state=YOUR_STATE_B64",
-          create_mv:
-            "/?action=create_mv&audio_url=https://example.com/song.mp3&cover_image=https://example.com/cover.jpg&story_plot=...",
+export default {
+  name: "music-v52",
+  aliases: [],
+  description: "Music V52 (sumber: api.muvai.ai)",
+  category: "ai",
+  example: "/api/ai/music/v52?action=models",
+  required: ["action"],
+  options: {
+    action: [
+      "models",
+      "user",
+      "random_prompt",
+      "random_lyric",
+      "random_remark",
+      "genres",
+      "create",
+      "status",
+      "upload",
+      "create_mv",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/v52",
+  async execute({ req, res }) {
+    const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
+    const validActions = [
+      "models",
+      "user",
+      "create",
+      "status",
+      "genres",
+      "random_prompt",
+      "random_lyric",
+      "random_remark",
+      "upload",
+      "create_mv",
+    ];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            models: "/?action=models",
+            user: "/?action=user&state=YOUR_STATE_B64",
+            random_prompt: "/?action=random_prompt",
+            random_lyric: "/?action=random_lyric",
+            random_remark: "/?action=random_remark",
+            genres: "/?action=genres",
+            create_prompt: "/?action=create&prompt=An+elegant+Classical+crossover+with+violin&model=chirp-v4-5+",
+            create_custom: "/?action=create&lyrics=[Intro]...&title=My+Song&tags=pop,rock&model=chirp-v5",
+            status: "/?action=status&music_id=17667&state=YOUR_STATE_B64",
+            upload: "/?action=upload&image=https://example.com/cover.jpg&category=image&state=YOUR_STATE_B64",
+            create_mv:
+              "/?action=create_mv&audio_url=https://example.com/song.mp3&cover_image=https://example.com/cover.jpg&story_plot=...",
+          },
         },
-      },
-    });
-  }
-  const api = new MuvAi();
-  try {
-    let response;
-    switch (action) {
-      case "models":
-        response = await api.models(params);
-        break;
-      case "user":
-        response = await api.user(params);
-        break;
-      case "random_prompt":
-        response = await api.randomPrompt(params);
-        break;
-      case "random_lyric":
-        response = await api.randomLyric(params);
-        break;
-      case "random_remark":
-        response = await api.randomRemark(params);
-        break;
-      case "genres":
-        response = await api.genres(params);
-        break;
-      case "create":
-        if (!params.prompt && !params.lyrics && !params.lyric) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' atau 'lyrics' wajib diisi untuk action 'create'.",
-          });
-        }
-        response = await api.create(params);
-        break;
-      case "status":
-        response = await api.status(params);
-        break;
-      case "upload":
-        if (!params.image && !params.file && !params.audio) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'image' atau 'file' (URL/Base64/Buffer) wajib diisi untuk action 'upload'.",
-          });
-        }
-        response = await api.upload(params);
-        break;
-      case "create_mv":
-        if (!params.audio_url && !params.audioUrl && !params.audio) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'audio_url' wajib diisi untuk action 'create_mv'.",
-          });
-        }
-        response = await api.createMv(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: '${action}'.`,
-          valid_actions: validActions,
-        });
+      });
     }
-    if (response && response.status === false) {
+    const api = new MuvAi();
+    try {
+      let response;
+      switch (action) {
+        case "models":
+          response = await api.models(params);
+          break;
+        case "user":
+          response = await api.user(params);
+          break;
+        case "random_prompt":
+          response = await api.randomPrompt(params);
+          break;
+        case "random_lyric":
+          response = await api.randomLyric(params);
+          break;
+        case "random_remark":
+          response = await api.randomRemark(params);
+          break;
+        case "genres":
+          response = await api.genres(params);
+          break;
+        case "create":
+          if (!params.prompt && !params.lyrics && !params.lyric) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' atau 'lyrics' wajib diisi untuk action 'create'.",
+            });
+          }
+          response = await api.create(params);
+          break;
+        case "status":
+          response = await api.status(params);
+          break;
+        case "upload":
+          if (!params.image && !params.file && !params.audio) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'image' atau 'file' (URL/Base64/Buffer) wajib diisi untuk action 'upload'.",
+            });
+          }
+          response = await api.upload(params);
+          break;
+        case "create_mv":
+          if (!params.audio_url && !params.audioUrl && !params.audio) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'audio_url' wajib diisi untuk action 'create_mv'.",
+            });
+          }
+          response = await api.createMv(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: '${action}'.`,
+            valid_actions: validActions,
+          });
+      }
+      if (response && response.status === false) {
+        return res.status(500).json({
+          status: false,
+          action: action,
+          error: response.result?.error || "Gagal memproses request internal API.",
+          state: response.state || null,
+        });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
       return res.status(500).json({
         status: false,
         action: action,
-        error: response.result?.error || "Gagal memproses request internal API.",
-        state: response.state || null,
+        error: error?.message || "Terjadi kesalahan internal pada server.",
       });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      action: action,
-      error: error?.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

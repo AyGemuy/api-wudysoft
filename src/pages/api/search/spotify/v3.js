@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import ApiKey from "@/config/api-key";
 const BASE_URL = "https://api.spotify.com/v1";
@@ -290,88 +288,96 @@ class Spotify {
     };
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["search", "track", "album", "artist", "playlist", "recommendations", "status"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib disertakan.",
-      available_actions: validActions,
-    });
-  }
-  const api = new Spotify();
-  try {
-    let response;
-    const customKey = params.key || params.api_key || "";
-    switch (action.toLowerCase()) {
-      case "search":
-        response = await api.search({
-          ...params,
-          key: customKey,
-        });
-        break;
-      case "track":
-        response = await api.track({
-          ...params,
-          key: customKey,
-        });
-        break;
-      case "album":
-        response = await api.album({
-          ...params,
-          key: customKey,
-        });
-        break;
-      case "artist":
-        response = await api.artist({
-          ...params,
-          key: customKey,
-        });
-        break;
-      case "playlist":
-        response = await api.playlist({
-          ...params,
-          key: customKey,
-        });
-        break;
-      case "recommendations":
-        response = await api.recommendations({
-          ...params,
-          key: customKey,
-        });
-        break;
-      case "status":
-        response = await api.status({
-          key: customKey,
-        });
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Aksi '${action}' tidak dikenal.`,
-          valid_actions: validActions,
-        });
-    }
-    if (response.status === "error") {
+export default {
+  name: "spotify-v3",
+  aliases: [],
+  description: "Spotify V3 (sumber: api.spotify.com)",
+  category: "search",
+  example: "/api/search/spotify/v3?action=test",
+  required: ["action"],
+  optional: ["key", "api_key"],
+  methods: ["GET", "POST"],
+  path: "/api/search/spotify/v3",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["search", "track", "album", "artist", "playlist", "recommendations", "status"];
+    if (!action) {
       return res.status(400).json({
         status: false,
-        ...response,
+        error: "Parameter 'action' wajib disertakan.",
+        available_actions: validActions,
       });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Spotify Failure pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada struktur integrasi internal Spotify.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new Spotify();
+    try {
+      let response;
+      const customKey = params.key || params.api_key || "";
+      switch (action.toLowerCase()) {
+        case "search":
+          response = await api.search({
+            ...params,
+            key: customKey,
+          });
+          break;
+        case "track":
+          response = await api.track({
+            ...params,
+            key: customKey,
+          });
+          break;
+        case "album":
+          response = await api.album({
+            ...params,
+            key: customKey,
+          });
+          break;
+        case "artist":
+          response = await api.artist({
+            ...params,
+            key: customKey,
+          });
+          break;
+        case "playlist":
+          response = await api.playlist({
+            ...params,
+            key: customKey,
+          });
+          break;
+        case "recommendations":
+          response = await api.recommendations({
+            ...params,
+            key: customKey,
+          });
+          break;
+        case "status":
+          response = await api.status({
+            key: customKey,
+          });
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Aksi '${action}' tidak dikenal.`,
+            valid_actions: validActions,
+          });
+      }
+      if (response.status === "error") {
+        return res.status(400).json({
+          status: false,
+          ...response,
+        });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Spotify Failure pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada struktur integrasi internal Spotify.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

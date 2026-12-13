@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const extractData = (input) => {
   return input
@@ -63,8 +61,28 @@ class AutoSiteChat {
     }
   }
 }
-async function handler(req, res) {
-  const {
+export default {
+  name: "learnfast",
+  aliases: [],
+  description: "Learnfast (sumber: autosite.erweima.ai)",
+  category: "ai",
+  example: "/api/ai/learnfast",
+  required: [],
+  optional: [
+    "prompt",
+    "uniqueId",
+    "sessionId",
+    "fileType",
+    "fileContent",
+    "filePath",
+    "fileName",
+    "fileSize",
+    "fileSizeDisplay",
+    "fileSuffix",
+  ],
+  methods: ["GET", "POST"],
+  path: "/api/ai/learnfast",
+  async execute({
     prompt = "hai",
     uniqueId = "57304d90fe3471e561a563f150e61349",
     sessionId = "178cf058f288e8fa5c88ebebdc7300d5",
@@ -75,27 +93,28 @@ async function handler(req, res) {
     fileSize,
     fileSizeDisplay,
     fileSuffix,
-  } = req.method === "GET" ? req.query : req.body;
-  const fileData = {
-    fileType: fileType,
-    fileContent: fileContent,
-    filePath: filePath,
-    fileName: fileName,
-    fileSize: fileSize,
-    fileSizeDisplay: fileSizeDisplay,
-    fileSuffix: fileSuffix,
-  };
-  const autoSite = new AutoSiteChat(uniqueId, sessionId);
-  try {
-    const result = await autoSite.sendMessage(prompt, fileData);
-    return res.status(200).json({
-      result: extractData(result),
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    req,
+    res,
+  }) {
+    const fileData = {
+      fileType: fileType,
+      fileContent: fileContent,
+      filePath: filePath,
+      fileName: fileName,
+      fileSize: fileSize,
+      fileSizeDisplay: fileSizeDisplay,
+      fileSuffix: fileSuffix,
+    };
+    const autoSite = new AutoSiteChat(uniqueId, sessionId);
+    try {
+      const result = await autoSite.sendMessage(prompt, fileData);
+      return res.status(200).json({
+        result: extractData(result),
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

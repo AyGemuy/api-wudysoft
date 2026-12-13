@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class UniLoaderAPI {
   constructor(baseURL) {
@@ -43,29 +41,36 @@ class UniLoaderAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "Invalid YouTube URL",
-    });
-  }
-  const api = new UniLoaderAPI("https://uniloader.pro/api");
-  try {
-    const result = await api.getFormats(url);
-    if (result.error) {
-      return res.status(500).json({
-        error: result.error,
+export default {
+  name: "youtube-v21",
+  aliases: [],
+  description: "Youtube V21 (sumber: uniloader.pro)",
+  category: "download",
+  example: "/api/download/youtube/v21?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/v21",
+  async execute({ url, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "Invalid YouTube URL",
       });
     }
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new UniLoaderAPI("https://uniloader.pro/api");
+    try {
+      const result = await api.getFormats(url);
+      if (result.error) {
+        return res.status(500).json({
+          error: result.error,
+        });
+      }
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

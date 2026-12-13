@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Dropmail {
   constructor() {
@@ -65,40 +63,49 @@ class Dropmail {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "POST" ? req.body : req.query;
-  if (!action)
-    return res.status(400).json({
-      error: "Action is required. Available actions: create, message",
-    });
-  try {
-    const dropmail = new Dropmail();
-    let result;
-    switch (action) {
-      case "create":
-        result = await dropmail.create();
-        break;
-      case "message":
-        if (!params.id) {
+export default {
+  name: "v2",
+  aliases: [],
+  description: "V2 (sumber: dropmail.me)",
+  category: "mails",
+  example: "/api/mails/v2?action=create",
+  required: ["action"],
+  options: { action: ["create", "message"] },
+  methods: ["GET", "POST"],
+  path: "/api/mails/v2",
+  async execute({ req, res }) {
+    const { action, ...params } = req.method === "POST" ? req.body : req.query;
+    if (!action)
+      return res.status(400).json({
+        error: "Action is required. Available actions: create, message",
+      });
+    try {
+      const dropmail = new Dropmail();
+      let result;
+      switch (action) {
+        case "create":
+          result = await dropmail.create();
+          break;
+        case "message":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Missing 'id' parameter. Example: { id: 'xxxx' }",
+            });
+          }
+          result = await dropmail.getInbox(params);
+          break;
+        default:
           return res.status(400).json({
-            error: "Missing 'id' parameter. Example: { id: 'xxxx' }",
+            error: "Action is required. Available actions: create, message",
           });
-        }
-        result = await dropmail.getInbox(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Action is required. Available actions: create, message",
-        });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        message: "Internal server error.",
+        error: error.message,
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: "Internal server error.",
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

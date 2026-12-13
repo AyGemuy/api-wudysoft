@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import SpoofHead from "@/lib/spoof-head";
 class DocsBotAI {
@@ -231,22 +229,29 @@ class DocsBotAI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const api = new DocsBotAI();
-  try {
-    const data = await api.generate(params);
-    const status = data.error ? 400 : 200;
-    return res.status(status).json(data);
-  } catch (error) {
-    return res.status(500).json({
-      error: true,
-      message: {
-        text: "Server Error",
-        details: error.message || "Unknown error",
-      },
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "docsbot",
+  aliases: [],
+  description: "Docsbot (sumber: docsbot.ai)",
+  category: "ai",
+  example: "/api/ai/docsbot",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/docsbot",
+  async execute({ req, res, ...params }) {
+    const api = new DocsBotAI();
+    try {
+      const data = await api.generate(params);
+      const status = data.error ? 400 : 200;
+      return res.status(status).json(data);
+    } catch (error) {
+      return res.status(500).json({
+        error: true,
+        message: {
+          text: "Server Error",
+          details: error.message || "Unknown error",
+        },
+      });
+    }
+  },
+};

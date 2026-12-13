@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class HanimeAPI {
   constructor(baseURL = "https://hani.nyt92.eu.org", token = null) {
@@ -286,111 +284,140 @@ class HanimeAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Paramenter 'action' wajib diisi.",
-    });
-  }
-  const api = new HanimeAPI("https://hani.nyt92.eu.org", params.token);
-  try {
-    let response;
-    switch (action) {
-      case "login":
-      case "login_summary":
-      case "get_coins":
-        if (!params.email || !params.password)
-          return res.status(400).json({
-            error: "Paramenter 'email' dan 'password' wajib diisi.",
-          });
-        if (action === "login") response = await api.login(params.email, params.password);
-        if (action === "login_summary") response = await api.loginSummary(params.email, params.password);
-        if (action === "get_coins") response = await api.getCoins(params.email, params.password);
-        break;
-      case "get_info":
-      case "get_video":
-        if (!params.id)
-          return res.status(400).json({
-            error: "Paramenter 'id' wajib diisi.",
-          });
-        response = action === "get_info" ? await api.getInfo(params.id) : await api.getVideo(params.id);
-        break;
-      case "get_comments":
-        if (!params.video_id)
-          return res.status(400).json({
-            error: "Paramenter 'video_id' wajib diisi.",
-          });
-        response = await api.getComments(params.video_id);
-        break;
-      case "get_comment_replies":
-        if (!params.reply_id)
-          return res.status(400).json({
-            error: "Paramenter 'reply_id' wajib diisi.",
-          });
-        response = await api.getCommentReplies(params.reply_id);
-        break;
-      case "get_recent_uploads":
-        response = await api.getRecentUploads();
-        break;
-      case "get_newest_releases":
-        response = await api.getNewestReleases();
-        break;
-      case "get_trending":
-        response = await api.getTrending(params);
-        break;
-      case "search_by_post":
-        response = await api.searchByPost(params);
-        break;
-      case "search_by_get":
-        if (!params.q)
-          return res.status(400).json({
-            error: "Paramenter 'q' (query) wajib diisi.",
-          });
-        response = await api.searchByGet(params);
-        break;
-      case "get_browse_index":
-        response = await api.getBrowseIndex();
-        break;
-      case "browse_by_tag":
-        if (!params.type || !params.tag || !params.page)
-          return res.status(400).json({
-            error: "Paramenter 'type', 'tag', dan 'page' wajib diisi.",
-          });
-        response = await api.browseByTag(params.type, params.tag, params.page);
-        break;
-      case "get_my_user":
-        if (!api.sessionToken)
-          return res.status(401).json({
-            error: "Action ini memerlukan parameter 'token' yang valid.",
-          });
-        response = await api.getMyUser();
-        break;
-      case "get_user":
-        if (!params.channel_id)
-          return res.status(400).json({
-            error: "Paramenter 'channel_id' wajib diisi.",
-          });
-        response = await api.getUser(params.channel_id);
-        break;
-      case "get_community_uploads":
-        response = await api.getCommunityUploads(params);
-        break;
-      case "filter_community_uploads":
-        response = await api.filterCommunityUploads(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}.`,
-        });
+export default {
+  name: "hanime-v2",
+  aliases: [],
+  description: "Hanime V2 (sumber: hani.nyt92.eu.org)",
+  category: "anime",
+  example: "/api/anime/hanime/v2?action=login",
+  required: ["action"],
+  optional: ["token", "email", "password", "id", "video_id", "reply_id", "q", "type", "tag", "page", "channel_id"],
+  options: {
+    action: [
+      "login",
+      "login_summary",
+      "get_coins",
+      "get_info",
+      "get_video",
+      "get_comments",
+      "get_comment_replies",
+      "get_recent_uploads",
+      "get_newest_releases",
+      "get_trending",
+      "search_by_post",
+      "search_by_get",
+      "get_browse_index",
+      "browse_by_tag",
+      "get_my_user",
+      "get_user",
+      "get_community_uploads",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/anime/hanime/v2",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Paramenter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error?.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new HanimeAPI("https://hani.nyt92.eu.org", params.token);
+    try {
+      let response;
+      switch (action) {
+        case "login":
+        case "login_summary":
+        case "get_coins":
+          if (!params.email || !params.password)
+            return res.status(400).json({
+              error: "Paramenter 'email' dan 'password' wajib diisi.",
+            });
+          if (action === "login") response = await api.login(params.email, params.password);
+          if (action === "login_summary") response = await api.loginSummary(params.email, params.password);
+          if (action === "get_coins") response = await api.getCoins(params.email, params.password);
+          break;
+        case "get_info":
+        case "get_video":
+          if (!params.id)
+            return res.status(400).json({
+              error: "Paramenter 'id' wajib diisi.",
+            });
+          response = action === "get_info" ? await api.getInfo(params.id) : await api.getVideo(params.id);
+          break;
+        case "get_comments":
+          if (!params.video_id)
+            return res.status(400).json({
+              error: "Paramenter 'video_id' wajib diisi.",
+            });
+          response = await api.getComments(params.video_id);
+          break;
+        case "get_comment_replies":
+          if (!params.reply_id)
+            return res.status(400).json({
+              error: "Paramenter 'reply_id' wajib diisi.",
+            });
+          response = await api.getCommentReplies(params.reply_id);
+          break;
+        case "get_recent_uploads":
+          response = await api.getRecentUploads();
+          break;
+        case "get_newest_releases":
+          response = await api.getNewestReleases();
+          break;
+        case "get_trending":
+          response = await api.getTrending(params);
+          break;
+        case "search_by_post":
+          response = await api.searchByPost(params);
+          break;
+        case "search_by_get":
+          if (!params.q)
+            return res.status(400).json({
+              error: "Paramenter 'q' (query) wajib diisi.",
+            });
+          response = await api.searchByGet(params);
+          break;
+        case "get_browse_index":
+          response = await api.getBrowseIndex();
+          break;
+        case "browse_by_tag":
+          if (!params.type || !params.tag || !params.page)
+            return res.status(400).json({
+              error: "Paramenter 'type', 'tag', dan 'page' wajib diisi.",
+            });
+          response = await api.browseByTag(params.type, params.tag, params.page);
+          break;
+        case "get_my_user":
+          if (!api.sessionToken)
+            return res.status(401).json({
+              error: "Action ini memerlukan parameter 'token' yang valid.",
+            });
+          response = await api.getMyUser();
+          break;
+        case "get_user":
+          if (!params.channel_id)
+            return res.status(400).json({
+              error: "Paramenter 'channel_id' wajib diisi.",
+            });
+          response = await api.getUser(params.channel_id);
+          break;
+        case "get_community_uploads":
+          response = await api.getCommunityUploads(params);
+          break;
+        case "filter_community_uploads":
+          response = await api.filterCommunityUploads(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}.`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error?.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

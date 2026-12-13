@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class SynkScraper {
@@ -112,34 +110,42 @@ class SynkScraper {
     }
   }
 }
-async function handler(req, res) {
-  const { action, query, url, source } = req.query;
-  const scraper = new SynkScraper(source || "npm");
-  try {
-    if (action === "search") {
-      if (!query)
-        return res.status(400).json({
-          error: "Paramenter 'query' diperlukan untuk pencarian.",
-        });
-      const results = await scraper.search(query);
-      return res.status(200).json(results);
+export default {
+  name: "synk",
+  aliases: [],
+  description: "Synk (sumber: snyk.io)",
+  category: "search",
+  example: "/api/search/synk",
+  required: [],
+  methods: ["GET"],
+  path: "/api/search/synk",
+  async execute({ req, res }) {
+    const { action, query, url, source } = req.query;
+    const scraper = new SynkScraper(source || "npm");
+    try {
+      if (action === "search") {
+        if (!query)
+          return res.status(400).json({
+            error: "Paramenter 'query' diperlukan untuk pencarian.",
+          });
+        const results = await scraper.search(query);
+        return res.status(200).json(results);
+      }
+      if (action === "detail") {
+        if (!url)
+          return res.status(400).json({
+            error: "Paramenter 'url' diperlukan untuk detail.",
+          });
+        const details = await scraper.detail(url);
+        return res.status(200).json(details);
+      }
+      res.status(400).json({
+        error: "Aksi tidak valid. Gunakan 'search' atau 'detail'.",
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
     }
-    if (action === "detail") {
-      if (!url)
-        return res.status(400).json({
-          error: "Paramenter 'url' diperlukan untuk detail.",
-        });
-      const details = await scraper.detail(url);
-      return res.status(200).json(details);
-    }
-    res.status(400).json({
-      error: "Aksi tidak valid. Gunakan 'search' atau 'detail'.",
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

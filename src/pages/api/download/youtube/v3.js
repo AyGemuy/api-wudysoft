@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 const y2mate = {
@@ -113,32 +111,40 @@ const y2mate = {
     }
   },
 };
-async function handler(req, res) {
-  try {
-    const { method, query } = req;
-    const { url, format = "mp4" } = query;
-    if (!url)
-      return res.status(400).json({
-        error: "URL is required.",
+export default {
+  name: "youtube-v3",
+  aliases: [],
+  description: "Youtube V3 (sumber: y2mate.nu)",
+  category: "download",
+  example: "/api/download/youtube/v3",
+  required: [],
+  methods: ["GET"],
+  path: "/api/download/youtube/v3",
+  async execute({ req, res }) {
+    try {
+      const { method, query } = req;
+      const { url, format = "mp4" } = query;
+      if (!url)
+        return res.status(400).json({
+          error: "URL is required.",
+        });
+      const resultc = await y2mate.convert(url, format);
+      if (!resultc)
+        return res.status(400).json({
+          error: resultc,
+        });
+      const result = await y2mate.progress(resultc, url);
+      if (!resultc)
+        return res.status(400).json({
+          error: result,
+        });
+      return res.status(200).json({
+        result: result,
       });
-    const resultc = await y2mate.convert(url, format);
-    if (!resultc)
-      return res.status(400).json({
-        error: resultc,
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
-    const result = await y2mate.progress(resultc, url);
-    if (!resultc)
-      return res.status(400).json({
-        error: result,
-      });
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    }
+  },
+};

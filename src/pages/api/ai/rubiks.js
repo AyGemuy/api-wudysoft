@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class RubiksAPI {
   constructor() {
@@ -53,26 +51,34 @@ const parseStreamData = (data) => {
     })
     .join("");
 };
-async function handler(req, res) {
-  const { prompt, model } = req.method === "POST" ? req.body : req.query;
-  if (!prompt) {
-    return res.status(400).json({
-      error: "Prompt is required",
-    });
-  }
-  const rubiksAPI = new RubiksAPI();
-  try {
-    const result = await rubiksAPI.chat(prompt, model);
-    const parsedData = parseStreamData(result);
-    return res.status(200).json({
-      result: parsedData,
-    });
-  } catch (error) {
-    console.error("Error in handler:", error.message);
-    res.status(500).json({
-      error: "Failed to generate response",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "rubiks",
+  aliases: [],
+  description: "Rubiks (sumber: rubiks.ai)",
+  category: "ai",
+  example: "/api/ai/rubiks?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/rubiks",
+  async execute({ req, res }) {
+    const { prompt, model } = req.method === "POST" ? req.body : req.query;
+    if (!prompt) {
+      return res.status(400).json({
+        error: "Prompt is required",
+      });
+    }
+    const rubiksAPI = new RubiksAPI();
+    try {
+      const result = await rubiksAPI.chat(prompt, model);
+      const parsedData = parseStreamData(result);
+      return res.status(200).json({
+        result: parsedData,
+      });
+    } catch (error) {
+      console.error("Error in handler:", error.message);
+      res.status(500).json({
+        error: "Failed to generate response",
+      });
+    }
+  },
+};

@@ -1,8 +1,6 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 import SpoofHead from "@/lib/spoof-head";
 class VeniceAI {
   constructor() {
@@ -284,56 +282,65 @@ class VeniceAI {
     return Math.random().toString(36).substring(2, 10);
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "chat | image | prompt_enhance",
-      },
-    });
-  }
-  const venice = new VeniceAI();
-  try {
-    let result;
-    switch (action) {
-      case "chat":
-        if (!params.prompt && !params.messages) {
-          return res.status(400).json({
-            error: `Missing required field: prompt or messages (required for ${action})`,
-          });
-        }
-        result = await venice.chat(params);
-        break;
-      case "image":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required field: prompt (required for ${action})`,
-          });
-        }
-        result = await venice.image(params);
-        break;
-      case "prompt_enhance":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required field: prompt (required for ${action})`,
-          });
-        }
-        result = await venice.prompt_enhance(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: chat | image | prompt_enhance`,
-        });
+export default {
+  name: "venice",
+  aliases: [],
+  description: "Venice (sumber: outerface.venice.ai)",
+  category: "ai",
+  example: "/api/ai/venice?action=chat",
+  required: ["action"],
+  optional: ["prompt", "messages"],
+  options: { action: ["chat", "image", "prompt_enhance"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/venice",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "chat | image | prompt_enhance",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("VeniceAI API Error:", error);
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const venice = new VeniceAI();
+    try {
+      let result;
+      switch (action) {
+        case "chat":
+          if (!params.prompt && !params.messages) {
+            return res.status(400).json({
+              error: `Missing required field: prompt or messages (required for ${action})`,
+            });
+          }
+          result = await venice.chat(params);
+          break;
+        case "image":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field: prompt (required for ${action})`,
+            });
+          }
+          result = await venice.image(params);
+          break;
+        case "prompt_enhance":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field: prompt (required for ${action})`,
+            });
+          }
+          result = await venice.prompt_enhance(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: chat | image | prompt_enhance`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("VeniceAI API Error:", error);
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

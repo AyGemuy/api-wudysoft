@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const BASE_URL = "https://api.drakor.la/v2";
 const DEFAULT_HEADERS = {
@@ -368,101 +366,52 @@ class DrakorLaAPI {
     });
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: {
-        user_actions: ["auto_init", "register", "user_info", "save_fcm"],
-        content_actions: [
-          "slider",
-          "latest",
-          "ongoing",
-          "trending",
-          "variety_show",
-          "by_genre",
-          "by_artist",
-          "origin_drama",
-          "origin_film",
-          "recommended",
-          "history",
-          "latest_on1",
-          "categories",
-        ],
-        search_actions: ["search"],
-        detail_actions: ["get_info", "is_fav", "get_episodes", "artist_list", "comment_count"],
-        media_actions: ["download_link", "get_comments", "get_artists", "get_osts"],
-      },
-    });
-  }
-  const api = new DrakorLaAPI();
-  let response;
-  try {
-    switch (action) {
-      case "auto_init":
-      case "register":
-      case "user_info":
-      case "save_fcm":
-        response = await api[action](params);
-        break;
-      case "slider":
-      case "latest":
-      case "ongoing":
-      case "trending":
-      case "variety_show":
-      case "by_genre":
-      case "by_artist":
-      case "origin_drama":
-      case "origin_film":
-      case "recommended":
-      case "history":
-      case "latest_on1":
-      case "categories":
-        response = await api[action](params);
-        break;
-      case "search":
-        if (!params.q) {
-          return res.status(400).json({
-            error: "Parameter 'q' wajib untuk search",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "get_info":
-      case "is_fav":
-      case "get_episodes":
-      case "artist_list":
-      case "comment_count":
-        if (!params.id && !params.movie_id) {
-          return res.status(400).json({
-            error: `Parameter 'id' atau 'movie_id' wajib untuk ${action}`,
-          });
-        }
-        response = await api[action](params);
-        break;
-      case "download_link":
-        if (!params.streaming || !params.movie_id || !params.episode_number) {
-          return res.status(400).json({
-            error: "Parameter 'streaming', 'movie_id', 'episode_number' wajib",
-          });
-        }
-        response = await api.download_link(params);
-        break;
-      case "get_comments":
-        if (!params.movie_id) {
-          return res.status(400).json({
-            error: "Parameter 'movie_id' wajib",
-          });
-        }
-        response = await api.get_comments(params);
-        break;
-      case "get_artists":
-      case "get_osts":
-        response = await api[action](params);
-        break;
-      default:
-        const availableActions = {
+export default {
+  name: "drakor-v7",
+  aliases: [],
+  description: "Drakor V7 (sumber: api.drakor.la)",
+  category: "film",
+  example: "/api/film/drakor/v7?action=auto_init",
+  required: ["action"],
+  optional: ["q", "id", "movie_id", "streaming", "episode_number"],
+  options: {
+    action: [
+      "auto_init",
+      "register",
+      "user_info",
+      "save_fcm",
+      "slider",
+      "latest",
+      "ongoing",
+      "trending",
+      "variety_show",
+      "by_genre",
+      "by_artist",
+      "origin_drama",
+      "origin_film",
+      "recommended",
+      "history",
+      "latest_on1",
+      "categories",
+      "search",
+      "get_info",
+      "is_fav",
+      "get_episodes",
+      "artist_list",
+      "comment_count",
+      "download_link",
+      "get_comments",
+      "get_artists",
+      "get_osts",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/film/drakor/v7",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: {
           user_actions: ["auto_init", "register", "user_info", "save_fcm"],
           content_actions: [
             "slider",
@@ -482,21 +431,109 @@ async function handler(req, res) {
           search_actions: ["search"],
           detail_actions: ["get_info", "is_fav", "get_episodes", "artist_list", "comment_count"],
           media_actions: ["download_link", "get_comments", "get_artists", "get_osts"],
-        };
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-          available_actions: availableActions,
-          suggestion: "Gunakan salah satu action yang tersedia di atas",
-        });
+        },
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL] Action '${action}':`, error);
-    return res.status(error.status || 500).json({
-      error: error.message || "Internal server error",
-      details: error.data || null,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new DrakorLaAPI();
+    let response;
+    try {
+      switch (action) {
+        case "auto_init":
+        case "register":
+        case "user_info":
+        case "save_fcm":
+          response = await api[action](params);
+          break;
+        case "slider":
+        case "latest":
+        case "ongoing":
+        case "trending":
+        case "variety_show":
+        case "by_genre":
+        case "by_artist":
+        case "origin_drama":
+        case "origin_film":
+        case "recommended":
+        case "history":
+        case "latest_on1":
+        case "categories":
+          response = await api[action](params);
+          break;
+        case "search":
+          if (!params.q) {
+            return res.status(400).json({
+              error: "Parameter 'q' wajib untuk search",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "get_info":
+        case "is_fav":
+        case "get_episodes":
+        case "artist_list":
+        case "comment_count":
+          if (!params.id && !params.movie_id) {
+            return res.status(400).json({
+              error: `Parameter 'id' atau 'movie_id' wajib untuk ${action}`,
+            });
+          }
+          response = await api[action](params);
+          break;
+        case "download_link":
+          if (!params.streaming || !params.movie_id || !params.episode_number) {
+            return res.status(400).json({
+              error: "Parameter 'streaming', 'movie_id', 'episode_number' wajib",
+            });
+          }
+          response = await api.download_link(params);
+          break;
+        case "get_comments":
+          if (!params.movie_id) {
+            return res.status(400).json({
+              error: "Parameter 'movie_id' wajib",
+            });
+          }
+          response = await api.get_comments(params);
+          break;
+        case "get_artists":
+        case "get_osts":
+          response = await api[action](params);
+          break;
+        default:
+          const availableActions = {
+            user_actions: ["auto_init", "register", "user_info", "save_fcm"],
+            content_actions: [
+              "slider",
+              "latest",
+              "ongoing",
+              "trending",
+              "variety_show",
+              "by_genre",
+              "by_artist",
+              "origin_drama",
+              "origin_film",
+              "recommended",
+              "history",
+              "latest_on1",
+              "categories",
+            ],
+            search_actions: ["search"],
+            detail_actions: ["get_info", "is_fav", "get_episodes", "artist_list", "comment_count"],
+            media_actions: ["download_link", "get_comments", "get_artists", "get_osts"],
+          };
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+            available_actions: availableActions,
+            suggestion: "Gunakan salah satu action yang tersedia di atas",
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL] Action '${action}':`, error);
+      return res.status(error.status || 500).json({
+        error: error.message || "Internal server error",
+        details: error.data || null,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
 class NexusBattle {
@@ -157,18 +155,25 @@ class NexusBattle {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const api = new NexusBattle();
-  try {
-    const data = await api.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "nexus-battle",
+  aliases: [],
+  description: "Nexus Battle (sumber: pokeapi.co)",
+  category: "game",
+  example: "/api/game/nexus-battle",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/game/nexus-battle",
+  async execute({ req, res, ...params }) {
+    const api = new NexusBattle();
+    try {
+      const data = await api.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

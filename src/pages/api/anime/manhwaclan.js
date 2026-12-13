@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class MangaScraper {
@@ -160,66 +158,75 @@ class MangaScraper {
     return manhwaData;
   }
 }
-async function handler(req, res) {
-  const { action, genre, query, url } = req.method === "GET" ? req.query : req.body;
-  try {
-    let result;
-    const scraper = new MangaScraper();
-    switch (action) {
-      case "search":
-        if (!query) {
+export default {
+  name: "manhwaclan",
+  aliases: [],
+  description: "Manhwaclan (sumber: manhwaclan.com)",
+  category: "anime",
+  example: "/api/anime/manhwaclan",
+  required: [],
+  optional: ["action", "genre", "query", "url"],
+  options: { action: ["search", "trending", "latest", "rating", "mostViews", "alphabet", "new", "genre", "details"] },
+  methods: ["GET", "POST"],
+  path: "/api/anime/manhwaclan",
+  async execute({ action, genre, query, url, req, res }) {
+    try {
+      let result;
+      const scraper = new MangaScraper();
+      switch (action) {
+        case "search":
+          if (!query) {
+            return res.status(400).json({
+              error: 'Query parameter "query" is required.',
+            });
+          }
+          result = await scraper.search(query);
+          break;
+        case "trending":
+          result = await scraper.getTrending();
+          break;
+        case "latest":
+          result = await scraper.getLatest();
+          break;
+        case "rating":
+          result = await scraper.getRating();
+          break;
+        case "mostViews":
+          result = await scraper.getMostViews();
+          break;
+        case "alphabet":
+          result = await scraper.getAlphabet();
+          break;
+        case "new":
+          result = await scraper.getNew();
+          break;
+        case "genre":
+          if (!genre) {
+            return res.status(400).json({
+              error: 'Query parameter "genre" is required.',
+            });
+          }
+          result = await scraper.getGenre(genre);
+          break;
+        case "details":
+          if (!url) {
+            return res.status(400).json({
+              error: 'Query parameter "url" is required.',
+            });
+          }
+          result = await scraper.getDetails(url);
+          break;
+        default:
           return res.status(400).json({
-            error: 'Query parameter "query" is required.',
+            error: "Invalid action.",
           });
-        }
-        result = await scraper.search(query);
-        break;
-      case "trending":
-        result = await scraper.getTrending();
-        break;
-      case "latest":
-        result = await scraper.getLatest();
-        break;
-      case "rating":
-        result = await scraper.getRating();
-        break;
-      case "mostViews":
-        result = await scraper.getMostViews();
-        break;
-      case "alphabet":
-        result = await scraper.getAlphabet();
-        break;
-      case "new":
-        result = await scraper.getNew();
-        break;
-      case "genre":
-        if (!genre) {
-          return res.status(400).json({
-            error: 'Query parameter "genre" is required.',
-          });
-        }
-        result = await scraper.getGenre(genre);
-        break;
-      case "details":
-        if (!url) {
-          return res.status(400).json({
-            error: 'Query parameter "url" is required.',
-          });
-        }
-        result = await scraper.getDetails(url);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action.",
-        });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+      return res.status(500).json({
+        error: "Internal Server Error",
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("Error fetching data:", error);
-    return res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

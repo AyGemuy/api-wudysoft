@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import { parse } from "node-html-parser";
 class Wattpad {
   constructor() {
@@ -77,38 +75,46 @@ class Wattpad {
     }
   }
 }
-async function handler(req, res) {
-  const { method } = req;
-  const query = method === "GET" ? req.query : req.body;
-  const wattpad = new Wattpad();
-  try {
-    const { action, id, query: searchQuery, limit = 20, offset = 0, mature = true, language = "20" } = query;
-    let result;
-    if (method === "GET") {
-      if (action === "search" && searchQuery) {
-        result = await wattpad.search(searchQuery, limit, offset, mature, language);
-      } else if (action === "detail" && id) {
-        result = await wattpad.detail(id);
-      } else if (action === "viewParts" && id) {
-        result = await wattpad.viewParts(id);
-      } else if (action === "read" && id) {
-        result = await wattpad.read(id);
+export default {
+  name: "wattpad",
+  aliases: [],
+  description: "Wattpad (sumber: wattpad.com)",
+  category: "search",
+  example: "/api/search/wattpad",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/search/wattpad",
+  async execute({ req, res }) {
+    const { method } = req;
+    const query = method === "GET" ? req.query : req.body;
+    const wattpad = new Wattpad();
+    try {
+      const { action, id, query: searchQuery, limit = 20, offset = 0, mature = true, language = "20" } = query;
+      let result;
+      if (method === "GET") {
+        if (action === "search" && searchQuery) {
+          result = await wattpad.search(searchQuery, limit, offset, mature, language);
+        } else if (action === "detail" && id) {
+          result = await wattpad.detail(id);
+        } else if (action === "viewParts" && id) {
+          result = await wattpad.viewParts(id);
+        } else if (action === "read" && id) {
+          result = await wattpad.read(id);
+        } else {
+          return res.status(400).json({
+            error: "Invalid action or missing parameters",
+          });
+        }
+        return res.status(200).json(result);
       } else {
-        return res.status(400).json({
-          error: "Invalid action or missing parameters",
+        res.status(405).json({
+          error: "Method Not Allowed",
         });
       }
-      return res.status(200).json(result);
-    } else {
-      res.status(405).json({
-        error: "Method Not Allowed",
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
     }
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

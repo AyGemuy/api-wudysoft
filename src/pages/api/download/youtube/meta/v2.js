@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class WpsMetadata {
@@ -86,22 +84,30 @@ class WpsMetadata {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    if (!params.url) {
-      return res.status(400).json({
-        error: "No URL",
+export default {
+  name: "youtube-meta-v2",
+  aliases: [],
+  description: "Youtube Meta V2 (sumber: test.toolsmart.ai)",
+  category: "download",
+  example: "/api/download/youtube/meta/v2",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/meta/v2",
+  async execute({ req, res }) {
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      if (!params.url) {
+        return res.status(400).json({
+          error: "No URL",
+        });
+      }
+      const yt = new WpsMetadata();
+      const result = await yt.metadata(params);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
     }
-    const yt = new WpsMetadata();
-    const result = await yt.metadata(params);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

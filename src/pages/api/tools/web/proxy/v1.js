@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class AxiosClient {
   constructor() {
@@ -55,23 +53,31 @@ class AxiosClient {
     }
   }
 }
-async function handler(req, res) {
-  const { url, host } = req.query;
-  if (!url) {
-    return res.status(400).json({
-      error: "URL is required",
-    });
-  }
-  const client = new AxiosClient();
-  try {
-    const result = await client.fetchData(host || 23, url);
-    res.setHeader("Content-Type", "text/html");
-    return res.status(200).send(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "web-proxy-v1",
+  aliases: [],
+  description: "Web Proxy V1 (sumber: thingproxy.freeboard.io)",
+  category: "tools",
+  example: "/api/tools/web/proxy/v1?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET"],
+  path: "/api/tools/web/proxy/v1",
+  async execute({ req, res }) {
+    const { url, host } = req.query;
+    if (!url) {
+      return res.status(400).json({
+        error: "URL is required",
+      });
+    }
+    const client = new AxiosClient();
+    try {
+      const result = await client.fetchData(host || 23, url);
+      res.setHeader("Content-Type", "text/html");
+      return res.status(200).send(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

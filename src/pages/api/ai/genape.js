@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
 import * as cx from "@/lib/encoder";
@@ -368,60 +366,69 @@ class GenapeAPI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const { action } = params;
-  if (!action) {
-    return res.status(400).json({
-      error: "action parameter is required",
-      available_actions: ["txt2img", "img2vid", "status"],
-    });
-  }
-  const genape = new GenapeAPI();
-  try {
-    switch (action) {
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "prompt is required for txt2img action",
-          });
-        }
-        console.log("Handler: Processing txt2img action...");
-        const txtResult = await genape.txt2img(params);
-        return res.status(200).json(txtResult);
-      case "img2vid":
-        if (!params.imageUrl || !params.prompt) {
-          return res.status(400).json({
-            error: "imageUrl and prompt are required for img2vid action",
-          });
-        }
-        console.log("Handler: Processing img2vid action...");
-        const vidResult = await genape.img2vid(params);
-        return res.status(200).json(vidResult);
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "task_id is required for status action",
-          });
-        }
-        console.log("Handler: Processing status action...");
-        const statusResult = await genape.status(params);
-        return res.status(200).json(statusResult);
-      default:
-        return res.status(400).json({
-          error: `Unknown action: ${action}`,
-          available_actions: ["txt2img", "img2vid", "status"],
-        });
+export default {
+  name: "genape",
+  aliases: [],
+  description: "Genape (sumber: api.genape.ai)",
+  category: "ai",
+  example: "/api/ai/genape?action=txt2img",
+  required: ["action"],
+  optional: ["prompt", "imageUrl", "task_id"],
+  options: { action: ["txt2img", "img2vid", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/genape",
+  async execute({ req, res, ...params }) {
+    const { action } = params;
+    if (!action) {
+      return res.status(400).json({
+        error: "action parameter is required",
+        available_actions: ["txt2img", "img2vid", "status"],
+      });
     }
-  } catch (error) {
-    console.error(`Handler Error for action ${action}:`, error.message);
-    return res.status(500).json({
-      action: action,
-      success: false,
-      error: `Error during ${action} request`,
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const genape = new GenapeAPI();
+    try {
+      switch (action) {
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "prompt is required for txt2img action",
+            });
+          }
+          console.log("Handler: Processing txt2img action...");
+          const txtResult = await genape.txt2img(params);
+          return res.status(200).json(txtResult);
+        case "img2vid":
+          if (!params.imageUrl || !params.prompt) {
+            return res.status(400).json({
+              error: "imageUrl and prompt are required for img2vid action",
+            });
+          }
+          console.log("Handler: Processing img2vid action...");
+          const vidResult = await genape.img2vid(params);
+          return res.status(200).json(vidResult);
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "task_id is required for status action",
+            });
+          }
+          console.log("Handler: Processing status action...");
+          const statusResult = await genape.status(params);
+          return res.status(200).json(statusResult);
+        default:
+          return res.status(400).json({
+            error: `Unknown action: ${action}`,
+            available_actions: ["txt2img", "img2vid", "status"],
+          });
+      }
+    } catch (error) {
+      console.error(`Handler Error for action ${action}:`, error.message);
+      return res.status(500).json({
+        action: action,
+        success: false,
+        error: `Error during ${action} request`,
+        message: error.message,
+      });
+    }
+  },
+};

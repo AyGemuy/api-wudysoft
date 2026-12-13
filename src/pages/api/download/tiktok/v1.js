@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class LoveTik {
   constructor() {
@@ -118,35 +116,43 @@ class LoveTik {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { url } = req.method === "GET" ? req.query : req.body;
-    if (!url)
-      return res.status(400).json({
-        success: false,
-        message: "URL diperlukan.",
-      });
-    const lovetik = new LoveTik();
+export default {
+  name: "tiktok-v1",
+  aliases: [],
+  description: "Tiktok V1 (sumber: lovetik.com)",
+  category: "download",
+  example: "/api/download/tiktok/v1",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/tiktok/v1",
+  async execute({ req, res }) {
     try {
-      lovetik.validLink(url);
+      const { url } = req.method === "GET" ? req.query : req.body;
+      if (!url)
+        return res.status(400).json({
+          success: false,
+          message: "URL diperlukan.",
+        });
+      const lovetik = new LoveTik();
+      try {
+        lovetik.validLink(url);
+      } catch (err) {
+        return res.status(400).json({
+          success: false,
+          message: err.message,
+        });
+      }
+      const result = await lovetik.download(url);
+      return res.status(200).json({
+        success: true,
+        result: result,
+      });
     } catch (err) {
-      return res.status(400).json({
+      res.status(500).json({
         success: false,
-        message: err.message,
+        message: "Terjadi kesalahan.",
+        error: err.message,
       });
     }
-    const result = await lovetik.download(url);
-    return res.status(200).json({
-      success: true,
-      result: result,
-    });
-  } catch (err) {
-    res.status(500).json({
-      success: false,
-      message: "Terjadi kesalahan.",
-      error: err.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

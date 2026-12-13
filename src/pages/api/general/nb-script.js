@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
 class NbScraper {
@@ -83,51 +81,60 @@ class NbScraper {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "submit | folder",
-      },
-    });
-  }
-  const nbScraper = new NbScraper();
-  try {
-    let result;
-    switch (action) {
-      case "submit":
-        if (!params.name || !params.email || !params.website || !params.description) {
-          return res.status(400).json({
-            error: `Missing required fields for ${action}`,
-            required: {
-              name: "string",
-              email: "string",
-              website: "string",
-              description: "string",
-            },
-            received: params,
-          });
-        }
-        result = await nbScraper.submitRequest(params);
-        break;
-      case "folder":
-        result = await nbScraper.getFolders();
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: submit | folder`,
-        });
+export default {
+  name: "nb-script",
+  aliases: [],
+  description: "Nb Script (sumber: nbscript.dpdns.org)",
+  category: "general",
+  example: "/api/general/nb-script?action=submit",
+  required: ["action"],
+  optional: ["name", "email", "website", "description"],
+  options: { action: ["submit", "folder"] },
+  methods: ["GET", "POST"],
+  path: "/api/general/nb-script",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "submit | folder",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("API Error:", error.message);
-    return res.status(500).json({
-      success: false,
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const nbScraper = new NbScraper();
+    try {
+      let result;
+      switch (action) {
+        case "submit":
+          if (!params.name || !params.email || !params.website || !params.description) {
+            return res.status(400).json({
+              error: `Missing required fields for ${action}`,
+              required: {
+                name: "string",
+                email: "string",
+                website: "string",
+                description: "string",
+              },
+              received: params,
+            });
+          }
+          result = await nbScraper.submitRequest(params);
+          break;
+        case "folder":
+          result = await nbScraper.getFolders();
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: submit | folder`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("API Error:", error.message);
+      return res.status(500).json({
+        success: false,
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

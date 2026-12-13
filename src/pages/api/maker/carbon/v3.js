@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
 class SnippetStudio {
@@ -1198,31 +1196,38 @@ class HtmlToImg {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.code) {
-    return res.status(400).json({
-      error: "Parameter 'code' diperlukan",
-    });
-  }
-  const htmlToImg = new HtmlToImg();
-  try {
-    const imageUrl = await htmlToImg.generate(params);
-    if (imageUrl) {
-      const imageBuffer = await htmlToImg.getImageBuffer(imageUrl);
-      res.setHeader("Content-Type", "image/png");
-      return res.status(200).send(imageBuffer);
-    } else {
+export default {
+  name: "carbon-v3",
+  aliases: [],
+  description: "Carbon V3 (sumber: fonts.googleapis.com)",
+  category: "maker",
+  example: "/api/maker/carbon/v3?code=test",
+  required: ["code"],
+  methods: ["GET", "POST"],
+  path: "/api/maker/carbon/v3",
+  async execute({ req, res, ...params }) {
+    if (!params.code) {
       return res.status(400).json({
-        error: "No image URL returned from the service",
+        error: "Parameter 'code' diperlukan",
       });
     }
-  } catch (error) {
-    console.error("Terjadi kesalahan di handler API:", error.message);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const htmlToImg = new HtmlToImg();
+    try {
+      const imageUrl = await htmlToImg.generate(params);
+      if (imageUrl) {
+        const imageBuffer = await htmlToImg.getImageBuffer(imageUrl);
+        res.setHeader("Content-Type", "image/png");
+        return res.status(200).send(imageBuffer);
+      } else {
+        return res.status(400).json({
+          error: "No image URL returned from the service",
+        });
+      }
+    } catch (error) {
+      console.error("Terjadi kesalahan di handler API:", error.message);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

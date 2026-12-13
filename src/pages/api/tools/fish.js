@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class FshApi {
   constructor() {
@@ -282,36 +280,44 @@ class FshApi {
     }
   }
 }
-async function handler(req, res) {
-  const fshApi = new FshApi();
-  const { endpoint, ...queryParams } = req.method === "GET" ? req.query : req.body;
-  if (!endpoint) {
-    return res.status(400).json({
-      error: "Endpoint is required.",
-    });
-  }
-  try {
-    if (typeof fshApi[endpoint] === "function") {
-      const response = await fshApi[endpoint](queryParams);
-      if (typeof response === "object" || Array.isArray(response)) {
-        return res.status(200).json(response);
-      }
-      return res.status(200).send(response);
-    } else {
-      const availableEndpoints = Object.getOwnPropertyNames(FshApi.prototype).filter(
-        (method) => method !== "constructor"
-      );
+export default {
+  name: "fish",
+  aliases: [],
+  description: "Fish (sumber: api.fsh.plus)",
+  category: "tools",
+  example: "/api/tools/fish?endpoint=test",
+  required: ["endpoint"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/fish",
+  async execute({ endpoint, req, res, ...queryParams }) {
+    const fshApi = new FshApi();
+
+    if (!endpoint) {
       return res.status(400).json({
-        error: "Invalid endpoint.",
-        message: `Available endpoints: ${availableEndpoints.join(", ")}`,
+        error: "Endpoint is required.",
       });
     }
-  } catch (error) {
-    console.error("Error in API call:", error.message);
-    return res.status(500).json({
-      error: "Failed to fetch data from FSH API",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      if (typeof fshApi[endpoint] === "function") {
+        const response = await fshApi[endpoint](queryParams);
+        if (typeof response === "object" || Array.isArray(response)) {
+          return res.status(200).json(response);
+        }
+        return res.status(200).send(response);
+      } else {
+        const availableEndpoints = Object.getOwnPropertyNames(FshApi.prototype).filter(
+          (method) => method !== "constructor"
+        );
+        return res.status(400).json({
+          error: "Invalid endpoint.",
+          message: `Available endpoints: ${availableEndpoints.join(", ")}`,
+        });
+      }
+    } catch (error) {
+      console.error("Error in API call:", error.message);
+      return res.status(500).json({
+        error: "Failed to fetch data from FSH API",
+      });
+    }
+  },
+};

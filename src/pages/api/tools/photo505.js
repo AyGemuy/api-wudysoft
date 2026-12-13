@@ -1,8 +1,6 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 class ImageUploader {
   constructor() {
     this.cookie = "";
@@ -177,34 +175,43 @@ class ImageUploader {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  try {
-    const uploader = new ImageUploader();
-    let response;
-    switch (action) {
-      case "create":
-        if (!params.imageUrl) {
+export default {
+  name: "photo505",
+  aliases: [],
+  description: "Photo505 (sumber: photo505.com)",
+  category: "tools",
+  example: "/api/tools/photo505",
+  required: [],
+  optional: ["action", "imageUrl"],
+  options: { action: ["create", "style"] },
+  methods: ["GET", "POST"],
+  path: "/api/tools/photo505",
+  async execute({ action, req, res, ...params }) {
+    try {
+      const uploader = new ImageUploader();
+      let response;
+      switch (action) {
+        case "create":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: "imageUrl is required for action 'create'",
+            });
+          }
+          response = await uploader.create(params);
+          break;
+        case "style":
+          response = await uploader.style(params);
+          break;
+        default:
           return res.status(400).json({
-            error: "imageUrl is required for action 'create'",
+            error: "Invalid action. Use 'style' or 'create'.",
           });
-        }
-        response = await uploader.create(params);
-        break;
-      case "style":
-        response = await uploader.style(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action. Use 'style' or 'create'.",
-        });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

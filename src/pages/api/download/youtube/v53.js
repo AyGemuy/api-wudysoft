@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class YoutubeDownloader {
   constructor() {
@@ -44,21 +42,29 @@ class YoutubeDownloader {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    if (!params.url)
-      return res.status(400).json({
-        error: "No URL",
+export default {
+  name: "youtube-v53",
+  aliases: [],
+  description: "Youtube V53 (sumber: ytdown.ypnk.dpdns.org)",
+  category: "download",
+  example: "/api/download/youtube/v53",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/v53",
+  async execute({ req, res }) {
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      if (!params.url)
+        return res.status(400).json({
+          error: "No URL",
+        });
+      const downloader = new YoutubeDownloader();
+      const result = await downloader.download(params);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
-    const downloader = new YoutubeDownloader();
-    const result = await downloader.download(params);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    }
+  },
+};

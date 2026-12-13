@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 
@@ -559,113 +557,121 @@ class AIVocalTTS {
   }
 }
 
-async function handler(req, res) {
-  try {
-    const { action, ...params } = req.method === "GET" ? req.query : req.body;
-    const validActions = ["create", "voice_list", "voices", "status"];
+export default {
+  name: "tts-v59",
+  aliases: [],
+  description: "Tts V59 (sumber: aivocal.io)",
+  category: "misc",
+  example: "/api/misc/tts/v59",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v59",
+  async execute({ req, res }) {
+    try {
+      const { action, ...params } = req.method === "GET" ? req.query : req.body;
+      const validActions = ["create", "voice_list", "voices", "status"];
 
-    if (!action) {
-      return res.status(400).json({
-        status: false,
-        error: "Parameter 'action' wajib diisi.",
-        available_actions: validActions,
-        usage: {
-          method: "GET / POST",
-          examples: [
-            "/?action=create&text=Hello+world&voice=af_kore&emotion=calm",
-            "/?action=voice_list&lang=en",
-            "/?action=status&speech_id=rvrrpvyx31rge0d169y8xbgxh0",
-          ],
-        },
-      });
-    }
-
-    if (!validActions.includes(action)) {
-      return res.status(400).json({
-        status: false,
-        error: `Action tidak valid: "${action}".`,
-        valid_actions: validActions,
-      });
-    }
-
-    const api = new AIVocalTTS();
-    let response;
-
-    switch (action) {
-      case "create": {
-        const text_input = params.text || params.content || "";
-        if (!text_input || !String(text_input).trim()) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'text' atau 'content' wajib diisi untuk action 'create'.",
-          });
-        }
-        response = await api.create({
-          text: text_input,
-          voice: params.voice || "af_kore",
-          emotion: params.emotion || "calm",
-          speed: params.speed !== undefined ? Number(params.speed) : 1,
-          pitch: params.pitch !== undefined ? Number(params.pitch) : 0,
-          volume: params.volume !== undefined ? Number(params.volume) : 1,
-          ...params,
+      if (!action) {
+        return res.status(400).json({
+          status: false,
+          error: "Parameter 'action' wajib diisi.",
+          available_actions: validActions,
+          usage: {
+            method: "GET / POST",
+            examples: [
+              "/?action=create&text=Hello+world&voice=af_kore&emotion=calm",
+              "/?action=voice_list&lang=en",
+              "/?action=status&speech_id=rvrrpvyx31rge0d169y8xbgxh0",
+            ],
+          },
         });
-        break;
       }
-      case "voice_list":
-      case "voices": {
-        response = await api.voice_list({
-          lang: params.lang,
-          gender: params.gender,
-          ...params,
+
+      if (!validActions.includes(action)) {
+        return res.status(400).json({
+          status: false,
+          error: `Action tidak valid: "${action}".`,
+          valid_actions: validActions,
         });
-        break;
       }
-      case "status": {
-        if (!params.speech_id || !String(params.speech_id).trim()) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'speech_id' wajib diisi untuk action 'status'.",
+
+      const api = new AIVocalTTS();
+      let response;
+
+      switch (action) {
+        case "create": {
+          const text_input = params.text || params.content || "";
+          if (!text_input || !String(text_input).trim()) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'text' atau 'content' wajib diisi untuk action 'create'.",
+            });
+          }
+          response = await api.create({
+            text: text_input,
+            voice: params.voice || "af_kore",
+            emotion: params.emotion || "calm",
+            speed: params.speed !== undefined ? Number(params.speed) : 1,
+            pitch: params.pitch !== undefined ? Number(params.pitch) : 0,
+            volume: params.volume !== undefined ? Number(params.volume) : 1,
+            ...params,
           });
+          break;
         }
-        try {
-          const poll_res = await api.poll_status({ speech_id: params.speech_id });
-          response = {
-            status: true,
-            result: poll_res,
-          };
-        } catch (poll_err) {
-          response = {
-            status: false,
-            result: {
-              message: poll_err?.message || "Gagal memeriksa status",
-            },
-          };
+        case "voice_list":
+        case "voices": {
+          response = await api.voice_list({
+            lang: params.lang,
+            gender: params.gender,
+            ...params,
+          });
+          break;
         }
-        break;
+        case "status": {
+          if (!params.speech_id || !String(params.speech_id).trim()) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'speech_id' wajib diisi untuk action 'status'.",
+            });
+          }
+          try {
+            const poll_res = await api.poll_status({ speech_id: params.speech_id });
+            response = {
+              status: true,
+              result: poll_res,
+            };
+          } catch (poll_err) {
+            response = {
+              status: false,
+              result: {
+                message: poll_err?.message || "Gagal memeriksa status",
+              },
+            };
+          }
+          break;
+        }
       }
-    }
 
-    if (response && response.status) {
-      return res.status(200).json({
-        status: true,
-        action: action,
-        result: response.result,
-      });
-    } else {
-      return res.status(400).json({
+      if (response && response.status) {
+        return res.status(200).json({
+          status: true,
+          action: action,
+          result: response.result,
+        });
+      } else {
+        return res.status(400).json({
+          status: false,
+          action: action,
+          error: response?.result?.message || "Gagal memproses request ke AIVocal TTS.",
+        });
+      }
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada handler AIVocal:`, error);
+      return res.status(500).json({
         status: false,
-        action: action,
-        error: response?.result?.message || "Gagal memproses request ke AIVocal TTS.",
+        message: "Terjadi kesalahan internal pada server.",
+        error: error?.message || "Unknown Error",
       });
     }
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada handler AIVocal:`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import http from "http";
 import https from "https";
 import crypto from "crypto";
@@ -1383,129 +1381,138 @@ class TeraboxClient {
   }
 }
 
-async function handler(req, res) {
-  const { action, ...params } =
-    req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
+export default {
+  name: "terabox-v24",
+  aliases: [],
+  description: "Terabox V24 (sumber: terabox.com)",
+  category: "download",
+  example: "/api/download/terabox/v24?targetAction=login",
+  required: ["targetAction"],
+  options: { targetAction: ["login", "verify_login", "info", "links", "hls", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/download/terabox/v24",
+  async execute({ req, res }) {
+    const { action, ...params } =
+      req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
 
-  const valid_actions = ["login", "verify_login", "info", "links", "hls", "download"];
-  const hasUrl = Boolean(params.url || params.link);
-  const targetAction = action || (hasUrl ? "links" : "");
+    const valid_actions = ["login", "verify_login", "info", "links", "hls", "download"];
+    const hasUrl = Boolean(params.url || params.link);
+    const targetAction = action || (hasUrl ? "links" : "");
 
-  if (!targetAction) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' atau 'url' wajib diisi.",
-      available_actions: valid_actions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          login: {
-            url: "/?action=login",
-            body: { email: "user@example.com", password: "password" },
-          },
-          verify_login: "/?action=verify_login&code=123456&state=BASE64_STATE",
-          info: "/?action=info&url=https://www.terabox.com/s/1xxxx",
-          links: "/?action=links&url=https://www.terabox.com/s/1xxxx&quality=720",
-          hls: "/?action=hls&url=https://www.terabox.com/s/1xxxx&quality=720&index=0",
-          download_url: "/?action=download&url=https://www.terabox.com/s/1xxxx&state=BASE64_STATE",
-          download_stream: "/?action=download&url=https://www.terabox.com/s/1xxxx&state=BASE64_STATE&raw=true",
-        },
-      },
-    });
-  }
-
-  if (!valid_actions.includes(targetAction)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${targetAction}'.`,
-      valid_actions,
-    });
-  }
-
-  const api = new TeraboxClient();
-  try {
-    let response;
-    switch (targetAction) {
-      case "login": {
-        if (!params.email || !params.password) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'email' dan 'password' wajib diisi.",
-          });
-        }
-        response = await api.login(params);
-        break;
-      }
-      case "verify_login": {
-        if (!params.state || !params.code) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'state' dan 'code' wajib diisi.",
-          });
-        }
-        response = await api.verify_login(params);
-        break;
-      }
-      case "info":
-      case "links":
-      case "hls": {
-        if (!params.url && !params.link) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' (share URL/code TeraBox) wajib diisi.",
-          });
-        }
-        response = await api[targetAction](params);
-        break;
-      }
-      case "download": {
-        if (!params.url && !params.link) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' (share URL/code TeraBox) wajib diisi.",
-          });
-        }
-        response = await api.download(params);
-        if (response?.status && response._upstream) {
-          const upstream = response._upstream;
-          res.setHeader("Content-Type", upstream.headers["content-type"] || "application/octet-stream");
-          res.setHeader("Content-Disposition", `attachment; filename="${encodeURIComponent(response.result.name)}"`);
-          if (upstream.headers["content-length"]) {
-            res.setHeader("Content-Length", upstream.headers["content-length"]);
-          }
-          res.status(200);
-          req.on("close", () => upstream.destroy());
-          upstream.pipe(res);
-          return;
-        }
-        break;
-      }
-      default:
-        return res.status(400).json({ status: false, error: "Action tidak dikenali." });
-    }
-
-    if (!response || response.status === false) {
-      return res.status(502).json({
+    if (!targetAction) {
+      return res.status(400).json({
         status: false,
-        action: targetAction,
-        error: response?.result?.error || "Gagal memproses request pada server TeraBox.",
-        result: response?.result || null,
-        state: response?.state || null,
+        error: "Parameter 'action' atau 'url' wajib diisi.",
+        available_actions: valid_actions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            login: {
+              url: "/?action=login",
+              body: { email: "user@example.com", password: "password" },
+            },
+            verify_login: "/?action=verify_login&code=123456&state=BASE64_STATE",
+            info: "/?action=info&url=https://www.terabox.com/s/1xxxx",
+            links: "/?action=links&url=https://www.terabox.com/s/1xxxx&quality=720",
+            hls: "/?action=hls&url=https://www.terabox.com/s/1xxxx&quality=720&index=0",
+            download_url: "/?action=download&url=https://www.terabox.com/s/1xxxx&state=BASE64_STATE",
+            download_stream: "/?action=download&url=https://www.terabox.com/s/1xxxx&state=BASE64_STATE&raw=true",
+          },
+        },
       });
     }
 
-    return res.status(200).json({
-      action: targetAction,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API HANDLER ERROR] Exception on '${targetAction}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada Serverless Handler.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
+    if (!valid_actions.includes(targetAction)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${targetAction}'.`,
+        valid_actions,
+      });
+    }
 
-export default lg.wrap(rl.limit(handler));
+    const api = new TeraboxClient();
+    try {
+      let response;
+      switch (targetAction) {
+        case "login": {
+          if (!params.email || !params.password) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'email' dan 'password' wajib diisi.",
+            });
+          }
+          response = await api.login(params);
+          break;
+        }
+        case "verify_login": {
+          if (!params.state || !params.code) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'state' dan 'code' wajib diisi.",
+            });
+          }
+          response = await api.verify_login(params);
+          break;
+        }
+        case "info":
+        case "links":
+        case "hls": {
+          if (!params.url && !params.link) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' (share URL/code TeraBox) wajib diisi.",
+            });
+          }
+          response = await api[targetAction](params);
+          break;
+        }
+        case "download": {
+          if (!params.url && !params.link) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' (share URL/code TeraBox) wajib diisi.",
+            });
+          }
+          response = await api.download(params);
+          if (response?.status && response._upstream) {
+            const upstream = response._upstream;
+            res.setHeader("Content-Type", upstream.headers["content-type"] || "application/octet-stream");
+            res.setHeader("Content-Disposition", `attachment; filename="${encodeURIComponent(response.result.name)}"`);
+            if (upstream.headers["content-length"]) {
+              res.setHeader("Content-Length", upstream.headers["content-length"]);
+            }
+            res.status(200);
+            req.on("close", () => upstream.destroy());
+            upstream.pipe(res);
+            return;
+          }
+          break;
+        }
+        default:
+          return res.status(400).json({ status: false, error: "Action tidak dikenali." });
+      }
+
+      if (!response || response.status === false) {
+        return res.status(502).json({
+          status: false,
+          action: targetAction,
+          error: response?.result?.error || "Gagal memproses request pada server TeraBox.",
+          result: response?.result || null,
+          state: response?.state || null,
+        });
+      }
+
+      return res.status(200).json({
+        action: targetAction,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API HANDLER ERROR] Exception on '${targetAction}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada Serverless Handler.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

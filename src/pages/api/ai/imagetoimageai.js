@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import FormData from "form-data";
@@ -641,25 +639,33 @@ class ImageToImageAI {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    if (!params?.prompt) {
-      return res.status(400).json({
+export default {
+  name: "imagetoimageai",
+  aliases: [],
+  description: "Imagetoimageai (sumber: imagetoimageai.ai)",
+  category: "ai",
+  example: "/api/ai/imagetoimageai",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/imagetoimageai",
+  async execute({ req, res }) {
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      if (!params?.prompt) {
+        return res.status(400).json({
+          status: false,
+          error: "Parameter 'prompt' diperlukan",
+        });
+      }
+      const api = new ImageToImageAI();
+      const data = await api.generate(params);
+      return res.status(data.status ? 200 : 500).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
+      return res.status(500).json({
         status: false,
-        error: "Parameter 'prompt' diperlukan",
+        error: errorMessage,
       });
     }
-    const api = new ImageToImageAI();
-    const data = await api.generate(params);
-    return res.status(data.status ? 200 : 500).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
-    return res.status(500).json({
-      status: false,
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

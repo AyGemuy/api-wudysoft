@@ -1,7 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
-import fetch from "node-fetch";
-import { FormData } from "formdata-node";
 const userAgentList = [
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.0.3 Safari/605.1.15",
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
@@ -89,22 +85,29 @@ class YTDL {
     }
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "Missing YouTube URL",
-    });
-  }
-  try {
-    const ytdl = new YTDL();
-    const data = await ytdl.fetchVideoData(url);
-    return res.status(200).json(data);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "youtube-v15",
+  aliases: [],
+  description: "Youtube V15 (sumber: contentforest.com)",
+  category: "download",
+  example: "/api/download/youtube/v15?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/v15",
+  async execute({ url, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "Missing YouTube URL",
+      });
+    }
+    try {
+      const ytdl = new YTDL();
+      const data = await ytdl.fetchVideoData(url);
+      return res.status(200).json(data);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

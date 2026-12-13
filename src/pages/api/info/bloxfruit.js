@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as log_ from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class BloxFruit {
@@ -197,39 +195,48 @@ class BloxFruit {
     });
   }
 }
-async function handler(req, res) {
-  const { type, item } = req.method === "GET" ? req.query : req.body;
-  const bloxFruit = new BloxFruit();
-  try {
-    switch (type) {
-      case "stock":
-        return res.status(200).json(await bloxFruit.getStock());
-      case "value-list":
-        return res.status(200).json(await bloxFruit.getFruitValue());
-      case "details":
-        if (!item) {
+export default {
+  name: "bloxfruit",
+  aliases: [],
+  description: "Bloxfruit (sumber: fruityblox.com)",
+  category: "info",
+  example: "/api/info/bloxfruit",
+  required: [],
+  optional: ["type", "item"],
+  options: { type: ["stock", "value-list", "details", "trades"] },
+  methods: ["GET", "POST"],
+  path: "/api/info/bloxfruit",
+  async execute({ type, item, req, res }) {
+    const bloxFruit = new BloxFruit();
+    try {
+      switch (type) {
+        case "stock":
+          return res.status(200).json(await bloxFruit.getStock());
+        case "value-list":
+          return res.status(200).json(await bloxFruit.getFruitValue());
+        case "details":
+          if (!item) {
+            return res.status(400).json({
+              error: "Item parameter is required for details.",
+            });
+          }
+          return res.status(200).json(await bloxFruit.getDetails(item));
+        case "trades":
+          if (!item) {
+            return res.status(400).json({
+              error: "Item parameter is required for trades.",
+            });
+          }
+          return res.status(200).json(await bloxFruit.getTrades(item));
+        default:
           return res.status(400).json({
-            error: "Item parameter is required for details.",
+            error: "Invalid type parameter. Use 'stock', 'value-list', 'details', or 'trades'.",
           });
-        }
-        return res.status(200).json(await bloxFruit.getDetails(item));
-      case "trades":
-        if (!item) {
-          return res.status(400).json({
-            error: "Item parameter is required for trades.",
-          });
-        }
-        return res.status(200).json(await bloxFruit.getTrades(item));
-      default:
-        return res.status(400).json({
-          error: "Invalid type parameter. Use 'stock', 'value-list', 'details', or 'trades'.",
-        });
+      }
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
     }
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default log_.wrap(rl.limit(handler));
+  },
+};

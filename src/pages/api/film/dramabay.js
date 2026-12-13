@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 const CFG = {
@@ -314,70 +312,79 @@ class DramaBayApi {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      actions: ["auth", "home", "search", "detail", "stream", "mark"],
-    });
-  }
-  const api = new DramaBayApi();
-  try {
-    let response;
-    switch (action) {
-      case "auth":
-        response = await api.auth();
-        break;
-      case "home":
-        response = await api.home(params);
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "detail":
-        if (!params.srlId) {
-          return res.status(400).json({
-            error: "Parameter 'srlId' wajib diisi untuk action 'detail'.",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      case "stream":
-        if (!params.epId) {
-          return res.status(400).json({
-            error: "Parameter 'epId' wajib diisi untuk action 'stream'.",
-          });
-        }
-        response = await api.stream(params);
-        break;
-      case "mark":
-        if (!params.epId) {
-          return res.status(400).json({
-            error: "Parameter 'epId' wajib diisi untuk action 'mark'.",
-          });
-        }
-        response = await api.mark(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: ["auth", "home", "search", "detail", "stream", "mark"],
-        });
+export default {
+  name: "dramabay",
+  aliases: [],
+  description: "Dramabay (sumber: api.dramabay.tv)",
+  category: "film",
+  example: "/api/film/dramabay?action=auth",
+  required: ["action"],
+  optional: ["query", "srlId", "epId"],
+  options: { action: ["auth", "home", "search", "detail", "stream", "mark"] },
+  methods: ["GET", "POST"],
+  path: "/api/film/dramabay",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        actions: ["auth", "home", "search", "detail", "stream", "mark"],
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      error: error?.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new DramaBayApi();
+    try {
+      let response;
+      switch (action) {
+        case "auth":
+          response = await api.auth();
+          break;
+        case "home":
+          response = await api.home(params);
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "detail":
+          if (!params.srlId) {
+            return res.status(400).json({
+              error: "Parameter 'srlId' wajib diisi untuk action 'detail'.",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        case "stream":
+          if (!params.epId) {
+            return res.status(400).json({
+              error: "Parameter 'epId' wajib diisi untuk action 'stream'.",
+            });
+          }
+          response = await api.stream(params);
+          break;
+        case "mark":
+          if (!params.epId) {
+            return res.status(400).json({
+              error: "Parameter 'epId' wajib diisi untuk action 'mark'.",
+            });
+          }
+          response = await api.mark(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: ["auth", "home", "search", "detail", "stream", "mark"],
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        error: error?.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

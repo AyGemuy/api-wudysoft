@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const endpoints = [
   "generate_image",
@@ -71,24 +69,33 @@ const fetchResult = async (endpoint, prompt, width, height) => {
     };
   }
 };
-async function handler(req, res) {
-  try {
-    const type = parseInt(req.query.type || "0", 10) - 1;
-    const prompt = req.query.prompt || "Default Prompt";
-    const width = parseInt(req.query.width || "256", 10);
-    const height = parseInt(req.query.height || "256", 10);
-    if (type < 0 || type >= endpoints.length)
-      return res.status(400).json({
-        message: "Invalid type. Must be between 1 and 7.",
+export default {
+  name: "txt2img-flux-v2",
+  aliases: [],
+  description: "Txt2img Flux V2 (sumber: kingnish-realtime-flux.hf.space)",
+  category: "ai",
+  example: "/api/ai/txt2img/flux/v2",
+  required: [],
+  optional: ["type", "prompt", "width", "height"],
+  methods: ["GET"],
+  path: "/api/ai/txt2img/flux/v2",
+  async execute({ req, res }) {
+    try {
+      const type = parseInt(req.query.type || "0", 10) - 1;
+      const prompt = req.query.prompt || "Default Prompt";
+      const width = parseInt(req.query.width || "256", 10);
+      const height = parseInt(req.query.height || "256", 10);
+      if (type < 0 || type >= endpoints.length)
+        return res.status(400).json({
+          message: "Invalid type. Must be between 1 and 7.",
+        });
+      const endpoint = endpoints[type];
+      const result = await fetchResult(endpoint, prompt, width, height);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        message: error.message || "An unexpected server error occurred",
       });
-    const endpoint = endpoints[type];
-    const result = await fetchResult(endpoint, prompt, width, height);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      message: error.message || "An unexpected server error occurred",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    }
+  },
+};

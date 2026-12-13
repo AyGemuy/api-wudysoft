@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import AdmZip from "adm-zip";
 class QuranMurattal {
@@ -947,143 +945,152 @@ class QuranMurattal {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
-  const validActions = ["qori", "list", "info", "ayat", "surah", "extract"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          qori: "/?action=qori",
-          list: "/?action=list",
-          info: "/?action=info&surah=1",
-          ayat: "/?action=ayat&surah=1&ayat=1&qori=alafasy&format=url",
-          surah: "/?action=surah&surah=112&qori=sudais&format=url",
-          extract: "/?action=extract&surah=114&qori=2&format=b64",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new QuranMurattal();
-  try {
-    let response;
-    switch (action) {
-      case "qori":
-      case "list": {
-        response = await api.murattal({
-          list: true,
-          ...params,
-        });
-        break;
-      }
-      case "info": {
-        const surah = params.surah || params.s;
-        if (!surah) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'surah' wajib diisi untuk melihat info.",
-          });
-        }
-        response = await api.murattal({
-          surah: surah,
-          info: true,
-          ...params,
-        });
-        break;
-      }
-      case "ayat": {
-        const surah = params.surah || params.s;
-        const ayat = params.ayat || params.a;
-        if (!surah || ayat === undefined || ayat === null) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'surah' dan 'ayat' wajib diisi untuk action 'ayat'.",
-          });
-        }
-        response = await api.murattal({
-          surah: surah,
-          ayat: ayat,
-          qori: params.qori || params.q,
-          format: params.format || "url",
-          ...params,
-        });
-        break;
-      }
-      case "surah": {
-        const surah = params.surah || params.s;
-        if (!surah) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'surah' wajib diisi untuk action 'surah'.",
-          });
-        }
-        response = await api.murattal({
-          surah: surah,
-          qori: params.qori || params.q,
-          format: params.format || "url",
-          extract: false,
-          ...params,
-        });
-        break;
-      }
-      case "extract": {
-        const surah = params.surah || params.s;
-        if (!surah) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'surah' wajib diisi untuk action 'extract'.",
-          });
-        }
-        response = await api.murattal({
-          surah: surah,
-          qori: params.qori || params.q,
-          format: params.format || "url",
-          extract: true,
-          ...params,
-        });
-        break;
-      }
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "quranmurottal",
+  aliases: [],
+  description: "Quranmurottal (sumber: api.quranformobile.com)",
+  category: "islami",
+  example: "/api/islami/quranmurottal?action=qori",
+  required: ["action"],
+  options: { action: ["qori", "list", "info", "ayat", "surah", "extract"] },
+  methods: ["GET", "POST"],
+  path: "/api/islami/quranmurottal",
+  async execute({ req, res }) {
+    const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
+    const validActions = ["qori", "list", "info", "ayat", "surah", "extract"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        error: "Server target tidak memberikan respon atau data kosong.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            qori: "/?action=qori",
+            list: "/?action=list",
+            info: "/?action=info&surah=1",
+            ayat: "/?action=ayat&surah=1&ayat=1&qori=alafasy&format=url",
+            surah: "/?action=surah&surah=112&qori=sudais&format=url",
+            extract: "/?action=extract&surah=114&qori=2&format=b64",
+          },
+        },
       });
     }
-    if (!response.status) {
+    if (!validActions.includes(action)) {
       return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new QuranMurattal();
+    try {
+      let response;
+      switch (action) {
+        case "qori":
+        case "list": {
+          response = await api.murattal({
+            list: true,
+            ...params,
+          });
+          break;
+        }
+        case "info": {
+          const surah = params.surah || params.s;
+          if (!surah) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'surah' wajib diisi untuk melihat info.",
+            });
+          }
+          response = await api.murattal({
+            surah: surah,
+            info: true,
+            ...params,
+          });
+          break;
+        }
+        case "ayat": {
+          const surah = params.surah || params.s;
+          const ayat = params.ayat || params.a;
+          if (!surah || ayat === undefined || ayat === null) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'surah' dan 'ayat' wajib diisi untuk action 'ayat'.",
+            });
+          }
+          response = await api.murattal({
+            surah: surah,
+            ayat: ayat,
+            qori: params.qori || params.q,
+            format: params.format || "url",
+            ...params,
+          });
+          break;
+        }
+        case "surah": {
+          const surah = params.surah || params.s;
+          if (!surah) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'surah' wajib diisi untuk action 'surah'.",
+            });
+          }
+          response = await api.murattal({
+            surah: surah,
+            qori: params.qori || params.q,
+            format: params.format || "url",
+            extract: false,
+            ...params,
+          });
+          break;
+        }
+        case "extract": {
+          const surah = params.surah || params.s;
+          if (!surah) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'surah' wajib diisi untuk action 'extract'.",
+            });
+          }
+          response = await api.murattal({
+            surah: surah,
+            qori: params.qori || params.q,
+            format: params.format || "url",
+            extract: true,
+            ...params,
+          });
+          break;
+        }
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          error: "Server target tidak memberikan respon atau data kosong.",
+        });
+      }
+      if (!response.status) {
+        return res.status(400).json({
+          action: action,
+          ...response,
+        });
+      }
+      return res.status(200).json({
         action: action,
         ...response,
       });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error?.message || "Unknown Error",
+      });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

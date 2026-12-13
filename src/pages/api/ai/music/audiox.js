@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { randomUUID as uuidv4 } from "node:crypto";
 import * as cfg from "@/config/api";
@@ -364,72 +362,83 @@ class AudioXClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "text-to-music | sound-effects | text-to-speech | text-to-audio | rewrite-mmaudio | get-user-audios",
-      },
-    });
-  }
-  let client;
-  try {
-    client = new AudioXClient();
-    await client.init();
-    console.log("[API] AudioXClient initialized and authenticated.");
-    let result;
-    switch (action) {
-      case "text-to-music":
-      case "sound-effects":
-      case "text-to-audio":
-      case "rewrite-mmaudio":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required field: prompt (required for ${action})`,
-          });
-        }
-        if (action !== "rewrite-mmaudio" && !params.duration) {
-          return res.status(400).json({
-            error: `Missing required field: duration (required for ${action})`,
-          });
-        }
-        result = await client.create({
-          action: action,
-          ...params,
-        });
-        break;
-      case "text-to-speech":
-        if (!params.prompt || !params.voice || !params.responseFormat) {
-          return res.status(400).json({
-            error: `Missing required fields: prompt, voice, responseFormat (required for ${action})`,
-          });
-        }
-        result = await client.create({
-          action: action,
-          ...params,
-        });
-        break;
-      case "get-user-audios":
-        result = await client.create({
-          action: action,
-          ...params,
-        });
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: text-to-music | sound-effects | text-to-speech | text-to-audio | rewrite-mmaudio | get-user-audios`,
-        });
+export default {
+  name: "music-audiox",
+  aliases: [],
+  description: "Music Audiox (sumber: jkdptytqsihuiawmeqsw.supabase.co)",
+  category: "ai",
+  example: "/api/ai/music/audiox?action=text-to-music",
+  required: ["action"],
+  optional: ["prompt", "duration", "voice", "responseFormat"],
+  options: {
+    action: ["text-to-music", "sound-effects", "text-to-audio", "rewrite-mmaudio", "text-to-speech", "get-user-audios"],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/audiox",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "text-to-music | sound-effects | text-to-speech | text-to-audio | rewrite-mmaudio | get-user-audios",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error(`[API ERROR] Processing error for action ${action}:`, error.message);
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-      details: error.response?.data || null,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    let client;
+    try {
+      client = new AudioXClient();
+      await client.init();
+      console.log("[API] AudioXClient initialized and authenticated.");
+      let result;
+      switch (action) {
+        case "text-to-music":
+        case "sound-effects":
+        case "text-to-audio":
+        case "rewrite-mmaudio":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field: prompt (required for ${action})`,
+            });
+          }
+          if (action !== "rewrite-mmaudio" && !params.duration) {
+            return res.status(400).json({
+              error: `Missing required field: duration (required for ${action})`,
+            });
+          }
+          result = await client.create({
+            action: action,
+            ...params,
+          });
+          break;
+        case "text-to-speech":
+          if (!params.prompt || !params.voice || !params.responseFormat) {
+            return res.status(400).json({
+              error: `Missing required fields: prompt, voice, responseFormat (required for ${action})`,
+            });
+          }
+          result = await client.create({
+            action: action,
+            ...params,
+          });
+          break;
+        case "get-user-audios":
+          result = await client.create({
+            action: action,
+            ...params,
+          });
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: text-to-music | sound-effects | text-to-speech | text-to-audio | rewrite-mmaudio | get-user-audios`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error(`[API ERROR] Processing error for action ${action}:`, error.message);
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+        details: error.response?.data || null,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import FormData from "form-data";
@@ -150,21 +148,29 @@ class SCDL {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    if (!params.url)
-      return res.status(400).json({
-        error: "No URL",
+export default {
+  name: "soundcloud-v15",
+  aliases: [],
+  description: "Soundcloud V15 (sumber: soundloadmate.com)",
+  category: "download",
+  example: "/api/download/soundcloud/v15",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/soundcloud/v15",
+  async execute({ req, res }) {
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      if (!params.url)
+        return res.status(400).json({
+          error: "No URL",
+        });
+      const downloader = new SCDL();
+      const result = await downloader.download(params);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
-    const downloader = new SCDL();
-    const result = await downloader.download(params);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    }
+  },
+};

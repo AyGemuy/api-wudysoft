@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import canvafy from "canvafy";
 import * as cfg from "@/config/api";
 class TopImageGenerator {
@@ -106,23 +104,31 @@ class TopImageGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const topGenerator = new TopImageGenerator();
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    const config = {
-      ...topGenerator.defaultConfig,
-      ...params,
-    };
-    const validatedConfig = topGenerator.validateInputs(config);
-    const topImage = await topGenerator.generateTopImage(validatedConfig);
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(topImage);
-  } catch (error) {
-    return res.status(400).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "canvafy-top",
+  aliases: [],
+  description: "Endpoint Canvafy Top",
+  category: "canvas",
+  example: "/api/canvas/canvafy/top",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/canvas/canvafy/top",
+  async execute({ req, res }) {
+    const topGenerator = new TopImageGenerator();
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      const config = {
+        ...topGenerator.defaultConfig,
+        ...params,
+      };
+      const validatedConfig = topGenerator.validateInputs(config);
+      const topImage = await topGenerator.generateTopImage(validatedConfig);
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(topImage);
+    } catch (error) {
+      return res.status(400).json({
+        error: error.message,
+      });
+    }
+  },
+};

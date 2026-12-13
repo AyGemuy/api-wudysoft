@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class TempMail {
@@ -73,53 +71,62 @@ class TempMail {
     return res.data;
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const tmpMail = new TempMail();
-  try {
-    switch (action) {
-      case "list":
-        try {
-          const domain = await tmpMail.getDomain();
-          return res.json(domain);
-        } catch {
-          return res.status(500).json({
-            error: "Failed to retrieve domain list.",
-          });
-        }
-      case "create":
-        try {
-          const email = await tmpMail.create(params);
-          return res.json(email);
-        } catch {
-          return res.status(500).json({
-            error: "Failed to create email.",
-          });
-        }
-      case "message":
-        if (!params.email) {
+export default {
+  name: "v8",
+  aliases: [],
+  description: "V8 (sumber: api.internal.temp-mail.io)",
+  category: "mails",
+  example: "/api/mails/v8",
+  required: [],
+  optional: ["action", "email"],
+  options: { action: ["list", "create", "message"] },
+  methods: ["GET", "POST"],
+  path: "/api/mails/v8",
+  async execute({ action, req, res, ...params }) {
+    const tmpMail = new TempMail();
+    try {
+      switch (action) {
+        case "list":
+          try {
+            const domain = await tmpMail.getDomain();
+            return res.json(domain);
+          } catch {
+            return res.status(500).json({
+              error: "Failed to retrieve domain list.",
+            });
+          }
+        case "create":
+          try {
+            const email = await tmpMail.create(params);
+            return res.json(email);
+          } catch {
+            return res.status(500).json({
+              error: "Failed to create email.",
+            });
+          }
+        case "message":
+          if (!params.email) {
+            return res.status(400).json({
+              error: "Missing 'email' parameter. Example: { email: 'example@mail.com' }",
+            });
+          }
+          try {
+            const messages = await tmpMail.message(params);
+            return res.json(messages);
+          } catch {
+            return res.status(500).json({
+              error: "Failed to retrieve messages.",
+            });
+          }
+        default:
           return res.status(400).json({
-            error: "Missing 'email' parameter. Example: { email: 'example@mail.com' }",
+            error: "Invalid action. Use 'list', 'create', or 'message'.",
           });
-        }
-        try {
-          const messages = await tmpMail.message(params);
-          return res.json(messages);
-        } catch {
-          return res.status(500).json({
-            error: "Failed to retrieve messages.",
-          });
-        }
-      default:
-        return res.status(400).json({
-          error: "Invalid action. Use 'list', 'create', or 'message'.",
-        });
+      }
+    } catch {
+      return res.status(500).json({
+        error: "Internal Server Error",
+      });
     }
-  } catch {
-    return res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

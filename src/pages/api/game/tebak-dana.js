@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { CookieJar } from "tough-cookie";
@@ -176,18 +174,25 @@ class BudgetQuiz {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const api = new BudgetQuiz();
-  try {
-    const data = await api.generate();
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "tebak-dana",
+  aliases: [],
+  description: "Tebak Dana (sumber: sirup.inaproc.id)",
+  category: "game",
+  example: "/api/game/tebak-dana",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/game/tebak-dana",
+  async execute({ req, res }) {
+    const api = new BudgetQuiz();
+    try {
+      const data = await api.generate();
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

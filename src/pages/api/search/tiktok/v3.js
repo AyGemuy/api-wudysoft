@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class TikTokZillaAPI {
   constructor() {
@@ -42,22 +40,29 @@ class TikTokZillaAPI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.query) {
-    return res.status(400).json({
-      error: "Query is required",
-    });
-  }
-  try {
-    const tiktokApi = new TikTokZillaAPI();
-    const result = await tiktokApi.search(params);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "tiktok-v3",
+  aliases: [],
+  description: "Tiktok V3 (sumber: api.tiktokzilla.com)",
+  category: "search",
+  example: "/api/search/tiktok/v3?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/search/tiktok/v3",
+  async execute({ req, res, ...params }) {
+    if (!params.query) {
+      return res.status(400).json({
+        error: "Query is required",
+      });
+    }
+    try {
+      const tiktokApi = new TikTokZillaAPI();
+      const result = await tiktokApi.search(params);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

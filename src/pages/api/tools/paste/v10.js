@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 const origin = "https://privatebin.net";
@@ -265,76 +263,85 @@ class PrivateBin {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "create | read | delete",
-      },
-    });
-  }
-  const scraper = new PrivateBin();
-  try {
-    let result;
-    switch (action) {
-      case "create":
-        if (!params.content) {
-          return res.status(400).json({
-            error: "Missing required field: content",
-            example: {
-              action: "create",
-              content: "Your text here",
-              password: "optional",
-              expire: "1week",
-              burnAfterReading: false,
-              openDiscussion: false,
-              format: "plaintext",
-            },
-          });
-        }
-        result = await scraper.create(params);
-        break;
-      case "read":
-        if (!params.id || !params.key) {
-          return res.status(400).json({
-            error: "Missing required fields: id, key",
-            example: {
-              action: "read",
-              id: "paste_id",
-              key: "encryption_key",
-              password: "optional",
-            },
-          });
-        }
-        result = await scraper.read(params);
-        break;
-      case "delete":
-        if (!params.id || !params.deleteToken) {
-          return res.status(400).json({
-            error: "Missing required fields: id, deleteToken",
-            example: {
-              action: "delete",
-              id: "paste_id",
-              deleteToken: "delete_token",
-            },
-          });
-        }
-        result = await scraper.delete(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}`,
-          allowed: ["create", "read", "delete"],
-        });
+export default {
+  name: "paste-v10",
+  aliases: [],
+  description: "Paste V10 (sumber: privatebin.net)",
+  category: "tools",
+  example: "/api/tools/paste/v10?action=create",
+  required: ["action"],
+  optional: ["content", "id", "key", "deleteToken"],
+  options: { action: ["create", "read", "delete"] },
+  methods: ["GET", "POST"],
+  path: "/api/tools/paste/v10",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "create | read | delete",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const scraper = new PrivateBin();
+    try {
+      let result;
+      switch (action) {
+        case "create":
+          if (!params.content) {
+            return res.status(400).json({
+              error: "Missing required field: content",
+              example: {
+                action: "create",
+                content: "Your text here",
+                password: "optional",
+                expire: "1week",
+                burnAfterReading: false,
+                openDiscussion: false,
+                format: "plaintext",
+              },
+            });
+          }
+          result = await scraper.create(params);
+          break;
+        case "read":
+          if (!params.id || !params.key) {
+            return res.status(400).json({
+              error: "Missing required fields: id, key",
+              example: {
+                action: "read",
+                id: "paste_id",
+                key: "encryption_key",
+                password: "optional",
+              },
+            });
+          }
+          result = await scraper.read(params);
+          break;
+        case "delete":
+          if (!params.id || !params.deleteToken) {
+            return res.status(400).json({
+              error: "Missing required fields: id, deleteToken",
+              example: {
+                action: "delete",
+                id: "paste_id",
+                deleteToken: "delete_token",
+              },
+            });
+          }
+          result = await scraper.delete(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}`,
+            allowed: ["create", "read", "delete"],
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

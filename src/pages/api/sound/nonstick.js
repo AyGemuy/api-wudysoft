@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class NonStick {
@@ -85,15 +83,22 @@ class NonStick {
     return this[type](params);
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  try {
-    const api = new NonStick();
-    const result = await api.generate(params);
-    return res.status(200).json(result);
-  } catch (e) {
-    return res.status(500).json(JSON.parse(e.message));
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "nonstick",
+  aliases: [],
+  description: "Nonstick (sumber: nonstick.com)",
+  category: "sound",
+  example: "/api/sound/nonstick",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/sound/nonstick",
+  async execute({ req, res, ...params }) {
+    try {
+      const api = new NonStick();
+      const result = await api.generate(params);
+      return res.status(200).json(result);
+    } catch (e) {
+      return res.status(500).json(JSON.parse(e.message));
+    }
+  },
+};

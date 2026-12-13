@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class XenoCanto {
   constructor() {
@@ -27,18 +25,25 @@ class XenoCanto {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  try {
-    const api = new XenoCanto();
-    const result = await api.search(params);
-    return res.status(200).json({
-      success: true,
-      result: result,
-    });
-  } catch (e) {
-    return res.status(500).json(JSON.parse(e.message));
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "xeno",
+  aliases: [],
+  description: "Xeno (sumber: xeno-canto.org)",
+  category: "sound",
+  example: "/api/sound/xeno",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/sound/xeno",
+  async execute({ req, res, ...params }) {
+    try {
+      const api = new XenoCanto();
+      const result = await api.search(params);
+      return res.status(200).json({
+        success: true,
+        result: result,
+      });
+    } catch (e) {
+      return res.status(500).json(JSON.parse(e.message));
+    }
+  },
+};

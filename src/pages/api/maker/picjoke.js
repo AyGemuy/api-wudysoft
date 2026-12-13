@@ -1,8 +1,6 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 import { fileTypeFromBuffer } from "file-type";
 class PicJoke {
   constructor(url, fileContent) {
@@ -90,38 +88,46 @@ class PicJoke {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { input, index = 1, page = 1 } = req.method === "GET" ? req.query : req.body;
-    if (!input) {
-      return res.status(400).json({
-        error: "❌ Please provide a search query.\n\nUsage: /api/picjoke?input=<query>&index=<index>&page=<page>",
+export default {
+  name: "picjoke",
+  aliases: [],
+  description: "Picjoke (sumber: n12.picjoke.org)",
+  category: "maker",
+  example: "/api/maker/picjoke",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/maker/picjoke",
+  async execute({ req, res }) {
+    try {
+      const { input, index = 1, page = 1 } = req.method === "GET" ? req.query : req.body;
+      if (!input) {
+        return res.status(400).json({
+          error: "❌ Please provide a search query.\n\nUsage: /api/picjoke?input=<query>&index=<index>&page=<page>",
+        });
+      }
+      const searchResults = await new PicJoke().search(input, parseInt(page, 10));
+      const effectIndex = parseInt(index, 10);
+      if (isNaN(effectIndex) || effectIndex < 1 || effectIndex > searchResults.length) {
+        return res.status(400).json({
+          error: `❌ Invalid index. Choose a valid index.\n\nAvailable options:\n${searchResults.map((result, i) => `*${i + 1}.* ${new PicJoke().clnTitle(new PicJoke().getTitle(result.link))}`).join("\n")}\n\nUsage: /api/picjoke?input=<query>&index=<index>&page=<page>`,
+        });
+      }
+      const selectedResult = searchResults[effectIndex - 1];
+      const photoResult = await new PicJoke(selectedResult.link, req.body).init();
+      if (photoResult?.imgSrc) {
+        return res.status(200).json({
+          imageUrl: photoResult.imgSrc,
+          message: `Result for *${new PicJoke().clnTitle(new PicJoke().getTitle(selectedResult.link))}*`,
+        });
+      }
+      return res.status(500).json({
+        error: "❌ Failed to generate image.",
+      });
+    } catch (error) {
+      console.error("Error handling API request:", error.message);
+      return res.status(500).json({
+        error: "❌ Internal Server Error.",
       });
     }
-    const searchResults = await new PicJoke().search(input, parseInt(page, 10));
-    const effectIndex = parseInt(index, 10);
-    if (isNaN(effectIndex) || effectIndex < 1 || effectIndex > searchResults.length) {
-      return res.status(400).json({
-        error: `❌ Invalid index. Choose a valid index.\n\nAvailable options:\n${searchResults.map((result, i) => `*${i + 1}.* ${new PicJoke().clnTitle(new PicJoke().getTitle(result.link))}`).join("\n")}\n\nUsage: /api/picjoke?input=<query>&index=<index>&page=<page>`,
-      });
-    }
-    const selectedResult = searchResults[effectIndex - 1];
-    const photoResult = await new PicJoke(selectedResult.link, req.body).init();
-    if (photoResult?.imgSrc) {
-      return res.status(200).json({
-        imageUrl: photoResult.imgSrc,
-        message: `Result for *${new PicJoke().clnTitle(new PicJoke().getTitle(selectedResult.link))}*`,
-      });
-    }
-    return res.status(500).json({
-      error: "❌ Failed to generate image.",
-    });
-  } catch (error) {
-    console.error("Error handling API request:", error.message);
-    return res.status(500).json({
-      error: "❌ Internal Server Error.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

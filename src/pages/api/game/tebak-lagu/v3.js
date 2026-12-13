@@ -1,5 +1,3 @@
-import * as rt from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 const song_list = [
   {
     ID: "3U4isOIWM3VvDubwSI3y7a",
@@ -28704,17 +28702,25 @@ class SongQuiz {
     }
   }
 }
-async function handler(req, res) {
-  const api = new SongQuiz();
-  try {
-    const data = await api.generate();
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rt.limit(handler));
+export default {
+  name: "tebak-lagu-v3",
+  aliases: [],
+  description: "Tebak Lagu V3 (sumber: p.scdn.co)",
+  category: "game",
+  example: "/api/game/tebak-lagu/v3",
+  required: [],
+  methods: ["GET"],
+  path: "/api/game/tebak-lagu/v3",
+  async execute({ req, res }) {
+    const api = new SongQuiz();
+    try {
+      const data = await api.generate();
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

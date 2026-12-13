@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class MemeGenerator {
   constructor() {
@@ -78,69 +76,79 @@ class MemeGenerator {
     return Buffer.from(data);
   }
 }
-async function handler(req, res) {
-  const memeGen = new MemeGenerator();
-  const params = req.method === "GET" ? req.query : req.body;
-  const action = params.action || "generate";
-  const link = params.link || params.url || params.image;
-  const top = params.top ?? "";
-  const bottom = params.bottom ?? "";
-  const font = params.font || null;
-  const template = params.template || null;
-  const output = params.output || "buffer";
-  try {
-    switch (action) {
-      case "fonts":
-        return res.status(200).json(await memeGen.getFonts());
-      case "templates":
-        return res.status(200).json(await memeGen.getTemplates());
-      case "generate":
-        let memeUrlObj = null;
-        if (template) {
-          memeUrlObj = memeGen.createTemplateUrl(template, top, bottom);
-        } else if (link) {
-          if (!/^https?:\/\/.+/i.test(link)) {
+export default {
+  name: "memegen-v1",
+  aliases: [],
+  description: "Memegen V1 (sumber: api.memegen.link)",
+  category: "maker",
+  example: "/api/maker/memegen/v1",
+  required: [],
+  optional: ["action", "link", "url", "image", "top", "bottom", "font", "template", "output"],
+  options: { action: ["fonts", "templates", "generate"] },
+  methods: ["GET", "POST"],
+  path: "/api/maker/memegen/v1",
+  async execute({ req, res, ...params }) {
+    const memeGen = new MemeGenerator();
+
+    const action = params.action || "generate";
+    const link = params.link || params.url || params.image;
+    const top = params.top ?? "";
+    const bottom = params.bottom ?? "";
+    const font = params.font || null;
+    const template = params.template || null;
+    const output = params.output || "buffer";
+    try {
+      switch (action) {
+        case "fonts":
+          return res.status(200).json(await memeGen.getFonts());
+        case "templates":
+          return res.status(200).json(await memeGen.getTemplates());
+        case "generate":
+          let memeUrlObj = null;
+          if (template) {
+            memeUrlObj = memeGen.createTemplateUrl(template, top, bottom);
+          } else if (link) {
+            if (!/^https?:\/\/.+/i.test(link)) {
+              return res.status(400).json({
+                status: false,
+                error: "URL gambar tidak valid.",
+              });
+            }
+            memeUrlObj = memeGen.createDirectCustomUrl(link, top, bottom, font);
+          } else {
             return res.status(400).json({
               status: false,
-              error: "URL gambar tidak valid.",
+              error: "Parameter 'link' atau 'template' diperlukan.",
             });
           }
-          memeUrlObj = memeGen.createDirectCustomUrl(link, top, bottom, font);
-        } else {
+          if (output === "url") {
+            return res.status(200).json({
+              status: true,
+              url: memeUrlObj.url,
+            });
+          }
+          const imageBuffer = await memeGen.fetchBuffer(memeUrlObj.url);
+          if (output === "base64") {
+            return res.status(200).json({
+              status: true,
+              base64: `data:image/png;base64,${imageBuffer.toString("base64")}`,
+            });
+          }
+          res.setHeader("Content-Type", "image/png");
+          res.setHeader("Cache-Control", "public, max-age=86400");
+          return res.status(200).send(imageBuffer);
+        default:
           return res.status(400).json({
             status: false,
-            error: "Parameter 'link' atau 'template' diperlukan.",
+            error: "Aksi tidak valid. Gunakan 'fonts', 'templates', atau 'generate'.",
           });
-        }
-        if (output === "url") {
-          return res.status(200).json({
-            status: true,
-            url: memeUrlObj.url,
-          });
-        }
-        const imageBuffer = await memeGen.fetchBuffer(memeUrlObj.url);
-        if (output === "base64") {
-          return res.status(200).json({
-            status: true,
-            base64: `data:image/png;base64,${imageBuffer.toString("base64")}`,
-          });
-        }
-        res.setHeader("Content-Type", "image/png");
-        res.setHeader("Cache-Control", "public, max-age=86400");
-        return res.status(200).send(imageBuffer);
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Aksi tidak valid. Gunakan 'fonts', 'templates', atau 'generate'.",
-        });
+      }
+    } catch (error) {
+      console.error("[MEMEGEN API ERROR]:", error?.message || error);
+      return res.status(500).json({
+        status: false,
+        error: error?.message || "Terjadi kesalahan saat memproses gambar meme.",
+      });
     }
-  } catch (error) {
-    console.error("[MEMEGEN API ERROR]:", error?.message || error);
-    return res.status(500).json({
-      status: false,
-      error: error?.message || "Terjadi kesalahan saat memproses gambar meme.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

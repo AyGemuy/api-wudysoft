@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class AnimeKuIndo {
@@ -550,86 +548,97 @@ class AnimeKuIndo {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      actions: ["home", "search", "detail", "download", "anime_list", "ongoing", "top_rating", "movie", "schedule"],
-    });
-  }
-  const api = new AnimeKuIndo();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.home();
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "detail":
-        if (!params.url) {
-          return res.status(400).json({
-            error:
-              "Parameter 'url' wajib diisi untuk action 'detail'. Contoh url: https://animekuindo.live/anime/boku-no-hero.../",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      case "download":
-        if (!params.url) {
-          return res.status(400).json({
-            error:
-              "Parameter 'url' wajib diisi untuk action 'download'. URL harus berupa halaman episode, bukan halaman info anime.",
-          });
-        }
-        response = await api.download(params);
-        break;
-      case "anime_list":
-        response = await api.anime_list(params);
-        break;
-      case "ongoing":
-        response = await api.ongoing(params);
-        break;
-      case "top_rating":
-        response = await api.top_rating(params);
-        break;
-      case "movie":
-        response = await api.movie(params);
-        break;
-      case "schedule":
-        response = await api.schedule();
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: [
-            "home",
-            "search",
-            "detail",
-            "download",
-            "anime_list",
-            "ongoing",
-            "top_rating",
-            "movie",
-            "schedule",
-          ],
-        });
+export default {
+  name: "animekuindo",
+  aliases: [],
+  description: "Animekuindo (sumber: animekuindo.live)",
+  category: "anime",
+  example: "/api/anime/animekuindo?action=home",
+  required: ["action"],
+  optional: ["query", "url"],
+  options: {
+    action: ["home", "search", "detail", "download", "anime_list", "ongoing", "top_rating", "movie", "schedule"],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/anime/animekuindo",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        actions: ["home", "search", "detail", "download", "anime_list", "ongoing", "top_rating", "movie", "schedule"],
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new AnimeKuIndo();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.home();
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "detail":
+          if (!params.url) {
+            return res.status(400).json({
+              error:
+                "Parameter 'url' wajib diisi untuk action 'detail'. Contoh url: https://animekuindo.live/anime/boku-no-hero.../",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        case "download":
+          if (!params.url) {
+            return res.status(400).json({
+              error:
+                "Parameter 'url' wajib diisi untuk action 'download'. URL harus berupa halaman episode, bukan halaman info anime.",
+            });
+          }
+          response = await api.download(params);
+          break;
+        case "anime_list":
+          response = await api.anime_list(params);
+          break;
+        case "ongoing":
+          response = await api.ongoing(params);
+          break;
+        case "top_rating":
+          response = await api.top_rating(params);
+          break;
+        case "movie":
+          response = await api.movie(params);
+          break;
+        case "schedule":
+          response = await api.schedule();
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: [
+              "home",
+              "search",
+              "detail",
+              "download",
+              "anime_list",
+              "ongoing",
+              "top_rating",
+              "movie",
+              "schedule",
+            ],
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

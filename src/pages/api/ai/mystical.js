@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class MhysticalAPI {
   constructor() {
@@ -38,22 +36,30 @@ class MhysticalAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { prompt, model } = req.method === "POST" ? req.body : req.query;
-  if (!prompt) {
-    return res.status(400).json({
-      error: "Prompt is required",
-    });
-  }
-  const mhysticalAPI = new MhysticalAPI();
-  try {
-    const result = await mhysticalAPI.chat(prompt, model);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: "Failed to generate response",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "mystical",
+  aliases: [],
+  description: "Mystical (sumber: api.mhystical.cc)",
+  category: "ai",
+  example: "/api/ai/mystical?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/mystical",
+  async execute({ req, res }) {
+    const { prompt, model } = req.method === "POST" ? req.body : req.query;
+    if (!prompt) {
+      return res.status(400).json({
+        error: "Prompt is required",
+      });
+    }
+    const mhysticalAPI = new MhysticalAPI();
+    try {
+      const result = await mhysticalAPI.chat(prompt, model);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: "Failed to generate response",
+      });
+    }
+  },
+};

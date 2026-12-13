@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 import { fileTypeFromBuffer } from "file-type";
 import crypto from "crypto";
 class VoiceAPI {
@@ -77,44 +75,53 @@ class VoiceAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, url, type, id: voiceId, text } = req.method === "GET" ? req.query : req.body;
-  const voiceAPI = new VoiceAPI();
-  try {
-    let result;
-    switch (action) {
-      case "voice":
-        if (!voiceId || !url)
+export default {
+  name: "tts-v8",
+  aliases: [],
+  description: "Tts V8 (sumber: relikt-sweng465.vercel.app)",
+  category: "misc",
+  example: "/api/misc/tts/v8",
+  required: [],
+  optional: ["action", "url", "type", "voiceId", "text"],
+  options: { action: ["voice", "model", "tts"] },
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v8",
+  async execute({ action, url, type, id: voiceId, text, req, res }) {
+    const voiceAPI = new VoiceAPI();
+    try {
+      let result;
+      switch (action) {
+        case "voice":
+          if (!voiceId || !url)
+            return res.status(400).json({
+              error: "Missing voiceId or url",
+            });
+          result = await voiceAPI.createVoice(voiceId, url);
+          break;
+        case "model":
+          if (!type)
+            return res.status(400).json({
+              error: "Missing model type",
+            });
+          result = await voiceAPI.getModelData(type);
+          break;
+        case "tts":
+          if (!voiceId || !text)
+            return res.status(400).json({
+              error: "Missing voiceId or text",
+            });
+          result = await voiceAPI.createTTS(voiceId, text);
+          break;
+        default:
           return res.status(400).json({
-            error: "Missing voiceId or url",
+            error: "Invalid action",
           });
-        result = await voiceAPI.createVoice(voiceId, url);
-        break;
-      case "model":
-        if (!type)
-          return res.status(400).json({
-            error: "Missing model type",
-          });
-        result = await voiceAPI.getModelData(type);
-        break;
-      case "tts":
-        if (!voiceId || !text)
-          return res.status(400).json({
-            error: "Missing voiceId or text",
-          });
-        result = await voiceAPI.createTTS(voiceId, text);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action",
-        });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: "Internal Server Error",
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { randomBytes } from "crypto";
 import WebSocket from "ws";
@@ -203,51 +201,59 @@ class BorliChat {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      supportedActions: ["search", "chat"],
-    });
-  }
-  const api = new BorliChat();
-  try {
-    let response;
-    switch (action) {
-      case "search":
-        if (!params?.query) {
-          return res.status(400).json({
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        return res.status(200).json(response);
-      case "chat":
-        if (!params?.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'chat'.",
-          });
-        }
-        response = await api.chat(params);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-          supportedActions: ["search", "chat"],
-        });
+export default {
+  name: "borli",
+  aliases: [],
+  description: "Borli (sumber: borli.byteumobile.com)",
+  category: "ai",
+  example: "/api/ai/borli?action=search",
+  required: ["action"],
+  options: { action: ["search", "chat"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/borli",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        supportedActions: ["search", "chat"],
+      });
     }
-  } catch (error) {
-    console.error(`[FATAL] Action '${action}' error:`, error?.message);
-    if (error?.response?.data) {
-      console.error("API Response:", error.response.data);
+    const api = new BorliChat();
+    try {
+      let response;
+      switch (action) {
+        case "search":
+          if (!params?.query) {
+            return res.status(400).json({
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          return res.status(200).json(response);
+        case "chat":
+          if (!params?.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'chat'.",
+            });
+          }
+          response = await api.chat(params);
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+            supportedActions: ["search", "chat"],
+          });
+      }
+    } catch (error) {
+      console.error(`[FATAL] Action '${action}' error:`, error?.message);
+      if (error?.response?.data) {
+        console.error("API Response:", error.response.data);
+      }
+      return res.status(500).json({
+        success: false,
+        error: error?.message || "Terjadi kesalahan internal pada server.",
+        action: action,
+      });
     }
-    return res.status(500).json({
-      success: false,
-      error: error?.message || "Terjadi kesalahan internal pada server.",
-      action: action,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

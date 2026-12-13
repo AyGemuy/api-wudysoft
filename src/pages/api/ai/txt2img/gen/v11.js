@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class ImageGenerator {
   constructor() {
@@ -47,30 +45,37 @@ class ImageGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "Prompt is required",
-    });
-  }
-  try {
-    const imageGenerator = new ImageGenerator();
-    const result = await imageGenerator.generateImage(params);
-    if (result && result.data && result.data.image && result.data.image.startsWith("data:image/")) {
-      const base64Data = result.data.image.split(";base64,").pop();
-      const imageBuffer = Buffer.from(base64Data, "base64");
-      const imageFormat = result.data.image.split(":")[1].split(";")[0];
-      res.setHeader("Content-Type", imageFormat);
-      return res.send(imageBuffer);
-    } else {
-      return res.status(200).json(result);
+export default {
+  name: "txt2img-gen-v11",
+  aliases: [],
+  description: "Txt2img Gen V11 (sumber: aiimagegenerator.vip)",
+  category: "ai",
+  example: "/api/ai/txt2img/gen/v11?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/gen/v11",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "Prompt is required",
+      });
     }
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      const imageGenerator = new ImageGenerator();
+      const result = await imageGenerator.generateImage(params);
+      if (result && result.data && result.data.image && result.data.image.startsWith("data:image/")) {
+        const base64Data = result.data.image.split(";base64,").pop();
+        const imageBuffer = Buffer.from(base64Data, "base64");
+        const imageFormat = result.data.image.split(":")[1].split(";")[0];
+        res.setHeader("Content-Type", imageFormat);
+        return res.send(imageBuffer);
+      } else {
+        return res.status(200).json(result);
+      }
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class LulaStoryClient {
@@ -141,69 +139,78 @@ class LulaStoryClient {
     return null;
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-    });
-  }
-  const api = new LulaStoryClient();
-  try {
-    let response;
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "by_cats":
-        if (!params.cat) {
-          return res.status(400).json({
-            error: "Parameter 'cat' wajib diisi untuk action 'by_cats'.",
-          });
-        }
-        response = await api.by_cats(params);
-        break;
-      case "cats":
-        response = await api.cats(params);
-        break;
-      case "music":
-        response = await api.music();
-        break;
-      case "status":
-        response = await api.status(params);
-        break;
-      case "status_cats":
-        response = await api.status_cats();
-        break;
-      case "download":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Parameter 'id' wajib diisi untuk action 'download'.",
-          });
-        }
-        response = await api.download(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'search', 'by_cats', 'cats', 'music', 'status', 'status_cats', 'download'.`,
-        });
+export default {
+  name: "story-wa-v1",
+  aliases: [],
+  description: "Story Wa V1 (sumber: storywav4.lulaservice.web.id)",
+  category: "search",
+  example: "/api/search/story-wa/v1?action=search",
+  required: ["action"],
+  optional: ["query", "cat", "id"],
+  options: { action: ["search", "by_cats", "cats", "music", "status", "status_cats", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/story-wa/v1",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json({
-      success: true,
-      result: response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      success: false,
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new LulaStoryClient();
+    try {
+      let response;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "by_cats":
+          if (!params.cat) {
+            return res.status(400).json({
+              error: "Parameter 'cat' wajib diisi untuk action 'by_cats'.",
+            });
+          }
+          response = await api.by_cats(params);
+          break;
+        case "cats":
+          response = await api.cats(params);
+          break;
+        case "music":
+          response = await api.music();
+          break;
+        case "status":
+          response = await api.status(params);
+          break;
+        case "status_cats":
+          response = await api.status_cats();
+          break;
+        case "download":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Parameter 'id' wajib diisi untuk action 'download'.",
+            });
+          }
+          response = await api.download(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'search', 'by_cats', 'cats', 'music', 'status', 'status_cats', 'download'.`,
+          });
+      }
+      return res.status(200).json({
+        success: true,
+        result: response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        success: false,
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

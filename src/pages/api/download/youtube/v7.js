@@ -1,8 +1,6 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
-import { FormData } from "formdata-node";
+import { FormData } from "@/utils/form";
 async function ytdl(query) {
   const form = new FormData();
   form.append("query", query);
@@ -56,24 +54,31 @@ async function ytdl(query) {
     };
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "url parameter is required",
-    });
-  }
-  try {
-    const data = await ytdl(url);
-    return res.status(200).json({
-      data: data,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: "Internal Server Error",
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "youtube-v7",
+  aliases: [],
+  description: "Youtube V7 (sumber: yttomp4.pro)",
+  category: "download",
+  example: "/api/download/youtube/v7?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/v7",
+  async execute({ url, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "url parameter is required",
+      });
+    }
+    try {
+      const data = await ytdl(url);
+      return res.status(200).json({
+        data: data,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: "Internal Server Error",
+        message: error.message,
+      });
+    }
+  },
+};

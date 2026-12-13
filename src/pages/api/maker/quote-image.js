@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { wrapper } from "axios-cookiejar-support";
 import { CookieJar } from "tough-cookie";
@@ -127,32 +125,40 @@ class ApiClient {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "POST" ? req.body : req.query;
-  if (!params.quote) {
-    return res.status(400).json({
-      error: "Paramenter 'quote' dibutuhkan.",
-    });
-  }
-  try {
-    const ai = new ApiClient();
-    const result = await ai.generate(params);
-    if (result.success && result.imageBuffer) {
-      console.log("Mengirim imageBuffer sebagai respons.");
-      res.setHeader("Content-Type", "image/png");
-      return res.status(200).send(result.imageBuffer);
-    } else {
-      console.log("Generate gagal, mengirim pesan error sebagai JSON.");
+export default {
+  name: "quote-image",
+  aliases: [],
+  description: "Quote Image (sumber: socialbu.com)",
+  category: "maker",
+  example: "/api/maker/quote-image?quote=test",
+  required: ["quote"],
+  methods: ["GET", "POST"],
+  path: "/api/maker/quote-image",
+  async execute({ req, res }) {
+    const params = req.method === "POST" ? req.body : req.query;
+    if (!params.quote) {
       return res.status(400).json({
-        error: result.message || "Terjadi kesalahan yang tidak diketahui.",
+        error: "Paramenter 'quote' dibutuhkan.",
       });
     }
-  } catch (error) {
-    console.error("Terjadi error di handler API:", error.response?.data || error.message);
-    res.status(500).json({
-      error: error.response?.data?.message || error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      const ai = new ApiClient();
+      const result = await ai.generate(params);
+      if (result.success && result.imageBuffer) {
+        console.log("Mengirim imageBuffer sebagai respons.");
+        res.setHeader("Content-Type", "image/png");
+        return res.status(200).send(result.imageBuffer);
+      } else {
+        console.log("Generate gagal, mengirim pesan error sebagai JSON.");
+        return res.status(400).json({
+          error: result.message || "Terjadi kesalahan yang tidak diketahui.",
+        });
+      }
+    } catch (error) {
+      console.error("Terjadi error di handler API:", error.response?.data || error.message);
+      res.status(500).json({
+        error: error.response?.data?.message || error.message || "Internal Server Error",
+      });
+    }
+  },
+};

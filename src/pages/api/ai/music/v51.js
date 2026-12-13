@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import crypto from "crypto";
@@ -679,88 +677,97 @@ class MusicSeed {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
-  const validActions = ["lyrics", "create", "status", "models"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          lyrics: "/?action=lyrics&prompt=Cute+lofi+chill",
-          create_prompt: "/?action=create&prompt=Acoustic+summer+pop&model=ms-v2.0",
-          create_custom: "/?action=create&lyrics=[Verse]...&title=My+Song&style=Acoustic+Pop",
-          status: "/?action=status&task_id=YOUR_TASK_ID&state=YOUR_STATE_B64",
-          models: "/?action=models",
+export default {
+  name: "music-v51",
+  aliases: [],
+  description: "Music V51 (sumber: muapi.musicseed.ai)",
+  category: "ai",
+  example: "/api/ai/music/v51?action=models",
+  required: ["action"],
+  options: { action: ["models", "lyrics", "create", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/v51",
+  async execute({ req, res }) {
+    const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
+    const validActions = ["lyrics", "create", "status", "models"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            lyrics: "/?action=lyrics&prompt=Cute+lofi+chill",
+            create_prompt: "/?action=create&prompt=Acoustic+summer+pop&model=ms-v2.0",
+            create_custom: "/?action=create&lyrics=[Verse]...&title=My+Song&style=Acoustic+Pop",
+            status: "/?action=status&task_id=YOUR_TASK_ID&state=YOUR_STATE_B64",
+            models: "/?action=models",
+          },
         },
-      },
-    });
-  }
-  const api = new MusicSeed();
-  try {
-    let response;
-    switch (action) {
-      case "models":
-        response = await api.models(params);
-        break;
-      case "lyrics":
-        if (!params.prompt) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' wajib diisi untuk action 'lyrics'.",
-          });
-        }
-        response = await api.lyrics(params);
-        break;
-      case "create":
-        if (!params.prompt && !params.lyrics && !params.lyric) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' atau 'lyrics' wajib diisi untuk action 'create'.",
-          });
-        }
-        response = await api.create(params);
-        break;
-      case "status":
-        if (!params.task_id && !params.taskId) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'task_id' atau 'taskId' wajib diisi untuk action 'status'.",
-          });
-        }
-        response = await api.status(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: '${action}'.`,
-          valid_actions: validActions,
-        });
+      });
     }
-    if (response && response.status === false) {
+    const api = new MusicSeed();
+    try {
+      let response;
+      switch (action) {
+        case "models":
+          response = await api.models(params);
+          break;
+        case "lyrics":
+          if (!params.prompt) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' wajib diisi untuk action 'lyrics'.",
+            });
+          }
+          response = await api.lyrics(params);
+          break;
+        case "create":
+          if (!params.prompt && !params.lyrics && !params.lyric) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' atau 'lyrics' wajib diisi untuk action 'create'.",
+            });
+          }
+          response = await api.create(params);
+          break;
+        case "status":
+          if (!params.task_id && !params.taskId) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'task_id' atau 'taskId' wajib diisi untuk action 'status'.",
+            });
+          }
+          response = await api.status(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: '${action}'.`,
+            valid_actions: validActions,
+          });
+      }
+      if (response && response.status === false) {
+        return res.status(500).json({
+          status: false,
+          action: action,
+          error: response.result?.error || "Gagal memproses request internal API.",
+          state: response.state || null,
+        });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
       return res.status(500).json({
         status: false,
         action: action,
-        error: response.result?.error || "Gagal memproses request internal API.",
-        state: response.state || null,
+        error: error?.message || "Terjadi kesalahan internal pada server.",
       });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      action: action,
-      error: error?.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

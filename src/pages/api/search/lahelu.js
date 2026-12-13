@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class LaheluAPI {
   constructor(cookie = "") {
@@ -112,39 +110,48 @@ class LaheluAPI {
     return await this.get(path, params);
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Paramenter 'action' wajib diisi.",
-    });
-  }
-  const lahelu = new LaheluAPI();
-  try {
-    let response;
-    switch (action) {
-      case "recommendation":
-        response = await lahelu.recommendation(params);
-        return res.status(200).json(response);
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Paramenter 'query' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await lahelu.search(params);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'recommendation', 'search'.`,
-        });
+export default {
+  name: "lahelu",
+  aliases: [],
+  description: "Lahelu (sumber: lahelu.com)",
+  category: "search",
+  example: "/api/search/lahelu?action=recommendation",
+  required: ["action"],
+  optional: ["query"],
+  options: { action: ["recommendation", "search"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/lahelu",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Paramenter 'action' wajib diisi.",
+      });
     }
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const lahelu = new LaheluAPI();
+    try {
+      let response;
+      switch (action) {
+        case "recommendation":
+          response = await lahelu.recommendation(params);
+          return res.status(200).json(response);
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Paramenter 'query' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await lahelu.search(params);
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'recommendation', 'search'.`,
+          });
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

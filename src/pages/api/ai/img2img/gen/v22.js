@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import SpoofHead from "@/lib/spoof-head";
@@ -243,18 +241,25 @@ class HeadshotMaster {
     throw new Error("Timeout");
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const api = new HeadshotMaster();
-  try {
-    const data = await api.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "img2img-gen-v22",
+  aliases: [],
+  description: "Img2img Gen V22 (sumber: api.headshotmaster.io)",
+  category: "ai",
+  example: "/api/ai/img2img/gen/v22",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/img2img/gen/v22",
+  async execute({ req, res, ...params }) {
+    const api = new HeadshotMaster();
+    try {
+      const data = await api.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

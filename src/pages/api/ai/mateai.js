@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import crypto from "crypto";
 import axios from "axios";
 import WebSocket from "ws";
@@ -572,153 +570,175 @@ class MateAIClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["chat", "image", "video", "status", "search", "list"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          chat: "/?action=chat&prompt=Halo+apa+kabar&token=optional_token",
-          image: "/?action=image&prompt=futuristic+city&token=optional_token",
-          video: "/?action=video&prompt=flying+car&token=optional_token",
-          status: "/?action=status&mode=image&taskId=task_id_contoh&token=optional_token",
-          search: "/?action=search&query=gojo&token=optional_token",
-          list: "/?action=list&query=all&token=optional_token",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new MateAIClient();
-  try {
-    let response;
-    const token = params.token || params.uid || null;
-    switch (action) {
-      case "chat":
-        if (!params.prompt) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' wajib diisi untuk obrolan.",
-          });
-        }
-        response = await api.chat({
-          prompt: params.prompt,
-          messages: params.messages || null,
-          token: token,
-          ...params,
-        });
-        break;
-      case "image":
-        if (!params.prompt) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' wajib diisi untuk pembuatan gambar.",
-          });
-        }
-        response = await api.image({
-          prompt: params.prompt,
-          token: token,
-          ...params,
-        });
-        break;
-      case "video":
-        if (!params.prompt) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' wajib diisi untuk pembuatan video.",
-          });
-        }
-        response = await api.video({
-          prompt: params.prompt,
-          token: token,
-          ...params,
-        });
-        break;
-      case "status":
-        const statusMode = params.mode || params.status_mode || "chat";
-        const targetTaskId = params.taskId || params.task_id || params.id;
-        if (["image", "video"].includes(statusMode) && !targetTaskId) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'taskId' wajib diisi untuk meninjau status pembuatan media.",
-          });
-        }
-        response = await api.status({
-          mode: statusMode,
-          taskId: targetTaskId,
-          token: token,
-          ...params,
-        });
-        break;
-      case "search":
-        const searchQuery = params.query || params.keyword || params.q;
-        if (!searchQuery) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk pencarian bot.",
-          });
-        }
-        response = await api.search({
-          query: searchQuery,
-          token: token,
-          ...params,
-        });
-        break;
-      case "list":
-        const listQuery = params.query || params.keyword || params.q;
-        if (!listQuery) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk melihat daftar kategori.",
-          });
-        }
-        response = await api.list({
-          query: listQuery,
-          token: token,
-          ...params,
-        });
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "mateai",
+  aliases: [],
+  description: "Mateai (sumber: wenan.saetatech.com)",
+  category: "ai",
+  example: "/api/ai/mateai?action=chat",
+  required: ["action"],
+  optional: [
+    "token",
+    "uid",
+    "prompt",
+    "messages",
+    "mode",
+    "status_mode",
+    "taskId",
+    "task_id",
+    "id",
+    "query",
+    "keyword",
+    "q",
+  ],
+  options: { action: ["chat", "image", "video", "status", "search", "list"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/mateai",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["chat", "image", "video", "status", "search", "list"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        error: "Server target tidak memberikan respon atau data kosong.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            chat: "/?action=chat&prompt=Halo+apa+kabar&token=optional_token",
+            image: "/?action=image&prompt=futuristic+city&token=optional_token",
+            video: "/?action=video&prompt=flying+car&token=optional_token",
+            status: "/?action=status&mode=image&taskId=task_id_contoh&token=optional_token",
+            search: "/?action=search&query=gojo&token=optional_token",
+            list: "/?action=list&query=all&token=optional_token",
+          },
+        },
       });
     }
-    if (response.status === false) {
-      return res.status(422).json({
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new MateAIClient();
+    try {
+      let response;
+      const token = params.token || params.uid || null;
+      switch (action) {
+        case "chat":
+          if (!params.prompt) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' wajib diisi untuk obrolan.",
+            });
+          }
+          response = await api.chat({
+            prompt: params.prompt,
+            messages: params.messages || null,
+            token: token,
+            ...params,
+          });
+          break;
+        case "image":
+          if (!params.prompt) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' wajib diisi untuk pembuatan gambar.",
+            });
+          }
+          response = await api.image({
+            prompt: params.prompt,
+            token: token,
+            ...params,
+          });
+          break;
+        case "video":
+          if (!params.prompt) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' wajib diisi untuk pembuatan video.",
+            });
+          }
+          response = await api.video({
+            prompt: params.prompt,
+            token: token,
+            ...params,
+          });
+          break;
+        case "status":
+          const statusMode = params.mode || params.status_mode || "chat";
+          const targetTaskId = params.taskId || params.task_id || params.id;
+          if (["image", "video"].includes(statusMode) && !targetTaskId) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'taskId' wajib diisi untuk meninjau status pembuatan media.",
+            });
+          }
+          response = await api.status({
+            mode: statusMode,
+            taskId: targetTaskId,
+            token: token,
+            ...params,
+          });
+          break;
+        case "search":
+          const searchQuery = params.query || params.keyword || params.q;
+          if (!searchQuery) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk pencarian bot.",
+            });
+          }
+          response = await api.search({
+            query: searchQuery,
+            token: token,
+            ...params,
+          });
+          break;
+        case "list":
+          const listQuery = params.query || params.keyword || params.q;
+          if (!listQuery) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk melihat daftar kategori.",
+            });
+          }
+          response = await api.list({
+            query: listQuery,
+            token: token,
+            ...params,
+          });
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          error: "Server target tidak memberikan respon atau data kosong.",
+        });
+      }
+      if (response.status === false) {
+        return res.status(422).json({
+          action: action,
+          ...response,
+        });
+      }
+      return res.status(200).json({
         action: action,
         ...response,
       });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error.message || "Unknown Error",
+      });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

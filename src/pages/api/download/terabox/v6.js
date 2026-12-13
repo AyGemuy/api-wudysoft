@@ -1,9 +1,7 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
-import { FormData } from "formdata-node";
+import { FormData } from "@/utils/form";
 import * as cheerio from "cheerio";
 class TeraboxDownloader {
   constructor() {
@@ -75,25 +73,33 @@ class TeraboxDownloader {
     }
   }
 }
-async function handler(req, res) {
-  const { url } = req.query;
-  if (!url) {
-    return res.status(400).json({
-      error: "Paramenter url wajib diisi",
-    });
-  }
-  try {
-    const downloader = new TeraboxDownloader();
-    const { buffer, filename } = await downloader.getDownloadFile(url);
-    res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-    res.setHeader("Content-Type", "application/octet-stream");
-    res.end(buffer);
-  } catch (error) {
-    console.error("Download error:", error);
-    res.status(500).json({
-      error: "Gagal mengunduh file",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "terabox-v6",
+  aliases: [],
+  description: "Terabox V6 (sumber: theteradownloader.com)",
+  category: "download",
+  example: "/api/download/terabox/v6?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET"],
+  path: "/api/download/terabox/v6",
+  async execute({ req, res }) {
+    const { url } = req.query;
+    if (!url) {
+      return res.status(400).json({
+        error: "Paramenter url wajib diisi",
+      });
+    }
+    try {
+      const downloader = new TeraboxDownloader();
+      const { buffer, filename } = await downloader.getDownloadFile(url);
+      res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+      res.setHeader("Content-Type", "application/octet-stream");
+      res.end(buffer);
+    } catch (error) {
+      console.error("Download error:", error);
+      res.status(500).json({
+        error: "Gagal mengunduh file",
+      });
+    }
+  },
+};

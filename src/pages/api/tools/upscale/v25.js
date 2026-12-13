@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 class Mooniverse {
@@ -80,25 +78,32 @@ class Mooniverse {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.imageUrl) {
-    return res.status(400).json({
-      error: "Parameter 'imageUrl' diperlukan",
-    });
-  }
-  try {
-    const api = new Mooniverse();
-    const finalImageBuffer = await api.generate(params);
-    res.setHeader("Content-Type", "image/png");
-    res.setHeader("Content-Length", finalImageBuffer.length);
-    return res.status(200).send(finalImageBuffer);
-  } catch (error) {
-    console.error("Kesalahan saat memproses permintaan:", error);
-    return res.status(500).json({
-      error: error.message || "Kesalahan Internal Server",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "upscale-v25",
+  aliases: [],
+  description: "Upscale V25 (sumber: mooniverse.dev)",
+  category: "tools",
+  example: "/api/tools/upscale/v25?imageUrl=https%3A%2F%2Fexample.com",
+  required: ["imageUrl"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/upscale/v25",
+  async execute({ req, res, ...params }) {
+    if (!params.imageUrl) {
+      return res.status(400).json({
+        error: "Parameter 'imageUrl' diperlukan",
+      });
+    }
+    try {
+      const api = new Mooniverse();
+      const finalImageBuffer = await api.generate(params);
+      res.setHeader("Content-Type", "image/png");
+      res.setHeader("Content-Length", finalImageBuffer.length);
+      return res.status(200).send(finalImageBuffer);
+    } catch (error) {
+      console.error("Kesalahan saat memproses permintaan:", error);
+      return res.status(500).json({
+        error: error.message || "Kesalahan Internal Server",
+      });
+    }
+  },
+};

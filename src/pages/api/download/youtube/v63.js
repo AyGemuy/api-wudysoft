@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import crypto from "crypto";
 class YT {
   constructor() {}
@@ -199,48 +197,57 @@ class YT {
     }
   }
 }
-async function handler(req, res) {
-  const input = req.method === "GET" ? req.query : req.body;
-  const action = input.action || "download";
-  const params = {
-    ...input,
-  };
-  const yt = new YT();
-  try {
-    let result;
-    switch (action) {
-      case "download":
-        if (!params.url) {
-          return res.status(400).json({
-            error: `Missing required field: url (required for ${action})`,
+export default {
+  name: "youtube-v63",
+  aliases: [],
+  description: "Youtube V63 (sumber: v1.yt1s.biz)",
+  category: "download",
+  example: "/api/download/youtube/v63",
+  required: [],
+  optional: ["action"],
+  options: { action: ["download", "search"] },
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/v63",
+  async execute({ req, res, ...input }) {
+    const action = input.action || "download";
+    const params = {
+      ...input,
+    };
+    const yt = new YT();
+    try {
+      let result;
+      switch (action) {
+        case "download":
+          if (!params.url) {
+            return res.status(400).json({
+              error: `Missing required field: url (required for ${action})`,
+            });
+          }
+          result = await yt.download({
+            url: params.url,
+            format: params.format || "360p",
           });
-        }
-        result = await yt.download({
-          url: params.url,
-          format: params.format || "360p",
-        });
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: `Missing required field: query (required for ${action})`,
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: `Missing required field: query (required for ${action})`,
+            });
+          }
+          result = await yt.search({
+            query: params.query,
           });
-        }
-        result = await yt.search({
-          query: params.query,
-        });
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: download | status`,
-        });
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: download | status`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

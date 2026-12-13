@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 class TempamailAPI {
   constructor(customConfig = {}) {
@@ -237,64 +235,73 @@ class TempamailAPI {
     };
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const api = new TempamailAPI();
-  try {
-    let result;
-    let status = 200;
-    switch (action) {
-      case "create":
-        result = await api.createRandomEmail();
-        status = 201;
-        break;
-      case "custom":
-        if (!params.alias) {
+export default {
+  name: "v23",
+  aliases: [],
+  description: "V23 (sumber: api.tempamail.com)",
+  category: "mails",
+  example: "/api/mails/v23",
+  required: [],
+  optional: ["action", "alias", "uuid", "email_id"],
+  options: { action: ["create", "custom", "messages", "domains", "delete"] },
+  methods: ["GET", "POST"],
+  path: "/api/mails/v23",
+  async execute({ action, req, res, ...params }) {
+    const api = new TempamailAPI();
+    try {
+      let result;
+      let status = 200;
+      switch (action) {
+        case "create":
+          result = await api.createRandomEmail();
+          status = 201;
+          break;
+        case "custom":
+          if (!params.alias) {
+            return res.status(400).json({
+              success: false,
+              error: "Missing 'alias' parameter. Example: { alias: 'myalias', domainId: 101 }",
+            });
+          }
+          result = await api.createCustomEmail(params);
+          status = 201;
+          break;
+        case "messages":
+          if (!params.uuid || !params.email_id) {
+            return res.status(400).json({
+              success: false,
+              error: "Missing 'uuid' or 'email_id' parameters. Example: { uuid: 'client-uuid', email_id: 123456 }",
+            });
+          }
+          result = await api.getMessages(params);
+          break;
+        case "domains":
+          result = await api.getDomains(params);
+          break;
+        case "delete":
+          if (!params.uuid || !params.email_id) {
+            return res.status(400).json({
+              success: false,
+              error: "Missing 'uuid' or 'email_id' parameters. Example: { uuid: 'client-uuid', email_id: 123456 }",
+            });
+          }
+          result = await api.deleteEmail(params);
+          break;
+        default:
           return res.status(400).json({
             success: false,
-            error: "Missing 'alias' parameter. Example: { alias: 'myalias', domainId: 101 }",
+            error: "Invalid action. Use 'create', 'custom', 'messages', 'domains', or 'delete'.",
           });
-        }
-        result = await api.createCustomEmail(params);
-        status = 201;
-        break;
-      case "messages":
-        if (!params.uuid || !params.email_id) {
-          return res.status(400).json({
-            success: false,
-            error: "Missing 'uuid' or 'email_id' parameters. Example: { uuid: 'client-uuid', email_id: 123456 }",
-          });
-        }
-        result = await api.getMessages(params);
-        break;
-      case "domains":
-        result = await api.getDomains(params);
-        break;
-      case "delete":
-        if (!params.uuid || !params.email_id) {
-          return res.status(400).json({
-            success: false,
-            error: "Missing 'uuid' or 'email_id' parameters. Example: { uuid: 'client-uuid', email_id: 123456 }",
-          });
-        }
-        result = await api.deleteEmail(params);
-        break;
-      default:
-        return res.status(400).json({
-          success: false,
-          error: "Invalid action. Use 'create', 'custom', 'messages', 'domains', or 'delete'.",
-        });
+      }
+      return res.status(status).json(result);
+    } catch (error) {
+      console.error(`API Handler Error:`, error.message);
+      const status = error.message.includes("HTTP 4") ? 400 : error.message.includes("HTTP 5") ? 500 : 500;
+      return res.status(status).json({
+        success: false,
+        error: error.message,
+        timestamp: Date.now(),
+      });
     }
-    return res.status(status).json(result);
-  } catch (error) {
-    console.error(`API Handler Error:`, error.message);
-    const status = error.message.includes("HTTP 4") ? 400 : error.message.includes("HTTP 5") ? 500 : 500;
-    return res.status(status).json({
-      success: false,
-      error: error.message,
-      timestamp: Date.now(),
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

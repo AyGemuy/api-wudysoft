@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import { createHash, createCipheriv, randomBytes } from "crypto";
 class ChatAPI {
   constructor() {
@@ -252,40 +250,49 @@ class ChatAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-    });
-  }
-  const api = new ChatAPI();
-  try {
-    let response;
-    switch (action) {
-      case "chat":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'chat'.",
-          });
-        }
-        response = await api.chat(params);
-        break;
-      case "model":
-        response = await api.model(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'chat', 'model'.`,
-        });
+export default {
+  name: "chatgai",
+  aliases: [],
+  description: "Chatgai (sumber: api.chatgai.fun)",
+  category: "ai",
+  example: "/api/ai/chatgai?action=chat",
+  required: ["action"],
+  optional: ["prompt"],
+  options: { action: ["chat", "model"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/chatgai",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Internal server error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new ChatAPI();
+    try {
+      let response;
+      switch (action) {
+        case "chat":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'chat'.",
+            });
+          }
+          response = await api.chat(params);
+          break;
+        case "model":
+          response = await api.model(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'chat', 'model'.`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Internal server error",
+      });
+    }
+  },
+};

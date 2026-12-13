@@ -1,12 +1,11 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
 import * as cfg from "@/config/api";
 import * as cx from "@/lib/encoder";
 import SpoofHead from "@/lib/spoof-head";
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+import { sleep } from "@/utils/time";
+
 class AitryonGenerator {
   constructor(userName, password) {
     this.jar = new CookieJar();
@@ -310,46 +309,55 @@ class AitryonGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required.",
-    });
-  }
-  const generator = new AitryonGenerator();
-  try {
-    let response;
-    switch (action) {
-      case "img2vid":
-        if (!params.prompt || !params.image || !params.imageEnd) {
-          return res.status(400).json({
-            error: "Prompt, image and imageEnd are required for img2vid.",
-          });
-        }
-        const img2vid_task_id = await generator.generate(params);
-        return res.status(200).json({
-          task_id: img2vid_task_id,
-        });
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "task_id is required for status.",
-          });
-        }
-        response = await generator.status(params);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Supported actions are 'img2vid', and 'status'.`,
-        });
+export default {
+  name: "aitryon",
+  aliases: [],
+  description: "Aitryon (sumber: aitryon.art)",
+  category: "ai",
+  example: "/api/ai/aitryon?action=img2vid",
+  required: ["action"],
+  optional: ["prompt", "image", "imageEnd", "task_id"],
+  options: { action: ["img2vid", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/aitryon",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action is required.",
+      });
     }
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const generator = new AitryonGenerator();
+    try {
+      let response;
+      switch (action) {
+        case "img2vid":
+          if (!params.prompt || !params.image || !params.imageEnd) {
+            return res.status(400).json({
+              error: "Prompt, image and imageEnd are required for img2vid.",
+            });
+          }
+          const img2vid_task_id = await generator.generate(params);
+          return res.status(200).json({
+            task_id: img2vid_task_id,
+          });
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "task_id is required for status.",
+            });
+          }
+          response = await generator.status(params);
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Supported actions are 'img2vid', and 'status'.`,
+          });
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

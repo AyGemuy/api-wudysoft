@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class AnimeXIn {
@@ -102,44 +100,53 @@ class AnimeXIn {
     }
   }
 }
-async function handler(req, res) {
-  const { action, keyword, url } = req.method === "GET" ? req.query : req.body;
-  const animeXIn = new AnimeXIn();
-  try {
-    let result;
-    switch (action) {
-      case "search":
-        if (!keyword) {
+export default {
+  name: "animexin",
+  aliases: [],
+  description: "Animexin (sumber: animexin.dev)",
+  category: "anime",
+  example: "/api/anime/animexin",
+  required: [],
+  optional: ["action", "keyword", "url"],
+  options: { action: ["search", "detail", "update"] },
+  methods: ["GET", "POST"],
+  path: "/api/anime/animexin",
+  async execute({ action, keyword, url, req, res }) {
+    const animeXIn = new AnimeXIn();
+    try {
+      let result;
+      switch (action) {
+        case "search":
+          if (!keyword) {
+            return res.status(400).json({
+              error: "Keyword is required for search",
+            });
+          }
+          result = await animeXIn.search(keyword);
+          break;
+        case "detail":
+          if (!url) {
+            return res.status(400).json({
+              error: "URL is required for detail",
+            });
+          }
+          result = await animeXIn.detail(url);
+          break;
+        case "update":
+          result = await animeXIn.update();
+          break;
+        default:
           return res.status(400).json({
-            error: "Keyword is required for search",
+            error: "Invalid action",
           });
-        }
-        result = await animeXIn.search(keyword);
-        break;
-      case "detail":
-        if (!url) {
-          return res.status(400).json({
-            error: "URL is required for detail",
-          });
-        }
-        result = await animeXIn.detail(url);
-        break;
-      case "update":
-        result = await animeXIn.update();
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action",
-        });
+      }
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
     }
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

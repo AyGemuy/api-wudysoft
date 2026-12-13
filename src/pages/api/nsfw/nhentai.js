@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { url as PROXY } from "@/config/proxy";
 const proxy = PROXY.url();
@@ -303,135 +301,159 @@ class NHentai {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = [
-    "cdn",
-    "config",
-    "zones",
-    "galleries",
-    "popular",
-    "tagged",
-    "random",
-    "search",
-    "detail",
-    "related",
-    "comments",
-    "tags",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/api/nhentai?action=search&query=english",
-      },
-    });
-  }
-  const api = new NHentai();
-  try {
-    let response;
-    switch (action) {
-      case "cdn":
-        response = await api.cdn(params);
-        break;
-      case "config":
-        response = await api.config(params);
-        break;
-      case "zones":
-        response = await api.zones(params);
-        break;
-      case "galleries":
-        response = await api.galleries(params);
-        break;
-      case "popular":
-        response = await api.popular(params);
-        break;
-      case "tagged":
-        if (!params.tag_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'tag_id' wajib diisi untuk action 'tagged'.",
-          });
-        }
-        response = await api.tagged(params);
-        break;
-      case "random":
-        response = await api.random(params);
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "detail":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi untuk action 'detail'.",
-            example: "123456",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      case "related":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi untuk action 'related'.",
-            example: "123456",
-          });
-        }
-        response = await api.related(params);
-        break;
-      case "comments":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi untuk action 'comments'.",
-            example: "123456",
-          });
-        }
-        response = await api.comments(params);
-        break;
-      case "tags":
-        response = await api.tags({
-          body: params,
-        });
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
-    }
-    if (response && response.error) {
+export default {
+  name: "nhentai",
+  aliases: [],
+  description: "Nhentai (sumber: nhentai.net)",
+  category: "nsfw",
+  example: "/api/nsfw/nhentai?action=cdn",
+  required: ["action"],
+  optional: ["tag_id", "query", "id"],
+  options: {
+    action: [
+      "cdn",
+      "config",
+      "zones",
+      "galleries",
+      "popular",
+      "tagged",
+      "random",
+      "search",
+      "detail",
+      "related",
+      "comments",
+      "tags",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/nsfw/nhentai",
+  async execute({ action, req, res, ...params }) {
+    const validActions = [
+      "cdn",
+      "config",
+      "zones",
+      "galleries",
+      "popular",
+      "tagged",
+      "random",
+      "search",
+      "detail",
+      "related",
+      "comments",
+      "tags",
+    ];
+    if (!action) {
       return res.status(400).json({
         status: false,
-        action: action,
-        error: response.error,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/api/nhentai?action=search&query=english",
+        },
       });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...(Array.isArray(response) ? { result: response } : response),
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server atau target website.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new NHentai();
+    try {
+      let response;
+      switch (action) {
+        case "cdn":
+          response = await api.cdn(params);
+          break;
+        case "config":
+          response = await api.config(params);
+          break;
+        case "zones":
+          response = await api.zones(params);
+          break;
+        case "galleries":
+          response = await api.galleries(params);
+          break;
+        case "popular":
+          response = await api.popular(params);
+          break;
+        case "tagged":
+          if (!params.tag_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'tag_id' wajib diisi untuk action 'tagged'.",
+            });
+          }
+          response = await api.tagged(params);
+          break;
+        case "random":
+          response = await api.random(params);
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "detail":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi untuk action 'detail'.",
+              example: "123456",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        case "related":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi untuk action 'related'.",
+              example: "123456",
+            });
+          }
+          response = await api.related(params);
+          break;
+        case "comments":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi untuk action 'comments'.",
+              example: "123456",
+            });
+          }
+          response = await api.comments(params);
+          break;
+        case "tags":
+          response = await api.tags({
+            body: params,
+          });
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
+          });
+      }
+      if (response && response.error) {
+        return res.status(400).json({
+          status: false,
+          action: action,
+          error: response.error,
+        });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...(Array.isArray(response) ? { result: response } : response),
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server atau target website.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

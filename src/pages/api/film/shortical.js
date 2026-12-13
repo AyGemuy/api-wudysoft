@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 const FIREBASE_API_KEY = "AIzaSyDp1cPCaSExjZLL1JSXdpsqsJg4Lm1ymYo";
@@ -478,140 +476,168 @@ class ShorticalApi {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = [
-    "login",
-    "claims",
-    "link",
-    "series",
-    "recommend",
-    "top_recs",
-    "hero",
-    "detail",
-    "episodes",
-    "stream",
-    "progress",
-    "check_in",
-    "rewards",
-    "reward_detail",
-    "grant_reward",
-    "unlock",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      actions: validActions,
-    });
-  }
-  const api = new ShorticalApi();
-  try {
-    let response;
-    switch (action) {
-      case "login":
-        response = await api.login(params);
-        console.log("Login response:", response);
-        break;
-      case "claims":
-        response = await api.get_claims(params);
-        break;
-      case "link":
-        if (!params.provider_token) {
-          return res.status(400).json({
-            error: "Parameter 'provider_token' wajib diisi untuk action 'link'.",
-          });
-        }
-        response = await api.link_account(params);
-        break;
-      case "series":
-        response = await api.series(params);
-        break;
-      case "recommend":
-        response = await api.recommend(params);
-        break;
-      case "top_recs":
-        response = await api.top_recommendations(params);
-        break;
-      case "hero":
-        response = await api.hero_series(params);
-        break;
-      case "detail":
-        if (!params.series_id) {
-          return res.status(400).json({
-            error: "Parameter 'series_id' wajib diisi untuk action 'detail'.",
-          });
-        }
-        response = await api.series_detail(params);
-        break;
-      case "episodes":
-        if (!params.series_id) {
-          return res.status(400).json({
-            error: "Parameter 'series_id' wajib diisi untuk action 'episodes'.",
-          });
-        }
-        response = await api.episodes(params);
-        break;
-      case "stream":
-        if (!params.series_id || !params.episode_number) {
-          return res.status(400).json({
-            error: "Parameter 'series_id' dan 'episode_number' wajib diisi untuk action 'stream'.",
-          });
-        }
-        response = await api.episode_url(params);
-        break;
-      case "progress":
-        if (!params.series_id || !params.episode_number) {
-          return res.status(400).json({
-            error: "Parameter 'series_id' dan 'episode_number' wajib diisi untuk action 'progress'.",
-          });
-        }
-        if (!params.progress) params.progress = 100;
-        response = await api.update_watch(params);
-        break;
-      case "check_in":
-        response = await api.check_in(params);
-        break;
-      case "rewards":
-        response = await api.rewards_list(params);
-        break;
-      case "reward_detail":
-        if (!params.label) {
-          return res.status(400).json({
-            error: "Parameter 'label' wajib diisi untuk action 'reward_detail'.",
-          });
-        }
-        response = await api.reward_detail(params);
-        break;
-      case "grant_reward":
-        if (!params.label) {
-          return res.status(400).json({
-            error: "Parameter 'label' wajib diisi untuk action 'grant_reward'.",
-          });
-        }
-        response = await api.grant_reward(params);
-        break;
-      case "unlock":
-        if (!params.series_id || !params.episode_number) {
-          return res.status(400).json({
-            error: "Parameter 'series_id' dan 'episode_number' wajib diisi untuk action 'unlock'.",
-          });
-        }
-        response = await api.unlock_episode(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
+export default {
+  name: "shortical",
+  aliases: [],
+  description: "Shortical (sumber: prod.shortical.com)",
+  category: "film",
+  example: "/api/film/shortical?action=login",
+  required: ["action"],
+  optional: ["provider_token", "series_id", "episode_number", "progress", "label"],
+  options: {
+    action: [
+      "login",
+      "claims",
+      "link",
+      "series",
+      "recommend",
+      "top_recs",
+      "hero",
+      "detail",
+      "episodes",
+      "stream",
+      "progress",
+      "check_in",
+      "rewards",
+      "reward_detail",
+      "grant_reward",
+      "unlock",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/film/shortical",
+  async execute({ action, req, res, ...params }) {
+    const validActions = [
+      "login",
+      "claims",
+      "link",
+      "series",
+      "recommend",
+      "top_recs",
+      "hero",
+      "detail",
+      "episodes",
+      "stream",
+      "progress",
+      "check_in",
+      "rewards",
+      "reward_detail",
+      "grant_reward",
+      "unlock",
+    ];
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        actions: validActions,
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      error: error?.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new ShorticalApi();
+    try {
+      let response;
+      switch (action) {
+        case "login":
+          response = await api.login(params);
+          console.log("Login response:", response);
+          break;
+        case "claims":
+          response = await api.get_claims(params);
+          break;
+        case "link":
+          if (!params.provider_token) {
+            return res.status(400).json({
+              error: "Parameter 'provider_token' wajib diisi untuk action 'link'.",
+            });
+          }
+          response = await api.link_account(params);
+          break;
+        case "series":
+          response = await api.series(params);
+          break;
+        case "recommend":
+          response = await api.recommend(params);
+          break;
+        case "top_recs":
+          response = await api.top_recommendations(params);
+          break;
+        case "hero":
+          response = await api.hero_series(params);
+          break;
+        case "detail":
+          if (!params.series_id) {
+            return res.status(400).json({
+              error: "Parameter 'series_id' wajib diisi untuk action 'detail'.",
+            });
+          }
+          response = await api.series_detail(params);
+          break;
+        case "episodes":
+          if (!params.series_id) {
+            return res.status(400).json({
+              error: "Parameter 'series_id' wajib diisi untuk action 'episodes'.",
+            });
+          }
+          response = await api.episodes(params);
+          break;
+        case "stream":
+          if (!params.series_id || !params.episode_number) {
+            return res.status(400).json({
+              error: "Parameter 'series_id' dan 'episode_number' wajib diisi untuk action 'stream'.",
+            });
+          }
+          response = await api.episode_url(params);
+          break;
+        case "progress":
+          if (!params.series_id || !params.episode_number) {
+            return res.status(400).json({
+              error: "Parameter 'series_id' dan 'episode_number' wajib diisi untuk action 'progress'.",
+            });
+          }
+          if (!params.progress) params.progress = 100;
+          response = await api.update_watch(params);
+          break;
+        case "check_in":
+          response = await api.check_in(params);
+          break;
+        case "rewards":
+          response = await api.rewards_list(params);
+          break;
+        case "reward_detail":
+          if (!params.label) {
+            return res.status(400).json({
+              error: "Parameter 'label' wajib diisi untuk action 'reward_detail'.",
+            });
+          }
+          response = await api.reward_detail(params);
+          break;
+        case "grant_reward":
+          if (!params.label) {
+            return res.status(400).json({
+              error: "Parameter 'label' wajib diisi untuk action 'grant_reward'.",
+            });
+          }
+          response = await api.grant_reward(params);
+          break;
+        case "unlock":
+          if (!params.series_id || !params.episode_number) {
+            return res.status(400).json({
+              error: "Parameter 'series_id' dan 'episode_number' wajib diisi untuk action 'unlock'.",
+            });
+          }
+          response = await api.unlock_episode(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        error: error?.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

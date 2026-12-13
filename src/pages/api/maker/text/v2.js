@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import FormData from "form-data";
@@ -239,74 +237,83 @@ class TextEffectGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Paramenter 'action' is required.",
-    });
-  }
-  const textEffect = new TextEffectGenerator();
-  const supportedActions = ["search", "generate"];
-  try {
-    let response;
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Paramenter 'query' is required for action 'search'.",
-          });
-        }
-        if (!params.type) {
-          return res.status(400).json({
-            error: "Paramenter 'type' is required for action 'search'.",
-          });
-        }
-        response = await textEffect.search({
-          query: params.query,
-          type: params.type,
-        });
-        break;
-      case "generate":
-        if (!params.url) {
-          return res.status(400).json({
-            error: "Paramenter 'url' is required for action 'generate'.",
-          });
-        }
-        let textInput = [];
-        if (params.text) {
-          if (typeof params.text === "string" && params.text.trim()) {
-            textInput = [params.text.trim()];
-          } else if (Array.isArray(params.text)) {
-            textInput = params.text.map((t) => t.trim()).filter((t) => t);
-          }
-        }
-        const textEntries = Object.fromEntries(Object.entries(params).filter(([k]) => k.startsWith("text")));
-        const textFromEntries = Object.values(textEntries).filter((t) => typeof t === "string" && t.trim());
-        textInput = textFromEntries.length > 0 ? textFromEntries : textInput;
-        if (textInput.length === 0) {
-          return res.status(400).json({
-            error:
-              "At least one non-empty 'text' parameter (single, multi, or entries) is required for action 'generate'.",
-          });
-        }
-        response = await textEffect.generate({
-          url: params.url,
-          text: textInput,
-        });
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Supported actions: ${supportedActions.join(", ")}.`,
-        });
+export default {
+  name: "text-v2",
+  aliases: [],
+  description: "Text V2 (sumber: textpro.me)",
+  category: "maker",
+  example: "/api/maker/text/v2?action=search",
+  required: ["action"],
+  optional: ["query", "type", "url", "text"],
+  options: { action: ["search", "generate"] },
+  methods: ["GET", "POST"],
+  path: "/api/maker/text/v2",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Paramenter 'action' is required.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Failure on action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Internal server error occurred.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const textEffect = new TextEffectGenerator();
+    const supportedActions = ["search", "generate"];
+    try {
+      let response;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Paramenter 'query' is required for action 'search'.",
+            });
+          }
+          if (!params.type) {
+            return res.status(400).json({
+              error: "Paramenter 'type' is required for action 'search'.",
+            });
+          }
+          response = await textEffect.search({
+            query: params.query,
+            type: params.type,
+          });
+          break;
+        case "generate":
+          if (!params.url) {
+            return res.status(400).json({
+              error: "Paramenter 'url' is required for action 'generate'.",
+            });
+          }
+          let textInput = [];
+          if (params.text) {
+            if (typeof params.text === "string" && params.text.trim()) {
+              textInput = [params.text.trim()];
+            } else if (Array.isArray(params.text)) {
+              textInput = params.text.map((t) => t.trim()).filter((t) => t);
+            }
+          }
+          const textEntries = Object.fromEntries(Object.entries(params).filter(([k]) => k.startsWith("text")));
+          const textFromEntries = Object.values(textEntries).filter((t) => typeof t === "string" && t.trim());
+          textInput = textFromEntries.length > 0 ? textFromEntries : textInput;
+          if (textInput.length === 0) {
+            return res.status(400).json({
+              error:
+                "At least one non-empty 'text' parameter (single, multi, or entries) is required for action 'generate'.",
+            });
+          }
+          response = await textEffect.generate({
+            url: params.url,
+            text: textInput,
+          });
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Supported actions: ${supportedActions.join(", ")}.`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Failure on action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Internal server error occurred.",
+      });
+    }
+  },
+};

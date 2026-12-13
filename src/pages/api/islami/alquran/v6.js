@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class QuranAPI {
   constructor() {
@@ -34,31 +32,39 @@ class QuranAPI {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { action, ...params } = req.method === "GET" ? req.query : req.body;
-    const quran = new QuranAPI();
-    let response;
-    switch (action) {
-      case "surah":
-        response = await quran.getAyat(params);
-        break;
-      case "list":
-        response = await quran.getList();
-        break;
-      default:
-        throw {
-          status: false,
-          code: 400,
-          result: {
-            message: "Aksi tidak ditemukan. Gunakan action yang valid.",
-          },
-        };
+export default {
+  name: "alquran-v6",
+  aliases: [],
+  description: "Alquran V6 (sumber: mp3quran.net)",
+  category: "islami",
+  example: "/api/islami/alquran/v6",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/islami/alquran/v6",
+  async execute({ req, res }) {
+    try {
+      const { action, ...params } = req.method === "GET" ? req.query : req.body;
+      const quran = new QuranAPI();
+      let response;
+      switch (action) {
+        case "surah":
+          response = await quran.getAyat(params);
+          break;
+        case "list":
+          response = await quran.getList();
+          break;
+        default:
+          throw {
+            status: false,
+            code: 400,
+            result: {
+              message: "Aksi tidak ditemukan. Gunakan action yang valid.",
+            },
+          };
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      return res.status(error.code || 500).json(error);
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    return res.status(error.code || 500).json(error);
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

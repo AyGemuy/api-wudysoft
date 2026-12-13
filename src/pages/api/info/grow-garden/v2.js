@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
@@ -125,16 +123,24 @@ class GardenStockChecker {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const checker = new GardenStockChecker();
-    const response = await checker.check();
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "grow-garden-v2",
+  aliases: [],
+  description: "Grow Garden V2 (sumber: gamersberg.com)",
+  category: "info",
+  example: "/api/info/grow-garden/v2",
+  required: [],
+  methods: ["GET"],
+  path: "/api/info/grow-garden/v2",
+  async execute({ req, res }) {
+    try {
+      const checker = new GardenStockChecker();
+      const response = await checker.check();
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

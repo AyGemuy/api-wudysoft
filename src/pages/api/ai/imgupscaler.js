@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { randomBytes } from "crypto";
 import FormData from "form-data";
@@ -646,18 +644,25 @@ class ImgGen {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const api = new ImgGen();
-  try {
-    const data = await api.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "imgupscaler",
+  aliases: [],
+  description: "Imgupscaler (sumber: api.imgupscaler.ai)",
+  category: "ai",
+  example: "/api/ai/imgupscaler",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/imgupscaler",
+  async execute({ req, res, ...params }) {
+    const api = new ImgGen();
+    try {
+      const data = await api.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

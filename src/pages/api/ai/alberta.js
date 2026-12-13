@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class SearchAI {
   constructor() {
@@ -68,17 +66,25 @@ class SearchAI {
     }
   }
 }
-async function handler(req, res) {
-  const searchAI = new SearchAI();
-  const inputData = req.method === "GET" ? req.query : req.body;
-  try {
-    const result = await searchAI.sendMessage(inputData);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: "Error processing message",
-    });
-  }
-}
+export default {
+  name: "alberta",
+  aliases: [],
+  description: "Alberta (sumber: searchai.alberta.ca)",
+  category: "ai",
+  example: "/api/ai/alberta",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/alberta",
+  async execute({ req, res, ...inputData }) {
+    const searchAI = new SearchAI();
 
-export default lg.wrap(rl.limit(handler));
+    try {
+      const result = await searchAI.sendMessage(inputData);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: "Error processing message",
+      });
+    }
+  },
+};

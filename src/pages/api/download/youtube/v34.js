@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import CryptoJS from "crypto-js";
 class YouTubeDownloader {
   constructor() {
@@ -491,21 +489,29 @@ class YouTubeDownloader {
     return results;
   }
 }
-async function handler(req, res) {
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    if (!params.url)
-      return res.status(400).json({
-        error: "No URL",
+export default {
+  name: "youtube-v34",
+  aliases: [],
+  description: "Youtube V34 (sumber: hybridfallrye.ca)",
+  category: "download",
+  example: "/api/download/youtube/v34",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/v34",
+  async execute({ req, res }) {
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      if (!params.url)
+        return res.status(400).json({
+          error: "No URL",
+        });
+      const downloader = new YouTubeDownloader();
+      const result = await downloader.download(params);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
-    const downloader = new YouTubeDownloader();
-    const result = await downloader.download(params);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    }
+  },
+};

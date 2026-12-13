@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { Blob, FormData } from "formdata-node";
+import { Blob, FormData } from "@/utils/form";
 class NoiseReducer {
   constructor() {
     this.uploadUrl = "https://apiv2.noise-reducer.com/denoiser/v3/noise-reductions/upload/";
@@ -120,22 +118,29 @@ class NoiseReducer {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.audioUrl) {
-    return res.status(400).json({
-      error: "audioUrl are required",
-    });
-  }
-  try {
-    const noiseReducer = new NoiseReducer();
-    const response = await noiseReducer.noiseRemove(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "audio-noise-reducer",
+  aliases: [],
+  description: "Audio Noise Reducer (sumber: apiv2.noise-reducer.com)",
+  category: "tools",
+  example: "/api/tools/audio/noise-reducer?audioUrl=https%3A%2F%2Fexample.com",
+  required: ["audioUrl"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/audio/noise-reducer",
+  async execute({ req, res, ...params }) {
+    if (!params.audioUrl) {
+      return res.status(400).json({
+        error: "audioUrl are required",
+      });
+    }
+    try {
+      const noiseReducer = new NoiseReducer();
+      const response = await noiseReducer.noiseRemove(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

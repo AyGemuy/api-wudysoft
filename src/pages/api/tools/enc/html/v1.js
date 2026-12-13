@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class HtmlEncryptor {
@@ -54,24 +52,31 @@ class HtmlEncryptor {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.html) {
-    return res.status(400).json({
-      error: "html are required",
-    });
-  }
-  try {
-    const encryptor = new HtmlEncryptor();
-    const response = await encryptor.encrypt(params);
-    return res.status(200).json({
-      result: response,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "enc-html-v1",
+  aliases: [],
+  description: "Enc Html V1 (sumber: smartgb.com)",
+  category: "tools",
+  example: "/api/tools/enc/html/v1?html=test",
+  required: ["html"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/enc/html/v1",
+  async execute({ req, res, ...params }) {
+    if (!params.html) {
+      return res.status(400).json({
+        error: "html are required",
+      });
+    }
+    try {
+      const encryptor = new HtmlEncryptor();
+      const response = await encryptor.encrypt(params);
+      return res.status(200).json({
+        result: response,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { EventSource } from "eventsource";
 class YntecToyworld {
@@ -60,42 +58,51 @@ class YntecToyworld {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "create | models",
-      },
-    });
-  }
-  const toyworld = new YntecToyworld();
-  try {
-    let result;
-    switch (action) {
-      case "create":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required field: prompt (required for ${action})`,
-          });
-        }
-        result = await toyworld[action](params);
-        break;
-      case "models":
-        result = await toyworld[action]();
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: create | models`,
-        });
+export default {
+  name: "txt2img-toyworld",
+  aliases: [],
+  description: "Txt2img Toyworld (sumber: yntec-toyworld.hf.space)",
+  category: "ai",
+  example: "/api/ai/txt2img/toyworld?action=create",
+  required: ["action"],
+  optional: ["prompt"],
+  options: { action: ["create", "models"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/toyworld",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "create | models",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const toyworld = new YntecToyworld();
+    try {
+      let result;
+      switch (action) {
+        case "create":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field: prompt (required for ${action})`,
+            });
+          }
+          result = await toyworld[action](params);
+          break;
+        case "models":
+          result = await toyworld[action]();
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: create | models`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

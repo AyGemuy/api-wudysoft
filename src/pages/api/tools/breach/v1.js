@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { url as PROXY } from "@/config/proxy";
 const proxy = PROXY.url();
@@ -88,23 +86,30 @@ class BreachNode {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.input) {
-    return res.status(400).json({
-      error: "Parameter 'input' diperlukan",
-    });
-  }
-  const api = new BreachNode();
-  try {
-    const data = await api.search(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "breach-v1",
+  aliases: [],
+  description: "Breach V1 (sumber: databreach.com)",
+  category: "tools",
+  example: "/api/tools/breach/v1?input=test",
+  required: ["input"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/breach/v1",
+  async execute({ req, res, ...params }) {
+    if (!params.input) {
+      return res.status(400).json({
+        error: "Parameter 'input' diperlukan",
+      });
+    }
+    const api = new BreachNode();
+    try {
+      const data = await api.search(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

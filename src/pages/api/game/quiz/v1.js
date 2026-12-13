@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class QF {
@@ -103,17 +101,24 @@ class QF {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  try {
-    const qf = new QF();
-    const response = await qf.search(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "quiz-v1",
+  aliases: [],
+  description: "Quiz V1 (sumber: live-quiz-api.zep.us)",
+  category: "game",
+  example: "/api/game/quiz/v1",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/game/quiz/v1",
+  async execute({ req, res, ...params }) {
+    try {
+      const qf = new QF();
+      const response = await qf.search(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

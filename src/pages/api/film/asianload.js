@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class AsianloadScraper {
@@ -193,58 +191,67 @@ class AsianloadScraper {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const scraper = new AsianloadScraper();
-  try {
-    let result;
-    switch (action) {
-      case "search":
-        if (!params.query) {
+export default {
+  name: "asianload",
+  aliases: [],
+  description: "Asianload (sumber: asianload.cam)",
+  category: "film",
+  example: "/api/film/asianload",
+  required: [],
+  optional: ["action", "query", "url"],
+  options: { action: ["search", "detail", "episode", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/film/asianload",
+  async execute({ action, req, res, ...params }) {
+    const scraper = new AsianloadScraper();
+    try {
+      let result;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "query parameter is required for search",
+            });
+          }
+          result = await scraper.search(params);
+          break;
+        case "detail":
+          if (!params.url) {
+            return res.status(400).json({
+              error: "url parameter is required for detail",
+            });
+          }
+          result = await scraper.detail(params);
+          break;
+        case "episode":
+          if (!params.url) {
+            return res.status(400).json({
+              error: "url parameter is required for episode",
+            });
+          }
+          result = await scraper.episode(params);
+          break;
+        case "download":
+          if (!params.url) {
+            return res.status(400).json({
+              error: "url parameter is required for download",
+            });
+          }
+          result = await scraper.download(params);
+          break;
+        default:
           return res.status(400).json({
-            error: "query parameter is required for search",
+            error: `Invalid action: ${action}. Allowed: search | detail | episode | download`,
           });
-        }
-        result = await scraper.search(params);
-        break;
-      case "detail":
-        if (!params.url) {
-          return res.status(400).json({
-            error: "url parameter is required for detail",
-          });
-        }
-        result = await scraper.detail(params);
-        break;
-      case "episode":
-        if (!params.url) {
-          return res.status(400).json({
-            error: "url parameter is required for episode",
-          });
-        }
-        result = await scraper.episode(params);
-        break;
-      case "download":
-        if (!params.url) {
-          return res.status(400).json({
-            error: "url parameter is required for download",
-          });
-        }
-        result = await scraper.download(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: search | detail | episode | download`,
-        });
+      }
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: "An error occurred",
+        details: error.message,
+      });
     }
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: "An error occurred",
-      details: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

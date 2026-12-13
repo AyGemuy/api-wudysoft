@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class MailDaxApi {
   constructor() {
@@ -49,56 +47,65 @@ class MailDaxApi {
     }
   }
 }
-async function handler(req, res) {
-  const { action, email, secret } = req.method === "GET" ? req.query : req.body;
-  const mailDax = new MailDaxApi();
-  const availableActions = ["create", "message"];
-  switch (action) {
-    case "create":
-      try {
-        const result = await mailDax.create();
-        return res.status(200).json({
-          success: true,
-          result: result,
-        });
-      } catch (error) {
-        return res.status(500).json({
-          success: false,
-          error: error.message,
-        });
-      }
-    case "message":
-      if (!email || !secret) {
-        return res.status(400).json({
-          success: false,
-          error: "Missing email or secret for 'message' action.",
-        });
-      }
-      try {
-        const result = await mailDax.check(email, secret);
-        return res.status(200).json({
-          success: true,
-          result: result,
-        });
-      } catch (error) {
-        return res.status(500).json({
-          success: false,
-          error: error.message,
-        });
-      }
-    default:
-      if (!action) {
-        return res.status(400).json({
-          success: false,
-          error: `Action is required. Available actions: ${availableActions.join(", ")}`,
-        });
-      } else {
-        return res.status(400).json({
-          success: false,
-          error: `Invalid action: "${action}". Available actions: ${availableActions.join(", ")}`,
-        });
-      }
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "v3",
+  aliases: [],
+  description: "V3 (sumber: api2.maildax.com)",
+  category: "mails",
+  example: "/api/mails/v3",
+  required: [],
+  optional: ["action", "email", "secret"],
+  options: { action: ["create", "message"] },
+  methods: ["GET", "POST"],
+  path: "/api/mails/v3",
+  async execute({ action, email, secret, req, res }) {
+    const mailDax = new MailDaxApi();
+    const availableActions = ["create", "message"];
+    switch (action) {
+      case "create":
+        try {
+          const result = await mailDax.create();
+          return res.status(200).json({
+            success: true,
+            result: result,
+          });
+        } catch (error) {
+          return res.status(500).json({
+            success: false,
+            error: error.message,
+          });
+        }
+      case "message":
+        if (!email || !secret) {
+          return res.status(400).json({
+            success: false,
+            error: "Missing email or secret for 'message' action.",
+          });
+        }
+        try {
+          const result = await mailDax.check(email, secret);
+          return res.status(200).json({
+            success: true,
+            result: result,
+          });
+        } catch (error) {
+          return res.status(500).json({
+            success: false,
+            error: error.message,
+          });
+        }
+      default:
+        if (!action) {
+          return res.status(400).json({
+            success: false,
+            error: `Action is required. Available actions: ${availableActions.join(", ")}`,
+          });
+        } else {
+          return res.status(400).json({
+            success: false,
+            error: `Invalid action: "${action}". Available actions: ${availableActions.join(", ")}`,
+          });
+        }
+    }
+  },
+};

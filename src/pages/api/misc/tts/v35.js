@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import * as cfg from "@/config/api";
@@ -1536,40 +1534,49 @@ class LoveVoiceClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi (voice_list/generate)",
-    });
-  }
-  const api = new LoveVoiceClient();
-  try {
-    switch (action) {
-      case "voice_list":
-        const voices = await api.voice_list();
-        return res.status(200).json(voices);
-      case "generate":
-        if (!params.text) {
-          return res.status(400).json({
-            error: "Parameter 'text' wajib diisi",
-          });
-        }
-        const result = await api.generate(params);
-        res.setHeader("Content-Type", result.contentType);
-        res.setHeader("Content-Disposition", 'inline; filename="lovevoice_audio.mp3"');
-        return res.status(200).send(result.audio);
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-        });
+export default {
+  name: "tts-v35",
+  aliases: [],
+  description: "Tts V35 (sumber: lovevoice.ai)",
+  category: "misc",
+  example: "/api/misc/tts/v35?action=voice_list",
+  required: ["action"],
+  optional: ["text"],
+  options: { action: ["voice_list", "generate"] },
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v35",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi (voice_list/generate)",
+      });
     }
-  } catch (error) {
-    console.error(`[LoveVoice] Error pada action '${action}':`, error.message);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan server",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new LoveVoiceClient();
+    try {
+      switch (action) {
+        case "voice_list":
+          const voices = await api.voice_list();
+          return res.status(200).json(voices);
+        case "generate":
+          if (!params.text) {
+            return res.status(400).json({
+              error: "Parameter 'text' wajib diisi",
+            });
+          }
+          const result = await api.generate(params);
+          res.setHeader("Content-Type", result.contentType);
+          res.setHeader("Content-Disposition", 'inline; filename="lovevoice_audio.mp3"');
+          return res.status(200).send(result.audio);
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+          });
+      }
+    } catch (error) {
+      console.error(`[LoveVoice] Error pada action '${action}':`, error.message);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan server",
+      });
+    }
+  },
+};

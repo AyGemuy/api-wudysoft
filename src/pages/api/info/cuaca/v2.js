@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 const latLonToTile = (lat, lon, zoom) => {
   const x = Math.floor(((lon + 180) / 360) * Math.pow(2, zoom));
   const latRad = (lat * Math.PI) / 180;
@@ -89,23 +87,30 @@ const weather = async (text) => {
     throw new Error(`Error fetching weather data: ${e.message}`);
   }
 };
-async function handler(req, res) {
-  const { kota } = req.method === "GET" ? req.query : req.body;
-  if (!kota) {
-    return res.status(400).json({
-      message: "No kota provided",
-    });
-  }
-  try {
-    const result = await weather(kota);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (e) {
-    return res.status(500).json({
-      message: e.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "cuaca-v2",
+  aliases: [],
+  description: "Cuaca V2 (sumber: tile.openstreetmap.org)",
+  category: "info",
+  example: "/api/info/cuaca/v2?kota=test",
+  required: ["kota"],
+  methods: ["GET", "POST"],
+  path: "/api/info/cuaca/v2",
+  async execute({ kota, req, res }) {
+    if (!kota) {
+      return res.status(400).json({
+        message: "No kota provided",
+      });
+    }
+    try {
+      const result = await weather(kota);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (e) {
+      return res.status(500).json({
+        message: e.message,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { CookieJar } from "tough-cookie";
@@ -320,24 +318,31 @@ class MirroredSolver {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.url) {
-    return res.status(400).json({
-      success: false,
-      error: "Parameter 'url' diperlukan",
-    });
-  }
-  const api = new MirroredSolver();
-  try {
-    const data = await api.solve(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      error: error.message || "Terjadi kesalahan saat memproses URL",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "web-bypass-mirrored",
+  aliases: [],
+  description: "Web Bypass Mirrored (sumber: mirrored.to)",
+  category: "tools",
+  example: "/api/tools/web/bypass/mirrored?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/web/bypass/mirrored",
+  async execute({ req, res, ...params }) {
+    if (!params.url) {
+      return res.status(400).json({
+        success: false,
+        error: "Parameter 'url' diperlukan",
+      });
+    }
+    const api = new MirroredSolver();
+    try {
+      const data = await api.solve(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        error: error.message || "Terjadi kesalahan saat memproses URL",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import qs from "qs";
@@ -652,125 +650,148 @@ class JavSubId {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = [
-    "home",
-    "category_list",
-    "category_detail",
-    "search",
-    "detail",
-    "actor_list",
-    "actor_detail",
-    "tag_list",
-    "tag_detail",
-    "studio_list",
-    "studio_detail",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/javsubid?action=search&keyword=hatano",
-      },
-    });
-  }
-  const api = new JavSubId();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.home(params);
-        break;
-      case "category_list":
-        response = await api.categoryList();
-        break;
-      case "category_detail":
-        if (!params.slug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'slug' wajib diisi untuk action 'category_detail'. (contoh: jav-sub-indo)",
-          });
-        }
-        response = await api.categoryDetail(params);
-        break;
-      case "search":
-        if (!params.keyword) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'keyword' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "detail":
-        if (!params.url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' wajib diisi untuk action 'detail'. Bisa berupa URL penuh atau slug.",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      case "actor_list":
-        response = await api.actorList(params);
-        break;
-      case "actor_detail":
-        if (!params.url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' wajib diisi untuk action 'actor_detail'.",
-          });
-        }
-        response = await api.actorDetail(params);
-        break;
-      case "tag_list":
-        response = await api.tagList();
-        break;
-      case "tag_detail":
-        if (!params.url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' wajib diisi untuk action 'tag_detail'.",
-          });
-        }
-        response = await api.tagDetail(params);
-        break;
-      case "studio_list":
-        response = await api.studioList();
-        break;
-      case "studio_detail":
-        if (!params.url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' wajib diisi untuk action 'studio_detail'.",
-          });
-        }
-        response = await api.studioDetail(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
+export default {
+  name: "javsubid",
+  aliases: [],
+  description: "Javsubid (sumber: javsubid.tv)",
+  category: "nsfw",
+  example: "/api/nsfw/javsubid?action=home",
+  required: ["action"],
+  optional: ["slug", "keyword", "url"],
+  options: {
+    action: [
+      "home",
+      "category_list",
+      "category_detail",
+      "search",
+      "detail",
+      "actor_list",
+      "actor_detail",
+      "tag_list",
+      "tag_detail",
+      "studio_list",
+      "studio_detail",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/nsfw/javsubid",
+  async execute({ action, req, res, ...params }) {
+    const validActions = [
+      "home",
+      "category_list",
+      "category_detail",
+      "search",
+      "detail",
+      "actor_list",
+      "actor_detail",
+      "tag_list",
+      "tag_detail",
+      "studio_list",
+      "studio_detail",
+    ];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/javsubid?action=search&keyword=hatano",
+        },
+      });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server atau target website.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new JavSubId();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.home(params);
+          break;
+        case "category_list":
+          response = await api.categoryList();
+          break;
+        case "category_detail":
+          if (!params.slug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'slug' wajib diisi untuk action 'category_detail'. (contoh: jav-sub-indo)",
+            });
+          }
+          response = await api.categoryDetail(params);
+          break;
+        case "search":
+          if (!params.keyword) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'keyword' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "detail":
+          if (!params.url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' wajib diisi untuk action 'detail'. Bisa berupa URL penuh atau slug.",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        case "actor_list":
+          response = await api.actorList(params);
+          break;
+        case "actor_detail":
+          if (!params.url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' wajib diisi untuk action 'actor_detail'.",
+            });
+          }
+          response = await api.actorDetail(params);
+          break;
+        case "tag_list":
+          response = await api.tagList();
+          break;
+        case "tag_detail":
+          if (!params.url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' wajib diisi untuk action 'tag_detail'.",
+            });
+          }
+          response = await api.tagDetail(params);
+          break;
+        case "studio_list":
+          response = await api.studioList();
+          break;
+        case "studio_detail":
+          if (!params.url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' wajib diisi untuk action 'studio_detail'.",
+            });
+          }
+          response = await api.studioDetail(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
+          });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server atau target website.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

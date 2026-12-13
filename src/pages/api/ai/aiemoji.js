@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import crypto from "crypto";
 import axios from "axios";
 import FormData from "form-data";
@@ -143,30 +141,37 @@ class AIEmoji {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const api = new AIEmoji();
-  try {
-    console.log(`[API ROUTE] Menerima request dengan metode: ${req.method}`);
-    const result = await api.generate(params);
-    if (!result?.success) {
-      console.log(`[API ROUTE] Proses gagal: ${result?.error}`);
-      return res.status(400).json({
+export default {
+  name: "aiemoji",
+  aliases: [],
+  description: "Aiemoji (sumber: aiemoji-backend-production.up.railway.app)",
+  category: "ai",
+  example: "/api/ai/aiemoji",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/aiemoji",
+  async execute({ req, res, ...params }) {
+    const api = new AIEmoji();
+    try {
+      console.log(`[API ROUTE] Menerima request dengan metode: ${req.method}`);
+      const result = await api.generate(params);
+      if (!result?.success) {
+        console.log(`[API ROUTE] Proses gagal: ${result?.error}`);
+        return res.status(400).json({
+          success: false,
+          error: result?.error || "Gagal memproses pembuatan emoji",
+        });
+      }
+      console.log(`[API ROUTE] Sukses, mengirimkan file gambar (${result.contentType}).`);
+      res.setHeader("Content-Type", result.contentType);
+      return res.status(200).send(result.buffer);
+    } catch (error) {
+      const errMsg = error?.message || "Terjadi kesalahan internal saat memproses request";
+      console.error("[API ROUTE FATAL]", errMsg);
+      return res.status(500).json({
         success: false,
-        error: result?.error || "Gagal memproses pembuatan emoji",
+        error: errMsg,
       });
     }
-    console.log(`[API ROUTE] Sukses, mengirimkan file gambar (${result.contentType}).`);
-    res.setHeader("Content-Type", result.contentType);
-    return res.status(200).send(result.buffer);
-  } catch (error) {
-    const errMsg = error?.message || "Terjadi kesalahan internal saat memproses request";
-    console.error("[API ROUTE FATAL]", errMsg);
-    return res.status(500).json({
-      success: false,
-      error: errMsg,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

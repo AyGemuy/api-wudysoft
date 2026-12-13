@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class AzureTTSClient {
   constructor() {
@@ -62,41 +60,50 @@ class AzureTTSClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-    });
-  }
-  const api = new AzureTTSClient();
-  try {
-    let response;
-    switch (action) {
-      case "voice_list":
-        response = api.voice_list();
-        return res.status(200).json(response);
-      case "generate":
-        if (!params.text) {
-          return res.status(400).json({
-            error: "Parameter 'text' wajib diisi untuk action 'generate'.",
-          });
-        }
-        const audioResult = await api.generate(params);
-        res.setHeader("Content-Type", audioResult.contentType);
-        res.setHeader("Content-Disposition", 'inline; filename="generated_audio.mp3"');
-        return res.status(200).send(audioResult.buffer);
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'voice_list', 'generate'.`,
-        });
+export default {
+  name: "tts-v47",
+  aliases: [],
+  description: "Tts V47 (sumber: aprilkunu4-3841-resource.cognitiveservices.azure.com)",
+  category: "misc",
+  example: "/api/misc/tts/v47?action=voice_list",
+  required: ["action"],
+  optional: ["text"],
+  options: { action: ["voice_list", "generate"] },
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v47",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+      });
     }
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new AzureTTSClient();
+    try {
+      let response;
+      switch (action) {
+        case "voice_list":
+          response = api.voice_list();
+          return res.status(200).json(response);
+        case "generate":
+          if (!params.text) {
+            return res.status(400).json({
+              error: "Parameter 'text' wajib diisi untuk action 'generate'.",
+            });
+          }
+          const audioResult = await api.generate(params);
+          res.setHeader("Content-Type", audioResult.contentType);
+          res.setHeader("Content-Disposition", 'inline; filename="generated_audio.mp3"');
+          return res.status(200).send(audioResult.buffer);
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'voice_list', 'generate'.`,
+          });
+      }
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

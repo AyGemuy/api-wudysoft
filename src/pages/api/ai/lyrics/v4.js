@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import crypto from "crypto";
 import axios from "axios";
 import https from "https";
@@ -202,52 +200,61 @@ class MusicAI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-    });
-  }
-  const api = new MusicAI();
-  try {
-    let response;
-    switch (action) {
-      case "random":
-        response = await api.random(params);
-        break;
-      case "improve":
-        if (!params.lyric) {
-          return res.status(400).json({
-            error: "Parameter 'lyric' wajib untuk improve",
-          });
-        }
-        response = await api.improve(params);
-        break;
-      case "to_lyric":
-        if (!params.idea) {
-          return res.status(400).json({
-            error: "Parameter 'idea' wajib untuk to_lyric",
-          });
-        }
-        response = await api.to_lyric(params);
-        break;
-      case "idea":
-        response = await api.idea(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Didukung: random, improve, to_lyric, idea`,
-        });
+export default {
+  name: "lyrics-v4",
+  aliases: [],
+  description: "Lyrics V4 (sumber: func-america.anyscanner.net)",
+  category: "ai",
+  example: "/api/ai/lyrics/v4?action=random",
+  required: ["action"],
+  optional: ["lyric", "idea"],
+  options: { action: ["random", "improve", "to_lyric", "idea"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/lyrics/v4",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[MUSIC AI ERROR] Action '${action}':`, error.message);
-    return res.status(500).json({
-      success: false,
-      error: error.message || "Terjadi kesalahan internal.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new MusicAI();
+    try {
+      let response;
+      switch (action) {
+        case "random":
+          response = await api.random(params);
+          break;
+        case "improve":
+          if (!params.lyric) {
+            return res.status(400).json({
+              error: "Parameter 'lyric' wajib untuk improve",
+            });
+          }
+          response = await api.improve(params);
+          break;
+        case "to_lyric":
+          if (!params.idea) {
+            return res.status(400).json({
+              error: "Parameter 'idea' wajib untuk to_lyric",
+            });
+          }
+          response = await api.to_lyric(params);
+          break;
+        case "idea":
+          response = await api.idea(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Didukung: random, improve, to_lyric, idea`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[MUSIC AI ERROR] Action '${action}':`, error.message);
+      return res.status(500).json({
+        success: false,
+        error: error.message || "Terjadi kesalahan internal.",
+      });
+    }
+  },
+};

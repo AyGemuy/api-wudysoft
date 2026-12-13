@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import ApiKey from "@/config/api-key";
 const BASE = "https://api.runpod.ai/v2";
@@ -347,73 +345,82 @@ class RunPod {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["models", "generate", "status"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/?action=generate&prompt=cyberpunk%20city",
-      },
-    });
-  }
-  const api = new RunPod();
-  try {
-    let response;
-    const customKey = params.key || params.api_key || "";
-    switch (action) {
-      case "models":
-        response = await api.models(params);
-        break;
-      case "generate":
-        if (!params.prompt && params.model !== "minimax-speech" && params.model !== "whisper-v3") {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' wajib diisi untuk action 'generate'.",
-          });
-        }
-        response = await api.generate({
-          ...params,
-          key: customKey,
-        });
-        break;
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'task_id' wajib diisi untuk action 'status'.",
-            example: "daf9b16b-0a51-45c8-a8eb-740e9c9567e4-e1",
-          });
-        }
-        response = await api.status({
-          ...params,
-          key: customKey,
-        });
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
+export default {
+  name: "runpod",
+  aliases: [],
+  description: "Runpod (sumber: api.runpod.ai)",
+  category: "ai",
+  example: "/api/ai/runpod?action=models",
+  required: ["action"],
+  optional: ["key", "api_key", "prompt", "model", "task_id"],
+  options: { action: ["models", "generate", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/runpod",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["models", "generate", "status"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/?action=generate&prompt=cyberpunk%20city",
+        },
+      });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new RunPod();
+    try {
+      let response;
+      const customKey = params.key || params.api_key || "";
+      switch (action) {
+        case "models":
+          response = await api.models(params);
+          break;
+        case "generate":
+          if (!params.prompt && params.model !== "minimax-speech" && params.model !== "whisper-v3") {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' wajib diisi untuk action 'generate'.",
+            });
+          }
+          response = await api.generate({
+            ...params,
+            key: customKey,
+          });
+          break;
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'task_id' wajib diisi untuk action 'status'.",
+              example: "daf9b16b-0a51-45c8-a8eb-740e9c9567e4-e1",
+            });
+          }
+          response = await api.status({
+            ...params,
+            key: customKey,
+          });
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
+          });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

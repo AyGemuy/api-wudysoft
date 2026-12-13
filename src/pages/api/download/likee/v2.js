@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { wrapper } from "axios-cookiejar-support";
@@ -104,26 +102,33 @@ class BotLikeeDownloader {
     return await this.getDownloadLink(csrfToken, videoUrl);
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "URL parameter is required",
-    });
-  }
-  try {
-    const downloader = new BotLikeeDownloader();
-    const result = await downloader.download(url);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    console.error("Error:", error);
-    res.status(500).json({
-      status: false,
-      error: "Failed to process the URL",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "likee-v2",
+  aliases: [],
+  description: "Likee V2 (sumber: botdownloader.com)",
+  category: "download",
+  example: "/api/download/likee/v2?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/likee/v2",
+  async execute({ url, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "URL parameter is required",
+      });
+    }
+    try {
+      const downloader = new BotLikeeDownloader();
+      const result = await downloader.download(url);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      console.error("Error:", error);
+      res.status(500).json({
+        status: false,
+        error: "Failed to process the URL",
+      });
+    }
+  },
+};

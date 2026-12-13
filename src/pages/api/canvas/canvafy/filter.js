@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import canvafy from "canvafy";
 import * as cfg from "@/config/api";
 class ImageFilter {
@@ -70,26 +68,34 @@ class ImageFilter {
     }
   }
 }
-async function handler(req, res) {
-  const imageFilter = new ImageFilter();
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    const config = {
-      ...imageFilter.defaultConfig,
-      ...params,
-    };
-    const intensity = imageFilter.validateInputs(config);
-    const filteredImage = await imageFilter.applyFilter({
-      ...config,
-      intensity: config.type === "darkness" ? intensity : undefined,
-    });
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(filteredImage);
-  } catch (error) {
-    return res.status(400).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "canvafy-filter",
+  aliases: [],
+  description: "Endpoint Canvafy Filter",
+  category: "canvas",
+  example: "/api/canvas/canvafy/filter",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/canvas/canvafy/filter",
+  async execute({ req, res }) {
+    const imageFilter = new ImageFilter();
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      const config = {
+        ...imageFilter.defaultConfig,
+        ...params,
+      };
+      const intensity = imageFilter.validateInputs(config);
+      const filteredImage = await imageFilter.applyFilter({
+        ...config,
+        intensity: config.type === "darkness" ? intensity : undefined,
+      });
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(filteredImage);
+    } catch (error) {
+      return res.status(400).json({
+        error: error.message,
+      });
+    }
+  },
+};

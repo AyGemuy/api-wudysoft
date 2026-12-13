@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
 class MikasaAI {
@@ -57,24 +55,32 @@ class MikasaAI {
     }
   }
 }
-async function handler(req, res) {
-  const { prompt, custom } = req.method === "GET" ? req.query : req.body;
-  if (!prompt)
-    return res.status(400).json({
-      message: "No prompt provided",
-    });
-  const mikasaAI = new MikasaAI();
-  try {
-    const result = await mikasaAI.generateContent(prompt, custom);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      message: "Error generating content",
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "mikasa",
+  aliases: [],
+  description: "Mikasa (sumber: generativelanguage.googleapis.com)",
+  category: "ai",
+  example: "/api/ai/mikasa?prompt=halo",
+  required: ["prompt"],
+  optional: ["custom"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/mikasa",
+  async execute({ prompt, custom, req, res }) {
+    if (!prompt)
+      return res.status(400).json({
+        message: "No prompt provided",
+      });
+    const mikasaAI = new MikasaAI();
+    try {
+      const result = await mikasaAI.generateContent(prompt, custom);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        message: "Error generating content",
+        error: error.message,
+      });
+    }
+  },
+};

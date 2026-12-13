@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { CookieJar } from "tough-cookie";
@@ -94,25 +92,33 @@ class BingImageGenerator {
     throw new Error("Gagal mendapatkan gambar setelah polling.");
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const bingAI = new BingImageGenerator();
-  try {
-    if (!params.prompt) {
-      return res.status(400).json({
-        error: "Missing required parameters: prompt",
+export default {
+  name: "bing-image-v1",
+  aliases: [],
+  description: "Bing Image V1 (sumber: bing.com)",
+  category: "ai",
+  example: "/api/ai/bing/image/v1",
+  required: [],
+  optional: ["prompt", "cookie"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/bing/image/v1",
+  async execute({ prompt, cookie, req, res }) {
+    const bingAI = new BingImageGenerator();
+    try {
+      if (!prompt) {
+        return res.status(400).json({
+          error: "Missing required parameters: prompt",
+        });
+      }
+      const result = await bingAI.generate({
+        prompt: prompt,
+        cookie: cookie,
+      });
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
       });
     }
-    const result = await bingAI.generate({
-      prompt: params.prompt,
-      cookie: params.cookie,
-    });
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

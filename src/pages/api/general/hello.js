@@ -1,10 +1,15 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
-
-function handler(req, res) {
-  return res.status(200).json({
-    message: "Hello, world!",
-  });
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "hello",
+  aliases: [],
+  description: "Endpoint Hello",
+  category: "general",
+  example: "/api/general/hello",
+  required: [],
+  methods: ["GET"],
+  path: "/api/general/hello",
+  async execute({ req, res }) {
+    return res.status(200).json({
+      message: "Hello, world!",
+    });
+  },
+};

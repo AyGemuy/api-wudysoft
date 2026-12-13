@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class ScribdApi {
@@ -587,215 +585,242 @@ class ScribdApi {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = [
-    "home",
-    "home_struct",
-    "camp_home",
-    "disc_interest",
-    "disc_view",
-    "account",
-    "profile",
-    "search",
-    "suggest",
-    "struct_search",
-    "detail",
-    "access",
-    "related",
-    "token",
-    "reviews",
-    "view_log",
-    "download",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new ScribdApi();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.home_v2(params);
-        break;
-      case "home_struct":
-        response = await api.home_struct(params);
-        break;
-      case "camp_home":
-        response = await api.camp_home(params);
-        break;
-      case "disc_interest":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' (interest_id) wajib diisi.",
-          });
-        }
-        response = await api.disc_interest(params);
-        break;
-      case "disc_view":
-        response = await api.disc_view(params);
-        break;
-      case "account":
-        response = await api.account_info(params);
-        break;
-      case "profile":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' (user_id) wajib diisi.",
-          });
-        }
-        response = await api.user_profile({
-          id: params.id,
-          ...params,
-        });
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi.",
-          });
-        }
-        if (params.extras && typeof params.extras === "string") {
-          params.extras = params.extras.split(",");
-        }
-        response = await api.search_dynamic(params);
-        break;
-      case "suggest":
-        if (!params.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi.",
-          });
-        }
-        response = await api.query_suggest(params);
-        break;
-      case "struct_search":
-        response = await api.struct_search(params);
-        break;
-      case "detail":
-        if (!params.doc_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'doc_id' wajib diisi.",
-          });
-        }
-        if (params.extras && typeof params.extras === "string") {
-          params.extras = params.extras.split(",");
-        }
-        response = await api.doc_info(params);
-        break;
-      case "access":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' (document_id) wajib diisi.",
-          });
-        }
-        response = await api.doc_access(params);
-        break;
-      case "related":
-        if (!params.doc_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'doc_id' wajib diisi.",
-          });
-        }
-        response = await api.doc_related(params);
-        break;
-      case "token":
-        if (!params.doc_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'doc_id' wajib diisi.",
-          });
-        }
-        response = await api.doc_token(params);
-        break;
-      case "reviews":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' (document_id) wajib diisi.",
-          });
-        }
-        response = await api.doc_reviews(params);
-        break;
-      case "view_log":
-        if (!params.id || !params.duration) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' dan 'duration' wajib diisi.",
-          });
-        }
-        response = await api.view_log(params);
-        break;
-      case "download":
-        if (!params.doc_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'doc_id' wajib diisi.",
-          });
-        }
-        const downloadRes = await api.doc_download(params);
-        if (!downloadRes || downloadRes.success === false || !downloadRes.data) {
-          return res.status(502).json({
-            status: false,
-            error: "Gagal mendapatkan data unduhan atau token salah.",
-            details: downloadRes,
-          });
-        }
-        const contentType = downloadRes.headers["content-type"] || "application/octet-stream";
-        const contentDisposition =
-          downloadRes.headers["content-disposition"] || `attachment; filename=scribd_${params.doc_id}`;
-        res.setHeader("Content-Type", contentType);
-        res.setHeader("Content-Disposition", contentDisposition);
-        return res.status(200).send(Buffer.from(downloadRes.data));
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
-        status: false,
-        error: "Server target tidak memberikan respon atau data kosong.",
-      });
-    }
-    if (response.success === false) {
+export default {
+  name: "scribd",
+  aliases: [],
+  description: "Scribd (sumber: api.scribd.com)",
+  category: "download",
+  example: "/api/download/scribd?action=home",
+  required: ["action"],
+  optional: ["id", "query", "extras", "doc_id", "duration"],
+  options: {
+    action: [
+      "home",
+      "home_struct",
+      "camp_home",
+      "disc_interest",
+      "disc_view",
+      "account",
+      "profile",
+      "search",
+      "suggest",
+      "struct_search",
+      "detail",
+      "access",
+      "related",
+      "token",
+      "reviews",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/download/scribd",
+  async execute({ action, req, res, ...params }) {
+    const validActions = [
+      "home",
+      "home_struct",
+      "camp_home",
+      "disc_interest",
+      "disc_view",
+      "account",
+      "profile",
+      "search",
+      "suggest",
+      "struct_search",
+      "detail",
+      "access",
+      "related",
+      "token",
+      "reviews",
+      "view_log",
+      "download",
+    ];
+    if (!action) {
       return res.status(400).json({
         status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+      });
+    }
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new ScribdApi();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.home_v2(params);
+          break;
+        case "home_struct":
+          response = await api.home_struct(params);
+          break;
+        case "camp_home":
+          response = await api.camp_home(params);
+          break;
+        case "disc_interest":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' (interest_id) wajib diisi.",
+            });
+          }
+          response = await api.disc_interest(params);
+          break;
+        case "disc_view":
+          response = await api.disc_view(params);
+          break;
+        case "account":
+          response = await api.account_info(params);
+          break;
+        case "profile":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' (user_id) wajib diisi.",
+            });
+          }
+          response = await api.user_profile({
+            id: params.id,
+            ...params,
+          });
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi.",
+            });
+          }
+          if (params.extras && typeof params.extras === "string") {
+            params.extras = params.extras.split(",");
+          }
+          response = await api.search_dynamic(params);
+          break;
+        case "suggest":
+          if (!params.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi.",
+            });
+          }
+          response = await api.query_suggest(params);
+          break;
+        case "struct_search":
+          response = await api.struct_search(params);
+          break;
+        case "detail":
+          if (!params.doc_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'doc_id' wajib diisi.",
+            });
+          }
+          if (params.extras && typeof params.extras === "string") {
+            params.extras = params.extras.split(",");
+          }
+          response = await api.doc_info(params);
+          break;
+        case "access":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' (document_id) wajib diisi.",
+            });
+          }
+          response = await api.doc_access(params);
+          break;
+        case "related":
+          if (!params.doc_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'doc_id' wajib diisi.",
+            });
+          }
+          response = await api.doc_related(params);
+          break;
+        case "token":
+          if (!params.doc_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'doc_id' wajib diisi.",
+            });
+          }
+          response = await api.doc_token(params);
+          break;
+        case "reviews":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' (document_id) wajib diisi.",
+            });
+          }
+          response = await api.doc_reviews(params);
+          break;
+        case "view_log":
+          if (!params.id || !params.duration) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' dan 'duration' wajib diisi.",
+            });
+          }
+          response = await api.view_log(params);
+          break;
+        case "download":
+          if (!params.doc_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'doc_id' wajib diisi.",
+            });
+          }
+          const downloadRes = await api.doc_download(params);
+          if (!downloadRes || downloadRes.success === false || !downloadRes.data) {
+            return res.status(502).json({
+              status: false,
+              error: "Gagal mendapatkan data unduhan atau token salah.",
+              details: downloadRes,
+            });
+          }
+          const contentType = downloadRes.headers["content-type"] || "application/octet-stream";
+          const contentDisposition =
+            downloadRes.headers["content-disposition"] || `attachment; filename=scribd_${params.doc_id}`;
+          res.setHeader("Content-Type", contentType);
+          res.setHeader("Content-Disposition", contentDisposition);
+          return res.status(200).send(Buffer.from(downloadRes.data));
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          error: "Server target tidak memberikan respon atau data kosong.",
+        });
+      }
+      if (response.success === false) {
+        return res.status(400).json({
+          status: false,
+          action: action,
+          ...response,
+        });
+      }
+      return res.status(200).json({
+        status: true,
         action: action,
         ...response,
       });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error.message || "Unknown Error",
+      });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

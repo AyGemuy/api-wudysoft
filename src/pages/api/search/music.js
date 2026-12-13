@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class MusicAPI {
   constructor() {
@@ -56,40 +54,41 @@ class MusicAPI {
     }
   }
 }
-async function handler(req, res) {
-  const {
-    action = "search",
-    keywords,
-    type,
-    limit,
-    timestamp,
-    id,
-    bitrate,
-  } = req.method === "GET" ? req.query : req.body;
-  try {
-    let result;
-    const musicAPI = new MusicAPI();
-    switch (action) {
-      case "search":
-        result = await musicAPI.searchMusic(keywords || "Hello", type || 1e3, limit || 6);
-        break;
-      case "detail":
-        result = await musicAPI.getSongDetails(id || [], timestamp || Date.now());
-        break;
-      case "url":
-        result = await musicAPI.getSongURL(id || 35847388, bitrate || 128e3);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action",
-        });
+export default {
+  name: "music",
+  aliases: [],
+  description: "Music (sumber: code.zhangdong.site)",
+  category: "search",
+  example: "/api/search/music",
+  required: [],
+  optional: ["action", "keywords", "type", "limit", "timestamp", "id", "bitrate"],
+  options: { action: ["search", "detail", "url"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/music",
+  async execute({ action = "search", keywords, type, limit, timestamp, id, bitrate, req, res }) {
+    try {
+      let result;
+      const musicAPI = new MusicAPI();
+      switch (action) {
+        case "search":
+          result = await musicAPI.searchMusic(keywords || "Hello", type || 1e3, limit || 6);
+          break;
+        case "detail":
+          result = await musicAPI.getSongDetails(id || [], timestamp || Date.now());
+          break;
+        case "url":
+          result = await musicAPI.getSongURL(id || 35847388, bitrate || 128e3);
+          break;
+        default:
+          return res.status(400).json({
+            error: "Invalid action",
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: "Internal server error",
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: "Internal server error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

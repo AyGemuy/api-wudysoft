@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat.js";
@@ -218,22 +216,29 @@ class NikProcessor {
     };
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.nik) {
-    return res.status(400).json({
-      error: "nik are required",
-    });
-  }
-  try {
-    const processor = new NikProcessor();
-    const response = await processor.parseNik(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "nik-v1",
+  aliases: [],
+  description: "Nik V1 (sumber: emsifa.com)",
+  category: "info",
+  example: "/api/info/nik/v1?nik=test",
+  required: ["nik"],
+  methods: ["GET", "POST"],
+  path: "/api/info/nik/v1",
+  async execute({ req, res, ...params }) {
+    if (!params.nik) {
+      return res.status(400).json({
+        error: "nik are required",
+      });
+    }
+    try {
+      const processor = new NikProcessor();
+      const response = await processor.parseNik(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

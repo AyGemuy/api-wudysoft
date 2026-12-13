@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
 class AICreate {
@@ -105,17 +103,24 @@ class AICreate {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const aiCreate = new AICreate();
-  try {
-    const data = await aiCreate.generateLogo(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "logo-maker-v1",
+  aliases: [],
+  description: "Logo Maker V1 (sumber: aicreate.com)",
+  category: "ai",
+  example: "/api/ai/logo-maker/v1",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/logo-maker/v1",
+  async execute({ req, res, ...params }) {
+    const aiCreate = new AICreate();
+    try {
+      const data = await aiCreate.generateLogo(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

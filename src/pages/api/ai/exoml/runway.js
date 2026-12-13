@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 import crypto from "crypto";
 class RunwayGenerator {
   constructor() {
@@ -74,22 +72,29 @@ class RunwayGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "prompt is required",
-    });
-  }
-  const api = new RunwayGenerator();
-  try {
-    const data = await api.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    return res.status(500).json({
-      error: "Error during image processing",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "exoml-runway",
+  aliases: [],
+  description: "Exoml Runway (sumber: runway.exomlapi.com)",
+  category: "ai",
+  example: "/api/ai/exoml/runway?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/exoml/runway",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "prompt is required",
+      });
+    }
+    const api = new RunwayGenerator();
+    try {
+      const data = await api.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      return res.status(500).json({
+        error: "Error during image processing",
+      });
+    }
+  },
+};

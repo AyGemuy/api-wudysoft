@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class OCRService {
   constructor() {
@@ -23,22 +21,29 @@ class OCRService {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.url) {
-    return res.status(400).json({
-      error: "Url is required",
-    });
-  }
-  const ocr = new OCRService();
-  try {
-    const data = await ocr.ocr(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "ocr-v2",
+  aliases: [],
+  description: "Ocr V2 (sumber: ocr-extract-text.p.rapidapi.com)",
+  category: "tools",
+  example: "/api/tools/ocr/v2?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/ocr/v2",
+  async execute({ req, res, ...params }) {
+    if (!params.url) {
+      return res.status(400).json({
+        error: "Url is required",
+      });
+    }
+    const ocr = new OCRService();
+    try {
+      const data = await ocr.ocr(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

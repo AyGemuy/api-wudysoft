@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
 class Landsat {
@@ -475,23 +473,30 @@ class Landsat {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.text) {
-    return res.status(400).json({
-      error: "Parameter 'text' diperlukan",
-    });
-  }
-  const api = new Landsat();
-  try {
-    const data = await api.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "landsat",
+  aliases: [],
+  description: "Landsat (sumber: science.nasa.gov)",
+  category: "tools",
+  example: "/api/tools/landsat?text=halo",
+  required: ["text"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/landsat",
+  async execute({ req, res, ...params }) {
+    if (!params.text) {
+      return res.status(400).json({
+        error: "Parameter 'text' diperlukan",
+      });
+    }
+    const api = new Landsat();
+    try {
+      const data = await api.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

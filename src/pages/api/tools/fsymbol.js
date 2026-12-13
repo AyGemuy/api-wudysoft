@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
 class Fsymbols {
@@ -58,24 +56,31 @@ class Fsymbols {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.text) {
-    return res.status(400).json({
-      error: "Text is required",
-    });
-  }
-  try {
-    const fsymbol = new Fsymbols();
-    const result = await fsymbol.generate(params);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "fsymbol",
+  aliases: [],
+  description: "Fsymbol (sumber: fsymbols.com)",
+  category: "tools",
+  example: "/api/tools/fsymbol?text=halo",
+  required: ["text"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/fsymbol",
+  async execute({ req, res, ...params }) {
+    if (!params.text) {
+      return res.status(400).json({
+        error: "Text is required",
+      });
+    }
+    try {
+      const fsymbol = new Fsymbols();
+      const result = await fsymbol.generate(params);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

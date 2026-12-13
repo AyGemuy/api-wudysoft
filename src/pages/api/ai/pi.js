@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class PiAI {
   constructor() {
@@ -58,24 +56,32 @@ class PiAI {
     }
   }
 }
-async function handler(req, res) {
-  const { prompt: text, conversation } = req.method === "POST" ? req.body : req.query;
-  const piAI = new PiAI();
-  if (!text) {
-    return res.status(400).json({
-      message: "Prompt is required.",
-    });
-  }
-  try {
-    const data = await piAI.chat(text, conversation);
-    return res.status(200).json({
-      result: data,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "pi",
+  aliases: [],
+  description: "Pi (sumber: pi.ai)",
+  category: "ai",
+  example: "/api/ai/pi?text=halo",
+  required: ["text"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/pi",
+  async execute({ req, res }) {
+    const { prompt: text, conversation } = req.method === "POST" ? req.body : req.query;
+    const piAI = new PiAI();
+    if (!text) {
+      return res.status(400).json({
+        message: "Prompt is required.",
+      });
+    }
+    try {
+      const data = await piAI.chat(text, conversation);
+      return res.status(200).json({
+        result: data,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        message: error.message,
+      });
+    }
+  },
+};

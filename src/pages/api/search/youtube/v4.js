@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class YouTubeService {
   constructor() {
@@ -42,43 +40,52 @@ class YouTubeService {
     }
   }
 }
-async function handler(req, res) {
-  const { action, query, url } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Paramenter 'action' is required",
-    });
-  }
-  const ytService = new YouTubeService();
-  try {
-    let result;
-    switch (action) {
-      case "search":
-        if (!query)
-          return res.status(400).json({
-            error: "Paramenter 'query' is required for search action",
-          });
-        result = await ytService.search(query);
-        break;
-      case "detail":
-        if (!url)
-          return res.status(400).json({
-            error: "Paramenter 'url' is required for detail action",
-          });
-        result = await ytService.detail(url);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action specified",
-        });
+export default {
+  name: "youtube-v4",
+  aliases: [],
+  description: "Youtube V4 (sumber: line.1010diy.com)",
+  category: "search",
+  example: "/api/search/youtube/v4?action=search",
+  required: ["action"],
+  optional: ["query", "url"],
+  options: { action: ["search", "detail"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/youtube/v4",
+  async execute({ action, query, url, req, res }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Paramenter 'action' is required",
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("Error processing request:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const ytService = new YouTubeService();
+    try {
+      let result;
+      switch (action) {
+        case "search":
+          if (!query)
+            return res.status(400).json({
+              error: "Paramenter 'query' is required for search action",
+            });
+          result = await ytService.search(query);
+          break;
+        case "detail":
+          if (!url)
+            return res.status(400).json({
+              error: "Paramenter 'url' is required for detail action",
+            });
+          result = await ytService.detail(url);
+          break;
+        default:
+          return res.status(400).json({
+            error: "Invalid action specified",
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("Error processing request:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 class PicsartAI {
   constructor() {
     this.enhanceUrl = "https://ai.picsart.com/gw1/enhancement/v0319/pipeline";
@@ -111,26 +109,33 @@ class PicsartAI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.url)
-    return res.status(400).json({
-      error: "Missing url in request",
-    });
-  const picsart = new PicsartAI();
-  try {
-    const uploadResult = await picsart.uploadFile(params.url);
-    const enhancedImage = await picsart.enhanceImage({
-      ...params,
-      url: uploadResult.result.url,
-    });
-    return res.status(200).json(enhancedImage);
-  } catch (error) {
-    console.error("Error handling request:", error);
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "upscale-v13",
+  aliases: [],
+  description: "Upscale V13 (sumber: ai.picsart.com)",
+  category: "tools",
+  example: "/api/tools/upscale/v13?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/upscale/v13",
+  async execute({ req, res, ...params }) {
+    if (!params.url)
+      return res.status(400).json({
+        error: "Missing url in request",
+      });
+    const picsart = new PicsartAI();
+    try {
+      const uploadResult = await picsart.uploadFile(params.url);
+      const enhancedImage = await picsart.enhanceImage({
+        ...params,
+        url: uploadResult.result.url,
+      });
+      return res.status(200).json(enhancedImage);
+    } catch (error) {
+      console.error("Error handling request:", error);
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

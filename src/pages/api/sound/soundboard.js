@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class SoundboardAPI {
   constructor() {
@@ -215,134 +213,145 @@ class SoundboardAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = [
-    "sounds",
-    "trending",
-    "new_sounds",
-    "category",
-    "detail",
-    "direct",
-    "related",
-    "categories",
-    "views",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: [
-          "/?action=sounds&query=anime&page=1",
-          "/?action=trending",
-          "/?action=category&id=1",
-          "/?action=detail&id=12345",
-        ],
-      },
-    });
-  }
-  const api = new SoundboardAPI();
-  try {
-    let response;
-    switch (action) {
-      case "sounds":
-        response = await api.sounds(params);
-        break;
-      case "trending":
-        response = await api.trending(params);
-        break;
-      case "new_sounds":
-        response = await api.new_sounds(params);
-        break;
-      case "category":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' kategori wajib diisi untuk action 'category'.",
-          });
-        }
-        response = await api.category(params);
-        break;
-      case "detail":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' suara wajib diisi untuk action 'detail'.",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      case "direct":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' suara wajib diisi untuk action 'direct'.",
-          });
-        }
-        response = {
-          direct_url: api.direct(params.id),
-        };
-        break;
-      case "related":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' suara wajib diisi untuk action 'related'.",
-          });
-        }
-        response = await api.related(params);
-        break;
-      case "categories":
-        response = await api.categories();
-        break;
-      case "views":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' suara wajib diisi untuk action 'views'.",
-          });
-        }
-        response = await api.views(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
-    }
-    if (response && response.error) {
+export default {
+  name: "soundboard",
+  aliases: [],
+  description: "Soundboard (sumber: play-v1.soundboard.cloud)",
+  category: "sound",
+  example: "/api/sound/soundboard?action=sounds",
+  required: ["action"],
+  optional: ["id"],
+  options: {
+    action: ["sounds", "trending", "new_sounds", "category", "detail", "direct", "related", "categories", "views"],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/sound/soundboard",
+  async execute({ action, req, res, ...params }) {
+    const validActions = [
+      "sounds",
+      "trending",
+      "new_sounds",
+      "category",
+      "detail",
+      "direct",
+      "related",
+      "categories",
+      "views",
+    ];
+    if (!action) {
       return res.status(400).json({
         status: false,
-        action: action,
-        error: response.error,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: [
+            "/?action=sounds&query=anime&page=1",
+            "/?action=trending",
+            "/?action=category&id=1",
+            "/?action=detail&id=12345",
+          ],
+        },
       });
     }
-    const formattedData = Array.isArray(response)
-      ? {
-          results: response,
-        }
-      : typeof response === "object" && response !== null
-        ? response
-        : {
-            result: response,
+    const api = new SoundboardAPI();
+    try {
+      let response;
+      switch (action) {
+        case "sounds":
+          response = await api.sounds(params);
+          break;
+        case "trending":
+          response = await api.trending(params);
+          break;
+        case "new_sounds":
+          response = await api.new_sounds(params);
+          break;
+        case "category":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' kategori wajib diisi untuk action 'category'.",
+            });
+          }
+          response = await api.category(params);
+          break;
+        case "detail":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' suara wajib diisi untuk action 'detail'.",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        case "direct":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' suara wajib diisi untuk action 'direct'.",
+            });
+          }
+          response = {
+            direct_url: api.direct(params.id),
           };
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...formattedData,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+          break;
+        case "related":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' suara wajib diisi untuk action 'related'.",
+            });
+          }
+          response = await api.related(params);
+          break;
+        case "categories":
+          response = await api.categories();
+          break;
+        case "views":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' suara wajib diisi untuk action 'views'.",
+            });
+          }
+          response = await api.views(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
+          });
+      }
+      if (response && response.error) {
+        return res.status(400).json({
+          status: false,
+          action: action,
+          error: response.error,
+        });
+      }
+      const formattedData = Array.isArray(response)
+        ? {
+            results: response,
+          }
+        : typeof response === "object" && response !== null
+          ? response
+          : {
+              result: response,
+            };
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...formattedData,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

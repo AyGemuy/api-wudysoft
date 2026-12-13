@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
 import * as cx from "@/lib/encoder";
@@ -231,42 +229,51 @@ class AimageClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action (create or status) is required.",
-    });
-  }
-  const aimage = new AimageClient();
-  try {
-    switch (action) {
-      case "create":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt is required for 'create' action.",
-          });
-        }
-        const createResponse = await aimage.create(params);
-        return res.status(200).json(createResponse);
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "task_id is required for 'status' action.",
-          });
-        }
-        const statusResponse = await aimage.status(params);
-        return res.status(200).json(statusResponse);
-      default:
-        return res.status(400).json({
-          error: "Invalid action. Supported actions are 'create' and 'status'.",
-        });
+export default {
+  name: "txt2img-gen-v27",
+  aliases: [],
+  description: "Txt2img Gen V27 (sumber: aimage.ai)",
+  category: "ai",
+  example: "/api/ai/txt2img/gen/v27?action=create",
+  required: ["action"],
+  optional: ["prompt", "task_id"],
+  options: { action: ["create", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/gen/v27",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action (create or status) is required.",
+      });
     }
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const aimage = new AimageClient();
+    try {
+      switch (action) {
+        case "create":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt is required for 'create' action.",
+            });
+          }
+          const createResponse = await aimage.create(params);
+          return res.status(200).json(createResponse);
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "task_id is required for 'status' action.",
+            });
+          }
+          const statusResponse = await aimage.status(params);
+          return res.status(200).json(statusResponse);
+        default:
+          return res.status(400).json({
+            error: "Invalid action. Supported actions are 'create' and 'status'.",
+          });
+      }
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

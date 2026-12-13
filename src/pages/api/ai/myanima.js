@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 async function MyAnima(query, local_uuid) {
   const url = "https://api.myanima.ai/api/messaging/handle";
   const headers = {
@@ -34,16 +32,24 @@ async function MyAnima(query, local_uuid) {
     return null;
   }
 }
-async function handler(req, res) {
-  const { prompt, uid } = req.method === "GET" ? req.query : req.body;
-  if (!(prompt || uid))
-    return res.status(400).json({
-      message: "No prompt, uid provided",
+export default {
+  name: "myanima",
+  aliases: [],
+  description: "Myanima (sumber: api.myanima.ai)",
+  category: "ai",
+  example: "/api/ai/myanima",
+  required: [],
+  optional: ["prompt", "uid"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/myanima",
+  async execute({ prompt, uid, req, res }) {
+    if (!(prompt || uid))
+      return res.status(400).json({
+        message: "No prompt, uid provided",
+      });
+    const result = await MyAnima(prompt, uid);
+    return res.status(200).json({
+      result: typeof result === "object" ? result : result,
     });
-  const result = await MyAnima(prompt, uid);
-  return res.status(200).json({
-    result: typeof result === "object" ? result : result,
-  });
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

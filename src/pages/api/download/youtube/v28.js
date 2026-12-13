@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class YouTubeDownloader {
   constructor() {
@@ -29,23 +27,31 @@ class YouTubeDownloader {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
 }
-async function handler(req, res) {
-  const { url, format = "360" } = req.method === "GET" ? req.query : req.body;
-  if (!url)
-    return res.status(400).json({
-      error: "Invalid YouTube URL",
-    });
-  try {
-    const downloader = new YouTubeDownloader();
-    const result = await downloader.downloadVideo(url, format);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "youtube-v28",
+  aliases: [],
+  description: "Youtube V28 (sumber: p.oceansaver.in)",
+  category: "download",
+  example: "/api/download/youtube/v28?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  optional: ["format"],
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/v28",
+  async execute({ url, format = "360", req, res }) {
+    if (!url)
+      return res.status(400).json({
+        error: "Invalid YouTube URL",
+      });
+    try {
+      const downloader = new YouTubeDownloader();
+      const result = await downloader.downloadVideo(url, format);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

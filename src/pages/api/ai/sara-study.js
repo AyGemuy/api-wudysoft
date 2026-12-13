@@ -1,8 +1,4 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
-import fetch from "node-fetch";
 import { randomUUID as uuidv4 } from "node:crypto";
-import { FormData, Blob } from "formdata-node";
 import { fileTypeFromBuffer } from "file-type";
 const headers = {
   Authority: "sara.study",
@@ -68,39 +64,48 @@ const SaraStudyAI = {
     }
   },
 };
-async function handler(req, res) {
-  const { action, question, img } = req.method === "GET" ? req.query : req.body;
-  try {
-    switch (action) {
-      case "chat":
-        if (!question) {
-          return res.status(400).json({
-            error: "Question parameter is required for chat",
+export default {
+  name: "sara-study",
+  aliases: [],
+  description: "Sara Study (sumber: sara.study)",
+  category: "ai",
+  example: "/api/ai/sara-study",
+  required: [],
+  optional: ["action", "question", "img"],
+  options: { action: ["chat", "image"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/sara-study",
+  async execute({ action, question, img, req, res }) {
+    try {
+      switch (action) {
+        case "chat":
+          if (!question) {
+            return res.status(400).json({
+              error: "Question parameter is required for chat",
+            });
+          }
+          const chatResult = await SaraStudyAI.chat(question);
+          return res.status(200).json(chatResult);
+        case "image":
+          if (!img) {
+            return res.status(400).json({
+              error: "Image parameter is required for image processing",
+            });
+          }
+          const imageResult = await SaraStudyAI.image(img);
+          return res.status(200).json({
+            result: imageResult,
           });
-        }
-        const chatResult = await SaraStudyAI.chat(question);
-        return res.status(200).json(chatResult);
-      case "image":
-        if (!img) {
+        default:
           return res.status(400).json({
-            error: "Image parameter is required for image processing",
+            error: "Invalid action parameter",
           });
-        }
-        const imageResult = await SaraStudyAI.image(img);
-        return res.status(200).json({
-          result: imageResult,
-        });
-      default:
-        return res.status(400).json({
-          error: "Invalid action parameter",
-        });
+      }
+    } catch (error) {
+      console.error("Handler Error:", error);
+      return res.status(500).json({
+        error: "Internal server error",
+      });
     }
-  } catch (error) {
-    console.error("Handler Error:", error);
-    return res.status(500).json({
-      error: "Internal server error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

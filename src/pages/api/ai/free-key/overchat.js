@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Scanner {
   async scan() {
@@ -18,18 +16,26 @@ class Scanner {
     return allKeys;
   }
 }
-async function handler(req, res) {
-  try {
-    const api = new Scanner();
-    const result = await api.scan();
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "free-key-overchat",
+  aliases: [],
+  description: "Free Key Overchat (sumber: overchat.ai)",
+  category: "ai",
+  example: "/api/ai/free-key/overchat",
+  required: [],
+  methods: ["GET"],
+  path: "/api/ai/free-key/overchat",
+  async execute({ req, res }) {
+    try {
+      const api = new Scanner();
+      const result = await api.scan();
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

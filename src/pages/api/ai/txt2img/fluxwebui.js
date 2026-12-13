@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class FluxWebUI {
   constructor() {
@@ -26,24 +24,31 @@ class FluxWebUI {
     }
   }
 }
-async function handler(req, res) {
-  const { prompt, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!prompt)
-    return res.status(400).json({
-      error: "Prompt is required",
-    });
-  try {
-    const flux = new FluxWebUI();
-    const imageData = await flux.generateImage({
-      prompt: prompt,
-      ...params,
-    });
-    res.setHeader("Content-Type", "image/png").send(Buffer.from(imageData));
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "txt2img-fluxwebui",
+  aliases: [],
+  description: "Txt2img Fluxwebui (sumber: fluxwebui.com)",
+  category: "ai",
+  example: "/api/ai/txt2img/fluxwebui?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/fluxwebui",
+  async execute({ prompt, req, res, ...params }) {
+    if (!prompt)
+      return res.status(400).json({
+        error: "Prompt is required",
+      });
+    try {
+      const flux = new FluxWebUI();
+      const imageData = await flux.generateImage({
+        prompt: prompt,
+        ...params,
+      });
+      res.setHeader("Content-Type", "image/png").send(Buffer.from(imageData));
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

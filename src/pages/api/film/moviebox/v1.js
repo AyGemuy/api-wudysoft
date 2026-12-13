@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class MovieBoxClient {
   constructor() {
@@ -425,200 +423,223 @@ class MovieBoxClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = [
-    "home",
-    "search_subj",
-    "tabs",
-    "everyone_search",
-    "trending",
-    "detail_rec",
-    "detail",
-    "play",
-    "caption",
-    "download",
-    "tab_op",
-    "ranking",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          home: "/api/wefeed?action=home&host=themoviebox.xyz",
-          search_subj: "/api/wefeed?action=search_subj&keyword=Safa",
-          tabs: "/api/wefeed?action=tabs",
-          everyone_search: "/api/wefeed?action=everyone_search",
-          trending: "/api/wefeed?action=trending&page=1&per_page=18",
-          detail_rec: "/api/wefeed?action=detail_rec&subject_id=5256667397997610368",
-          detail:
-            "/api/wefeed?action=detail&detail_path=naam-e-wafa-video-song-creature-3d-farhan-saeed-tulsi-kumar-bipasha-basu-4SmqUnJAjg6",
-          play: "/api/wefeed?action=play&subject_id=5256667397997610368&detail_path=naam-e-wafa-video-song-creature-3d-farhan-saeed-tulsi-kumar-bipasha-basu-4SmqUnJAjg6",
-          caption:
-            "/api/wefeed?action=caption&id=3094939576859852896&subject_id=5256667397997610368&detail_path=naam-e-wafa-video-song-creature-3d-farhan-saeed-tulsi-kumar-bipasha-basu-4SmqUnJAjg6",
-          download:
-            "/api/wefeed?action=download&subject_id=5256667397997610368&detail_path=naam-e-wafa-video-song-creature-3d-farhan-saeed-tulsi-kumar-bipasha-basu-4SmqUnJAjg6",
-          tab_op: "/api/wefeed?action=tab_op&tab_id=ONEROOM_MOVIE",
-          ranking: "/api/wefeed?action=ranking&id=872031290915189720",
+export default {
+  name: "moviebox-v1",
+  aliases: [],
+  description: "Moviebox V1 (sumber: h5-api.aoneroom.com)",
+  category: "film",
+  example: "/api/film/moviebox/v1?action=home&found_action=test",
+  required: ["action", "found_action"],
+  optional: ["keyword", "subject_id", "detail_path", "id", "tab_id"],
+  options: {
+    action: [
+      "home",
+      "search_subj",
+      "tabs",
+      "everyone_search",
+      "trending",
+      "detail_rec",
+      "detail",
+      "play",
+      "caption",
+      "download",
+      "tab_op",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/film/moviebox/v1",
+  async execute({ action, req, res, ...params }) {
+    const validActions = [
+      "home",
+      "search_subj",
+      "tabs",
+      "everyone_search",
+      "trending",
+      "detail_rec",
+      "detail",
+      "play",
+      "caption",
+      "download",
+      "tab_op",
+      "ranking",
+    ];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            home: "/api/wefeed?action=home&host=themoviebox.xyz",
+            search_subj: "/api/wefeed?action=search_subj&keyword=Safa",
+            tabs: "/api/wefeed?action=tabs",
+            everyone_search: "/api/wefeed?action=everyone_search",
+            trending: "/api/wefeed?action=trending&page=1&per_page=18",
+            detail_rec: "/api/wefeed?action=detail_rec&subject_id=5256667397997610368",
+            detail:
+              "/api/wefeed?action=detail&detail_path=naam-e-wafa-video-song-creature-3d-farhan-saeed-tulsi-kumar-bipasha-basu-4SmqUnJAjg6",
+            play: "/api/wefeed?action=play&subject_id=5256667397997610368&detail_path=naam-e-wafa-video-song-creature-3d-farhan-saeed-tulsi-kumar-bipasha-basu-4SmqUnJAjg6",
+            caption:
+              "/api/wefeed?action=caption&id=3094939576859852896&subject_id=5256667397997610368&detail_path=naam-e-wafa-video-song-creature-3d-farhan-saeed-tulsi-kumar-bipasha-basu-4SmqUnJAjg6",
+            download:
+              "/api/wefeed?action=download&subject_id=5256667397997610368&detail_path=naam-e-wafa-video-song-creature-3d-farhan-saeed-tulsi-kumar-bipasha-basu-4SmqUnJAjg6",
+            tab_op: "/api/wefeed?action=tab_op&tab_id=ONEROOM_MOVIE",
+            ranking: "/api/wefeed?action=ranking&id=872031290915189720",
+          },
         },
-      },
-    });
-  }
-  const found_action = validActions.includes(action);
-  if (!found_action) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new MovieBoxClient();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.home(params);
-        break;
-      case "search_subj":
-        if (!params.keyword) {
+      });
+    }
+    const found_action = validActions.includes(action);
+    if (!found_action) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new MovieBoxClient();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.home(params);
+          break;
+        case "search_subj":
+          if (!params.keyword) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'keyword' wajib diisi untuk search_subj.",
+            });
+          }
+          response = await api.search_subj(params);
+          break;
+        case "tabs":
+          response = await api.tabs(params);
+          break;
+        case "everyone_search":
+          response = await api.everyone_search(params);
+          break;
+        case "trending":
+          response = await api.trending(params);
+          break;
+        case "detail_rec":
+          if (!params.subject_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'subject_id' wajib diisi untuk detail_rec.",
+            });
+          }
+          response = await api.detail_rec(params);
+          break;
+        case "detail":
+          if (!params.detail_path) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'detail_path' wajib diisi untuk detail.",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        case "play":
+          if (!params.subject_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'subject_id' wajib diisi untuk play.",
+            });
+          }
+          if (!params.detail_path) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'detail_path' wajib diisi untuk play.",
+            });
+          }
+          response = await api.play(params);
+          break;
+        case "caption":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi untuk caption.",
+            });
+          }
+          if (!params.subject_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'subject_id' wajib diisi untuk caption.",
+            });
+          }
+          if (!params.detail_path) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'detail_path' wajib diisi untuk caption.",
+            });
+          }
+          response = await api.caption(params);
+          break;
+        case "download":
+          if (!params.subject_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'subject_id' wajib diisi untuk download.",
+            });
+          }
+          if (!params.detail_path) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'detail_path' wajib diisi untuk download.",
+            });
+          }
+          response = await api.download(params);
+          break;
+        case "tab_op":
+          if (!params.tab_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'tab_id' wajib diisi untuk tab_op.",
+            });
+          }
+          response = await api.tab_op(params);
+          break;
+        case "ranking":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi untuk ranking.",
+            });
+          }
+          response = await api.ranking(params);
+          break;
+        default:
           return res.status(400).json({
             status: false,
-            error: "Parameter 'keyword' wajib diisi untuk search_subj.",
+            error: "Action tidak dikenali.",
           });
-        }
-        response = await api.search_subj(params);
-        break;
-      case "tabs":
-        response = await api.tabs(params);
-        break;
-      case "everyone_search":
-        response = await api.everyone_search(params);
-        break;
-      case "trending":
-        response = await api.trending(params);
-        break;
-      case "detail_rec":
-        if (!params.subject_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'subject_id' wajib diisi untuk detail_rec.",
-          });
-        }
-        response = await api.detail_rec(params);
-        break;
-      case "detail":
-        if (!params.detail_path) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'detail_path' wajib diisi untuk detail.",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      case "play":
-        if (!params.subject_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'subject_id' wajib diisi untuk play.",
-          });
-        }
-        if (!params.detail_path) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'detail_path' wajib diisi untuk play.",
-          });
-        }
-        response = await api.play(params);
-        break;
-      case "caption":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi untuk caption.",
-          });
-        }
-        if (!params.subject_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'subject_id' wajib diisi untuk caption.",
-          });
-        }
-        if (!params.detail_path) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'detail_path' wajib diisi untuk caption.",
-          });
-        }
-        response = await api.caption(params);
-        break;
-      case "download":
-        if (!params.subject_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'subject_id' wajib diisi untuk download.",
-          });
-        }
-        if (!params.detail_path) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'detail_path' wajib diisi untuk download.",
-          });
-        }
-        response = await api.download(params);
-        break;
-      case "tab_op":
-        if (!params.tab_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'tab_id' wajib diisi untuk tab_op.",
-          });
-        }
-        response = await api.tab_op(params);
-        break;
-      case "ranking":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi untuk ranking.",
-          });
-        }
-        response = await api.ranking(params);
-        break;
-      default:
-        return res.status(400).json({
+      }
+      if (!response) {
+        return res.status(502).json({
           status: false,
-          error: "Action tidak dikenali.",
+          error: "Server target tidak memberikan respon atau data kosong.",
         });
-    }
-    if (!response) {
-      return res.status(502).json({
-        status: false,
-        error: "Server target tidak memberikan respon atau data kosong.",
-      });
-    }
-    if (response instanceof Error) {
-      return res.status(422).json({
-        status: false,
+      }
+      if (response instanceof Error) {
+        return res.status(422).json({
+          status: false,
+          action: action,
+          error: response.message || "Terjadi kendala saat menghubungi API target.",
+        });
+      }
+      return res.status(200).json({
         action: action,
-        error: response.message || "Terjadi kendala saat menghubungi API target.",
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error.message || "Unknown Error",
       });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class FstikSearch {
   constructor() {
@@ -56,38 +54,47 @@ class FstikSearch {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const fstik = new FstikSearch();
-  try {
-    switch (action) {
-      case "search":
-        const searchResult = await fstik.search(params);
-        return res.status(200).json(searchResult);
-      case "download":
-        const { id } = params;
-        if (!id)
+export default {
+  name: "fstik",
+  aliases: [],
+  description: "Fstik (sumber: api.fstik.app)",
+  category: "sticker",
+  example: "/api/sticker/fstik",
+  required: [],
+  optional: ["action"],
+  options: { action: ["search", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/sticker/fstik",
+  async execute({ action, req, res, ...params }) {
+    const fstik = new FstikSearch();
+    try {
+      switch (action) {
+        case "search":
+          const searchResult = await fstik.search(params);
+          return res.status(200).json(searchResult);
+        case "download":
+          const { id } = params;
+          if (!id)
+            return res.status(400).json({
+              success: false,
+              message: "ID diperlukan",
+            });
+          const stickerBuffer = await fstik.download({
+            id: id,
+          });
+          res.setHeader("Content-Type", "image/webp");
+          return res.send(stickerBuffer);
+        default:
           return res.status(400).json({
             success: false,
-            message: "ID diperlukan",
+            message: "Aksi tidak ditemukan",
           });
-        const stickerBuffer = await fstik.download({
-          id: id,
-        });
-        res.setHeader("Content-Type", "image/webp");
-        return res.send(stickerBuffer);
-      default:
-        return res.status(400).json({
-          success: false,
-          message: "Aksi tidak ditemukan",
-        });
+      }
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        message: error.message,
+      });
     }
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

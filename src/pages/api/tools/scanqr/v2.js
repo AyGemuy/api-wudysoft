@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class BarcodeRecognizer {
@@ -22,27 +20,35 @@ class BarcodeRecognizer {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { url } = req.method === "GET" ? req.query : req.body;
-    if (!url)
-      return res.status(400).json({
-        error: "Missing URL parameter",
+export default {
+  name: "scanqr-v2",
+  aliases: [],
+  description: "Scanqr V2 (sumber: zxing.org)",
+  category: "tools",
+  example: "/api/tools/scanqr/v2",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/tools/scanqr/v2",
+  async execute({ req, res }) {
+    try {
+      const { url } = req.method === "GET" ? req.query : req.body;
+      if (!url)
+        return res.status(400).json({
+          error: "Missing URL parameter",
+        });
+      const barcodeRecognizer = new BarcodeRecognizer();
+      const result = await barcodeRecognizer.getDecodedData(url);
+      if (result.error)
+        return res.status(500).json({
+          error: result.error,
+        });
+      return res.status(200).json({
+        result: result,
       });
-    const barcodeRecognizer = new BarcodeRecognizer();
-    const result = await barcodeRecognizer.getDecodedData(url);
-    if (result.error)
-      return res.status(500).json({
-        error: result.error,
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    }
+  },
+};

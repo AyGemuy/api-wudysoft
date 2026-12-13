@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class VoiceAiClient {
   constructor() {
@@ -371,23 +369,30 @@ class VoiceAiClient {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.audio) {
-    return res.status(400).json({
-      error: "Parameter 'audio' diperlukan",
-    });
-  }
-  const api = new VoiceAiClient();
-  try {
-    const data = await api.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "voice-changer-v1",
+  aliases: [],
+  description: "Voice Changer V1 (sumber: voice.ai)",
+  category: "misc",
+  example: "/api/misc/voice-changer/v1?audio=test",
+  required: ["audio"],
+  methods: ["GET", "POST"],
+  path: "/api/misc/voice-changer/v1",
+  async execute({ req, res, ...params }) {
+    if (!params.audio) {
+      return res.status(400).json({
+        error: "Parameter 'audio' diperlukan",
+      });
+    }
+    const api = new VoiceAiClient();
+    try {
+      const data = await api.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import * as cf from "@/config/api";
@@ -674,76 +672,83 @@ class PixaryClient {
     };
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const { action, ...rest } = params;
-  const validActions = ["register", "login", "userinfo", "claim", "enhance", "upload", "generate", "status"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          register: "/?action=register",
-          login: "/?action=login&email=user@mail.com&password=<base64>",
-          userinfo: "/?action=userinfo&state=<base64_state>",
-          claim: "/?action=claim&state=<base64_state>",
-          enhance: "/?action=enhance&state=<base64_state>&prompt=Car",
-          upload: "/?action=upload&state=<base64_state>&image=<url_or_base64>&dir=pixaryai/undress",
-          generate: "/?action=generate&state=<base64_state>&mode=image&prompt=A+beautiful+sunset",
-          status: "/?action=status&state=<base64_state>&mode=image&slug=pixaryai-2-7-image-generator",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const requiredMap = {
-    login: ["email", "password"],
-    userinfo: ["state"],
-    claim: ["state"],
-    enhance: ["state", "prompt"],
-    upload: ["state", "image"],
-    generate: ["mode"],
-    status: ["mode"],
-  };
-  const missing = (requiredMap[action] || []).filter((k) => !rest[k]);
-  if (missing.length > 0) {
-    return res.status(400).json({
-      status: false,
-      error: `Parameter wajib tidak lengkap untuk action '${action}': ${missing.join(", ")}.`,
-    });
-  }
-  const api = new PixaryClient();
-  try {
-    const response = await api[action](rest);
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "pixaryai",
+  aliases: [],
+  description: "Pixaryai (sumber: api.pixaryai.com)",
+  category: "ai",
+  example: "/api/ai/pixaryai?action=test",
+  required: ["action"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/pixaryai",
+  async execute({ req, res, ...params }) {
+    const { action, ...rest } = params;
+    const validActions = ["register", "login", "userinfo", "claim", "enhance", "upload", "generate", "status"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action: action,
-        error: "Tidak ada respons dari sistem target. Silakan coba kembali nanti.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            register: "/?action=register",
+            login: "/?action=login&email=user@mail.com&password=<base64>",
+            userinfo: "/?action=userinfo&state=<base64_state>",
+            claim: "/?action=claim&state=<base64_state>",
+            enhance: "/?action=enhance&state=<base64_state>&prompt=Car",
+            upload: "/?action=upload&state=<base64_state>&image=<url_or_base64>&dir=pixaryai/undress",
+            generate: "/?action=generate&state=<base64_state>&mode=image&prompt=A+beautiful+sunset",
+            status: "/?action=status&state=<base64_state>&mode=image&slug=pixaryai-2-7-image-generator",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      status: response.status === "success",
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const requiredMap = {
+      login: ["email", "password"],
+      userinfo: ["state"],
+      claim: ["state"],
+      enhance: ["state", "prompt"],
+      upload: ["state", "image"],
+      generate: ["mode"],
+      status: ["mode"],
+    };
+    const missing = (requiredMap[action] || []).filter((k) => !rest[k]);
+    if (missing.length > 0) {
+      return res.status(400).json({
+        status: false,
+        error: `Parameter wajib tidak lengkap untuk action '${action}': ${missing.join(", ")}.`,
+      });
+    }
+    const api = new PixaryClient();
+    try {
+      const response = await api[action](rest);
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: "Tidak ada respons dari sistem target. Silakan coba kembali nanti.",
+        });
+      }
+      return res.status(200).json({
+        status: response.status === "success",
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

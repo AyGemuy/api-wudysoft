@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class RegCheckerAPI {
@@ -86,22 +84,30 @@ class RegCheckerAPI {
     return "Provider tidak dikenal";
   }
 }
-async function handler(req, res) {
-  const { nik, kk } = req.method === "GET" ? req.query : req.body;
-  const regCheckerAPI = new RegCheckerAPI();
-  try {
-    if (!nik || !kk) {
-      return res.status(400).json({
-        error: "Missing required parameters: nik, kk",
+export default {
+  name: "kartu-im3",
+  aliases: [],
+  description: "Kartu Im3 (sumber: myim3.indosatooredoo.com)",
+  category: "info",
+  example: "/api/info/kartu/im3",
+  required: [],
+  optional: ["nik", "kk"],
+  methods: ["GET", "POST"],
+  path: "/api/info/kartu/im3",
+  async execute({ nik, kk, req, res }) {
+    const regCheckerAPI = new RegCheckerAPI();
+    try {
+      if (!nik || !kk) {
+        return res.status(400).json({
+          error: "Missing required parameters: nik, kk",
+        });
+      }
+      const result = await regCheckerAPI.regChecker(nik, kk);
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
       });
     }
-    const result = await regCheckerAPI.regChecker(nik, kk);
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

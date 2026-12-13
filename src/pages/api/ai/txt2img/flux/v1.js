@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const fluximg = {
   ratios: ["1:1", "16:9", "2:3", "3:2", "4:5", "5:4", "9:16", "21:9", "9:21"],
@@ -31,29 +29,37 @@ const fluximg = {
     }
   },
 };
-async function handler(req, res) {
-  const { prompt, ration } = req.method === "GET" ? req.query : req.body;
-  if (!prompt) {
-    return res.status(400).json({
-      error: 'Query parameter "prompt" is required.',
-    });
-  }
-  try {
-    const ratio = ration ? parseInt(ration) : 2;
-    const imageBuffer = await fluximg.create(prompt, ratio);
-    if (!imageBuffer) {
+export default {
+  name: "txt2img-flux-v1",
+  aliases: [],
+  description: "Txt2img Flux V1 (sumber: 1yjs1yldj7.execute-api.us-east-1.amazonaws.com)",
+  category: "ai",
+  example: "/api/ai/txt2img/flux/v1?prompt=halo",
+  required: ["prompt"],
+  optional: ["ration"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/flux/v1",
+  async execute({ prompt, ration, req, res }) {
+    if (!prompt) {
       return res.status(400).json({
-        error: "Invalid ratio or other error",
+        error: 'Query parameter "prompt" is required.',
       });
     }
-    res.setHeader("Content-Type", "image/png");
-    res.setHeader("Content-Disposition", 'inline; filename="generated_image.png"');
-    return res.status(200).send(Buffer.from(imageBuffer));
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      const ratio = ration ? parseInt(ration) : 2;
+      const imageBuffer = await fluximg.create(prompt, ratio);
+      if (!imageBuffer) {
+        return res.status(400).json({
+          error: "Invalid ratio or other error",
+        });
+      }
+      res.setHeader("Content-Type", "image/png");
+      res.setHeader("Content-Disposition", 'inline; filename="generated_image.png"');
+      return res.status(200).send(Buffer.from(imageBuffer));
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

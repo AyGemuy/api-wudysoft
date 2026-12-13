@@ -19,7 +19,7 @@ const sessionUser = obj({
 
 const echoBody = json({ type: "object", additionalProperties: true }, { hello: "wudysoft", items: [1, 2, 3] });
 
-export const REGISTRY = {
+const REGISTRY = {
   "GET /api/whoami": {
     summary: "Siapa saya?",
     description:
@@ -228,3 +228,5 @@ for (const m of ["GET", "POST", "PUT", "PATCH", "DELETE"]) {
     },
   };
 }
+
+export { REGISTRY };

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 async function fetchJson(url) {
   try {
     const response = await fetch(url);
@@ -24,33 +22,41 @@ function getImageUrl(surah, ayah) {
 function getAudioUrl(edition, number) {
   return `https://cdn.islamic.network/quran/audio-surah/128/${edition}/${number}.mp3`;
 }
-async function handler(req, res) {
-  const { ayah, surah, edition = "quran-simple" } = req.method === "GET" ? req.query : req.body;
-  if (!ayah && !surah)
-    return res.status(400).json({
-      error: "Paramenter 'ayah' atau 'surah' wajib diisi.",
-    });
-  try {
-    if (ayah) {
-      const ayahData = await getAyahData(ayah, edition);
-      return res.status(200).json(ayahData);
-    } else if (surah) {
-      const surahData = await getSurahData(surah, edition);
-      const additionalData = surahData.data.ayahs.map((ayah) => ({
-        ayahNumber: ayah.numberInSurah,
-        imageUrl: getImageUrl(surah, ayah.numberInSurah),
-        audioUrl: getAudioUrl(edition, ayah.number),
-      }));
-      return res.status(200).json({
-        ...surahData,
-        additionalData: additionalData,
+export default {
+  name: "alquran-v1",
+  aliases: [],
+  description: "Alquran V1 (sumber: api.alquran.cloud)",
+  category: "islami",
+  example: "/api/islami/alquran/v1",
+  required: [],
+  optional: ["ayah", "surah", "edition"],
+  methods: ["GET", "POST"],
+  path: "/api/islami/alquran/v1",
+  async execute({ ayah, surah, edition = "quran-simple", req, res }) {
+    if (!ayah && !surah)
+      return res.status(400).json({
+        error: "Paramenter 'ayah' atau 'surah' wajib diisi.",
+      });
+    try {
+      if (ayah) {
+        const ayahData = await getAyahData(ayah, edition);
+        return res.status(200).json(ayahData);
+      } else if (surah) {
+        const surahData = await getSurahData(surah, edition);
+        const additionalData = surahData.data.ayahs.map((ayah) => ({
+          ayahNumber: ayah.numberInSurah,
+          imageUrl: getImageUrl(surah, ayah.numberInSurah),
+          audioUrl: getAudioUrl(edition, ayah.number),
+        }));
+        return res.status(200).json({
+          ...surahData,
+          additionalData: additionalData,
+        });
+      }
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
     }
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

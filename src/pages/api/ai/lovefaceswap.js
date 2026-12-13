@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 class GhibliAI {
   constructor() {
     this.baseUrl = "https://api.lovefaceswap.com";
@@ -184,64 +182,73 @@ class GhibliAI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "ghibli | swap | clothes | txt2img",
-      },
-    });
-  }
-  const ghibliAi = new GhibliAI();
-  try {
-    let result;
-    switch (action) {
-      case "ghibli":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: `Missing required field: imageUrl (required for ${action})`,
-          });
-        }
-        result = await ghibliAi.ghibli(params);
-        break;
-      case "swap":
-        if (!params.sourceUrl || !params.targetUrl) {
-          return res.status(400).json({
-            error: `Missing required fields: sourceUrl and targetUrl (required for ${action})`,
-          });
-        }
-        result = await ghibliAi.swap(params);
-        break;
-      case "clothes":
-        if (!params.imageUrl || !params.maskUrl) {
-          return res.status(400).json({
-            error: `Missing required fields: imageUrl and maskUrl (required for ${action})`,
-          });
-        }
-        result = await ghibliAi.clothes(params);
-        break;
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required field: prompt (required for ${action})`,
-          });
-        }
-        result = await ghibliAi.txt2img(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: ghibli | swap | clothes | txt2img`,
-        });
+export default {
+  name: "lovefaceswap",
+  aliases: [],
+  description: "Lovefaceswap (sumber: api.lovefaceswap.com)",
+  category: "ai",
+  example: "/api/ai/lovefaceswap?action=ghibli",
+  required: ["action"],
+  optional: ["imageUrl", "sourceUrl", "targetUrl", "maskUrl", "prompt"],
+  options: { action: ["ghibli", "swap", "clothes", "txt2img"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/lovefaceswap",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "ghibli | swap | clothes | txt2img",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error(`[API Error] Action ${action} failed:`, error.message);
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const ghibliAi = new GhibliAI();
+    try {
+      let result;
+      switch (action) {
+        case "ghibli":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: `Missing required field: imageUrl (required for ${action})`,
+            });
+          }
+          result = await ghibliAi.ghibli(params);
+          break;
+        case "swap":
+          if (!params.sourceUrl || !params.targetUrl) {
+            return res.status(400).json({
+              error: `Missing required fields: sourceUrl and targetUrl (required for ${action})`,
+            });
+          }
+          result = await ghibliAi.swap(params);
+          break;
+        case "clothes":
+          if (!params.imageUrl || !params.maskUrl) {
+            return res.status(400).json({
+              error: `Missing required fields: imageUrl and maskUrl (required for ${action})`,
+            });
+          }
+          result = await ghibliAi.clothes(params);
+          break;
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field: prompt (required for ${action})`,
+            });
+          }
+          result = await ghibliAi.txt2img(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: ghibli | swap | clothes | txt2img`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error(`[API Error] Action ${action} failed:`, error.message);
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Downloader {
   constructor() {
@@ -25,24 +23,32 @@ class Downloader {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { url } = req.method === "GET" ? req.query : req.body;
-    if (!url) {
-      return res.status(400).json({
-        error: 'Paramenter "url" wajib diisi.',
+export default {
+  name: "all-v13",
+  aliases: [],
+  description: "All V13 (sumber: infomama.xyz)",
+  category: "download",
+  example: "/api/download/all/v13",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/all/v13",
+  async execute({ req, res }) {
+    try {
+      const { url } = req.method === "GET" ? req.query : req.body;
+      if (!url) {
+        return res.status(400).json({
+          error: 'Paramenter "url" wajib diisi.',
+        });
+      }
+      const downloader = new Downloader();
+      const result = await downloader.download(url);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
     }
-    const downloader = new Downloader();
-    const result = await downloader.download(url);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

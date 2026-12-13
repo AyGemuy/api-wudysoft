@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class CalendarGenerator {
   constructor(params = {}) {
@@ -66,22 +64,30 @@ class CalendarGenerator {
     }
   }
 }
-async function handler(req, res) {
-  if (!["GET", "POST"].includes(req.method))
-    return res.status(405).json({
-      error: "Method not allowed",
-    });
-  const inputParams = req.method === "GET" ? req.query : req.body;
-  const generator = new CalendarGenerator(inputParams);
-  try {
-    const imageBuffer = await generator.generateImage();
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(imageBuffer);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
+export default {
+  name: "kalender-v1",
+  aliases: [],
+  description: "Kalender V1 (sumber: timeanddate.com)",
+  category: "info",
+  example: "/api/info/kalender/v1",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/info/kalender/v1",
+  async execute({ req, res, ...inputParams }) {
+    if (!["GET", "POST"].includes(req.method))
+      return res.status(405).json({
+        error: "Method not allowed",
+      });
 
-export default lg.wrap(rl.limit(handler));
+    const generator = new CalendarGenerator(inputParams);
+    try {
+      const imageBuffer = await generator.generateImage();
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(imageBuffer);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

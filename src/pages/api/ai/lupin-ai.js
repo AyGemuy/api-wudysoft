@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import crypto from "node:crypto";
@@ -211,95 +209,104 @@ class LupinAI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
-  const validActions = ["generate", "status", "models", "profile"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          generate:
-            "/?action=generate&prompt=A+running+cat&model=fal-ai/sora-2/text-to-video/pro&ratio=16:9&duration=4",
-          generate_image_to_video:
-            "/?action=generate&prompt=Zoom+in&image=https://picsum.photos/300/300&model=fal-ai/nano-banana-pro",
-          status: "/?action=status&task_id=4664&token=YOUR_TOKEN_HERE",
-          models: "/?action=models",
-          profile: "/?action=profile&token=YOUR_TOKEN_HERE",
+export default {
+  name: "lupin-ai",
+  aliases: [],
+  description: "Lupin Ai (sumber: lupin-backend-production-3f26.up.railway.app)",
+  category: "ai",
+  example: "/api/ai/lupin-ai?action=generate",
+  required: ["action"],
+  options: { action: ["generate", "create", "status", "check", "models", "list_models", "profile", "user"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/lupin-ai",
+  async execute({ req, res }) {
+    const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
+    const validActions = ["generate", "status", "models", "profile"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            generate:
+              "/?action=generate&prompt=A+running+cat&model=fal-ai/sora-2/text-to-video/pro&ratio=16:9&duration=4",
+            generate_image_to_video:
+              "/?action=generate&prompt=Zoom+in&image=https://picsum.photos/300/300&model=fal-ai/nano-banana-pro",
+            status: "/?action=status&task_id=4664&token=YOUR_TOKEN_HERE",
+            models: "/?action=models",
+            profile: "/?action=profile&token=YOUR_TOKEN_HERE",
+          },
         },
-      },
-    });
-  }
-  const api = new LupinAI();
-  try {
-    let response;
-    switch (action) {
-      case "generate":
-      case "create":
-        if (!params.prompt && !params.image) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' atau 'image' wajib diisi untuk action 'generate'.",
-          });
-        }
-        response = await api.generate(params);
-        break;
-      case "status":
-      case "check":
-        if (!params.task_id && !params.id && !params.videoId) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'task_id' atau 'id' wajib diisi untuk action 'status'.",
-          });
-        }
-        response = await api.status(params);
-        break;
-      case "models":
-      case "list_models":
-        const modelsData = await api.models();
-        response = {
-          models: modelsData,
-        };
-        break;
-      case "profile":
-      case "user":
-        if (!params.token && !api.token) {
-          await api.auth();
-          await api.unlock();
-        }
-        response = await api.profile();
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: '${action}'.`,
-          valid_actions: validActions,
-        });
+      });
     }
-    if (response && response.success === false) {
+    const api = new LupinAI();
+    try {
+      let response;
+      switch (action) {
+        case "generate":
+        case "create":
+          if (!params.prompt && !params.image) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' atau 'image' wajib diisi untuk action 'generate'.",
+            });
+          }
+          response = await api.generate(params);
+          break;
+        case "status":
+        case "check":
+          if (!params.task_id && !params.id && !params.videoId) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'task_id' atau 'id' wajib diisi untuk action 'status'.",
+            });
+          }
+          response = await api.status(params);
+          break;
+        case "models":
+        case "list_models":
+          const modelsData = await api.models();
+          response = {
+            models: modelsData,
+          };
+          break;
+        case "profile":
+        case "user":
+          if (!params.token && !api.token) {
+            await api.auth();
+            await api.unlock();
+          }
+          response = await api.profile();
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: '${action}'.`,
+            valid_actions: validActions,
+          });
+      }
+      if (response && response.success === false) {
+        return res.status(500).json({
+          status: false,
+          action: action,
+          error: response.error || response.message || "Gagal memproses request internal API.",
+          token: response.token || api.token || null,
+        });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
       return res.status(500).json({
         status: false,
         action: action,
-        error: response.error || response.message || "Gagal memproses request internal API.",
-        token: response.token || api.token || null,
+        error: error?.message || "Terjadi kesalahan internal pada server.",
       });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      action: action,
-      error: error?.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

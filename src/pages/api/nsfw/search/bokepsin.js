@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 async function searchBokepsin(q) {
   try {
@@ -34,34 +32,42 @@ async function streamBokepsin(url) {
     throw error;
   }
 }
-async function handler(req, res) {
-  const { method } = req;
-  if (method === "GET") {
-    const { action, query } = req.method === "GET" ? req.query : req.body;
-    try {
-      if (action === "search") {
-        const results = await searchBokepsin(query);
-        return res.status(200).json(results);
-      } else if (action === "stream") {
-        const videoSrc = await streamBokepsin(query);
-        return res.status(200).json({
-          videoSrc: videoSrc,
-        });
-      } else {
-        return res.status(400).json({
-          message: "Invalid action",
+export default {
+  name: "search-bokepsin",
+  aliases: [],
+  description: "Search Bokepsin (sumber: bokepsin.website)",
+  category: "nsfw",
+  example: "/api/nsfw/search/bokepsin",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/nsfw/search/bokepsin",
+  async execute({ req, res }) {
+    const { method } = req;
+    if (method === "GET") {
+      const { action, query } = req.method === "GET" ? req.query : req.body;
+      try {
+        if (action === "search") {
+          const results = await searchBokepsin(query);
+          return res.status(200).json(results);
+        } else if (action === "stream") {
+          const videoSrc = await streamBokepsin(query);
+          return res.status(200).json({
+            videoSrc: videoSrc,
+          });
+        } else {
+          return res.status(400).json({
+            message: "Invalid action",
+          });
+        }
+      } catch (error) {
+        return res.status(500).json({
+          message: error.message,
         });
       }
-    } catch (error) {
-      return res.status(500).json({
-        message: error.message,
+    } else {
+      return res.status(405).json({
+        message: "Method not allowed",
       });
     }
-  } else {
-    return res.status(405).json({
-      message: "Method not allowed",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

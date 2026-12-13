@@ -1,6 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
-
 class MurekaClient {
   constructor() {
     this.baseUrl = "https://www.mureka.ai";
@@ -697,232 +694,261 @@ class MurekaClient {
   }
 }
 
-async function handler(req, res) {
-  const { action, ...params } =
-    req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
+export default {
+  name: "mureka",
+  aliases: [],
+  description: "Mureka (sumber: mureka.ai)",
+  category: "ai",
+  example: "/api/ai/mureka?action=reg_dev",
+  required: ["action"],
+  options: {
+    action: [
+      "reg_dev",
+      "refresh",
+      "claim_credit",
+      "profile",
+      "models",
+      "prompt_tags",
+      "random_prompt",
+      "random_styles",
+      "trending",
+      "feed_flow",
+      "search",
+      "search_suggestions",
+      "generate",
+      "feed_list",
+      "feed_detail",
+      "song_detail",
+      "wait_song",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/ai/mureka",
+  async execute({ req, res }) {
+    const { action, ...params } =
+      req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
 
-  const valid_actions = [
-    "reg_dev",
-    "refresh",
-    "claim_credit",
-    "profile",
-    "models",
-    "prompt_tags",
-    "random_prompt",
-    "random_styles",
-    "trending",
-    "feed_flow",
-    "search",
-    "search_suggestions",
-    "generate",
-    "feed_list",
-    "feed_detail",
-    "song_detail",
-    "wait_song",
-    "delete_feed",
-    "delete_song",
-  ];
+    const valid_actions = [
+      "reg_dev",
+      "refresh",
+      "claim_credit",
+      "profile",
+      "models",
+      "prompt_tags",
+      "random_prompt",
+      "random_styles",
+      "trending",
+      "feed_flow",
+      "search",
+      "search_suggestions",
+      "generate",
+      "feed_list",
+      "feed_detail",
+      "song_detail",
+      "wait_song",
+      "delete_feed",
+      "delete_song",
+    ];
 
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: valid_actions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          reg_dev: "/?action=reg_dev",
-          profile: "/?action=profile&state=BASE64_STATE",
-          models: "/?action=models",
-          prompt_tags: "/?action=prompt_tags",
-          random_prompt: "/?action=random_prompt",
-          random_styles: "/?action=random_styles",
-          trending: "/?action=trending",
-          feed_flow: "/?action=feed_flow&scene=foryou&offset=0&size=20",
-          search: "/?action=search&keyword=lofi&type=song&offset=0&size=20",
-          search_suggestions: "/?action=search_suggestions&keyword=pop",
-          generate: {
-            url: "/?action=generate",
-            body: {
-              prompt: "Upbeat synthwave track for night driving",
-              model: "mureka-7.5all",
-              mode: 0,
-              wait: true,
-            },
-          },
-          feed_list: "/?action=feed_list&state=BASE64_STATE&offset=0&size=20",
-          feed_detail: "/?action=feed_detail&feed_id=FEED_ID",
-          song_detail: "/?action=song_detail&song_id=SONG_ID",
-          wait_song: "/?action=wait_song&song_id=SONG_ID",
-          delete_feed: "/?action=delete_feed&state=BASE64_STATE&feed_id=FEED_ID",
-          delete_song: "/?action=delete_song&state=BASE64_STATE&song_id=SONG_ID",
-        },
-      },
-    });
-  }
-
-  if (!valid_actions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions,
-    });
-  }
-
-  const api = new MurekaClient();
-  try {
-    let response;
-    switch (action) {
-      case "reg_dev":
-        response = await api.reg_dev(params);
-        break;
-      case "refresh":
-        response = await api.refresh(params);
-        break;
-      case "claim_credit":
-        response = await api.claim_credit(params);
-        break;
-      case "profile":
-        response = await api.profile(params);
-        break;
-      case "models":
-        response = await api.models(params);
-        break;
-      case "prompt_tags":
-        response = await api.prompt_tags(params);
-        break;
-      case "random_prompt":
-        response = await api.random_prompt(params);
-        break;
-      case "random_styles":
-        response = await api.random_styles(params);
-        break;
-      case "trending":
-        response = await api.trending(params);
-        break;
-      case "feed_flow":
-        response = await api.feed_flow(params);
-        break;
-      case "search": {
-        const kw = params.keyword ?? params.q ?? params.query;
-        if (!kw) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'keyword' (atau 'q') wajib diisi.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      }
-      case "search_suggestions": {
-        const kw = params.keyword ?? params.q ?? params.query;
-        if (!kw) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'keyword' (atau 'q') wajib diisi.",
-          });
-        }
-        response = await api.search_suggestions(params);
-        break;
-      }
-      case "generate": {
-        const prompt = params.prompt ?? params.desc ?? params.description;
-        if (!prompt && !params.lyrics) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' (atau 'lyrics') wajib diisi.",
-          });
-        }
-        response = await api.generate(params);
-        break;
-      }
-      case "feed_list":
-        response = await api.feed_list(params);
-        break;
-      case "feed_detail": {
-        const feedId = params.feed_id || params.feedId || params.id;
-        if (!feedId) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'feed_id' (atau 'id') wajib diisi.",
-          });
-        }
-        response = await api.feed_detail(params);
-        break;
-      }
-      case "song_detail": {
-        const songId = params.song_id || params.songId || params.id;
-        if (!songId) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'song_id' (atau 'id') wajib diisi.",
-          });
-        }
-        response = await api.song_detail(params);
-        break;
-      }
-      case "wait_song": {
-        const songId = params.song_id || params.songId || params.id;
-        if (!songId) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'song_id' (atau 'id') wajib diisi.",
-          });
-        }
-        response = await api.wait_song(params);
-        break;
-      }
-      case "delete_feed": {
-        const feedId = params.feed_id || params.feedId || params.id;
-        if (!feedId) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'feed_id' (atau 'id') wajib diisi.",
-          });
-        }
-        response = await api.delete_feed(params);
-        break;
-      }
-      case "delete_song": {
-        const songId = params.song_id || params.songId || params.id;
-        if (!songId) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'song_id' (atau 'id') wajib diisi.",
-          });
-        }
-        response = await api.delete_song(params);
-        break;
-      }
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-
-    if (!response || response.status === false) {
-      return res.status(502).json({
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action,
-        error: response?.result?.error || "Gagal memproses request pada server Mureka.",
-        result: response?.result || null,
-        state: response?.state || null,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: valid_actions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            reg_dev: "/?action=reg_dev",
+            profile: "/?action=profile&state=BASE64_STATE",
+            models: "/?action=models",
+            prompt_tags: "/?action=prompt_tags",
+            random_prompt: "/?action=random_prompt",
+            random_styles: "/?action=random_styles",
+            trending: "/?action=trending",
+            feed_flow: "/?action=feed_flow&scene=foryou&offset=0&size=20",
+            search: "/?action=search&keyword=lofi&type=song&offset=0&size=20",
+            search_suggestions: "/?action=search_suggestions&keyword=pop",
+            generate: {
+              url: "/?action=generate",
+              body: {
+                prompt: "Upbeat synthwave track for night driving",
+                model: "mureka-7.5all",
+                mode: 0,
+                wait: true,
+              },
+            },
+            feed_list: "/?action=feed_list&state=BASE64_STATE&offset=0&size=20",
+            feed_detail: "/?action=feed_detail&feed_id=FEED_ID",
+            song_detail: "/?action=song_detail&song_id=SONG_ID",
+            wait_song: "/?action=wait_song&song_id=SONG_ID",
+            delete_feed: "/?action=delete_feed&state=BASE64_STATE&feed_id=FEED_ID",
+            delete_song: "/?action=delete_song&state=BASE64_STATE&song_id=SONG_ID",
+          },
+        },
       });
     }
 
-    return res.status(200).json({
-      action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API HANDLER ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada Serverless Handler.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
+    if (!valid_actions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions,
+      });
+    }
 
-export default lg.wrap(rl.limit(handler));
+    const api = new MurekaClient();
+    try {
+      let response;
+      switch (action) {
+        case "reg_dev":
+          response = await api.reg_dev(params);
+          break;
+        case "refresh":
+          response = await api.refresh(params);
+          break;
+        case "claim_credit":
+          response = await api.claim_credit(params);
+          break;
+        case "profile":
+          response = await api.profile(params);
+          break;
+        case "models":
+          response = await api.models(params);
+          break;
+        case "prompt_tags":
+          response = await api.prompt_tags(params);
+          break;
+        case "random_prompt":
+          response = await api.random_prompt(params);
+          break;
+        case "random_styles":
+          response = await api.random_styles(params);
+          break;
+        case "trending":
+          response = await api.trending(params);
+          break;
+        case "feed_flow":
+          response = await api.feed_flow(params);
+          break;
+        case "search": {
+          const kw = params.keyword ?? params.q ?? params.query;
+          if (!kw) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'keyword' (atau 'q') wajib diisi.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        }
+        case "search_suggestions": {
+          const kw = params.keyword ?? params.q ?? params.query;
+          if (!kw) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'keyword' (atau 'q') wajib diisi.",
+            });
+          }
+          response = await api.search_suggestions(params);
+          break;
+        }
+        case "generate": {
+          const prompt = params.prompt ?? params.desc ?? params.description;
+          if (!prompt && !params.lyrics) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' (atau 'lyrics') wajib diisi.",
+            });
+          }
+          response = await api.generate(params);
+          break;
+        }
+        case "feed_list":
+          response = await api.feed_list(params);
+          break;
+        case "feed_detail": {
+          const feedId = params.feed_id || params.feedId || params.id;
+          if (!feedId) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'feed_id' (atau 'id') wajib diisi.",
+            });
+          }
+          response = await api.feed_detail(params);
+          break;
+        }
+        case "song_detail": {
+          const songId = params.song_id || params.songId || params.id;
+          if (!songId) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'song_id' (atau 'id') wajib diisi.",
+            });
+          }
+          response = await api.song_detail(params);
+          break;
+        }
+        case "wait_song": {
+          const songId = params.song_id || params.songId || params.id;
+          if (!songId) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'song_id' (atau 'id') wajib diisi.",
+            });
+          }
+          response = await api.wait_song(params);
+          break;
+        }
+        case "delete_feed": {
+          const feedId = params.feed_id || params.feedId || params.id;
+          if (!feedId) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'feed_id' (atau 'id') wajib diisi.",
+            });
+          }
+          response = await api.delete_feed(params);
+          break;
+        }
+        case "delete_song": {
+          const songId = params.song_id || params.songId || params.id;
+          if (!songId) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'song_id' (atau 'id') wajib diisi.",
+            });
+          }
+          response = await api.delete_song(params);
+          break;
+        }
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+
+      if (!response || response.status === false) {
+        return res.status(502).json({
+          status: false,
+          action,
+          error: response?.result?.error || "Gagal memproses request pada server Mureka.",
+          result: response?.result || null,
+          state: response?.state || null,
+        });
+      }
+
+      return res.status(200).json({
+        action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API HANDLER ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada Serverless Handler.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

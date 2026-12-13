@@ -1,6 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
+import { wait } from "@/utils/time";
 const UA = "okhttp/5.3.2";
 const FBASE = "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=AIzaSyB8XaGLKyMR1t8jT_NSMhsVi0acvtGL0Vk";
 const STS = "https://airbrush.com/core-api/v1/upload/sts";
@@ -229,7 +228,7 @@ const hdr = (tok, extra = {}) => ({
   "x-tenant": "ab",
   ...extra,
 });
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
 class Airbrush {
   constructor() {
     this.tok = null;
@@ -435,23 +434,30 @@ class Airbrush {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.image) {
-    return res.status(400).json({
-      error: "Parameter 'image' diperlukan",
-    });
-  }
-  const api = new Airbrush();
-  try {
-    const data = await api.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "airbrush",
+  aliases: [],
+  description: "Airbrush (sumber: identitytoolkit.googleapis.com)",
+  category: "ai",
+  example: "/api/ai/airbrush?image=test",
+  required: ["image"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/airbrush",
+  async execute({ req, res, ...params }) {
+    if (!params.image) {
+      return res.status(400).json({
+        error: "Parameter 'image' diperlukan",
+      });
+    }
+    const api = new Airbrush();
+    try {
+      const data = await api.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import FormData from "form-data";
@@ -120,49 +118,57 @@ class Luluvdo {
     throw new Error("Failed to download after trying all available proxies.");
   }
 }
-async function handler(req, res) {
-  try {
-    const { url, output = "json" } = req.method === "GET" ? req.query : req.body;
-    if (!url) {
-      console.log("[API HANDLER] [ERROR] URL tidak diberikan");
-      return res.status(400).json({
-        error: "URL parameter is required",
+export default {
+  name: "luluvid",
+  aliases: [],
+  description: "Luluvid (sumber: luluvid.com)",
+  category: "download",
+  example: "/api/download/luluvid",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/luluvid",
+  async execute({ req, res }) {
+    try {
+      const { url, output = "json" } = req.method === "GET" ? req.query : req.body;
+      if (!url) {
+        console.log("[API HANDLER] [ERROR] URL tidak diberikan");
+        return res.status(400).json({
+          error: "URL parameter is required",
+        });
+      }
+      if (!url.includes("lulu")) {
+        return res.status(400).json({
+          error: "Invalid URL. Only luluvid.com URLs are supported.",
+        });
+      }
+      const luluvdo = new Luluvdo();
+      const result = await luluvdo.download({
+        url: url,
+        output: output,
+      });
+      switch (output) {
+        case "file":
+          if (result.buffer) {
+            res.setHeader("Content-Type", result.contentType);
+            res.setHeader("Content-Disposition", `attachment; filename="${result.fileName}"`);
+            return res.status(200).send(result.buffer);
+          }
+          return res.status(500).json({
+            error: "Failed to retrieve file buffer.",
+          });
+        case "json":
+        default:
+          return res.status(200).json({
+            success: true,
+            result: result,
+          });
+      }
+    } catch (error) {
+      console.error(`[API HANDLER] [ERROR] Gagal memproses permintaan: ${error.message}`);
+      return res.status(500).json({
+        success: false,
+        error: error.message,
       });
     }
-    if (!url.includes("lulu")) {
-      return res.status(400).json({
-        error: "Invalid URL. Only luluvid.com URLs are supported.",
-      });
-    }
-    const luluvdo = new Luluvdo();
-    const result = await luluvdo.download({
-      url: url,
-      output: output,
-    });
-    switch (output) {
-      case "file":
-        if (result.buffer) {
-          res.setHeader("Content-Type", result.contentType);
-          res.setHeader("Content-Disposition", `attachment; filename="${result.fileName}"`);
-          return res.status(200).send(result.buffer);
-        }
-        return res.status(500).json({
-          error: "Failed to retrieve file buffer.",
-        });
-      case "json":
-      default:
-        return res.status(200).json({
-          success: true,
-          result: result,
-        });
-    }
-  } catch (error) {
-    console.error(`[API HANDLER] [ERROR] Gagal memproses permintaan: ${error.message}`);
-    return res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class YourSearchAI {
   constructor() {
@@ -64,22 +62,29 @@ Here are the search results:
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "Prompt is required",
-    });
-  }
-  const searchAI = new YourSearchAI();
-  try {
-    const data = await searchAI.search(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    return res.status(500).json({
-      error: "Error during search request",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "yousearch",
+  aliases: [],
+  description: "Yousearch (sumber: app.yoursearch.ai)",
+  category: "ai",
+  example: "/api/ai/yousearch?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/yousearch",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "Prompt is required",
+      });
+    }
+    const searchAI = new YourSearchAI();
+    try {
+      const data = await searchAI.search(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      return res.status(500).json({
+        error: "Error during search request",
+      });
+    }
+  },
+};

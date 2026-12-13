@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 import axios from "axios";
 const url = {
@@ -663,127 +661,150 @@ function _notFoundQualityHandler(res, num) {
     response
   );
 }
-async function handler(req, res) {
-  const { action, page, id, query, mirrorId } = req.method === "GET" ? req.query : req.body;
-  try {
-    switch (action) {
-      case "animeByGenre":
-        if (!page || !id) {
-          return res.status(400).json({
-            error: "Page number and ID are required",
+export default {
+  name: "otakudesu-v2",
+  aliases: [],
+  description: "Otakudesu V2 (sumber: otakudesu.cloud)",
+  category: "anime",
+  example: "/api/anime/otakudesu/v2",
+  required: [],
+  optional: ["action", "page", "id", "query", "mirrorId"],
+  options: {
+    action: [
+      "animeByGenre",
+      "batchAnime",
+      "completeAnimeList",
+      "detailAnime",
+      "epsAnime",
+      "epsMirror",
+      "genre",
+      "home",
+      "onGoingAnimeList",
+      "schedule",
+      "search",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/anime/otakudesu/v2",
+  async execute({ action, page, id, query, mirrorId, req, res }) {
+    try {
+      switch (action) {
+        case "animeByGenre":
+          if (!page || !id) {
+            return res.status(400).json({
+              error: "Page number and ID are required",
+            });
+          }
+          const genreResults = await animeByGenre(page, id);
+          return res.status(200).json({
+            success: true,
+            results: genreResults,
           });
-        }
-        const genreResults = await animeByGenre(page, id);
-        return res.status(200).json({
-          success: true,
-          results: genreResults,
-        });
-      case "batchAnime":
-        if (!id) {
-          return res.status(400).json({
-            error: "ID is required",
+        case "batchAnime":
+          if (!id) {
+            return res.status(400).json({
+              error: "ID is required",
+            });
+          }
+          const batchResults = await batchAnime(id);
+          return res.status(200).json({
+            success: true,
+            results: batchResults,
           });
-        }
-        const batchResults = await batchAnime(id);
-        return res.status(200).json({
-          success: true,
-          results: batchResults,
-        });
-      case "completeAnimeList":
-        if (!page) {
-          return res.status(400).json({
-            error: "Page number is required",
+        case "completeAnimeList":
+          if (!page) {
+            return res.status(400).json({
+              error: "Page number is required",
+            });
+          }
+          const completeList = await completeAnimeList(page);
+          return res.status(200).json({
+            success: true,
+            results: completeList,
           });
-        }
-        const completeList = await completeAnimeList(page);
-        return res.status(200).json({
-          success: true,
-          results: completeList,
-        });
-      case "detailAnime":
-        if (!id) {
-          return res.status(400).json({
-            error: "ID is required",
+        case "detailAnime":
+          if (!id) {
+            return res.status(400).json({
+              error: "ID is required",
+            });
+          }
+          const animeDetails = await detailAnime(id);
+          return res.status(200).json({
+            success: true,
+            results: animeDetails,
           });
-        }
-        const animeDetails = await detailAnime(id);
-        return res.status(200).json({
-          success: true,
-          results: animeDetails,
-        });
-      case "epsAnime":
-        if (!id) {
-          return res.status(400).json({
-            error: "ID is required",
+        case "epsAnime":
+          if (!id) {
+            return res.status(400).json({
+              error: "ID is required",
+            });
+          }
+          const episodes = await epsAnime(id);
+          return res.status(200).json({
+            success: true,
+            results: episodes,
           });
-        }
-        const episodes = await epsAnime(id);
-        return res.status(200).json({
-          success: true,
-          results: episodes,
-        });
-      case "epsMirror":
-        if (!mirrorId || !id) {
-          return res.status(400).json({
-            error: "Mirror ID and Anime ID are required",
+        case "epsMirror":
+          if (!mirrorId || !id) {
+            return res.status(400).json({
+              error: "Mirror ID and Anime ID are required",
+            });
+          }
+          const mirrorResults = await epsMirror(mirrorId, id);
+          return res.status(200).json({
+            success: true,
+            results: mirrorResults,
           });
-        }
-        const mirrorResults = await epsMirror(mirrorId, id);
-        return res.status(200).json({
-          success: true,
-          results: mirrorResults,
-        });
-      case "genre":
-        const genreList = await genre();
-        return res.status(200).json({
-          success: true,
-          results: genreList,
-        });
-      case "home":
-        const homeData = await home();
-        return res.status(200).json({
-          success: true,
-          results: homeData,
-        });
-      case "onGoingAnimeList":
-        if (!page) {
-          return res.status(400).json({
-            error: "Page number is required",
+        case "genre":
+          const genreList = await genre();
+          return res.status(200).json({
+            success: true,
+            results: genreList,
           });
-        }
-        const ongoingList = await onGoingAnimeList(page);
-        return res.status(200).json({
-          success: true,
-          results: ongoingList,
-        });
-      case "schedule":
-        const scheduleData = await schedule();
-        return res.status(200).json({
-          success: true,
-          results: scheduleData,
-        });
-      case "search":
-        if (!query) {
-          return res.status(400).json({
-            error: "Query is required",
+        case "home":
+          const homeData = await home();
+          return res.status(200).json({
+            success: true,
+            results: homeData,
           });
-        }
-        const searchResults = await search(query);
-        return res.status(200).json({
-          success: true,
-          results: searchResults,
-        });
-      default:
-        return res.status(400).json({
-          error: "Invalid action",
-        });
+        case "onGoingAnimeList":
+          if (!page) {
+            return res.status(400).json({
+              error: "Page number is required",
+            });
+          }
+          const ongoingList = await onGoingAnimeList(page);
+          return res.status(200).json({
+            success: true,
+            results: ongoingList,
+          });
+        case "schedule":
+          const scheduleData = await schedule();
+          return res.status(200).json({
+            success: true,
+            results: scheduleData,
+          });
+        case "search":
+          if (!query) {
+            return res.status(400).json({
+              error: "Query is required",
+            });
+          }
+          const searchResults = await search(query);
+          return res.status(200).json({
+            success: true,
+            results: searchResults,
+          });
+        default:
+          return res.status(400).json({
+            error: "Invalid action",
+          });
+      }
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        error: "Internal Server Error",
+      });
     }
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

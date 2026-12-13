@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class Donghua {
@@ -151,27 +149,36 @@ class Donghua {
     }
   }
 }
-async function handler(req, res) {
-  const donghua = new Donghua();
-  const { method } = req;
-  const { query, action, url } = req.method === "GET" ? req.query : req.body;
-  if (action === "search") {
-    const response = await donghua.search(query);
-    return res.status(200).json(response);
-  }
-  if (action === "fetch" && url) {
-    const response = await donghua.fetch(url);
-    return res.status(200).json(response);
-  }
-  if (action === "stream" && url) {
-    const response = await donghua.stream(url);
-    return res.status(200).json(response);
-  }
-  return res.status(400).json({
-    creator: "Wudysoft",
-    status: false,
-    msg: "Invalid action or missing parameters!",
-  });
-}
+export default {
+  name: "donghua",
+  aliases: [],
+  description: "Donghua (sumber: donghua.web.id)",
+  category: "anime",
+  example: "/api/anime/donghua",
+  required: [],
+  optional: ["query", "action", "url"],
+  methods: ["GET", "POST"],
+  path: "/api/anime/donghua",
+  async execute({ query, action, url, req, res }) {
+    const donghua = new Donghua();
+    const { method } = req;
 
-export default lg.wrap(rl.limit(handler));
+    if (action === "search") {
+      const response = await donghua.search(query);
+      return res.status(200).json(response);
+    }
+    if (action === "fetch" && url) {
+      const response = await donghua.fetch(url);
+      return res.status(200).json(response);
+    }
+    if (action === "stream" && url) {
+      const response = await donghua.stream(url);
+      return res.status(200).json(response);
+    }
+    return res.status(400).json({
+      creator: "Wudysoft",
+      status: false,
+      msg: "Invalid action or missing parameters!",
+    });
+  },
+};

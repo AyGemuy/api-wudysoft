@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 import PDFDocument from "pdfkit";
 async function rokuSearch(q) {
@@ -66,32 +64,40 @@ async function createPDFBuffer(imageUrls) {
     }
   });
 }
-async function handler(req, res) {
-  const { q, index, pdf } = req.method === "GET" ? req.query : req.body;
-  if (!q)
-    return res.status(400).json({
-      error: "Query parameter 'q' is required",
+export default {
+  name: "rokuhentai",
+  aliases: [],
+  description: "Rokuhentai (sumber: rokuhentai.com)",
+  category: "anime",
+  example: "/api/anime/rokuhentai?q=halo",
+  required: ["q"],
+  optional: ["index", "pdf"],
+  methods: ["GET", "POST"],
+  path: "/api/anime/rokuhentai",
+  async execute({ q, index, pdf, req, res }) {
+    if (!q)
+      return res.status(400).json({
+        error: "Query parameter 'q' is required",
+      });
+    const results = await rokuSearch(q);
+    if (!results || results.length === 0)
+      return res.status(404).json({
+        error: "No results found",
+      });
+    const idx = index ? parseInt(index, 10) : 0;
+    if (idx < 0 || idx >= results.length)
+      return res.status(400).json({
+        error: "Invalid index",
+      });
+    const selectedResult = results[idx];
+    if (pdf) {
+      const pdfBuffer = await createPDFBuffer(selectedResult.allImageUrls);
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", `attachment; filename=Rokuhentai.pdf`);
+      return res.status(200).send(pdfBuffer);
+    }
+    return res.status(200).json({
+      result: selectedResult,
     });
-  const results = await rokuSearch(q);
-  if (!results || results.length === 0)
-    return res.status(404).json({
-      error: "No results found",
-    });
-  const idx = index ? parseInt(index, 10) : 0;
-  if (idx < 0 || idx >= results.length)
-    return res.status(400).json({
-      error: "Invalid index",
-    });
-  const selectedResult = results[idx];
-  if (pdf) {
-    const pdfBuffer = await createPDFBuffer(selectedResult.allImageUrls);
-    res.setHeader("Content-Type", "application/pdf");
-    res.setHeader("Content-Disposition", `attachment; filename=Rokuhentai.pdf`);
-    return res.status(200).send(pdfBuffer);
-  }
-  return res.status(200).json({
-    result: selectedResult,
-  });
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

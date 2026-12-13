@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 class LiftApp {
@@ -153,43 +151,52 @@ class LiftApp {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      actions: ["templates", "generate"],
-    });
-  }
-  const api = new LiftApp();
-  try {
-    let response;
-    switch (action) {
-      case "templates":
-        response = await api.templates(params);
-        break;
-      case "generate":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: "Parameter 'imageUrl' wajib diisi untuk action 'generate'.",
-          });
-        }
-        response = await api.generate(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: ["templates", "generate"],
-        });
+export default {
+  name: "img2img-ghibli-v16",
+  aliases: [],
+  description: "Img2img Ghibli V16 (sumber: liftapp.ai)",
+  category: "ai",
+  example: "/api/ai/img2img/ghibli/v16?action=templates",
+  required: ["action"],
+  optional: ["imageUrl"],
+  options: { action: ["templates", "generate"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/img2img/ghibli/v16",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        actions: ["templates", "generate"],
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new LiftApp();
+    try {
+      let response;
+      switch (action) {
+        case "templates":
+          response = await api.templates(params);
+          break;
+        case "generate":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: "Parameter 'imageUrl' wajib diisi untuk action 'generate'.",
+            });
+          }
+          response = await api.generate(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: ["templates", "generate"],
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

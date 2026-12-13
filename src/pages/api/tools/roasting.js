@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 
 function formatNumber(num) {
@@ -128,36 +126,43 @@ async function Threads(username) {
     throw new Error(`Terjadi kesalahan: ${error.message}`);
   }
 }
-async function handler(req, res) {
-  const { name, type } = req.method === "GET" ? req.query : req.body;
-  if (!name || !type) {
-    return res.status(400).json({
-      error: "Username dan jenis provider wajib diisi.",
-    });
-  }
-  let result;
-  try {
-    switch (type.toLowerCase()) {
-      case "instagram":
-        result = await Instagram(name);
-        break;
-      case "tiktok":
-        result = await Tiktok(name);
-        break;
-      case "threads":
-        result = await Threads(name);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Jenis provider tidak valid. Pilih antara Instagram, Tiktok, atau Threads.",
-        });
+export default {
+  name: "roasting",
+  aliases: [],
+  description: "Roasting (sumber: akhirpetang.vercel.app)",
+  category: "tools",
+  example: "/api/tools/roasting?name=Wudysoft&type=test",
+  required: ["name", "type"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/roasting",
+  async execute({ name, type, req, res }) {
+    if (!name || !type) {
+      return res.status(400).json({
+        error: "Username dan jenis provider wajib diisi.",
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    let result;
+    try {
+      switch (type.toLowerCase()) {
+        case "instagram":
+          result = await Instagram(name);
+          break;
+        case "tiktok":
+          result = await Tiktok(name);
+          break;
+        case "threads":
+          result = await Threads(name);
+          break;
+        default:
+          return res.status(400).json({
+            error: "Jenis provider tidak valid. Pilih antara Instagram, Tiktok, atau Threads.",
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

@@ -1,7 +1,7 @@
 import jwt from "jsonwebtoken";
 import { getServerSession } from "next-auth/next";
 import { encode } from "next-auth/jwt";
-import * as lg from "@/server/log";
+
 import { authOptions, SESSION_MAX_AGE, safePicture } from "@/lib/auth";
 import { getCanonicalOAuthOrigin, resolveRequestOrigin, isSameSiteOrigin } from "@/lib/authOrigin";
 import * as rt from "@/lib/rateLimit";
@@ -121,216 +121,226 @@ async function isCanonicalBridgeOnline(canonicalOrigin) {
   }
 }
 
-async function handler(req, res) {
-  res.setHeader("Cache-Control", "no-store, max-age=0");
-  if (req.method !== "GET") {
-    res.setHeader("Allow", ["GET"]);
-    return res.status(405).json({ ok: false, error: "Method not allowed" });
-  }
+export default {
+  name: "oauth-bridge",
+  aliases: [],
+  description: "Endpoint Oauth Bridge",
+  category: "auth",
+  example: "/api/auth/oauth-bridge",
+  required: [],
+  optional: ["action", "provider", "next", "token"],
+  methods: ["GET"],
+  auth: true,
+  path: "/api/auth/oauth-bridge",
+  async execute({ req, res }) {
+    res.setHeader("Cache-Control", "no-store, max-age=0");
+    if (req.method !== "GET") {
+      res.setHeader("Allow", ["GET"]);
+      return res.status(405).json({ ok: false, error: "Method not allowed" });
+    }
 
-  const action = String(req.query.action || "start")
-    .trim()
-    .toLowerCase();
-  const actualOrigin = resolveRequestOrigin(req);
-  const canonicalOrigin = getCanonicalOAuthOrigin();
-  const isHttps = actualOrigin.startsWith("https://");
-
-  if (action === "ping") {
-    return res.status(200).json({
-      ok: true,
-      bridge: true,
-      origin: actualOrigin,
-      canonicalOrigin: canonicalOrigin || actualOrigin,
-    });
-  }
-
-  const rl = rt.check(`auth::bridge::${rt.who(req)}`, 30, 60_000);
-  if (!rl.ok) {
-    return res.redirect(
-      302,
-      `/auth?error=${encodeURIComponent(`Terlalu banyak percobaan. Coba lagi dalam ${rl.resetSec} detik.`)}`
-    );
-  }
-
-  if (action === "start") {
-    const provider = String(req.query.provider || "")
+    const action = String(req.query.action || "start")
       .trim()
       .toLowerCase();
-    const nextPath = safeNext(req.query.next, "/");
-    if (!ALLOWED_PROVIDERS.has(provider)) {
-      return res.redirect(302, "/auth?error=OAuthSignin");
-    }
+    const actualOrigin = resolveRequestOrigin(req);
+    const canonicalOrigin = getCanonicalOAuthOrigin();
+    const isHttps = actualOrigin.startsWith("https://");
 
-    if (!canonicalOrigin || isSameSiteOrigin(actualOrigin, canonicalOrigin)) {
-      return renderAutoOAuthPage(res, {
-        provider,
-        callbackUrl: `${actualOrigin}${nextPath}`,
+    if (action === "ping") {
+      return res.status(200).json({
+        ok: true,
+        bridge: true,
+        origin: actualOrigin,
+        canonicalOrigin: canonicalOrigin || actualOrigin,
       });
     }
 
-    const online = await isCanonicalBridgeOnline(canonicalOrigin);
-    if (!online) {
-      return renderAutoOAuthPage(res, {
-        provider,
-        callbackUrl: `${actualOrigin}${nextPath}`,
-      });
+    const rl = rt.check(`auth::bridge::${rt.who(req)}`, 30, 60_000);
+    if (!rl.ok) {
+      return res.redirect(
+        302,
+        `/auth?error=${encodeURIComponent(`Terlalu banyak percobaan. Coba lagi dalam ${rl.resetSec} detik.`)}`
+      );
     }
 
-    const startToken = jwt.sign(
-      {
-        purpose: "oauth-bridge-start",
-        provider,
-        returnOrigin: actualOrigin,
-        next: nextPath,
-      },
-      cfg.JWT_SECRET,
-      { expiresIn: "5m" }
-    );
+    if (action === "start") {
+      const provider = String(req.query.provider || "")
+        .trim()
+        .toLowerCase();
+      const nextPath = safeNext(req.query.next, "/");
+      if (!ALLOWED_PROVIDERS.has(provider)) {
+        return res.redirect(302, "/auth?error=OAuthSignin");
+      }
 
-    return res.redirect(
-      302,
-      `${canonicalOrigin}/api/auth/oauth-bridge?action=begin&token=${encodeURIComponent(startToken)}`
-    );
-  }
+      if (!canonicalOrigin || isSameSiteOrigin(actualOrigin, canonicalOrigin)) {
+        return renderAutoOAuthPage(res, {
+          provider,
+          callbackUrl: `${actualOrigin}${nextPath}`,
+        });
+      }
 
-  if (action === "begin") {
-    const rawToken = String(req.query.token || "").trim();
-    if (!rawToken) return res.redirect(302, "/auth?error=OAuthBridgeInvalid");
+      const online = await isCanonicalBridgeOnline(canonicalOrigin);
+      if (!online) {
+        return renderAutoOAuthPage(res, {
+          provider,
+          callbackUrl: `${actualOrigin}${nextPath}`,
+        });
+      }
 
-    let payload;
-    try {
-      payload = jwt.verify(rawToken, cfg.JWT_SECRET);
-    } catch {
-      return res.redirect(302, "/auth?error=OAuthBridgeExpired");
-    }
-
-    const provider = String(payload?.provider || "").toLowerCase();
-    const returnOrigin = isValidHttpOrigin(payload?.returnOrigin);
-    const nextPath = safeNext(payload?.next, "/");
-    if (payload?.purpose !== "oauth-bridge-start" || !ALLOWED_PROVIDERS.has(provider) || !returnOrigin) {
-      return res.redirect(302, "/auth?error=OAuthBridgeInvalid");
-    }
-
-    const cookieVal = jwt.sign(
-      { purpose: "oauth-bridge-cookie", returnOrigin, next: nextPath, provider },
-      cfg.JWT_SECRET,
-      { expiresIn: "5m" }
-    );
-    const flags = [
-      `${BRIDGE_COOKIE}=${encodeURIComponent(cookieVal)}`,
-      "Path=/",
-      "HttpOnly",
-      "SameSite=Lax",
-      "Max-Age=300",
-      ...(isHttps ? ["Secure"] : []),
-    ].join("; ");
-    appendSetCookie(res, flags);
-
-    return renderAutoOAuthPage(res, {
-      provider,
-      callbackUrl: `${actualOrigin}/api/auth/oauth-bridge?action=complete`,
-    });
-  }
-
-  if (action === "complete") {
-    const cookies = parseCookies(req.headers?.cookie);
-    const rawCookie = cookies[BRIDGE_COOKIE];
-    appendSetCookie(res, `${BRIDGE_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${isHttps ? "; Secure" : ""}`);
-
-    if (!rawCookie) return res.redirect(302, "/");
-
-    let bridgeData;
-    try {
-      bridgeData = jwt.verify(rawCookie, cfg.JWT_SECRET);
-    } catch {
-      return res.redirect(302, "/auth?error=OAuthBridgeExpired");
-    }
-
-    const returnOrigin = isValidHttpOrigin(bridgeData?.returnOrigin);
-    const nextPath = safeNext(bridgeData?.next, "/");
-    if (bridgeData?.purpose !== "oauth-bridge-cookie" || !returnOrigin) {
-      return res.redirect(302, "/auth?error=OAuthBridgeInvalid");
-    }
-
-    const session = await getServerSession(req, res, authOptions);
-    if (!session?.user?.id) {
-      return res.redirect(302, `${returnOrigin}/auth?error=OAuthCallback`);
-    }
-
-    const handoffToken = jwt.sign(
-      {
-        purpose: "oauth-bridge-handoff",
-        next: nextPath,
-        user: {
-          id: session.user.id,
-          email: session.user.email ?? null,
-          name: session.user.name || "User",
-          image: safePicture(session.user.image),
-          role: session.user.role || "user",
-          provider: session.user.provider || bridgeData.provider || "oauth",
-          apiToken: session.user.apiToken || usr.mint(session.user.id),
+      const startToken = jwt.sign(
+        {
+          purpose: "oauth-bridge-start",
+          provider,
+          returnOrigin: actualOrigin,
+          next: nextPath,
         },
-      },
-      cfg.JWT_SECRET,
-      { expiresIn: "60s" }
-    );
+        cfg.JWT_SECRET,
+        { expiresIn: "5m" }
+      );
 
-    return res.redirect(
-      302,
-      `${returnOrigin}/api/auth/oauth-bridge?action=consume&token=${encodeURIComponent(handoffToken)}`
-    );
-  }
-
-  if (action === "consume") {
-    const rawToken = String(req.query.token || "").trim();
-    if (!rawToken) return res.redirect(302, "/auth?error=OAuthBridgeInvalid");
-
-    let payload;
-    try {
-      payload = jwt.verify(rawToken, cfg.JWT_SECRET);
-    } catch {
-      return res.redirect(302, "/auth?error=OAuthBridgeExpired");
+      return res.redirect(
+        302,
+        `${canonicalOrigin}/api/auth/oauth-bridge?action=begin&token=${encodeURIComponent(startToken)}`
+      );
     }
 
-    const u = payload?.user;
-    const nextPath = safeNext(payload?.next, "/");
-    if (payload?.purpose !== "oauth-bridge-handoff" || !u?.id) {
-      return res.redirect(302, "/auth?error=OAuthBridgeInvalid");
+    if (action === "begin") {
+      const rawToken = String(req.query.token || "").trim();
+      if (!rawToken) return res.redirect(302, "/auth?error=OAuthBridgeInvalid");
+
+      let payload;
+      try {
+        payload = jwt.verify(rawToken, cfg.JWT_SECRET);
+      } catch {
+        return res.redirect(302, "/auth?error=OAuthBridgeExpired");
+      }
+
+      const provider = String(payload?.provider || "").toLowerCase();
+      const returnOrigin = isValidHttpOrigin(payload?.returnOrigin);
+      const nextPath = safeNext(payload?.next, "/");
+      if (payload?.purpose !== "oauth-bridge-start" || !ALLOWED_PROVIDERS.has(provider) || !returnOrigin) {
+        return res.redirect(302, "/auth?error=OAuthBridgeInvalid");
+      }
+
+      const cookieVal = jwt.sign(
+        { purpose: "oauth-bridge-cookie", returnOrigin, next: nextPath, provider },
+        cfg.JWT_SECRET,
+        { expiresIn: "5m" }
+      );
+      const flags = [
+        `${BRIDGE_COOKIE}=${encodeURIComponent(cookieVal)}`,
+        "Path=/",
+        "HttpOnly",
+        "SameSite=Lax",
+        "Max-Age=300",
+        ...(isHttps ? ["Secure"] : []),
+      ].join("; ");
+      appendSetCookie(res, flags);
+
+      return renderAutoOAuthPage(res, {
+        provider,
+        callbackUrl: `${actualOrigin}/api/auth/oauth-bridge?action=complete`,
+      });
     }
 
-    const jwtToken = await encode({
-      secret: cfg.JWT_SECRET,
-      maxAge: SESSION_MAX_AGE,
-      token: {
-        sub: String(u.id),
-        id: String(u.id),
-        email: u.email ?? null,
-        name: u.name || "User",
-        picture: safePicture(u.image),
-        role: u.role || "user",
-        provider: u.provider || "oauth",
-        apiToken: u.apiToken || usr.mint(u.id),
-        isGuest: false,
-        isNewSignIn: true,
-        syncedAt: Date.now(),
-      },
-    });
+    if (action === "complete") {
+      const cookies = parseCookies(req.headers?.cookie);
+      const rawCookie = cookies[BRIDGE_COOKIE];
+      appendSetCookie(res, `${BRIDGE_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${isHttps ? "; Secure" : ""}`);
 
-    const cookieName = isHttps ? "__Secure-next-auth.session-token" : "next-auth.session-token";
-    const sessionCookie = [
-      `${cookieName}=${jwtToken}`,
-      "Path=/",
-      "HttpOnly",
-      "SameSite=Lax",
-      `Max-Age=${SESSION_MAX_AGE}`,
-      ...(isHttps ? ["Secure"] : []),
-    ].join("; ");
-    appendSetCookie(res, sessionCookie);
+      if (!rawCookie) return res.redirect(302, "/");
 
-    return res.redirect(302, `${actualOrigin}${nextPath}`);
-  }
+      let bridgeData;
+      try {
+        bridgeData = jwt.verify(rawCookie, cfg.JWT_SECRET);
+      } catch {
+        return res.redirect(302, "/auth?error=OAuthBridgeExpired");
+      }
 
-  return res.status(400).json({ ok: false, error: "Invalid bridge action" });
-}
+      const returnOrigin = isValidHttpOrigin(bridgeData?.returnOrigin);
+      const nextPath = safeNext(bridgeData?.next, "/");
+      if (bridgeData?.purpose !== "oauth-bridge-cookie" || !returnOrigin) {
+        return res.redirect(302, "/auth?error=OAuthBridgeInvalid");
+      }
 
-export default lg.wrap(handler);
+      const session = await getServerSession(req, res, authOptions);
+      if (!session?.user?.id) {
+        return res.redirect(302, `${returnOrigin}/auth?error=OAuthCallback`);
+      }
+
+      const handoffToken = jwt.sign(
+        {
+          purpose: "oauth-bridge-handoff",
+          next: nextPath,
+          user: {
+            id: session.user.id,
+            email: session.user.email ?? null,
+            name: session.user.name || "User",
+            image: safePicture(session.user.image),
+            role: session.user.role || "user",
+            provider: session.user.provider || bridgeData.provider || "oauth",
+            apiToken: session.user.apiToken || usr.mint(session.user.id),
+          },
+        },
+        cfg.JWT_SECRET,
+        { expiresIn: "60s" }
+      );
+
+      return res.redirect(
+        302,
+        `${returnOrigin}/api/auth/oauth-bridge?action=consume&token=${encodeURIComponent(handoffToken)}`
+      );
+    }
+
+    if (action === "consume") {
+      const rawToken = String(req.query.token || "").trim();
+      if (!rawToken) return res.redirect(302, "/auth?error=OAuthBridgeInvalid");
+
+      let payload;
+      try {
+        payload = jwt.verify(rawToken, cfg.JWT_SECRET);
+      } catch {
+        return res.redirect(302, "/auth?error=OAuthBridgeExpired");
+      }
+
+      const u = payload?.user;
+      const nextPath = safeNext(payload?.next, "/");
+      if (payload?.purpose !== "oauth-bridge-handoff" || !u?.id) {
+        return res.redirect(302, "/auth?error=OAuthBridgeInvalid");
+      }
+
+      const jwtToken = await encode({
+        secret: cfg.JWT_SECRET,
+        maxAge: SESSION_MAX_AGE,
+        token: {
+          sub: String(u.id),
+          id: String(u.id),
+          email: u.email ?? null,
+          name: u.name || "User",
+          picture: safePicture(u.image),
+          role: u.role || "user",
+          provider: u.provider || "oauth",
+          apiToken: u.apiToken || usr.mint(u.id),
+          isGuest: false,
+          isNewSignIn: true,
+          syncedAt: Date.now(),
+        },
+      });
+
+      const cookieName = isHttps ? "__Secure-next-auth.session-token" : "next-auth.session-token";
+      const sessionCookie = [
+        `${cookieName}=${jwtToken}`,
+        "Path=/",
+        "HttpOnly",
+        "SameSite=Lax",
+        `Max-Age=${SESSION_MAX_AGE}`,
+        ...(isHttps ? ["Secure"] : []),
+      ].join("; ");
+      appendSetCookie(res, sessionCookie);
+
+      return res.redirect(302, `${actualOrigin}${nextPath}`);
+    }
+
+    return res.status(400).json({ ok: false, error: "Invalid bridge action" });
+  },
+};

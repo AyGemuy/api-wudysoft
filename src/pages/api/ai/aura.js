@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class AuraCompanion {
@@ -215,30 +213,37 @@ class AuraCompanion {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const api = new AuraCompanion();
-  try {
-    const data = await api.generate(params);
-    if (data?.success === false || data?.error) {
-      return res.status(400).json({
+export default {
+  name: "aura",
+  aliases: [],
+  description: "Aura (sumber: aura-companion-api.lingering-snow-32fb.workers.dev)",
+  category: "ai",
+  example: "/api/ai/aura",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/aura",
+  async execute({ req, res, ...params }) {
+    const api = new AuraCompanion();
+    try {
+      const data = await api.generate(params);
+      if (data?.success === false || data?.error) {
+        return res.status(400).json({
+          success: false,
+          error: data.error || "Gagal memproses request.",
+        });
+      }
+      if (data?.buffer && data?.contentType) {
+        res.setHeader("Content-Type", data.contentType);
+        return res.status(200).send(data.buffer);
+      }
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error?.message || "Terjadi kesalahan sistem saat memproses.";
+      console.error("[API ERROR]", error);
+      return res.status(500).json({
         success: false,
-        error: data.error || "Gagal memproses request.",
+        error: errorMessage,
       });
     }
-    if (data?.buffer && data?.contentType) {
-      res.setHeader("Content-Type", data.contentType);
-      return res.status(200).send(data.buffer);
-    }
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error?.message || "Terjadi kesalahan sistem saat memproses.";
-    console.error("[API ERROR]", error);
-    return res.status(500).json({
-      success: false,
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

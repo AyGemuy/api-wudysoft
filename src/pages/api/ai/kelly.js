@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 const toBuffer = async (image) => {
@@ -319,17 +317,24 @@ class KellyAPI {
     return await this.request(actionConfig, payload);
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  try {
-    const ai = new KellyAPI();
-    const response = await ai.run(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "kelly",
+  aliases: [],
+  description: "Kelly (sumber: kellyapi.koyeb.app)",
+  category: "ai",
+  example: "/api/ai/kelly",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/kelly",
+  async execute({ req, res, ...params }) {
+    try {
+      const ai = new KellyAPI();
+      const response = await ai.run(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

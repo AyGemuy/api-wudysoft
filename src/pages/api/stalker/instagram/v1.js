@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
 import * as cheerio from "cheerio";
@@ -86,22 +84,30 @@ class WebScraper {
     }
   }
 }
-async function handler(req, res) {
-  const { query, limit, type } = req.method === "POST" ? req.body : req.query;
-  if (!query) {
-    return res.status(400).json({
-      message: "query is required.",
-    });
-  }
-  try {
-    const Scraper = new WebScraper();
-    const result = await Scraper.search(query, limit, type);
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "instagram-v1",
+  aliases: [],
+  description: "Instagram V1 (sumber: imginn.com)",
+  category: "stalker",
+  example: "/api/stalker/instagram/v1?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/stalker/instagram/v1",
+  async execute({ req, res }) {
+    const { query, limit, type } = req.method === "POST" ? req.body : req.query;
+    if (!query) {
+      return res.status(400).json({
+        message: "query is required.",
+      });
+    }
+    try {
+      const Scraper = new WebScraper();
+      const result = await Scraper.search(query, limit, type);
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        message: error.message,
+      });
+    }
+  },
+};

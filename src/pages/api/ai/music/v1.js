@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
@@ -68,50 +66,59 @@ class LyricsToSong {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const lyricsToSong = new LyricsToSong();
-  try {
-    let result;
-    switch (action) {
-      case "create":
-        if (!params.prompt) {
+export default {
+  name: "music-v1",
+  aliases: [],
+  description: "Music V1 (sumber: lyricsintosong.ai)",
+  category: "ai",
+  example: "/api/ai/music/v1",
+  required: [],
+  optional: ["action", "prompt", "taskId", "musicId"],
+  options: { action: ["create", "status", "detail", "lyrics"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/v1",
+  async execute({ action, req, res, ...params }) {
+    const lyricsToSong = new LyricsToSong();
+    try {
+      let result;
+      switch (action) {
+        case "create":
+          if (!params.prompt) {
+            return res.status(400).json({
+              message: "No prompt provided",
+            });
+          }
+          result = await lyricsToSong.create(params);
+          break;
+        case "status":
+          if (!params.taskId) {
+            return res.status(400).json({
+              message: "No taskId provided",
+            });
+          }
+          result = await lyricsToSong.status(params);
+          break;
+        case "detail":
+          if (!params.musicId) {
+            return res.status(400).json({
+              message: "No musicId provided",
+            });
+          }
+          result = await lyricsToSong.detail(params);
+          break;
+        case "lyrics":
+          result = await lyricsToSong.getRandomLyrics();
+          break;
+        default:
           return res.status(400).json({
-            message: "No prompt provided",
+            error: "Action tidak valid. Gunakan ?action=create atau ?action=status",
           });
-        }
-        result = await lyricsToSong.create(params);
-        break;
-      case "status":
-        if (!params.taskId) {
-          return res.status(400).json({
-            message: "No taskId provided",
-          });
-        }
-        result = await lyricsToSong.status(params);
-        break;
-      case "detail":
-        if (!params.musicId) {
-          return res.status(400).json({
-            message: "No musicId provided",
-          });
-        }
-        result = await lyricsToSong.detail(params);
-        break;
-      case "lyrics":
-        result = await lyricsToSong.getRandomLyrics();
-        break;
-      default:
-        return res.status(400).json({
-          error: "Action tidak valid. Gunakan ?action=create atau ?action=status",
-        });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

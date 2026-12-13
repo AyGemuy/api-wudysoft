@@ -1,8 +1,6 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { wrapper } from "axios-cookiejar-support";
-import { FormData } from "formdata-node";
+import { FormData } from "@/utils/form";
 import * as cheerio from "cheerio";
 import { CookieJar } from "tough-cookie";
 class SoundcloudMe {
@@ -247,21 +245,29 @@ class SoundcloudMe {
     return this.regex.playlist.test(url) ? await this.dlPlaylist(url) : await this.dlTrack(url);
   }
 }
-async function handler(req, res) {
-  try {
-    const { url } = req.method === "GET" ? req.query : req.body;
-    if (!url)
-      return res.status(400).json({
-        error: "No URL",
+export default {
+  name: "soundcloud-v10",
+  aliases: [],
+  description: "Soundcloud V10 (sumber: soundcloudme.com)",
+  category: "download",
+  example: "/api/download/soundcloud/v10",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/soundcloud/v10",
+  async execute({ req, res }) {
+    try {
+      const { url } = req.method === "GET" ? req.query : req.body;
+      if (!url)
+        return res.status(400).json({
+          error: "No URL",
+        });
+      const downloader = new SoundcloudMe();
+      const result = await downloader.download(url);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
-    const downloader = new SoundcloudMe();
-    const result = await downloader.download(url);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class HackAIGC {
@@ -274,27 +272,35 @@ class HackAIGC {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "Parameter 'prompt' diperlukan",
-    });
-  }
-  const api = new HackAIGC();
-  try {
-    const data = await api.generate(params);
-    if (params.mode === "image" && data.status) {
-      res.setHeader("Content-Type", data.contentType);
-      return res.status(200).send(data.buffer);
+export default {
+  name: "hackaigc",
+  aliases: [],
+  description: "Hackaigc (sumber: chat.hackaigc.com)",
+  category: "ai",
+  example: "/api/ai/hackaigc?prompt=halo",
+  required: ["prompt"],
+  optional: ["mode"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/hackaigc",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "Parameter 'prompt' diperlukan",
+      });
     }
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new HackAIGC();
+    try {
+      const data = await api.generate(params);
+      if (params.mode === "image" && data.status) {
+        res.setHeader("Content-Type", data.contentType);
+        return res.status(200).send(data.buffer);
+      }
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

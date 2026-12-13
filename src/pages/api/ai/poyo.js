@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import ApiKey from "@/config/api-key";
@@ -302,74 +300,82 @@ class PoyoAPI {
     });
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["create", "status", "upload"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new PoyoAPI();
-  try {
-    let response;
-    switch (action) {
-      case "create":
-        response = await api.create(params);
-        if (response.error) {
-          return res.status(400).json({
-            status: false,
-            ...response,
-          });
-        }
-        return res.status(200).json({
-          ...response,
-        });
-      case "status":
-        response = await api.status(params);
-        if (response.error) {
-          return res.status(400).json({
-            status: false,
-            ...response,
-          });
-        }
-        return res.status(200).json({
-          ...response,
-        });
-      case "upload":
-        response = await api.upload(params);
-        if (response.error) {
-          return res.status(400).json({
-            status: false,
-            ...response,
-          });
-        }
-        return res.status(200).json({
-          ...response,
-        });
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
+export default {
+  name: "poyo",
+  aliases: [],
+  description: "Poyo (sumber: api.poyo.ai)",
+  category: "ai",
+  example: "/api/ai/poyo?action=create",
+  required: ["action"],
+  options: { action: ["create", "status", "upload"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/poyo",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["create", "status", "upload"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+      });
     }
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal server.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new PoyoAPI();
+    try {
+      let response;
+      switch (action) {
+        case "create":
+          response = await api.create(params);
+          if (response.error) {
+            return res.status(400).json({
+              status: false,
+              ...response,
+            });
+          }
+          return res.status(200).json({
+            ...response,
+          });
+        case "status":
+          response = await api.status(params);
+          if (response.error) {
+            return res.status(400).json({
+              status: false,
+              ...response,
+            });
+          }
+          return res.status(200).json({
+            ...response,
+          });
+        case "upload":
+          response = await api.upload(params);
+          if (response.error) {
+            return res.status(400).json({
+              status: false,
+              ...response,
+            });
+          }
+          return res.status(200).json({
+            ...response,
+          });
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal server.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

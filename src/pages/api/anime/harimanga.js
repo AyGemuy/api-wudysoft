@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class Harimanga {
@@ -89,47 +87,56 @@ class Harimanga {
     return `${title}\n\n${chapters.join("\n")}`;
   }
 }
-async function handler(req, res) {
-  const { action, query, url } = req.method === "GET" ? req.query : req.body;
-  const harimanga = new Harimanga();
-  try {
-    switch (action) {
-      case "latest":
-        const latestResults = await harimanga.latest();
-        return res.status(200).json({
-          success: true,
-          data: latestResults,
-        });
-      case "search":
-        if (!query) throw new Error("Paramenter 'query' diperlukan untuk pencarian.");
-        const searchResults = await harimanga.search(query);
-        return res.status(200).json({
-          success: true,
-          data: searchResults,
-        });
-      case "detail":
-        if (!url) throw new Error("Paramenter 'url' diperlukan untuk melihat detail.");
-        const detailResults = await harimanga.detail(url);
-        return res.status(200).json({
-          success: true,
-          data: detailResults,
-        });
-      case "chapters":
-        if (!url) throw new Error("Paramenter 'url' diperlukan untuk melihat daftar chapter.");
-        const chaptersResults = await harimanga.chapters(url);
-        return res.status(200).json({
-          success: true,
-          data: chaptersResults,
-        });
-      default:
-        throw new Error("Aksi tidak dikenali. Gunakan 'latest', 'search', 'detail', atau 'chapters'.");
+export default {
+  name: "harimanga",
+  aliases: [],
+  description: "Harimanga (sumber: harimanga.me)",
+  category: "anime",
+  example: "/api/anime/harimanga",
+  required: [],
+  optional: ["action", "query", "url"],
+  options: { action: ["latest", "search", "detail", "chapters"] },
+  methods: ["GET", "POST"],
+  path: "/api/anime/harimanga",
+  async execute({ action, query, url, req, res }) {
+    const harimanga = new Harimanga();
+    try {
+      switch (action) {
+        case "latest":
+          const latestResults = await harimanga.latest();
+          return res.status(200).json({
+            success: true,
+            data: latestResults,
+          });
+        case "search":
+          if (!query) throw new Error("Paramenter 'query' diperlukan untuk pencarian.");
+          const searchResults = await harimanga.search(query);
+          return res.status(200).json({
+            success: true,
+            data: searchResults,
+          });
+        case "detail":
+          if (!url) throw new Error("Paramenter 'url' diperlukan untuk melihat detail.");
+          const detailResults = await harimanga.detail(url);
+          return res.status(200).json({
+            success: true,
+            data: detailResults,
+          });
+        case "chapters":
+          if (!url) throw new Error("Paramenter 'url' diperlukan untuk melihat daftar chapter.");
+          const chaptersResults = await harimanga.chapters(url);
+          return res.status(200).json({
+            success: true,
+            data: chaptersResults,
+          });
+        default:
+          throw new Error("Aksi tidak dikenali. Gunakan 'latest', 'search', 'detail', atau 'chapters'.");
+      }
+    } catch (error) {
+      return res.status(400).json({
+        success: false,
+        message: error.message,
+      });
     }
-  } catch (error) {
-    return res.status(400).json({
-      success: false,
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

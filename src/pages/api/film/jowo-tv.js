@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class JowoDramaAPI {
@@ -296,116 +294,124 @@ class JowoDramaAPI {
     return await this._req("rackDel", rest);
   }
 }
-async function handler(req, res) {
-  try {
-    const { action, ...params } = req.method === "GET" ? req.query : req.body;
-    if (!action) {
-      return res.status(400).json({
-        error: "Missing required field: action",
-        required: {
-          action: [
-            "init",
-            "config",
-            "user",
-            "reward",
-            "list",
-            "detail",
-            "search",
-            "recommend",
-            "history",
-            "del_history",
-            "rack",
-            "save_rack",
-            "del_rack",
-          ],
-        },
+export default {
+  name: "jowo-tv",
+  aliases: [],
+  description: "Jowo Tv (sumber: us-drama-api.pixtv.cc)",
+  category: "film",
+  example: "/api/film/jowo-tv",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/film/jowo-tv",
+  async execute({ req, res }) {
+    try {
+      const { action, ...params } = req.method === "GET" ? req.query : req.body;
+      if (!action) {
+        return res.status(400).json({
+          error: "Missing required field: action",
+          required: {
+            action: [
+              "init",
+              "config",
+              "user",
+              "reward",
+              "list",
+              "detail",
+              "search",
+              "recommend",
+              "history",
+              "del_history",
+              "rack",
+              "save_rack",
+              "del_rack",
+            ],
+          },
+        });
+      }
+      const api = new JowoDramaAPI();
+      let result;
+      switch (action) {
+        case "init":
+          result = await api.init(params);
+          break;
+        case "config":
+          result = await api.getConfig();
+          break;
+        case "user":
+          result = await api.getUser();
+          break;
+        case "reward":
+          result = await api.getReward();
+          break;
+        case "list":
+          result = await api.getList(params);
+          break;
+        case "detail":
+          if (!params.vid) {
+            return res.status(400).json({
+              error: `Missing required field: vid (required for ${action})`,
+            });
+          }
+          result = await api.getDetail(params);
+          break;
+        case "search":
+          if (!params.keyword) {
+            return res.status(400).json({
+              error: `Missing required field: keyword (required for ${action})`,
+            });
+          }
+          result = await api.search(params);
+          break;
+        case "recommend":
+          result = await api.getRecommend(params);
+          break;
+        case "history":
+          result = await api.getHistory(params);
+          break;
+        case "del_history":
+          result = await api.delHistory(params);
+          break;
+        case "rack":
+          result = await api.getRack(params);
+          break;
+        case "save_rack":
+          if (!params.vid) {
+            return res.status(400).json({
+              error: `Missing required field: vid (required for ${action})`,
+            });
+          }
+          result = await api.saveRack(params);
+          break;
+        case "del_rack":
+          result = await api.delRack(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}`,
+            allowed: [
+              "init",
+              "config",
+              "user",
+              "reward",
+              "list",
+              "detail",
+              "search",
+              "recommend",
+              "history",
+              "del_history",
+              "rack",
+              "save_rack",
+              "del_rack",
+            ],
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        error: error.message || "Internal server error",
+        code: 500,
       });
     }
-    const api = new JowoDramaAPI();
-    let result;
-    switch (action) {
-      case "init":
-        result = await api.init(params);
-        break;
-      case "config":
-        result = await api.getConfig();
-        break;
-      case "user":
-        result = await api.getUser();
-        break;
-      case "reward":
-        result = await api.getReward();
-        break;
-      case "list":
-        result = await api.getList(params);
-        break;
-      case "detail":
-        if (!params.vid) {
-          return res.status(400).json({
-            error: `Missing required field: vid (required for ${action})`,
-          });
-        }
-        result = await api.getDetail(params);
-        break;
-      case "search":
-        if (!params.keyword) {
-          return res.status(400).json({
-            error: `Missing required field: keyword (required for ${action})`,
-          });
-        }
-        result = await api.search(params);
-        break;
-      case "recommend":
-        result = await api.getRecommend(params);
-        break;
-      case "history":
-        result = await api.getHistory(params);
-        break;
-      case "del_history":
-        result = await api.delHistory(params);
-        break;
-      case "rack":
-        result = await api.getRack(params);
-        break;
-      case "save_rack":
-        if (!params.vid) {
-          return res.status(400).json({
-            error: `Missing required field: vid (required for ${action})`,
-          });
-        }
-        result = await api.saveRack(params);
-        break;
-      case "del_rack":
-        result = await api.delRack(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}`,
-          allowed: [
-            "init",
-            "config",
-            "user",
-            "reward",
-            "list",
-            "detail",
-            "search",
-            "recommend",
-            "history",
-            "del_history",
-            "rack",
-            "save_rack",
-            "del_rack",
-          ],
-        });
-    }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      error: error.message || "Internal server error",
-      code: 500,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

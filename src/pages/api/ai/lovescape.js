@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import SpoofHead from "@/lib/spoof-head";
@@ -279,51 +277,60 @@ class Lovescape {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Paramenter 'action' wajib diisi.",
-    });
-  }
-  const api = new Lovescape();
-  try {
-    let response;
-    switch (action) {
-      case "chat":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Paramenter 'prompt' wajib diisi untuk action 'chat'.",
-          });
-        }
-        response = await api.chat(params);
-        break;
-      case "image":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Paramenter 'prompt' wajib diisi untuk action 'image'.",
-          });
-        }
-        response = await api.image(params);
-        break;
-      case "discover":
-        response = await api.discover(params);
-        break;
-      case "category":
-        response = await api.category(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'chat', 'image', 'discover', 'category'.`,
-        });
+export default {
+  name: "lovescape",
+  aliases: [],
+  description: "Lovescape (sumber: lovescape.com)",
+  category: "ai",
+  example: "/api/ai/lovescape?action=chat",
+  required: ["action"],
+  optional: ["prompt"],
+  options: { action: ["chat", "image", "discover", "category"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/lovescape",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Paramenter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new Lovescape();
+    try {
+      let response;
+      switch (action) {
+        case "chat":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Paramenter 'prompt' wajib diisi untuk action 'chat'.",
+            });
+          }
+          response = await api.chat(params);
+          break;
+        case "image":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Paramenter 'prompt' wajib diisi untuk action 'image'.",
+            });
+          }
+          response = await api.image(params);
+          break;
+        case "discover":
+          response = await api.discover(params);
+          break;
+        case "category":
+          response = await api.category(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'chat', 'image', 'discover', 'category'.`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

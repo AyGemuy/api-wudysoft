@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class ArtvyAPI {
   constructor() {
@@ -30,25 +28,32 @@ class ArtvyAPI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const artvy = new ArtvyAPI();
-  if (!params.query)
-    return res.status(400).json({
-      error: 'Paramenter "query" wajib disertakan.',
-    });
-  try {
-    const response = await artvy.searchImage(params.query);
-    if (!response.success)
-      return res.status(500).json({
-        error: response.message,
+export default {
+  name: "wallpaper-v2",
+  aliases: [],
+  description: "Wallpaper V2 (sumber: api.artvy.ai)",
+  category: "search",
+  example: "/api/search/wallpaper/v2?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/search/wallpaper/v2",
+  async execute({ query, req, res }) {
+    const artvy = new ArtvyAPI();
+    if (!query)
+      return res.status(400).json({
+        error: 'Paramenter "query" wajib disertakan.',
       });
-    return res.status(200).json(response.data);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      const response = await artvy.searchImage(query);
+      if (!response.success)
+        return res.status(500).json({
+          error: response.message,
+        });
+      return res.status(200).json(response.data);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

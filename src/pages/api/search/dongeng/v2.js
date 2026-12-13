@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class Dongeng {
@@ -63,37 +61,45 @@ class Dongeng {
   }
 }
 const dongeng = new Dongeng();
-async function handler(req, res) {
-  if (req.method === "GET") {
-    const { action, url } = req.method === "GET" ? req.query : req.body;
-    if (action === "list") {
-      try {
-        const posts = await dongeng.list();
-        return res.status(200).json(posts);
-      } catch (error) {
-        return res.status(500).json({
-          error: "Error fetching posts",
-        });
+export default {
+  name: "dongeng-v2",
+  aliases: [],
+  description: "Dongeng V2 (sumber: 1000dongeng.com)",
+  category: "search",
+  example: "/api/search/dongeng/v2",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/search/dongeng/v2",
+  async execute({ req, res }) {
+    if (req.method === "GET") {
+      const { action, url } = req.method === "GET" ? req.query : req.body;
+      if (action === "list") {
+        try {
+          const posts = await dongeng.list();
+          return res.status(200).json(posts);
+        } catch (error) {
+          return res.status(500).json({
+            error: "Error fetching posts",
+          });
+        }
       }
-    }
-    if (action === "getDongeng" && url) {
-      try {
-        const dongengDetail = await dongeng.getDongeng(url);
-        return res.status(200).json(dongengDetail);
-      } catch (error) {
-        return res.status(500).json({
-          error: "Error fetching dongeng detail",
-        });
+      if (action === "getDongeng" && url) {
+        try {
+          const dongengDetail = await dongeng.getDongeng(url);
+          return res.status(200).json(dongengDetail);
+        } catch (error) {
+          return res.status(500).json({
+            error: "Error fetching dongeng detail",
+          });
+        }
       }
+      return res.status(400).json({
+        error: "Invalid action or missing URL",
+      });
+    } else {
+      return res.status(405).json({
+        error: "Method Not Allowed",
+      });
     }
-    return res.status(400).json({
-      error: "Invalid action or missing URL",
-    });
-  } else {
-    return res.status(405).json({
-      error: "Method Not Allowed",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

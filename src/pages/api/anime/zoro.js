@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 class Zoro {
   async checkDub(episodeId) {
@@ -48,28 +46,36 @@ class Zoro {
     }
   }
 }
-async function handler(req, res) {
-  const { action, episodeId, id } = req.method === "GET" ? req.query : req.body;
-  const zoro = new Zoro();
-  try {
-    let result;
-    if (action === "dub" && episodeId) {
-      result = await zoro.checkDub(episodeId);
-    } else if (action === "source" && episodeId) {
-      result = await zoro.getSource(episodeId);
-    } else if (action === "detail" && id) {
-      result = await zoro.scrapeDetails(id);
-    } else {
-      return res.status(400).json({
-        error: "Invalid action or missing parameters",
+export default {
+  name: "zoro",
+  aliases: [],
+  description: "Zoro (sumber: zoro.to)",
+  category: "anime",
+  example: "/api/anime/zoro",
+  required: [],
+  optional: ["action", "episodeId", "id"],
+  methods: ["GET", "POST"],
+  path: "/api/anime/zoro",
+  async execute({ action, episodeId, id, req, res }) {
+    const zoro = new Zoro();
+    try {
+      let result;
+      if (action === "dub" && episodeId) {
+        result = await zoro.checkDub(episodeId);
+      } else if (action === "source" && episodeId) {
+        result = await zoro.getSource(episodeId);
+      } else if (action === "detail" && id) {
+        result = await zoro.scrapeDetails(id);
+      } else {
+        return res.status(400).json({
+          error: "Invalid action or missing parameters",
+        });
+      }
+      return res.status(200).json(result);
+    } catch (err) {
+      res.status(500).json({
+        error: err.message,
       });
     }
-    return res.status(200).json(result);
-  } catch (err) {
-    res.status(500).json({
-      error: err.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

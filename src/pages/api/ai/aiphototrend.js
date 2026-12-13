@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import * as cheerio from "cheerio";
@@ -433,55 +431,64 @@ class AIPhotoTrend {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi",
-      actions: ["themes", "profile", "gallery", "generate"],
-    });
-  }
-  const api = new AIPhotoTrend();
-  try {
-    let result;
-    switch (action) {
-      case "themes":
-        result = await api.themes(params);
-        break;
-      case "profile":
-        result = await api.profile(params);
-        break;
-      case "gallery":
-        result = await api.gallery(params);
-        break;
-      case "generate":
-        if (!params.image) {
-          return res.status(400).json({
-            error: "Parameter 'image' wajib diisi untuk action 'generate'",
-            example: {
-              action: "generate",
-              image: "https://example.com/image.jpg",
-              theme: "42",
-            },
-          });
-        }
-        result = await api.generate(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-          valid_actions: ["themes", "profile", "gallery", "generate"],
-        });
+export default {
+  name: "aiphototrend",
+  aliases: [],
+  description: "Aiphototrend (sumber: aiphototrend.yurtybs.com)",
+  category: "ai",
+  example: "/api/ai/aiphototrend?action=themes",
+  required: ["action"],
+  optional: ["image"],
+  options: { action: ["themes", "profile", "gallery", "generate"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/aiphototrend",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi",
+        actions: ["themes", "profile", "gallery", "generate"],
+      });
     }
-    return res.status(200).json(result);
-  } catch (e) {
-    console.error(`[API ERROR] Action '${action}':`, e?.message);
-    return res.status(500).json({
-      status: false,
-      error: e?.message || "Terjadi kesalahan internal pada server",
-      action: action,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new AIPhotoTrend();
+    try {
+      let result;
+      switch (action) {
+        case "themes":
+          result = await api.themes(params);
+          break;
+        case "profile":
+          result = await api.profile(params);
+          break;
+        case "gallery":
+          result = await api.gallery(params);
+          break;
+        case "generate":
+          if (!params.image) {
+            return res.status(400).json({
+              error: "Parameter 'image' wajib diisi untuk action 'generate'",
+              example: {
+                action: "generate",
+                image: "https://example.com/image.jpg",
+                theme: "42",
+              },
+            });
+          }
+          result = await api.generate(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+            valid_actions: ["themes", "profile", "gallery", "generate"],
+          });
+      }
+      return res.status(200).json(result);
+    } catch (e) {
+      console.error(`[API ERROR] Action '${action}':`, e?.message);
+      return res.status(500).json({
+        status: false,
+        error: e?.message || "Terjadi kesalahan internal pada server",
+        action: action,
+      });
+    }
+  },
+};

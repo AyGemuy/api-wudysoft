@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class Olmo {
@@ -227,52 +225,61 @@ class Olmo {
     return this.options;
   }
 }
-async function handler(req, res) {
-  const { method } = req;
-  const { action, ...params } = method === "POST" ? req.body : req.query;
-  const olmoInstance = new Olmo();
-  if (!action) {
-    return res.status(400).json({
-      message: "Action tidak ditemukan.",
-    });
-  }
-  try {
-    switch (action) {
-      case "chat": {
-        const { content, model, host, options } = params;
-        if (!content) {
-          return res.status(400).json({
-            message: "Content tidak boleh kosong.",
+export default {
+  name: "olmo",
+  aliases: [],
+  description: "Olmo (sumber: olmo-api.allen.ai)",
+  category: "ai",
+  example: "/api/ai/olmo?action=chat",
+  required: ["action"],
+  options: { action: ["chat", "whoami", "models"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/olmo",
+  async execute({ req, res }) {
+    const { method } = req;
+    const { action, ...params } = method === "POST" ? req.body : req.query;
+    const olmoInstance = new Olmo();
+    if (!action) {
+      return res.status(400).json({
+        message: "Action tidak ditemukan.",
+      });
+    }
+    try {
+      switch (action) {
+        case "chat": {
+          const { content, model, host, options } = params;
+          if (!content) {
+            return res.status(400).json({
+              message: "Content tidak boleh kosong.",
+            });
+          }
+          const response = await olmoInstance.chat(content, model, host, options);
+          return res.status(200).json({
+            result: response,
           });
         }
-        const response = await olmoInstance.chat(content, model, host, options);
-        return res.status(200).json({
-          result: response,
-        });
+        case "whoami": {
+          const userInfo = await olmoInstance.whoami();
+          return res.status(200).json({
+            result: userInfo,
+          });
+        }
+        case "models": {
+          const models = olmoInstance.getModels();
+          return res.status(200).json({
+            result: models,
+          });
+        }
+        default:
+          return res.status(400).json({
+            message: `Action '${action}' tidak valid.`,
+          });
       }
-      case "whoami": {
-        const userInfo = await olmoInstance.whoami();
-        return res.status(200).json({
-          result: userInfo,
-        });
-      }
-      case "models": {
-        const models = olmoInstance.getModels();
-        return res.status(200).json({
-          result: models,
-        });
-      }
-      default:
-        return res.status(400).json({
-          message: `Action '${action}' tidak valid.`,
-        });
+    } catch (error) {
+      console.error("API Error:", error.message);
+      return res.status(500).json({
+        message: "Terjadi kesalahan server.",
+      });
     }
-  } catch (error) {
-    console.error("API Error:", error.message);
-    return res.status(500).json({
-      message: "Terjadi kesalahan server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

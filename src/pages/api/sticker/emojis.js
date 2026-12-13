@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class EmojisAPI {
   constructor() {
@@ -426,71 +424,80 @@ class EmojisAPI {
     };
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      actions: ["search", "related", "models"],
-      examples: {
-        search: "?action=search&query=cat&cat=emojis&first=5",
-        related: "?action=related&emoji_id=abc123&first=5",
-        models: "?action=models&first=10",
-      },
-    });
-  }
-  const api = new EmojisAPI();
-  try {
-    let response;
-    switch (action) {
-      case "search":
-        if (!params.q && !params.query) {
-          return res.status(400).json({
-            error: "Parameter 'q' atau 'query' wajib untuk action 'search'.",
-            example: "action=search&query=cat&cat=emojis&first=5",
-          });
-        }
-        const searchParams = {
-          ...params,
-          q: params.q || params.query,
-        };
-        console.log("[ACTION] Searching:", searchParams.q);
-        response = await api.search(searchParams);
-        break;
-      case "related":
-        if (!params.emoji_id) {
-          return res.status(400).json({
-            error: "Parameter 'emoji_id' wajib untuk action 'related'.",
-            example: "action=related&emoji_id=gid://851/Emojis::Emoji/abc&first=5",
-          });
-        }
-        console.log("[ACTION] Getting related for:", params.emoji_id);
-        response = await api.related(params);
-        break;
-      case "models":
-        console.log("[ACTION] Getting models");
-        response = await api.models(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-          supported: ["search", "related", "models"],
-          examples: {
-            search: "?action=search&query=cat&cat=emojis&first=5",
-            related: "?action=related&emoji_id=abc123&first=5",
-            models: "?action=models&first=10",
-          },
-        });
+export default {
+  name: "emojis",
+  aliases: [],
+  description: "Emojis (sumber: api.emojis.com)",
+  category: "sticker",
+  example: "/api/sticker/emojis?action=search",
+  required: ["action"],
+  optional: ["q", "query", "emoji_id"],
+  options: { action: ["search", "related", "models"] },
+  methods: ["GET", "POST"],
+  path: "/api/sticker/emojis",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        actions: ["search", "related", "models"],
+        examples: {
+          search: "?action=search&query=cat&cat=emojis&first=5",
+          related: "?action=related&emoji_id=abc123&first=5",
+          models: "?action=models&first=10",
+        },
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Action '${action}':`, error?.message || error);
-    return res.status(500).json({
-      error: error?.message || "Terjadi kesalahan internal.",
-      action: action,
-      params: Object.keys(params),
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new EmojisAPI();
+    try {
+      let response;
+      switch (action) {
+        case "search":
+          if (!params.q && !params.query) {
+            return res.status(400).json({
+              error: "Parameter 'q' atau 'query' wajib untuk action 'search'.",
+              example: "action=search&query=cat&cat=emojis&first=5",
+            });
+          }
+          const searchParams = {
+            ...params,
+            q: params.q || params.query,
+          };
+          console.log("[ACTION] Searching:", searchParams.q);
+          response = await api.search(searchParams);
+          break;
+        case "related":
+          if (!params.emoji_id) {
+            return res.status(400).json({
+              error: "Parameter 'emoji_id' wajib untuk action 'related'.",
+              example: "action=related&emoji_id=gid://851/Emojis::Emoji/abc&first=5",
+            });
+          }
+          console.log("[ACTION] Getting related for:", params.emoji_id);
+          response = await api.related(params);
+          break;
+        case "models":
+          console.log("[ACTION] Getting models");
+          response = await api.models(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+            supported: ["search", "related", "models"],
+            examples: {
+              search: "?action=search&query=cat&cat=emojis&first=5",
+              related: "?action=related&emoji_id=abc123&first=5",
+              models: "?action=models&first=10",
+            },
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Action '${action}':`, error?.message || error);
+      return res.status(500).json({
+        error: error?.message || "Terjadi kesalahan internal.",
+        action: action,
+        params: Object.keys(params),
+      });
+    }
+  },
+};

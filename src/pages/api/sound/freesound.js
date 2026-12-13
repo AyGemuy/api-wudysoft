@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class FreeSound {
@@ -70,38 +68,46 @@ class FreeSound {
     }
   }
 }
-async function handler(req, res) {
-  const freeSound = new FreeSound();
-  const { query, body, method } = req;
-  if (method === "GET") {
-    if (query.search) {
-      const sounds = await freeSound.search(query.search);
-      return res.status(200).json(sounds);
-    } else if (query.url) {
-      const soundDetail = await freeSound.detail(query.url);
-      return res.status(200).json(soundDetail);
+export default {
+  name: "freesound",
+  aliases: [],
+  description: "Freesound (sumber: freesound.org)",
+  category: "sound",
+  example: "/api/sound/freesound",
+  required: [],
+  methods: ["GET"],
+  path: "/api/sound/freesound",
+  async execute({ req, res }) {
+    const freeSound = new FreeSound();
+    const { query, body, method } = req;
+    if (method === "GET") {
+      if (query.search) {
+        const sounds = await freeSound.search(query.search);
+        return res.status(200).json(sounds);
+      } else if (query.url) {
+        const soundDetail = await freeSound.detail(query.url);
+        return res.status(200).json(soundDetail);
+      } else {
+        return res.status(400).json({
+          error: "Missing search query or URL",
+        });
+      }
+    } else if (method === "POST") {
+      if (body.search) {
+        const sounds = await freeSound.search(body.search);
+        return res.status(200).json(sounds);
+      } else if (body.url) {
+        const soundDetail = await freeSound.detail(body.url);
+        return res.status(200).json(soundDetail);
+      } else {
+        return res.status(400).json({
+          error: "Missing search query or URL",
+        });
+      }
     } else {
-      return res.status(400).json({
-        error: "Missing search query or URL",
+      return res.status(405).json({
+        error: "Method Not Allowed",
       });
     }
-  } else if (method === "POST") {
-    if (body.search) {
-      const sounds = await freeSound.search(body.search);
-      return res.status(200).json(sounds);
-    } else if (body.url) {
-      const soundDetail = await freeSound.detail(body.url);
-      return res.status(200).json(soundDetail);
-    } else {
-      return res.status(400).json({
-        error: "Missing search query or URL",
-      });
-    }
-  } else {
-    return res.status(405).json({
-      error: "Method Not Allowed",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

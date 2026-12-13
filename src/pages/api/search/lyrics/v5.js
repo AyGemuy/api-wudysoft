@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 class LRCLibAPI {
   constructor() {
     this.baseURL = "https://lrclib.net/api";
@@ -40,22 +38,29 @@ class LRCLibAPI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.query) {
-    return res.status(400).json({
-      error: "query are required",
-    });
-  }
-  try {
-    const api = new LRCLibAPI();
-    const response = await api.search(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "lyrics-v5",
+  aliases: [],
+  description: "Lyrics V5 (sumber: lrclib.net)",
+  category: "search",
+  example: "/api/search/lyrics/v5?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/search/lyrics/v5",
+  async execute({ req, res, ...params }) {
+    if (!params.query) {
+      return res.status(400).json({
+        error: "query are required",
+      });
+    }
+    try {
+      const api = new LRCLibAPI();
+      const response = await api.search(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

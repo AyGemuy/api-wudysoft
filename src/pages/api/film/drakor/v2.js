@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as log_ from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class DrakorKita {
@@ -197,47 +195,56 @@ class DrakorKita {
     }
   }
 }
-async function handler(req, res) {
-  const { action, query, url, movie_id, tag } = req.method === "GET" ? req.query : req.body;
-  const drakorkita = new DrakorKita();
-  try {
-    switch (action) {
-      case "home":
-        const latestResults = await drakorkita.home();
-        return res.status(200).json({
-          success: true,
-          data: latestResults,
-        });
-      case "search":
-        if (!query) throw new Error("Paramenter 'query' diperlukan untuk pencarian.");
-        const searchResults = await drakorkita.search(query);
-        return res.status(200).json({
-          success: true,
-          data: searchResults,
-        });
-      case "detail":
-        if (!url) throw new Error("Paramenter 'url' diperlukan untuk melihat detail.");
-        const detailResults = await drakorkita.detail(url);
-        return res.status(200).json({
-          success: true,
-          data: detailResults,
-        });
-      case "download":
-        if (!movie_id && !tag) throw new Error("Paramenter 'movie_id dan tag' diperlukan untuk melihat.");
-        const chaptersResults = await drakorkita.download(movie_id, tag);
-        return res.status(200).json({
-          success: true,
-          data: chaptersResults,
-        });
-      default:
-        throw new Error("Aksi tidak dikenali. Gunakan 'latest', 'search', 'detail', atau 'chapters'.");
+export default {
+  name: "drakor-v2",
+  aliases: [],
+  description: "Drakor V2 (sumber: drakorkita.in)",
+  category: "film",
+  example: "/api/film/drakor/v2",
+  required: [],
+  optional: ["action", "query", "url", "movie_id", "tag"],
+  options: { action: ["home", "search", "detail", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/film/drakor/v2",
+  async execute({ action, query, url, movie_id, tag, req, res }) {
+    const drakorkita = new DrakorKita();
+    try {
+      switch (action) {
+        case "home":
+          const latestResults = await drakorkita.home();
+          return res.status(200).json({
+            success: true,
+            data: latestResults,
+          });
+        case "search":
+          if (!query) throw new Error("Paramenter 'query' diperlukan untuk pencarian.");
+          const searchResults = await drakorkita.search(query);
+          return res.status(200).json({
+            success: true,
+            data: searchResults,
+          });
+        case "detail":
+          if (!url) throw new Error("Paramenter 'url' diperlukan untuk melihat detail.");
+          const detailResults = await drakorkita.detail(url);
+          return res.status(200).json({
+            success: true,
+            data: detailResults,
+          });
+        case "download":
+          if (!movie_id && !tag) throw new Error("Paramenter 'movie_id dan tag' diperlukan untuk melihat.");
+          const chaptersResults = await drakorkita.download(movie_id, tag);
+          return res.status(200).json({
+            success: true,
+            data: chaptersResults,
+          });
+        default:
+          throw new Error("Aksi tidak dikenali. Gunakan 'latest', 'search', 'detail', atau 'chapters'.");
+      }
+    } catch (error) {
+      return res.status(400).json({
+        success: false,
+        message: error.message,
+      });
     }
-  } catch (error) {
-    return res.status(400).json({
-      success: false,
-      message: error.message,
-    });
-  }
-}
-
-export default log_.wrap(rl.limit(handler));
+  },
+};

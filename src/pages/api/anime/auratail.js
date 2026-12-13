@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import * as cfg from "@/config/api";
@@ -99,31 +97,40 @@ class Auratail {
     return searchResults;
   }
 }
-async function handler(req, res) {
-  const action = req.query.action;
-  const auratail = new Auratail();
-  try {
-    let result;
-    if (action === "popular") {
-      result = await auratail.popular();
-    } else if (action === "latest") {
-      result = await auratail.latest();
-    } else if (action === "detail" && req.query.url) {
-      result = await auratail.detail(req.query.url);
-    } else if (action === "search" && req.query.query) {
-      result = await auratail.search(req.query.query);
-    } else {
-      return res.status(400).json({
-        error: "Invalid action or missing parameters",
+export default {
+  name: "auratail",
+  aliases: [],
+  description: "Auratail (sumber: auratail.vip)",
+  category: "anime",
+  example: "/api/anime/auratail",
+  required: [],
+  optional: ["action", "url", "query"],
+  methods: ["GET"],
+  path: "/api/anime/auratail",
+  async execute({ req, res }) {
+    const action = req.query.action;
+    const auratail = new Auratail();
+    try {
+      let result;
+      if (action === "popular") {
+        result = await auratail.popular();
+      } else if (action === "latest") {
+        result = await auratail.latest();
+      } else if (action === "detail" && req.query.url) {
+        result = await auratail.detail(req.query.url);
+      } else if (action === "search" && req.query.query) {
+        result = await auratail.search(req.query.query);
+      } else {
+        return res.status(400).json({
+          error: "Invalid action or missing parameters",
+        });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: "Internal Server Error",
+        details: error.message,
       });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: "Internal Server Error",
-      details: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

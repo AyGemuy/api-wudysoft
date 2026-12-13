@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class GasStation {
   constructor() {
@@ -132,29 +130,38 @@ class GasStation {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const gasStation = new GasStation();
-  try {
-    let result;
-    switch (action) {
-      case "search":
-        result = await gasStation.search(params);
-        break;
-      default:
-        return res.status(400).json({
-          success: false,
-          message: "Invalid action",
-        });
+export default {
+  name: "gas-lpg",
+  aliases: [],
+  description: "Gas Lpg (sumber: subsiditepatlpg.mypertamina.id)",
+  category: "info",
+  example: "/api/info/gas-lpg",
+  required: [],
+  optional: ["action"],
+  options: { action: ["search"] },
+  methods: ["GET", "POST"],
+  path: "/api/info/gas-lpg",
+  async execute({ action, req, res, ...params }) {
+    const gasStation = new GasStation();
+    try {
+      let result;
+      switch (action) {
+        case "search":
+          result = await gasStation.search(params);
+          break;
+        default:
+          return res.status(400).json({
+            success: false,
+            message: "Invalid action",
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        message: "Internal server error",
+        error: error.message,
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: "Internal server error",
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class ClipCafeScraper {
@@ -152,32 +150,40 @@ class ClipCafeScraper {
     return videoInfo;
   }
 }
-async function handler(req, res) {
-  const { action, ...body } = req.method === "POST" ? req.body : req.query;
-  const api = new ClipCafeScraper();
-  try {
-    let result;
-    switch (action) {
-      case "search":
-        result = await api.search(body);
-        break;
-      case "detail":
-        result = await api.detail(body);
-        break;
-      case "download":
-        result = await api.download(body);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action",
-        });
+export default {
+  name: "clip-cafe",
+  aliases: [],
+  description: "Clip Cafe (sumber: clip.cafe)",
+  category: "search",
+  example: "/api/search/clip-cafe",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/search/clip-cafe",
+  async execute({ req, res }) {
+    const { action, ...body } = req.method === "POST" ? req.body : req.query;
+    const api = new ClipCafeScraper();
+    try {
+      let result;
+      switch (action) {
+        case "search":
+          result = await api.search(body);
+          break;
+        case "detail":
+          result = await api.detail(body);
+          break;
+        case "download":
+          result = await api.download(body);
+          break;
+        default:
+          return res.status(400).json({
+            error: "Invalid action",
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

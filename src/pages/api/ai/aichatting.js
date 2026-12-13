@@ -1,23 +1,30 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
-async function handler(req, res) {
-  try {
-    const { query } = req.method === "GET" ? req.query : req.body;
-    if (!query) {
-      return res.status(400).json({
-        message: "Query is required",
-      });
-    }
-    const url = `https://${cfg.DOMAIN_URL}/api/tools/playwright`;
-    const headers = {
-      accept: "*/*",
-      "content-type": "application/json",
-      "user-agent": "Postify/1.0.0",
-    };
-    const data = {
-      code: `
+export default {
+  name: "aichatting",
+  aliases: [],
+  description: "Aichatting (sumber: aichatting.net)",
+  category: "ai",
+  example: "/api/ai/aichatting",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/aichatting",
+  async execute({ req, res }) {
+    try {
+      const { query } = req.method === "GET" ? req.query : req.body;
+      if (!query) {
+        return res.status(400).json({
+          message: "Query is required",
+        });
+      }
+      const url = `https://${cfg.DOMAIN_URL}/api/tools/playwright`;
+      const headers = {
+        accept: "*/*",
+        "content-type": "application/json",
+        "user-agent": "Postify/1.0.0",
+      };
+      const data = {
+        code: `
         const { chromium } = require('playwright');
         async function aichat(query) {
           const browser = await chromium.launch({ headless: true });
@@ -39,21 +46,20 @@ async function handler(req, res) {
         }
         aichat('${query}').then(result => console.log(result));
       `,
-      language: "javascript",
-    };
-    const response = await axios.post(url, data, {
-      headers: headers,
-    });
-    return res.status(200).json({
-      result: response.data,
-    });
-  } catch (error) {
-    console.error("Error running playwright code:", error);
-    res.status(500).json({
-      message: "Internal Server Error",
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+        language: "javascript",
+      };
+      const response = await axios.post(url, data, {
+        headers: headers,
+      });
+      return res.status(200).json({
+        result: response.data,
+      });
+    } catch (error) {
+      console.error("Error running playwright code:", error);
+      res.status(500).json({
+        message: "Internal Server Error",
+        error: error.message,
+      });
+    }
+  },
+};

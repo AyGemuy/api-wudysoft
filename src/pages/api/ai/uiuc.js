@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class UIUCChatClient {
@@ -373,50 +371,59 @@ class UIUCChatClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "chat | describe",
-      },
-    });
-  }
-  const client = new UIUCChatClient();
-  try {
-    let result;
-    switch (action) {
-      case "chat":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required field: prompt (required for ${action})`,
-          });
-        }
-        result = await client.chat(params);
-        break;
-      case "describe":
-        if (!params.prompt || !params.imageUrl) {
-          return res.status(400).json({
-            error: `Missing required fields: prompt and imageUrl (required for ${action})`,
-          });
-        }
-        result = await client.describe(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: chat | describe`,
-        });
+export default {
+  name: "uiuc",
+  aliases: [],
+  description: "Uiuc (sumber: uiuc.chat)",
+  category: "ai",
+  example: "/api/ai/uiuc?action=chat",
+  required: ["action"],
+  optional: ["prompt", "imageUrl"],
+  options: { action: ["chat", "describe"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/uiuc",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "chat | describe",
+        },
+      });
     }
-    return res.status(200).json({
-      success: true,
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const client = new UIUCChatClient();
+    try {
+      let result;
+      switch (action) {
+        case "chat":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field: prompt (required for ${action})`,
+            });
+          }
+          result = await client.chat(params);
+          break;
+        case "describe":
+          if (!params.prompt || !params.imageUrl) {
+            return res.status(400).json({
+              error: `Missing required fields: prompt and imageUrl (required for ${action})`,
+            });
+          }
+          result = await client.describe(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: chat | describe`,
+          });
+      }
+      return res.status(200).json({
+        success: true,
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 const voices = [
   "Lotte",
   "Maxim",
@@ -138,33 +136,41 @@ async function getAudioBuffer(voice, text) {
     throw new Error(error.message || "An unknown error occurred");
   }
 }
-async function handler(req, res) {
-  const { voice = 1, text } = req.method === "GET" ? req.query : req.body;
-  if (!text) {
-    return res.status(400).json({
-      success: false,
-      message: "Missing parameters",
-    });
-  }
-  const voiceIndex = parseInt(voice, 10) - 1;
-  if (isNaN(voiceIndex) || voiceIndex < 0 || voiceIndex >= voices.length) {
-    return res.status(400).json({
-      success: false,
-      message: "Invalid voice parameter",
-    });
-  }
-  try {
-    const selectedVoice = voices[voiceIndex];
-    const processedText = replaceWordsIfNeeded(text);
-    const audioBuffer = await getAudioBuffer(selectedVoice, processedText);
-    res.set("Content-Type", "audio/mp3");
-    return res.status(200).send(audioBuffer);
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "tts-v3",
+  aliases: [],
+  description: "Tts V3 (sumber: streamlabs.com)",
+  category: "misc",
+  example: "/api/misc/tts/v3?text=halo",
+  required: ["text"],
+  optional: ["voice"],
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v3",
+  async execute({ voice = 1, text, req, res }) {
+    if (!text) {
+      return res.status(400).json({
+        success: false,
+        message: "Missing parameters",
+      });
+    }
+    const voiceIndex = parseInt(voice, 10) - 1;
+    if (isNaN(voiceIndex) || voiceIndex < 0 || voiceIndex >= voices.length) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid voice parameter",
+      });
+    }
+    try {
+      const selectedVoice = voices[voiceIndex];
+      const processedText = replaceWordsIfNeeded(text);
+      const audioBuffer = await getAudioBuffer(selectedVoice, processedText);
+      res.set("Content-Type", "audio/mp3");
+      return res.status(200).send(audioBuffer);
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
+  },
+};

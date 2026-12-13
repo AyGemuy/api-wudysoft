@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import WebSocket from "ws";
 import axios from "axios";
 import crypto from "crypto";
@@ -210,47 +208,56 @@ class VoicerTool {
     });
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi (voice_list/generate)",
-    });
-  }
-  const api = new VoicerTool();
-  try {
-    switch (action) {
-      case "voice_list":
-        const voices = await api.voice_list();
-        return res.status(200).json(voices);
-      case "generate":
-        if (!params.text) {
-          return res.status(400).json({
-            error: "Parameter 'text' wajib diisi",
-          });
-        }
-        const result = await api.generate(params);
-        res.setHeader("Content-Type", "audio/mpeg");
-        res.setHeader("Content-Disposition", 'inline; filename="voicertool.mp3"');
-        if (params.includeMetadata) {
-          res.setHeader("Content-Type", "application/json");
-          return res.status(200).json({
-            audio: result.audio.toString("base64"),
-            metadata: result.metadata,
-          });
-        }
-        return res.status(200).send(result.audio);
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-        });
+export default {
+  name: "tts-v36",
+  aliases: [],
+  description: "Tts V36 (sumber: voicertool.com)",
+  category: "misc",
+  example: "/api/misc/tts/v36?action=voice_list",
+  required: ["action"],
+  optional: ["text", "includeMetadata"],
+  options: { action: ["voice_list", "generate"] },
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v36",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi (voice_list/generate)",
+      });
     }
-  } catch (error) {
-    console.error(`[VoicerTool] Error pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan server",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new VoicerTool();
+    try {
+      switch (action) {
+        case "voice_list":
+          const voices = await api.voice_list();
+          return res.status(200).json(voices);
+        case "generate":
+          if (!params.text) {
+            return res.status(400).json({
+              error: "Parameter 'text' wajib diisi",
+            });
+          }
+          const result = await api.generate(params);
+          res.setHeader("Content-Type", "audio/mpeg");
+          res.setHeader("Content-Disposition", 'inline; filename="voicertool.mp3"');
+          if (params.includeMetadata) {
+            res.setHeader("Content-Type", "application/json");
+            return res.status(200).json({
+              audio: result.audio.toString("base64"),
+              metadata: result.metadata,
+            });
+          }
+          return res.status(200).send(result.audio);
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+          });
+      }
+    } catch (error) {
+      console.error(`[VoicerTool] Error pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan server",
+      });
+    }
+  },
+};

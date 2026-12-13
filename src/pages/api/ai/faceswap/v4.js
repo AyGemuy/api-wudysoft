@@ -1,6 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
-import fetch from "node-fetch";
 import FormData from "form-data";
 import crypto from "crypto";
 async function fetchWithTimeout(url, options = {}, timeout = 6e4) {
@@ -254,24 +251,31 @@ class FaceSwapClient {
     );
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.source || !params.target) {
-    return res.status(400).json({
-      error: "source and target images are required",
-    });
-  }
-  try {
-    const api = new FaceSwapClient();
-    const result = await api.generate(params);
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(result);
-  } catch (error) {
-    console.error("Terjadi kesalahan di handler API:", error.message);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "faceswap-v4",
+  aliases: [],
+  description: "Faceswap V4 (sumber: swapynode.starlor.ai)",
+  category: "ai",
+  example: "/api/ai/faceswap/v4?source=test&target=test",
+  required: ["source", "target"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/faceswap/v4",
+  async execute({ req, res, ...params }) {
+    if (!params.source || !params.target) {
+      return res.status(400).json({
+        error: "source and target images are required",
+      });
+    }
+    try {
+      const api = new FaceSwapClient();
+      const result = await api.generate(params);
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(result);
+    } catch (error) {
+      console.error("Terjadi kesalahan di handler API:", error.message);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

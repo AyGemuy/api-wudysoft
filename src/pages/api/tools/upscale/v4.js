@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class ImageEnhancer {
   constructor() {
@@ -66,23 +64,30 @@ class ImageEnhancer {
     return await this.pollJobStatus(response.data.jobId);
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "Missing url in request",
-    });
-  }
-  const enhancer = new ImageEnhancer();
-  try {
-    const result = await enhancer.enhanceImage(url);
-    res.setHeader("Content-Type", "image/png");
-    res.send(Buffer.from(result.result, "base64"));
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "upscale-v4",
+  aliases: [],
+  description: "Upscale V4 (sumber: api.maxstudio.ai)",
+  category: "tools",
+  example: "/api/tools/upscale/v4?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/upscale/v4",
+  async execute({ url, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "Missing url in request",
+      });
+    }
+    const enhancer = new ImageEnhancer();
+    try {
+      const result = await enhancer.enhanceImage(url);
+      res.setHeader("Content-Type", "image/png");
+      res.send(Buffer.from(result.result, "base64"));
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

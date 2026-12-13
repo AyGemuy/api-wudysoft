@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class LocoLoader {
   constructor(url) {
@@ -45,24 +43,32 @@ class LocoLoader {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { url: videoUrl } = req.method === "GET" ? req.query : req.body;
-    if (!videoUrl) {
-      return res.status(400).json({
-        error: 'Paramenter "url" wajib diisi.',
+export default {
+  name: "all-v9",
+  aliases: [],
+  description: "All V9 (sumber: locoloader.com)",
+  category: "download",
+  example: "/api/download/all/v9",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/all/v9",
+  async execute({ req, res }) {
+    try {
+      const { url: videoUrl } = req.method === "GET" ? req.query : req.body;
+      if (!videoUrl) {
+        return res.status(400).json({
+          error: 'Paramenter "url" wajib diisi.',
+        });
+      }
+      const locoLoader = new LocoLoader(videoUrl);
+      const result = await locoLoader.extractData();
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
     }
-    const locoLoader = new LocoLoader(videoUrl);
-    const result = await locoLoader.extractData();
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

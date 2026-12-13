@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class FSave {
@@ -105,24 +103,32 @@ class FSave {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { url } = req.method === "GET" ? req.query : req.body;
-    if (!url) {
-      return res.status(400).json({
-        error: "Invalid Instagram URL",
+export default {
+  name: "instagram-v12",
+  aliases: [],
+  description: "Instagram V12 (sumber: fsave.io)",
+  category: "download",
+  example: "/api/download/instagram/v12",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/instagram/v12",
+  async execute({ req, res }) {
+    try {
+      const { url } = req.method === "GET" ? req.query : req.body;
+      if (!url) {
+        return res.status(400).json({
+          error: "Invalid Instagram URL",
+        });
+      }
+      const fsave = new FSave(url);
+      const result = await fsave.fetchData();
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      res.status(500).json({
+        msg: error.message,
       });
     }
-    const fsave = new FSave(url);
-    const result = await fsave.fetchData();
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      msg: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

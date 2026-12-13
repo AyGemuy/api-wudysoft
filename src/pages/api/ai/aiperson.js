@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class ChatAPI {
   constructor() {
@@ -70,29 +68,39 @@ class ChatAPI {
     }
   }
 }
-async function handler(req, res) {
-  const {
+export default {
+  name: "aiperson",
+  aliases: [],
+  description: "Aiperson (sumber: animepersonalities.com)",
+  category: "ai",
+  example: "/api/ai/aiperson?userMessage=halo",
+  required: ["userMessage"],
+  optional: ["systemMessage", "assistantMessage", "characterId"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/aiperson",
+  async execute({
     system: systemMessage,
     assistant: assistantMessage,
     prompt: userMessage,
     id: characterId,
-  } = req.method === "GET" ? req.query : req.body;
-  if (!userMessage) {
-    return res.status(400).json({
-      error: "Prompt (userMessage) is required.",
-    });
-  }
-  try {
-    const chatAPI = new ChatAPI();
-    const result = await chatAPI.getChatImage(systemMessage, assistantMessage, userMessage, characterId);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    req,
+    res,
+  }) {
+    if (!userMessage) {
+      return res.status(400).json({
+        error: "Prompt (userMessage) is required.",
+      });
+    }
+    try {
+      const chatAPI = new ChatAPI();
+      const result = await chatAPI.getChatImage(systemMessage, assistantMessage, userMessage, characterId);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

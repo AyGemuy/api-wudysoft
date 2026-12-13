@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 async function searchCaraqu(query) {
   try {
@@ -58,32 +56,40 @@ async function detailCaraqu(url) {
     return null;
   }
 }
-async function handler(req, res) {
-  const { method } = req;
-  if (method === "GET") {
-    const { action, query } = req.method === "GET" ? req.query : req.body;
-    try {
-      if (action === "search") {
-        const results = await searchCaraqu(query);
-        return res.status(200).json(results);
-      } else if (action === "detail") {
-        const articleDetails = await detailCaraqu(query);
-        return res.status(200).json(articleDetails);
-      } else {
-        return res.status(400).json({
-          message: "Invalid action",
+export default {
+  name: "caraqu",
+  aliases: [],
+  description: "Caraqu (sumber: caraqu.com)",
+  category: "search",
+  example: "/api/search/caraqu",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/search/caraqu",
+  async execute({ req, res }) {
+    const { method } = req;
+    if (method === "GET") {
+      const { action, query } = req.method === "GET" ? req.query : req.body;
+      try {
+        if (action === "search") {
+          const results = await searchCaraqu(query);
+          return res.status(200).json(results);
+        } else if (action === "detail") {
+          const articleDetails = await detailCaraqu(query);
+          return res.status(200).json(articleDetails);
+        } else {
+          return res.status(400).json({
+            message: "Invalid action",
+          });
+        }
+      } catch (error) {
+        return res.status(500).json({
+          message: error.message,
         });
       }
-    } catch (error) {
-      return res.status(500).json({
-        message: error.message,
+    } else {
+      return res.status(405).json({
+        message: "Method not allowed",
       });
     }
-  } else {
-    return res.status(405).json({
-      message: "Method not allowed",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

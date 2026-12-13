@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class InfotourneyScraper {
@@ -281,90 +279,99 @@ class InfotourneyScraper {
     return pagination?.length > 0 ? pagination : null;
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "search | list | detail | menu",
-        examples: {
-          search: {
-            query: "mobile legend",
-            limit: 20,
-          },
-          list: {
-            game: "mobile-legends",
-          },
-          detail: {
-            url: "/tournament/mobile-legends/10578",
-          },
-          menu: {},
-        },
-      },
-    });
-  }
-  const scraper = new InfotourneyScraper();
-  try {
-    let result;
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: `Missing required field: query (required for ${action})`,
-            example: {
+export default {
+  name: "infotourney",
+  aliases: [],
+  description: "Infotourney (sumber: infotourney.com)",
+  category: "search",
+  example: "/api/search/infotourney?action=search",
+  required: ["action"],
+  optional: ["query", "game", "url"],
+  options: { action: ["search", "list", "detail", "menu"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/infotourney",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "search | list | detail | menu",
+          examples: {
+            search: {
               query: "mobile legend",
-              ordering: "newest",
               limit: 20,
             },
-          });
-        }
-        result = await scraper.search(params);
-        break;
-      case "list":
-        if (!params.game) {
-          return res.status(400).json({
-            error: `Missing required field: game (required for ${action})`,
-            example: {
+            list: {
               game: "mobile-legends",
-              page: 1,
             },
-          });
-        }
-        result = await scraper.list(params);
-        break;
-      case "detail":
-        if (!params.url) {
-          return res.status(400).json({
-            error: `Missing required field: url (required for ${action})`,
-            example: {
-              url: "/tournament/mobile-legends/10578-turnamen-mobile-legends-muffin-season-61-8",
+            detail: {
+              url: "/tournament/mobile-legends/10578",
             },
-          });
-        }
-        result = await scraper.detail(params);
-        break;
-      case "menu":
-        result = await scraper.getMenu();
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: search | list | detail | menu`,
-        });
+            menu: {},
+          },
+        },
+      });
     }
-    return res.status(200).json({
-      success: true,
-      action: action,
-      ...result,
-    });
-  } catch (error) {
-    console.error(`API Error (${action}):`, error);
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-      action: action,
-      params: params,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const scraper = new InfotourneyScraper();
+    try {
+      let result;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: `Missing required field: query (required for ${action})`,
+              example: {
+                query: "mobile legend",
+                ordering: "newest",
+                limit: 20,
+              },
+            });
+          }
+          result = await scraper.search(params);
+          break;
+        case "list":
+          if (!params.game) {
+            return res.status(400).json({
+              error: `Missing required field: game (required for ${action})`,
+              example: {
+                game: "mobile-legends",
+                page: 1,
+              },
+            });
+          }
+          result = await scraper.list(params);
+          break;
+        case "detail":
+          if (!params.url) {
+            return res.status(400).json({
+              error: `Missing required field: url (required for ${action})`,
+              example: {
+                url: "/tournament/mobile-legends/10578-turnamen-mobile-legends-muffin-season-61-8",
+              },
+            });
+          }
+          result = await scraper.detail(params);
+          break;
+        case "menu":
+          result = await scraper.getMenu();
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: search | list | detail | menu`,
+          });
+      }
+      return res.status(200).json({
+        success: true,
+        action: action,
+        ...result,
+      });
+    } catch (error) {
+      console.error(`API Error (${action}):`, error);
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+        action: action,
+        params: params,
+      });
+    }
+  },
+};

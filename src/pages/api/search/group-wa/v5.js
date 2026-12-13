@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { wrapper } from "axios-cookiejar-support";
 import { CookieJar } from "tough-cookie";
@@ -90,22 +88,29 @@ class GroupScraper {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.query) {
-    return res.status(400).json({
-      error: "Query are required",
-    });
-  }
-  try {
-    const api = new GroupScraper();
-    const response = await api.search(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "group-wa-v5",
+  aliases: [],
+  description: "Group Wa V5 (sumber: whtsgrouplink.org)",
+  category: "search",
+  example: "/api/search/group-wa/v5?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/search/group-wa/v5",
+  async execute({ req, res, ...params }) {
+    if (!params.query) {
+      return res.status(400).json({
+        error: "Query are required",
+      });
+    }
+    try {
+      const api = new GroupScraper();
+      const response = await api.search(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

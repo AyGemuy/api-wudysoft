@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class GitHubStalker {
@@ -159,22 +157,29 @@ class GitHubStalker {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.username) {
-    return res.status(400).json({
-      error: "Username are required",
-    });
-  }
-  try {
-    const api = new GitHubStalker();
-    const response = await api.stalker(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "github",
+  aliases: [],
+  description: "Github (sumber: api.github.com)",
+  category: "stalker",
+  example: "/api/stalker/github?username=Wudysoft",
+  required: ["username"],
+  methods: ["GET", "POST"],
+  path: "/api/stalker/github",
+  async execute({ req, res, ...params }) {
+    if (!params.username) {
+      return res.status(400).json({
+        error: "Username are required",
+      });
+    }
+    try {
+      const api = new GitHubStalker();
+      const response = await api.stalker(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

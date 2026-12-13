@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { EventSource } from "eventsource";
 class ScNetChat {
@@ -64,29 +62,36 @@ class ScNetChat {
     });
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const { query, model: modelIndex = 1 } = params;
-  if (!query)
-    return res.status(400).json({
-      error: 'Paramenter "query" wajib disertakan.',
-    });
-  const chat = new ScNetChat(Number(modelIndex));
-  const messageId = await chat.sendMessage(query);
-  if (!messageId)
-    return res.status(500).json({
-      error: "Gagal mengirim pesan.",
-    });
-  try {
-    const responseMessage = await chat.getMessage(messageId);
-    return res.status(200).json({
-      response: responseMessage,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "scnet",
+  aliases: [],
+  description: "Scnet (sumber: chat.scnet.cn)",
+  category: "ai",
+  example: "/api/ai/scnet?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/scnet",
+  async execute({ req, res, ...params }) {
+    const { query, model: modelIndex = 1 } = params;
+    if (!query)
+      return res.status(400).json({
+        error: 'Paramenter "query" wajib disertakan.',
+      });
+    const chat = new ScNetChat(Number(modelIndex));
+    const messageId = await chat.sendMessage(query);
+    if (!messageId)
+      return res.status(500).json({
+        error: "Gagal mengirim pesan.",
+      });
+    try {
+      const responseMessage = await chat.getMessage(messageId);
+      return res.status(200).json({
+        response: responseMessage,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class AiCloudflare {
   async sendMessage(input) {
@@ -41,24 +39,32 @@ class AiCloudflare {
     }
   }
 }
-async function handler(req, res) {
-  const { prompt, messages } = req.method === "GET" ? req.query : req.body;
-  const aiCloudflare = new AiCloudflare();
-  const userPrompt = prompt || "Halo, saya membutuhkan bantuan.";
-  const userMessages = messages || [
-    {
-      role: "user",
-      content: "Halo, saya membutuhkan bantuan.",
-    },
-  ];
-  try {
-    const data = await aiCloudflare.sendMessage(userMessages.length ? userMessages : userPrompt);
-    return res.status(200).json(data);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "cf",
+  aliases: [],
+  description: "Cf (sumber: srv.apis)",
+  category: "ai",
+  example: "/api/ai/cf",
+  required: [],
+  optional: ["prompt", "messages"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/cf",
+  async execute({ prompt, messages, req, res }) {
+    const aiCloudflare = new AiCloudflare();
+    const userPrompt = prompt || "Halo, saya membutuhkan bantuan.";
+    const userMessages = messages || [
+      {
+        role: "user",
+        content: "Halo, saya membutuhkan bantuan.",
+      },
+    ];
+    try {
+      const data = await aiCloudflare.sendMessage(userMessages.length ? userMessages : userPrompt);
+      return res.status(200).json(data);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

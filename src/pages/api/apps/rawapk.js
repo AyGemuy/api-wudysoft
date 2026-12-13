@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class RawAPKBeta {
@@ -194,44 +192,53 @@ class RawAPKBeta {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required.",
-    });
-  }
-  const api = new RawAPKBeta();
-  try {
-    let response;
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Query are required for search.",
-          });
-        }
-        response = await api.search(params);
-        return res.status(200).json(response);
-      case "detail":
-        if (!params.url) {
-          return res.status(400).json({
-            error: "Url is required for detail.",
-          });
-        }
-        response = await api.detail(params);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Supported actions are 'search', and 'detail'.`,
-        });
+export default {
+  name: "rawapk",
+  aliases: [],
+  description: "Rawapk (sumber: rawapk.com)",
+  category: "apps",
+  example: "/api/apps/rawapk?action=search",
+  required: ["action"],
+  optional: ["query", "url"],
+  options: { action: ["search", "detail"] },
+  methods: ["GET", "POST"],
+  path: "/api/apps/rawapk",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action is required.",
+      });
     }
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new RawAPKBeta();
+    try {
+      let response;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Query are required for search.",
+            });
+          }
+          response = await api.search(params);
+          return res.status(200).json(response);
+        case "detail":
+          if (!params.url) {
+            return res.status(400).json({
+              error: "Url is required for detail.",
+            });
+          }
+          response = await api.detail(params);
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Supported actions are 'search', and 'detail'.`,
+          });
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

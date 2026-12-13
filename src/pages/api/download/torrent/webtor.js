@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 
@@ -122,52 +120,60 @@ async function getStreamLinks(mainHost, apiUrl, hash, token, apikey) {
     return null;
   }
 }
-async function handler(req, res) {
-  const { magnet } = req.method === "GET" ? req.query : req.body;
-  if (!magnet || typeof magnet !== "string") {
-    return res.status(400).json({
-      error: 'Paramenter "magnet" diperlukan dan harus berupa string.',
-    });
-  }
-  try {
-    const hash = hasher(magnet);
-    if (!hash) {
+export default {
+  name: "torrent-webtor",
+  aliases: [],
+  description: "Torrent Webtor (sumber: webtor.io)",
+  category: "download",
+  example: "/api/download/torrent/webtor",
+  required: [],
+  optional: ["magnet"],
+  methods: ["GET", "POST"],
+  path: "/api/download/torrent/webtor",
+  async execute({ magnet, req, res }) {
+    if (!magnet || typeof magnet !== "string") {
       return res.status(400).json({
-        error: "Magnet link tidak valid atau tidak dapat mengekstrak hash.",
+        error: 'Paramenter "magnet" diperlukan dan harus berupa string.',
       });
     }
-    const creds = await getWebtorCredentials();
-    if (!creds || !creds.token || !creds.api || !creds.apikey || !creds.mainHost) {
-      return res.status(503).json({
-        error: "Gagal mendapatkan kredensial dari webtor.io.",
-      });
-    }
-    const { token, api, apikey, mainHost } = creds;
-    await registerTorrent(hash, mainHost, token, apikey);
-    const streamLinks = await getStreamLinks(mainHost, api, hash, token, apikey);
-    if (streamLinks && streamLinks.length > 0) {
-      return res.status(200).json({
-        success: true,
-        magnet_link: magnet,
-        infohash: hash,
-        files: streamLinks,
-      });
-    } else {
-      return res.status(404).json({
+    try {
+      const hash = hasher(magnet);
+      if (!hash) {
+        return res.status(400).json({
+          error: "Magnet link tidak valid atau tidak dapat mengekstrak hash.",
+        });
+      }
+      const creds = await getWebtorCredentials();
+      if (!creds || !creds.token || !creds.api || !creds.apikey || !creds.mainHost) {
+        return res.status(503).json({
+          error: "Gagal mendapatkan kredensial dari webtor.io.",
+        });
+      }
+      const { token, api, apikey, mainHost } = creds;
+      await registerTorrent(hash, mainHost, token, apikey);
+      const streamLinks = await getStreamLinks(mainHost, api, hash, token, apikey);
+      if (streamLinks && streamLinks.length > 0) {
+        return res.status(200).json({
+          success: true,
+          magnet_link: magnet,
+          infohash: hash,
+          files: streamLinks,
+        });
+      } else {
+        return res.status(404).json({
+          success: false,
+          error: "Tidak ada file stream yang ditemukan untuk magnet link ini.",
+          magnet_link: magnet,
+          infohash: hash,
+        });
+      }
+    } catch (error) {
+      console.error("Internal Server Error in API handler:", error);
+      return res.status(500).json({
         success: false,
-        error: "Tidak ada file stream yang ditemukan untuk magnet link ini.",
-        magnet_link: magnet,
-        infohash: hash,
+        error: "Terjadi kesalahan internal pada server.",
+        details: error.message,
       });
     }
-  } catch (error) {
-    console.error("Internal Server Error in API handler:", error);
-    return res.status(500).json({
-      success: false,
-      error: "Terjadi kesalahan internal pada server.",
-      details: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

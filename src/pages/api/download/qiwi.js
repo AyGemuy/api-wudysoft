@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class Qiwi {
@@ -35,24 +33,31 @@ class Qiwi {
     }
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "Url parameter is required",
-    });
-  }
-  const qiwi = new Qiwi();
-  try {
-    const result = await qiwi.dl(url);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "qiwi",
+  aliases: [],
+  description: "Qiwi (sumber: spyderrock.com)",
+  category: "download",
+  example: "/api/download/qiwi?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/qiwi",
+  async execute({ url, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "Url parameter is required",
+      });
+    }
+    const qiwi = new Qiwi();
+    try {
+      const result = await qiwi.dl(url);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class VoiceCloneAI {
@@ -305,108 +303,116 @@ class VoiceCloneAI {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const rawData = req.method === "GET" ? req.query : req.body || {};
-    const { action, ...params } = typeof rawData === "string" ? JSON.parse(rawData) : rawData;
-    const validActions = ["create", "generate", "voice_list", "voices", "usage", "account"];
-    if (!action) {
-      return res.status(400).json({
-        status: false,
-        error: "Parameter 'action' wajib diisi.",
-        available_actions: ["create", "generate", "voice_list", "voices", "usage"],
-        usage: {
-          method: "GET / POST",
-          examples: [
-            "/?action=create&text=Halo+dunia&voice=bf_lily",
-            "/?action=create&text=Hello+world&voice=af_heart&speed=1.0",
-            "/?action=voice_list&lang=en",
-            "/?action=usage",
-          ],
-        },
-      });
-    }
-    if (!validActions.includes(action.toLowerCase())) {
-      return res.status(400).json({
-        status: false,
-        error: `Action tidak valid: "${action}".`,
-        valid_actions: ["create", "generate", "voice_list", "voices", "usage"],
-      });
-    }
-    const api = new VoiceCloneAI();
-    let response;
-    const state = params.state || req.headers?.["x-voiceclone-state"] || null;
-    switch (action.toLowerCase()) {
-      case "create":
-      case "generate": {
-        const text_input = params.text || params.prompt || "";
-        if (!text_input || !String(text_input).trim()) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'text' wajib diisi untuk action 'create'.",
-          });
-        }
-        response = await api.generate({
-          state: state,
-          text: String(text_input).trim(),
-          voice_id: params.voice_id || params.voice || params.speaker || "bf_lily",
-          speed: params.speed !== undefined ? Number(params.speed) : 1,
-          stability: params.stability !== undefined ? Number(params.stability) : 0.5,
-          similarity_boost: params.similarity_boost !== undefined ? Number(params.similarity_boost) : 0.5,
-          style: params.style !== undefined ? Number(params.style) : 0,
-          use_speaker_boost: params.use_speaker_boost !== undefined ? Number(params.use_speaker_boost) : 1,
-          ...params,
-        });
-        break;
-      }
-      case "voice_list":
-      case "voices": {
-        response = await api.voice({
-          state: state,
-          language: params.language || params.lang,
-          gender: params.gender,
-          search: params.search || params.q,
-          category: params.category || "free",
-          ...params,
-        });
-        break;
-      }
-      case "usage":
-      case "account": {
-        const s = await api.chk(state, 0);
-        const u = await api.usage(s?.token);
-        response = {
-          status: Boolean(u),
-          result: u || {
-            error: "Gagal mengambil data penggunaan kuota",
+export default {
+  name: "tts-v63",
+  aliases: [],
+  description: "Tts V63 (sumber: voicecloneai.app)",
+  category: "misc",
+  example: "/api/misc/tts/v63",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v63",
+  async execute({ req, res }) {
+    try {
+      const rawData = req.method === "GET" ? req.query : req.body || {};
+      const { action, ...params } = typeof rawData === "string" ? JSON.parse(rawData) : rawData;
+      const validActions = ["create", "generate", "voice_list", "voices", "usage", "account"];
+      if (!action) {
+        return res.status(400).json({
+          status: false,
+          error: "Parameter 'action' wajib diisi.",
+          available_actions: ["create", "generate", "voice_list", "voices", "usage"],
+          usage: {
+            method: "GET / POST",
+            examples: [
+              "/?action=create&text=Halo+dunia&voice=bf_lily",
+              "/?action=create&text=Hello+world&voice=af_heart&speed=1.0",
+              "/?action=voice_list&lang=en",
+              "/?action=usage",
+            ],
           },
-          state: api.enc(s),
-        };
-        break;
+        });
       }
-    }
-    if (response && response.status) {
-      return res.status(200).json({
-        status: true,
-        action: action,
-        result: response.result,
-        state: response.state,
-      });
-    } else {
-      return res.status(400).json({
+      if (!validActions.includes(action.toLowerCase())) {
+        return res.status(400).json({
+          status: false,
+          error: `Action tidak valid: "${action}".`,
+          valid_actions: ["create", "generate", "voice_list", "voices", "usage"],
+        });
+      }
+      const api = new VoiceCloneAI();
+      let response;
+      const state = params.state || req.headers?.["x-voiceclone-state"] || null;
+      switch (action.toLowerCase()) {
+        case "create":
+        case "generate": {
+          const text_input = params.text || params.prompt || "";
+          if (!text_input || !String(text_input).trim()) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'text' wajib diisi untuk action 'create'.",
+            });
+          }
+          response = await api.generate({
+            state: state,
+            text: String(text_input).trim(),
+            voice_id: params.voice_id || params.voice || params.speaker || "bf_lily",
+            speed: params.speed !== undefined ? Number(params.speed) : 1,
+            stability: params.stability !== undefined ? Number(params.stability) : 0.5,
+            similarity_boost: params.similarity_boost !== undefined ? Number(params.similarity_boost) : 0.5,
+            style: params.style !== undefined ? Number(params.style) : 0,
+            use_speaker_boost: params.use_speaker_boost !== undefined ? Number(params.use_speaker_boost) : 1,
+            ...params,
+          });
+          break;
+        }
+        case "voice_list":
+        case "voices": {
+          response = await api.voice({
+            state: state,
+            language: params.language || params.lang,
+            gender: params.gender,
+            search: params.search || params.q,
+            category: params.category || "free",
+            ...params,
+          });
+          break;
+        }
+        case "usage":
+        case "account": {
+          const s = await api.chk(state, 0);
+          const u = await api.usage(s?.token);
+          response = {
+            status: Boolean(u),
+            result: u || {
+              error: "Gagal mengambil data penggunaan kuota",
+            },
+            state: api.enc(s),
+          };
+          break;
+        }
+      }
+      if (response && response.status) {
+        return res.status(200).json({
+          status: true,
+          action: action,
+          result: response.result,
+          state: response.state,
+        });
+      } else {
+        return res.status(400).json({
+          status: false,
+          action: action,
+          error: response?.result?.error || "Gagal memproses request ke VoiceClone AI.",
+        });
+      }
+    } catch (error) {
+      console.error("[FATAL ERROR] Kegagalan pada handler VoiceClone AI:", error);
+      return res.status(500).json({
         status: false,
-        action: action,
-        error: response?.result?.error || "Gagal memproses request ke VoiceClone AI.",
+        message: "Terjadi kesalahan internal pada server.",
+        error: error?.message || "Unknown Error",
       });
     }
-  } catch (error) {
-    console.error("[FATAL ERROR] Kegagalan pada handler VoiceClone AI:", error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import UAParser from "ua-parser-js";
 class IPInfoFetcher {
@@ -281,35 +279,43 @@ class IPInfoFetcher {
     };
   }
 }
-async function handler(req, res) {
-  let clientIp = String(
-    req.headers["cf-connecting-ip"] ||
-      req.headers["x-real-ip"] ||
-      req.headers["x-forwarded-for"] ||
-      req.socket?.remoteAddress ||
-      ""
-  )
-    .split(",")[0]
-    .trim();
-  if (clientIp && clientIp.includes("::ffff:")) {
-    clientIp = clientIp.replace("::ffff:", "");
-  }
-  if (!clientIp || clientIp === "::1" || clientIp === "127.0.0.1") {
-    clientIp = "114.125.68.140";
-  }
-  const userAgent = req.headers["user-agent"];
-  const api = new IPInfoFetcher(clientIp, userAgent);
-  try {
-    const data = await api.fetchData();
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
-    return res.status(500).json({
-      author: "IPInfo",
-      status: false,
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "ip-info",
+  aliases: [],
+  description: "Ip Info (sumber: ipwhois.app)",
+  category: "tools",
+  example: "/api/tools/ip-info",
+  required: [],
+  methods: ["GET"],
+  path: "/api/tools/ip-info",
+  async execute({ req, res }) {
+    let clientIp = String(
+      req.headers["cf-connecting-ip"] ||
+        req.headers["x-real-ip"] ||
+        req.headers["x-forwarded-for"] ||
+        req.socket?.remoteAddress ||
+        ""
+    )
+      .split(",")[0]
+      .trim();
+    if (clientIp && clientIp.includes("::ffff:")) {
+      clientIp = clientIp.replace("::ffff:", "");
+    }
+    if (!clientIp || clientIp === "::1" || clientIp === "127.0.0.1") {
+      clientIp = "114.125.68.140";
+    }
+    const userAgent = req.headers["user-agent"];
+    const api = new IPInfoFetcher(clientIp, userAgent);
+    try {
+      const data = await api.fetchData();
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
+      return res.status(500).json({
+        author: "IPInfo",
+        status: false,
+        error: errorMessage,
+      });
+    }
+  },
+};

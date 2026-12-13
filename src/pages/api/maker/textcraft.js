@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import xml2js from "xml2js";
 class TextCraftImageGenerator {
@@ -88,24 +86,32 @@ class TextCraftImageGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.text && !params.text2 && !params.text3) {
-    return res.status(400).json({
-      error: "Setidaknya satu parameter teks (text, text2, atau text3) harus disediakan.",
-    });
-  }
-  try {
-    const maker = new TextCraftImageGenerator();
-    const { data: imageData, contentType } = await maker.generate(params);
-    res.setHeader("Content-Type", contentType);
-    res.setHeader("Content-Disposition", 'inline; filename="generated_image.png"');
-    return res.status(200).send(imageData);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "textcraft",
+  aliases: [],
+  description: "Textcraft (sumber: textcraft.net)",
+  category: "maker",
+  example: "/api/maker/textcraft",
+  required: [],
+  optional: ["text", "text2", "text3"],
+  methods: ["GET", "POST"],
+  path: "/api/maker/textcraft",
+  async execute({ req, res, ...params }) {
+    if (!params.text && !params.text2 && !params.text3) {
+      return res.status(400).json({
+        error: "Setidaknya satu parameter teks (text, text2, atau text3) harus disediakan.",
+      });
+    }
+    try {
+      const maker = new TextCraftImageGenerator();
+      const { data: imageData, contentType } = await maker.generate(params);
+      res.setHeader("Content-Type", contentType);
+      res.setHeader("Content-Disposition", 'inline; filename="generated_image.png"');
+      return res.status(200).send(imageData);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

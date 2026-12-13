@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import ws from "ws";
 const voices = [
   "Airi",
@@ -324,51 +322,52 @@ class HuggingFace {
     return Math.random().toString(36).substring(2);
   }
 }
-async function handler(req, res) {
-  const {
-    type = "blue",
-    text,
-    model = "Airi",
-    speed = 1.2,
-    lang = "japanese",
-    game = null,
-  } = req.method === "GET" ? req.query : req.body;
-  if (!text)
-    return res.status(400).json({
-      success: false,
-      message: "Missing parameters",
-    });
-  try {
-    const hfApi = new HuggingFace();
-    const result =
-      type === "blue"
-        ? await hfApi.blueArchiveVoice({
-            model: model,
-            text: text,
-            speed: speed,
-          })
-        : type === "vits"
-          ? await hfApi.vitsModelVoice({
-              text: text,
-              lang: lang,
-              model: model,
-              game: game,
-            })
-          : null;
-    if (!result)
+export default {
+  name: "tts-v9",
+  aliases: [],
+  description: "Tts V9 (sumber: ori-muchim-bluearchivetts.hf.space)",
+  category: "misc",
+  example: "/api/misc/tts/v9?text=halo",
+  required: ["text"],
+  optional: ["type", "model", "speed", "lang", "game"],
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v9",
+  async execute({ type = "blue", text, model = "Airi", speed = 1.2, lang = "japanese", game = null, req, res }) {
+    if (!text)
       return res.status(400).json({
         success: false,
-        message: "Invalid type specified. Use 'blue' or 'vits'.",
+        message: "Missing parameters",
       });
-    return res.status(200).json({
-      result: typeof result === "object" ? result : result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      const hfApi = new HuggingFace();
+      const result =
+        type === "blue"
+          ? await hfApi.blueArchiveVoice({
+              model: model,
+              text: text,
+              speed: speed,
+            })
+          : type === "vits"
+            ? await hfApi.vitsModelVoice({
+                text: text,
+                lang: lang,
+                model: model,
+                game: game,
+              })
+            : null;
+      if (!result)
+        return res.status(400).json({
+          success: false,
+          message: "Invalid type specified. Use 'blue' or 'vits'.",
+        });
+      return res.status(200).json({
+        result: typeof result === "object" ? result : result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
+  },
+};

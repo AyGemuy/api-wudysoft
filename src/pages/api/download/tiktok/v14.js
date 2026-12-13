@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { parse as cookieParser } from "set-cookie-parser";
 import FakeUserAgent from "fake-useragent";
@@ -70,22 +68,29 @@ class TikTokScraper {
     }
   }
 }
-async function handler(req, res) {
-  const { url: input } = req.method === "GET" ? req.query : req.body;
-  if (!input) {
-    return res.status(400).json({
-      error: "Input url is required",
-    });
-  }
-  try {
-    const tiktokScraper = new TikTokScraper();
-    const result = await tiktokScraper.download(input);
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "tiktok-v14",
+  aliases: [],
+  description: "Tiktok V14 (sumber: tiktok.com)",
+  category: "download",
+  example: "/api/download/tiktok/v14?input=test",
+  required: ["input"],
+  methods: ["GET", "POST"],
+  path: "/api/download/tiktok/v14",
+  async execute({ url: input, req, res }) {
+    if (!input) {
+      return res.status(400).json({
+        error: "Input url is required",
+      });
+    }
+    try {
+      const tiktokScraper = new TikTokScraper();
+      const result = await tiktokScraper.download(input);
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class ArtimatorAI {
@@ -133,37 +131,45 @@ class ArtimatorAI {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { action, ...params } = req.method === "GET" ? req.query : req.body;
-    const artimator = new ArtimatorAI();
-    switch (action) {
-      case "create":
-        console.log("Membuat gambar dengan parameter:", params);
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt is required",
+export default {
+  name: "txt2img-artimator",
+  aliases: [],
+  description: "Txt2img Artimator (sumber: ai-image-generator.artimator.io)",
+  category: "ai",
+  example: "/api/ai/txt2img/artimator",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/artimator",
+  async execute({ req, res }) {
+    try {
+      const { action, ...params } = req.method === "GET" ? req.query : req.body;
+      const artimator = new ArtimatorAI();
+      switch (action) {
+        case "create":
+          console.log("Membuat gambar dengan parameter:", params);
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt is required",
+            });
+          }
+          return res.status(200).json({
+            url: await artimator.create(params),
           });
-        }
-        return res.status(200).json({
-          url: await artimator.create(params),
-        });
-      case "style":
-        console.log("Mengambil daftar style...");
-        return res.status(200).json({
-          styles: await artimator.getStyles(),
-        });
-      default:
-        return res.status(400).json({
-          error: "Action tidak valid",
-        });
+        case "style":
+          console.log("Mengambil daftar style...");
+          return res.status(200).json({
+            styles: await artimator.getStyles(),
+          });
+        default:
+          return res.status(400).json({
+            error: "Action tidak valid",
+          });
+      }
+    } catch (error) {
+      console.error("Error API:", error.message);
+      return res.status(500).json({
+        error: error.message,
+      });
     }
-  } catch (error) {
-    console.error("Error API:", error.message);
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

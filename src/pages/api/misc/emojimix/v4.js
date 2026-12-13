@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class EmojiKitchen {
   constructor() {
@@ -147,24 +145,31 @@ class EmojiKitchen {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.emoji) {
-    return res.status(400).json({
-      error: "Parameter 'emoji' diperlukan",
-    });
-  }
-  const api = new EmojiKitchen();
-  try {
-    const data = await api.gen(params);
-    res.setHeader("Content-Type", data.contentType);
-    return res.status(data.status).send(data.buffer);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "emojimix-v4",
+  aliases: [],
+  description: "Emojimix V4 (sumber: gstatic.com)",
+  category: "misc",
+  example: "/api/misc/emojimix/v4?emoji=test",
+  required: ["emoji"],
+  methods: ["GET", "POST"],
+  path: "/api/misc/emojimix/v4",
+  async execute({ req, res, ...params }) {
+    if (!params.emoji) {
+      return res.status(400).json({
+        error: "Parameter 'emoji' diperlukan",
+      });
+    }
+    const api = new EmojiKitchen();
+    try {
+      const data = await api.gen(params);
+      res.setHeader("Content-Type", data.contentType);
+      return res.status(data.status).send(data.buffer);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

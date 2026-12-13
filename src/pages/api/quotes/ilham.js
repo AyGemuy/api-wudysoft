@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 async function katailham() {
   try {
     const url = "https://raw.githubusercontent.com/orderku/db/main/dbbot/random/katailham.json";
@@ -11,25 +9,33 @@ async function katailham() {
     return [];
   }
 }
-async function handler(req, res) {
-  try {
-    const quotes = await katailham();
-    if (quotes.length > 0) {
-      const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
-      return res.status(200).json({
-        quote: randomQuote.result,
-      });
-    } else {
-      res.status(404).json({
-        error: "No quotes found",
+export default {
+  name: "ilham",
+  aliases: [],
+  description: "Ilham (sumber: raw.githubusercontent.com)",
+  category: "quotes",
+  example: "/api/quotes/ilham",
+  required: [],
+  methods: ["GET"],
+  path: "/api/quotes/ilham",
+  async execute({ req, res }) {
+    try {
+      const quotes = await katailham();
+      if (quotes.length > 0) {
+        const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+        return res.status(200).json({
+          quote: randomQuote.result,
+        });
+      } else {
+        res.status(404).json({
+          error: "No quotes found",
+        });
+      }
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({
+        error: "Internal Server Error",
       });
     }
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

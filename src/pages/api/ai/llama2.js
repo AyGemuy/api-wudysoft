@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { EventSource } from "eventsource";
 class GradioAPI {
@@ -95,8 +93,17 @@ class GradioAPI {
     throw new Error("Failed to join queue");
   }
 }
-async function handler(req, res) {
-  const {
+export default {
+  name: "llama2",
+  aliases: [],
+  description: "Llama2 (sumber: huggingface-projects-llama-2-7b-chat.hf.space)",
+  category: "ai",
+  example: "/api/ai/llama2?prompt=halo",
+  required: ["prompt"],
+  optional: ["type", "maxTokens", "temperature", "topP", "topK", "repetitionPenalty"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/llama2",
+  async execute({
     prompt,
     type = 1,
     maxTokens = 1024,
@@ -104,29 +111,30 @@ async function handler(req, res) {
     topP = 0.9,
     topK = 50,
     repetitionPenalty = 1.2,
-  } = req.method === "GET" ? req.query : req.body;
-  if (!prompt) {
-    return res.status(400).json({
-      error: "Prompt is required",
-    });
-  }
-  const api = new GradioAPI(Number(type));
-  try {
-    const result = await api.process(prompt, {
-      maxTokens: maxTokens,
-      temperature: temperature,
-      topP: topP,
-      topK: topK,
-      repetitionPenalty: repetitionPenalty,
-    });
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    req,
+    res,
+  }) {
+    if (!prompt) {
+      return res.status(400).json({
+        error: "Prompt is required",
+      });
+    }
+    const api = new GradioAPI(Number(type));
+    try {
+      const result = await api.process(prompt, {
+        maxTokens: maxTokens,
+        temperature: temperature,
+        topP: topP,
+        topK: topK,
+        repetitionPenalty: repetitionPenalty,
+      });
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

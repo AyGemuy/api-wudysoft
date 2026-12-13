@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class HeckAI {
   constructor() {
@@ -172,48 +170,57 @@ class HeckAI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi",
-      actions: ["models", "chat"],
-    });
-  }
-  const api = new HeckAI();
-  try {
-    let result;
-    switch (action) {
-      case "models":
-        result = await api.models(params);
-        break;
-      case "chat":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'chat'",
-            example: {
-              action: "chat",
-              prompt: "Hello!",
-            },
-          });
-        }
-        result = await api.chat(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-          valid_actions: ["models", "chat"],
-        });
+export default {
+  name: "heckai",
+  aliases: [],
+  description: "Heckai (sumber: api.heckai.weight-wave.com)",
+  category: "ai",
+  example: "/api/ai/heckai?action=models",
+  required: ["action"],
+  optional: ["prompt"],
+  options: { action: ["models", "chat"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/heckai",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi",
+        actions: ["models", "chat"],
+      });
     }
-    return res.status(200).json(result);
-  } catch (e) {
-    console.error(`[API ERROR] Action '${action}':`, e?.message);
-    return res.status(500).json({
-      status: false,
-      error: e?.message || "Terjadi kesalahan internal pada server",
-      action: action,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new HeckAI();
+    try {
+      let result;
+      switch (action) {
+        case "models":
+          result = await api.models(params);
+          break;
+        case "chat":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'chat'",
+              example: {
+                action: "chat",
+                prompt: "Hello!",
+              },
+            });
+          }
+          result = await api.chat(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+            valid_actions: ["models", "chat"],
+          });
+      }
+      return res.status(200).json(result);
+    } catch (e) {
+      console.error(`[API ERROR] Action '${action}':`, e?.message);
+      return res.status(500).json({
+        status: false,
+        error: e?.message || "Terjadi kesalahan internal pada server",
+        action: action,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { CookieJar } from "tough-cookie";
@@ -160,49 +158,58 @@ class EasyTubeDownloader {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
 }
-async function handler(req, res) {
-  const input = req.method === "GET" ? req.query : req.body;
-  const action = input.action || "download";
-  const params = {
-    ...input,
-  };
-  try {
-    const downloader = new EasyTubeDownloader();
-    let result;
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: `Missing required field: query (required for ${action})`,
+export default {
+  name: "youtube-v56",
+  aliases: [],
+  description: "Youtube V56 (sumber: easytube.pro)",
+  category: "download",
+  example: "/api/download/youtube/v56",
+  required: [],
+  optional: ["action"],
+  options: { action: ["search", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/v56",
+  async execute({ req, res, ...input }) {
+    const action = input.action || "download";
+    const params = {
+      ...input,
+    };
+    try {
+      const downloader = new EasyTubeDownloader();
+      let result;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: `Missing required field: query (required for ${action})`,
+            });
+          }
+          result = await downloader.search({
+            query: params.query,
           });
-        }
-        result = await downloader.search({
-          query: params.query,
-        });
-        break;
-      case "download":
-        if (!params.url) {
-          return res.status(400).json({
-            error: `Missing required field: url (required for ${action})`,
+          break;
+        case "download":
+          if (!params.url) {
+            return res.status(400).json({
+              error: `Missing required field: url (required for ${action})`,
+            });
+          }
+          result = await downloader.download({
+            url: params.url,
+            format: params.format || "mp4",
+            quality: params.quality || "240p",
           });
-        }
-        result = await downloader.download({
-          url: params.url,
-          format: params.format || "mp4",
-          quality: params.quality || "240p",
-        });
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: search | download`,
-        });
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: search | download`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

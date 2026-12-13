@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import CryptoJS from "crypto-js";
 import crypto from "crypto";
@@ -264,44 +262,53 @@ class VisWorld {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required.",
-    });
-  }
-  const client = new VisWorld();
-  try {
-    let response;
-    switch (action) {
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt are required for txt2img.",
-          });
-        }
-        response = await client.txt2img(params);
-        return res.status(200).json(response);
-      case "txt2vid":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt are required for txt2vid.",
-          });
-        }
-        response = await client.txt2vid(params);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Supported actions are 'txt2vid', and 'txt2img'.`,
-        });
+export default {
+  name: "visworld",
+  aliases: [],
+  description: "Visworld (sumber: app.visworld.ai)",
+  category: "ai",
+  example: "/api/ai/visworld?action=txt2img",
+  required: ["action"],
+  optional: ["prompt"],
+  options: { action: ["txt2img", "txt2vid"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/visworld",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action is required.",
+      });
     }
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const client = new VisWorld();
+    try {
+      let response;
+      switch (action) {
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt are required for txt2img.",
+            });
+          }
+          response = await client.txt2img(params);
+          return res.status(200).json(response);
+        case "txt2vid":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt are required for txt2vid.",
+            });
+          }
+          response = await client.txt2vid(params);
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Supported actions are 'txt2vid', and 'txt2img'.`,
+          });
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Gock {
   constructor() {
@@ -61,26 +59,34 @@ class Gock {
     }
   }
 }
-async function handler(req, res) {
-  const { type = "flux", prompt, model } = req.method === "GET" ? req.query : req.body;
-  const gock = new Gock();
-  try {
-    let result;
-    if (type === "flux") {
-      result = await gock.flux(prompt, model);
-    } else if (type === "html") {
-      result = await gock.html(prompt, model);
-    } else {
-      return res.status(400).json({
-        error: "Invalid type specified",
+export default {
+  name: "txt2prompt-gock",
+  aliases: [],
+  description: "Txt2prompt Gock (sumber: ai.gock.net)",
+  category: "ai",
+  example: "/api/ai/txt2prompt/gock",
+  required: [],
+  optional: ["type", "prompt", "model"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2prompt/gock",
+  async execute({ type = "flux", prompt, model, req, res }) {
+    const gock = new Gock();
+    try {
+      let result;
+      if (type === "flux") {
+        result = await gock.flux(prompt, model);
+      } else if (type === "html") {
+        result = await gock.html(prompt, model);
+      } else {
+        return res.status(400).json({
+          error: "Invalid type specified",
+        });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
       });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

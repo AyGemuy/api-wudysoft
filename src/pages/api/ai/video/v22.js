@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { wrapper } from "axios-cookiejar-support";
@@ -7,9 +5,10 @@ import { CookieJar } from "tough-cookie";
 import FormData from "form-data";
 import SpoofHead from "@/lib/spoof-head";
 import * as cfg from "@/config/api";
+import { delay } from "@/utils/time";
 const TEMP_MAIL_API = `https://${cfg.DOMAIN_URL}/api/mails/v13`;
 const BASE_URL = "https://nanobanana.org";
-const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 class NanoBananaSora2 {
   constructor() {
     this.cookieJar = new CookieJar();
@@ -292,44 +291,53 @@ class NanoBananaSora2 {
     };
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required.",
-    });
-  }
-  const api = new NanoBananaSora2();
-  try {
-    let response;
-    switch (action) {
-      case "generate":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt is required for generate.",
-          });
-        }
-        response = await api.generate(params);
-        return res.status(200).json(response);
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "task_id is required for status.",
-          });
-        }
-        response = await api.status(params);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Supported actions are 'generate', and 'status'.`,
-        });
+export default {
+  name: "video-v22",
+  aliases: [],
+  description: "Video V22 (sumber: nanobanana.org)",
+  category: "ai",
+  example: "/api/ai/video/v22?action=generate",
+  required: ["action"],
+  optional: ["prompt", "task_id"],
+  options: { action: ["generate", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/video/v22",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action is required.",
+      });
     }
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new NanoBananaSora2();
+    try {
+      let response;
+      switch (action) {
+        case "generate":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt is required for generate.",
+            });
+          }
+          response = await api.generate(params);
+          return res.status(200).json(response);
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "task_id is required for status.",
+            });
+          }
+          response = await api.status(params);
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Supported actions are 'generate', and 'status'.`,
+          });
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

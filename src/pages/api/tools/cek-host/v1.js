@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class HostingCheck {
   constructor() {
@@ -147,22 +145,29 @@ class HostingCheck {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.domain) {
-    return res.status(400).json({
-      error: "Domain is required",
-    });
-  }
-  const check = new HostingCheck();
-  try {
-    const data = await check.check(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "cek-host-v1",
+  aliases: [],
+  description: "Cek Host V1 (sumber: hosting-checker.net)",
+  category: "tools",
+  example: "/api/tools/cek-host/v1?domain=test",
+  required: ["domain"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/cek-host/v1",
+  async execute({ req, res, ...params }) {
+    if (!params.domain) {
+      return res.status(400).json({
+        error: "Domain is required",
+      });
+    }
+    const check = new HostingCheck();
+    try {
+      const data = await check.check(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

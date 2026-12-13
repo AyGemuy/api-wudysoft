@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 async function ttsModel() {
@@ -396,62 +394,88 @@ async function similarBand(query) {
     );
   }
 }
-async function handler(req, res) {
-  const { action, query } = req.method === "GET" ? req.query : req.body;
-  try {
-    switch (action) {
-      case "cekResi":
-        const resiResult = await cekResi(query);
-        return res.json(resiResult);
-      case "enhanceImg":
-        const enhancedImage = await enhanceImg(query);
-        return res.json(enhancedImage);
-      case "tiktokTts":
-        const ttsResult = await tiktokTts(query);
-        return res.json(ttsResult);
-      case "ttsModel":
-        const ttsModelResult = await ttsModel(query);
-        return res.json(ttsModelResult);
-      case "anime":
-        const animeResult = await anime(query);
-        return res.json(animeResult);
-      case "truthOrDare":
-        const truthOrDareResult = await truthOrDare();
-        return res.json(truthOrDareResult);
-      case "getCerpen":
-        const cerpenResult = await getCerpen();
-        return res.json(cerpenResult);
-      case "getCerpenHorror":
-        const cerpenHorrorResult = await getCerpenHorror();
-        return res.json(cerpenHorrorResult);
-      case "findSongs":
-        const songResult = await findSongs(query);
-        return res.json(songResult);
-      case "igStalk":
-        const igResult = await igStalk(query);
-        return res.json(igResult);
-      case "similarBand":
-        const bandResult = await similarBand(query);
-        return res.json(bandResult);
-      case "otakuDesuSearch":
-        const otakuResult = await otakuDesuSearch(query);
-        return res.json(otakuResult);
-      case "filmApikS":
-        const filmSResult = await filmApikS(query);
-        return res.json(filmSResult);
-      case "filmApikDl":
-        const filmDlResult = await filmApikDl(query);
-        return res.json(filmDlResult);
-      default:
-        return res.status(400).json({
-          error: "Invalid action provided.",
-        });
+export default {
+  name: "tools",
+  aliases: [],
+  description: "Tools (sumber: tiktokvoicegenerator.com)",
+  category: "random",
+  example: "/api/random/tools",
+  required: [],
+  optional: ["action", "query"],
+  options: {
+    action: [
+      "cekResi",
+      "enhanceImg",
+      "tiktokTts",
+      "ttsModel",
+      "anime",
+      "truthOrDare",
+      "getCerpen",
+      "getCerpenHorror",
+      "findSongs",
+      "igStalk",
+      "similarBand",
+      "otakuDesuSearch",
+      "filmApikS",
+      "filmApikDl",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/random/tools",
+  async execute({ action, query, req, res }) {
+    try {
+      switch (action) {
+        case "cekResi":
+          const resiResult = await cekResi(query);
+          return res.json(resiResult);
+        case "enhanceImg":
+          const enhancedImage = await enhanceImg(query);
+          return res.json(enhancedImage);
+        case "tiktokTts":
+          const ttsResult = await tiktokTts(query);
+          return res.json(ttsResult);
+        case "ttsModel":
+          const ttsModelResult = await ttsModel(query);
+          return res.json(ttsModelResult);
+        case "anime":
+          const animeResult = await anime(query);
+          return res.json(animeResult);
+        case "truthOrDare":
+          const truthOrDareResult = await truthOrDare();
+          return res.json(truthOrDareResult);
+        case "getCerpen":
+          const cerpenResult = await getCerpen();
+          return res.json(cerpenResult);
+        case "getCerpenHorror":
+          const cerpenHorrorResult = await getCerpenHorror();
+          return res.json(cerpenHorrorResult);
+        case "findSongs":
+          const songResult = await findSongs(query);
+          return res.json(songResult);
+        case "igStalk":
+          const igResult = await igStalk(query);
+          return res.json(igResult);
+        case "similarBand":
+          const bandResult = await similarBand(query);
+          return res.json(bandResult);
+        case "otakuDesuSearch":
+          const otakuResult = await otakuDesuSearch(query);
+          return res.json(otakuResult);
+        case "filmApikS":
+          const filmSResult = await filmApikS(query);
+          return res.json(filmSResult);
+        case "filmApikDl":
+          const filmDlResult = await filmApikDl(query);
+          return res.json(filmDlResult);
+        default:
+          return res.status(400).json({
+            error: "Invalid action provided.",
+          });
+      }
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
     }
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

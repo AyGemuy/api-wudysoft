@@ -1,10 +1,7 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
-import fetch from "node-fetch";
 import FormData from "form-data";
 import * as cx from "@/lib/encoder";
 import SpoofHead from "@/lib/spoof-head";
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 class DeeVidAPI {
   constructor() {
     this.apiUrl = "https://api.deevid.ai";
@@ -289,75 +286,85 @@ class DeeVidAPI {
     }
   }
 }
-async function handler(req, res) {
-  const startTime = Date.now();
-  console.log("\n========================================");
-  console.log(`[HANDLER] Request diterima: ${req.method} ${req.url}`);
-  console.log(`[HANDLER] Timestamp: ${new Date().toISOString()}`);
-  try {
-    const { action, ...params } = req.method === "GET" ? req.query : req.body;
-    console.log(`[HANDLER] Action: ${action}`);
-    console.log(`[HANDLER] Params:`, JSON.stringify(params, null, 2));
-    if (!action) {
-      console.error("[HANDLER] ✗ Parameter 'action' tidak ditemukan");
-      return res.status(400).json({
-        error: "Parameter 'action' wajib diisi.",
-        availableActions: ["generate", "status"],
-      });
-    }
-    const api = new DeeVidAPI();
-    let response;
-    switch (action) {
-      case "generate":
-        if (!params.image1 || !params.image2) {
-          console.error("[HANDLER] ✗ Parameter image1/image2 tidak lengkap");
-          return res.status(400).json({
-            error: "Parameter 'image1' dan 'image2' wajib untuk generate.",
-          });
-        }
-        console.log("[HANDLER] Menjalankan action: generate");
-        response = await api.generate(params);
-        break;
-      case "status":
-        if (!params.task_id) {
-          console.error("[HANDLER] ✗ Parameter task_id tidak ditemukan");
-          return res.status(400).json({
-            error: "Parameter 'task_id' wajib untuk status.",
-          });
-        }
-        console.log("[HANDLER] Menjalankan action: status");
-        response = await api.status(params);
-        break;
-      default:
-        console.error(`[HANDLER] ✗ Action tidak valid: ${action}`);
+export default {
+  name: "deevid-v2",
+  aliases: [],
+  description: "Deevid V2 (sumber: api.deevid.ai)",
+  category: "ai",
+  example: "/api/ai/deevid/v2",
+  required: [],
+  optional: ["action"],
+  options: { action: ["generate", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/deevid/v2",
+  async execute({ req, res }) {
+    const startTime = Date.now();
+    console.log("\n========================================");
+    console.log(`[HANDLER] Request diterima: ${req.method} ${req.url}`);
+    console.log(`[HANDLER] Timestamp: ${new Date().toISOString()}`);
+    try {
+      const { action, ...params } = req.method === "GET" ? req.query : req.body;
+      console.log(`[HANDLER] Action: ${action}`);
+      console.log(`[HANDLER] Params:`, JSON.stringify(params, null, 2));
+      if (!action) {
+        console.error("[HANDLER] ✗ Parameter 'action' tidak ditemukan");
         return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
+          error: "Parameter 'action' wajib diisi.",
           availableActions: ["generate", "status"],
         });
+      }
+      const api = new DeeVidAPI();
+      let response;
+      switch (action) {
+        case "generate":
+          if (!params.image1 || !params.image2) {
+            console.error("[HANDLER] ✗ Parameter image1/image2 tidak lengkap");
+            return res.status(400).json({
+              error: "Parameter 'image1' dan 'image2' wajib untuk generate.",
+            });
+          }
+          console.log("[HANDLER] Menjalankan action: generate");
+          response = await api.generate(params);
+          break;
+        case "status":
+          if (!params.task_id) {
+            console.error("[HANDLER] ✗ Parameter task_id tidak ditemukan");
+            return res.status(400).json({
+              error: "Parameter 'task_id' wajib untuk status.",
+            });
+          }
+          console.log("[HANDLER] Menjalankan action: status");
+          response = await api.status(params);
+          break;
+        default:
+          console.error(`[HANDLER] ✗ Action tidak valid: ${action}`);
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+            availableActions: ["generate", "status"],
+          });
+      }
+      const duration = Date.now() - startTime;
+      console.log(`[HANDLER] ✓ Request berhasil diproses dalam ${duration}ms`);
+      console.log("[HANDLER] Response:", JSON.stringify(response, null, 2));
+      console.log("========================================\n");
+      return res.status(200).json({
+        success: true,
+        data: response,
+        duration: `${duration}ms`,
+      });
+    } catch (error) {
+      const duration = Date.now() - startTime;
+      console.error("\n[HANDLER] ✗✗✗ FATAL ERROR ✗✗✗");
+      console.error(`[HANDLER] Action: ${req.body?.action || req.query?.action}`);
+      console.error(`[HANDLER] Error: ${error.message}`);
+      console.error(`[HANDLER] Stack: ${error.stack}`);
+      console.error(`[HANDLER] Duration: ${duration}ms`);
+      console.error("========================================\n");
+      return res.status(500).json({
+        success: false,
+        error: error.message || "Terjadi kesalahan internal.",
+        duration: `${duration}ms`,
+      });
     }
-    const duration = Date.now() - startTime;
-    console.log(`[HANDLER] ✓ Request berhasil diproses dalam ${duration}ms`);
-    console.log("[HANDLER] Response:", JSON.stringify(response, null, 2));
-    console.log("========================================\n");
-    return res.status(200).json({
-      success: true,
-      data: response,
-      duration: `${duration}ms`,
-    });
-  } catch (error) {
-    const duration = Date.now() - startTime;
-    console.error("\n[HANDLER] ✗✗✗ FATAL ERROR ✗✗✗");
-    console.error(`[HANDLER] Action: ${req.body?.action || req.query?.action}`);
-    console.error(`[HANDLER] Error: ${error.message}`);
-    console.error(`[HANDLER] Stack: ${error.stack}`);
-    console.error(`[HANDLER] Duration: ${duration}ms`);
-    console.error("========================================\n");
-    return res.status(500).json({
-      success: false,
-      error: error.message || "Terjadi kesalahan internal.",
-      duration: `${duration}ms`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

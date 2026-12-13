@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData } from "formdata-node";
+import { FormData } from "@/utils/form";
 import { randomBytes } from "crypto";
 import SpoofHead from "@/lib/spoof-head";
 class ImageProcessor {
@@ -144,40 +142,48 @@ class ImageProcessor {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "colorizer | caricature",
-      },
-    });
-  }
-  const processor = new ImageProcessor("https://photoai.imglarger.com");
-  try {
-    let result;
-    switch (action) {
-      case "colorizer":
-        result = await processor.colorizer(params);
-        break;
-      case "caricature":
-        result = await processor.caricature(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: colorizer | caricature`,
-        });
+export default {
+  name: "image-imglarger",
+  aliases: [],
+  description: "Image Imglarger (sumber: photoai.imglarger.com)",
+  category: "ai",
+  example: "/api/ai/image/imglarger?action=colorizer",
+  required: ["action"],
+  options: { action: ["colorizer", "caricature"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/image/imglarger",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "colorizer | caricature",
+        },
+      });
     }
-    return res.status(200).json({
-      success: true,
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const processor = new ImageProcessor("https://photoai.imglarger.com");
+    try {
+      let result;
+      switch (action) {
+        case "colorizer":
+          result = await processor.colorizer(params);
+          break;
+        case "caricature":
+          result = await processor.caricature(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: colorizer | caricature`,
+          });
+      }
+      return res.status(200).json({
+        success: true,
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

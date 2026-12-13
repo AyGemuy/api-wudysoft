@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import canvafy from "canvafy";
 import * as cfg from "@/config/api";
 class WelcomeImageGenerator {
@@ -72,23 +70,31 @@ class WelcomeImageGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const welcomeGenerator = new WelcomeImageGenerator();
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    const config = {
-      ...welcomeGenerator.defaultConfig,
-      ...params,
-    };
-    const validatedConfig = welcomeGenerator.validateInputs(config);
-    const welcomeImage = await welcomeGenerator.generateWelcomeImage(validatedConfig);
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(welcomeImage);
-  } catch (error) {
-    return res.status(400).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "canvafy-welcomer",
+  aliases: [],
+  description: "Endpoint Canvafy Welcomer",
+  category: "canvas",
+  example: "/api/canvas/canvafy/welcomer",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/canvas/canvafy/welcomer",
+  async execute({ req, res }) {
+    const welcomeGenerator = new WelcomeImageGenerator();
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      const config = {
+        ...welcomeGenerator.defaultConfig,
+        ...params,
+      };
+      const validatedConfig = welcomeGenerator.validateInputs(config);
+      const welcomeImage = await welcomeGenerator.generateWelcomeImage(validatedConfig);
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(welcomeImage);
+    } catch (error) {
+      return res.status(400).json({
+        error: error.message,
+      });
+    }
+  },
+};

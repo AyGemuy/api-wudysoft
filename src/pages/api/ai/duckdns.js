@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class DuckDns {
   constructor() {
@@ -24,24 +22,32 @@ class DuckDns {
     return response.data;
   }
 }
-async function handler(req, res) {
-  const inputData = req.method === "POST" ? req.body : req.query;
-  const duckDns = new DuckDns();
-  try {
-    const payload = duckDns.createPayload(inputData);
-    const data = await duckDns.sendRequest(payload);
-    const delTag = (teks) => (teks.startsWith("<p>") && teks.endsWith("</p>") ? teks.slice(3, -4) : teks);
-    return res.status(200).json({
-      success: true,
-      result: delTag(data?.message) || "",
-      id: data?.chatId || "",
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: "Failed to process the request",
-      details: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "duckdns",
+  aliases: [],
+  description: "Duckdns (sumber: chatbot-prototype.duckdns.org)",
+  category: "ai",
+  example: "/api/ai/duckdns",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/duckdns",
+  async execute({ req, res }) {
+    const inputData = req.method === "POST" ? req.body : req.query;
+    const duckDns = new DuckDns();
+    try {
+      const payload = duckDns.createPayload(inputData);
+      const data = await duckDns.sendRequest(payload);
+      const delTag = (teks) => (teks.startsWith("<p>") && teks.endsWith("</p>") ? teks.slice(3, -4) : teks);
+      return res.status(200).json({
+        success: true,
+        result: delTag(data?.message) || "",
+        id: data?.chatId || "",
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: "Failed to process the request",
+        details: error.message,
+      });
+    }
+  },
+};

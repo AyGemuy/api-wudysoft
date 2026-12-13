@@ -22,6 +22,10 @@ const api = {
   },
 
   // Domain & URL publik
+  // Identitas yang dikirim di header SEMUA respons API (X-Author, X-Msg). Ubah di sini.
+  AUTHOR: "Wudysoft",
+  MSG: "Gunakan dengan bijak. Dokumentasi: https://wudysoft.my.id/docs",
+
   DOMAIN_URL: site.DOMAIN_URL,
   DOMAIN_KOYEB: "wudysoft.koyeb.app",
   DOMAIN_VERCEL: "koyeb-api-ebon.vercel.app",
@@ -81,6 +85,8 @@ const {
   SONIVA_KEY,
   SUNOAPI_KEY,
   RAPIDAPI_KEY,
+  AUTHOR,
+  MSG,
 } = api;
 
 export {
@@ -103,4 +109,6 @@ export {
   SONIVA_KEY,
   SUNOAPI_KEY,
   RAPIDAPI_KEY,
+  AUTHOR,
+  MSG,
 };

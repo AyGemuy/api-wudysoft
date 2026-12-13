@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData } from "formdata-node";
+import { FormData } from "@/utils/form";
 import { randomUUID } from "crypto";
 import * as cheerio from "cheerio";
 class BarcodeRecognizer {
@@ -73,29 +71,37 @@ class BarcodeRecognizer {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { url } = req.method === "GET" ? req.query : req.body;
-    if (!url) {
-      return res.status(400).json({
-        error: "Missing URL parameter",
+export default {
+  name: "scanqr-v1",
+  aliases: [],
+  description: "Scanqr V1 (sumber: api.products.aspose.app)",
+  category: "tools",
+  example: "/api/tools/scanqr/v1",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/tools/scanqr/v1",
+  async execute({ req, res }) {
+    try {
+      const { url } = req.method === "GET" ? req.query : req.body;
+      if (!url) {
+        return res.status(400).json({
+          error: "Missing URL parameter",
+        });
+      }
+      const barcodeRecognizer = new BarcodeRecognizer();
+      const result = await barcodeRecognizer.recognizeBarcode(url);
+      if (result.error) {
+        return res.status(500).json({
+          error: result.error,
+        });
+      }
+      return res.status(200).json({
+        result: result,
       });
-    }
-    const barcodeRecognizer = new BarcodeRecognizer();
-    const result = await barcodeRecognizer.recognizeBarcode(url);
-    if (result.error) {
+    } catch (error) {
       return res.status(500).json({
-        error: result.error,
+        error: error.message || "Internal Server Error",
       });
     }
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

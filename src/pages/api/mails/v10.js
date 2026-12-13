@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as crypto from "crypto";
 class TempMailAPI {
@@ -63,55 +61,64 @@ class TempMailAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const tempMail = new TempMailAPI();
-  try {
-    switch (action) {
-      case "create":
-        try {
-          const newData = await tempMail.create();
-          return res.status(200).json(newData);
-        } catch (error) {
-          return res.status(500).json({
-            error: "Gagal membuat email.",
-          });
-        }
-      case "message":
-        if (!params.email) {
+export default {
+  name: "v10",
+  aliases: [],
+  description: "V10 (sumber: best-temp-mail.com)",
+  category: "mails",
+  example: "/api/mails/v10",
+  required: [],
+  optional: ["action", "email", "id", "update_tag"],
+  options: { action: ["create", "message"] },
+  methods: ["GET", "POST"],
+  path: "/api/mails/v10",
+  async execute({ action, req, res, ...params }) {
+    const tempMail = new TempMailAPI();
+    try {
+      switch (action) {
+        case "create":
+          try {
+            const newData = await tempMail.create();
+            return res.status(200).json(newData);
+          } catch (error) {
+            return res.status(500).json({
+              error: "Gagal membuat email.",
+            });
+          }
+        case "message":
+          if (!params.email) {
+            return res.status(400).json({
+              error:
+                "Paramenter 'email' hilang. Contoh: { email: 'ce7d174b-0652-458b-9bd8-c42ebf80eda2@emailhook.site' }",
+            });
+          }
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Paramenter 'id' hilang. Contoh: { email: 'ce7d174b-0652-458b-9bd8-c42ebf80eda2' }",
+            });
+          }
+          if (!params.update_tag) {
+            return res.status(400).json({
+              error: "Paramenter 'update_tag' hilang. Contoh: { email: 'ce7d174b-0652-458b-9bd8-c42ebf80eda2' }",
+            });
+          }
+          try {
+            const messages = await tempMail.message(params);
+            return res.status(200).json(messages);
+          } catch (error) {
+            return res.status(500).json({
+              error: "Gagal mengambil pesan.",
+            });
+          }
+        default:
           return res.status(400).json({
-            error:
-              "Paramenter 'email' hilang. Contoh: { email: 'ce7d174b-0652-458b-9bd8-c42ebf80eda2@emailhook.site' }",
+            error: "Tindakan tidak valid. Gunakan 'create', atau 'message'.",
           });
-        }
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Paramenter 'id' hilang. Contoh: { email: 'ce7d174b-0652-458b-9bd8-c42ebf80eda2' }",
-          });
-        }
-        if (!params.update_tag) {
-          return res.status(400).json({
-            error: "Paramenter 'update_tag' hilang. Contoh: { email: 'ce7d174b-0652-458b-9bd8-c42ebf80eda2' }",
-          });
-        }
-        try {
-          const messages = await tempMail.message(params);
-          return res.status(200).json(messages);
-        } catch (error) {
-          return res.status(500).json({
-            error: "Gagal mengambil pesan.",
-          });
-        }
-      default:
-        return res.status(400).json({
-          error: "Tindakan tidak valid. Gunakan 'create', atau 'message'.",
-        });
+      }
+    } catch (error) {
+      return res.status(500).json({
+        error: "Kesalahan Server Internal",
+      });
     }
-  } catch (error) {
-    return res.status(500).json({
-      error: "Kesalahan Server Internal",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

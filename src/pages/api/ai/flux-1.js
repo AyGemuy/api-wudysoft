@@ -1,12 +1,11 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
-const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+import { delay } from "@/utils/time";
+
 class Flux {
   constructor() {
     console.log("Proses: Inisialisasi Flux Client...");
@@ -212,24 +211,32 @@ class Flux {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "Prompt are required",
-    });
-  }
-  try {
-    const flux = new Flux();
-    const response = await flux.generate(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error("API Error:", error);
-    const errorMessage = error.response?.data?.error || error.message || "Internal Server Error";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "flux-1",
+  aliases: [],
+  description: "Flux 1 (sumber: flux-1.net)",
+  category: "ai",
+  example: "/api/ai/flux-1?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  auth: true,
+  path: "/api/ai/flux-1",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "Prompt are required",
+      });
+    }
+    try {
+      const flux = new Flux();
+      const response = await flux.generate(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error("API Error:", error);
+      const errorMessage = error.response?.data?.error || error.message || "Internal Server Error";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

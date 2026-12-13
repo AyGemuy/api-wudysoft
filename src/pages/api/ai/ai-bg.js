@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class AIService {
@@ -65,40 +63,47 @@ class AIService {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const { prompt, mode = "chat" } = params;
-  if (!prompt) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'prompt' diperlukan",
-    });
-  }
-  const api = new AIService();
-  try {
-    const result = await api.gen({
-      mode: mode,
-      prompt: prompt,
-      ...params,
-    });
-    if (!result) {
-      throw new Error("Gagal mendapatkan respon dari AI service");
+export default {
+  name: "ai-bg",
+  aliases: [],
+  description: "Ai Bg (sumber: us-central1-ai-bg-remover-android.cloudfunctions.net)",
+  category: "ai",
+  example: "/api/ai/ai-bg?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/ai-bg",
+  async execute({ req, res, ...params }) {
+    const { prompt, mode = "chat" } = params;
+    if (!prompt) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'prompt' diperlukan",
+      });
     }
-    if (mode === "image" && result.buffer) {
-      res.setHeader("Content-Type", result.contentType);
-      return res.status(200).send(result.buffer);
+    const api = new AIService();
+    try {
+      const result = await api.gen({
+        mode: mode,
+        prompt: prompt,
+        ...params,
+      });
+      if (!result) {
+        throw new Error("Gagal mendapatkan respon dari AI service");
+      }
+      if (mode === "image" && result.buffer) {
+        res.setHeader("Content-Type", result.contentType);
+        return res.status(200).send(result.buffer);
+      }
+      return res.status(200).json({
+        status: true,
+        ...result,
+      });
+    } catch (error) {
+      console.error("[API_ERROR]", error.message);
+      return res.status(500).json({
+        status: false,
+        error: error.message || "Terjadi kesalahan internal pada server",
+      });
     }
-    return res.status(200).json({
-      status: true,
-      ...result,
-    });
-  } catch (error) {
-    console.error("[API_ERROR]", error.message);
-    return res.status(500).json({
-      status: false,
-      error: error.message || "Terjadi kesalahan internal pada server",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

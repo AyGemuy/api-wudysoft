@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class Sindonews {
@@ -71,17 +69,24 @@ class Sindonews {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const scraper = new Sindonews();
-  try {
-    const data = await scraper.getNews(params);
-    return res.status(200).json(data);
-  } catch (err) {
-    res.status(500).json({
-      error: err.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "sindo",
+  aliases: [],
+  description: "Sindo (sumber: nasional.sindonews.com)",
+  category: "news",
+  example: "/api/news/sindo",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/news/sindo",
+  async execute({ req, res, ...params }) {
+    const scraper = new Sindonews();
+    try {
+      const data = await scraper.getNews(params);
+      return res.status(200).json(data);
+    } catch (err) {
+      res.status(500).json({
+        error: err.message,
+      });
+    }
+  },
+};

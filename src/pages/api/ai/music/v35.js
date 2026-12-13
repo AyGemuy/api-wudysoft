@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import ApiKey from "@/config/api-key";
 class ApiMusicClient {
   constructor(cfg = {}) {
@@ -137,46 +135,55 @@ class ApiMusicClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Paramenter 'action' wajib diisi.",
-    });
-  }
-  const api = new ApiMusicClient();
-  try {
-    let result;
-    switch (action) {
-      case "generate":
-        if (!params.prompt && !params.lyrics) {
-          return res.status(400).json({
-            error: "Paramenter 'prompt', atau 'lyrics' wajib diisi.",
-          });
-        }
-        result = await api.generate(params);
-        break;
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "Paramenter 'task_id' wajib diisi.",
-          });
-        }
-        result = await api.status(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Gunakan: generate, status.`,
-        });
+export default {
+  name: "music-v35",
+  aliases: [],
+  description: "Music V35 (sumber: api.runpod.ai)",
+  category: "ai",
+  example: "/api/ai/music/v35?action=generate",
+  required: ["action"],
+  optional: ["prompt", "lyrics", "task_id"],
+  options: { action: ["generate", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/v35",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Paramenter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error(`[ERROR] Action '${action}':`, error.message);
-    return res.status(500).json({
-      success: false,
-      error: error.message || "Terjadi kesalahan internal.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new ApiMusicClient();
+    try {
+      let result;
+      switch (action) {
+        case "generate":
+          if (!params.prompt && !params.lyrics) {
+            return res.status(400).json({
+              error: "Paramenter 'prompt', atau 'lyrics' wajib diisi.",
+            });
+          }
+          result = await api.generate(params);
+          break;
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "Paramenter 'task_id' wajib diisi.",
+            });
+          }
+          result = await api.status(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Gunakan: generate, status.`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error(`[ERROR] Action '${action}':`, error.message);
+      return res.status(500).json({
+        success: false,
+        error: error.message || "Terjadi kesalahan internal.",
+      });
+    }
+  },
+};

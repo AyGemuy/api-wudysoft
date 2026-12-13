@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import { EventSource } from "eventsource";
@@ -231,37 +229,45 @@ class PhotokitAI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const image = params.image || params.imageUrl;
-  const prompt = params.prompt;
-  if (!image || !prompt) {
-    return res.status(400).json({
-      error: "Parameter 'image' (atau 'imageUrl') dan 'prompt' diperlukan.",
-    });
-  }
-  const api = new PhotokitAI();
-  try {
-    const data = await api.generate({
-      image: image,
-      prompt: prompt,
-      strength: params.strength ? Number(params.strength) : 1,
-      use_cutout: params.use_cutout !== "false" && params.use_cutout !== false,
-      seed: params.seed || null,
-    });
-    if (data.status && data.buffer) {
-      res.setHeader("Content-Type", data.contentType || "image/jpeg");
-      return res.status(200).send(data.buffer);
+export default {
+  name: "photokit",
+  aliases: [],
+  description: "Photokit (sumber: photokit.com)",
+  category: "tools",
+  example: "/api/tools/photokit?image=test&prompt=halo",
+  required: ["image", "prompt"],
+  optional: ["imageUrl", "strength", "use_cutout", "seed"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/photokit",
+  async execute({ req, res, ...params }) {
+    const image = params.image || params.imageUrl;
+    const prompt = params.prompt;
+    if (!image || !prompt) {
+      return res.status(400).json({
+        error: "Parameter 'image' (atau 'imageUrl') dan 'prompt' diperlukan.",
+      });
     }
-    return res.status(500).json({
-      error: data.error || "Gagal memproses gambar melalui Photokit AI.",
-    });
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses permintaan.";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new PhotokitAI();
+    try {
+      const data = await api.generate({
+        image: image,
+        prompt: prompt,
+        strength: params.strength ? Number(params.strength) : 1,
+        use_cutout: params.use_cutout !== "false" && params.use_cutout !== false,
+        seed: params.seed || null,
+      });
+      if (data.status && data.buffer) {
+        res.setHeader("Content-Type", data.contentType || "image/jpeg");
+        return res.status(200).send(data.buffer);
+      }
+      return res.status(500).json({
+        error: data.error || "Gagal memproses gambar melalui Photokit AI.",
+      });
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses permintaan.";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

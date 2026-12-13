@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import CryptoJS from "crypto-js";
 import Qs from "qs";
@@ -733,52 +731,61 @@ class GoHIAAIAPI {
     });
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "chat | search",
-      },
-    });
-  }
-  const client = new GoHIAAIAPI();
-  try {
-    let result;
-    switch (action) {
-      case "chat":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required field: prompt (required for ${action})`,
-          });
-        }
-        result = await client[action](params);
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: `Missing required field: query (required for ${action})`,
-          });
-        }
-        result = await client[action](params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: chat | search`,
-        });
+export default {
+  name: "gohiai",
+  aliases: [],
+  description: "Gohiai (sumber: api.gohiai.com)",
+  category: "ai",
+  example: "/api/ai/gohiai?action=chat",
+  required: ["action"],
+  optional: ["prompt", "query"],
+  options: { action: ["chat", "search"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/gohiai",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "chat | search",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("Handler error:", error);
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  } finally {
-    console.log("\n--- Main Execution Finished ---");
-    client.closeWebSocket();
-    console.log("WebSocket connection closure sequence initiated.");
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const client = new GoHIAAIAPI();
+    try {
+      let result;
+      switch (action) {
+        case "chat":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field: prompt (required for ${action})`,
+            });
+          }
+          result = await client[action](params);
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: `Missing required field: query (required for ${action})`,
+            });
+          }
+          result = await client[action](params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: chat | search`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("Handler error:", error);
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    } finally {
+      console.log("\n--- Main Execution Finished ---");
+      client.closeWebSocket();
+      console.log("WebSocket connection closure sequence initiated.");
+    }
+  },
+};

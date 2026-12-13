@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 class KomeTranscript {
   constructor(url, format) {
     this.videoId = this.extractVideoId(url) || "5C7t4dpL3ck";
@@ -34,23 +32,31 @@ class KomeTranscript {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { url, format = "true" } = req.method === "GET" ? req.query : req.body;
-    if (!url)
-      return res.status(400).json({
-        message: "No url provided",
+export default {
+  name: "transcript-yt-v1",
+  aliases: [],
+  description: "Transcript Yt V1 (sumber: api.kome.ai)",
+  category: "tools",
+  example: "/api/tools/transcript/yt/v1",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/tools/transcript/yt/v1",
+  async execute({ req, res }) {
+    try {
+      const { url, format = "true" } = req.method === "GET" ? req.query : req.body;
+      if (!url)
+        return res.status(400).json({
+          message: "No url provided",
+        });
+      const kome = new KomeTranscript(url, format);
+      const result = await kome.fetchTranscript();
+      return res.status(200).json({
+        result: result,
       });
-    const kome = new KomeTranscript(url, format);
-    const result = await kome.fetchTranscript();
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

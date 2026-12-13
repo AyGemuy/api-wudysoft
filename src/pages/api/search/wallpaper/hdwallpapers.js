@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class HDWallpapersIN {
@@ -312,71 +310,80 @@ class HDWallpapersIN {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-    });
-  }
-  const scraper = new HDWallpapersIN();
-  try {
-    let response;
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-          });
-        }
-        const searchParams = {
-          limit: 20,
-          detail: true,
-          download: true,
-          ...params,
-        };
-        response = await scraper.search(searchParams);
-        break;
-      case "latest":
-        const latestParams = {
-          limit: 20,
-          detail: true,
-          download: true,
-          ...params,
-        };
-        response = await scraper.latest(latestParams);
-        break;
-      case "detail":
-        if (!params.url) {
-          return res.status(400).json({
-            error: "Parameter 'url' wajib diisi untuk action 'detail'.",
-          });
-        }
-        response = await scraper.detail(params);
-        break;
-      case "download":
-        if (!params.url) {
-          return res.status(400).json({
-            error: "Parameter 'url' wajib diisi untuk action 'download'.",
-          });
-        }
-        response = await scraper.download(params);
-        break;
-      case "categories":
-        response = await scraper.getCategories();
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'search', 'latest', 'detail', 'download', 'categories'.`,
-        });
+export default {
+  name: "wallpaper-hdwallpapers",
+  aliases: [],
+  description: "Wallpaper Hdwallpapers (sumber: hdwallpapers.in)",
+  category: "search",
+  example: "/api/search/wallpaper/hdwallpapers?action=search",
+  required: ["action"],
+  optional: ["query", "url"],
+  options: { action: ["search", "latest", "detail", "download", "categories"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/wallpaper/hdwallpapers",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const scraper = new HDWallpapersIN();
+    try {
+      let response;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+            });
+          }
+          const searchParams = {
+            limit: 20,
+            detail: true,
+            download: true,
+            ...params,
+          };
+          response = await scraper.search(searchParams);
+          break;
+        case "latest":
+          const latestParams = {
+            limit: 20,
+            detail: true,
+            download: true,
+            ...params,
+          };
+          response = await scraper.latest(latestParams);
+          break;
+        case "detail":
+          if (!params.url) {
+            return res.status(400).json({
+              error: "Parameter 'url' wajib diisi untuk action 'detail'.",
+            });
+          }
+          response = await scraper.detail(params);
+          break;
+        case "download":
+          if (!params.url) {
+            return res.status(400).json({
+              error: "Parameter 'url' wajib diisi untuk action 'download'.",
+            });
+          }
+          response = await scraper.download(params);
+          break;
+        case "categories":
+          response = await scraper.getCategories();
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'search', 'latest', 'detail', 'download', 'categories'.`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

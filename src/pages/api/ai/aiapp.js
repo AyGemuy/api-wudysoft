@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { randomUUID as uuidv4 } from "node:crypto";
 class AiAppAI {
@@ -799,69 +797,77 @@ class AiAppAI {
     }
   }
 }
-async function handler(req, res) {
-  console.log(`[Handler] Received API Request: ${req.method}`);
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    const { state: stateB64, prompt, mode, ...rest } = params;
-    if (!prompt) {
-      console.warn("[Handler] Rejected: Missing 'prompt' in request parameters.");
-      return res.status(400).json({
-        status: false,
-        error: "Parameter 'prompt' is required.",
-      });
-    }
-    if (mode && mode !== "chat" && mode !== "image") {
-      console.warn(`[Handler] Rejected: Invalid mode provided [${mode}]`);
-      return res.status(400).json({
-        status: false,
-        error: `Invalid mode: '${mode}'. Available modes are 'chat' or 'image'.`,
-      });
-    }
-    const targetMode = mode || (rest.modelId ? "image" : "chat");
-    const api = new AiAppAI();
-    switch (targetMode) {
-      case "image": {
-        console.log("[Handler] Routing to Mode ──> [image]");
-        const result = await api.generate({
-          state: stateB64,
-          mode: "image",
-          prompt: prompt,
-          ...rest,
-        });
-        if (!result.status) {
-          return res.status(500).json({
-            status: false,
-            error: result.error,
-          });
-        }
-        res.setHeader("Content-Type", result.contentType);
-        return res.status(200).send(result.buffer);
-      }
-      case "chat": {
-        console.log("[Handler] Routing to Mode ──> [chat]");
-        const result = await api.generate({
-          state: stateB64,
-          mode: "chat",
-          prompt: prompt,
-          ...rest,
-        });
-        return res.status(200).json(result);
-      }
-      default:
-        console.warn("[Handler] Rejected: Unknown execution mode.");
+export default {
+  name: "aiapp",
+  aliases: [],
+  description: "Aiapp (sumber: api.adapty.io)",
+  category: "ai",
+  example: "/api/ai/aiapp",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/aiapp",
+  async execute({ req, res }) {
+    console.log(`[Handler] Received API Request: ${req.method}`);
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      const { state: stateB64, prompt, mode, ...rest } = params;
+      if (!prompt) {
+        console.warn("[Handler] Rejected: Missing 'prompt' in request parameters.");
         return res.status(400).json({
           status: false,
-          error: "Unsupported operation mode.",
+          error: "Parameter 'prompt' is required.",
         });
+      }
+      if (mode && mode !== "chat" && mode !== "image") {
+        console.warn(`[Handler] Rejected: Invalid mode provided [${mode}]`);
+        return res.status(400).json({
+          status: false,
+          error: `Invalid mode: '${mode}'. Available modes are 'chat' or 'image'.`,
+        });
+      }
+      const targetMode = mode || (rest.modelId ? "image" : "chat");
+      const api = new AiAppAI();
+      switch (targetMode) {
+        case "image": {
+          console.log("[Handler] Routing to Mode ──> [image]");
+          const result = await api.generate({
+            state: stateB64,
+            mode: "image",
+            prompt: prompt,
+            ...rest,
+          });
+          if (!result.status) {
+            return res.status(500).json({
+              status: false,
+              error: result.error,
+            });
+          }
+          res.setHeader("Content-Type", result.contentType);
+          return res.status(200).send(result.buffer);
+        }
+        case "chat": {
+          console.log("[Handler] Routing to Mode ──> [chat]");
+          const result = await api.generate({
+            state: stateB64,
+            mode: "chat",
+            prompt: prompt,
+            ...rest,
+          });
+          return res.status(200).json(result);
+        }
+        default:
+          console.warn("[Handler] Rejected: Unknown execution mode.");
+          return res.status(400).json({
+            status: false,
+            error: "Unsupported operation mode.",
+          });
+      }
+    } catch (err) {
+      console.error("[Handler] Critical runtime crash caught inside lambda endpoint:", err.message);
+      return res.status(500).json({
+        status: false,
+        error: err.message,
+      });
     }
-  } catch (err) {
-    console.error("[Handler] Critical runtime crash caught inside lambda endpoint:", err.message);
-    return res.status(500).json({
-      status: false,
-      error: err.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

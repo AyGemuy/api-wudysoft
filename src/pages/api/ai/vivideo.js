@@ -1,7 +1,6 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
+import { wait } from "@/utils/time";
 const FB_KEY = "AIzaSyD-G_qE6gjWRepHkaHWzb_uULrBDEYLvpk";
 const MAIL = `https://${cfg.DOMAIN_URL}/api/mails/v27`;
 const API = "https://api.vivideo.ai";
@@ -18,7 +17,7 @@ const H_API = {
   referer: "https://app.vivideo.ai/",
 };
 const log = (...a) => console.log("[vivideo]", ...a);
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
 async function b64(input) {
   try {
     if (Buffer.isBuffer(input)) {
@@ -248,23 +247,30 @@ class Vivideo {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "Parameter 'prompt' diperlukan",
-    });
-  }
-  const api = new Vivideo();
-  try {
-    const data = await api.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "vivideo",
+  aliases: [],
+  description: "Vivideo (sumber: api.vivideo.ai)",
+  category: "ai",
+  example: "/api/ai/vivideo?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/vivideo",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "Parameter 'prompt' diperlukan",
+      });
+    }
+    const api = new Vivideo();
+    try {
+      const data = await api.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

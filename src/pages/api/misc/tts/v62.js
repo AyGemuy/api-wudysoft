@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class BotnoiVoice {
@@ -549,101 +547,109 @@ class BotnoiVoice {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const rawData = req.method === "GET" ? req.query : req.body || {};
-    const { action, ...params } = typeof rawData === "string" ? JSON.parse(rawData) : rawData;
-    const validActions = ["create", "generate", "voice_list", "voices", "voice"];
-    if (!action) {
-      return res.status(400).json({
-        status: false,
-        error: "Parameter 'action' wajib diisi.",
-        available_actions: ["create", "generate", "voice_list", "voices"],
-        usage: {
-          method: "GET / POST",
-          examples: [
-            "/?action=create&text=สวัสดีครับ&speaker=8",
-            "/?action=create&text=Halo+dunia&speaker=4&lang=th&ver=v2",
-            "/?action=voice_list&lang=th",
-            "/?action=voices&type=clone&search=ครู",
-          ],
-        },
-      });
-    }
-    if (!validActions.includes(action.toLowerCase())) {
-      return res.status(400).json({
-        status: false,
-        error: `Action tidak valid: "${action}".`,
-        valid_actions: ["create", "generate", "voice_list", "voices"],
-      });
-    }
-    const api = new BotnoiVoice();
-    let response;
-    const state = params.state || req.headers?.["x-botnoi-state"] || null;
-    switch (action.toLowerCase()) {
-      case "create":
-      case "generate": {
-        const text_input = params.text || params.prompt || "";
-        if (!text_input || !String(text_input).trim()) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'text' wajib diisi untuk action 'create'.",
+export default {
+  name: "tts-v62",
+  aliases: [],
+  description: "Tts V62 (sumber: api-voice.botnoi.ai)",
+  category: "misc",
+  example: "/api/misc/tts/v62",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v62",
+  async execute({ req, res }) {
+    try {
+      const rawData = req.method === "GET" ? req.query : req.body || {};
+      const { action, ...params } = typeof rawData === "string" ? JSON.parse(rawData) : rawData;
+      const validActions = ["create", "generate", "voice_list", "voices", "voice"];
+      if (!action) {
+        return res.status(400).json({
+          status: false,
+          error: "Parameter 'action' wajib diisi.",
+          available_actions: ["create", "generate", "voice_list", "voices"],
+          usage: {
+            method: "GET / POST",
+            examples: [
+              "/?action=create&text=สวัสดีครับ&speaker=8",
+              "/?action=create&text=Halo+dunia&speaker=4&lang=th&ver=v2",
+              "/?action=voice_list&lang=th",
+              "/?action=voices&type=clone&search=ครู",
+            ],
+          },
+        });
+      }
+      if (!validActions.includes(action.toLowerCase())) {
+        return res.status(400).json({
+          status: false,
+          error: `Action tidak valid: "${action}".`,
+          valid_actions: ["create", "generate", "voice_list", "voices"],
+        });
+      }
+      const api = new BotnoiVoice();
+      let response;
+      const state = params.state || req.headers?.["x-botnoi-state"] || null;
+      switch (action.toLowerCase()) {
+        case "create":
+        case "generate": {
+          const text_input = params.text || params.prompt || "";
+          if (!text_input || !String(text_input).trim()) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'text' wajib diisi untuk action 'create'.",
+            });
+          }
+          response = await api.generate({
+            state: state,
+            text: String(text_input).trim(),
+            speaker: params.speaker || params.voice || "8",
+            version: params.version || params.ver || "v2",
+            volume: params.volume !== undefined ? Number(params.volume) : 1,
+            speed: params.speed !== undefined ? Number(params.speed) : 1,
+            type_media: params.type_media || params.format || "mp3",
+            save_file: params.save_file !== undefined ? String(params.save_file) : "True",
+            language: params.language || params.lang || "th",
+            gender: params.gender,
+            age: params.age,
+            pitch: params.pitch,
+            style: params.style,
+            ...params,
           });
+          break;
         }
-        response = await api.generate({
-          state: state,
-          text: String(text_input).trim(),
-          speaker: params.speaker || params.voice || "8",
-          version: params.version || params.ver || "v2",
-          volume: params.volume !== undefined ? Number(params.volume) : 1,
-          speed: params.speed !== undefined ? Number(params.speed) : 1,
-          type_media: params.type_media || params.format || "mp3",
-          save_file: params.save_file !== undefined ? String(params.save_file) : "True",
-          language: params.language || params.lang || "th",
-          gender: params.gender,
-          age: params.age,
-          pitch: params.pitch,
-          style: params.style,
-          ...params,
-        });
-        break;
+        case "voice_list":
+        case "voices":
+        case "voice": {
+          response = await api.voice({
+            state: state,
+            type: params.type || "v2",
+            language: params.language || params.lang,
+            gender: params.gender,
+            search: params.search || params.q,
+            ...params,
+          });
+          break;
+        }
       }
-      case "voice_list":
-      case "voices":
-      case "voice": {
-        response = await api.voice({
-          state: state,
-          type: params.type || "v2",
-          language: params.language || params.lang,
-          gender: params.gender,
-          search: params.search || params.q,
-          ...params,
+      if (response && response.status) {
+        return res.status(200).json({
+          status: true,
+          action: action,
+          result: response.result,
+          state: response.state,
         });
-        break;
+      } else {
+        return res.status(400).json({
+          status: false,
+          action: action,
+          error: response?.result?.error || "Gagal memproses request ke Botnoi Voice API.",
+        });
       }
-    }
-    if (response && response.status) {
-      return res.status(200).json({
-        status: true,
-        action: action,
-        result: response.result,
-        state: response.state,
-      });
-    } else {
-      return res.status(400).json({
+    } catch (error) {
+      console.error("[FATAL ERROR] Kegagalan pada handler Botnoi Voice:", error);
+      return res.status(500).json({
         status: false,
-        action: action,
-        error: response?.result?.error || "Gagal memproses request ke Botnoi Voice API.",
+        message: "Terjadi kesalahan internal pada server.",
+        error: error?.message || "Unknown Error",
       });
     }
-  } catch (error) {
-    console.error("[FATAL ERROR] Kegagalan pada handler Botnoi Voice:", error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

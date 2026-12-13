@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import SpoofHead from "@/lib/spoof-head";
 import PROMPT from "@/config/ai-prompt";
 import FormData from "form-data";
@@ -209,23 +207,30 @@ class GridPlus {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.imageUrl) {
-    return res.status(400).json({
-      error: "Input 'imageUrl' wajib diisi.",
-    });
-  }
-  try {
-    const api = new GridPlus();
-    const response = await api.generate(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error("Terjadi kesalahan pada API:", error);
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "img2img-gen-v14",
+  aliases: [],
+  description: "Img2img Gen V14 (sumber: google.com)",
+  category: "ai",
+  example: "/api/ai/img2img/gen/v14?imageUrl=https%3A%2F%2Fexample.com",
+  required: ["imageUrl"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/img2img/gen/v14",
+  async execute({ req, res, ...params }) {
+    if (!params.imageUrl) {
+      return res.status(400).json({
+        error: "Input 'imageUrl' wajib diisi.",
+      });
+    }
+    try {
+      const api = new GridPlus();
+      const response = await api.generate(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error("Terjadi kesalahan pada API:", error);
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class CekResi {
   async trackResi({ resi, ...rest }) {
@@ -34,22 +32,29 @@ class CekResi {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.resi) {
-    return res.status(400).json({
-      error: "resi are required",
-    });
-  }
-  try {
-    const api = new CekResi();
-    const response = await api.trackResi(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "cek-resi-spx",
+  aliases: [],
+  description: "Cek Resi Spx (sumber: spx.co.id)",
+  category: "tools",
+  example: "/api/tools/cek-resi/spx?resi=test",
+  required: ["resi"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/cek-resi/spx",
+  async execute({ req, res, ...params }) {
+    if (!params.resi) {
+      return res.status(400).json({
+        error: "resi are required",
+      });
+    }
+    try {
+      const api = new CekResi();
+      const response = await api.trackResi(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

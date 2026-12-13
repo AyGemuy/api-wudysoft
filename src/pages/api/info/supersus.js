@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 
 const LANGUAGES = ["en", "id", "th", "hi", "es", "pt", "ru"];
@@ -567,169 +565,198 @@ class SupersusClient {
   }
 }
 
-async function handler(req, res) {
-  const { action, ...params } =
-    req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
+export default {
+  name: "supersus",
+  aliases: [],
+  description: "Supersus (sumber: pay.supersus.io)",
+  category: "info",
+  example: "/api/info/supersus?action=profile",
+  required: ["action"],
+  options: {
+    action: [
+      "profile",
+      "player",
+      "lookup",
+      "stalk",
+      "avatar",
+      "news",
+      "events",
+      "all_news",
+      "all_events",
+      "news_detail",
+      "videos",
+      "site_info",
+      "basic_data",
+      "pictures",
+      "roles",
+      "version_notices",
+      "constants",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/info/supersus",
+  async execute({ req, res }) {
+    const { action, ...params } =
+      req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
 
-  const valid_actions = [
-    "profile",
-    "player",
-    "lookup",
-    "stalk",
-    "avatar",
-    "news",
-    "events",
-    "all_news",
-    "all_events",
-    "news_detail",
-    "videos",
-    "site_info",
-    "basic_data",
-    "pictures",
-    "roles",
-    "version_notices",
-    "constants",
-  ];
+    const valid_actions = [
+      "profile",
+      "player",
+      "lookup",
+      "stalk",
+      "avatar",
+      "news",
+      "events",
+      "all_news",
+      "all_events",
+      "news_detail",
+      "videos",
+      "site_info",
+      "basic_data",
+      "pictures",
+      "roles",
+      "version_notices",
+      "constants",
+    ];
 
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: valid_actions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          profile: "/?action=profile&space_id=12345678",
-          player: "/?action=player&space_id=12345678",
-          lookup: "/?action=lookup&space_id=12345678",
-          stalk: "/?action=stalk&space_id=12345678",
-          avatar: "/?action=avatar&space_id=12345678",
-          news: "/?action=news&page=1&language=id",
-          events: "/?action=events&page=1&language=id",
-          news_detail: "/?action=news_detail&htmlfile=ARTICLE_HTMLFILE&language=id",
-          videos: "/?action=videos&language=id",
-          site_info: "/?action=site_info&language=id",
-          basic_data: "/?action=basic_data&flag=index_download_links&language=id",
-          pictures: "/?action=pictures&page=1&per_page=50",
-          roles: "/?action=roles&page=1",
-          version_notices: "/?action=version_notices&language=id",
-          constants: "/?action=constants",
-        },
-      },
-    });
-  }
-
-  if (!valid_actions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions,
-    });
-  }
-
-  const api = new SupersusClient();
-  try {
-    let response;
-    switch (action) {
-      case "profile":
-      case "player":
-      case "lookup":
-      case "stalk": {
-        const spaceId = params.space_id ?? params.spaceId ?? params.id ?? params.uid;
-        if (!spaceId) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'space_id' (atau 'id'/'uid') wajib diisi.",
-          });
-        }
-        response = await api[action](params);
-        break;
-      }
-      case "avatar": {
-        if (
-          !params.head_file &&
-          !params.headFile &&
-          !params.file &&
-          !params.space_id &&
-          !params.spaceId &&
-          !params.id
-        ) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'head_file' atau 'space_id' wajib diisi.",
-          });
-        }
-        response = await api.avatar(params);
-        break;
-      }
-      case "news":
-        response = await api.news(params);
-        break;
-      case "events":
-        response = await api.events(params);
-        break;
-      case "all_news":
-        response = await api.all_news(params);
-        break;
-      case "all_events":
-        response = await api.all_events(params);
-        break;
-      case "news_detail": {
-        if (!params.htmlfile && !params.html_file && !params.file) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'htmlfile' wajib diisi.",
-          });
-        }
-        response = await api.news_detail(params);
-        break;
-      }
-      case "videos":
-        response = await api.videos(params);
-        break;
-      case "site_info":
-        response = await api.site_info(params);
-        break;
-      case "basic_data":
-        response = await api.basic_data(params);
-        break;
-      case "pictures":
-        response = await api.pictures(params);
-        break;
-      case "roles":
-        response = await api.roles(params);
-        break;
-      case "version_notices":
-        response = await api.version_notices(params);
-        break;
-      case "constants":
-        response = api.constants();
-        break;
-      default:
-        return res.status(400).json({ status: false, error: "Action tidak dikenali." });
-    }
-
-    if (!response || response.status === false) {
-      return res.status(502).json({
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action,
-        error: response?.result?.error || "Gagal memproses request pada server Super Sus.",
-        result: response?.result || null,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: valid_actions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            profile: "/?action=profile&space_id=12345678",
+            player: "/?action=player&space_id=12345678",
+            lookup: "/?action=lookup&space_id=12345678",
+            stalk: "/?action=stalk&space_id=12345678",
+            avatar: "/?action=avatar&space_id=12345678",
+            news: "/?action=news&page=1&language=id",
+            events: "/?action=events&page=1&language=id",
+            news_detail: "/?action=news_detail&htmlfile=ARTICLE_HTMLFILE&language=id",
+            videos: "/?action=videos&language=id",
+            site_info: "/?action=site_info&language=id",
+            basic_data: "/?action=basic_data&flag=index_download_links&language=id",
+            pictures: "/?action=pictures&page=1&per_page=50",
+            roles: "/?action=roles&page=1",
+            version_notices: "/?action=version_notices&language=id",
+            constants: "/?action=constants",
+          },
+        },
       });
     }
 
-    return res.status(200).json({
-      action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API HANDLER ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada Serverless Handler.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
+    if (!valid_actions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions,
+      });
+    }
 
-export default lg.wrap(rl.limit(handler));
+    const api = new SupersusClient();
+    try {
+      let response;
+      switch (action) {
+        case "profile":
+        case "player":
+        case "lookup":
+        case "stalk": {
+          const spaceId = params.space_id ?? params.spaceId ?? params.id ?? params.uid;
+          if (!spaceId) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'space_id' (atau 'id'/'uid') wajib diisi.",
+            });
+          }
+          response = await api[action](params);
+          break;
+        }
+        case "avatar": {
+          if (
+            !params.head_file &&
+            !params.headFile &&
+            !params.file &&
+            !params.space_id &&
+            !params.spaceId &&
+            !params.id
+          ) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'head_file' atau 'space_id' wajib diisi.",
+            });
+          }
+          response = await api.avatar(params);
+          break;
+        }
+        case "news":
+          response = await api.news(params);
+          break;
+        case "events":
+          response = await api.events(params);
+          break;
+        case "all_news":
+          response = await api.all_news(params);
+          break;
+        case "all_events":
+          response = await api.all_events(params);
+          break;
+        case "news_detail": {
+          if (!params.htmlfile && !params.html_file && !params.file) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'htmlfile' wajib diisi.",
+            });
+          }
+          response = await api.news_detail(params);
+          break;
+        }
+        case "videos":
+          response = await api.videos(params);
+          break;
+        case "site_info":
+          response = await api.site_info(params);
+          break;
+        case "basic_data":
+          response = await api.basic_data(params);
+          break;
+        case "pictures":
+          response = await api.pictures(params);
+          break;
+        case "roles":
+          response = await api.roles(params);
+          break;
+        case "version_notices":
+          response = await api.version_notices(params);
+          break;
+        case "constants":
+          response = api.constants();
+          break;
+        default:
+          return res.status(400).json({ status: false, error: "Action tidak dikenali." });
+      }
+
+      if (!response || response.status === false) {
+        return res.status(502).json({
+          status: false,
+          action,
+          error: response?.result?.error || "Gagal memproses request pada server Super Sus.",
+          result: response?.result || null,
+        });
+      }
+
+      return res.status(200).json({
+        action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API HANDLER ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada Serverless Handler.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

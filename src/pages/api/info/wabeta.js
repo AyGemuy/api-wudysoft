@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import * as cheerio from "cheerio";
 import axios from "axios";
@@ -113,44 +111,52 @@ class WABetaInfo {
     }
   }
 }
-async function handler(req, res) {
-  const { method } = req;
-  const { action = "home", url, q } = method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      message: "No action provided",
-    });
-  }
-  try {
-    const wabeta = new WABetaInfo();
-    let result;
-    if (action === "home") {
-      result = await wabeta.home();
-    } else if (action === "read") {
-      if (!url)
-        return res.status(400).json({
-          message: "No URL provided for read action",
-        });
-      result = await wabeta.read(url);
-    } else if (action === "search") {
-      if (!q)
-        return res.status(400).json({
-          message: "No search query provided for search action",
-        });
-      result = await wabeta.search(q);
-    } else {
+export default {
+  name: "wabeta",
+  aliases: [],
+  description: "Wabeta (sumber: wabetainfo.com)",
+  category: "info",
+  example: "/api/info/wabeta?action=test",
+  required: ["action"],
+  methods: ["GET", "POST"],
+  path: "/api/info/wabeta",
+  async execute({ req, res }) {
+    const { method } = req;
+    const { action = "home", url, q } = method === "GET" ? req.query : req.body;
+    if (!action) {
       return res.status(400).json({
-        message: "Invalid action",
+        message: "No action provided",
       });
     }
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (e) {
-    return res.status(500).json({
-      message: e.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      const wabeta = new WABetaInfo();
+      let result;
+      if (action === "home") {
+        result = await wabeta.home();
+      } else if (action === "read") {
+        if (!url)
+          return res.status(400).json({
+            message: "No URL provided for read action",
+          });
+        result = await wabeta.read(url);
+      } else if (action === "search") {
+        if (!q)
+          return res.status(400).json({
+            message: "No search query provided for search action",
+          });
+        result = await wabeta.search(q);
+      } else {
+        return res.status(400).json({
+          message: "Invalid action",
+        });
+      }
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (e) {
+      return res.status(500).json({
+        message: e.message,
+      });
+    }
+  },
+};

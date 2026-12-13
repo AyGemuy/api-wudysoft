@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Meer {
   async chat(message) {
@@ -47,24 +45,32 @@ class Meer {
     }
   }
 }
-async function handler(req, res) {
-  const { prompt: text } = req.method === "POST" ? req.body : req.query;
-  const meer = new Meer();
-  if (!text) {
-    return res.status(400).json({
-      message: "Prompt is required.",
-    });
-  }
-  try {
-    const data = await meer.chat(text);
-    return res.status(200).json({
-      result: data,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "meer",
+  aliases: [],
+  description: "Meer (sumber: meertarbani.in)",
+  category: "ai",
+  example: "/api/ai/meer?text=halo",
+  required: ["text"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/meer",
+  async execute({ req, res }) {
+    const { prompt: text } = req.method === "POST" ? req.body : req.query;
+    const meer = new Meer();
+    if (!text) {
+      return res.status(400).json({
+        message: "Prompt is required.",
+      });
+    }
+    try {
+      const data = await meer.chat(text);
+      return res.status(200).json({
+        result: data,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        message: error.message,
+      });
+    }
+  },
+};

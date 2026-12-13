@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class KahootClient {
   constructor() {
@@ -79,41 +77,48 @@ const availableActions = {
   search: ["query"],
   detail: ["uuid"],
 };
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Paramenter 'action' wajib diisi.",
-      available_actions: Object.keys(availableActions),
-    });
-  }
-  const api = new KahootClient();
-  if (!availableActions[action] || typeof api[action] !== "function") {
-    return res.status(400).json({
-      error: `Action tidak valid: '${action}'`,
-      available_actions: Object.keys(availableActions),
-    });
-  }
-  const requiredParams = availableActions[action];
-  if (requiredParams) {
-    for (const param of requiredParams) {
-      if (!params[param]) {
-        return res.status(400).json({
-          error: `Paramenter '${param}' wajib untuk action '${action}'.`,
-        });
+export default {
+  name: "kahoot",
+  aliases: [],
+  description: "Kahoot (sumber: create.kahoot.it)",
+  category: "fun",
+  example: "/api/fun/kahoot?action=test",
+  required: ["action"],
+  methods: ["GET", "POST"],
+  path: "/api/fun/kahoot",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Paramenter 'action' wajib diisi.",
+        available_actions: Object.keys(availableActions),
+      });
+    }
+    const api = new KahootClient();
+    if (!availableActions[action] || typeof api[action] !== "function") {
+      return res.status(400).json({
+        error: `Action tidak valid: '${action}'`,
+        available_actions: Object.keys(availableActions),
+      });
+    }
+    const requiredParams = availableActions[action];
+    if (requiredParams) {
+      for (const param of requiredParams) {
+        if (!params[param]) {
+          return res.status(400).json({
+            error: `Paramenter '${param}' wajib untuk action '${action}'.`,
+          });
+        }
       }
     }
-  }
-  try {
-    const result = await api[action](params);
-    return res.status(200).json(result);
-  } catch (err) {
-    console.error("Handler error:", err);
-    return res.status(500).json({
-      error: err.message || "Terjadi kesalahan pada server",
-      action: action,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      const result = await api[action](params);
+      return res.status(200).json(result);
+    } catch (err) {
+      console.error("Handler error:", err);
+      return res.status(500).json({
+        error: err.message || "Terjadi kesalahan pada server",
+        action: action,
+      });
+    }
+  },
+};

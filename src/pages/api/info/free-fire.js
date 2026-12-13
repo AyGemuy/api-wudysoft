@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import FreeFireAPI from "@pure0cd/freefire-api";
 class FFAgent {
   constructor() {
@@ -46,79 +44,88 @@ class FFAgent {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["search", "profile", "stats", "items"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/?action=search&query=miya",
-      },
-    });
-  }
-  const api = new FFAgent();
-  try {
-    let response;
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "profile":
-        if (!params.uid) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'uid' wajib diisi untuk action 'profile'.",
-          });
-        }
-        response = await api.profile(params);
-        break;
-      case "stats":
-        if (!params.uid) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'uid' wajib diisi untuk action 'stats'.",
-          });
-        }
-        response = await api.stats(params);
-        break;
-      case "items":
-        if (!params.uid) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'uid' wajib diisi untuk action 'items'.",
-          });
-        }
-        response = await api.items(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
+export default {
+  name: "free-fire",
+  aliases: [],
+  description: "Endpoint Free Fire",
+  category: "info",
+  example: "/api/info/free-fire?action=search",
+  required: ["action"],
+  optional: ["query", "uid"],
+  options: { action: ["search", "profile", "stats", "items"] },
+  methods: ["GET", "POST"],
+  path: "/api/info/free-fire",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["search", "profile", "stats", "items"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/?action=search&query=miya",
+        },
+      });
     }
-    return res.status(200).json({
-      action: action,
-      result: response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server atau target website.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new FFAgent();
+    try {
+      let response;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "profile":
+          if (!params.uid) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'uid' wajib diisi untuk action 'profile'.",
+            });
+          }
+          response = await api.profile(params);
+          break;
+        case "stats":
+          if (!params.uid) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'uid' wajib diisi untuk action 'stats'.",
+            });
+          }
+          response = await api.stats(params);
+          break;
+        case "items":
+          if (!params.uid) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'uid' wajib diisi untuk action 'items'.",
+            });
+          }
+          response = await api.items(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
+          });
+      }
+      return res.status(200).json({
+        action: action,
+        result: response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server atau target website.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

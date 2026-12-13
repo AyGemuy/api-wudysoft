@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import fakeUserAgent from "fake-useragent";
 import crypto from "crypto";
 class ChatSkyByte {
@@ -50,26 +48,34 @@ class ChatSkyByte {
     }
   }
 }
-async function handler(req, res) {
-  const { prompt = "Pak", systemMessage, temperature = 0.8, top_p = 1 } = req.method === "GET" ? req.query : req.body;
-  const chatSkyByte = new ChatSkyByte();
-  try {
-    const response = await chatSkyByte.chat(
-      prompt,
-      systemMessage
-        ? systemMessage
-        : "You are ChatGPT, a large language model trained by OpenAI. Follow the user's instructions carefully. Respond using markdown.",
-      temperature,
-      top_p
-    );
-    return res.status(200).json({
-      result: response,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "skybyte",
+  aliases: [],
+  description: "Skybyte (sumber: chat1.lnf2.skybyte.me)",
+  category: "ai",
+  example: "/api/ai/skybyte",
+  required: [],
+  optional: ["prompt", "systemMessage", "temperature", "top_p"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/skybyte",
+  async execute({ prompt = "Pak", systemMessage, temperature = 0.8, top_p = 1, req, res }) {
+    const chatSkyByte = new ChatSkyByte();
+    try {
+      const response = await chatSkyByte.chat(
+        prompt,
+        systemMessage
+          ? systemMessage
+          : "You are ChatGPT, a large language model trained by OpenAI. Follow the user's instructions carefully. Respond using markdown.",
+        temperature,
+        top_p
+      );
+      return res.status(200).json({
+        result: response,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

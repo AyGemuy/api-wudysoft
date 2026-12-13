@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import { RAPIDAPI_KEY } from "@/config/api";
 import axios from "axios";
 class YouTubeDownloader {
@@ -32,17 +30,25 @@ class YouTubeDownloader {
     }
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  const downloader = new YouTubeDownloader(RAPIDAPI_KEY);
-  try {
-    const data = await downloader.download(url);
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "youtube-v5",
+  aliases: [],
+  description: "Endpoint Youtube V5",
+  category: "download",
+  example: "/api/download/youtube/v5",
+  required: [],
+  optional: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/v5",
+  async execute({ url, req, res }) {
+    const downloader = new YouTubeDownloader(RAPIDAPI_KEY);
+    try {
+      const data = await downloader.download(url);
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

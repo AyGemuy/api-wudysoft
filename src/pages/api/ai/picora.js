@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import FormData from "form-data";
@@ -309,98 +307,106 @@ class Picora {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const { action, ...payload } = params;
-  const validActions = ["generate", "styles", "home"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          styles: "/picora?action=styles",
-          home: "/picora?action=home",
-          generate: {
-            url: "/picora",
-            method: "POST",
-            body: {
-              action: "generate",
-              prompt: "A futuristic cybercity in Indonesia",
-              style_id: 302,
+export default {
+  name: "picora",
+  aliases: [],
+  description: "Picora (sumber: api.picora.app)",
+  category: "ai",
+  example: "/api/ai/picora?action=styles",
+  required: ["action"],
+  options: { action: ["styles", "home", "generate"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/picora",
+  async execute({ req, res, ...params }) {
+    const { action, ...payload } = params;
+    const validActions = ["generate", "styles", "home"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            styles: "/picora?action=styles",
+            home: "/picora?action=home",
+            generate: {
+              url: "/picora",
+              method: "POST",
+              body: {
+                action: "generate",
+                prompt: "A futuristic cybercity in Indonesia",
+                style_id: 302,
+              },
             },
           },
         },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new Picora();
-  try {
-    let response;
-    switch (action) {
-      case "styles":
-        response = await api.styles();
-        break;
-      case "home":
-        response = await api.home();
-        break;
-      case "generate":
-        const hasPrompt = payload.prompt && typeof payload.prompt === "string" && payload.prompt.trim() !== "";
-        const hasImage = payload.image || (payload.media_ids && payload.media_ids.length > 0);
-        if (!hasPrompt && !hasImage) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' atau 'image' wajib diisi untuk action 'generate'.",
-          });
-        }
-        if (payload.style_id) {
-          payload.style_id = Number(payload.style_id);
-        }
-        response = await api.generate(payload);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak dikenali: '${action}'.`,
-          valid_actions: validActions,
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
-        status: false,
-        action: action,
-        error: "Tidak ada respons dari core pipeline Picora. Coba lagi nanti.",
       });
     }
-    if (response.success === false) {
-      return res.status(422).json({
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
         status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new Picora();
+    try {
+      let response;
+      switch (action) {
+        case "styles":
+          response = await api.styles();
+          break;
+        case "home":
+          response = await api.home();
+          break;
+        case "generate":
+          const hasPrompt = payload.prompt && typeof payload.prompt === "string" && payload.prompt.trim() !== "";
+          const hasImage = payload.image || (payload.media_ids && payload.media_ids.length > 0);
+          if (!hasPrompt && !hasImage) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' atau 'image' wajib diisi untuk action 'generate'.",
+            });
+          }
+          if (payload.style_id) {
+            payload.style_id = Number(payload.style_id);
+          }
+          response = await api.generate(payload);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak dikenali: '${action}'.`,
+            valid_actions: validActions,
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: "Tidak ada respons dari core pipeline Picora. Coba lagi nanti.",
+        });
+      }
+      if (response.success === false) {
+        return res.status(422).json({
+          status: false,
+          action: action,
+          ...response,
+        });
+      }
+      return res.status(200).json({
+        status: true,
         action: action,
         ...response,
       });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server endpoint Picora.",
+        error: error.message || "Unknown Error",
+      });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server endpoint Picora.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

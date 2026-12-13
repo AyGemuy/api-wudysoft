@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import { EventSource } from "eventsource";
@@ -171,22 +169,29 @@ class LucaBestUpscaling {
     });
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.imageUrl) {
-    return res.status(400).json({
-      error: "Parameter 'imageUrl' is required",
-    });
-  }
-  try {
-    const api = new LucaBestUpscaling();
-    const response = await api.generate(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "upscale-v27",
+  aliases: [],
+  description: "Upscale V27 (sumber: luca115-best-upscaling-models.hf.space)",
+  category: "tools",
+  example: "/api/tools/upscale/v27?imageUrl=https%3A%2F%2Fexample.com",
+  required: ["imageUrl"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/upscale/v27",
+  async execute({ req, res, ...params }) {
+    if (!params.imageUrl) {
+      return res.status(400).json({
+        error: "Parameter 'imageUrl' is required",
+      });
+    }
+    try {
+      const api = new LucaBestUpscaling();
+      const response = await api.generate(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

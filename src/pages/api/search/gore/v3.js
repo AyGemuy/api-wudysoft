@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { cors as PROXY } from "@/config/proxy";
@@ -252,98 +250,107 @@ class GoreCenter {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["home", "search", "detail"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          home: "/api/gorecenter?action=home&page=1",
-          search: "/api/gorecenter?action=search&query=collision&page=1",
-          detail: "/api/gorecenter?action=detail&url=indian-man-dies-in-head-on-collision-with-suv",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new GoreCenter();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        const homeParams = {
-          page: params.page ? parseInt(params.page, 10) : 1,
-        };
-        response = await api.home(homeParams);
-        break;
-      case "search":
-        const searchQuery = params.query || params.keyword || params.q;
-        if (!searchQuery) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk pencarian.",
-          });
-        }
-        const searchParams = {
-          query: searchQuery,
-          page: params.page ? parseInt(params.page, 10) : 1,
-        };
-        response = await api.search(searchParams);
-        break;
-      case "detail":
-        const targetDetail = params.url || params.slug;
-        if (!targetDetail) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' (Slug atau URL lengkap) wajib diisi untuk melihat detail.",
-          });
-        }
-        const detailParams = {
-          url: targetDetail,
-        };
-        response = await api.detail(detailParams);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "gore-v3",
+  aliases: [],
+  description: "Gore V3 (sumber: gorecenter.com)",
+  category: "search",
+  example: "/api/search/gore/v3?action=home",
+  required: ["action"],
+  optional: ["page", "query", "keyword", "q", "url", "slug"],
+  options: { action: ["home", "search", "detail"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/gore/v3",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["home", "search", "detail"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        error: "Server target tidak memberikan respon atau data kosong.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            home: "/api/gorecenter?action=home&page=1",
+            search: "/api/gorecenter?action=search&query=collision&page=1",
+            detail: "/api/gorecenter?action=detail&url=indian-man-dies-in-head-on-collision-with-suv",
+          },
+        },
       });
     }
-    if (response.status === false) {
-      return res.status(422).json({
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new GoreCenter();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          const homeParams = {
+            page: params.page ? parseInt(params.page, 10) : 1,
+          };
+          response = await api.home(homeParams);
+          break;
+        case "search":
+          const searchQuery = params.query || params.keyword || params.q;
+          if (!searchQuery) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk pencarian.",
+            });
+          }
+          const searchParams = {
+            query: searchQuery,
+            page: params.page ? parseInt(params.page, 10) : 1,
+          };
+          response = await api.search(searchParams);
+          break;
+        case "detail":
+          const targetDetail = params.url || params.slug;
+          if (!targetDetail) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' (Slug atau URL lengkap) wajib diisi untuk melihat detail.",
+            });
+          }
+          const detailParams = {
+            url: targetDetail,
+          };
+          response = await api.detail(detailParams);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          error: "Server target tidak memberikan respon atau data kosong.",
+        });
+      }
+      if (response.status === false) {
+        return res.status(422).json({
+          action: action,
+          ...response,
+        });
+      }
+      return res.status(200).json({
         action: action,
         ...response,
       });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error.message || "Unknown Error",
+      });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

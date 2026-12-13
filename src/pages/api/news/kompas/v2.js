@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class KompasScraper {
   constructor(config = {}) {
@@ -210,17 +208,24 @@ class KompasScraper {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  try {
-    const api = new KompasScraper();
-    const response = await api.execute(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "kompas-v2",
+  aliases: [],
+  description: "Kompas V2 (sumber: api.kompas.com)",
+  category: "news",
+  example: "/api/news/kompas/v2",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/news/kompas/v2",
+  async execute({ req, res, ...params }) {
+    try {
+      const api = new KompasScraper();
+      const response = await api.execute(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

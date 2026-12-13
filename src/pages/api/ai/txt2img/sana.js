@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const sanai = {
   create: async (
@@ -51,35 +49,43 @@ const sanai = {
     }
   },
 };
-async function handler(req, res) {
-  if (req.method === "GET" || req.method === "POST") {
-    const { prompt, weight, height, guiscale, paguiscale, nis, step, sid } =
-      req.method === "GET" ? req.query : req.body;
-    try {
-      const response = await sanai.create(
-        prompt || "Example",
-        parseInt(weight) || 1024,
-        parseInt(height) || 1024,
-        parseInt(guiscale) || 5,
-        parseInt(paguiscale) || 2,
-        parseInt(nis) || 18,
-        parseInt(step) || 20,
-        parseInt(sid) || -1
-      );
-      const base64Image = response.result.split(",")[1];
-      const buffer = Buffer.from(base64Image, "base64");
-      res.setHeader("Content-Type", "image/png");
-      return res.status(200).send(buffer);
-    } catch (error) {
-      res.status(500).json({
-        error: "Failed to generate image",
+export default {
+  name: "txt2img-sana",
+  aliases: [],
+  description: "Txt2img Sana (sumber: api.freesana.ai)",
+  category: "ai",
+  example: "/api/ai/txt2img/sana",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/sana",
+  async execute({ req, res }) {
+    if (req.method === "GET" || req.method === "POST") {
+      const { prompt, weight, height, guiscale, paguiscale, nis, step, sid } =
+        req.method === "GET" ? req.query : req.body;
+      try {
+        const response = await sanai.create(
+          prompt || "Example",
+          parseInt(weight) || 1024,
+          parseInt(height) || 1024,
+          parseInt(guiscale) || 5,
+          parseInt(paguiscale) || 2,
+          parseInt(nis) || 18,
+          parseInt(step) || 20,
+          parseInt(sid) || -1
+        );
+        const base64Image = response.result.split(",")[1];
+        const buffer = Buffer.from(base64Image, "base64");
+        res.setHeader("Content-Type", "image/png");
+        return res.status(200).send(buffer);
+      } catch (error) {
+        res.status(500).json({
+          error: "Failed to generate image",
+        });
+      }
+    } else {
+      res.status(405).json({
+        error: "Method Not Allowed",
       });
     }
-  } else {
-    res.status(405).json({
-      error: "Method Not Allowed",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

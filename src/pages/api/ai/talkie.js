@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
 class Talkie {
@@ -107,42 +105,51 @@ console.log(messages);
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const talkie = new Talkie();
-  try {
-    let result;
-    switch (action) {
-      case "chat":
-        if (!params.prompt) {
+export default {
+  name: "talkie",
+  aliases: [],
+  description: "Talkie (sumber: talkie-ai.com)",
+  category: "ai",
+  example: "/api/ai/talkie",
+  required: [],
+  optional: ["action", "prompt", "query"],
+  options: { action: ["chat", "search"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/talkie",
+  async execute({ action, req, res, ...params }) {
+    const talkie = new Talkie();
+    try {
+      let result;
+      switch (action) {
+        case "chat":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Missing required parameters: prompt",
+            });
+          }
+          result = await talkie.chat(params);
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Missing required parameter: query",
+            });
+          }
+          result = await talkie.search(params);
+          break;
+        default:
           return res.status(400).json({
-            error: "Missing required parameters: prompt",
+            error: "Invalid action",
           });
-        }
-        result = await talkie.chat(params);
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Missing required parameter: query",
-          });
-        }
-        result = await talkie.search(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action",
-        });
+      }
+      return res.status(200).json({
+        success: true,
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
     }
-    return res.status(200).json({
-      success: true,
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

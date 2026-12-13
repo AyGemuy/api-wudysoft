@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const formats = ["audio", "video"];
 const audioQuality = [320, 256, 192, 128, 64];
@@ -131,24 +129,32 @@ const bigconv = {
     });
   },
 };
-async function handler(req, res) {
-  const { method } = req;
-  const { url, format, quality } = req.method === "GET" ? req.query : req.body;
-  if (!url || !format || !quality) {
-    return res.status(400).json({
-      error: "URL, format, and quality are required.",
-    });
-  }
-  try {
-    const result = await bigconv.download(url, format, quality);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
+export default {
+  name: "youtube-v1",
+  aliases: [],
+  description: "Youtube V1 (sumber: dd-n01.yt2api.com)",
+  category: "download",
+  example: "/api/download/youtube/v1?url=https%3A%2F%2Fexample.com&format=test&quality=test",
+  required: ["url", "format", "quality"],
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/v1",
+  async execute({ url, format, quality, req, res }) {
+    const { method } = req;
 
-export default lg.wrap(rl.limit(handler));
+    if (!url || !format || !quality) {
+      return res.status(400).json({
+        error: "URL, format, and quality are required.",
+      });
+    }
+    try {
+      const result = await bigconv.download(url, format, quality);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

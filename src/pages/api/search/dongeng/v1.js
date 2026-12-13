@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 async function searchDongeng(q) {
   try {
@@ -45,32 +43,40 @@ async function readDongeng(url) {
     return null;
   }
 }
-async function handler(req, res) {
-  const { method } = req;
-  if (method === "GET") {
-    const { action, query } = req.method === "GET" ? req.query : req.body;
-    try {
-      if (action === "searchDongeng") {
-        const results = await searchDongeng(query);
-        return res.status(200).json(results);
-      } else if (action === "readDongeng") {
-        const result = await readDongeng(query);
-        return res.status(200).json(result);
-      } else {
-        return res.status(400).json({
-          message: "Invalid action",
+export default {
+  name: "dongeng-v1",
+  aliases: [],
+  description: "Dongeng V1 (sumber: dongengceritarakyat.com)",
+  category: "search",
+  example: "/api/search/dongeng/v1",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/search/dongeng/v1",
+  async execute({ req, res }) {
+    const { method } = req;
+    if (method === "GET") {
+      const { action, query } = req.method === "GET" ? req.query : req.body;
+      try {
+        if (action === "searchDongeng") {
+          const results = await searchDongeng(query);
+          return res.status(200).json(results);
+        } else if (action === "readDongeng") {
+          const result = await readDongeng(query);
+          return res.status(200).json(result);
+        } else {
+          return res.status(400).json({
+            message: "Invalid action",
+          });
+        }
+      } catch (error) {
+        return res.status(500).json({
+          message: error.message,
         });
       }
-    } catch (error) {
-      return res.status(500).json({
-        message: error.message,
+    } else {
+      return res.status(405).json({
+        message: "Method not allowed",
       });
     }
-  } else {
-    return res.status(405).json({
-      message: "Method not allowed",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

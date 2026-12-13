@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class SnaptubeAPI {
   constructor() {
@@ -395,129 +393,138 @@ class SnaptubeAPI {
     return this.FORMATS;
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["search", "batch", "lyrics", "subtitles", "download", "formats"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          search: "/snaptube?action=search&query=adele hello",
-          batch: "/snaptube?action=batch",
-          lyrics: "/snaptube?action=lyrics&id=YQHsXMglC9A",
-          subtitles: "/snaptube?action=subtitles&id=YQHsXMglC9A&lang=en",
-          download:
-            "/snaptube?action=download&url=https://m.youtube.com/watch?v=YQHsXMglC9A&format=720p&lyrics=true&subtitle=true",
-          formats: "/snaptube?action=formats",
+export default {
+  name: "snaptube",
+  aliases: [],
+  description: "Snaptube (sumber: youtube.com)",
+  category: "download",
+  example: "/api/download/snaptube?action=search",
+  required: ["action"],
+  optional: ["query", "items", "id", "url", "format", "lyrics", "subtitle"],
+  options: { action: ["search", "batch", "lyrics", "subtitles", "download", "formats"] },
+  methods: ["GET", "POST"],
+  path: "/api/download/snaptube",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["search", "batch", "lyrics", "subtitles", "download", "formats"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            search: "/snaptube?action=search&query=adele hello",
+            batch: "/snaptube?action=batch",
+            lyrics: "/snaptube?action=lyrics&id=YQHsXMglC9A",
+            subtitles: "/snaptube?action=subtitles&id=YQHsXMglC9A&lang=en",
+            download:
+              "/snaptube?action=download&url=https://m.youtube.com/watch?v=YQHsXMglC9A&format=720p&lyrics=true&subtitle=true",
+            formats: "/snaptube?action=formats",
+          },
         },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new SnaptubeAPI();
-  try {
-    let response;
-    switch (action) {
-      case "search":
-        if (!params.query) {
+      });
+    }
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new SnaptubeAPI();
+    try {
+      let response;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk search.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "batch":
+          if (!params.items) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'items' wajib diisi untuk batch.",
+            });
+          }
+          const batchItems = typeof params.items === "string" ? JSON.parse(params.items) : params.items;
+          response = await api.batch({
+            items: batchItems,
+          });
+          break;
+        case "lyrics":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi untuk lyrics.",
+            });
+          }
+          response = await api.lyrics(params);
+          break;
+        case "subtitles":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi untuk subtitles.",
+            });
+          }
+          response = await api.subtitles(params);
+          break;
+        case "download":
+          if (!params.url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' wajib diisi untuk download.",
+            });
+          }
+          response = await api.download({
+            url: params.url,
+            format: params.format || "fast_128k",
+            lyrics: params.lyrics === "true" || params.lyrics === true,
+            subtitle: params.subtitle === "true" || params.subtitle === true,
+          });
+          break;
+        case "formats":
+          response = {
+            status: true,
+            result: api.formats(),
+          };
+          break;
+        default:
           return res.status(400).json({
             status: false,
-            error: "Parameter 'query' wajib diisi untuk search.",
+            error: "Action tidak dikenali.",
           });
-        }
-        response = await api.search(params);
-        break;
-      case "batch":
-        if (!params.items) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'items' wajib diisi untuk batch.",
-          });
-        }
-        const batchItems = typeof params.items === "string" ? JSON.parse(params.items) : params.items;
-        response = await api.batch({
-          items: batchItems,
-        });
-        break;
-      case "lyrics":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi untuk lyrics.",
-          });
-        }
-        response = await api.lyrics(params);
-        break;
-      case "subtitles":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi untuk subtitles.",
-          });
-        }
-        response = await api.subtitles(params);
-        break;
-      case "download":
-        if (!params.url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' wajib diisi untuk download.",
-          });
-        }
-        response = await api.download({
-          url: params.url,
-          format: params.format || "fast_128k",
-          lyrics: params.lyrics === "true" || params.lyrics === true,
-          subtitle: params.subtitle === "true" || params.subtitle === true,
-        });
-        break;
-      case "formats":
-        response = {
-          status: true,
-          result: api.formats(),
-        };
-        break;
-      default:
-        return res.status(400).json({
+      }
+      if (!response) {
+        return res.status(502).json({
           status: false,
-          error: "Action tidak dikenali.",
+          error: "Server target tidak memberikan respon atau data kosong.",
         });
-    }
-    if (!response) {
-      return res.status(502).json({
+      }
+      if (!response.status) {
+        return res.status(422).json({
+          status: false,
+          error: response.result || "Gagal memproses permintaan pada endpoint target.",
+        });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
         status: false,
-        error: "Server target tidak memberikan respon atau data kosong.",
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error.message || "Unknown Error",
       });
     }
-    if (!response.status) {
-      return res.status(422).json({
-        status: false,
-        error: response.result || "Gagal memproses permintaan pada endpoint target.",
-      });
-    }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

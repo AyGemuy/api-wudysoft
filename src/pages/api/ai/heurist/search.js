@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const splitAndFormat = (input) => {
   const [llm, related] = ["__LLM_RESPONSE__", "__RELATED_QUESTIONS__"].map((tag) => input.indexOf(tag));
@@ -49,27 +47,36 @@ class HeuristSearch {
     }
   }
 }
-async function handler(req, res) {
-  const heurist = new HeuristSearch("ks5mn1yavasotm5p55cw90j4scbm6cm7");
-  const { query, searchUuid } = req.method === "GET" ? req.query : req.body;
-  if (!query) {
-    return res.status(400).json({
-      error: "Query are required",
-    });
-  }
-  try {
-    const result = await heurist.search({
-      query: query,
-      searchUuid: searchUuid,
-    });
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
+export default {
+  name: "heurist-search",
+  aliases: [],
+  description: "Heurist Search (sumber: search.heurist.ai)",
+  category: "ai",
+  example: "/api/ai/heurist/search?query=halo",
+  required: ["query"],
+  optional: ["searchUuid"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/heurist/search",
+  async execute({ query, searchUuid, req, res }) {
+    const heurist = new HeuristSearch("ks5mn1yavasotm5p55cw90j4scbm6cm7");
 
-export default lg.wrap(rl.limit(handler));
+    if (!query) {
+      return res.status(400).json({
+        error: "Query are required",
+      });
+    }
+    try {
+      const result = await heurist.search({
+        query: query,
+        searchUuid: searchUuid,
+      });
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import crypto from "crypto";
@@ -286,76 +284,85 @@ class KordixClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["generate", "search", "reward", "balance"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/?action=generate&text=Halo+dunia&voice=349",
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: "${action}".`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new KordixClient();
-  try {
-    let response;
-    switch (action) {
-      case "generate":
-        if (!params.text) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'text' wajib diisi untuk action 'generate'.",
-          });
-        }
-        response = await api.generate(params);
-        break;
-      case "search":
-        response = await api.search(params);
-        break;
-      case "reward": {
-        const token = params.token || (await api._auth());
-        const data = await api.getRewardStatus(token);
-        response = {
-          status: "success",
-          result: api._toSnake(data || {}),
-          token: token,
-        };
-        break;
-      }
-      case "balance": {
-        const token = params.token || (await api._auth());
-        const data = await api._getBal(token);
-        response = {
-          status: "success",
-          result: api._toSnake(data || {}),
-          token: token,
-        };
-        break;
-      }
+export default {
+  name: "tts-v46",
+  aliases: [],
+  description: "Tts V46 (sumber: clone.kordix.cloud)",
+  category: "misc",
+  example: "/api/misc/tts/v46?action=generate",
+  required: ["action"],
+  optional: ["text", "token"],
+  options: { action: ["generate", "search", "reward", "balance"] },
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v46",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["generate", "search", "reward", "balance"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/?action=generate&text=Halo+dunia&voice=349",
+        },
+      });
     }
-    return res.status(200).json({
-      status: response?.status === "success",
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: "${action}".`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new KordixClient();
+    try {
+      let response;
+      switch (action) {
+        case "generate":
+          if (!params.text) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'text' wajib diisi untuk action 'generate'.",
+            });
+          }
+          response = await api.generate(params);
+          break;
+        case "search":
+          response = await api.search(params);
+          break;
+        case "reward": {
+          const token = params.token || (await api._auth());
+          const data = await api.getRewardStatus(token);
+          response = {
+            status: "success",
+            result: api._toSnake(data || {}),
+            token: token,
+          };
+          break;
+        }
+        case "balance": {
+          const token = params.token || (await api._auth());
+          const data = await api._getBal(token);
+          response = {
+            status: "success",
+            result: api._toSnake(data || {}),
+            token: token,
+          };
+          break;
+        }
+      }
+      return res.status(200).json({
+        status: response?.status === "success",
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

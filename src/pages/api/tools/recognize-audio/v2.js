@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import https from "https";
@@ -497,23 +495,30 @@ class DescribeMusic {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.audio) {
-    return res.status(400).json({
-      error: "Parameter 'audio' diperlukan",
-    });
-  }
-  const api = new DescribeMusic();
-  try {
-    const data = await api.search(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "recognize-audio-v2",
+  aliases: [],
+  description: "Recognize Audio V2 (sumber: fsmgroeytsburlgmoxcj.supabase.co)",
+  category: "tools",
+  example: "/api/tools/recognize-audio/v2?audio=test",
+  required: ["audio"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/recognize-audio/v2",
+  async execute({ req, res, ...params }) {
+    if (!params.audio) {
+      return res.status(400).json({
+        error: "Parameter 'audio' diperlukan",
+      });
+    }
+    const api = new DescribeMusic();
+    try {
+      const data = await api.search(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

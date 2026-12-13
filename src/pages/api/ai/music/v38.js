@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class MusicMelofy {
@@ -267,125 +265,148 @@ class MusicMelofy {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = [
-    "generate",
-    "status",
-    "cover",
-    "genres",
-    "moods",
-    "prompts",
-    "models",
-    "detail",
-    "separates",
-    "separate",
-    "me",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/?action=generate&prompt=one piece",
-      },
-    });
-  }
-  const api = new MusicMelofy();
-  try {
-    let response;
-    switch (action) {
-      case "status":
-        if (!params.token) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'token' wajib diisi untuk action 'status'.",
-          });
-        }
-        if (!params.request_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'request_id' wajib diisi untuk action 'status'.",
-          });
-        }
-        response = await api.status(params);
-        break;
-      case "generate":
-        if (!params.prompt) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' wajib diisi untuk action 'generate'.",
-          });
-        }
-        response = await api.generate(params);
-        break;
-      case "cover":
-        if (!params.music_id && !params.youtube_url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'music_id' atau 'youtube_url' wajib diisi untuk action 'cover'.",
-          });
-        }
-        response = await api.cover(params);
-        break;
-      case "detail":
-        if (!params.music_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'music_id' wajib diisi untuk action 'detail'.",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      case "separate":
-        if (!params.music_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'music_id' wajib diisi untuk action 'separate'.",
-          });
-        }
-        response = await api.separate(params);
-        break;
-      case "genres":
-        response = await api.genres(params);
-        break;
-      case "moods":
-        response = await api.moods(params);
-        break;
-      case "prompts":
-        response = await api.prompts(params);
-        break;
-      case "models":
-        response = await api.models(params);
-        break;
-      case "separates":
-        response = await api.separates(params);
-        break;
-      case "me":
-        response = await api.me(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
+export default {
+  name: "music-v38",
+  aliases: [],
+  description: "Music V38 (sumber: api.musicmelofy.com)",
+  category: "ai",
+  example: "/api/ai/music/v38?action=status",
+  required: ["action"],
+  optional: ["token", "request_id", "prompt", "music_id", "youtube_url"],
+  options: {
+    action: [
+      "status",
+      "generate",
+      "cover",
+      "detail",
+      "separate",
+      "genres",
+      "moods",
+      "prompts",
+      "models",
+      "separates",
+      "me",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/v38",
+  async execute({ action, req, res, ...params }) {
+    const validActions = [
+      "generate",
+      "status",
+      "cover",
+      "genres",
+      "moods",
+      "prompts",
+      "models",
+      "detail",
+      "separates",
+      "separate",
+      "me",
+    ];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/?action=generate&prompt=one piece",
+        },
+      });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new MusicMelofy();
+    try {
+      let response;
+      switch (action) {
+        case "status":
+          if (!params.token) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'token' wajib diisi untuk action 'status'.",
+            });
+          }
+          if (!params.request_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'request_id' wajib diisi untuk action 'status'.",
+            });
+          }
+          response = await api.status(params);
+          break;
+        case "generate":
+          if (!params.prompt) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' wajib diisi untuk action 'generate'.",
+            });
+          }
+          response = await api.generate(params);
+          break;
+        case "cover":
+          if (!params.music_id && !params.youtube_url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'music_id' atau 'youtube_url' wajib diisi untuk action 'cover'.",
+            });
+          }
+          response = await api.cover(params);
+          break;
+        case "detail":
+          if (!params.music_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'music_id' wajib diisi untuk action 'detail'.",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        case "separate":
+          if (!params.music_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'music_id' wajib diisi untuk action 'separate'.",
+            });
+          }
+          response = await api.separate(params);
+          break;
+        case "genres":
+          response = await api.genres(params);
+          break;
+        case "moods":
+          response = await api.moods(params);
+          break;
+        case "prompts":
+          response = await api.prompts(params);
+          break;
+        case "models":
+          response = await api.models(params);
+          break;
+        case "separates":
+          response = await api.separates(params);
+          break;
+        case "me":
+          response = await api.me(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
+          });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

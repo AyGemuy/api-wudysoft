@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const themes = {
   1: {
@@ -128,19 +126,27 @@ class QRCodeGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const qrGenerator = new QRCodeGenerator();
-  try {
-    const input = req.method === "GET" ? req.query : req.body;
-    const imageBuffer = await qrGenerator.getQRImageBuffer(input);
-    res.setHeader("Content-Type", "image/png");
-    res.setHeader("Content-Disposition", 'inline; filename="qrcode.png"');
-    return res.status(200).send(imageBuffer);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Gagal membuat QR Code.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "qr-v2",
+  aliases: [],
+  description: "Qr V2 (sumber: api.qrcode-monkey.com)",
+  category: "maker",
+  example: "/api/maker/qr/v2",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/maker/qr/v2",
+  async execute({ req, res }) {
+    const qrGenerator = new QRCodeGenerator();
+    try {
+      const input = req.method === "GET" ? req.query : req.body;
+      const imageBuffer = await qrGenerator.getQRImageBuffer(input);
+      res.setHeader("Content-Type", "image/png");
+      res.setHeader("Content-Disposition", 'inline; filename="qrcode.png"');
+      return res.status(200).send(imageBuffer);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Gagal membuat QR Code.",
+      });
+    }
+  },
+};

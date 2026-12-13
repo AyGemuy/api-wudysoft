@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 class StickerCloud {
   constructor() {
     this.api = "https://api.stickers.cloud/v1/packs";
@@ -47,48 +45,56 @@ class StickerCloud {
     return await this.fetchData(`/slug/${slug}`);
   }
 }
-async function handler(req, res) {
-  try {
-    const { type, query: searchQuery, slug, page } = req.method === "GET" ? req.query : req.body;
-    const stickerCloud = new StickerCloud();
-    if (!type) {
-      return res.status(400).json({
-        success: false,
-        message: "Paramenter 'type' dibutuhkan ('search' atau 'slug').",
-      });
-    }
-    switch (type) {
-      case "search":
-        if (!searchQuery) {
-          return res.status(400).json({
-            success: false,
-            message: "Paramenter 'query' dibutuhkan untuk pencarian.",
-          });
-        }
-        const searchResult = await stickerCloud.search(searchQuery, page || 1);
-        return res.status(200).json(searchResult);
-      case "slug":
-        if (!slug) {
-          return res.status(400).json({
-            success: false,
-            message: "Paramenter 'slug' dibutuhkan untuk mengambil pack.",
-          });
-        }
-        const packResult = await stickerCloud.pack(slug);
-        return res.status(200).json(packResult);
-      default:
+export default {
+  name: "stickercloud",
+  aliases: [],
+  description: "Stickercloud (sumber: api.stickers.cloud)",
+  category: "search",
+  example: "/api/search/stickercloud",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/search/stickercloud",
+  async execute({ req, res }) {
+    try {
+      const { type, query: searchQuery, slug, page } = req.method === "GET" ? req.query : req.body;
+      const stickerCloud = new StickerCloud();
+      if (!type) {
         return res.status(400).json({
           success: false,
-          message: `Nilai 'type' "${type}" tidak valid. Gunakan 'search' atau 'slug'.`,
+          message: "Paramenter 'type' dibutuhkan ('search' atau 'slug').",
         });
+      }
+      switch (type) {
+        case "search":
+          if (!searchQuery) {
+            return res.status(400).json({
+              success: false,
+              message: "Paramenter 'query' dibutuhkan untuk pencarian.",
+            });
+          }
+          const searchResult = await stickerCloud.search(searchQuery, page || 1);
+          return res.status(200).json(searchResult);
+        case "slug":
+          if (!slug) {
+            return res.status(400).json({
+              success: false,
+              message: "Paramenter 'slug' dibutuhkan untuk mengambil pack.",
+            });
+          }
+          const packResult = await stickerCloud.pack(slug);
+          return res.status(200).json(packResult);
+        default:
+          return res.status(400).json({
+            success: false,
+            message: `Nilai 'type' "${type}" tidak valid. Gunakan 'search' atau 'slug'.`,
+          });
+      }
+    } catch (error) {
+      console.error("API error:", error);
+      return res.status(500).json({
+        success: false,
+        message: "Kesalahan server internal",
+      });
     }
-  } catch (error) {
-    console.error("API error:", error);
-    return res.status(500).json({
-      success: false,
-      message: "Kesalahan server internal",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

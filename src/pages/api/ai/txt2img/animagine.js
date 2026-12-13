@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Animagine {
   constructor() {
@@ -131,19 +129,26 @@ class Animagine {
     };
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const animagine = new Animagine();
-  try {
-    const response = await animagine.create(params);
-    return res.status(200).json({
-      result: response,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "txt2img-animagine",
+  aliases: [],
+  description: "Txt2img Animagine (sumber: asahina2k-animagine-xl-3-1.hf.space)",
+  category: "ai",
+  example: "/api/ai/txt2img/animagine",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/animagine",
+  async execute({ req, res, ...params }) {
+    const animagine = new Animagine();
+    try {
+      const response = await animagine.create(params);
+      return res.status(200).json({
+        result: response,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

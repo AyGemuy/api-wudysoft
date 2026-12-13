@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 class DailyAPI {
@@ -216,40 +214,47 @@ class DailyAPI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.mode) {
-    return res.status(400).json({
-      error: true,
-      message: "Parameter 'mode' is required (ghibli/upscale/swap)",
-    });
-  }
-  try {
-    const api = new DailyAPI();
-    const result = await api.generate(params);
-    if (result.error) {
+export default {
+  name: "dailymorning",
+  aliases: [],
+  description: "Dailymorning (sumber: ghibli.dailymorningupdate.com)",
+  category: "ai",
+  example: "/api/ai/dailymorning?mode=test",
+  required: ["mode"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/dailymorning",
+  async execute({ req, res, ...params }) {
+    if (!params.mode) {
       return res.status(400).json({
         error: true,
-        message: result.msg,
+        message: "Parameter 'mode' is required (ghibli/upscale/swap)",
       });
     }
-    if (result.success && result.buffer) {
-      res.setHeader("Content-Type", "image/png");
-      return res.status(200).send(result.buffer);
+    try {
+      const api = new DailyAPI();
+      const result = await api.generate(params);
+      if (result.error) {
+        return res.status(400).json({
+          error: true,
+          message: result.msg,
+        });
+      }
+      if (result.success && result.buffer) {
+        res.setHeader("Content-Type", "image/png");
+        return res.status(200).send(result.buffer);
+      }
+      return res.status(200).json({
+        success: true,
+        message: "Operation completed successfully",
+        mode: result.mode,
+        ...result,
+      });
+    } catch (error) {
+      console.error("Terjadi kesalahan di handler API:", error.message);
+      return res.status(500).json({
+        error: true,
+        message: error.message || "Internal Server Error",
+      });
     }
-    return res.status(200).json({
-      success: true,
-      message: "Operation completed successfully",
-      mode: result.mode,
-      ...result,
-    });
-  } catch (error) {
-    console.error("Terjadi kesalahan di handler API:", error.message);
-    return res.status(500).json({
-      error: true,
-      message: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

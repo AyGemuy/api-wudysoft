@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class LuminAI {
   constructor(baseURL = "https://luminai.my.id") {
@@ -174,9 +172,47 @@ class LuminAI {
     return result ? result[0] : null;
   }
 }
-async function handler(req, res) {
-  const luminAI = new LuminAI();
-  const {
+export default {
+  name: "luminai",
+  aliases: [],
+  description: "Luminai (sumber: luminai.my.id)",
+  category: "ai",
+  example: "/api/ai/luminai",
+  required: [],
+  optional: [
+    "action",
+    "content",
+    "model",
+    "cID",
+    "cName",
+    "user",
+    "web",
+    "text",
+    "imageUrl",
+    "typecode",
+    "prompt",
+    "apiKey",
+  ],
+  options: {
+    action: [
+      "imgGen",
+      "model",
+      "agent",
+      "file",
+      "session",
+      "webSearch",
+      "improve",
+      "ss2code",
+      "naw",
+      "duckAi",
+      "bard",
+      "bingAi",
+      "cloudAI",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/ai/luminai",
+  async execute({
     action = "webSearch",
     content = "content",
     model,
@@ -189,48 +225,51 @@ async function handler(req, res) {
     typecode,
     prompt,
     apiKey,
-  } = req.method === "GET" ? req.query : req.body;
-  try {
-    const result = await (async () => {
-      switch (action) {
-        case "imgGen":
-          return luminAI.imgGen(content);
-        case "model":
-          return luminAI.model(content, model);
-        case "agent":
-          return luminAI.agent(content, cID, cName);
-        case "file":
-          return luminAI.file(content, imageUrl);
-        case "session":
-          return luminAI.session(content, user);
-        case "webSearch":
-          return luminAI.webSearch(content, user, web);
-        case "improve":
-          return luminAI.improve(text);
-        case "ss2code":
-          return luminAI.ss2code(imageUrl, typecode);
-        case "naw":
-          return luminAI.naw(prompt, apiKey);
-        case "duckAi":
-          return luminAI.duckAi(text);
-        case "bard":
-          return luminAI.bard(text, user);
-        case "bingAi":
-          return luminAI.bingAi(text, model);
-        case "cloudAI":
-          return luminAI.cloudAI(model, prompt, text, user);
-        default:
-          throw new Error("Invalid action");
-      }
-    })();
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message || "An error occurred",
-    });
-  }
-}
+    req,
+    res,
+  }) {
+    const luminAI = new LuminAI();
 
-export default lg.wrap(rl.limit(handler));
+    try {
+      const result = await (async () => {
+        switch (action) {
+          case "imgGen":
+            return luminAI.imgGen(content);
+          case "model":
+            return luminAI.model(content, model);
+          case "agent":
+            return luminAI.agent(content, cID, cName);
+          case "file":
+            return luminAI.file(content, imageUrl);
+          case "session":
+            return luminAI.session(content, user);
+          case "webSearch":
+            return luminAI.webSearch(content, user, web);
+          case "improve":
+            return luminAI.improve(text);
+          case "ss2code":
+            return luminAI.ss2code(imageUrl, typecode);
+          case "naw":
+            return luminAI.naw(prompt, apiKey);
+          case "duckAi":
+            return luminAI.duckAi(text);
+          case "bard":
+            return luminAI.bard(text, user);
+          case "bingAi":
+            return luminAI.bingAi(text, model);
+          case "cloudAI":
+            return luminAI.cloudAI(model, prompt, text, user);
+          default:
+            throw new Error("Invalid action");
+        }
+      })();
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message || "An error occurred",
+      });
+    }
+  },
+};

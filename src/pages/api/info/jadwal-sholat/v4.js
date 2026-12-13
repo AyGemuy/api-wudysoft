@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { CookieJar } from "tough-cookie";
@@ -310,22 +308,29 @@ class KemenagPrayer {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prov || !params.kab) {
-    return res.status(400).json({
-      error: "Paramenter 'prov' dan 'kab' wajib diisi untuk action 'search'.",
-    });
-  }
-  try {
-    const api = new KemenagPrayer();
-    const response = await api.search(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "jadwal-sholat-v4",
+  aliases: [],
+  description: "Jadwal Sholat V4 (sumber: bimasislam.kemenag.go.id)",
+  category: "info",
+  example: "/api/info/jadwal-sholat/v4?prov=test&kab=test",
+  required: ["prov", "kab"],
+  methods: ["GET", "POST"],
+  path: "/api/info/jadwal-sholat/v4",
+  async execute({ req, res, ...params }) {
+    if (!params.prov || !params.kab) {
+      return res.status(400).json({
+        error: "Paramenter 'prov' dan 'kab' wajib diisi untuk action 'search'.",
+      });
+    }
+    try {
+      const api = new KemenagPrayer();
+      const response = await api.search(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

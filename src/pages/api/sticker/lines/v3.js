@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const BASE = "https://api.apps.web.id/line";
 const CDN_STICKER = "https://stickershop.line-scdn.net/stickershop/v1/sticker";
@@ -136,23 +134,30 @@ class LineShop {
     };
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.query) {
-    return res.status(400).json({
-      error: "Parameter 'query' diperlukan",
-    });
-  }
-  const api = new LineShop();
-  try {
-    const data = await api.search(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "lines-v3",
+  aliases: [],
+  description: "Lines V3 (sumber: api.apps.web.id)",
+  category: "sticker",
+  example: "/api/sticker/lines/v3?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/sticker/lines/v3",
+  async execute({ req, res, ...params }) {
+    if (!params.query) {
+      return res.status(400).json({
+        error: "Parameter 'query' diperlukan",
+      });
+    }
+    const api = new LineShop();
+    try {
+      const data = await api.search(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

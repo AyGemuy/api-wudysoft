@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import NodeRSA from "node-rsa";
@@ -675,74 +673,83 @@ r/myG9S+9cR5huTuFQIDAQAB
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["generate", "status"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          generate: "/?action=generate&mode=image",
-          status: "/?action=status&state=eyJxxxx",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new FaceAI();
-  try {
-    let response;
-    switch (action) {
-      case "generate":
-        response = await api.generate(params);
-        break;
-      case "status":
-        if (!params.state) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'state' wajib diisi untuk action 'status'.",
-            example: "/?action=status&state=eyJxxx",
-          });
-        }
-        response = await api.status(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak dikenali: '${action}'.`,
-          valid_actions: validActions,
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "faceai",
+  aliases: [],
+  description: "Faceai (sumber: faceai.art)",
+  category: "ai",
+  example: "/api/ai/faceai?action=generate",
+  required: ["action"],
+  optional: ["state"],
+  options: { action: ["generate", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/faceai",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["generate", "status"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action: action,
-        error: "Tidak ada respons dari server. Coba lagi nanti.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            generate: "/?action=generate&mode=image",
+            status: "/?action=status&state=eyJxxxx",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server atau target website.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new FaceAI();
+    try {
+      let response;
+      switch (action) {
+        case "generate":
+          response = await api.generate(params);
+          break;
+        case "status":
+          if (!params.state) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'state' wajib diisi untuk action 'status'.",
+              example: "/?action=status&state=eyJxxx",
+            });
+          }
+          response = await api.status(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak dikenali: '${action}'.`,
+            valid_actions: validActions,
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: "Tidak ada respons dari server. Coba lagi nanti.",
+        });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server atau target website.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

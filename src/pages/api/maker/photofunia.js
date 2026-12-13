@@ -1,11 +1,7 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
-import fetch from "node-fetch";
 import * as cheerio from "cheerio";
 import { randomUUID as uuidv4 } from "node:crypto";
 import crypto from "crypto";
-import { FormData, Blob } from "formdata-node";
 import { fileTypeFromBuffer } from "file-type";
 const base = "https://photofunia.com";
 const baseM = "https://m.photofunia.com";
@@ -242,45 +238,53 @@ const txt = async (url, texts = []) => {
     };
   }
 };
-async function handler(req, res) {
-  const { method } = req;
-  if (method === "GET" || method === "POST") {
-    const { query, body } = req;
-    const data = method === "GET" ? query : body;
-    const { action, url, images, texts } = data;
-    try {
-      if (action === "search") {
-        const results = await search(data.teks);
-        return res.status(200).json({
-          results: results,
-        });
-      } else if (action === "info") {
-        const infoData = await info(url);
-        return res.status(200).json(infoData);
-      } else if (action === "img") {
-        const imagesArr = images ? JSON.parse(images) : [];
-        const textsArr = texts ? JSON.parse(texts) : [];
-        const imgData = await img(url, imagesArr, textsArr);
-        return res.status(200).json(imgData);
-      } else if (action === "txt") {
-        const textsArr = texts ? JSON.parse(texts) : [];
-        const imgData = await txt(url, textsArr);
-        return res.status(200).json(imgData);
-      } else {
-        res.status(400).json({
-          error: "Invalid action",
+export default {
+  name: "photofunia",
+  aliases: [],
+  description: "Photofunia (sumber: photofunia.com)",
+  category: "maker",
+  example: "/api/maker/photofunia",
+  required: [],
+  methods: ["GET"],
+  path: "/api/maker/photofunia",
+  async execute({ req, res }) {
+    const { method } = req;
+    if (method === "GET" || method === "POST") {
+      const { query, body } = req;
+      const data = method === "GET" ? query : body;
+      const { action, url, images, texts } = data;
+      try {
+        if (action === "search") {
+          const results = await search(data.teks);
+          return res.status(200).json({
+            results: results,
+          });
+        } else if (action === "info") {
+          const infoData = await info(url);
+          return res.status(200).json(infoData);
+        } else if (action === "img") {
+          const imagesArr = images ? JSON.parse(images) : [];
+          const textsArr = texts ? JSON.parse(texts) : [];
+          const imgData = await img(url, imagesArr, textsArr);
+          return res.status(200).json(imgData);
+        } else if (action === "txt") {
+          const textsArr = texts ? JSON.parse(texts) : [];
+          const imgData = await txt(url, textsArr);
+          return res.status(200).json(imgData);
+        } else {
+          res.status(400).json({
+            error: "Invalid action",
+          });
+        }
+      } catch (error) {
+        res.status(500).json({
+          error: "Internal Server Error",
         });
       }
-    } catch (error) {
-      res.status(500).json({
-        error: "Internal Server Error",
+    } else {
+      res.status(405).json({
+        error: "Method Not Allowed",
       });
     }
-  } else {
-    res.status(405).json({
-      error: "Method Not Allowed",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

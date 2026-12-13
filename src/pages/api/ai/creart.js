@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { Blob, FormData } from "formdata-node";
+import { Blob, FormData } from "@/utils/form";
 import crypto from "crypto";
 import qs from "qs";
 import * as cfg from "@/config/api";
@@ -286,67 +284,76 @@ class CreartAI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, version = "v1", ...params } = req.method === "POST" ? req.body : req.query;
-  const allowedActions = ["txt2img", "img2img", "translate"];
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: allowedActions.join(" | "),
-      },
-    });
-  }
-  if (!allowedActions.includes(action)) {
-    return res.status(400).json({
-      error: `Invalid action: '${action}'. Allowed actions are: ${allowedActions.join(", ")}`,
-    });
-  }
-  try {
-    let result;
-    const creartAI = new CreartAI({
-      version: version,
-    });
-    switch (action) {
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required fields: prompt (for action: ${action})`,
-          });
-        }
-        if (!params.style) params.style = "realistic";
-        result = await creartAI.txt2img(params);
-        break;
-      case "img2img":
-        if (!params.imageUrl || !params.prompt) {
-          return res.status(400).json({
-            error: `Missing required fields: imageUrl and prompt (for action: ${action})`,
-          });
-        }
-        if (!params.style) params.style = "realistic";
-        result = await creartAI.img2img(params);
-        break;
-      case "translate":
-        if (!params.text) {
-          return res.status(400).json({
-            error: `Missing required field: text (for action: ${action})`,
-          });
-        }
-        result = await creartAI.trs(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: '${action}'. Allowed actions are: ${allowedActions.join(", ")}`,
-        });
+export default {
+  name: "creart",
+  aliases: [],
+  description: "Creart (sumber: api.creartai.com)",
+  category: "ai",
+  example: "/api/ai/creart?action=txt2img",
+  required: ["action"],
+  options: { action: ["txt2img", "img2img", "translate"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/creart",
+  async execute({ req, res }) {
+    const { action, version = "v1", ...params } = req.method === "POST" ? req.body : req.query;
+    const allowedActions = ["txt2img", "img2img", "translate"];
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: allowedActions.join(" | "),
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error(`Error processing CreartAI action '${action}':`, error);
-    return res.status(500).json({
-      success: false,
-      error: `Processing error for action '${action}': ${error?.message || "Unknown error"}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!allowedActions.includes(action)) {
+      return res.status(400).json({
+        error: `Invalid action: '${action}'. Allowed actions are: ${allowedActions.join(", ")}`,
+      });
+    }
+    try {
+      let result;
+      const creartAI = new CreartAI({
+        version: version,
+      });
+      switch (action) {
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required fields: prompt (for action: ${action})`,
+            });
+          }
+          if (!params.style) params.style = "realistic";
+          result = await creartAI.txt2img(params);
+          break;
+        case "img2img":
+          if (!params.imageUrl || !params.prompt) {
+            return res.status(400).json({
+              error: `Missing required fields: imageUrl and prompt (for action: ${action})`,
+            });
+          }
+          if (!params.style) params.style = "realistic";
+          result = await creartAI.img2img(params);
+          break;
+        case "translate":
+          if (!params.text) {
+            return res.status(400).json({
+              error: `Missing required field: text (for action: ${action})`,
+            });
+          }
+          result = await creartAI.trs(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: '${action}'. Allowed actions are: ${allowedActions.join(", ")}`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error(`Error processing CreartAI action '${action}':`, error);
+      return res.status(500).json({
+        success: false,
+        error: `Processing error for action '${action}': ${error?.message || "Unknown error"}`,
+      });
+    }
+  },
+};

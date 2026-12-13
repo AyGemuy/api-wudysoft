@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { wrapper } from "axios-cookiejar-support";
 import { CookieJar } from "tough-cookie";
@@ -69,23 +67,31 @@ class Proxysite {
     }
   }
 }
-async function handler(req, res) {
-  const { url: link, server } = req.method === "GET" ? req.query : req.body;
-  if (!link) {
-    return res.status(400).json({
-      error: 'Paramenter "url" wajib disertakan.',
-    });
-  }
-  const proxysite = new Proxysite();
-  try {
-    const result = await proxysite.submit(link, server || "US1");
-    res.setHeader("Content-Type", "text/html");
-    return res.status(200).send(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "web-proxy-v2",
+  aliases: [],
+  description: "Web Proxy V2 (sumber: proxysite.com)",
+  category: "tools",
+  example: "/api/tools/web/proxy/v2?link=https%3A%2F%2Fexample.com",
+  required: ["link"],
+  optional: ["server"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/web/proxy/v2",
+  async execute({ url: link, server, req, res }) {
+    if (!link) {
+      return res.status(400).json({
+        error: 'Paramenter "url" wajib disertakan.',
+      });
+    }
+    const proxysite = new Proxysite();
+    try {
+      const result = await proxysite.submit(link, server || "US1");
+      res.setHeader("Content-Type", "text/html");
+      return res.status(200).send(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

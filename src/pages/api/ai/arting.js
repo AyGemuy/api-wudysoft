@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import { randomBytes } from "crypto";
 class Arting {
   constructor(baseURL) {
@@ -109,57 +107,65 @@ class Arting {
     }
   }
 }
-async function handler(req, res) {
-  const { action, query, page, pageSize, id, text, init_audio, language, emotion, speed } =
-    req.method === "GET" ? req.query : req.body;
-  const arting = new Arting();
-  try {
-    let result;
-    switch (action) {
-      case "voicemodel":
-        result = await arting.voicemodel(query, parseInt(page) || 1, parseInt(pageSize) || 20);
-        break;
-      case "get":
-        if (!id) {
+export default {
+  name: "arting",
+  aliases: [],
+  description: "Arting (sumber: arting.ai)",
+  category: "ai",
+  example: "/api/ai/arting",
+  required: [],
+  optional: ["action", "query", "page", "pageSize", "id", "text", "init_audio", "language", "emotion", "speed"],
+  options: { action: ["voicemodel", "get", "create", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/arting",
+  async execute({ action, query, page, pageSize, id, text, init_audio, language, emotion, speed, req, res }) {
+    const arting = new Arting();
+    try {
+      let result;
+      switch (action) {
+        case "voicemodel":
+          result = await arting.voicemodel(query, parseInt(page) || 1, parseInt(pageSize) || 20);
+          break;
+        case "get":
+          if (!id) {
+            return res.status(400).json({
+              error: "Paramenter 'id' is required",
+            });
+          }
+          result = await arting.get(id);
+          break;
+        case "create":
+          if (!id) {
+            return res.status(400).json({
+              error: "Paramenter 'id' is required",
+            });
+          }
+          result = await arting.create(text, init_audio, language, emotion, speed);
+          break;
+        case "download":
+          if (!id) {
+            return res.status(400).json({
+              error: "Paramenter 'id' is required",
+            });
+          }
+          const audioBuffer = await arting.download(id);
+          res.setHeader("Content-Type", "audio/wav");
+          res.setHeader("Content-Disposition", `attachment; filename="${id}.wav"`);
+          return res.status(200).end(Buffer.from(audioBuffer));
+          break;
+        default:
           return res.status(400).json({
-            error: "Paramenter 'id' is required",
+            error: "Invalid action specified",
           });
-        }
-        result = await arting.get(id);
-        break;
-      case "create":
-        if (!id) {
-          return res.status(400).json({
-            error: "Paramenter 'id' is required",
-          });
-        }
-        result = await arting.create(text, init_audio, language, emotion, speed);
-        break;
-      case "download":
-        if (!id) {
-          return res.status(400).json({
-            error: "Paramenter 'id' is required",
-          });
-        }
-        const audioBuffer = await arting.download(id);
-        res.setHeader("Content-Type", "audio/wav");
-        res.setHeader("Content-Disposition", `attachment; filename="${id}.wav"`);
-        return res.status(200).end(Buffer.from(audioBuffer));
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action specified",
-        });
+      }
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: "Internal server error",
+        details: error.message,
+      });
     }
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: "Internal server error",
-      details: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

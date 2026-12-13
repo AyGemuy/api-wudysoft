@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const parseResponse = (response) => {
   const lines = response.split("\n");
@@ -76,43 +74,52 @@ class HeuristAi {
     }
   }
 }
-async function handler(req, res) {
-  const heuristAI = new HeuristAi();
-  const { action } = req.query;
-  if (action === "chat") {
-    const message = req.method === "GET" ? req.query.message : req.body.message;
-    const modelId = req.method === "GET" ? req.query.modelId : req.body.modelId;
-    if (!message) {
+export default {
+  name: "heurist-pondera",
+  aliases: [],
+  description: "Heurist Pondera (sumber: pondera.heurist.ai)",
+  category: "ai",
+  example: "/api/ai/heurist/pondera",
+  required: [],
+  optional: ["message", "modelId"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/heurist/pondera",
+  async execute({ req, res }) {
+    const heuristAI = new HeuristAi();
+    const { action } = req.query;
+    if (action === "chat") {
+      const message = req.method === "GET" ? req.query.message : req.body.message;
+      const modelId = req.method === "GET" ? req.query.modelId : req.body.modelId;
+      if (!message) {
+        return res.status(400).json({
+          error: "Message is required",
+        });
+      }
+      try {
+        const chatResponse = await heuristAI.chat(message, modelId);
+        return res.status(200).json({
+          result: parseResponse(chatResponse),
+        });
+      } catch (error) {
+        return res.status(500).json({
+          error: "Error in chat request",
+        });
+      }
+    } else if (action === "model") {
+      try {
+        const models = await heuristAI.getModels();
+        return res.status(200).json({
+          result: models,
+        });
+      } catch (error) {
+        return res.status(500).json({
+          error: "Error fetching models",
+        });
+      }
+    } else {
       return res.status(400).json({
-        error: "Message is required",
+        error: "Invalid action",
       });
     }
-    try {
-      const chatResponse = await heuristAI.chat(message, modelId);
-      return res.status(200).json({
-        result: parseResponse(chatResponse),
-      });
-    } catch (error) {
-      return res.status(500).json({
-        error: "Error in chat request",
-      });
-    }
-  } else if (action === "model") {
-    try {
-      const models = await heuristAI.getModels();
-      return res.status(200).json({
-        result: models,
-      });
-    } catch (error) {
-      return res.status(500).json({
-        error: "Error fetching models",
-      });
-    }
-  } else {
-    return res.status(400).json({
-      error: "Invalid action",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

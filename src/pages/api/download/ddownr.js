@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class DDownr {
   constructor() {
@@ -59,22 +57,30 @@ class DDownr {
     }
   }
 }
-async function handler(req, res) {
-  const { url, format = "mp3" } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "URL harus disediakan.",
-    });
-  }
-  const ddownr = new DDownr();
-  try {
-    const result = await ddownr.download(url, format);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "ddownr",
+  aliases: [],
+  description: "Ddownr (sumber: p.oceansaver.in)",
+  category: "download",
+  example: "/api/download/ddownr?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  optional: ["format"],
+  methods: ["GET", "POST"],
+  path: "/api/download/ddownr",
+  async execute({ url, format = "mp3", req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "URL harus disediakan.",
+      });
+    }
+    const ddownr = new DDownr();
+    try {
+      const result = await ddownr.download(url, format);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

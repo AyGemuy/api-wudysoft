@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class MemeGenerator {
   async chat({ prompt = "Hai", image_url, system_prompt, messages, attempts = 1, temperature = 1.25, detail = "low" }) {
@@ -58,21 +56,28 @@ class MemeGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  try {
-    const chatbot = new MemeGenerator();
-    const response = await chatbot.chat(params);
-    return response
-      ? res.json(response)
-      : res.status(500).json({
-          error: "Gagal mengirim prompt",
-        });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "memecam",
+  aliases: [],
+  description: "Memecam (sumber: memecam.io)",
+  category: "ai",
+  example: "/api/ai/memecam",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/memecam",
+  async execute({ req, res, ...params }) {
+    try {
+      const chatbot = new MemeGenerator();
+      const response = await chatbot.chat(params);
+      return response
+        ? res.json(response)
+        : res.status(500).json({
+            error: "Gagal mengirim prompt",
+          });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

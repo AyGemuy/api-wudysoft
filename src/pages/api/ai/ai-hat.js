@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Hat {
   constructor() {
@@ -59,25 +57,32 @@ class Hat {
     }
   };
 }
-async function handler(req, res) {
-  const { question } = req.method === "GET" ? req.query : req.body;
-  if (!question) {
-    return res.status(400).json({
-      error: "Paramenter 'question' is required",
-    });
-  }
-  try {
-    const hat = new Hat();
-    const result = await hat.main(question);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    console.error("Error processing request:", error);
-    return res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "ai-hat",
+  aliases: [],
+  description: "Ai Hat (sumber: hat.baby)",
+  category: "ai",
+  example: "/api/ai/ai-hat?question=halo",
+  required: ["question"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/ai-hat",
+  async execute({ question, req, res }) {
+    if (!question) {
+      return res.status(400).json({
+        error: "Paramenter 'question' is required",
+      });
+    }
+    try {
+      const hat = new Hat();
+      const result = await hat.main(question);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      console.error("Error processing request:", error);
+      return res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

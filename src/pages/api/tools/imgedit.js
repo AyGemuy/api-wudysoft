@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import CryptoJS from "crypto-js";
@@ -890,110 +888,118 @@ class ImgEditAI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "POST" ? req.body : req.query;
-  const imgEdit = new ImgEditAI();
-  const actionSchema = {
-    animation: ["imageUrl"],
-    background: ["imageUrl"],
-    cartoon: ["imageUrl"],
-    eraser: ["imageUrl", "markUrl"],
-    expand: ["imageUrl"],
-    filter: ["imageUrl"],
-    img2img: ["imageUrl"],
-    nano: ["imageUrl atau imageUrls"],
-    removebg: ["imageUrl"],
-    removewm: ["imageUrl", "markUrl"],
-    replace: ["imageUrl", "maskUrl"],
-    restoration: ["imageUrl"],
-    signbg: ["imageUrl"],
-    sketch: ["imageUrl"],
-    swap: ["imageUrl", "markUrl"],
-    txt2img: ["content"],
-    unblur: ["imageUrl"],
-    upload: ["imageUrl"],
-  };
-  const sendError = (message, status = 400) => {
-    return res.status(status).json({
-      success: false,
-      message: message,
-      available_actions: actionSchema,
-    });
-  };
-  const sendImageBuffer = (result) => {
-    if (!result || !result.length) {
-      return sendError("Gagal memproses gambar: Data tidak valid dari AI.", 500);
-    }
+export default {
+  name: "imgedit",
+  aliases: [],
+  description: "Imgedit (sumber: imgedit.ai)",
+  category: "tools",
+  example: "/api/tools/imgedit",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/tools/imgedit",
+  async execute({ req, res }) {
+    const { action, ...params } = req.method === "POST" ? req.body : req.query;
+    const imgEdit = new ImgEditAI();
+    const actionSchema = {
+      animation: ["imageUrl"],
+      background: ["imageUrl"],
+      cartoon: ["imageUrl"],
+      eraser: ["imageUrl", "markUrl"],
+      expand: ["imageUrl"],
+      filter: ["imageUrl"],
+      img2img: ["imageUrl"],
+      nano: ["imageUrl atau imageUrls"],
+      removebg: ["imageUrl"],
+      removewm: ["imageUrl", "markUrl"],
+      replace: ["imageUrl", "maskUrl"],
+      restoration: ["imageUrl"],
+      signbg: ["imageUrl"],
+      sketch: ["imageUrl"],
+      swap: ["imageUrl", "markUrl"],
+      txt2img: ["content"],
+      unblur: ["imageUrl"],
+      upload: ["imageUrl"],
+    };
+    const sendError = (message, status = 400) => {
+      return res.status(status).json({
+        success: false,
+        message: message,
+        available_actions: actionSchema,
+      });
+    };
+    const sendImageBuffer = (result) => {
+      if (!result || !result.length) {
+        return sendError("Gagal memproses gambar: Data tidak valid dari AI.", 500);
+      }
+      try {
+        const base64Data = result[0].includes(",") ? result[0].split(",")[1] : result[0];
+        const imageBuffer = Buffer.from(base64Data, "base64");
+        res.setHeader("Content-Type", "image/png");
+        return res.status(200).send(imageBuffer);
+      } catch (e) {
+        return sendError("Gagal melakukan encoding gambar.", 500);
+      }
+    };
     try {
-      const base64Data = result[0].includes(",") ? result[0].split(",")[1] : result[0];
-      const imageBuffer = Buffer.from(base64Data, "base64");
-      res.setHeader("Content-Type", "image/png");
-      return res.status(200).send(imageBuffer);
-    } catch (e) {
-      return sendError("Gagal melakukan encoding gambar.", 500);
+      if (!action) {
+        return sendError("Parameter 'action' diperlukan.");
+      }
+      const lowerAction = action.toLowerCase();
+      let result;
+      switch (lowerAction) {
+        case "animation":
+        case "background":
+        case "cartoon":
+        case "expand":
+        case "filter":
+        case "img2img":
+        case "removebg":
+        case "restoration":
+        case "signbg":
+        case "sketch":
+        case "unblur":
+        case "upload":
+          if (!params.imageUrl) return sendError(`Aksi '${lowerAction}' memerlukan parameter 'imageUrl'.`);
+          result = await imgEdit[lowerAction](params);
+          if (lowerAction === "upload")
+            return res.status(200).json({
+              success: true,
+              result: result,
+            });
+          return sendImageBuffer(result);
+        case "eraser":
+        case "removewm":
+        case "swap":
+          if (!params.imageUrl || !params.markUrl) {
+            return sendError(`Aksi '${lowerAction}' memerlukan 'imageUrl' DAN 'markUrl'.`);
+          }
+          result = await imgEdit[lowerAction](params);
+          return sendImageBuffer(result);
+        case "replace":
+          if (!params.imageUrl || !params.maskUrl) {
+            return sendError("Aksi 'replace' memerlukan 'imageUrl' DAN 'maskUrl'.");
+          }
+          result = await imgEdit.replace(params);
+          return sendImageBuffer(result);
+        case "nano":
+          if (!params.imageUrl && (!params.imageUrls || !params.imageUrls.length)) {
+            return sendError("Aksi 'nano' memerlukan 'imageUrl' atau array 'imageUrls'.");
+          }
+          result = await imgEdit.nano(params);
+          return sendImageBuffer(result);
+        case "txt2img":
+          if (!params.content) return sendError("Aksi 'txt2img' memerlukan parameter 'content' (prompt teks).");
+          result = await imgEdit.txt2img(params);
+          return sendImageBuffer(result);
+        default:
+          return sendError(`Action '${action}' tidak dikenali.`);
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        success: false,
+        message: error.message || "Internal Server Error",
+      });
     }
-  };
-  try {
-    if (!action) {
-      return sendError("Parameter 'action' diperlukan.");
-    }
-    const lowerAction = action.toLowerCase();
-    let result;
-    switch (lowerAction) {
-      case "animation":
-      case "background":
-      case "cartoon":
-      case "expand":
-      case "filter":
-      case "img2img":
-      case "removebg":
-      case "restoration":
-      case "signbg":
-      case "sketch":
-      case "unblur":
-      case "upload":
-        if (!params.imageUrl) return sendError(`Aksi '${lowerAction}' memerlukan parameter 'imageUrl'.`);
-        result = await imgEdit[lowerAction](params);
-        if (lowerAction === "upload")
-          return res.status(200).json({
-            success: true,
-            result: result,
-          });
-        return sendImageBuffer(result);
-      case "eraser":
-      case "removewm":
-      case "swap":
-        if (!params.imageUrl || !params.markUrl) {
-          return sendError(`Aksi '${lowerAction}' memerlukan 'imageUrl' DAN 'markUrl'.`);
-        }
-        result = await imgEdit[lowerAction](params);
-        return sendImageBuffer(result);
-      case "replace":
-        if (!params.imageUrl || !params.maskUrl) {
-          return sendError("Aksi 'replace' memerlukan 'imageUrl' DAN 'maskUrl'.");
-        }
-        result = await imgEdit.replace(params);
-        return sendImageBuffer(result);
-      case "nano":
-        if (!params.imageUrl && (!params.imageUrls || !params.imageUrls.length)) {
-          return sendError("Aksi 'nano' memerlukan 'imageUrl' atau array 'imageUrls'.");
-        }
-        result = await imgEdit.nano(params);
-        return sendImageBuffer(result);
-      case "txt2img":
-        if (!params.content) return sendError("Aksi 'txt2img' memerlukan parameter 'content' (prompt teks).");
-        result = await imgEdit.txt2img(params);
-        return sendImageBuffer(result);
-      default:
-        return sendError(`Action '${action}' tidak dikenali.`);
-    }
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      success: false,
-      message: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

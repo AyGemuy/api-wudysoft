@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class AnichinScraper {
@@ -423,91 +421,99 @@ class AnichinScraper {
     }
   }
 }
-async function handler(req, res) {
-  const params = req?.method === "GET" ? req?.query : req?.body || {};
-  const { action, ...rest } = params;
-  const validActions = ["home", "search", "detail", "episode"];
-  if (!action || !validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Parameter 'action' tidak valid atau kosong. Pilihan: ${validActions.join(", ")}`,
-    });
-  }
-  const api = new AnichinScraper();
-  try {
-    let response;
-    switch (action) {
-      case "home": {
-        const page = Number(rest.page) || 1;
-        response = await api.home({
-          page: page,
-          ...rest,
-        });
-        break;
-      }
-      case "search": {
-        const query = rest.query || rest.s || rest.q || "";
-        if (!query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' atau 's' wajib diisi.",
-          });
-        }
-        const page = Number(rest.page) || 1;
-        response = await api.search({
-          s: query,
-          page: page,
-          ...rest,
-        });
-        break;
-      }
-      case "detail": {
-        const slug = rest.slug || rest.url;
-        if (!slug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'slug' atau 'url' wajib diisi.",
-          });
-        }
-        response = await api.detail({
-          slug: slug,
-          url: slug,
-          ...rest,
-        });
-        break;
-      }
-      case "episode": {
-        const slug = rest.slug || rest.url;
-        if (!slug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'slug' atau 'url' wajib diisi.",
-          });
-        }
-        response = await api.episode({
-          slug: slug,
-          url: slug,
-          ...rest,
-        });
-        break;
-      }
-      default:
-        response = {
-          status: false,
-          result: "Action tidak dikenal",
-        };
+export default {
+  name: "anichin-v3",
+  aliases: [],
+  description: "Anichin V3 (sumber: anichin.tv)",
+  category: "anime",
+  example: "/api/anime/anichin/v3",
+  required: [],
+  methods: ["GET"],
+  path: "/api/anime/anichin/v3",
+  async execute({ req, res }) {
+    const params = req?.method === "GET" ? req?.query : req?.body || {};
+    const { action, ...rest } = params;
+    const validActions = ["home", "search", "detail", "episode"];
+    if (!action || !validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Parameter 'action' tidak valid atau kosong. Pilihan: ${validActions.join(", ")}`,
+      });
     }
-    return res.status(response?.status ? 200 : 500).json({
-      action: action,
-      ...response,
-    });
-  } catch (err) {
-    console.log(`[Handler Error]: ${err?.message || err}`);
-    return res.status(500).json({
-      status: false,
-      result: err?.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new AnichinScraper();
+    try {
+      let response;
+      switch (action) {
+        case "home": {
+          const page = Number(rest.page) || 1;
+          response = await api.home({
+            page: page,
+            ...rest,
+          });
+          break;
+        }
+        case "search": {
+          const query = rest.query || rest.s || rest.q || "";
+          if (!query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' atau 's' wajib diisi.",
+            });
+          }
+          const page = Number(rest.page) || 1;
+          response = await api.search({
+            s: query,
+            page: page,
+            ...rest,
+          });
+          break;
+        }
+        case "detail": {
+          const slug = rest.slug || rest.url;
+          if (!slug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'slug' atau 'url' wajib diisi.",
+            });
+          }
+          response = await api.detail({
+            slug: slug,
+            url: slug,
+            ...rest,
+          });
+          break;
+        }
+        case "episode": {
+          const slug = rest.slug || rest.url;
+          if (!slug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'slug' atau 'url' wajib diisi.",
+            });
+          }
+          response = await api.episode({
+            slug: slug,
+            url: slug,
+            ...rest,
+          });
+          break;
+        }
+        default:
+          response = {
+            status: false,
+            result: "Action tidak dikenal",
+          };
+      }
+      return res.status(response?.status ? 200 : 500).json({
+        action: action,
+        ...response,
+      });
+    } catch (err) {
+      console.log(`[Handler Error]: ${err?.message || err}`);
+      return res.status(500).json({
+        status: false,
+        result: err?.message || "Internal Server Error",
+      });
+    }
+  },
+};

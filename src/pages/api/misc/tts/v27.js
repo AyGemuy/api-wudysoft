@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import { EventSource } from "eventsource";
@@ -163,39 +161,48 @@ class MoeTTS {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "generate",
-      },
-    });
-  }
-  const mic = new MoeTTS();
-  try {
-    let result;
-    switch (action) {
-      case "generate":
-        if (!params.text) {
-          return res.status(400).json({
-            error: `Missing required field: text (required for ${action})`,
-          });
-        }
-        result = await mic[action](params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: generate`,
-        });
+export default {
+  name: "tts-v27",
+  aliases: [],
+  description: "Tts V27 (sumber: skytnt-moe-tts.hf.space)",
+  category: "misc",
+  example: "/api/misc/tts/v27?action=generate",
+  required: ["action"],
+  optional: ["text"],
+  options: { action: ["generate"] },
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v27",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "generate",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const mic = new MoeTTS();
+    try {
+      let result;
+      switch (action) {
+        case "generate":
+          if (!params.text) {
+            return res.status(400).json({
+              error: `Missing required field: text (required for ${action})`,
+            });
+          }
+          result = await mic[action](params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: generate`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

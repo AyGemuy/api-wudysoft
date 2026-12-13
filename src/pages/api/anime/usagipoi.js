@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import * as cfg from "@/config/api";
@@ -121,55 +119,64 @@ class UsagiPoiScraper {
     }
   }
 }
-async function handler(req, res) {
-  const { action, query, url } = req.method === "GET" ? req.query : req.body;
-  try {
-    let result;
-    const usagipoi_scraper = new UsagiPoiScraper();
-    switch (action) {
-      case "search":
-        if (!query) {
-          return res.status(400).json({
-            error: 'Paramenter "query" is required for search action.',
+export default {
+  name: "usagipoi",
+  aliases: [],
+  description: "Usagipoi (sumber: usagipoi.com)",
+  category: "anime",
+  example: "/api/anime/usagipoi",
+  required: [],
+  optional: ["action", "query", "url"],
+  options: { action: ["search", "detail", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/anime/usagipoi",
+  async execute({ action, query, url, req, res }) {
+    try {
+      let result;
+      const usagipoi_scraper = new UsagiPoiScraper();
+      switch (action) {
+        case "search":
+          if (!query) {
+            return res.status(400).json({
+              error: 'Paramenter "query" is required for search action.',
+            });
+          }
+          result = await usagipoi_scraper.search({
+            query: query,
           });
-        }
-        result = await usagipoi_scraper.search({
-          query: query,
-        });
-        break;
-      case "detail":
-        if (!url) {
-          return res.status(400).json({
-            error: 'Paramenter "url" is required for detail action.',
+          break;
+        case "detail":
+          if (!url) {
+            return res.status(400).json({
+              error: 'Paramenter "url" is required for detail action.',
+            });
+          }
+          result = await usagipoi_scraper.detail({
+            url: url,
           });
-        }
-        result = await usagipoi_scraper.detail({
-          url: url,
-        });
-        break;
-      case "download":
-        if (!url) {
-          return res.status(400).json({
-            error: 'Paramenter "url" is required for download action.',
+          break;
+        case "download":
+          if (!url) {
+            return res.status(400).json({
+              error: 'Paramenter "url" is required for download action.',
+            });
+          }
+          result = await usagipoi_scraper.download({
+            url: url,
           });
-        }
-        result = await usagipoi_scraper.download({
-          url: url,
-        });
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action specified. Supported actions are 'search', 'detail', and 'download'.",
-        });
+          break;
+        default:
+          return res.status(400).json({
+            error: "Invalid action specified. Supported actions are 'search', 'detail', and 'download'.",
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+      return res.status(500).json({
+        error: "Internal Server Error",
+        message: error.message,
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("Error fetching data:", error);
-    return res.status(500).json({
-      error: "Internal Server Error",
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

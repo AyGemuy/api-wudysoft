@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import canvafy from "canvafy";
 import * as cfg from "@/config/api";
 class ProfileImageGenerator {
@@ -67,23 +65,31 @@ class ProfileImageGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const profileGenerator = new ProfileImageGenerator();
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    const config = {
-      ...profileGenerator.defaultConfig,
-      ...params,
-    };
-    const validatedConfig = profileGenerator.validateInputs(config);
-    const profileImage = await profileGenerator.generateProfileImage(validatedConfig);
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(profileImage);
-  } catch (error) {
-    return res.status(400).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "canvafy-profile",
+  aliases: [],
+  description: "Endpoint Canvafy Profile",
+  category: "canvas",
+  example: "/api/canvas/canvafy/profile",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/canvas/canvafy/profile",
+  async execute({ req, res }) {
+    const profileGenerator = new ProfileImageGenerator();
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      const config = {
+        ...profileGenerator.defaultConfig,
+        ...params,
+      };
+      const validatedConfig = profileGenerator.validateInputs(config);
+      const profileImage = await profileGenerator.generateProfileImage(validatedConfig);
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(profileImage);
+    } catch (error) {
+      return res.status(400).json({
+        error: error.message,
+      });
+    }
+  },
+};

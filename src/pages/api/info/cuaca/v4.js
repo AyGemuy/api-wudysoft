@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import CryptoJS from "crypto-js";
 class WeatherFetcher {
@@ -146,27 +144,34 @@ class WeatherFetcher {
     };
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.lat) {
-    return res.status(400).json({
-      error: "lat (latitude) are required",
-    });
-  }
-  if (!params.lon) {
-    return res.status(400).json({
-      error: "lon (longitude) are required",
-    });
-  }
-  try {
-    const wf = new WeatherFetcher();
-    const response = await wf.weather(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "cuaca-v4",
+  aliases: [],
+  description: "Cuaca V4 (sumber: api.timezonedb.com)",
+  category: "info",
+  example: "/api/info/cuaca/v4?lat=test&lon=test",
+  required: ["lat", "lon"],
+  methods: ["GET", "POST"],
+  path: "/api/info/cuaca/v4",
+  async execute({ req, res, ...params }) {
+    if (!params.lat) {
+      return res.status(400).json({
+        error: "lat (latitude) are required",
+      });
+    }
+    if (!params.lon) {
+      return res.status(400).json({
+        error: "lon (longitude) are required",
+      });
+    }
+    try {
+      const wf = new WeatherFetcher();
+      const response = await wf.weather(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

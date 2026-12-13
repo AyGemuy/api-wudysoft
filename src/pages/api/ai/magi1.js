@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import * as cfg from "@/config/api";
@@ -712,91 +710,100 @@ class Magi1Client {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["chat", "generate", "search"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          chat: "/?action=chat&prompt=Halo+Ava",
-          generate: "/?action=generate&prompt=Blonde",
-          search: "/?action=search&query=Ava",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new Magi1Client();
-  try {
-    let response;
-    switch (action) {
-      case "chat":
-        if (!params.prompt && (!params.messages || params.messages.length === 0)) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' atau array 'messages' wajib disediakan untuk action 'chat'.",
-            example: "/?action=chat&prompt=Halo+Ava",
-          });
-        }
-        response = await api.chat(params);
-        break;
-      case "generate":
-        if (!params.prompt) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' wajib diisi untuk action 'generate'.",
-            example: "/?action=generate&prompt=beautiful+girl",
-          });
-        }
-        response = await api.generate(params);
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' (pencarian nama bot) wajib diisi untuk action 'search'.",
-            example: "/?action=search&query=Ava",
-          });
-        }
-        response = await api.search(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak dikenali: '${action}'.`,
-          valid_actions: validActions,
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "magi1",
+  aliases: [],
+  description: "Magi1 (sumber: magi1.ai)",
+  category: "ai",
+  example: "/api/ai/magi1?action=chat",
+  required: ["action"],
+  optional: ["prompt", "messages", "query"],
+  options: { action: ["chat", "generate", "search"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/magi1",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["chat", "generate", "search"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action: action,
-        error: "Tidak ada respons dari sistem target. Silakan coba kembali nanti.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            chat: "/?action=chat&prompt=Halo+Ava",
+            generate: "/?action=generate&prompt=Blonde",
+            search: "/?action=search&query=Ava",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server api route atau website target.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new Magi1Client();
+    try {
+      let response;
+      switch (action) {
+        case "chat":
+          if (!params.prompt && (!params.messages || params.messages.length === 0)) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' atau array 'messages' wajib disediakan untuk action 'chat'.",
+              example: "/?action=chat&prompt=Halo+Ava",
+            });
+          }
+          response = await api.chat(params);
+          break;
+        case "generate":
+          if (!params.prompt) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' wajib diisi untuk action 'generate'.",
+              example: "/?action=generate&prompt=beautiful+girl",
+            });
+          }
+          response = await api.generate(params);
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' (pencarian nama bot) wajib diisi untuk action 'search'.",
+              example: "/?action=search&query=Ava",
+            });
+          }
+          response = await api.search(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak dikenali: '${action}'.`,
+            valid_actions: validActions,
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: "Tidak ada respons dari sistem target. Silakan coba kembali nanti.",
+        });
+      }
+      return res.status(200).json({
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server api route atau website target.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

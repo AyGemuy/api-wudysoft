@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 class SoundfyClient {
@@ -484,212 +482,237 @@ class SoundfyClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
-  const validActions = [
-    "ts_lyrics",
-    "music_info",
-    "gen_music",
-    "lyric_info",
-    "gen_lyrics",
-    "v_val_info",
-    "v_validate",
-    "v_rec_info",
-    "v_check",
-    "up_cover",
-    "v_gen",
-    "vid_info",
-    "to_vid",
-    "gen_persona",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          ts_lyrics: "/api/soundfy?action=ts_lyrics&taskId=task_123&audioId=audio_456",
-          music_info: "/api/soundfy?action=music_info&taskId=task_123",
-          gen_music: "/api/soundfy?action=gen_music (POST body: { title, lyric, style: ['Pop'], instrumental: false })",
-          lyric_info: "/api/soundfy?action=lyric_info&taskId=task_123",
-          gen_lyrics: "/api/soundfy?action=gen_lyrics&prompt=Lagu tentang cinta dan senja",
-          v_val_info: "/api/soundfy?action=v_val_info&taskId=task_123",
-          v_validate:
-            "/api/soundfy?action=v_validate (POST body: { voiceUrl: 'https://...', vocalStartS: 0, vocalEndS: 30, language: 'id' })",
-          v_rec_info: "/api/soundfy?action=v_rec_info&taskId=task_123",
-          v_check: "/api/soundfy?action=v_check&taskId=task_123",
-          up_cover:
-            "/api/soundfy?action=up_cover (POST body: { uploadUrl: 'https://...', audioId: 'audio_456', prompt: 'Cover pop' })",
-          v_gen:
-            "/api/soundfy?action=v_gen (POST body: { taskId: 'task_123', verifyUrl: 'https://...', voiceName: 'MyVoice' })",
-          vid_info: "/api/soundfy?action=vid_info&taskId=task_123",
-          to_vid: "/api/soundfy?action=to_vid&taskId=task_123&audioId=audio_456",
-          gen_persona: "/api/soundfy?action=gen_persona&taskId=task_123&audioId=audio_456&name=SingerX",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new SoundfyClient();
-  try {
-    let response;
-    switch (action) {
-      case "ts_lyrics":
-        if (!params.taskId || !params.audioId) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'taskId' dan 'audioId' wajib diisi.",
-          });
-        }
-        response = await api.ts_lyrics(params);
-        break;
-      case "music_info":
-        if (!params.taskId) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'taskId' wajib diisi.",
-          });
-        }
-        response = await api.music_info(params);
-        break;
-      case "gen_music":
-        response = await api.gen_music(params);
-        break;
-      case "lyric_info":
-        if (!params.taskId) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'taskId' wajib diisi.",
-          });
-        }
-        response = await api.lyric_info(params);
-        break;
-      case "gen_lyrics":
-        if (!params.prompt) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' wajib diisi.",
-          });
-        }
-        response = await api.gen_lyrics(params);
-        break;
-      case "v_val_info":
-        if (!params.taskId) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'taskId' wajib diisi.",
-          });
-        }
-        response = await api.v_val_info(params);
-        break;
-      case "v_validate":
-        if (!params.voiceUrl && !params.media) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'voiceUrl' atau 'media' wajib diisi.",
-          });
-        }
-        response = await api.v_validate(params);
-        break;
-      case "v_rec_info":
-        if (!params.taskId) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'taskId' wajib diisi.",
-          });
-        }
-        response = await api.v_rec_info(params);
-        break;
-      case "v_check":
-        if (!params.task_id && !params.taskId) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'task_id' atau 'taskId' wajib diisi.",
-          });
-        }
-        response = await api.v_check(params);
-        break;
-      case "up_cover":
-        if ((!params.uploadUrl && !params.media) || !params.audioId) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'uploadUrl'/'media' dan 'audioId' wajib diisi.",
-          });
-        }
-        response = await api.up_cover(params);
-        break;
-      case "v_gen":
-        if (!params.taskId || (!params.verifyUrl && !params.media)) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'taskId' dan 'verifyUrl'/'media' wajib diisi.",
-          });
-        }
-        response = await api.v_gen(params);
-        break;
-      case "vid_info":
-        if (!params.taskId) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'taskId' wajib diisi.",
-          });
-        }
-        response = await api.vid_info(params);
-        break;
-      case "to_vid":
-        if (!params.taskId || !params.audioId) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'taskId' dan 'audioId' wajib diisi.",
-          });
-        }
-        response = await api.to_vid(params);
-        break;
-      case "gen_persona":
-        if (!params.taskId || !params.audioId) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'taskId' dan 'audioId' wajib diisi.",
-          });
-        }
-        response = await api.gen_persona(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "video-v54",
+  aliases: [],
+  description: "Video V54 (sumber: us-central1-soundfy-e087e.cloudfunctions.net)",
+  category: "ai",
+  example: "/api/ai/video/v54?action=ts_lyrics",
+  required: ["action"],
+  options: {
+    action: [
+      "ts_lyrics",
+      "music_info",
+      "gen_music",
+      "lyric_info",
+      "gen_lyrics",
+      "v_val_info",
+      "v_validate",
+      "v_rec_info",
+      "v_check",
+      "up_cover",
+      "v_gen",
+      "vid_info",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/ai/video/v54",
+  async execute({ req, res }) {
+    const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
+    const validActions = [
+      "ts_lyrics",
+      "music_info",
+      "gen_music",
+      "lyric_info",
+      "gen_lyrics",
+      "v_val_info",
+      "v_validate",
+      "v_rec_info",
+      "v_check",
+      "up_cover",
+      "v_gen",
+      "vid_info",
+      "to_vid",
+      "gen_persona",
+    ];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        error: "Server target tidak memberikan respon atau data kosong.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            ts_lyrics: "/api/soundfy?action=ts_lyrics&taskId=task_123&audioId=audio_456",
+            music_info: "/api/soundfy?action=music_info&taskId=task_123",
+            gen_music:
+              "/api/soundfy?action=gen_music (POST body: { title, lyric, style: ['Pop'], instrumental: false })",
+            lyric_info: "/api/soundfy?action=lyric_info&taskId=task_123",
+            gen_lyrics: "/api/soundfy?action=gen_lyrics&prompt=Lagu tentang cinta dan senja",
+            v_val_info: "/api/soundfy?action=v_val_info&taskId=task_123",
+            v_validate:
+              "/api/soundfy?action=v_validate (POST body: { voiceUrl: 'https://...', vocalStartS: 0, vocalEndS: 30, language: 'id' })",
+            v_rec_info: "/api/soundfy?action=v_rec_info&taskId=task_123",
+            v_check: "/api/soundfy?action=v_check&taskId=task_123",
+            up_cover:
+              "/api/soundfy?action=up_cover (POST body: { uploadUrl: 'https://...', audioId: 'audio_456', prompt: 'Cover pop' })",
+            v_gen:
+              "/api/soundfy?action=v_gen (POST body: { taskId: 'task_123', verifyUrl: 'https://...', voiceName: 'MyVoice' })",
+            vid_info: "/api/soundfy?action=vid_info&taskId=task_123",
+            to_vid: "/api/soundfy?action=to_vid&taskId=task_123&audioId=audio_456",
+            gen_persona: "/api/soundfy?action=gen_persona&taskId=task_123&audioId=audio_456&name=SingerX",
+          },
+        },
       });
     }
-    if (response?.status === false) {
-      return res.status(400).json(response);
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new SoundfyClient();
+    try {
+      let response;
+      switch (action) {
+        case "ts_lyrics":
+          if (!params.taskId || !params.audioId) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'taskId' dan 'audioId' wajib diisi.",
+            });
+          }
+          response = await api.ts_lyrics(params);
+          break;
+        case "music_info":
+          if (!params.taskId) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'taskId' wajib diisi.",
+            });
+          }
+          response = await api.music_info(params);
+          break;
+        case "gen_music":
+          response = await api.gen_music(params);
+          break;
+        case "lyric_info":
+          if (!params.taskId) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'taskId' wajib diisi.",
+            });
+          }
+          response = await api.lyric_info(params);
+          break;
+        case "gen_lyrics":
+          if (!params.prompt) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' wajib diisi.",
+            });
+          }
+          response = await api.gen_lyrics(params);
+          break;
+        case "v_val_info":
+          if (!params.taskId) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'taskId' wajib diisi.",
+            });
+          }
+          response = await api.v_val_info(params);
+          break;
+        case "v_validate":
+          if (!params.voiceUrl && !params.media) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'voiceUrl' atau 'media' wajib diisi.",
+            });
+          }
+          response = await api.v_validate(params);
+          break;
+        case "v_rec_info":
+          if (!params.taskId) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'taskId' wajib diisi.",
+            });
+          }
+          response = await api.v_rec_info(params);
+          break;
+        case "v_check":
+          if (!params.task_id && !params.taskId) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'task_id' atau 'taskId' wajib diisi.",
+            });
+          }
+          response = await api.v_check(params);
+          break;
+        case "up_cover":
+          if ((!params.uploadUrl && !params.media) || !params.audioId) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'uploadUrl'/'media' dan 'audioId' wajib diisi.",
+            });
+          }
+          response = await api.up_cover(params);
+          break;
+        case "v_gen":
+          if (!params.taskId || (!params.verifyUrl && !params.media)) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'taskId' dan 'verifyUrl'/'media' wajib diisi.",
+            });
+          }
+          response = await api.v_gen(params);
+          break;
+        case "vid_info":
+          if (!params.taskId) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'taskId' wajib diisi.",
+            });
+          }
+          response = await api.vid_info(params);
+          break;
+        case "to_vid":
+          if (!params.taskId || !params.audioId) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'taskId' dan 'audioId' wajib diisi.",
+            });
+          }
+          response = await api.to_vid(params);
+          break;
+        case "gen_persona":
+          if (!params.taskId || !params.audioId) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'taskId' dan 'audioId' wajib diisi.",
+            });
+          }
+          response = await api.gen_persona(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          error: "Server target tidak memberikan respon atau data kosong.",
+        });
+      }
+      if (response?.status === false) {
+        return res.status(400).json(response);
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

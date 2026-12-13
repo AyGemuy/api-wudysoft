@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { wrapper } from "axios-cookiejar-support";
 import { CookieJar } from "tough-cookie";
@@ -207,49 +205,58 @@ class WormGPT {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi",
-      actions: ["register", "chat", "models", "usage"],
-    });
-  }
-  const api = new WormGPT();
-  try {
-    let result;
-    switch (action) {
-      case "register":
-        result = await api.register(params);
-        break;
-      case "chat":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'chat'",
-          });
-        }
-        result = await api.chat(params);
-        break;
-      case "models":
-        result = await api.models(params);
-        break;
-      case "usage":
-        result = await api.usage(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-          valid_actions: ["register", "chat", "models", "usage"],
-        });
+export default {
+  name: "wormgpt",
+  aliases: [],
+  description: "Wormgpt (sumber: chat.wrmgpt.com)",
+  category: "ai",
+  example: "/api/ai/wormgpt?action=register",
+  required: ["action"],
+  optional: ["prompt"],
+  options: { action: ["register", "chat", "models", "usage"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/wormgpt",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi",
+        actions: ["register", "chat", "models", "usage"],
+      });
     }
-    return res.status(200).json(result);
-  } catch (e) {
-    console.error(`[API ERROR] Action '${action}':`, e?.message);
-    return res.status(500).json({
-      status: false,
-      error: e?.message || "Terjadi kesalahan internal pada server",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new WormGPT();
+    try {
+      let result;
+      switch (action) {
+        case "register":
+          result = await api.register(params);
+          break;
+        case "chat":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'chat'",
+            });
+          }
+          result = await api.chat(params);
+          break;
+        case "models":
+          result = await api.models(params);
+          break;
+        case "usage":
+          result = await api.usage(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+            valid_actions: ["register", "chat", "models", "usage"],
+          });
+      }
+      return res.status(200).json(result);
+    } catch (e) {
+      console.error(`[API ERROR] Action '${action}':`, e?.message);
+      return res.status(500).json({
+        status: false,
+        error: e?.message || "Terjadi kesalahan internal pada server",
+      });
+    }
+  },
+};

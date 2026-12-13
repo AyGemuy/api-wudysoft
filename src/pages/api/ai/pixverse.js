@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import OSS from "ali-oss";
@@ -518,50 +516,59 @@ class PixVerseImg2Vid {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "register | img2vid | list",
-      },
-    });
-  }
-  const pixverse = new PixVerseImg2Vid();
-  try {
-    let result;
-    switch (action) {
-      case "register":
-        result = await pixverse[action]();
-        break;
-      case "img2vid":
-        if (!params.prompt || !params.imageUrl) {
-          return res.status(400).json({
-            error: "Prompt and imageUrl are required for img2vid.",
-          });
-        }
-        result = await pixverse[action](params);
-        break;
-      case "list":
-        if (!params.token) {
-          return res.status(400).json({
-            error: "Token are required for list.",
-          });
-        }
-        result = await pixverse[action](params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: register | img2vid | list`,
-        });
+export default {
+  name: "pixverse",
+  aliases: [],
+  description: "Pixverse (sumber: app-api.pixverse.ai)",
+  category: "ai",
+  example: "/api/ai/pixverse?action=register",
+  required: ["action"],
+  optional: ["prompt", "imageUrl", "token"],
+  options: { action: ["register", "img2vid", "list"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/pixverse",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "register | img2vid | list",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const pixverse = new PixVerseImg2Vid();
+    try {
+      let result;
+      switch (action) {
+        case "register":
+          result = await pixverse[action]();
+          break;
+        case "img2vid":
+          if (!params.prompt || !params.imageUrl) {
+            return res.status(400).json({
+              error: "Prompt and imageUrl are required for img2vid.",
+            });
+          }
+          result = await pixverse[action](params);
+          break;
+        case "list":
+          if (!params.token) {
+            return res.status(400).json({
+              error: "Token are required for list.",
+            });
+          }
+          result = await pixverse[action](params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: register | img2vid | list`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

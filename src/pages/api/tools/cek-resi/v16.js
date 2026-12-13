@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const ALL = ["spx", "anteraja", "jne", "jnt", "sicepat", "tiki", "pos", "lion", "sap", "ninja", "lex", "ide", "wahana"];
 const BASE = "https://resi.idm.web.id/api.php";
@@ -107,34 +105,43 @@ class ResiApi {
     };
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const api = new ResiApi();
-  try {
-    let data;
-    switch (action) {
-      case "check":
-        if (!params.resi) {
+export default {
+  name: "cek-resi-v16",
+  aliases: [],
+  description: "Cek Resi V16 (sumber: resi.idm.web.id)",
+  category: "tools",
+  example: "/api/tools/cek-resi/v16",
+  required: [],
+  optional: ["action", "resi"],
+  options: { action: ["check", "list"] },
+  methods: ["GET", "POST"],
+  path: "/api/tools/cek-resi/v16",
+  async execute({ action, req, res, ...params }) {
+    const api = new ResiApi();
+    try {
+      let data;
+      switch (action) {
+        case "check":
+          if (!params.resi) {
+            return res.status(400).json({
+              error: "Silakan masukkan nomor resi.",
+            });
+          }
+          data = await api.trackResi(params);
+          return res.status(200).json(data);
+        case "list":
+          data = await api.expedisiList();
+          return res.status(200).json(data);
+        default:
           return res.status(400).json({
-            error: "Silakan masukkan nomor resi.",
+            error: "Aksi yang diminta tidak valid.",
+            availableActions: ["check", "list"],
           });
-        }
-        data = await api.trackResi(params);
-        return res.status(200).json(data);
-      case "list":
-        data = await api.expedisiList();
-        return res.status(200).json(data);
-      default:
-        return res.status(400).json({
-          error: "Aksi yang diminta tidak valid.",
-          availableActions: ["check", "list"],
-        });
+      }
+    } catch (error) {
+      return res.status(500).json({
+        error: "Terjadi kesalahan saat memproses permintaan.",
+      });
     }
-  } catch (error) {
-    return res.status(500).json({
-      error: "Terjadi kesalahan saat memproses permintaan.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

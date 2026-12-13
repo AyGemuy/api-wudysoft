@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class Uptodown {
@@ -70,42 +68,51 @@ class Uptodown {
     }
   }
 }
-async function handler(req, res) {
-  const { query, action, slug } = req.method === "GET" ? req.query : req.body;
-  const uptodown = new Uptodown();
-  if (!action) {
-    return res.status(400).json({
-      error: 'Paramenter "action" wajib diisi (search atau download).',
-    });
-  }
-  try {
-    let result;
-    switch (action) {
-      case "search":
-        if (!query)
-          return res.status(400).json({
-            error: 'Paramenter "query" wajib diisi untuk pencarian.',
-          });
-        result = await uptodown.search(query);
-        break;
-      case "detail":
-        if (!slug)
-          return res.status(400).json({
-            error: 'Paramenter "slug" wajib diisi untuk unduhan.',
-          });
-        result = await uptodown.download(slug);
-        break;
-      default:
-        return res.status(400).json({
-          error: 'Action tidak valid. Gunakan "search" atau "detail".',
-        });
+export default {
+  name: "uptodown",
+  aliases: [],
+  description: "Uptodown (sumber: id.uptodown.com)",
+  category: "apps",
+  example: "/api/apps/uptodown?action=search",
+  required: ["action"],
+  optional: ["query", "slug"],
+  options: { action: ["search", "detail"] },
+  methods: ["GET", "POST"],
+  path: "/api/apps/uptodown",
+  async execute({ query, action, slug, req, res }) {
+    const uptodown = new Uptodown();
+    if (!action) {
+      return res.status(400).json({
+        error: 'Paramenter "action" wajib diisi (search atau download).',
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      let result;
+      switch (action) {
+        case "search":
+          if (!query)
+            return res.status(400).json({
+              error: 'Paramenter "query" wajib diisi untuk pencarian.',
+            });
+          result = await uptodown.search(query);
+          break;
+        case "detail":
+          if (!slug)
+            return res.status(400).json({
+              error: 'Paramenter "slug" wajib diisi untuk unduhan.',
+            });
+          result = await uptodown.download(slug);
+          break;
+        default:
+          return res.status(400).json({
+            error: 'Action tidak valid. Gunakan "search" atau "detail".',
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

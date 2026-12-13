@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 class Zaiwen {
   async chat({ prompt, model, id, key }) {
     const payload = {
@@ -152,61 +150,70 @@ class Zaiwen {
     }
   }
 }
-async function handler(req, res) {
-  const zaiwen = new Zaiwen();
-  try {
-    const { action, prompt, system, model, id, key, tags, title, instrumental } =
-      req.method === "GET" ? req.query : req.body;
-    let result;
-    switch (action) {
-      case "chat":
-        result = await zaiwen.chat({
-          prompt: prompt,
-          model: model,
-          id: id,
-          key: key,
-        });
-        break;
-      case "draw":
-        result = await zaiwen.draw({
-          prompt: prompt,
-          model: model,
-          ratio: req.query.ratio,
-          seed: req.query.seed,
-        });
-        break;
-      case "bing":
-        result = await zaiwen.bing({
-          prompt: prompt,
-        });
-        break;
-      case "gemini":
-        result = await zaiwen.gemini({
-          prompt: prompt,
-          system: system,
-          key: key,
-        });
-        break;
-      case "suno":
-        result = await zaiwen.suno({
-          tags: tags,
-          title: title,
-          prompt: prompt,
-          model: model,
-          instrumental: instrumental,
-        });
-        break;
-      default:
-        throw new Error("Invalid action");
+export default {
+  name: "zaiwen",
+  aliases: [],
+  description: "Zaiwen (sumber: zaiwen.xueban.org.cn)",
+  category: "ai",
+  example: "/api/ai/zaiwen",
+  required: [],
+  optional: ["ratio", "seed"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/zaiwen",
+  async execute({ req, res }) {
+    const zaiwen = new Zaiwen();
+    try {
+      const { action, prompt, system, model, id, key, tags, title, instrumental } =
+        req.method === "GET" ? req.query : req.body;
+      let result;
+      switch (action) {
+        case "chat":
+          result = await zaiwen.chat({
+            prompt: prompt,
+            model: model,
+            id: id,
+            key: key,
+          });
+          break;
+        case "draw":
+          result = await zaiwen.draw({
+            prompt: prompt,
+            model: model,
+            ratio: req.query.ratio,
+            seed: req.query.seed,
+          });
+          break;
+        case "bing":
+          result = await zaiwen.bing({
+            prompt: prompt,
+          });
+          break;
+        case "gemini":
+          result = await zaiwen.gemini({
+            prompt: prompt,
+            system: system,
+            key: key,
+          });
+          break;
+        case "suno":
+          result = await zaiwen.suno({
+            tags: tags,
+            title: title,
+            prompt: prompt,
+            model: model,
+            instrumental: instrumental,
+          });
+          break;
+        default:
+          throw new Error("Invalid action");
+      }
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
     }
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

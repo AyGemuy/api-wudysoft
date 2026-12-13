@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { cors as PROXY } from "@/config/proxy";
@@ -920,114 +918,125 @@ class NontonAnime {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = [
-    "home",
-    "list",
-    "search",
-    "detail",
-    "ongoing",
-    "popular",
-    "schedule",
-    "genres",
-    "stream",
-    "iframe",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/?action=search&query=naruto",
-      },
-    });
-  }
-  const api = new NontonAnime();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.home();
-        break;
-      case "list":
-        response = await api.list(params);
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "detail":
-        if (!params.url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' wajib diisi untuk action 'detail'.",
-            example: "https://s13.nontonanimeid.boats/anime/judul-anime/",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      case "ongoing":
-        response = await api.ongoing(params);
-        break;
-      case "popular":
-        response = await api.popular(params);
-        break;
-      case "schedule":
-        response = await api.schedule();
-        break;
-      case "genres":
-        response = await api.genres(params);
-        break;
-      case "stream":
-        if (!params.url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' wajib diisi untuk action 'stream'.",
-            example: "https://s13.nontonanimeid.boats/episode/judul-episode-terbaru/",
-          });
-        }
-        response = await api.stream(params);
-        break;
-      case "iframe":
-        const activePostId = params.postId || params.post_id;
-        const activeServerName = params.serverName || params.server_name;
-        if (!activePostId || !params.nume || !activeServerName) {
-          return res.status(400).json({
-            status: false,
-            error:
-              "Parameter 'postId' (atau 'post_id'), 'nume', dan 'serverName' (atau 'server_name') wajib diisi untuk action 'iframe'.",
-          });
-        }
-        response = await api.iframe(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
+export default {
+  name: "nonton-anime-v1",
+  aliases: [],
+  description: "Nonton Anime V1 (sumber: s13.nontonanimeid.boats)",
+  category: "anime",
+  example: "/api/anime/nonton-anime/v1?action=home",
+  required: ["action"],
+  optional: ["query", "url", "postId", "post_id", "serverName", "server_name", "nume"],
+  options: {
+    action: ["home", "list", "search", "detail", "ongoing", "popular", "schedule", "genres", "stream", "iframe"],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/anime/nonton-anime/v1",
+  async execute({ action, req, res, ...params }) {
+    const validActions = [
+      "home",
+      "list",
+      "search",
+      "detail",
+      "ongoing",
+      "popular",
+      "schedule",
+      "genres",
+      "stream",
+      "iframe",
+    ];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/?action=search&query=naruto",
+        },
+      });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server atau target website.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new NontonAnime();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.home();
+          break;
+        case "list":
+          response = await api.list(params);
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "detail":
+          if (!params.url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' wajib diisi untuk action 'detail'.",
+              example: "https://s13.nontonanimeid.boats/anime/judul-anime/",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        case "ongoing":
+          response = await api.ongoing(params);
+          break;
+        case "popular":
+          response = await api.popular(params);
+          break;
+        case "schedule":
+          response = await api.schedule();
+          break;
+        case "genres":
+          response = await api.genres(params);
+          break;
+        case "stream":
+          if (!params.url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' wajib diisi untuk action 'stream'.",
+              example: "https://s13.nontonanimeid.boats/episode/judul-episode-terbaru/",
+            });
+          }
+          response = await api.stream(params);
+          break;
+        case "iframe":
+          const activePostId = params.postId || params.post_id;
+          const activeServerName = params.serverName || params.server_name;
+          if (!activePostId || !params.nume || !activeServerName) {
+            return res.status(400).json({
+              status: false,
+              error:
+                "Parameter 'postId' (atau 'post_id'), 'nume', dan 'serverName' (atau 'server_name') wajib diisi untuk action 'iframe'.",
+            });
+          }
+          response = await api.iframe(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
+          });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server atau target website.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

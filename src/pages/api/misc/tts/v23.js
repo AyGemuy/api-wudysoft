@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class SpeechSynthesizer {
   constructor() {
@@ -36,26 +34,33 @@ class SpeechSynthesizer {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.text) {
-    return res.status(400).json({
-      error: "Paramenter 'text' diperlukan.",
-    });
-  }
-  try {
-    const ttsGenerator = new SpeechSynthesizer();
-    const audioBuffer = await ttsGenerator.generate(params);
-    res.setHeader("Content-Type", "audio/mpeg");
-    res.setHeader("Content-Length", audioBuffer.length);
-    res.setHeader("Content-Disposition", 'inline; filename="speech.mp3"');
-    return res.status(200).send(audioBuffer);
-  } catch (error) {
-    console.error("API Error:", error);
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "tts-v23",
+  aliases: [],
+  description: "Endpoint Tts V23",
+  category: "misc",
+  example: "/api/misc/tts/v23?text=halo",
+  required: ["text"],
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v23",
+  async execute({ req, res, ...params }) {
+    if (!params.text) {
+      return res.status(400).json({
+        error: "Paramenter 'text' diperlukan.",
+      });
+    }
+    try {
+      const ttsGenerator = new SpeechSynthesizer();
+      const audioBuffer = await ttsGenerator.generate(params);
+      res.setHeader("Content-Type", "audio/mpeg");
+      res.setHeader("Content-Length", audioBuffer.length);
+      res.setHeader("Content-Disposition", 'inline; filename="speech.mp3"');
+      return res.status(200).send(audioBuffer);
+    } catch (error) {
+      console.error("API Error:", error);
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

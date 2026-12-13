@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class Doroni {
@@ -834,99 +832,107 @@ class Doroni {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["home", "search", "detail", "download"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          home: "/?action=home&page=1",
-          search: "/?action=search&query=nano+machine",
-          detail: "/?action=detail&url=nano-machine",
-          download: "/?action=download&url=nano-machine-chapter-01",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const options = {
-    ...params,
-  };
-  if (options.page) {
-    options.page = parseInt(options.page, 10);
-  }
-  const api = new Doroni();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.home(options);
-        break;
-      case "search":
-        if (!options.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-            example: "/?action=search&query=solo",
-          });
-        }
-        response = await api.search(options);
-        break;
-      case "detail":
-        if (!options.url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' wajib diisi untuk action 'detail'.",
-          });
-        }
-        response = await api.detail(options);
-        break;
-      case "download":
-        if (!options.url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' wajib diisi untuk action 'download'.",
-          });
-        }
-        response = await api.download(options);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak dikenali: '${action}'.`,
-          valid_actions: validActions,
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "doronime-v2",
+  aliases: [],
+  description: "Doronime V2 (sumber: doroni.me)",
+  category: "anime",
+  example: "/api/anime/doronime/v2?action=home",
+  required: ["action"],
+  options: { action: ["home", "search", "detail", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/anime/doronime/v2",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["home", "search", "detail", "download"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action: action,
-        error: "Tidak ada respons. Coba lagi nanti.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            home: "/?action=home&page=1",
+            search: "/?action=search&query=nano+machine",
+            detail: "/?action=detail&url=nano-machine",
+            download: "/?action=download&url=nano-machine-chapter-01",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server scraper.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const options = {
+      ...params,
+    };
+    if (options.page) {
+      options.page = parseInt(options.page, 10);
+    }
+    const api = new Doroni();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.home(options);
+          break;
+        case "search":
+          if (!options.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+              example: "/?action=search&query=solo",
+            });
+          }
+          response = await api.search(options);
+          break;
+        case "detail":
+          if (!options.url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' wajib diisi untuk action 'detail'.",
+            });
+          }
+          response = await api.detail(options);
+          break;
+        case "download":
+          if (!options.url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' wajib diisi untuk action 'download'.",
+            });
+          }
+          response = await api.download(options);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak dikenali: '${action}'.`,
+            valid_actions: validActions,
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: "Tidak ada respons. Coba lagi nanti.",
+        });
+      }
+      return res.status(200).json({
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server scraper.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

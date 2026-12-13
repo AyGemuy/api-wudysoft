@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class AIFreeBoxAI {
   constructor() {
@@ -51,17 +49,24 @@ class AIFreeBoxAI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const aifreebox = new AIFreeBoxAI();
-  try {
-    const response = await aifreebox.generateImage(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "txt2img-aifreebox",
+  aliases: [],
+  description: "Txt2img Aifreebox (sumber: aifreebox.com)",
+  category: "ai",
+  example: "/api/ai/txt2img/aifreebox",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/aifreebox",
+  async execute({ req, res, ...params }) {
+    const aifreebox = new AIFreeBoxAI();
+    try {
+      const response = await aifreebox.generateImage(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

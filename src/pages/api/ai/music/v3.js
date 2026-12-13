@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
@@ -87,50 +85,60 @@ class MusicAPI {
     }
   }
 }
-async function handler(req, res) {
-  const music = new MusicAPI();
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  try {
-    let result;
-    switch (action) {
-      case "create":
-        if (!params.prompt) {
-          return res.status(400).json({
-            message: "No prompt provided",
-          });
-        }
-        result = await music.createMusic(params);
-        break;
-      case "status":
-        if (!params.taskId) {
-          return res.status(400).json({
-            message: "No taskId provided",
-          });
-        }
-        result = await music.refreshTask(params);
-        break;
-      case "theme":
-        result = await music.getTheme();
-        break;
-      case "lyrics":
-        if (!params.prompt) {
-          return res.status(400).json({
-            message: "No prompt provided",
-          });
-        }
-        result = await music.getLyrics(params.prompt);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Action tidak valid. Gunakan ?action=create atau ?action=status",
-        });
-    }
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
+export default {
+  name: "music-v3",
+  aliases: [],
+  description: "Music V3 (sumber: aimusiclab.co)",
+  category: "ai",
+  example: "/api/ai/music/v3",
+  required: [],
+  optional: ["action", "prompt", "taskId"],
+  options: { action: ["create", "status", "theme", "lyrics"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/v3",
+  async execute({ action, req, res, ...params }) {
+    const music = new MusicAPI();
 
-export default lg.wrap(rl.limit(handler));
+    try {
+      let result;
+      switch (action) {
+        case "create":
+          if (!params.prompt) {
+            return res.status(400).json({
+              message: "No prompt provided",
+            });
+          }
+          result = await music.createMusic(params);
+          break;
+        case "status":
+          if (!params.taskId) {
+            return res.status(400).json({
+              message: "No taskId provided",
+            });
+          }
+          result = await music.refreshTask(params);
+          break;
+        case "theme":
+          result = await music.getTheme();
+          break;
+        case "lyrics":
+          if (!params.prompt) {
+            return res.status(400).json({
+              message: "No prompt provided",
+            });
+          }
+          result = await music.getLyrics(params.prompt);
+          break;
+        default:
+          return res.status(400).json({
+            error: "Action tidak valid. Gunakan ?action=create atau ?action=status",
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

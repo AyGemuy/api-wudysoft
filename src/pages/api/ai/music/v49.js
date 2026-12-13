@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import * as cfg from "@/config/api";
@@ -525,73 +523,82 @@ class AISongMaker {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["register", "create", "status", "lyrics"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/?action=create&prompt=A song for Christmas",
-      },
-    });
-  }
-  const api = new AISongMaker();
-  try {
-    let response;
-    switch (action) {
-      case "create":
-        if (!params.prompt && !params.lyrics && !params.text) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' atau 'lyrics' wajib diisi untuk action 'create'.",
-          });
-        }
-        response = await api.create(params);
-        break;
-      case "status":
-        response = await api.status(params);
-        break;
-      case "lyrics":
-        if (!params.theme && !params.prompt && !params.text) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'theme' atau 'prompt' wajib diisi untuk action 'lyrics'.",
-          });
-        }
-        response = await api.gen_lyrics(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: '${action}'.`,
-          valid_actions: validActions,
-        });
+export default {
+  name: "music-v49",
+  aliases: [],
+  description: "Music V49 (sumber: aisongmaker.io)",
+  category: "ai",
+  example: "/api/ai/music/v49?action=create",
+  required: ["action"],
+  optional: ["prompt", "lyrics", "text", "theme"],
+  options: { action: ["create", "status", "lyrics"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/v49",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["register", "create", "status", "lyrics"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/?action=create&prompt=A song for Christmas",
+        },
+      });
     }
-    if (response && response.status === false) {
+    const api = new AISongMaker();
+    try {
+      let response;
+      switch (action) {
+        case "create":
+          if (!params.prompt && !params.lyrics && !params.text) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' atau 'lyrics' wajib diisi untuk action 'create'.",
+            });
+          }
+          response = await api.create(params);
+          break;
+        case "status":
+          response = await api.status(params);
+          break;
+        case "lyrics":
+          if (!params.theme && !params.prompt && !params.text) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'theme' atau 'prompt' wajib diisi untuk action 'lyrics'.",
+            });
+          }
+          response = await api.gen_lyrics(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: '${action}'.`,
+            valid_actions: validActions,
+          });
+      }
+      if (response && response.status === false) {
+        return res.status(500).json({
+          status: false,
+          action: action,
+          error: response.result?.error || "Gagal memproses permintaan.",
+        });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
       return res.status(500).json({
         status: false,
         action: action,
-        error: response.result?.error || "Gagal memproses permintaan.",
+        message: "Terjadi kesalahan internal pada server.",
+        error: error?.message || "Unknown Error",
       });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      action: action,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

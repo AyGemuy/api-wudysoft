@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { randomInt } from "crypto";
 const randomString = (length, charset = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789") =>
@@ -59,14 +57,21 @@ async function tiktokSearchVideo(searchKeywords, offset = 0) {
     return null;
   }
 }
-async function handler(req, res) {
-  const { query } = req.method === "GET" ? req.query : req.body;
-  if (!query)
-    return res.status(400).json({
-      message: "No query provided",
-    });
-  const result = await tiktokSearchVideo(query);
-  return res.status(200).json(typeof result === "object" ? result : result);
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "tiktok-v1",
+  aliases: [],
+  description: "Tiktok V1 (sumber: tiktok.com)",
+  category: "search",
+  example: "/api/search/tiktok/v1?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/search/tiktok/v1",
+  async execute({ query, req, res }) {
+    if (!query)
+      return res.status(400).json({
+        message: "No query provided",
+      });
+    const result = await tiktokSearchVideo(query);
+    return res.status(200).json(typeof result === "object" ? result : result);
+  },
+};

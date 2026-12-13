@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import CryptoJS from "crypto-js";
 import FormData from "form-data";
@@ -1574,46 +1572,53 @@ const ACTION_MAP = {
     required: [],
   },
 };
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: Object.keys(ACTION_MAP),
-    });
-  }
-  const actionDef = ACTION_MAP[action];
-  if (!actionDef) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: Object.keys(ACTION_MAP),
-    });
-  }
-  const missing = actionDef.required.filter((k) => params[k] === undefined || params[k] === null || params[k] === "");
-  if (missing.length > 0) {
-    return res.status(400).json({
-      status: false,
-      error: `Parameter berikut wajib diisi untuk action '${action}': ${missing.join(", ")}.`,
-    });
-  }
-  const api = new InsMelo();
-  try {
-    const response = await api[actionDef.method](params);
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "music-v34",
+  aliases: [],
+  description: "Music V34 (sumber: server.insmelo.com)",
+  category: "ai",
+  example: "/api/ai/music/v34?action=test&actionDef=test",
+  required: ["action", "actionDef"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/v34",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: Object.keys(ACTION_MAP),
+      });
+    }
+    const actionDef = ACTION_MAP[action];
+    if (!actionDef) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: Object.keys(ACTION_MAP),
+      });
+    }
+    const missing = actionDef.required.filter((k) => params[k] === undefined || params[k] === null || params[k] === "");
+    if (missing.length > 0) {
+      return res.status(400).json({
+        status: false,
+        error: `Parameter berikut wajib diisi untuk action '${action}': ${missing.join(", ")}.`,
+      });
+    }
+    const api = new InsMelo();
+    try {
+      const response = await api[actionDef.method](params);
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

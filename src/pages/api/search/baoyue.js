@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Baoyue {
   constructor() {
@@ -49,23 +47,30 @@ class Baoyue {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.query) {
-    return res.status(400).json({
-      error: "Parameter 'query' diperlukan",
-    });
-  }
-  const api = new Baoyue();
-  try {
-    const data = await api.search(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "baoyue",
+  aliases: [],
+  description: "Baoyue (sumber: api.baoyueai.com)",
+  category: "search",
+  example: "/api/search/baoyue?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/search/baoyue",
+  async execute({ req, res, ...params }) {
+    if (!params.query) {
+      return res.status(400).json({
+        error: "Parameter 'query' diperlukan",
+      });
+    }
+    const api = new Baoyue();
+    try {
+      const data = await api.search(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

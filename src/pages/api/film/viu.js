@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import qs from "qs";
@@ -361,119 +359,142 @@ class ViuApi {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      actions: [
-        "env",
-        "config",
-        "home",
-        "live",
-        "categories",
-        "series",
-        "search",
-        "predict",
-        "detail",
-        "episodes",
-        "play",
-      ],
-    });
-  }
-  const api = new ViuApi();
-  try {
-    let response;
-    switch (action) {
-      case "env":
-        response = await api.env();
-        break;
-      case "config":
-        response = await api.config();
-        break;
-      case "home":
-        response = await api.home(params);
-        break;
-      case "live":
-        response = await api.live(params);
-        break;
-      case "categories":
-        response = await api.categories(params);
-        break;
-      case "series":
-        if (!params.category_id) {
-          return res.status(400).json({
-            error: "Parameter 'category_id' wajib diisi untuk action 'series'.",
-          });
-        }
-        response = await api.series(params);
-        break;
-      case "search":
-        if (!params.keyword) {
-          return res.status(400).json({
-            error: "Parameter 'keyword' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "predict":
-        if (!params.keyword) {
-          return res.status(400).json({
-            error: "Parameter 'keyword' wajib diisi untuk action 'predict'.",
-          });
-        }
-        response = await api.predict(params);
-        break;
-      case "detail":
-        if (!params.product_id) {
-          return res.status(400).json({
-            error: "Parameter 'product_id' wajib diisi untuk action 'detail'.",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      case "episodes":
-        if (!params.product_id || !params.series_id) {
-          return res.status(400).json({
-            error: "Parameter 'product_id' dan 'series_id' wajib diisi untuk action 'episodes'.",
-          });
-        }
-        response = await api.episodes(params);
-        break;
-      case "play":
-        if (!params.ccs_product_id) {
-          return res.status(400).json({
-            error: "Parameter 'ccs_product_id' wajib diisi untuk action 'play'.",
-          });
-        }
-        response = await api.play(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: [
-            "env",
-            "config",
-            "home",
-            "live",
-            "categories",
-            "series",
-            "search",
-            "predict",
-            "detail",
-            "episodes",
-            "play",
-          ],
-        });
+export default {
+  name: "viu",
+  aliases: [],
+  description: "Viu (sumber: api-gateway-global.viu.com)",
+  category: "film",
+  example: "/api/film/viu?action=env",
+  required: ["action"],
+  optional: ["category_id", "keyword", "product_id", "series_id", "ccs_product_id"],
+  options: {
+    action: [
+      "env",
+      "config",
+      "home",
+      "live",
+      "categories",
+      "series",
+      "search",
+      "predict",
+      "detail",
+      "episodes",
+      "play",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/film/viu",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        actions: [
+          "env",
+          "config",
+          "home",
+          "live",
+          "categories",
+          "series",
+          "search",
+          "predict",
+          "detail",
+          "episodes",
+          "play",
+        ],
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      error: error?.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new ViuApi();
+    try {
+      let response;
+      switch (action) {
+        case "env":
+          response = await api.env();
+          break;
+        case "config":
+          response = await api.config();
+          break;
+        case "home":
+          response = await api.home(params);
+          break;
+        case "live":
+          response = await api.live(params);
+          break;
+        case "categories":
+          response = await api.categories(params);
+          break;
+        case "series":
+          if (!params.category_id) {
+            return res.status(400).json({
+              error: "Parameter 'category_id' wajib diisi untuk action 'series'.",
+            });
+          }
+          response = await api.series(params);
+          break;
+        case "search":
+          if (!params.keyword) {
+            return res.status(400).json({
+              error: "Parameter 'keyword' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "predict":
+          if (!params.keyword) {
+            return res.status(400).json({
+              error: "Parameter 'keyword' wajib diisi untuk action 'predict'.",
+            });
+          }
+          response = await api.predict(params);
+          break;
+        case "detail":
+          if (!params.product_id) {
+            return res.status(400).json({
+              error: "Parameter 'product_id' wajib diisi untuk action 'detail'.",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        case "episodes":
+          if (!params.product_id || !params.series_id) {
+            return res.status(400).json({
+              error: "Parameter 'product_id' dan 'series_id' wajib diisi untuk action 'episodes'.",
+            });
+          }
+          response = await api.episodes(params);
+          break;
+        case "play":
+          if (!params.ccs_product_id) {
+            return res.status(400).json({
+              error: "Parameter 'ccs_product_id' wajib diisi untuk action 'play'.",
+            });
+          }
+          response = await api.play(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: [
+              "env",
+              "config",
+              "home",
+              "live",
+              "categories",
+              "series",
+              "search",
+              "predict",
+              "detail",
+              "episodes",
+              "play",
+            ],
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        error: error?.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

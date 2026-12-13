@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import SpoofHead from "@/lib/spoof-head";
 class SnonLyricGenerator {
   constructor() {
@@ -40,23 +38,31 @@ class SnonLyricGenerator {
     }
   }
 }
-async function SnonLyricHandler(req, res) {
-  const params = req.method === "POST" ? req.body : req.query;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: 'Paramenter "prompt" is required.',
-    });
-  }
-  try {
-    const generator = new SnonLyricGenerator();
-    const generatedContent = await generator.generateLyrics(params);
-    return res.status(200).json(generatedContent);
-  } catch (error) {
-    console.error("Error in SnonLyric API handler:", error);
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(SnonLyricHandler));
+export default {
+  name: "music-lyrics-v2",
+  aliases: [],
+  description: "Music Lyrics V2 (sumber: snonlyric.com)",
+  category: "ai",
+  example: "/api/ai/music/lyrics/v2?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/lyrics/v2",
+  async execute({ req, res }) {
+    const params = req.method === "POST" ? req.body : req.query;
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: 'Paramenter "prompt" is required.',
+      });
+    }
+    try {
+      const generator = new SnonLyricGenerator();
+      const generatedContent = await generator.generateLyrics(params);
+      return res.status(200).json(generatedContent);
+    } catch (error) {
+      console.error("Error in SnonLyric API handler:", error);
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

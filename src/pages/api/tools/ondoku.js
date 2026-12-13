@@ -1,8 +1,4 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
-import { FormData } from "formdata-node";
 import { fileTypeFromBuffer } from "file-type";
-import fetch from "node-fetch";
 import * as cheerio from "cheerio";
 import crypto from "crypto";
 class Ondoku {
@@ -102,54 +98,56 @@ class Ondoku {
     }
   }
 }
-async function handler(req, res) {
-  const { method } = req;
-  const {
-    type,
-    text,
-    imageUrl,
-    voiceId = "id-ID-Wavenet-B",
-    speed = "1",
-    pitch = "0",
-  } = req.method === "GET" ? req.query : req.body;
-  if (!type || (type !== "text" && type !== "image")) {
-    return res.status(400).json({
-      error: "Invalid type. Use 'text' or 'image'.",
-    });
-  }
-  try {
-    const ondoku = new Ondoku();
-    if (type === "text") {
-      if (!text) {
-        return res.status(400).json({
-          error: "Text is required for text-to-speech.",
-        });
-      }
-      const result = await ondoku.textToSpeech(text, voiceId, speed, pitch);
-      return res.status(200).json({
-        success: true,
-        data: result,
-      });
-    }
-    if (type === "image") {
-      if (!imageUrl) {
-        return res.status(400).json({
-          error: "Image URL is required for image-to-speech.",
-        });
-      }
-      const result = await ondoku.imageToSpeech(imageUrl, voiceId, speed, pitch);
-      return res.status(200).json({
-        success: true,
-        data: result,
-      });
-    }
-  } catch (error) {
-    console.error("Error in Ondoku API handler:", error.message);
-    return res.status(500).json({
-      error: "Internal Server Error",
-      details: error.message,
-    });
-  }
-}
+export default {
+  name: "ondoku",
+  aliases: [],
+  description: "Ondoku (sumber: ondoku3.com)",
+  category: "tools",
+  example: "/api/tools/ondoku",
+  required: [],
+  optional: ["type", "text", "imageUrl", "voiceId", "speed", "pitch"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/ondoku",
+  async execute({ type, text, imageUrl, voiceId = "id-ID-Wavenet-B", speed = "1", pitch = "0", req, res }) {
+    const { method } = req;
 
-export default lg.wrap(rl.limit(handler));
+    if (!type || (type !== "text" && type !== "image")) {
+      return res.status(400).json({
+        error: "Invalid type. Use 'text' or 'image'.",
+      });
+    }
+    try {
+      const ondoku = new Ondoku();
+      if (type === "text") {
+        if (!text) {
+          return res.status(400).json({
+            error: "Text is required for text-to-speech.",
+          });
+        }
+        const result = await ondoku.textToSpeech(text, voiceId, speed, pitch);
+        return res.status(200).json({
+          success: true,
+          data: result,
+        });
+      }
+      if (type === "image") {
+        if (!imageUrl) {
+          return res.status(400).json({
+            error: "Image URL is required for image-to-speech.",
+          });
+        }
+        const result = await ondoku.imageToSpeech(imageUrl, voiceId, speed, pitch);
+        return res.status(200).json({
+          success: true,
+          data: result,
+        });
+      }
+    } catch (error) {
+      console.error("Error in Ondoku API handler:", error.message);
+      return res.status(500).json({
+        error: "Internal Server Error",
+        details: error.message,
+      });
+    }
+  },
+};

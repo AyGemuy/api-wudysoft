@@ -1,8 +1,6 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
-import { FormData } from "formdata-node";
+import { FormData } from "@/utils/form";
 class CekOngkir {
   constructor() {
     this.baseUrl = "https://majoo.id";
@@ -86,56 +84,65 @@ class CekOngkir {
     return response.data;
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const cekOngkir = new CekOngkir();
-  try {
-    let data;
-    switch (action) {
-      case "city":
-        if (!params.input) {
+export default {
+  name: "cek-ongkir-v2",
+  aliases: [],
+  description: "Cek Ongkir V2 (sumber: majoo.id)",
+  category: "tools",
+  example: "/api/tools/cek-ongkir/v2",
+  required: [],
+  optional: ["action", "input"],
+  options: { action: ["city", "region", "check"] },
+  methods: ["GET", "POST"],
+  path: "/api/tools/cek-ongkir/v2",
+  async execute({ action, req, res, ...params }) {
+    const cekOngkir = new CekOngkir();
+    try {
+      let data;
+      switch (action) {
+        case "city":
+          if (!params.input) {
+            return res.status(400).json({
+              error: "Silakan masukkan input area.",
+            });
+          }
+          data = await cekOngkir.getCities(params);
+          return res.status(200).json(data);
+        case "region":
+          if (!params.input) {
+            return res.status(400).json({
+              error: "Silakan masukkan input area.",
+            });
+          }
+          data = await cekOngkir.getRegions(params);
+          return res.status(200).json(data);
+        case "check":
+          const requiredParams = [
+            "origin_province",
+            "origin_city",
+            "origin_region",
+            "destination_province",
+            "destination_city",
+            "destination_region",
+          ];
+          const missingParams = requiredParams.filter((param) => !params[param]);
+          if (missingParams.length) {
+            return res.status(400).json({
+              error: `Silakan masukkan ${missingParams.join(", ")}.`,
+            });
+          }
+          data = await cekOngkir.cekOngkir(params);
+          return res.status(200).json(data);
+        default:
           return res.status(400).json({
-            error: "Silakan masukkan input area.",
+            error: "Aksi yang diminta tidak valid.",
+            availableActions: ["city", "region", "check"],
           });
-        }
-        data = await cekOngkir.getCities(params);
-        return res.status(200).json(data);
-      case "region":
-        if (!params.input) {
-          return res.status(400).json({
-            error: "Silakan masukkan input area.",
-          });
-        }
-        data = await cekOngkir.getRegions(params);
-        return res.status(200).json(data);
-      case "check":
-        const requiredParams = [
-          "origin_province",
-          "origin_city",
-          "origin_region",
-          "destination_province",
-          "destination_city",
-          "destination_region",
-        ];
-        const missingParams = requiredParams.filter((param) => !params[param]);
-        if (missingParams.length) {
-          return res.status(400).json({
-            error: `Silakan masukkan ${missingParams.join(", ")}.`,
-          });
-        }
-        data = await cekOngkir.cekOngkir(params);
-        return res.status(200).json(data);
-      default:
-        return res.status(400).json({
-          error: "Aksi yang diminta tidak valid.",
-          availableActions: ["city", "region", "check"],
-        });
+      }
+    } catch (error) {
+      return res.status(500).json({
+        error: "Terjadi kesalahan saat memproses permintaan.",
+      });
     }
-  } catch (error) {
-    return res.status(500).json({
-      error: "Terjadi kesalahan saat memproses permintaan.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class QRCodeGenerator {
   constructor() {
@@ -35,38 +33,46 @@ class QRCodeGenerator {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const {
-      fmt = "PNG",
-      width = 500,
-      fg = "#000000",
-      bg = "#000000",
-      frame = "no-frame",
-      logo = "",
-      pattern = "",
-      text = "Default Text",
-    } = req.method === "GET" ? req.query : req.body;
-    const qrCodeGenerator = new QRCodeGenerator();
-    const params = {
-      image_format: fmt,
-      image_width: parseInt(width, 10),
-      foreground_color: fg,
-      frame_color: bg,
-      frame_name: frame,
-      qr_code_logo: logo,
-      qr_code_pattern: pattern,
-      qr_code_text: text,
-    };
-    const imageBuffer = await qrCodeGenerator.generateQRCode(params);
-    res.setHeader("Content-Type", "image/png");
-    res.setHeader("Content-Disposition", 'inline; filename="qrcode.png"');
-    return res.status(200).send(imageBuffer);
-  } catch (error) {
-    res.status(500).json({
-      error: "Failed to generate QR code",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "qr-v1",
+  aliases: [],
+  description: "Qr V1 (sumber: public-api.qr-code-generator.com)",
+  category: "maker",
+  example: "/api/maker/qr/v1",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/maker/qr/v1",
+  async execute({ req, res }) {
+    try {
+      const {
+        fmt = "PNG",
+        width = 500,
+        fg = "#000000",
+        bg = "#000000",
+        frame = "no-frame",
+        logo = "",
+        pattern = "",
+        text = "Default Text",
+      } = req.method === "GET" ? req.query : req.body;
+      const qrCodeGenerator = new QRCodeGenerator();
+      const params = {
+        image_format: fmt,
+        image_width: parseInt(width, 10),
+        foreground_color: fg,
+        frame_color: bg,
+        frame_name: frame,
+        qr_code_logo: logo,
+        qr_code_pattern: pattern,
+        qr_code_text: text,
+      };
+      const imageBuffer = await qrCodeGenerator.generateQRCode(params);
+      res.setHeader("Content-Type", "image/png");
+      res.setHeader("Content-Disposition", 'inline; filename="qrcode.png"');
+      return res.status(200).send(imageBuffer);
+    } catch (error) {
+      res.status(500).json({
+        error: "Failed to generate QR code",
+      });
+    }
+  },
+};

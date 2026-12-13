@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
@@ -1181,106 +1179,115 @@ class Sora2AI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action required",
-      code: "ACTION_REQUIRED",
-    });
-  }
-  const api = new Sora2AI();
-  try {
-    let response;
-    switch (action) {
-      case "register":
-        response = await api.register(params);
-        break;
-      case "credits":
-        response = await api.getCredits(params);
-        break;
-      case "check_session":
-        response = await api.checkSessionHealth(params);
-        break;
-      case "upload":
-        if (!params.imageInput) {
-          return res.status(400).json({
-            error: "Parameter 'imageInput' is required for upload action",
-            code: "PARAM_REQUIRED",
-            required_params: ["imageInput"],
-          });
-        }
-        response = await api.uploadImage(params);
-        break;
-      case "generate":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' is required for generate action",
-            code: "PARAM_REQUIRED",
-            required_params: ["prompt"],
-          });
-        }
-        response = await api.generateVideo(params);
-        break;
-      case "status":
-        if (!params.taskId) {
-          return res.status(400).json({
-            error: "Parameter 'taskId' is required for status action",
-            code: "PARAM_REQUIRED",
-            required_params: ["taskId"],
-          });
-        }
-        response = await api.getVideoStatus(params);
-        break;
-      case "list_key":
-        response = await api.listKeys();
-        break;
-      case "del_key":
-        if (!params.key) {
-          return res.status(400).json({
-            error: "Parameter 'key' is required for del_key action",
-            code: "PARAM_REQUIRED",
-            required_params: ["key"],
-          });
-        }
-        response = await api.deleteKey(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}`,
-          code: "INVALID_ACTION",
-          supported_actions: [
-            "register",
-            "credits",
-            "check_session",
-            "upload",
-            "generate",
-            "status",
-            "list_key",
-            "del_key",
-          ],
-        });
-    }
-    return res.status(200).json(response);
-  } catch (error) {
-    if (error.name === "ValidationFailed") {
+export default {
+  name: "video-v36",
+  aliases: [],
+  description: "Video V36 (sumber: sora2ai.io)",
+  category: "ai",
+  example: "/api/ai/video/v36?action=register",
+  required: ["action"],
+  optional: ["imageInput", "prompt", "taskId", "key"],
+  options: { action: ["register", "credits", "check_session", "upload", "generate", "status", "list_key", "del_key"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/video/v36",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
       return res.status(400).json({
-        error: "Validation failed",
-        code: "VALIDATION_FAILED",
-        details: error.errors.map((e) => ({
-          field: e.field,
-          message: e.message,
-          value: e.value,
-        })),
+        error: "Action required",
+        code: "ACTION_REQUIRED",
+      });
+    }
+    const api = new Sora2AI();
+    try {
+      let response;
+      switch (action) {
+        case "register":
+          response = await api.register(params);
+          break;
+        case "credits":
+          response = await api.getCredits(params);
+          break;
+        case "check_session":
+          response = await api.checkSessionHealth(params);
+          break;
+        case "upload":
+          if (!params.imageInput) {
+            return res.status(400).json({
+              error: "Parameter 'imageInput' is required for upload action",
+              code: "PARAM_REQUIRED",
+              required_params: ["imageInput"],
+            });
+          }
+          response = await api.uploadImage(params);
+          break;
+        case "generate":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' is required for generate action",
+              code: "PARAM_REQUIRED",
+              required_params: ["prompt"],
+            });
+          }
+          response = await api.generateVideo(params);
+          break;
+        case "status":
+          if (!params.taskId) {
+            return res.status(400).json({
+              error: "Parameter 'taskId' is required for status action",
+              code: "PARAM_REQUIRED",
+              required_params: ["taskId"],
+            });
+          }
+          response = await api.getVideoStatus(params);
+          break;
+        case "list_key":
+          response = await api.listKeys();
+          break;
+        case "del_key":
+          if (!params.key) {
+            return res.status(400).json({
+              error: "Parameter 'key' is required for del_key action",
+              code: "PARAM_REQUIRED",
+              required_params: ["key"],
+            });
+          }
+          response = await api.deleteKey(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}`,
+            code: "INVALID_ACTION",
+            supported_actions: [
+              "register",
+              "credits",
+              "check_session",
+              "upload",
+              "generate",
+              "status",
+              "list_key",
+              "del_key",
+            ],
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      if (error.name === "ValidationFailed") {
+        return res.status(400).json({
+          error: "Validation failed",
+          code: "VALIDATION_FAILED",
+          details: error.errors.map((e) => ({
+            field: e.field,
+            message: e.message,
+            value: e.value,
+          })),
+          timestamp: new Date().toISOString(),
+        });
+      }
+      return res.status(500).json({
+        error: error.message || "Internal error",
+        code: "INTERNAL_ERROR",
         timestamp: new Date().toISOString(),
       });
     }
-    return res.status(500).json({
-      error: error.message || "Internal error",
-      code: "INTERNAL_ERROR",
-      timestamp: new Date().toISOString(),
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

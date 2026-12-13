@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 const url = "https://widget.galichat.com/api/vector-search";
 const headers = {
   "Content-Type": "application/json",
@@ -16,46 +14,55 @@ const defaultBody = {
   chatHash: "6691wb9cakfml2mjro2x19",
   chatHistory: [],
 };
-async function handler(req, res) {
-  const body =
-    req.method === "POST"
-      ? req.body && typeof req.body === "object"
-        ? req.body
-        : defaultBody
-      : {
-          message: req.query.message || "Woi",
-          userPrompt: req.query.prompt || defaultBody.userPrompt,
-          vibeResponse: "neutral",
-          threadId: req.query.threadId || defaultBody.threadId,
-          chatHash: defaultBody.chatHash,
-          chatHistory: [],
-        };
-  try {
-    const response = await fetch(url, {
-      method: "POST",
-      headers: headers,
-      body: JSON.stringify(body),
-    });
-    if (!response.ok) {
-      const errorText = await response.text();
-      return res.status(response.status).json({
-        error: `Failed to fetch: ${errorText}`,
+export default {
+  name: "galichat",
+  aliases: [],
+  description: "Galichat (sumber: widget.galichat.com)",
+  category: "ai",
+  example: "/api/ai/galichat",
+  required: [],
+  optional: ["message", "prompt", "threadId"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/galichat",
+  async execute({ req, res }) {
+    const body =
+      req.method === "POST"
+        ? req.body && typeof req.body === "object"
+          ? req.body
+          : defaultBody
+        : {
+            message: req.query.message || "Woi",
+            userPrompt: req.query.prompt || defaultBody.userPrompt,
+            vibeResponse: "neutral",
+            threadId: req.query.threadId || defaultBody.threadId,
+            chatHash: defaultBody.chatHash,
+            chatHistory: [],
+          };
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: headers,
+        body: JSON.stringify(body),
+      });
+      if (!response.ok) {
+        const errorText = await response.text();
+        return res.status(response.status).json({
+          error: `Failed to fetch: ${errorText}`,
+        });
+      }
+      const data = await response.text();
+      return res.status(200).json({
+        result:
+          typeof data === "object"
+            ? data
+            : {
+                data: data,
+              },
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
       });
     }
-    const data = await response.text();
-    return res.status(200).json({
-      result:
-        typeof data === "object"
-          ? data
-          : {
-              data: data,
-            },
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

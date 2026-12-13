@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class WeawowAPI {
   constructor() {
@@ -524,23 +522,30 @@ class WeawowAPI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.query) {
-    return res.status(400).json({
-      error: "Parameter 'query' diperlukan",
-    });
-  }
-  const api = new WeawowAPI();
-  try {
-    const data = await api.search(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "cuaca-weawow",
+  aliases: [],
+  description: "Cuaca Weawow (sumber: weawow.com)",
+  category: "info",
+  example: "/api/info/cuaca/weawow?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/info/cuaca/weawow",
+  async execute({ req, res, ...params }) {
+    if (!params.query) {
+      return res.status(400).json({
+        error: "Parameter 'query' diperlukan",
+      });
+    }
+    const api = new WeawowAPI();
+    try {
+      const data = await api.search(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

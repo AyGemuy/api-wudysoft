@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 class OCRService {
   constructor() {
     this.urlUpload = "https://ocr.convertserver.com/php/ocrupload.php";
@@ -127,26 +125,34 @@ class OCRService {
     };
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  !params.image &&
-    res.status(400).json({
-      error: "Image is required",
-    });
-  try {
-    const ocr = new OCRService();
-    const data = await ocr.processImage(params.image, {
-      format: params.format,
-      lang: params.lang,
-      contentType: params.contentType,
-      filename: params.filename,
-    });
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "ocr-v4",
+  aliases: [],
+  description: "Ocr V4 (sumber: ocr.convertserver.com)",
+  category: "tools",
+  example: "/api/tools/ocr/v4",
+  required: [],
+  optional: ["image", "format", "lang", "contentType", "filename"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/ocr/v4",
+  async execute({ image, format, lang, contentType, filename, req, res }) {
+    !image &&
+      res.status(400).json({
+        error: "Image is required",
+      });
+    try {
+      const ocr = new OCRService();
+      const data = await ocr.processImage(image, {
+        format: format,
+        lang: lang,
+        contentType: contentType,
+        filename: filename,
+      });
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

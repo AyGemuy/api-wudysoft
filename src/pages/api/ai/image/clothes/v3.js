@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import { EventSource } from "eventsource";
@@ -133,28 +131,35 @@ class FrogLeo {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.source || !params.target) {
-    return res.status(400).json({
-      error: "source and target images are required",
-    });
-  }
-  try {
-    const api = new FrogLeo();
-    const result = await api.generate(params);
-    if (!result) {
-      return res.status(500).json({
-        error: "Image generation failed",
+export default {
+  name: "image-clothes-v3",
+  aliases: [],
+  description: "Image Clothes V3 (sumber: frogleo-ai-clothes-changer.hf.space)",
+  category: "ai",
+  example: "/api/ai/image/clothes/v3?source=test&target=test",
+  required: ["source", "target"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/image/clothes/v3",
+  async execute({ req, res, ...params }) {
+    if (!params.source || !params.target) {
+      return res.status(400).json({
+        error: "source and target images are required",
       });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("Terjadi kesalahan di handler API:", error.message);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      const api = new FrogLeo();
+      const result = await api.generate(params);
+      if (!result) {
+        return res.status(500).json({
+          error: "Image generation failed",
+        });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("Terjadi kesalahan di handler API:", error.message);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
 import * as cheerio from "cheerio";
@@ -1591,132 +1589,158 @@ class Oploverz {
     });
   };
 }
-async function handler(req, res) {
-  const { service, action, query, page, url } = req.method === "GET" ? req.query : req.body;
-  const neonime = new NeoNime();
-  const anoboy = new Anoboy();
-  const otakudesu = new Otakudesu();
-  const kiryuu = new Kiryuu();
-  const mangatoon = new MangaToon();
-  const kusonime = new Kusonime();
-  const komiku = new Komiku();
-  const animebatch = new AnimeBatch();
-  const doujindesu = new DoujinDesu();
-  const nekopoi = new Nekopoi();
-  const nhentai = new Nhentai();
-  const komikcast = new Komikcast();
-  const oploverz = new Oploverz();
-  const meganei = new Meganei();
-  const services = {
-    neonime: neonime,
-    anoboy: anoboy,
-    otakudesu: otakudesu,
-    kiryuu: kiryuu,
-    mangatoon: mangatoon,
-    kusonime: kusonime,
-    komiku: komiku,
-    animebatch: animebatch,
-    doujindesu: doujindesu,
-    nekopoi: nekopoi,
-    nhentai: nhentai,
-    komikcast: komikcast,
-    oploverz: oploverz,
-    meganei: meganei,
-  };
-  if (!service || !action) {
-    return res.status(400).json({
-      error: "Service and Action are required",
-    });
-  }
-  const selectedService = services[service];
-  if (!selectedService) {
-    return res.status(404).json({
-      error: "Service not found",
-    });
-  }
-  try {
-    let results;
-    switch (service) {
-      case "neonime":
-        if (action === "search") {
-          results = await selectedService.search(query, page || 1);
-        } else if (action === "ongoing") {
-          results = await selectedService.ongoing(page || 1);
-        } else if (action === "getData") {
-          results = await selectedService.getData(url);
-        }
-        break;
-      case "anoboy":
-        if (action === "latest") {
-          results = await selectedService.latest();
-        } else if (action === "search") {
-          results = await selectedService.search(query);
-        } else if (action === "detail") {
-          results = await selectedService.detail(url);
-        }
-        break;
-      case "otakudesu":
-        if (action === "latest") {
-          results = await selectedService.latest();
-        } else if (action === "search") {
-          results = await selectedService.search(query);
-        } else if (action === "detail") {
-          results = await selectedService.detail(url);
-        } else if (action === "getBatch") {
-          results = await selectedService.getBatch(url);
-        } else if (action === "getEpsode") {
-          results = await selectedService.getEpsode(url);
-        } else if (action === "getVideoFromEps") {
-          results = await selectedService.getVideoFromEps(url);
-        }
-        break;
-      case "kiryuu":
-      case "mangatoon":
-      case "kusonime":
-      case "komiku":
-      case "animebatch":
-      case "doujindesu":
-      case "nekopoi":
-      case "nhentai":
-      case "komikcast":
-      case "oploverz":
-      case "meganei":
-        if (action === "search") {
-          results = await selectedService.search(query);
-        } else if (action === "detail") {
-          results = await selectedService.detail(url);
-        } else if (action === "latest") {
-          results = await selectedService.latest?.();
-        } else if (action === "chapter") {
-          results = await selectedService.chapter?.(url);
-        } else if (action === "get") {
-          results = await selectedService.get?.(url);
-        } else if (action === "info") {
-          results = await selectedService.info?.(url);
-        } else if (action === "getChapter") {
-          results = await selectedService.getChapter?.(url);
-        }
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action",
-        });
-    }
-    if (!results) {
-      return res.status(404).json({
-        error: "No results found",
+export default {
+  name: "anime",
+  aliases: [],
+  description: "Anime (sumber: meganei.net)",
+  category: "search",
+  example: "/api/search/anime",
+  required: [],
+  optional: ["service", "action", "query", "page", "url"],
+  options: {
+    service: [
+      "neonime",
+      "anoboy",
+      "otakudesu",
+      "kiryuu",
+      "mangatoon",
+      "kusonime",
+      "komiku",
+      "animebatch",
+      "doujindesu",
+      "nekopoi",
+      "nhentai",
+      "komikcast",
+      "oploverz",
+      "meganei",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/search/anime",
+  async execute({ service, action, query, page, url, req, res }) {
+    const neonime = new NeoNime();
+    const anoboy = new Anoboy();
+    const otakudesu = new Otakudesu();
+    const kiryuu = new Kiryuu();
+    const mangatoon = new MangaToon();
+    const kusonime = new Kusonime();
+    const komiku = new Komiku();
+    const animebatch = new AnimeBatch();
+    const doujindesu = new DoujinDesu();
+    const nekopoi = new Nekopoi();
+    const nhentai = new Nhentai();
+    const komikcast = new Komikcast();
+    const oploverz = new Oploverz();
+    const meganei = new Meganei();
+    const services = {
+      neonime: neonime,
+      anoboy: anoboy,
+      otakudesu: otakudesu,
+      kiryuu: kiryuu,
+      mangatoon: mangatoon,
+      kusonime: kusonime,
+      komiku: komiku,
+      animebatch: animebatch,
+      doujindesu: doujindesu,
+      nekopoi: nekopoi,
+      nhentai: nhentai,
+      komikcast: komikcast,
+      oploverz: oploverz,
+      meganei: meganei,
+    };
+    if (!service || !action) {
+      return res.status(400).json({
+        error: "Service and Action are required",
       });
     }
-    return res.status(200).json({
-      success: true,
-      results: results,
-    });
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const selectedService = services[service];
+    if (!selectedService) {
+      return res.status(404).json({
+        error: "Service not found",
+      });
+    }
+    try {
+      let results;
+      switch (service) {
+        case "neonime":
+          if (action === "search") {
+            results = await selectedService.search(query, page || 1);
+          } else if (action === "ongoing") {
+            results = await selectedService.ongoing(page || 1);
+          } else if (action === "getData") {
+            results = await selectedService.getData(url);
+          }
+          break;
+        case "anoboy":
+          if (action === "latest") {
+            results = await selectedService.latest();
+          } else if (action === "search") {
+            results = await selectedService.search(query);
+          } else if (action === "detail") {
+            results = await selectedService.detail(url);
+          }
+          break;
+        case "otakudesu":
+          if (action === "latest") {
+            results = await selectedService.latest();
+          } else if (action === "search") {
+            results = await selectedService.search(query);
+          } else if (action === "detail") {
+            results = await selectedService.detail(url);
+          } else if (action === "getBatch") {
+            results = await selectedService.getBatch(url);
+          } else if (action === "getEpsode") {
+            results = await selectedService.getEpsode(url);
+          } else if (action === "getVideoFromEps") {
+            results = await selectedService.getVideoFromEps(url);
+          }
+          break;
+        case "kiryuu":
+        case "mangatoon":
+        case "kusonime":
+        case "komiku":
+        case "animebatch":
+        case "doujindesu":
+        case "nekopoi":
+        case "nhentai":
+        case "komikcast":
+        case "oploverz":
+        case "meganei":
+          if (action === "search") {
+            results = await selectedService.search(query);
+          } else if (action === "detail") {
+            results = await selectedService.detail(url);
+          } else if (action === "latest") {
+            results = await selectedService.latest?.();
+          } else if (action === "chapter") {
+            results = await selectedService.chapter?.(url);
+          } else if (action === "get") {
+            results = await selectedService.get?.(url);
+          } else if (action === "info") {
+            results = await selectedService.info?.(url);
+          } else if (action === "getChapter") {
+            results = await selectedService.getChapter?.(url);
+          }
+          break;
+        default:
+          return res.status(400).json({
+            error: "Invalid action",
+          });
+      }
+      if (!results) {
+        return res.status(404).json({
+          error: "No results found",
+        });
+      }
+      return res.status(200).json({
+        success: true,
+        results: results,
+      });
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

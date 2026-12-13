@@ -5,6 +5,7 @@
  */
 import { EventEmitter } from "node:events";
 import * as logs from "../db/repos/logs.js";
+import { stamp } from "./meta.js";
 
 const g = globalThis;
 const S =
@@ -357,6 +358,7 @@ function wrap(handler) {
   if (handler.__wudysoftLogged) return handler;
 
   const apiLogged = async function apiLogged(req, res) {
+    stamp(res);
     const ctx = start(req, res, { fromOuter: false });
     if (!ctx.skip && ctx.fromOuter && !ctx.inner) {
       ctx.inner = true;

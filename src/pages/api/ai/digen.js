@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
@@ -7,7 +5,8 @@ import { randomBytes, createHash } from "crypto";
 import FormData from "form-data";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+import { sleep } from "@/utils/time";
+
 class WudysoftAPI {
   constructor() {
     this.client = axios.create({
@@ -751,73 +750,84 @@ class DigenAIAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-    });
-  }
-  const api = new DigenAIAPI();
-  try {
-    let response;
-    switch (action) {
-      case "register":
-        response = await api.register();
-        break;
-      case "image":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'image'.",
-          });
-        }
-        response = await api.image(params);
-        break;
-      case "video":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'video'.",
-          });
-        }
-        response = await api.video(params);
-        break;
-      case "status_image":
-        if (!params.jobId) {
-          return res.status(400).json({
-            error: "Parameter 'jobId' wajib diisi untuk action 'status_image'.",
-          });
-        }
-        response = await api.status_image(params);
-        break;
-      case "status_video":
-        response = await api.status_video(params);
-        break;
-      case "list_videos":
-        response = await api.list_videos(params);
-        break;
-      case "list_key":
-        response = await api.list_key();
-        break;
-      case "del_key":
-        if (!params.key) {
-          return res.status(400).json({
-            error: "Parameter 'key' wajib diisi untuk action 'del_key'.",
-          });
-        }
-        response = await api.del_key(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'register', 'image', 'video', 'status_image', 'status_video', 'list_videos', 'list_key', 'del_key'.`,
-        });
+export default {
+  name: "digen",
+  aliases: [],
+  description: "Digen (sumber: api.digen.ai)",
+  category: "ai",
+  example: "/api/ai/digen?action=register",
+  required: ["action"],
+  optional: ["prompt", "jobId", "key"],
+  options: {
+    action: ["register", "image", "video", "status_image", "status_video", "list_videos", "list_key", "del_key"],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/ai/digen",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new DigenAIAPI();
+    try {
+      let response;
+      switch (action) {
+        case "register":
+          response = await api.register();
+          break;
+        case "image":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'image'.",
+            });
+          }
+          response = await api.image(params);
+          break;
+        case "video":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'video'.",
+            });
+          }
+          response = await api.video(params);
+          break;
+        case "status_image":
+          if (!params.jobId) {
+            return res.status(400).json({
+              error: "Parameter 'jobId' wajib diisi untuk action 'status_image'.",
+            });
+          }
+          response = await api.status_image(params);
+          break;
+        case "status_video":
+          response = await api.status_video(params);
+          break;
+        case "list_videos":
+          response = await api.list_videos(params);
+          break;
+        case "list_key":
+          response = await api.list_key();
+          break;
+        case "del_key":
+          if (!params.key) {
+            return res.status(400).json({
+              error: "Parameter 'key' wajib diisi untuk action 'del_key'.",
+            });
+          }
+          response = await api.del_key(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'register', 'image', 'video', 'status_image', 'status_video', 'list_videos', 'list_key', 'del_key'.`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 class EmailSender {
   constructor() {
     this.apiUrl = "https://api.proxynova.com/v1/send_email";
@@ -40,30 +38,37 @@ class EmailSender {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const { to, from, subject, message } = params;
-  if (!to || !subject || !message) {
-    return res.status(400).json({
-      error: "Missing required fields: to, subject, or message",
-    });
-  }
-  const emailSender = new EmailSender();
-  try {
-    const result = await emailSender.send({
-      to: to,
-      from: from,
-      subject: subject,
-      message: message,
-    });
-    return res.status(200).json(result);
-  } catch (error) {
-    const statusCode = error.message.includes("wajib diisi") ? 400 : 500;
-    return res.status(statusCode).json({
-      success: false,
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "sendmail-v1",
+  aliases: [],
+  description: "Sendmail V1 (sumber: api.proxynova.com)",
+  category: "tools",
+  example: "/api/tools/sendmail/v1?to=test&subject=test&message=halo",
+  required: ["to", "subject", "message"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/sendmail/v1",
+  async execute({ req, res, ...params }) {
+    const { to, from, subject, message } = params;
+    if (!to || !subject || !message) {
+      return res.status(400).json({
+        error: "Missing required fields: to, subject, or message",
+      });
+    }
+    const emailSender = new EmailSender();
+    try {
+      const result = await emailSender.send({
+        to: to,
+        from: from,
+        subject: subject,
+        message: message,
+      });
+      return res.status(200).json(result);
+    } catch (error) {
+      const statusCode = error.message.includes("wajib diisi") ? 400 : 500;
+      return res.status(statusCode).json({
+        success: false,
+        error: error.message,
+      });
+    }
+  },
+};

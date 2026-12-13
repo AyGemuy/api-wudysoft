@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class Melon {
@@ -132,56 +130,64 @@ class Melon {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const melon = new Melon();
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required",
-    });
-  }
-  try {
-    switch (action) {
-      case "songSearch": {
-        const { section, q, page, sort } = params;
-        if (!q) {
-          return res.status(400).json({
-            error: "Missing search query",
-          });
-        }
-        const result = await melon.songSearch(section, q, page || 1, sort || "NEW");
-        return res.status(200).json(result);
-      }
-      case "songDetail": {
-        const { songId } = params;
-        if (!songId) {
-          return res.status(400).json({
-            error: "Missing songId parameter",
-          });
-        }
-        const result = await melon.songDetail(songId);
-        return res.status(200).json(result);
-      }
-      case "albumDetail": {
-        const { albumId } = params;
-        if (!albumId) {
-          return res.status(400).json({
-            error: "Missing albumId parameter",
-          });
-        }
-        const result = await melon.albumDetail(albumId);
-        return res.status(200).json(result);
-      }
-      default:
-        return res.status(400).json({
-          error: "Invalid action",
-        });
+export default {
+  name: "melon-music",
+  aliases: [],
+  description: "Melon Music (sumber: melon.com)",
+  category: "search",
+  example: "/api/search/melon-music?action=songSearch",
+  required: ["action"],
+  options: { action: ["songSearch", "songDetail", "albumDetail"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/melon-music",
+  async execute({ action, req, res, ...params }) {
+    const melon = new Melon();
+    if (!action) {
+      return res.status(400).json({
+        error: "Action is required",
+      });
     }
-  } catch (error) {
-    return res.status(500).json({
-      error: "Failed to process request",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      switch (action) {
+        case "songSearch": {
+          const { section, q, page, sort } = params;
+          if (!q) {
+            return res.status(400).json({
+              error: "Missing search query",
+            });
+          }
+          const result = await melon.songSearch(section, q, page || 1, sort || "NEW");
+          return res.status(200).json(result);
+        }
+        case "songDetail": {
+          const { songId } = params;
+          if (!songId) {
+            return res.status(400).json({
+              error: "Missing songId parameter",
+            });
+          }
+          const result = await melon.songDetail(songId);
+          return res.status(200).json(result);
+        }
+        case "albumDetail": {
+          const { albumId } = params;
+          if (!albumId) {
+            return res.status(400).json({
+              error: "Missing albumId parameter",
+            });
+          }
+          const result = await melon.albumDetail(albumId);
+          return res.status(200).json(result);
+        }
+        default:
+          return res.status(400).json({
+            error: "Invalid action",
+          });
+      }
+    } catch (error) {
+      return res.status(500).json({
+        error: "Failed to process request",
+      });
+    }
+  },
+};

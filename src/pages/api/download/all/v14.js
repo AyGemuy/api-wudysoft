@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import WebSocket from "ws";
 class VidExtractWS {
   constructor() {
@@ -63,27 +61,35 @@ class VidExtractWS {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { url } = req.method === "GET" ? req.query : req.body;
-    if (!url) {
-      return res.status(400).json({
-        error: 'Paramenter "url" wajib diisi.',
+export default {
+  name: "all-v14",
+  aliases: [],
+  description: "All V14 (sumber: vidextract.com)",
+  category: "download",
+  example: "/api/download/all/v14",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/all/v14",
+  async execute({ req, res }) {
+    try {
+      const { url } = req.method === "GET" ? req.query : req.body;
+      if (!url) {
+        return res.status(400).json({
+          error: 'Paramenter "url" wajib diisi.',
+        });
+      }
+      const wsClient = new VidExtractWS();
+      await wsClient.connect();
+      const response = await wsClient.sendMessage(url);
+      return res.status(200).json({
+        result: response,
       });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    } finally {
+      wsClient.close();
     }
-    const wsClient = new VidExtractWS();
-    await wsClient.connect();
-    const response = await wsClient.sendMessage(url);
-    return res.status(200).json({
-      result: response,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  } finally {
-    wsClient.close();
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

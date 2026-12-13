@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import WebSocket from "ws";
 import crypto from "crypto";
@@ -287,81 +285,90 @@ class NovaAI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["models", "chat"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          models: "/?action=models",
-          chat: "/?action=chat&prompt=Halo&model=poolside/laguna-xs-2.1:free",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new NovaAI();
-  try {
-    let response;
-    switch (action) {
-      case "models":
-        response = await api.models();
-        break;
-      case "chat":
-        if (!params.prompt && (!params.messages || params.messages.length === 0)) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' atau 'messages' wajib diisi untuk action 'chat'.",
-            example: "/?action=chat&prompt=Halo",
-          });
-        }
-        response = await api.chat(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak dikenali: '${action}'.`,
-          valid_actions: validActions,
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
-        status: false,
-        action: action,
-        error: "Tidak ada respons dari server NovaAI. Coba lagi nanti.",
-      });
-    }
-    if (response.status === false) {
+export default {
+  name: "nova-ai",
+  aliases: [],
+  description: "Nova Ai (sumber: aichat-silence-fedf.malika-zahrane-1958.workers.dev)",
+  category: "ai",
+  example: "/api/ai/nova-ai?action=models",
+  required: ["action"],
+  optional: ["prompt", "messages"],
+  options: { action: ["models", "chat"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/nova-ai",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["models", "chat"];
+    if (!action) {
       return res.status(400).json({
         status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            models: "/?action=models",
+            chat: "/?action=chat&prompt=Halo&model=poolside/laguna-xs-2.1:free",
+          },
+        },
+      });
+    }
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new NovaAI();
+    try {
+      let response;
+      switch (action) {
+        case "models":
+          response = await api.models();
+          break;
+        case "chat":
+          if (!params.prompt && (!params.messages || params.messages.length === 0)) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' atau 'messages' wajib diisi untuk action 'chat'.",
+              example: "/?action=chat&prompt=Halo",
+            });
+          }
+          response = await api.chat(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak dikenali: '${action}'.`,
+            valid_actions: validActions,
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: "Tidak ada respons dari server NovaAI. Coba lagi nanti.",
+        });
+      }
+      if (response.status === false) {
+        return res.status(400).json({
+          status: false,
+          action: action,
+          ...response,
+        });
+      }
+      return res.status(200).json({
+        status: true,
         action: action,
         ...response,
       });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server atau target website.",
+        error: error.message || "Unknown Error",
+      });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server atau target website.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

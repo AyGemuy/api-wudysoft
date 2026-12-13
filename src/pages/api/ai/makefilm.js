@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { Blob, FormData } from "formdata-node";
+import { Blob, FormData } from "@/utils/form";
 import * as cfg from "@/config/api";
 import * as cx from "@/lib/encoder";
 import SpoofHead from "@/lib/spoof-head";
@@ -161,53 +159,62 @@ class MakeFilm {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required.",
-    });
-  }
-  const ai = new MakeFilm();
-  try {
-    switch (action) {
-      case "txt2vid": {
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt is required for 'txt2vid'.",
-          });
-        }
-        const result = await ai.txt2vid(params);
-        return res.status(200).json(result);
-      }
-      case "img2vid": {
-        if (!params.prompt || !params.imageUrl) {
-          return res.status(400).json({
-            error: !params.prompt ? "Prompt is required for 'img2vid'." : "imageUrl is required for 'img2vid'.",
-          });
-        }
-        const result = await ai.img2vid(params);
-        return res.status(200).json(result);
-      }
-      case "status": {
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "task_id is required for 'status'.",
-          });
-        }
-        const result = await ai.status(params);
-        return res.status(200).json(result);
-      }
-      default:
-        return res.status(400).json({
-          error: "Invalid action. Supported actions: 'status', 'txt2vid', 'img2vid'.",
-        });
+export default {
+  name: "makefilm",
+  aliases: [],
+  description: "Makefilm (sumber: makefilm.ai)",
+  category: "ai",
+  example: "/api/ai/makefilm?action=txt2vid",
+  required: ["action"],
+  optional: ["prompt", "imageUrl", "task_id"],
+  options: { action: ["txt2vid", "img2vid", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/makefilm",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action is required.",
+      });
     }
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const ai = new MakeFilm();
+    try {
+      switch (action) {
+        case "txt2vid": {
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt is required for 'txt2vid'.",
+            });
+          }
+          const result = await ai.txt2vid(params);
+          return res.status(200).json(result);
+        }
+        case "img2vid": {
+          if (!params.prompt || !params.imageUrl) {
+            return res.status(400).json({
+              error: !params.prompt ? "Prompt is required for 'img2vid'." : "imageUrl is required for 'img2vid'.",
+            });
+          }
+          const result = await ai.img2vid(params);
+          return res.status(200).json(result);
+        }
+        case "status": {
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "task_id is required for 'status'.",
+            });
+          }
+          const result = await ai.status(params);
+          return res.status(200).json(result);
+        }
+        default:
+          return res.status(400).json({
+            error: "Invalid action. Supported actions: 'status', 'txt2vid', 'img2vid'.",
+          });
+      }
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

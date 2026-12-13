@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import ApiKey from "@/config/api-key";
@@ -290,56 +288,65 @@ class OpenAIAPI {
     };
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["models", "generate", "status"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-    });
-  }
-  const api = new OpenAIAPI();
-  try {
-    let response;
-    switch (action) {
-      case "models":
-        response = await api.models(params);
-        break;
-      case "generate":
-        if (!params.prompt && !params.audio && !params.image) {
+export default {
+  name: "openai",
+  aliases: [],
+  description: "Openai (sumber: api.openai.com)",
+  category: "ai",
+  example: "/api/ai/openai?action=models",
+  required: ["action"],
+  optional: ["prompt", "audio", "image"],
+  options: { action: ["models", "generate", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/openai",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["models", "generate", "status"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+      });
+    }
+    const api = new OpenAIAPI();
+    try {
+      let response;
+      switch (action) {
+        case "models":
+          response = await api.models(params);
+          break;
+        case "generate":
+          if (!params.prompt && !params.audio && !params.image) {
+            return res.status(400).json({
+              status: false,
+              error:
+                "Parameter 'prompt', 'audio', atau 'image' wajib diisi salah satu untuk melakukan action 'generate'.",
+            });
+          }
+          response = await api.generate(params);
+          break;
+        case "status":
+          response = await api.status(params);
+          break;
+        default:
           return res.status(400).json({
             status: false,
-            error:
-              "Parameter 'prompt', 'audio', atau 'image' wajib diisi salah satu untuk melakukan action 'generate'.",
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
           });
-        }
-        response = await api.generate(params);
-        break;
-      case "status":
-        response = await api.status(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server OpenAI API.",
+        error: error.message || "Unknown Error",
+      });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server OpenAI API.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

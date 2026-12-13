@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { wrapper } from "axios-cookiejar-support";
 import { CookieJar } from "tough-cookie";
@@ -171,40 +169,49 @@ class MovieSearch {
     return `${formattedSize.toFixed(2)} ${units[index]}`;
   }
 }
-async function handler(req, res) {
-  const { action, query, url } = req.method === "GET" ? req.query : req.body;
-  try {
-    let result;
-    const movieSearch = new MovieSearch();
-    switch (action) {
-      case "search":
-        if (!query) {
+export default {
+  name: "terbit21",
+  aliases: [],
+  description: "Terbit21 (sumber: tv.terbit21.website)",
+  category: "anime",
+  example: "/api/anime/terbit21",
+  required: [],
+  optional: ["action", "query", "url"],
+  options: { action: ["search", "detail"] },
+  methods: ["GET", "POST"],
+  path: "/api/anime/terbit21",
+  async execute({ action, query, url, req, res }) {
+    try {
+      let result;
+      const movieSearch = new MovieSearch();
+      switch (action) {
+        case "search":
+          if (!query) {
+            return res.status(400).json({
+              error: 'Query parameter "query" is required.',
+            });
+          }
+          result = await movieSearch.search(query);
+          break;
+        case "detail":
+          if (!url) {
+            return res.status(400).json({
+              error: 'Query parameter "url" is required.',
+            });
+          }
+          result = await movieSearch.detail(url);
+          break;
+        default:
           return res.status(400).json({
-            error: 'Query parameter "query" is required.',
+            error: "Invalid action.",
           });
-        }
-        result = await movieSearch.search(query);
-        break;
-      case "detail":
-        if (!url) {
-          return res.status(400).json({
-            error: 'Query parameter "url" is required.',
-          });
-        }
-        result = await movieSearch.detail(url);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action.",
-        });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("Error fetching data:", error);
+      return res.status(500).json({
+        error: "Internal Server Error",
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("Error fetching data:", error);
-    return res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

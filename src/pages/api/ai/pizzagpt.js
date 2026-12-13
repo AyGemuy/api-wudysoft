@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Pizzagpt {
   constructor() {
@@ -40,20 +38,28 @@ class Pizzagpt {
     }
   }
 }
-async function handler(req, res) {
-  const { method } = req;
-  const { model, prompt, proxy } = method === "POST" ? req.body : req.query;
-  const pizzagpt = new Pizzagpt();
-  try {
-    const content = await pizzagpt.chat(model, prompt, proxy);
-    return res.status(200).json({
-      result: content,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "pizzagpt",
+  aliases: [],
+  description: "Pizzagpt (sumber: pizzagpt.it)",
+  category: "ai",
+  example: "/api/ai/pizzagpt",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/pizzagpt",
+  async execute({ req, res }) {
+    const { method } = req;
+    const { model, prompt, proxy } = method === "POST" ? req.body : req.query;
+    const pizzagpt = new Pizzagpt();
+    try {
+      const content = await pizzagpt.chat(model, prompt, proxy);
+      return res.status(200).json({
+        result: content,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

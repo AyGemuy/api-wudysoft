@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import qs from "qs";
 import crypto from "crypto";
@@ -1243,309 +1241,335 @@ class BoomplayClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
-  const validActions = [
-    "download",
-    "resource_addr",
-    "items",
-    "gen_playlist",
-    "musics",
-    "music_home",
-    "rec_cols",
-    "slides",
-    "trend_home",
-    "lyric",
-    "position_list",
-    "detail",
-    "sync_music",
-    "down_success",
-    "pre_download",
-    "artist",
-    "comments",
-    "search",
-    "search_associate",
-    "more_explore",
-    "clip_flows",
-    "clip_musics",
-    "artist_home1",
-    "artist_home2",
-    "artist_op_playlists",
-    "video",
-    "recommend_videos",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          resource_addr: "/?action=resource_addr&itemID=186466601&q=md",
-          musics: "/?action=musics&colID=17995900",
-          download: "/?action=download&url=ehJFdlmhwBbyvud1JG3V5hsZVfkOUJYysR0PZF8D...",
-          pre_download: "/?action=pre_download&itemID=263959054",
-          search: "/?action=search&content=Alan+Walker&itemType=MUSIC",
-          search_user: "/?action=search&content=adelle&itemType=USER&searchType=USER",
-          video: "/?action=video&videoID=1297225",
-          recommend_videos: "/?action=recommend_videos&videoID=1297225&type=MUSIC_VIDEO",
-          artist_home1: "/?action=artist_home1&colID=3260222",
+export default {
+  name: "boomplay",
+  aliases: [],
+  description: "Endpoint Boomplay",
+  category: "search",
+  example: "/api/search/boomplay?action=resource_addr",
+  required: ["action"],
+  options: {
+    action: [
+      "resource_addr",
+      "items",
+      "gen_playlist",
+      "musics",
+      "music_home",
+      "rec_cols",
+      "slides",
+      "trend_home",
+      "lyric",
+      "position_list",
+      "detail",
+      "sync_music",
+      "down_success",
+      "pre_download",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/search/boomplay",
+  async execute({ req, res }) {
+    const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
+    const validActions = [
+      "download",
+      "resource_addr",
+      "items",
+      "gen_playlist",
+      "musics",
+      "music_home",
+      "rec_cols",
+      "slides",
+      "trend_home",
+      "lyric",
+      "position_list",
+      "detail",
+      "sync_music",
+      "down_success",
+      "pre_download",
+      "artist",
+      "comments",
+      "search",
+      "search_associate",
+      "more_explore",
+      "clip_flows",
+      "clip_musics",
+      "artist_home1",
+      "artist_home2",
+      "artist_op_playlists",
+      "video",
+      "recommend_videos",
+    ];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            resource_addr: "/?action=resource_addr&itemID=186466601&q=md",
+            musics: "/?action=musics&colID=17995900",
+            download: "/?action=download&url=ehJFdlmhwBbyvud1JG3V5hsZVfkOUJYysR0PZF8D...",
+            pre_download: "/?action=pre_download&itemID=263959054",
+            search: "/?action=search&content=Alan+Walker&itemType=MUSIC",
+            search_user: "/?action=search&content=adelle&itemType=USER&searchType=USER",
+            video: "/?action=video&videoID=1297225",
+            recommend_videos: "/?action=recommend_videos&videoID=1297225&type=MUSIC_VIDEO",
+            artist_home1: "/?action=artist_home1&colID=3260222",
+          },
         },
-      },
-    });
-  }
-  const api = new BoomplayClient();
-  try {
-    if (action === "download") {
-      if (!params.url) {
-        return res.status(400).json({
-          status: false,
-          error: "Parameter 'url' wajib diisi untuk action 'download'.",
-        });
+      });
+    }
+    const api = new BoomplayClient();
+    try {
+      if (action === "download") {
+        if (!params.url) {
+          return res.status(400).json({
+            status: false,
+            error: "Parameter 'url' wajib diisi untuk action 'download'.",
+          });
+        }
+        const response = await api.download(params);
+        if (response?.status === false) {
+          return res.status(500).json({
+            status: false,
+            action: action,
+            error: response.error || "Gagal mengunduh file media.",
+            state: response.state || null,
+          });
+        }
+        res.setHeader("Content-Type", response?.content_type || "audio/mp4");
+        if (response?.content_length) {
+          res.setHeader("Content-Length", response?.content_length);
+        }
+        res.setHeader("Accept-Ranges", "bytes");
+        res.setHeader("Content-Disposition", "inline");
+        return res.status(200).send(response.buffer);
       }
-      const response = await api.download(params);
-      if (response?.status === false) {
+      let response;
+      switch (action) {
+        case "resource_addr":
+          if (!params.itemID && !params.musicID && !params.param) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'itemID', 'musicID', atau 'param' wajib diisi untuk action 'resource_addr'.",
+            });
+          }
+          response = await api.getResourceAddr(params);
+          break;
+        case "items":
+          response = await api.getItems(params);
+          break;
+        case "gen_playlist":
+          if (!params.itemList) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'itemList' wajib diisi untuk action 'gen_playlist'.",
+            });
+          }
+          response = await api.genPlaylist(params);
+          break;
+        case "musics":
+          if (!params.colID) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'colID' wajib diisi untuk action 'musics'.",
+            });
+          }
+          response = await api.getMusics(params);
+          break;
+        case "music_home":
+          response = await api.getMusicHome(params);
+          break;
+        case "rec_cols":
+          if (!params.colID) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'colID' wajib diisi untuk action 'rec_cols'.",
+            });
+          }
+          response = await api.getRecCols(params);
+          break;
+        case "slides":
+          response = await api.getSlides(params);
+          break;
+        case "trend_home":
+          response = await api.getTrendHome(params);
+          break;
+        case "lyric":
+          if (!params.musicID) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'musicID' wajib diisi untuk action 'lyric'.",
+            });
+          }
+          response = await api.getLyric(params);
+          break;
+        case "position_list":
+          response = await api.getPositionList(params);
+          break;
+        case "detail":
+          if (!params.musicID) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'musicID' wajib diisi untuk action 'detail'.",
+            });
+          }
+          response = await api.getDetail(params);
+          break;
+        case "sync_music":
+          if (!params.musicIDs) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'musicIDs' wajib diisi untuk action 'sync_music'.",
+            });
+          }
+          response = await api.syncMusic(params);
+          break;
+        case "down_success":
+          if (!params.downloadID || !params.itemID) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'downloadID' dan 'itemID' wajib diisi untuk action 'down_success'.",
+            });
+          }
+          response = await api.downSuccess(params);
+          break;
+        case "pre_download":
+          if (!params.itemID) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'itemID' wajib diisi untuk action 'pre_download'.",
+            });
+          }
+          response = await api.preDownload(params);
+          break;
+        case "artist":
+          if (!params.musicID) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'musicID' wajib diisi untuk action 'artist'.",
+            });
+          }
+          response = await api.getArtist(params);
+          break;
+        case "comments":
+          if (!params.targetID) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'targetID' wajib diisi untuk action 'comments'.",
+            });
+          }
+          response = await api.getComments(params);
+          break;
+        case "search":
+          if (!params.content) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'content' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "search_associate":
+          if (!params.content) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'content' wajib diisi untuk action 'search_associate'.",
+            });
+          }
+          response = await api.searchAssociate(params);
+          break;
+        case "more_explore":
+          response = await api.getMoreExplore(params);
+          break;
+        case "clip_flows":
+          response = await api.getClipFlows(params);
+          break;
+        case "clip_musics":
+          response = await api.getClipMusics(params);
+          break;
+        case "artist_home1":
+          if (!params.colID) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'colID' wajib diisi untuk action 'artist_home1'.",
+            });
+          }
+          response = await api.getArtistHome1(params);
+          break;
+        case "artist_home2":
+          if (!params.colID) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'colID' wajib diisi untuk action 'artist_home2'.",
+            });
+          }
+          response = await api.getArtistHome2(params);
+          break;
+        case "artist_op_playlists":
+          if (!params.colID) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'colID' wajib diisi untuk action 'artist_op_playlists'.",
+            });
+          }
+          response = await api.getArtistOpPlaylists(params);
+          break;
+        case "video":
+          if (!params.videoID) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'videoID' wajib diisi untuk action 'video'.",
+            });
+          }
+          response = await api.getVideo(params);
+          break;
+        case "recommend_videos":
+          if (!params.videoID) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'videoID' wajib diisi untuk action 'recommend_videos'.",
+            });
+          }
+          response = await api.getRecommendVideos(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: '${action}'.`,
+            valid_actions: validActions,
+          });
+      }
+      if (response && response.status === false) {
         return res.status(500).json({
           status: false,
           action: action,
-          error: response.error || "Gagal mengunduh file media.",
+          error: response.error || response.result?.error || "Gagal memproses request internal API.",
           state: response.state || null,
         });
       }
-      res.setHeader("Content-Type", response?.content_type || "audio/mp4");
-      if (response?.content_length) {
-        res.setHeader("Content-Length", response?.content_length);
-      }
-      res.setHeader("Accept-Ranges", "bytes");
-      res.setHeader("Content-Disposition", "inline");
-      return res.status(200).send(response.buffer);
-    }
-    let response;
-    switch (action) {
-      case "resource_addr":
-        if (!params.itemID && !params.musicID && !params.param) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'itemID', 'musicID', atau 'param' wajib diisi untuk action 'resource_addr'.",
-          });
-        }
-        response = await api.getResourceAddr(params);
-        break;
-      case "items":
-        response = await api.getItems(params);
-        break;
-      case "gen_playlist":
-        if (!params.itemList) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'itemList' wajib diisi untuk action 'gen_playlist'.",
-          });
-        }
-        response = await api.genPlaylist(params);
-        break;
-      case "musics":
-        if (!params.colID) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'colID' wajib diisi untuk action 'musics'.",
-          });
-        }
-        response = await api.getMusics(params);
-        break;
-      case "music_home":
-        response = await api.getMusicHome(params);
-        break;
-      case "rec_cols":
-        if (!params.colID) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'colID' wajib diisi untuk action 'rec_cols'.",
-          });
-        }
-        response = await api.getRecCols(params);
-        break;
-      case "slides":
-        response = await api.getSlides(params);
-        break;
-      case "trend_home":
-        response = await api.getTrendHome(params);
-        break;
-      case "lyric":
-        if (!params.musicID) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'musicID' wajib diisi untuk action 'lyric'.",
-          });
-        }
-        response = await api.getLyric(params);
-        break;
-      case "position_list":
-        response = await api.getPositionList(params);
-        break;
-      case "detail":
-        if (!params.musicID) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'musicID' wajib diisi untuk action 'detail'.",
-          });
-        }
-        response = await api.getDetail(params);
-        break;
-      case "sync_music":
-        if (!params.musicIDs) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'musicIDs' wajib diisi untuk action 'sync_music'.",
-          });
-        }
-        response = await api.syncMusic(params);
-        break;
-      case "down_success":
-        if (!params.downloadID || !params.itemID) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'downloadID' dan 'itemID' wajib diisi untuk action 'down_success'.",
-          });
-        }
-        response = await api.downSuccess(params);
-        break;
-      case "pre_download":
-        if (!params.itemID) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'itemID' wajib diisi untuk action 'pre_download'.",
-          });
-        }
-        response = await api.preDownload(params);
-        break;
-      case "artist":
-        if (!params.musicID) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'musicID' wajib diisi untuk action 'artist'.",
-          });
-        }
-        response = await api.getArtist(params);
-        break;
-      case "comments":
-        if (!params.targetID) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'targetID' wajib diisi untuk action 'comments'.",
-          });
-        }
-        response = await api.getComments(params);
-        break;
-      case "search":
-        if (!params.content) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'content' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "search_associate":
-        if (!params.content) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'content' wajib diisi untuk action 'search_associate'.",
-          });
-        }
-        response = await api.searchAssociate(params);
-        break;
-      case "more_explore":
-        response = await api.getMoreExplore(params);
-        break;
-      case "clip_flows":
-        response = await api.getClipFlows(params);
-        break;
-      case "clip_musics":
-        response = await api.getClipMusics(params);
-        break;
-      case "artist_home1":
-        if (!params.colID) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'colID' wajib diisi untuk action 'artist_home1'.",
-          });
-        }
-        response = await api.getArtistHome1(params);
-        break;
-      case "artist_home2":
-        if (!params.colID) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'colID' wajib diisi untuk action 'artist_home2'.",
-          });
-        }
-        response = await api.getArtistHome2(params);
-        break;
-      case "artist_op_playlists":
-        if (!params.colID) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'colID' wajib diisi untuk action 'artist_op_playlists'.",
-          });
-        }
-        response = await api.getArtistOpPlaylists(params);
-        break;
-      case "video":
-        if (!params.videoID) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'videoID' wajib diisi untuk action 'video'.",
-          });
-        }
-        response = await api.getVideo(params);
-        break;
-      case "recommend_videos":
-        if (!params.videoID) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'videoID' wajib diisi untuk action 'recommend_videos'.",
-          });
-        }
-        response = await api.getRecommendVideos(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: '${action}'.`,
-          valid_actions: validActions,
-        });
-    }
-    if (response && response.status === false) {
+      const payload = Array.isArray(response)
+        ? {
+            data: response,
+          }
+        : typeof response === "object" && response !== null
+          ? response
+          : {
+              data: response,
+            };
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...payload,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
       return res.status(500).json({
         status: false,
         action: action,
-        error: response.error || response.result?.error || "Gagal memproses request internal API.",
-        state: response.state || null,
+        error: error?.message || "Terjadi kesalahan internal pada server.",
       });
     }
-    const payload = Array.isArray(response)
-      ? {
-          data: response,
-        }
-      : typeof response === "object" && response !== null
-        ? response
-        : {
-            data: response,
-          };
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...payload,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      action: action,
-      error: error?.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

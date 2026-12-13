@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
 import { cors as PROXY } from "@/config/proxy";
@@ -269,24 +267,31 @@ class DeepNudes {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.image) {
-    return res.status(400).json({
-      error: "Parameter 'image' diperlukan",
-    });
-  }
-  const api = new DeepNudes();
-  try {
-    const data = await api.generate(params);
-    res.setHeader("Content-Type", data.contentType || "image/png");
-    return res.status(200).send(data.buffer);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "deep-nudes",
+  aliases: [],
+  description: "Deep Nudes (sumber: api.deep-nudes.com)",
+  category: "ai",
+  example: "/api/ai/deep-nudes?image=test",
+  required: ["image"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/deep-nudes",
+  async execute({ req, res, ...params }) {
+    if (!params.image) {
+      return res.status(400).json({
+        error: "Parameter 'image' diperlukan",
+      });
+    }
+    const api = new DeepNudes();
+    try {
+      const data = await api.generate(params);
+      res.setHeader("Content-Type", data.contentType || "image/png");
+      return res.status(200).send(data.buffer);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses request";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

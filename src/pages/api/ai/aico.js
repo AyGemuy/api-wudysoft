@@ -1,11 +1,10 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+import { sleep } from "@/utils/time";
+
 class WudysoftAPI {
   constructor() {
     this.client = axios.create({
@@ -640,76 +639,85 @@ class FirebaseIdentityAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-    });
-  }
-  const api = new FirebaseIdentityAPI();
-  try {
-    let response;
-    switch (action) {
-      case "register":
-        response = await api.register();
-        break;
-      case "login":
-        if (!params.email || !params.password) {
-          return res.status(400).json({
-            error: "Parameter 'email' dan 'password' wajib diisi untuk action 'login'.",
-          });
-        }
-        response = await api.login(params.email, params.password);
-        break;
-      case "chat":
-        if (!params.prompt && !params.messages) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' atau 'messages' wajib diisi untuk action 'chat'.",
-          });
-        }
-        response = await api.chat(params);
-        break;
-      case "writer":
-        if (!params.prompt && !params.messages) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' atau 'messages' wajib diisi untuk action 'writer'.",
-          });
-        }
-        response = await api.writer(params);
-        break;
-      case "user_info":
-        if (!params.key) {
-          return res.status(400).json({
-            error: "Parameter 'key' wajib diisi untuk action 'user_info'.",
-          });
-        }
-        await api.loadSession(params.key);
-        response = await api.getUserData();
-        break;
-      case "list_key":
-        response = await api.list_key();
-        break;
-      case "del_key":
-        if (!params.key) {
-          return res.status(400).json({
-            error: "Parameter 'key' wajib diisi untuk action 'del_key'.",
-          });
-        }
-        response = await api.del_key(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'register', 'login', 'chat', 'writer', 'user_info', 'list_key', 'del_key'.`,
-        });
+export default {
+  name: "aico",
+  aliases: [],
+  description: "Aico (sumber: identitytoolkit.googleapis.com)",
+  category: "ai",
+  example: "/api/ai/aico?action=register",
+  required: ["action"],
+  optional: ["email", "password", "prompt", "messages", "key"],
+  options: { action: ["register", "login", "chat", "writer", "user_info", "list_key", "del_key"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/aico",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new FirebaseIdentityAPI();
+    try {
+      let response;
+      switch (action) {
+        case "register":
+          response = await api.register();
+          break;
+        case "login":
+          if (!params.email || !params.password) {
+            return res.status(400).json({
+              error: "Parameter 'email' dan 'password' wajib diisi untuk action 'login'.",
+            });
+          }
+          response = await api.login(params.email, params.password);
+          break;
+        case "chat":
+          if (!params.prompt && !params.messages) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' atau 'messages' wajib diisi untuk action 'chat'.",
+            });
+          }
+          response = await api.chat(params);
+          break;
+        case "writer":
+          if (!params.prompt && !params.messages) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' atau 'messages' wajib diisi untuk action 'writer'.",
+            });
+          }
+          response = await api.writer(params);
+          break;
+        case "user_info":
+          if (!params.key) {
+            return res.status(400).json({
+              error: "Parameter 'key' wajib diisi untuk action 'user_info'.",
+            });
+          }
+          await api.loadSession(params.key);
+          response = await api.getUserData();
+          break;
+        case "list_key":
+          response = await api.list_key();
+          break;
+        case "del_key":
+          if (!params.key) {
+            return res.status(400).json({
+              error: "Parameter 'key' wajib diisi untuk action 'del_key'.",
+            });
+          }
+          response = await api.del_key(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'register', 'login', 'chat', 'writer', 'user_info', 'list_key', 'del_key'.`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

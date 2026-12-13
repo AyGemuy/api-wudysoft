@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class MediaDownloader {
   constructor() {
@@ -184,22 +182,30 @@ class MediaDownloader {
     return patterns;
   }
 }
-async function handler(req, res) {
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    if (!params.url) {
-      return res.status(400).json({
-        error: 'Paramenter "url" wajib diisi.',
+export default {
+  name: "all-v20",
+  aliases: [],
+  description: "All V20 (sumber: ig-new-api.vercel.app)",
+  category: "download",
+  example: "/api/download/all/v20",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/all/v20",
+  async execute({ req, res }) {
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      if (!params.url) {
+        return res.status(400).json({
+          error: 'Paramenter "url" wajib diisi.',
+        });
+      }
+      const downloader = new MediaDownloader();
+      const result = await downloader.downloadWithRetry(params);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
     }
-    const downloader = new MediaDownloader();
-    const result = await downloader.downloadWithRetry(params);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

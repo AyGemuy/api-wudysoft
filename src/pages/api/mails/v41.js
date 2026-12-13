@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class TempMail {
@@ -378,58 +376,67 @@ class TempMail {
     }
   }
 }
-async function handler(req, res) {
-  const { action, state, ...params } = req.method === "GET" ? req.query : req.body;
-  const valid = ["domains", "create", "message"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: valid,
-    });
-  }
-  const api = new TempMail();
-  try {
-    let response;
-    switch (action) {
-      case "domains":
-        response = await api.domains({
-          state: state,
-          ...params,
-        });
-        break;
-      case "create":
-        response = await api.create({
-          state: state,
-          ...params,
-        });
-        break;
-      case "message":
-        response = await api.message({
-          state: state,
-          ...params,
-        });
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}`,
-          valid_actions: valid,
-        });
+export default {
+  name: "v41",
+  aliases: [],
+  description: "V41 (sumber: mail.dormammu.org)",
+  category: "mails",
+  example: "/api/mails/v41?action=domains",
+  required: ["action"],
+  optional: ["state"],
+  options: { action: ["domains", "create", "message"] },
+  methods: ["GET", "POST"],
+  path: "/api/mails/v41",
+  async execute({ action, state, req, res, ...params }) {
+    const valid = ["domains", "create", "message"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: valid,
+      });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Sesi gagal pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal.",
-      error: error.message || "Unknown Error",
-      state: state || null,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new TempMail();
+    try {
+      let response;
+      switch (action) {
+        case "domains":
+          response = await api.domains({
+            state: state,
+            ...params,
+          });
+          break;
+        case "create":
+          response = await api.create({
+            state: state,
+            ...params,
+          });
+          break;
+        case "message":
+          response = await api.message({
+            state: state,
+            ...params,
+          });
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}`,
+            valid_actions: valid,
+          });
+      }
+      return res.status(200).json({
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Sesi gagal pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal.",
+        error: error.message || "Unknown Error",
+        state: state || null,
+      });
+    }
+  },
+};

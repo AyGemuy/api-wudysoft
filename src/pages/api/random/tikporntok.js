@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 const getTikPornData = async () => {
   try {
@@ -28,19 +26,27 @@ const getTikPornData = async () => {
     throw new Error(`Error fetching TikPornTok data: ${error.message}`);
   }
 };
-async function handler(req, res) {
-  try {
-    const data = await getTikPornData();
-    return res.status(200).json({
-      success: true,
-      data: data,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "tikporntok",
+  aliases: [],
+  description: "Tikporntok (sumber: tikporntok.com)",
+  category: "random",
+  example: "/api/random/tikporntok",
+  required: [],
+  methods: ["GET"],
+  path: "/api/random/tikporntok",
+  async execute({ req, res }) {
+    try {
+      const data = await getTikPornData();
+      return res.status(200).json({
+        success: true,
+        data: data,
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
+  },
+};

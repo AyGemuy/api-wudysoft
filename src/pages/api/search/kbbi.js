@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 async function kbbi(words) {
   const response = await fetch(`https://kbbi.kemdikbud.go.id/entri/${encodeURIComponent(words)}`);
@@ -51,23 +49,31 @@ async function kbbi(words) {
   }
   return results;
 }
-async function handler(req, res) {
-  const { method } = req;
-  if (method === "GET") {
-    const { query: word } = req.method === "GET" ? req.query : req.body;
-    try {
-      const results = await kbbi(word);
-      return res.status(200).json(results);
-    } catch (error) {
-      return res.status(500).json({
-        message: error.message,
+export default {
+  name: "kbbi",
+  aliases: [],
+  description: "Kbbi (sumber: kbbi.kemdikbud.go.id)",
+  category: "search",
+  example: "/api/search/kbbi",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/search/kbbi",
+  async execute({ req, res }) {
+    const { method } = req;
+    if (method === "GET") {
+      const { query: word } = req.method === "GET" ? req.query : req.body;
+      try {
+        const results = await kbbi(word);
+        return res.status(200).json(results);
+      } catch (error) {
+        return res.status(500).json({
+          message: error.message,
+        });
+      }
+    } else {
+      return res.status(405).json({
+        message: "Method not allowed",
       });
     }
-  } else {
-    return res.status(405).json({
-      message: "Method not allowed",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

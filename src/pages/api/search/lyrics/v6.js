@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 const proxyUrls = "https://api.allorigins.win/raw?url=";
@@ -67,55 +65,64 @@ class Songfact {
       .trim();
   }
 }
-async function handler(req, res) {
-  const { action, query, url } = req.method === "GET" ? req.query : req.body;
-  const lirik = new Songfact();
-  try {
-    switch (action) {
-      case "search":
-        if (!query) {
-          return res.status(400).json({
-            error: "Query parameter is required for search.",
-          });
-        }
-        const songs = await lirik.search(query);
-        return res.status(200).json({
-          result: songs,
-        });
-      case "lyrics":
-        if (!url) {
-          return res.status(400).json({
-            error: "URL parameter is required for lyrics.",
-          });
-        }
-        const lyrics = await lirik.lyrics(url);
-        return res.status(200).json({
-          result: lyrics,
-        });
-      default:
-        if (query) {
-          const searchResults = await lirik.search(query);
-          if (searchResults.length === 0) {
-            return res.status(404).json({
-              error: "No songs found.",
+export default {
+  name: "lyrics-v6",
+  aliases: [],
+  description: "Lyrics V6 (sumber: api.allorigins.win)",
+  category: "search",
+  example: "/api/search/lyrics/v6",
+  required: [],
+  optional: ["action", "query", "url"],
+  options: { action: ["search", "lyrics"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/lyrics/v6",
+  async execute({ action, query, url, req, res }) {
+    const lirik = new Songfact();
+    try {
+      switch (action) {
+        case "search":
+          if (!query) {
+            return res.status(400).json({
+              error: "Query parameter is required for search.",
             });
           }
-          const songLyrics = await lirik.lyrics(searchResults[0].url);
+          const songs = await lirik.search(query);
           return res.status(200).json({
-            song: searchResults[0],
-            lyrics: songLyrics,
+            result: songs,
           });
-        }
-        return res.status(400).json({
-          error: "Invalid request. Provide an action, query, or URL.",
-        });
+        case "lyrics":
+          if (!url) {
+            return res.status(400).json({
+              error: "URL parameter is required for lyrics.",
+            });
+          }
+          const lyrics = await lirik.lyrics(url);
+          return res.status(200).json({
+            result: lyrics,
+          });
+        default:
+          if (query) {
+            const searchResults = await lirik.search(query);
+            if (searchResults.length === 0) {
+              return res.status(404).json({
+                error: "No songs found.",
+              });
+            }
+            const songLyrics = await lirik.lyrics(searchResults[0].url);
+            return res.status(200).json({
+              song: searchResults[0],
+              lyrics: songLyrics,
+            });
+          }
+          return res.status(400).json({
+            error: "Invalid request. Provide an action, query, or URL.",
+          });
+      }
+    } catch (error) {
+      console.error("Error handling request:", error);
+      res.status(500).json({
+        error: "Internal Server Error.",
+      });
     }
-  } catch (error) {
-    console.error("Error handling request:", error);
-    res.status(500).json({
-      error: "Internal Server Error.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import { randomUUID, randomBytes, publicEncrypt, constants } from "crypto";
@@ -518,61 +516,70 @@ class AniFun {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-    });
-  }
-  const api = new AniFun();
-  try {
-    let response;
-    switch (action) {
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'txt2img'.",
-          });
-        }
-        response = await api.txt2img(params);
-        break;
-      case "img2img":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: "Parameter 'imageUrl' wajib diisi untuk action 'img2img'.",
-          });
-        }
-        response = await api.img2img(params);
-        break;
-      case "txt2manga":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'txt2manga'.",
-          });
-        }
-        response = await api.txt2manga(params);
-        break;
-      case "img2real":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: "Parameter 'imageUrl' wajib diisi untuk action 'img2real'.",
-          });
-        }
-        response = await api.img2real(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'txt2img', 'img2img', 'txt2manga', 'img2real'.`,
-        });
+export default {
+  name: "anifun",
+  aliases: [],
+  description: "Anifun (sumber: anifun.ai)",
+  category: "ai",
+  example: "/api/ai/anifun?action=txt2img",
+  required: ["action"],
+  optional: ["prompt", "imageUrl"],
+  options: { action: ["txt2img", "img2img", "txt2manga", "img2real"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/anifun",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new AniFun();
+    try {
+      let response;
+      switch (action) {
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'txt2img'.",
+            });
+          }
+          response = await api.txt2img(params);
+          break;
+        case "img2img":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: "Parameter 'imageUrl' wajib diisi untuk action 'img2img'.",
+            });
+          }
+          response = await api.img2img(params);
+          break;
+        case "txt2manga":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'txt2manga'.",
+            });
+          }
+          response = await api.txt2manga(params);
+          break;
+        case "img2real":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: "Parameter 'imageUrl' wajib diisi untuk action 'img2real'.",
+            });
+          }
+          response = await api.img2real(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'txt2img', 'img2img', 'txt2manga', 'img2real'.`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

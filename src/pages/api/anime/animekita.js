@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import crypto from "crypto";
 class AnimeKita {
   constructor() {
@@ -1225,406 +1223,434 @@ class AnimeKita {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = [
-    "jadwal",
-    "data",
-    "movie",
-    "ongoing",
-    "recom",
-    "search",
-    "rel_search",
-    "list",
-    "genre",
-    "series",
-    "series_id",
-    "eps",
-    "chap",
-    "pin",
-    "nobar",
-    "riwayat",
-    "sub_pin",
-    "login",
-    "logout",
-    "status",
-    "regen",
-    "user_details",
-    "user_complex",
-    "leaderboard",
-    "balasan_series",
-    "notif",
-    "app_config",
-    "set_history",
-    "pub_chat",
-    "pub_chat_ticky",
-    "add_pub_chat",
-    "nobar_chat",
-    "add_nobar_chat",
-    "room_data",
-    "room_member",
-    "join_room",
-    "leave_room",
-    "set_room_data",
-    "set_room_eps",
-    "nobar_room",
-    "comments",
-    "comments_filter",
-    "replies",
-    "comment_total",
-    "comment_bg",
-    "likes",
-    "like_dislike",
-    "pins",
-    "pin_categories",
-    "pin_list",
-    "pin_overview",
-    "report",
-    "prices",
-    "check_invoice",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          jadwal: "/?action=jadwal",
-          search: "/?action=search&keyword=naruto",
-          series: "/?action=series&url=slug-anime-url",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new AnimeKita();
-  try {
-    let response;
-    switch (action) {
-      case "jadwal":
-        response = await api.jadwal();
-        break;
-      case "data":
-        response = await api.data(params);
-        break;
-      case "movie":
-        response = await api.movie();
-        break;
-      case "ongoing":
-        if (!params.type) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'type' wajib diisi untuk action 'ongoing'.",
-            example: "/?action=ongoing&type=anime",
-          });
-        }
-        response = await api.ongoing(params);
-        break;
-      case "recom":
-        response = await api.recom();
-        break;
-      case "search":
-        if (!params.keyword) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'keyword' wajib diisi untuk action 'search'.",
-            example: "/?action=search&keyword=naruto",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "rel_search":
-        if (!params.series_name) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'series_name' wajib diisi untuk action 'rel_search'.",
-            example: "/?action=rel_search&series_name=boruto",
-          });
-        }
-        response = await api.rel_search(params);
-        break;
-      case "list":
-        response = await api.list();
-        break;
-      case "genre":
-        response = await api.genre(params);
-        break;
-      case "series":
-        if (!params.url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' wajib diisi untuk action 'series'.",
-            example: "/?action=series&url=slug-anime-url",
-          });
-        }
-        response = await api.series(params);
-        break;
-      case "series_id":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' wajib diisi untuk action 'series_id'.",
-            example: "/?action=series_id&id=1234",
-          });
-        }
-        response = await api.series_id(params);
-        break;
-      case "eps":
-        if (!params.url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' wajib diisi untuk action 'eps'.",
-            example: "/?action=eps&url=slug-episode-url",
-          });
-        }
-        response = await api.eps(params);
-        break;
-      case "chap":
-        if (!params.url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' wajib diisi untuk action 'chap'.",
-            example: "/?action=chap&url=slug-chapter-url",
-          });
-        }
-        response = await api.chap(params);
-        break;
-      case "pin":
-        response = await api.pin(params);
-        break;
-      case "nobar":
-        response = await api.nobar(params);
-        break;
-      case "riwayat":
-        response = await api.riwayat();
-        break;
-      case "sub_pin":
-        if (!params.series_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'series_id' wajib diisi untuk action 'sub_pin'.",
-            example: "/?action=sub_pin&series_id=1234&pinAction=add",
-          });
-        }
-        response = await api.sub_pin(params);
-        break;
-      case "login":
-        response = await api.login(params);
-        break;
-      case "logout":
-        api.logout();
-        response = {
-          success: true,
-        };
-        break;
-      case "status":
-        response = {
-          success: true,
-          is_logged: api.is_logged(),
-          user: api.get_user(),
-          creds: api.get_creds(),
-        };
-        break;
-      case "regen":
-        api.regen_creds();
-        response = {
-          success: true,
-          creds: api.get_creds(),
-        };
-        break;
-      case "user_details":
-        response = await api.user_details();
-        break;
-      case "user_complex":
-        response = await api.user_complex(params);
-        break;
-      case "leaderboard":
-        response = await api.leaderboard();
-        break;
-      case "balasan_series":
-        response = await api.balasan_series();
-        break;
-      case "notif":
-        response = await api.notif();
-        break;
-      case "app_config":
-        response = await api.app_config();
-        break;
-      case "set_history":
-        response = await api.set_history(params);
-        break;
-      case "pub_chat":
-        response = await api.pub_chat();
-        break;
-      case "pub_chat_ticky":
-        response = await api.pub_chat_ticky();
-        break;
-      case "add_pub_chat":
-        response = await api.add_pub_chat(params);
-        break;
-      case "nobar_chat":
-        if (!params.room_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'room_id' wajib diisi untuk action 'nobar_chat'.",
-          });
-        }
-        response = await api.nobar_chat(params);
-        break;
-      case "add_nobar_chat":
-        response = await api.add_nobar_chat(params);
-        break;
-      case "room_data":
-        if (!params.room_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'room_id' wajib diisi untuk action 'room_data'.",
-          });
-        }
-        response = await api.room_data(params);
-        break;
-      case "room_member":
-        if (!params.room_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'room_id' wajib diisi untuk action 'room_member'.",
-          });
-        }
-        response = await api.room_member(params);
-        break;
-      case "join_room":
-        if (!params.room_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'room_id' wajib diisi untuk action 'join_room'.",
-          });
-        }
-        response = await api.join_room(params);
-        break;
-      case "leave_room":
-        if (!params.room_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'room_id' wajib diisi untuk action 'leave_room'.",
-          });
-        }
-        response = await api.leave_room(params);
-        break;
-      case "set_room_data":
-        response = await api.set_room_data(params);
-        break;
-      case "set_room_eps":
-        response = await api.set_room_eps(params);
-        break;
-      case "nobar_room":
-        response = await api.nobar_room();
-        break;
-      case "comments":
-        response = await api.comments(params);
-        break;
-      case "comments_filter":
-        response = await api.comments_filter(params);
-        break;
-      case "replies":
-        response = await api.replies(params);
-        break;
-      case "comment_total":
-        if (!params.post_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'post_id' wajib diisi untuk action 'comment_total'.",
-          });
-        }
-        response = await api.comment_total(params);
-        break;
-      case "comment_bg":
-        response = await api.comment_bg(params);
-        break;
-      case "likes":
-        if (!params.episode_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'episode_id' wajib diisi untuk action 'likes'.",
-          });
-        }
-        response = await api.likes(params);
-        break;
-      case "like_dislike":
-        response = await api.like_dislike(params);
-        break;
-      case "pins":
-        response = await api.pins();
-        break;
-      case "pin_categories":
-        response = await api.pin_categories();
-        break;
-      case "pin_list":
-        response = await api.pin_list();
-        break;
-      case "pin_overview":
-        response = await api.pin_overview();
-        break;
-      case "report":
-        response = await api.report(params);
-        break;
-      case "prices":
-        response = await api.get_prices();
-        break;
-      case "check_invoice":
-        if (!params.ref) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'ref' wajib diisi untuk action 'check_invoice'.",
-          });
-        }
-        response = await api.check_invoice(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak dikenali: '${action}'.`,
-          valid_actions: validActions,
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
-        status: false,
-        action: action,
-        error: "Tidak ada respons dari server AnimeKita. Coba lagi nanti.",
-      });
-    }
-    if (response.error) {
+export default {
+  name: "animekita",
+  aliases: [],
+  description: "Animekita (sumber: apps.animekita.org)",
+  category: "anime",
+  example: "/api/anime/animekita?action=jadwal",
+  required: ["action"],
+  optional: ["type", "keyword", "series_name", "url", "id", "series_id", "room_id", "post_id", "episode_id", "ref"],
+  options: {
+    action: [
+      "jadwal",
+      "data",
+      "movie",
+      "ongoing",
+      "recom",
+      "search",
+      "rel_search",
+      "list",
+      "genre",
+      "series",
+      "series_id",
+      "eps",
+      "chap",
+      "pin",
+      "nobar",
+      "riwayat",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/anime/animekita",
+  async execute({ action, req, res, ...params }) {
+    const validActions = [
+      "jadwal",
+      "data",
+      "movie",
+      "ongoing",
+      "recom",
+      "search",
+      "rel_search",
+      "list",
+      "genre",
+      "series",
+      "series_id",
+      "eps",
+      "chap",
+      "pin",
+      "nobar",
+      "riwayat",
+      "sub_pin",
+      "login",
+      "logout",
+      "status",
+      "regen",
+      "user_details",
+      "user_complex",
+      "leaderboard",
+      "balasan_series",
+      "notif",
+      "app_config",
+      "set_history",
+      "pub_chat",
+      "pub_chat_ticky",
+      "add_pub_chat",
+      "nobar_chat",
+      "add_nobar_chat",
+      "room_data",
+      "room_member",
+      "join_room",
+      "leave_room",
+      "set_room_data",
+      "set_room_eps",
+      "nobar_room",
+      "comments",
+      "comments_filter",
+      "replies",
+      "comment_total",
+      "comment_bg",
+      "likes",
+      "like_dislike",
+      "pins",
+      "pin_categories",
+      "pin_list",
+      "pin_overview",
+      "report",
+      "prices",
+      "check_invoice",
+    ];
+    if (!action) {
       return res.status(400).json({
         status: false,
-        action: action,
-        ...response,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            jadwal: "/?action=jadwal",
+            search: "/?action=search&keyword=naruto",
+            series: "/?action=series&url=slug-anime-url",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...(Array.isArray(response)
-        ? {
-            data: response,
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new AnimeKita();
+    try {
+      let response;
+      switch (action) {
+        case "jadwal":
+          response = await api.jadwal();
+          break;
+        case "data":
+          response = await api.data(params);
+          break;
+        case "movie":
+          response = await api.movie();
+          break;
+        case "ongoing":
+          if (!params.type) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'type' wajib diisi untuk action 'ongoing'.",
+              example: "/?action=ongoing&type=anime",
+            });
           }
-        : response),
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server atau target website.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+          response = await api.ongoing(params);
+          break;
+        case "recom":
+          response = await api.recom();
+          break;
+        case "search":
+          if (!params.keyword) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'keyword' wajib diisi untuk action 'search'.",
+              example: "/?action=search&keyword=naruto",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "rel_search":
+          if (!params.series_name) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'series_name' wajib diisi untuk action 'rel_search'.",
+              example: "/?action=rel_search&series_name=boruto",
+            });
+          }
+          response = await api.rel_search(params);
+          break;
+        case "list":
+          response = await api.list();
+          break;
+        case "genre":
+          response = await api.genre(params);
+          break;
+        case "series":
+          if (!params.url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' wajib diisi untuk action 'series'.",
+              example: "/?action=series&url=slug-anime-url",
+            });
+          }
+          response = await api.series(params);
+          break;
+        case "series_id":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' wajib diisi untuk action 'series_id'.",
+              example: "/?action=series_id&id=1234",
+            });
+          }
+          response = await api.series_id(params);
+          break;
+        case "eps":
+          if (!params.url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' wajib diisi untuk action 'eps'.",
+              example: "/?action=eps&url=slug-episode-url",
+            });
+          }
+          response = await api.eps(params);
+          break;
+        case "chap":
+          if (!params.url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' wajib diisi untuk action 'chap'.",
+              example: "/?action=chap&url=slug-chapter-url",
+            });
+          }
+          response = await api.chap(params);
+          break;
+        case "pin":
+          response = await api.pin(params);
+          break;
+        case "nobar":
+          response = await api.nobar(params);
+          break;
+        case "riwayat":
+          response = await api.riwayat();
+          break;
+        case "sub_pin":
+          if (!params.series_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'series_id' wajib diisi untuk action 'sub_pin'.",
+              example: "/?action=sub_pin&series_id=1234&pinAction=add",
+            });
+          }
+          response = await api.sub_pin(params);
+          break;
+        case "login":
+          response = await api.login(params);
+          break;
+        case "logout":
+          api.logout();
+          response = {
+            success: true,
+          };
+          break;
+        case "status":
+          response = {
+            success: true,
+            is_logged: api.is_logged(),
+            user: api.get_user(),
+            creds: api.get_creds(),
+          };
+          break;
+        case "regen":
+          api.regen_creds();
+          response = {
+            success: true,
+            creds: api.get_creds(),
+          };
+          break;
+        case "user_details":
+          response = await api.user_details();
+          break;
+        case "user_complex":
+          response = await api.user_complex(params);
+          break;
+        case "leaderboard":
+          response = await api.leaderboard();
+          break;
+        case "balasan_series":
+          response = await api.balasan_series();
+          break;
+        case "notif":
+          response = await api.notif();
+          break;
+        case "app_config":
+          response = await api.app_config();
+          break;
+        case "set_history":
+          response = await api.set_history(params);
+          break;
+        case "pub_chat":
+          response = await api.pub_chat();
+          break;
+        case "pub_chat_ticky":
+          response = await api.pub_chat_ticky();
+          break;
+        case "add_pub_chat":
+          response = await api.add_pub_chat(params);
+          break;
+        case "nobar_chat":
+          if (!params.room_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'room_id' wajib diisi untuk action 'nobar_chat'.",
+            });
+          }
+          response = await api.nobar_chat(params);
+          break;
+        case "add_nobar_chat":
+          response = await api.add_nobar_chat(params);
+          break;
+        case "room_data":
+          if (!params.room_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'room_id' wajib diisi untuk action 'room_data'.",
+            });
+          }
+          response = await api.room_data(params);
+          break;
+        case "room_member":
+          if (!params.room_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'room_id' wajib diisi untuk action 'room_member'.",
+            });
+          }
+          response = await api.room_member(params);
+          break;
+        case "join_room":
+          if (!params.room_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'room_id' wajib diisi untuk action 'join_room'.",
+            });
+          }
+          response = await api.join_room(params);
+          break;
+        case "leave_room":
+          if (!params.room_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'room_id' wajib diisi untuk action 'leave_room'.",
+            });
+          }
+          response = await api.leave_room(params);
+          break;
+        case "set_room_data":
+          response = await api.set_room_data(params);
+          break;
+        case "set_room_eps":
+          response = await api.set_room_eps(params);
+          break;
+        case "nobar_room":
+          response = await api.nobar_room();
+          break;
+        case "comments":
+          response = await api.comments(params);
+          break;
+        case "comments_filter":
+          response = await api.comments_filter(params);
+          break;
+        case "replies":
+          response = await api.replies(params);
+          break;
+        case "comment_total":
+          if (!params.post_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'post_id' wajib diisi untuk action 'comment_total'.",
+            });
+          }
+          response = await api.comment_total(params);
+          break;
+        case "comment_bg":
+          response = await api.comment_bg(params);
+          break;
+        case "likes":
+          if (!params.episode_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'episode_id' wajib diisi untuk action 'likes'.",
+            });
+          }
+          response = await api.likes(params);
+          break;
+        case "like_dislike":
+          response = await api.like_dislike(params);
+          break;
+        case "pins":
+          response = await api.pins();
+          break;
+        case "pin_categories":
+          response = await api.pin_categories();
+          break;
+        case "pin_list":
+          response = await api.pin_list();
+          break;
+        case "pin_overview":
+          response = await api.pin_overview();
+          break;
+        case "report":
+          response = await api.report(params);
+          break;
+        case "prices":
+          response = await api.get_prices();
+          break;
+        case "check_invoice":
+          if (!params.ref) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'ref' wajib diisi untuk action 'check_invoice'.",
+            });
+          }
+          response = await api.check_invoice(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak dikenali: '${action}'.`,
+            valid_actions: validActions,
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: "Tidak ada respons dari server AnimeKita. Coba lagi nanti.",
+        });
+      }
+      if (response.error) {
+        return res.status(400).json({
+          status: false,
+          action: action,
+          ...response,
+        });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...(Array.isArray(response)
+          ? {
+              data: response,
+            }
+          : response),
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server atau target website.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import CryptoJS from "crypto-js";
@@ -328,199 +326,207 @@ class Saweria {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { action, ...params } = req.method === "GET" ? req.query : req.body;
-    const { session } = params;
-    let user_id = null;
-    let token = null;
-    if (action !== "login" && action !== "register") {
-      if (!session) {
-        return res.status(400).json({
-          status: false,
-          msg: "Paramenter 'session' diperlukan untuk tindakan ini.",
-        });
+export default {
+  name: "saweria-v2",
+  aliases: [],
+  description: "Saweria V2 (sumber: saweria.co)",
+  category: "info",
+  example: "/api/info/saweria/v2",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/info/saweria/v2",
+  async execute({ req, res }) {
+    try {
+      const { action, ...params } = req.method === "GET" ? req.query : req.body;
+      const { session } = params;
+      let user_id = null;
+      let token = null;
+      if (action !== "login" && action !== "register") {
+        if (!session) {
+          return res.status(400).json({
+            status: false,
+            msg: "Paramenter 'session' diperlukan untuk tindakan ini.",
+          });
+        }
+        try {
+          const decryptedBytes = CryptoJS.AES.decrypt(session, SECRET_KEY);
+          const decryptedData = JSON.parse(decryptedBytes.toString(CryptoJS.enc.Utf8));
+          user_id = decryptedData.user_id;
+          token = decryptedData.token;
+        } catch (decryptError) {
+          return res.status(400).json({
+            status: false,
+            msg: "Sesi tidak valid. Harap login kembali.",
+            error: decryptError.message,
+          });
+        }
+        if (!user_id || !token) {
+          return res.status(400).json({
+            status: false,
+            msg: "Data sesi tidak lengkap. Harap login kembali.",
+          });
+        }
       }
-      try {
-        const decryptedBytes = CryptoJS.AES.decrypt(session, SECRET_KEY);
-        const decryptedData = JSON.parse(decryptedBytes.toString(CryptoJS.enc.Utf8));
-        user_id = decryptedData.user_id;
-        token = decryptedData.token;
-      } catch (decryptError) {
-        return res.status(400).json({
-          status: false,
-          msg: "Sesi tidak valid. Harap login kembali.",
-          error: decryptError.message,
-        });
+      const saweria = new Saweria({
+        user_id: user_id,
+        token: token,
+      });
+      switch (action) {
+        case "login":
+          const { email, password } = params;
+          if (!email || !password) {
+            return res.status(400).json({
+              status: false,
+              msg: "Paramenter 'email' dan 'password' diperlukan.",
+            });
+          }
+          const loginResponse = await saweria.login(email, password);
+          if (loginResponse && loginResponse.status === false) {
+            return res.status(401).json(loginResponse);
+          }
+          return res.status(200).json(loginResponse);
+        case "create_qr":
+          const { amount, msg = "Order" } = params;
+          if (!amount) {
+            return res.status(400).json({
+              status: false,
+              msg: "Paramenter 'amount' diperlukan.",
+            });
+          }
+          const createQrResponse = await saweria.createQr(Number(amount), msg);
+          if (createQrResponse.status === false) {
+            return res.status(400).json(createQrResponse);
+          }
+          return res.status(200).json(createQrResponse);
+        case "cek_pay":
+          const { id } = params;
+          if (!id) {
+            return res.status(400).json({
+              status: false,
+              msg: "Paramenter 'id' diperlukan.",
+            });
+          }
+          const cekPayResponse = await saweria.cekPay(id);
+          if (cekPayResponse.status === false) {
+            return res.status(500).json(cekPayResponse);
+          }
+          return res.status(200).json(cekPayResponse);
+        case "register":
+          const { email: reg_email } = params;
+          if (!reg_email) {
+            return res.status(400).json({
+              status: false,
+              msg: "Paramenter 'email' diperlukan.",
+            });
+          }
+          const registerResponse = await saweria.register(reg_email);
+          if (registerResponse.success === false) {
+            return res.status(400).json(registerResponse);
+          }
+          return res.status(200).json(registerResponse);
+        case "get_user":
+          const getUserResponse = await saweria.getUser();
+          if (getUserResponse.status === false) {
+            return res.status(500).json(getUserResponse);
+          }
+          return res.status(200).json(getUserResponse);
+        case "get_saweria":
+          const { url } = params;
+          if (!url) {
+            return res.status(400).json({
+              status: false,
+              msg: "Paramenter 'url' diperlukan.",
+            });
+          }
+          const getSaweriaResponse = await saweria.getSaweria(url);
+          if (getSaweriaResponse.status === false) {
+            return res.status(400).json(getSaweriaResponse);
+          }
+          return res.status(200).json(getSaweriaResponse);
+        case "set_token":
+          const { token: new_token } = params;
+          if (!new_token) {
+            return res.status(400).json({
+              status: false,
+              msg: "Paramenter 'token' diperlukan.",
+            });
+          }
+          const setTokenResponse = await saweria.setToken(new_token);
+          return res.status(200).json(setTokenResponse);
+        case "set_saweria":
+          const { username } = params;
+          if (!username) {
+            return res.status(400).json({
+              status: false,
+              msg: "Paramenter 'username' diperlukan.",
+            });
+          }
+          const setSaweriaResponse = await saweria.setSaweria(username);
+          return res.status(200).json(setSaweriaResponse);
+        case "create_payment":
+          const { amount: payment_amount, message } = params;
+          if (!payment_amount) {
+            return res.status(400).json({
+              status: false,
+              msg: "Paramenter 'amount' diperlukan.",
+            });
+          }
+          const createPaymentResponse = await saweria.createPayment(Number(payment_amount), message);
+          if (createPaymentResponse.status === false) {
+            return res.status(400).json(createPaymentResponse);
+          }
+          return res.status(200).json(createPaymentResponse);
+        case "send_payment":
+          const { payment_url, pay_amount, pay_message } = params;
+          if (!payment_url || !pay_amount || !pay_message) {
+            return res.status(400).json({
+              status: false,
+              msg: "Paramenter 'payment_url', 'pay_amount', dan 'pay_message' diperlukan.",
+            });
+          }
+          const sendPaymentResponse = await saweria.sendPayment(payment_url, Number(pay_amount), pay_message);
+          if (sendPaymentResponse.status === false) {
+            return res.status(400).json(sendPaymentResponse);
+          }
+          return res.status(200).json(sendPaymentResponse);
+        case "status":
+          const { transaction_id } = params;
+          if (!transaction_id) {
+            return res.status(400).json({
+              status: false,
+              msg: "Paramenter 'transaction_id' diperlukan.",
+            });
+          }
+          const statusResponse = await saweria.status(transaction_id);
+          if (statusResponse.status === false) {
+            return res.status(500).json(statusResponse);
+          }
+          return res.status(200).json(statusResponse);
+        case "get_balance":
+          const getBalanceResponse = await saweria.getBalance();
+          if (getBalanceResponse.status === false) {
+            return res.status(500).json(getBalanceResponse);
+          }
+          return res.status(200).json(getBalanceResponse);
+        case "get_transaction":
+          const { page } = params;
+          const getTransactionResponse = await saweria.getTransaction(Number(page));
+          if (getTransactionResponse.status === false) {
+            return res.status(500).json(getTransactionResponse);
+          }
+          return res.status(200).json(getTransactionResponse);
+        default:
+          return res.status(400).json({
+            status: false,
+            msg: "Tindakan tidak valid.",
+          });
       }
-      if (!user_id || !token) {
-        return res.status(400).json({
-          status: false,
-          msg: "Data sesi tidak lengkap. Harap login kembali.",
-        });
-      }
+    } catch (error) {
+      return res.status(500).json({
+        status: false,
+        msg: "Terjadi kesalahan server",
+        error: error.message,
+      });
     }
-    const saweria = new Saweria({
-      user_id: user_id,
-      token: token,
-    });
-    switch (action) {
-      case "login":
-        const { email, password } = params;
-        if (!email || !password) {
-          return res.status(400).json({
-            status: false,
-            msg: "Paramenter 'email' dan 'password' diperlukan.",
-          });
-        }
-        const loginResponse = await saweria.login(email, password);
-        if (loginResponse && loginResponse.status === false) {
-          return res.status(401).json(loginResponse);
-        }
-        return res.status(200).json(loginResponse);
-      case "create_qr":
-        const { amount, msg = "Order" } = params;
-        if (!amount) {
-          return res.status(400).json({
-            status: false,
-            msg: "Paramenter 'amount' diperlukan.",
-          });
-        }
-        const createQrResponse = await saweria.createQr(Number(amount), msg);
-        if (createQrResponse.status === false) {
-          return res.status(400).json(createQrResponse);
-        }
-        return res.status(200).json(createQrResponse);
-      case "cek_pay":
-        const { id } = params;
-        if (!id) {
-          return res.status(400).json({
-            status: false,
-            msg: "Paramenter 'id' diperlukan.",
-          });
-        }
-        const cekPayResponse = await saweria.cekPay(id);
-        if (cekPayResponse.status === false) {
-          return res.status(500).json(cekPayResponse);
-        }
-        return res.status(200).json(cekPayResponse);
-      case "register":
-        const { email: reg_email } = params;
-        if (!reg_email) {
-          return res.status(400).json({
-            status: false,
-            msg: "Paramenter 'email' diperlukan.",
-          });
-        }
-        const registerResponse = await saweria.register(reg_email);
-        if (registerResponse.success === false) {
-          return res.status(400).json(registerResponse);
-        }
-        return res.status(200).json(registerResponse);
-      case "get_user":
-        const getUserResponse = await saweria.getUser();
-        if (getUserResponse.status === false) {
-          return res.status(500).json(getUserResponse);
-        }
-        return res.status(200).json(getUserResponse);
-      case "get_saweria":
-        const { url } = params;
-        if (!url) {
-          return res.status(400).json({
-            status: false,
-            msg: "Paramenter 'url' diperlukan.",
-          });
-        }
-        const getSaweriaResponse = await saweria.getSaweria(url);
-        if (getSaweriaResponse.status === false) {
-          return res.status(400).json(getSaweriaResponse);
-        }
-        return res.status(200).json(getSaweriaResponse);
-      case "set_token":
-        const { token: new_token } = params;
-        if (!new_token) {
-          return res.status(400).json({
-            status: false,
-            msg: "Paramenter 'token' diperlukan.",
-          });
-        }
-        const setTokenResponse = await saweria.setToken(new_token);
-        return res.status(200).json(setTokenResponse);
-      case "set_saweria":
-        const { username } = params;
-        if (!username) {
-          return res.status(400).json({
-            status: false,
-            msg: "Paramenter 'username' diperlukan.",
-          });
-        }
-        const setSaweriaResponse = await saweria.setSaweria(username);
-        return res.status(200).json(setSaweriaResponse);
-      case "create_payment":
-        const { amount: payment_amount, message } = params;
-        if (!payment_amount) {
-          return res.status(400).json({
-            status: false,
-            msg: "Paramenter 'amount' diperlukan.",
-          });
-        }
-        const createPaymentResponse = await saweria.createPayment(Number(payment_amount), message);
-        if (createPaymentResponse.status === false) {
-          return res.status(400).json(createPaymentResponse);
-        }
-        return res.status(200).json(createPaymentResponse);
-      case "send_payment":
-        const { payment_url, pay_amount, pay_message } = params;
-        if (!payment_url || !pay_amount || !pay_message) {
-          return res.status(400).json({
-            status: false,
-            msg: "Paramenter 'payment_url', 'pay_amount', dan 'pay_message' diperlukan.",
-          });
-        }
-        const sendPaymentResponse = await saweria.sendPayment(payment_url, Number(pay_amount), pay_message);
-        if (sendPaymentResponse.status === false) {
-          return res.status(400).json(sendPaymentResponse);
-        }
-        return res.status(200).json(sendPaymentResponse);
-      case "status":
-        const { transaction_id } = params;
-        if (!transaction_id) {
-          return res.status(400).json({
-            status: false,
-            msg: "Paramenter 'transaction_id' diperlukan.",
-          });
-        }
-        const statusResponse = await saweria.status(transaction_id);
-        if (statusResponse.status === false) {
-          return res.status(500).json(statusResponse);
-        }
-        return res.status(200).json(statusResponse);
-      case "get_balance":
-        const getBalanceResponse = await saweria.getBalance();
-        if (getBalanceResponse.status === false) {
-          return res.status(500).json(getBalanceResponse);
-        }
-        return res.status(200).json(getBalanceResponse);
-      case "get_transaction":
-        const { page } = params;
-        const getTransactionResponse = await saweria.getTransaction(Number(page));
-        if (getTransactionResponse.status === false) {
-          return res.status(500).json(getTransactionResponse);
-        }
-        return res.status(200).json(getTransactionResponse);
-      default:
-        return res.status(400).json({
-          status: false,
-          msg: "Tindakan tidak valid.",
-        });
-    }
-  } catch (error) {
-    return res.status(500).json({
-      status: false,
-      msg: "Terjadi kesalahan server",
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

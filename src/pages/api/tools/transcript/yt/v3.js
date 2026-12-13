@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 class YouTubeVideoData {
   constructor(url, include) {
     this.apiUrl = "https://contentforest.com/api/tools/youtube-video-data";
@@ -32,24 +30,32 @@ class YouTubeVideoData {
     }
   }
 }
-async function handler(req, res) {
-  const { url, include } = req.method === "GET" ? req.query : req.body;
-  if (!url)
-    return res.status(400).json({
-      message: "No url provided",
-    });
-  try {
-    const transcription = new YouTubeVideoData(url, include);
-    const result = await transcription.fetchVideoData();
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: "Internal Server Error",
-      details: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "transcript-yt-v3",
+  aliases: [],
+  description: "Transcript Yt V3 (sumber: contentforest.com)",
+  category: "tools",
+  example: "/api/tools/transcript/yt/v3?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  optional: ["include"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/transcript/yt/v3",
+  async execute({ url, include, req, res }) {
+    if (!url)
+      return res.status(400).json({
+        message: "No url provided",
+      });
+    try {
+      const transcription = new YouTubeVideoData(url, include);
+      const result = await transcription.fetchVideoData();
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: "Internal Server Error",
+        details: error.message,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { randomUUID } from "crypto";
 class VoiceAI {
@@ -228,93 +226,102 @@ class VoiceAI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["voices", "voice_models", "tts", "tts_v2", "tts_onboard", "covers", "cover_models", "cover"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/?action=tts&prompt=Halo+dunia",
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: "${action}".`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new VoiceAI();
-  try {
-    let response;
-    switch (action) {
-      case "voices":
-        response = await api.voices(params);
-        break;
-      case "voice_models":
-        response = await api.voice_models(params);
-        break;
-      case "tts":
-        if (!params.prompt) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' wajib diisi untuk action 'tts'.",
-          });
-        }
-        response = await api.tts(params);
-        break;
-      case "tts_v2":
-        if (!params.prompt) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' wajib diisi untuk action 'tts_v2'.",
-          });
-        }
-        response = await api.tts_v2(params);
-        break;
-      case "tts_onboard":
-        if (!params.prompt) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' wajib diisi untuk action 'tts_onboard'.",
-          });
-        }
-        response = await api.tts_onboard(params);
-        break;
-      case "covers":
-        response = await api.covers(params);
-        break;
-      case "cover_models":
-        response = await api.cover_models(params);
-        break;
-      case "cover":
-        if (!params.url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' wajib diisi untuk action 'cover'.",
-          });
-        }
-        response = await api.cover(params);
-        break;
+export default {
+  name: "tts-v44",
+  aliases: [],
+  description: "Tts V44 (sumber: voiceaiprod.azurewebsites.net)",
+  category: "misc",
+  example: "/api/misc/tts/v44?action=voices",
+  required: ["action"],
+  optional: ["prompt", "url"],
+  options: { action: ["voices", "voice_models", "tts", "tts_v2", "tts_onboard", "covers", "cover_models", "cover"] },
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v44",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["voices", "voice_models", "tts", "tts_v2", "tts_onboard", "covers", "cover_models", "cover"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/?action=tts&prompt=Halo+dunia",
+        },
+      });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: "${action}".`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new VoiceAI();
+    try {
+      let response;
+      switch (action) {
+        case "voices":
+          response = await api.voices(params);
+          break;
+        case "voice_models":
+          response = await api.voice_models(params);
+          break;
+        case "tts":
+          if (!params.prompt) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' wajib diisi untuk action 'tts'.",
+            });
+          }
+          response = await api.tts(params);
+          break;
+        case "tts_v2":
+          if (!params.prompt) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' wajib diisi untuk action 'tts_v2'.",
+            });
+          }
+          response = await api.tts_v2(params);
+          break;
+        case "tts_onboard":
+          if (!params.prompt) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' wajib diisi untuk action 'tts_onboard'.",
+            });
+          }
+          response = await api.tts_onboard(params);
+          break;
+        case "covers":
+          response = await api.covers(params);
+          break;
+        case "cover_models":
+          response = await api.cover_models(params);
+          break;
+        case "cover":
+          if (!params.url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' wajib diisi untuk action 'cover'.",
+            });
+          }
+          response = await api.cover(params);
+          break;
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

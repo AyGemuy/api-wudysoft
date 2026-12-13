@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import canvafy from "canvafy";
 import * as cfg from "@/config/api";
 class SpotifyImageGenerator {
@@ -72,23 +70,31 @@ class SpotifyImageGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const spotifyGenerator = new SpotifyImageGenerator();
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    const config = {
-      ...spotifyGenerator.defaultConfig,
-      ...params,
-    };
-    const validatedConfig = spotifyGenerator.validateInputs(config);
-    const spotifyImage = await spotifyGenerator.generateSpotifyImage(validatedConfig);
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(spotifyImage);
-  } catch (error) {
-    return res.status(400).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "canvafy-spotify",
+  aliases: [],
+  description: "Endpoint Canvafy Spotify",
+  category: "canvas",
+  example: "/api/canvas/canvafy/spotify",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/canvas/canvafy/spotify",
+  async execute({ req, res }) {
+    const spotifyGenerator = new SpotifyImageGenerator();
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      const config = {
+        ...spotifyGenerator.defaultConfig,
+        ...params,
+      };
+      const validatedConfig = spotifyGenerator.validateInputs(config);
+      const spotifyImage = await spotifyGenerator.generateSpotifyImage(validatedConfig);
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(spotifyImage);
+    } catch (error) {
+      return res.status(400).json({
+        error: error.message,
+      });
+    }
+  },
+};

@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData } from "formdata-node";
+import { FormData } from "@/utils/form";
 import * as cheerio from "cheerio";
 class YouTubeDownloader {
   constructor() {
@@ -55,21 +53,29 @@ class YouTubeDownloader {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { url } = req.method === "GET" ? req.query : req.body;
-    if (!url)
-      return res.status(400).json({
-        error: "Invalid YouTube URL",
+export default {
+  name: "youtube-v24",
+  aliases: [],
+  description: "Youtube V24 (sumber: youtubedownloaderhd.xyz)",
+  category: "download",
+  example: "/api/download/youtube/v24",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/v24",
+  async execute({ req, res }) {
+    try {
+      const { url } = req.method === "GET" ? req.query : req.body;
+      if (!url)
+        return res.status(400).json({
+          error: "Invalid YouTube URL",
+        });
+      const downloader = new YouTubeDownloader();
+      const data = await downloader.downloadVideo(url);
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
-    const downloader = new YouTubeDownloader();
-    const data = await downloader.downloadVideo(url);
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    }
+  },
+};

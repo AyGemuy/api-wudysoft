@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import emojiRegex from "emoji-regex";
 class Emojimix {
@@ -49,32 +47,39 @@ class Emojimix {
     };
   }
 }
-async function handler(req, res) {
-  const { emoji } = req.method === "GET" ? req.query : req.body;
-  const emojimix = new Emojimix();
-  if (!emoji) {
-    return res.status(400).json({
-      success: false,
-      message: "Emoji tidak ditemukan.",
-    });
-  }
-  try {
-    const result = await emojimix.create(emoji);
-    if (result.error) {
+export default {
+  name: "emojimix-v3",
+  aliases: [],
+  description: "Emojimix V3 (sumber: gstatic.com)",
+  category: "misc",
+  example: "/api/misc/emojimix/v3?emoji=test",
+  required: ["emoji"],
+  methods: ["GET", "POST"],
+  path: "/api/misc/emojimix/v3",
+  async execute({ emoji, req, res }) {
+    const emojimix = new Emojimix();
+    if (!emoji) {
       return res.status(400).json({
         success: false,
-        message: result.error,
+        message: "Emoji tidak ditemukan.",
       });
     }
-    res.setHeader("Content-Type", "image/png");
-    return res.send(result.buffer);
-  } catch (error) {
-    console.error("Error:", error);
-    return res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      const result = await emojimix.create(emoji);
+      if (result.error) {
+        return res.status(400).json({
+          success: false,
+          message: result.error,
+        });
+      }
+      res.setHeader("Content-Type", "image/png");
+      return res.send(result.buffer);
+    } catch (error) {
+      console.error("Error:", error);
+      return res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
+  },
+};

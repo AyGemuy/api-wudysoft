@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import SpoofHead from "@/lib/spoof-head";
 class DrawingGenerator {
@@ -82,24 +80,31 @@ class DrawingGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.imageUrl) {
-    return res.status(400).json({
-      error: "imageUrl are required",
-    });
-  }
-  try {
-    const api = new DrawingGenerator();
-    const response = await api.generateDrawing(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error("API Error:", error);
-    const errorMessage = error.response?.data?.error || error.message || "Internal Server Error";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "img2img-drawing",
+  aliases: [],
+  description: "Img2img Drawing (sumber: picturetodrawing.com)",
+  category: "ai",
+  example: "/api/ai/img2img/drawing?imageUrl=https%3A%2F%2Fexample.com",
+  required: ["imageUrl"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/img2img/drawing",
+  async execute({ req, res, ...params }) {
+    if (!params.imageUrl) {
+      return res.status(400).json({
+        error: "imageUrl are required",
+      });
+    }
+    try {
+      const api = new DrawingGenerator();
+      const response = await api.generateDrawing(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error("API Error:", error);
+      const errorMessage = error.response?.data?.error || error.message || "Internal Server Error";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

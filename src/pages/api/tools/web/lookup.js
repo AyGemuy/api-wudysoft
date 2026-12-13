@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 async function fetchPage(url) {
@@ -75,32 +73,40 @@ async function dnsRecords(domain) {
     throw new Error("Failed to fetch DNS records: " + error.message);
   }
 }
-async function handler(req, res) {
-  const { action, domain } = req.method === "GET" ? req.query : req.body;
-  if (!domain) {
-    return res.status(400).json({
-      error: "Domain is required",
-    });
-  }
-  try {
-    let result;
-    if (action === "lookup") {
-      result = await domainLookup(domain);
-    } else if (action === "whois") {
-      result = await whois(domain);
-    } else if (action === "dns") {
-      result = await dnsRecords(domain);
-    } else {
-      result = {
-        error: "Invalid action",
-      };
+export default {
+  name: "web-lookup",
+  aliases: [],
+  description: "Web Lookup (sumber: check-host.net)",
+  category: "tools",
+  example: "/api/tools/web/lookup?domain=test",
+  required: ["domain"],
+  optional: ["action"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/web/lookup",
+  async execute({ action, domain, req, res }) {
+    if (!domain) {
+      return res.status(400).json({
+        error: "Domain is required",
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      let result;
+      if (action === "lookup") {
+        result = await domainLookup(domain);
+      } else if (action === "whois") {
+        result = await whois(domain);
+      } else if (action === "dns") {
+        result = await dnsRecords(domain);
+      } else {
+        result = {
+          error: "Invalid action",
+        };
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

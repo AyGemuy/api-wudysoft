@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class NowtechAI {
@@ -88,45 +86,54 @@ class NowtechAI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action (chat or art) is required.",
-    });
-  }
-  const api = new NowtechAI();
-  try {
-    switch (action) {
-      case "chat":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "prompt is required for 'chat' action.",
-          });
-        }
-        const chatResponse = await api.chat(params);
-        return res.status(200).json({
-          result: chatResponse,
-        });
-      case "art":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt is required for 'art' action.",
-          });
-        }
-        const artResponse = await api.art(params);
-        return res.status(200).json(artResponse);
-      default:
-        return res.status(400).json({
-          error: "Invalid action. Supported actions are 'chat' and 'art'.",
-        });
+export default {
+  name: "nowtech",
+  aliases: [],
+  description: "Nowtech (sumber: aichat.nowtechai.com)",
+  category: "ai",
+  example: "/api/ai/nowtech?action=chat",
+  required: ["action"],
+  optional: ["prompt"],
+  options: { action: ["chat", "art"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/nowtech",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action (chat or art) is required.",
+      });
     }
-  } catch (error) {
-    console.error("Error in NowtechAI handler:", error.message);
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new NowtechAI();
+    try {
+      switch (action) {
+        case "chat":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "prompt is required for 'chat' action.",
+            });
+          }
+          const chatResponse = await api.chat(params);
+          return res.status(200).json({
+            result: chatResponse,
+          });
+        case "art":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt is required for 'art' action.",
+            });
+          }
+          const artResponse = await api.art(params);
+          return res.status(200).json(artResponse);
+        default:
+          return res.status(400).json({
+            error: "Invalid action. Supported actions are 'chat' and 'art'.",
+          });
+      }
+    } catch (error) {
+      console.error("Error in NowtechAI handler:", error.message);
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

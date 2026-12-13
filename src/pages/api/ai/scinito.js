@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import SpoofHead from "@/lib/spoof-head";
@@ -114,22 +112,29 @@ class AxiosScinito {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.query) {
-    return res.status(400).json({
-      error: "query are required",
-    });
-  }
-  try {
-    const scinito = new AxiosScinito();
-    const response = await scinito.chat(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "scinito",
+  aliases: [],
+  description: "Scinito (sumber: ekb.scinito.ai)",
+  category: "ai",
+  example: "/api/ai/scinito?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/scinito",
+  async execute({ req, res, ...params }) {
+    if (!params.query) {
+      return res.status(400).json({
+        error: "query are required",
+      });
+    }
+    try {
+      const scinito = new AxiosScinito();
+      const response = await scinito.chat(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

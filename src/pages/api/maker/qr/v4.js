@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class BarcodeGenerator {
   async generateBarcode(data, code = "QRCode", imagetype = "Png", eclevel = "L", download = true) {
@@ -42,35 +40,38 @@ class BarcodeGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const barcodeGenerator = new BarcodeGenerator();
-  const {
-    data,
-    code = "QRCode",
-    imagetype = "Png",
-    eclevel = "L",
-    download = true,
-  } = req.method === "GET" ? req.query : req.body;
-  if (!data) {
-    return res.status(400).json({
-      error: "Data is required",
-    });
-  }
-  try {
-    const result = await barcodeGenerator.generateBarcode(data, code, imagetype, eclevel, download);
-    if (result.error) {
-      return res.status(500).json({
-        error: result.error,
+export default {
+  name: "qr-v4",
+  aliases: [],
+  description: "Qr V4 (sumber: barcode.tec-it.com)",
+  category: "maker",
+  example: "/api/maker/qr/v4?data=test",
+  required: ["data"],
+  optional: ["code", "imagetype", "eclevel", "download"],
+  methods: ["GET", "POST"],
+  path: "/api/maker/qr/v4",
+  async execute({ data, code = "QRCode", imagetype = "Png", eclevel = "L", download = true, req, res }) {
+    const barcodeGenerator = new BarcodeGenerator();
+
+    if (!data) {
+      return res.status(400).json({
+        error: "Data is required",
       });
     }
-    res.setHeader("Content-Type", "image/png");
-    res.setHeader("Content-Disposition", 'inline; filename="qrcode.png"');
-    return res.status(200).send(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: "Server error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      const result = await barcodeGenerator.generateBarcode(data, code, imagetype, eclevel, download);
+      if (result.error) {
+        return res.status(500).json({
+          error: result.error,
+        });
+      }
+      res.setHeader("Content-Type", "image/png");
+      res.setHeader("Content-Disposition", 'inline; filename="qrcode.png"');
+      return res.status(200).send(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: "Server error",
+      });
+    }
+  },
+};

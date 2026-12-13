@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class NovelHub {
@@ -417,171 +415,195 @@ class NovelHub {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = [
-    "download",
-    "chap_list",
-    "chap_detail",
-    "novel_detail",
-    "group_list",
-    "trending",
-    "push_list",
-    "for_you",
-    "search",
-    "search_suggest",
-    "home_tab",
-    "reel",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          download: "/novelhub?action=download&novel_id=123",
-          chap_list: "/novelhub?action=chap_list&novel_id=123",
-          chap_detail: "/novelhub?action=chap_detail&chapter_id=456",
-          novel_detail: "/novelhub?action=novel_detail&novel_id=123",
-          group_list: "/novelhub?action=group_list&page_name=home",
-          trending: "/novelhub?action=trending&page=1&per_page=8",
-          push_list: "/novelhub?action=push_list",
-          for_you: "/novelhub?action=for_you&novel_id=123",
-          search: "/novelhub?action=search&keyword=romance",
-          search_suggest: "/novelhub?action=search_suggest&keyword=rom",
-          home_tab: "/novelhub?action=home_tab&tab_id=6",
-          reel: "/novelhub?action=reel&page=1",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new NovelHub();
-  try {
-    let response;
-    switch (action) {
-      case "download":
-        if (!params.novel_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'novel_id' wajib diisi untuk download.",
-          });
-        }
-        response = await api.download(params);
-        break;
-      case "chap_list":
-        if (!params.novel_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'novel_id' wajib diisi untuk chap_list.",
-          });
-        }
-        response = await api.chap_list(params);
-        break;
-      case "chap_detail":
-        if (!params.chapter_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'chapter_id' wajib diisi untuk chap_detail.",
-          });
-        }
-        response = await api.chap_detail(params);
-        break;
-      case "novel_detail":
-        if (!params.novel_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'novel_id' wajib diisi untuk novel_detail.",
-          });
-        }
-        response = await api.novel_detail(params);
-        break;
-      case "group_list":
-        if (!params.page_name) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'page_name' wajib diisi untuk group_list.",
-          });
-        }
-        response = await api.group_list(params);
-        break;
-      case "trending":
-        response = await api.trending(params);
-        break;
-      case "push_list":
-        response = await api.push_list(params);
-        break;
-      case "for_you":
-        if (!params.novel_id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'novel_id' wajib diisi untuk for_you.",
-          });
-        }
-        response = await api.for_you(params);
-        break;
-      case "search":
-        if (!params.keyword) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'keyword' wajib diisi untuk search.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "search_suggest":
-        if (!params.keyword) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'keyword' wajib diisi untuk search_suggest.",
-          });
-        }
-        response = await api.search_suggest(params);
-        break;
-      case "home_tab":
-        response = await api.home_tab(params);
-        break;
-      case "reel":
-        response = await api.reel(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "novelhub",
+  aliases: [],
+  description: "Novelhub (sumber: sapi.aoneroom.com)",
+  category: "anime",
+  example: "/api/anime/novelhub?action=download",
+  required: ["action"],
+  optional: ["novel_id", "chapter_id", "page_name", "keyword"],
+  options: {
+    action: [
+      "download",
+      "chap_list",
+      "chap_detail",
+      "novel_detail",
+      "group_list",
+      "trending",
+      "push_list",
+      "for_you",
+      "search",
+      "search_suggest",
+      "home_tab",
+      "reel",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/anime/novelhub",
+  async execute({ action, req, res, ...params }) {
+    const validActions = [
+      "download",
+      "chap_list",
+      "chap_detail",
+      "novel_detail",
+      "group_list",
+      "trending",
+      "push_list",
+      "for_you",
+      "search",
+      "search_suggest",
+      "home_tab",
+      "reel",
+    ];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        error: "Server target tidak memberikan respon atau data kosong.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            download: "/novelhub?action=download&novel_id=123",
+            chap_list: "/novelhub?action=chap_list&novel_id=123",
+            chap_detail: "/novelhub?action=chap_detail&chapter_id=456",
+            novel_detail: "/novelhub?action=novel_detail&novel_id=123",
+            group_list: "/novelhub?action=group_list&page_name=home",
+            trending: "/novelhub?action=trending&page=1&per_page=8",
+            push_list: "/novelhub?action=push_list",
+            for_you: "/novelhub?action=for_you&novel_id=123",
+            search: "/novelhub?action=search&keyword=romance",
+            search_suggest: "/novelhub?action=search_suggest&keyword=rom",
+            home_tab: "/novelhub?action=home_tab&tab_id=6",
+            reel: "/novelhub?action=reel&page=1",
+          },
+        },
       });
     }
-    if (response.status === false) {
-      return res.status(422).json({
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new NovelHub();
+    try {
+      let response;
+      switch (action) {
+        case "download":
+          if (!params.novel_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'novel_id' wajib diisi untuk download.",
+            });
+          }
+          response = await api.download(params);
+          break;
+        case "chap_list":
+          if (!params.novel_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'novel_id' wajib diisi untuk chap_list.",
+            });
+          }
+          response = await api.chap_list(params);
+          break;
+        case "chap_detail":
+          if (!params.chapter_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'chapter_id' wajib diisi untuk chap_detail.",
+            });
+          }
+          response = await api.chap_detail(params);
+          break;
+        case "novel_detail":
+          if (!params.novel_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'novel_id' wajib diisi untuk novel_detail.",
+            });
+          }
+          response = await api.novel_detail(params);
+          break;
+        case "group_list":
+          if (!params.page_name) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'page_name' wajib diisi untuk group_list.",
+            });
+          }
+          response = await api.group_list(params);
+          break;
+        case "trending":
+          response = await api.trending(params);
+          break;
+        case "push_list":
+          response = await api.push_list(params);
+          break;
+        case "for_you":
+          if (!params.novel_id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'novel_id' wajib diisi untuk for_you.",
+            });
+          }
+          response = await api.for_you(params);
+          break;
+        case "search":
+          if (!params.keyword) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'keyword' wajib diisi untuk search.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "search_suggest":
+          if (!params.keyword) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'keyword' wajib diisi untuk search_suggest.",
+            });
+          }
+          response = await api.search_suggest(params);
+          break;
+        case "home_tab":
+          response = await api.home_tab(params);
+          break;
+        case "reel":
+          response = await api.reel(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          error: "Server target tidak memberikan respon atau data kosong.",
+        });
+      }
+      if (response.status === false) {
+        return res.status(422).json({
+          action: action,
+          ...response,
+        });
+      }
+      return res.status(200).json({
         action: action,
         ...response,
       });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error.message || "Unknown Error",
+      });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

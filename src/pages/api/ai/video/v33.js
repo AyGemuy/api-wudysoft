@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const API_BASE_URL = "https://api.pictory.ai/pictoryapis";
 const CLIENT_ID = "7n3gkamqknqc4eisek9q3gniv0";
@@ -90,44 +88,53 @@ class PictoryVideo {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required.",
-    });
-  }
-  const api = new PictoryVideo();
-  try {
-    switch (action) {
-      case "generate": {
-        if (!params.story) {
-          return res.status(400).json({
-            error: "story is required for 'generate'.",
-          });
-        }
-        const result = await api.generate(params);
-        return res.status(200).json(result);
-      }
-      case "status": {
-        if (!params.jobId) {
-          return res.status(400).json({
-            error: "jobId is required for 'status'.",
-          });
-        }
-        const result = await api.status(params);
-        return res.status(200).json(result);
-      }
-      default:
-        return res.status(400).json({
-          error: "Invalid action. Supported actions: 'generate', 'status'.",
-        });
+export default {
+  name: "video-v33",
+  aliases: [],
+  description: "Video V33 (sumber: api.pictory.ai)",
+  category: "ai",
+  example: "/api/ai/video/v33?action=generate",
+  required: ["action"],
+  optional: ["story", "jobId"],
+  options: { action: ["generate", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/video/v33",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action is required.",
+      });
     }
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new PictoryVideo();
+    try {
+      switch (action) {
+        case "generate": {
+          if (!params.story) {
+            return res.status(400).json({
+              error: "story is required for 'generate'.",
+            });
+          }
+          const result = await api.generate(params);
+          return res.status(200).json(result);
+        }
+        case "status": {
+          if (!params.jobId) {
+            return res.status(400).json({
+              error: "jobId is required for 'status'.",
+            });
+          }
+          const result = await api.status(params);
+          return res.status(200).json(result);
+        }
+        default:
+          return res.status(400).json({
+            error: "Invalid action. Supported actions: 'generate', 'status'.",
+          });
+      }
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

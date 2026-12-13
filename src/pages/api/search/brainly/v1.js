@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
 class BrainlyScraper {
@@ -37,22 +35,29 @@ class BrainlyScraper {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.query) {
-    return res.status(400).json({
-      error: "query are required",
-    });
-  }
-  try {
-    const brainlyScraper = new BrainlyScraper();
-    const response = await brainlyScraper.search(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "brainly-v1",
+  aliases: [],
+  description: "Brainly V1 (sumber: brainly.com)",
+  category: "search",
+  example: "/api/search/brainly/v1?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/search/brainly/v1",
+  async execute({ req, res, ...params }) {
+    if (!params.query) {
+      return res.status(400).json({
+        error: "query are required",
+      });
+    }
+    try {
+      const brainlyScraper = new BrainlyScraper();
+      const response = await brainlyScraper.search(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

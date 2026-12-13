@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import SpoofHead from "@/lib/spoof-head";
 class PixelChatApi {
@@ -185,52 +183,61 @@ class PixelChatApi {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "search | chat | character",
-      },
-    });
-  }
-  const pixelChatApi = new PixelChatApi();
-  try {
-    let result;
-    switch (action) {
-      case "search":
-        result = await pixelChatApi.search(params);
-        break;
-      case "chat":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required field: prompt (required for ${action})`,
-          });
-        }
-        result = await pixelChatApi.chat(params);
-        break;
-      case "character":
-        if (!params.id) {
-          return res.status(400).json({
-            error: `Missing required field: id (required for ${action})`,
-          });
-        }
-        result = await pixelChatApi.character(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: search | chat | character`,
-        });
+export default {
+  name: "pixelchat",
+  aliases: [],
+  description: "Pixelchat (sumber: prod.nd-api.com)",
+  category: "ai",
+  example: "/api/ai/pixelchat?action=search",
+  required: ["action"],
+  optional: ["prompt", "id"],
+  options: { action: ["search", "chat", "character"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/pixelchat",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "search | chat | character",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("API processing error:", error);
-    return res.status(500).json({
-      success: false,
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const pixelChatApi = new PixelChatApi();
+    try {
+      let result;
+      switch (action) {
+        case "search":
+          result = await pixelChatApi.search(params);
+          break;
+        case "chat":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field: prompt (required for ${action})`,
+            });
+          }
+          result = await pixelChatApi.chat(params);
+          break;
+        case "character":
+          if (!params.id) {
+            return res.status(400).json({
+              error: `Missing required field: id (required for ${action})`,
+            });
+          }
+          result = await pixelChatApi.character(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: search | chat | character`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("API processing error:", error);
+      return res.status(500).json({
+        success: false,
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

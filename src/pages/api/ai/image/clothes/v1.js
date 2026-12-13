@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 class FashionAPI {
   constructor() {
     this.baseURL = "https://change-clothes-api-v2.v2a.ai";
@@ -220,52 +218,61 @@ class FashionAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      actions: ["segment", "swap", "outfit"],
-    });
-  }
-  const api = new FashionAPI();
-  try {
-    let response;
-    switch (action) {
-      case "segment":
-        if (!params.image) {
-          return res.status(400).json({
-            error: "Parameter 'image' wajib diisi untuk action 'segment'.",
-          });
-        }
-        response = await api.segment(params.image);
-        break;
-      case "swap":
-        if (!params.source || !params.target) {
-          return res.status(400).json({
-            error: "Parameter 'source' dan 'target' wajib diisi untuk action 'swap'.",
-          });
-        }
-        response = await api.swap(params);
-        break;
-      case "outfit":
-        response = await api.outfit(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}.`,
-          actions: ["segment", "swap", "outfit"],
-        });
+export default {
+  name: "image-clothes-v1",
+  aliases: [],
+  description: "Image Clothes V1 (sumber: change-clothes-api-v2.v2a.ai)",
+  category: "ai",
+  example: "/api/ai/image/clothes/v1?action=segment",
+  required: ["action"],
+  optional: ["image", "source", "target"],
+  options: { action: ["segment", "swap", "outfit"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/image/clothes/v1",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        actions: ["segment", "swap", "outfit"],
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      success: false,
-      error: error.message || "Terjadi kesalahan internal pada server.",
-      action: action,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new FashionAPI();
+    try {
+      let response;
+      switch (action) {
+        case "segment":
+          if (!params.image) {
+            return res.status(400).json({
+              error: "Parameter 'image' wajib diisi untuk action 'segment'.",
+            });
+          }
+          response = await api.segment(params.image);
+          break;
+        case "swap":
+          if (!params.source || !params.target) {
+            return res.status(400).json({
+              error: "Parameter 'source' dan 'target' wajib diisi untuk action 'swap'.",
+            });
+          }
+          response = await api.swap(params);
+          break;
+        case "outfit":
+          response = await api.outfit(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}.`,
+            actions: ["segment", "swap", "outfit"],
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        success: false,
+        error: error.message || "Terjadi kesalahan internal pada server.",
+        action: action,
+      });
+    }
+  },
+};

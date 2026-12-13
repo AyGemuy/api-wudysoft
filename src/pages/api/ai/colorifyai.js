@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import WebSocket from "ws";
 import crypto from "crypto";
 import axios from "axios";
@@ -109,23 +107,31 @@ class ColorifyAI {
     });
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const validTypes = ["img2color", "txt2img", "img2img"];
-  if (!params.type || !validTypes.includes(params.type.toLowerCase())) {
-    return res.status(400).json({
-      error: "Invalid type. Allowed types: img2color, txt2img, img2img",
-    });
-  }
-  const ai = new ColorifyAI();
-  try {
-    const data = await ai.start(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    return res.status(500).json({
-      error: "Error during ws request",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "colorifyai",
+  aliases: [],
+  description: "Colorifyai (sumber: i.pinimg.com)",
+  category: "ai",
+  example: "/api/ai/colorifyai",
+  required: [],
+  optional: ["type"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/colorifyai",
+  async execute({ req, res, ...params }) {
+    const validTypes = ["img2color", "txt2img", "img2img"];
+    if (!params.type || !validTypes.includes(params.type.toLowerCase())) {
+      return res.status(400).json({
+        error: "Invalid type. Allowed types: img2color, txt2img, img2img",
+      });
+    }
+    const ai = new ColorifyAI();
+    try {
+      const data = await ai.start(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      return res.status(500).json({
+        error: "Error during ws request",
+      });
+    }
+  },
+};

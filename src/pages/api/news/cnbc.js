@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class CnbcNews {
@@ -69,17 +67,24 @@ class CnbcNews {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const scraper = new CnbcNews();
-  try {
-    const data = await scraper.getNews(params);
-    return res.status(200).json(data);
-  } catch (err) {
-    res.status(500).json({
-      error: err.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "cnbc",
+  aliases: [],
+  description: "Cnbc (sumber: cnbcindonesia.com)",
+  category: "news",
+  example: "/api/news/cnbc",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/news/cnbc",
+  async execute({ req, res, ...params }) {
+    const scraper = new CnbcNews();
+    try {
+      const data = await scraper.getNews(params);
+      return res.status(200).json(data);
+    } catch (err) {
+      res.status(500).json({
+        error: err.message,
+      });
+    }
+  },
+};

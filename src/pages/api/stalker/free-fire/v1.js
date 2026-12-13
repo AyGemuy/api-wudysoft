@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class FFStalk {
   constructor() {
@@ -183,23 +181,31 @@ class FFStalk {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { id } = req.method === "GET" ? req.query : req.body;
-    if (!id) {
-      return res.status(400).json({
-        error: "id are required",
+export default {
+  name: "free-fire-v1",
+  aliases: [],
+  description: "Free Fire V1 (sumber: tools.freefireinfo.in)",
+  category: "stalker",
+  example: "/api/stalker/free-fire/v1",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/stalker/free-fire/v1",
+  async execute({ req, res }) {
+    try {
+      const { id } = req.method === "GET" ? req.query : req.body;
+      if (!id) {
+        return res.status(400).json({
+          error: "id are required",
+        });
+      }
+      const generator = new FFStalk();
+      const response = await generator.stalk(id);
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        error: error.message || "Internal server error",
       });
     }
-    const generator = new FFStalk();
-    const response = await generator.stalk(id);
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      error: error.message || "Internal server error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

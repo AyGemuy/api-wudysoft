@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
 class PlaywrightDownloader {
@@ -57,22 +55,29 @@ class PlaywrightDownloader {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.query) {
-    return res.status(400).json({
-      error: "Query is required",
-    });
-  }
-  const httpRequest = new PlaywrightDownloader();
-  try {
-    const data = await httpRequest.search(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: "Error during request",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "sfile-v2",
+  aliases: [],
+  description: "Sfile V2 (sumber: sfile.mobi)",
+  category: "search",
+  example: "/api/search/sfile/v2?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/search/sfile/v2",
+  async execute({ req, res, ...params }) {
+    if (!params.query) {
+      return res.status(400).json({
+        error: "Query is required",
+      });
+    }
+    const httpRequest = new PlaywrightDownloader();
+    try {
+      const data = await httpRequest.search(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: "Error during request",
+      });
+    }
+  },
+};

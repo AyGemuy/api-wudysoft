@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import SpoofHead from "@/lib/spoof-head";
 class LuppaLyrics {
@@ -74,23 +72,31 @@ class LuppaLyrics {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "POST" ? req.body : req.query;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "Prompt are required",
-    });
-  }
-  try {
-    const luppaAI = new LuppaLyrics();
-    const generated = await luppaAI.generate(params);
-    return res.status(200).json(generated);
-  } catch (error) {
-    console.error("Error in API handler:", error);
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "music-lyrics-v10",
+  aliases: [],
+  description: "Music Lyrics V10 (sumber: luppa.ai)",
+  category: "ai",
+  example: "/api/ai/music/lyrics/v10?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/lyrics/v10",
+  async execute({ req, res }) {
+    const params = req.method === "POST" ? req.body : req.query;
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "Prompt are required",
+      });
+    }
+    try {
+      const luppaAI = new LuppaLyrics();
+      const generated = await luppaAI.generate(params);
+      return res.status(200).json(generated);
+    } catch (error) {
+      console.error("Error in API handler:", error);
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

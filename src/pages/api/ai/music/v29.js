@@ -1,11 +1,10 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+import { sleep } from "@/utils/time";
+
 class WudysoftAPI {
   constructor() {
     this.client = axios.create({
@@ -359,68 +358,77 @@ class DeepSongAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Paramenter 'action' wajib diisi.",
-    });
-  }
-  const api = new DeepSongAPI();
-  try {
-    let response;
-    const validActions = ["register", "credit", "generate", "status", "list_key", "del_key"];
-    if (!validActions.includes(action)) {
+export default {
+  name: "music-v29",
+  aliases: [],
+  description: "Music V29 (sumber: deepsong.ai)",
+  category: "ai",
+  example: "/api/ai/music/v29?action=register",
+  required: ["action"],
+  optional: ["key", "prompt", "task_id"],
+  options: { action: ["register", "credit", "generate", "status", "list_key", "del_key"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/v29",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
       return res.status(400).json({
-        error: `Action tidak valid: ${action}. Action yang didukung: ${validActions.join(", ")}.`,
+        error: "Paramenter 'action' wajib diisi.",
       });
     }
-    switch (action) {
-      case "register":
-        response = await api.register();
-        break;
-      case "credit":
-        if (!params.key)
-          return res.status(400).json({
-            error: "Paramenter 'key' wajib diisi.",
-          });
-        response = await api.credit(params);
-        break;
-      case "generate":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Paramenter 'prompt' wajib diisi.",
-          });
-        }
-        response = await api.generate(params);
-        break;
-      case "status":
-        if (!params.key || !params.task_id) {
-          return res.status(400).json({
-            error: "Paramenter 'key' dan 'task_id' wajib diisi.",
-          });
-        }
-        response = await api.status(params);
-        break;
-      case "list_key":
-        response = await api.list_key();
-        break;
-      case "del_key":
-        if (!params.key) {
-          return res.status(400).json({
-            error: "Paramenter 'key' wajib diisi.",
-          });
-        }
-        response = await api.del_key(params);
-        break;
+    const api = new DeepSongAPI();
+    try {
+      let response;
+      const validActions = ["register", "credit", "generate", "status", "list_key", "del_key"];
+      if (!validActions.includes(action)) {
+        return res.status(400).json({
+          error: `Action tidak valid: ${action}. Action yang didukung: ${validActions.join(", ")}.`,
+        });
+      }
+      switch (action) {
+        case "register":
+          response = await api.register();
+          break;
+        case "credit":
+          if (!params.key)
+            return res.status(400).json({
+              error: "Paramenter 'key' wajib diisi.",
+            });
+          response = await api.credit(params);
+          break;
+        case "generate":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Paramenter 'prompt' wajib diisi.",
+            });
+          }
+          response = await api.generate(params);
+          break;
+        case "status":
+          if (!params.key || !params.task_id) {
+            return res.status(400).json({
+              error: "Paramenter 'key' dan 'task_id' wajib diisi.",
+            });
+          }
+          response = await api.status(params);
+          break;
+        case "list_key":
+          response = await api.list_key();
+          break;
+        case "del_key":
+          if (!params.key) {
+            return res.status(400).json({
+              error: "Paramenter 'key' wajib diisi.",
+            });
+          }
+          response = await api.del_key(params);
+          break;
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

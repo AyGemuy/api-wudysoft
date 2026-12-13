@@ -1,8 +1,7 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import PROMPT from "@/config/ai-prompt";
 import * as cfg from "@/config/api";
+import { wait } from "@/utils/time";
 const BASE = "https://ai-photo-studio-2025.vercel.app";
 const SB = "https://jyiykmipgvcfdbdxwhmh.supabase.co";
 const ANON =
@@ -10,7 +9,7 @@ const ANON =
 const UA =
   "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Mobile Safari/537.36";
 const MAIL = `https://${cfg.DOMAIN_URL}/api/mails/v9`;
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
 class AiPhotoStudio {
   constructor() {
     this.token = null;
@@ -243,24 +242,31 @@ class AiPhotoStudio {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.image) {
-    return res.status(400).json({
-      error: "Parameter 'image' diperlukan",
-    });
-  }
-  const api = new AiPhotoStudio();
-  try {
-    const result = await api.generate(params);
-    res.setHeader("Content-Type", result.contentType);
-    return res.status(200).send(result.buffer);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "img2img-gen-v24",
+  aliases: [],
+  description: "Img2img Gen V24 (sumber: ai-photo-studio-2025.vercel.app)",
+  category: "ai",
+  example: "/api/ai/img2img/gen/v24?image=test",
+  required: ["image"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/img2img/gen/v24",
+  async execute({ req, res, ...params }) {
+    if (!params.image) {
+      return res.status(400).json({
+        error: "Parameter 'image' diperlukan",
+      });
+    }
+    const api = new AiPhotoStudio();
+    try {
+      const result = await api.generate(params);
+      res.setHeader("Content-Type", result.contentType);
+      return res.status(200).send(result.buffer);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

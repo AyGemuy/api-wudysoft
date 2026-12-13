@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
@@ -61,67 +59,77 @@ class PicaAPI {
     });
   }
 }
-async function handler(req, res) {
-  const picaApi = new PicaAPI(req.headers);
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  try {
-    let result;
-    switch (action) {
-      case "chat":
-        result = await picaApi.chatStream([
-          {
-            role: "user",
-            content: params.prompt,
-            resultType: "normal",
-            toolCalls: [],
-          },
-          {
-            role: "assistant",
-            content: "Hello! How can I assist you today?",
-            resultType: "normal",
-            toolCalls: null,
-          },
-        ]);
-        break;
-      case "styles":
-        result = await picaApi.getImageStyles();
-        break;
-      case "image":
-        if (!params.prompt)
-          return res.status(400).json({
-            error: "Prompt is required",
-          });
-        result = await picaApi.generateImage({
-          dbId: params.dbId || "0",
-          style: params.style || "default",
-          aspectRatio: params.aspectRatio || "1:1",
-          width: params.width || 512,
-          height: params.height || 512,
-          prompt: params.prompt,
-          negativePrompt: params.negativePrompt || "",
-          image: params.image || "",
-          ...params,
-        });
-        break;
-      case "status":
-        if (!params.ids)
-          return res.status(400).json({
-            error: "taskIds are required",
-          });
-        const taskIds = params.ids.includes(",") ? params.ids.split(",") : [params.ids];
-        result = await picaApi.getQueueTask(taskIds);
-        break;
-      default:
-        return res.status(400).json({
-          error: "Invalid action",
-        });
-    }
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error,
-    });
-  }
-}
+export default {
+  name: "pica",
+  aliases: [],
+  description: "Pica (sumber: api.picaapi.com)",
+  category: "ai",
+  example: "/api/ai/pica",
+  required: [],
+  optional: ["action", "prompt", "dbId", "style", "aspectRatio", "width", "height", "negativePrompt", "image", "ids"],
+  options: { action: ["chat", "styles", "image", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/pica",
+  async execute({ action, req, res, ...params }) {
+    const picaApi = new PicaAPI(req.headers);
 
-export default lg.wrap(rl.limit(handler));
+    try {
+      let result;
+      switch (action) {
+        case "chat":
+          result = await picaApi.chatStream([
+            {
+              role: "user",
+              content: params.prompt,
+              resultType: "normal",
+              toolCalls: [],
+            },
+            {
+              role: "assistant",
+              content: "Hello! How can I assist you today?",
+              resultType: "normal",
+              toolCalls: null,
+            },
+          ]);
+          break;
+        case "styles":
+          result = await picaApi.getImageStyles();
+          break;
+        case "image":
+          if (!params.prompt)
+            return res.status(400).json({
+              error: "Prompt is required",
+            });
+          result = await picaApi.generateImage({
+            dbId: params.dbId || "0",
+            style: params.style || "default",
+            aspectRatio: params.aspectRatio || "1:1",
+            width: params.width || 512,
+            height: params.height || 512,
+            prompt: params.prompt,
+            negativePrompt: params.negativePrompt || "",
+            image: params.image || "",
+            ...params,
+          });
+          break;
+        case "status":
+          if (!params.ids)
+            return res.status(400).json({
+              error: "taskIds are required",
+            });
+          const taskIds = params.ids.includes(",") ? params.ids.split(",") : [params.ids];
+          result = await picaApi.getQueueTask(taskIds);
+          break;
+        default:
+          return res.status(400).json({
+            error: "Invalid action",
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error,
+      });
+    }
+  },
+};

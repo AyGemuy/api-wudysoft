@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 class AdobePdf {
   _baseHeaders = {
     Accept: "*/*",
@@ -522,24 +520,31 @@ class AdobePdf {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.inputUrl) {
-    return res.status(400).json({
-      error: "inputUrl are required",
-    });
-  }
-  try {
-    const adobe = new AdobePdf();
-    const response = await adobe.transform(params);
-    return res.status(200).json({
-      result: response,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "acrobat",
+  aliases: [],
+  description: "Acrobat (sumber: adobe.com)",
+  category: "tools",
+  example: "/api/tools/acrobat?inputUrl=https%3A%2F%2Fexample.com",
+  required: ["inputUrl"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/acrobat",
+  async execute({ req, res, ...params }) {
+    if (!params.inputUrl) {
+      return res.status(400).json({
+        error: "inputUrl are required",
+      });
+    }
+    try {
+      const adobe = new AdobePdf();
+      const response = await adobe.transform(params);
+      return res.status(200).json({
+        result: response,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

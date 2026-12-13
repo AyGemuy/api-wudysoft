@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import qs from "qs";
@@ -631,119 +629,142 @@ class OkXxx {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = [
-    "home",
-    "popular",
-    "trending",
-    "search",
-    "detail",
-    "models",
-    "model_detail",
-    "channels",
-    "channel_detail",
-    "tags",
-    "tag_detail",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/api/okxxx?action=detail&url=776554",
-      },
-    });
-  }
-  const api = new OkXxx();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.home(params);
-        break;
-      case "popular":
-        response = await api.popular(params);
-        break;
-      case "trending":
-        response = await api.trending(params);
-        break;
-      case "search":
-        if (!params.keyword) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'keyword' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "detail":
-        if (!params.url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' wajib diisi untuk action 'detail' (dapat berupa ID, slug, atau URL penuh).",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      case "models":
-        response = await api.modelList(params);
-        break;
-      case "model_detail":
-        if (!params.url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' wajib diisi untuk action 'model_detail'.",
-          });
-        }
-        response = await api.modelDetail(params);
-        break;
-      case "channels":
-        response = await api.channelList(params);
-        break;
-      case "channel_detail":
-        if (!params.url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' wajib diisi untuk action 'channel_detail'.",
-          });
-        }
-        response = await api.channelDetail(params);
-        break;
-      case "tags":
-        response = await api.tagList();
-        break;
-      case "tag_detail":
-        if (!params.url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' wajib diisi untuk action 'tag_detail'.",
-          });
-        }
-        response = await api.tagDetail(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
+export default {
+  name: "ok-xxx",
+  aliases: [],
+  description: "Ok Xxx (sumber: ok.xxx)",
+  category: "nsfw",
+  example: "/api/nsfw/ok-xxx?action=home",
+  required: ["action"],
+  optional: ["keyword", "url"],
+  options: {
+    action: [
+      "home",
+      "popular",
+      "trending",
+      "search",
+      "detail",
+      "models",
+      "model_detail",
+      "channels",
+      "channel_detail",
+      "tags",
+      "tag_detail",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/nsfw/ok-xxx",
+  async execute({ action, req, res, ...params }) {
+    const validActions = [
+      "home",
+      "popular",
+      "trending",
+      "search",
+      "detail",
+      "models",
+      "model_detail",
+      "channels",
+      "channel_detail",
+      "tags",
+      "tag_detail",
+    ];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/api/okxxx?action=detail&url=776554",
+        },
+      });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server atau target website.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new OkXxx();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.home(params);
+          break;
+        case "popular":
+          response = await api.popular(params);
+          break;
+        case "trending":
+          response = await api.trending(params);
+          break;
+        case "search":
+          if (!params.keyword) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'keyword' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "detail":
+          if (!params.url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' wajib diisi untuk action 'detail' (dapat berupa ID, slug, atau URL penuh).",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        case "models":
+          response = await api.modelList(params);
+          break;
+        case "model_detail":
+          if (!params.url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' wajib diisi untuk action 'model_detail'.",
+            });
+          }
+          response = await api.modelDetail(params);
+          break;
+        case "channels":
+          response = await api.channelList(params);
+          break;
+        case "channel_detail":
+          if (!params.url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' wajib diisi untuk action 'channel_detail'.",
+            });
+          }
+          response = await api.channelDetail(params);
+          break;
+        case "tags":
+          response = await api.tagList();
+          break;
+        case "tag_detail":
+          if (!params.url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' wajib diisi untuk action 'tag_detail'.",
+            });
+          }
+          response = await api.tagDetail(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
+          });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server atau target website.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

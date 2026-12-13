@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { CookieJar } from "tough-cookie";
@@ -298,23 +296,30 @@ class IslamicFinder {
     });
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.city) {
-    return res.status(400).json({
-      error: "city is required",
-    });
-  }
-  try {
-    const api = new IslamicFinder();
-    const response = await api.search(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[${new Date().toISOString()}] [HANDLER_ERROR] Internal Server Error`, error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "jadwal-sholat-v3",
+  aliases: [],
+  description: "Jadwal Sholat V3 (sumber: islamicfinder.org)",
+  category: "info",
+  example: "/api/info/jadwal-sholat/v3?city=test",
+  required: ["city"],
+  methods: ["GET", "POST"],
+  path: "/api/info/jadwal-sholat/v3",
+  async execute({ req, res, ...params }) {
+    if (!params.city) {
+      return res.status(400).json({
+        error: "city is required",
+      });
+    }
+    try {
+      const api = new IslamicFinder();
+      const response = await api.search(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[${new Date().toISOString()}] [HANDLER_ERROR] Internal Server Error`, error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

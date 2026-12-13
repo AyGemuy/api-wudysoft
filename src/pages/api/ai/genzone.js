@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
 import * as cx from "@/lib/encoder";
@@ -568,68 +566,77 @@ class GenZoneAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Paramenter 'action' wajib ada.",
-    });
-  }
-  const api = new GenZoneAPI();
-  try {
-    let response;
-    switch (action) {
-      case "img2vid":
-        if (!params.prompt || !params.imageUrl) {
-          return res.status(400).json({
-            error: "Untuk 'img2vid', parameter 'prompt' dan 'imageUrl' wajib ada.",
-          });
-        }
-        response = await api.img2vid(params);
-        return res.status(200).json(response);
-      case "txt2vid":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Untuk 'txt2vid', parameter 'prompt' wajib ada.",
-          });
-        }
-        response = await api.txt2vid(params);
-        return res.status(200).json(response);
-      case "talk2vid":
-        if (!params.prompt || !params.imageUrl) {
-          return res.status(400).json({
-            error: "Untuk 'talk2vid', parameter 'prompt' dan 'imageUrl' wajib ada.",
-          });
-        }
-        response = await api.talk2vid(params);
-        return res.status(200).json(response);
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Untuk 'txt2img', parameter 'prompt' wajib ada.",
-          });
-        }
-        response = await api.txt2img(params);
-        return res.status(200).json(response);
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "Untuk 'status', parameter 'task_id' wajib ada.",
-          });
-        }
-        response = await api.status(params);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Aksi tidak valid: '${action}'. Aksi yang didukung adalah 'img2vid', 'txt2vid', 'talk2vid', 'txt2img', dan 'status'.`,
-        });
+export default {
+  name: "genzone",
+  aliases: [],
+  description: "Genzone (sumber: api.genzone.ai)",
+  category: "ai",
+  example: "/api/ai/genzone?action=img2vid",
+  required: ["action"],
+  optional: ["prompt", "imageUrl", "task_id"],
+  options: { action: ["img2vid", "txt2vid", "talk2vid", "txt2img", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/genzone",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Paramenter 'action' wajib ada.",
+      });
     }
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new GenZoneAPI();
+    try {
+      let response;
+      switch (action) {
+        case "img2vid":
+          if (!params.prompt || !params.imageUrl) {
+            return res.status(400).json({
+              error: "Untuk 'img2vid', parameter 'prompt' dan 'imageUrl' wajib ada.",
+            });
+          }
+          response = await api.img2vid(params);
+          return res.status(200).json(response);
+        case "txt2vid":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Untuk 'txt2vid', parameter 'prompt' wajib ada.",
+            });
+          }
+          response = await api.txt2vid(params);
+          return res.status(200).json(response);
+        case "talk2vid":
+          if (!params.prompt || !params.imageUrl) {
+            return res.status(400).json({
+              error: "Untuk 'talk2vid', parameter 'prompt' dan 'imageUrl' wajib ada.",
+            });
+          }
+          response = await api.talk2vid(params);
+          return res.status(200).json(response);
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Untuk 'txt2img', parameter 'prompt' wajib ada.",
+            });
+          }
+          response = await api.txt2img(params);
+          return res.status(200).json(response);
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "Untuk 'status', parameter 'task_id' wajib ada.",
+            });
+          }
+          response = await api.status(params);
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Aksi tidak valid: '${action}'. Aksi yang didukung adalah 'img2vid', 'txt2vid', 'talk2vid', 'txt2img', dan 'status'.`,
+          });
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal server.",
+      });
+    }
+  },
+};

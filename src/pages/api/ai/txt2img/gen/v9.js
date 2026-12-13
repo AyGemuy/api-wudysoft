@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
 class DeepFake {
@@ -57,22 +55,30 @@ class DeepFake {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const deepFake = new DeepFake();
-  try {
-    if (!params.prompt) {
-      return res.status(400).json({
-        error: "Missing required parameters: prompt",
+export default {
+  name: "txt2img-gen-v9",
+  aliases: [],
+  description: "Txt2img Gen V9 (sumber: deepfakemaker.io)",
+  category: "ai",
+  example: "/api/ai/txt2img/gen/v9",
+  required: [],
+  optional: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/gen/v9",
+  async execute({ req, res, ...params }) {
+    const deepFake = new DeepFake();
+    try {
+      if (!params.prompt) {
+        return res.status(400).json({
+          error: "Missing required parameters: prompt",
+        });
+      }
+      const result = await deepFake.generate(params);
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
       });
     }
-    const result = await deepFake.generate(params);
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

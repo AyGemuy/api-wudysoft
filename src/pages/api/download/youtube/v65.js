@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class YouTubeDownloader {
   constructor({ baseUrl = "https://ytmp3.cx", headers = {} } = {}) {
@@ -172,22 +170,29 @@ class YouTubeDownloader {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.url) {
-    return res.status(400).json({
-      error: "url are required",
-    });
-  }
-  try {
-    const downloader = new YouTubeDownloader();
-    const response = await downloader.download(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "youtube-v65",
+  aliases: [],
+  description: "Youtube V65 (sumber: ytmp3.cx)",
+  category: "download",
+  example: "/api/download/youtube/v65?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/v65",
+  async execute({ req, res, ...params }) {
+    if (!params.url) {
+      return res.status(400).json({
+        error: "url are required",
+      });
+    }
+    try {
+      const downloader = new YouTubeDownloader();
+      const response = await downloader.download(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

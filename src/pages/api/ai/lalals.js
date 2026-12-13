@@ -1,8 +1,7 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+import { sleep } from "@/utils/time";
+
 class LalalsAPI {
   constructor() {
     this.api = axios.create({
@@ -231,71 +230,80 @@ class LalalsAPI {
     return await this._pollForResult(conversionId);
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "POST" ? req.body : req.query;
-  const allowedActions = ["search", "projects", "music", "voice", "tts"];
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: allowedActions.join(" | "),
-      },
-    });
-  }
-  try {
-    let result;
-    const lalalsApi = new LalalsAPI();
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: `Missing required field: query (for action: ${action})`,
-          });
-        }
-        result = await lalalsApi.search(params);
-        break;
-      case "projects":
-        result = await lalalsApi.projects(params);
-        break;
-      case "music":
-        if (!params.prompt || !params.lyrics) {
-          return res.status(400).json({
-            error: `Missing required fields: prompt, lyrics (for action: ${action})`,
-          });
-        }
-        result = await lalalsApi.music(params);
-        break;
-      case "voice":
-        if (!params.audioUrl || !params.duration) {
-          return res.status(400).json({
-            error: `Missing required fields: audioUrl, duration (for action: ${action})`,
-          });
-        }
-        result = await lalalsApi.voice(params);
-        break;
-      case "tts":
-        if (!params.text) {
-          return res.status(400).json({
-            error: `Missing required field: text (for action: ${action})`,
-          });
-        }
-        result = await lalalsApi.tts(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: '${action}'. Allowed actions are: ${allowedActions.join(", ")}`,
-        });
+export default {
+  name: "lalals",
+  aliases: [],
+  description: "Lalals (sumber: devapi.lalals.com)",
+  category: "ai",
+  example: "/api/ai/lalals?action=search",
+  required: ["action"],
+  options: { action: ["search", "projects", "music", "voice", "tts"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/lalals",
+  async execute({ req, res }) {
+    const { action, ...params } = req.method === "POST" ? req.body : req.query;
+    const allowedActions = ["search", "projects", "music", "voice", "tts"];
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: allowedActions.join(" | "),
+        },
+      });
     }
-    return res.status(200).json({
-      success: true,
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      error: `Processing error for action '${action}': ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      let result;
+      const lalalsApi = new LalalsAPI();
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: `Missing required field: query (for action: ${action})`,
+            });
+          }
+          result = await lalalsApi.search(params);
+          break;
+        case "projects":
+          result = await lalalsApi.projects(params);
+          break;
+        case "music":
+          if (!params.prompt || !params.lyrics) {
+            return res.status(400).json({
+              error: `Missing required fields: prompt, lyrics (for action: ${action})`,
+            });
+          }
+          result = await lalalsApi.music(params);
+          break;
+        case "voice":
+          if (!params.audioUrl || !params.duration) {
+            return res.status(400).json({
+              error: `Missing required fields: audioUrl, duration (for action: ${action})`,
+            });
+          }
+          result = await lalalsApi.voice(params);
+          break;
+        case "tts":
+          if (!params.text) {
+            return res.status(400).json({
+              error: `Missing required field: text (for action: ${action})`,
+            });
+          }
+          result = await lalalsApi.tts(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: '${action}'. Allowed actions are: ${allowedActions.join(", ")}`,
+          });
+      }
+      return res.status(200).json({
+        success: true,
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        error: `Processing error for action '${action}': ${error.message}`,
+      });
+    }
+  },
+};

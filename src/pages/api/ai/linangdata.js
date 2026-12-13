@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { Blob, FormData } from "formdata-node";
+import { Blob, FormData } from "@/utils/form";
 class LinangData {
   constructor(params = {}) {
     this.cookieJar = new Map();
@@ -293,105 +291,113 @@ class LinangData {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "POST" ? req.body : req.query;
-  const linangData = new LinangData();
-  let imageBuffer;
-  try {
-    switch (action) {
-      case "generate":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt diperlukan.",
+export default {
+  name: "linangdata",
+  aliases: [],
+  description: "Linangdata (sumber: linangdata.com)",
+  category: "ai",
+  example: "/api/ai/linangdata",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/linangdata",
+  async execute({ req, res }) {
+    const { action, ...params } = req.method === "POST" ? req.body : req.query;
+    const linangData = new LinangData();
+    let imageBuffer;
+    try {
+      switch (action) {
+        case "generate":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt diperlukan.",
+            });
+          }
+          imageBuffer = await linangData.generateImage(params);
+          if (imageBuffer) {
+            res.setHeader("Content-Type", "image/png");
+            res.send(imageBuffer);
+          } else {
+            res.status(500).json({
+              error: "Gagal membuat gambar.",
+            });
+          }
+          break;
+        case "chatgpt":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt diperlukan.",
+            });
+          }
+          const gptResponse = await linangData.sendMessageToGPT(params);
+          if (gptResponse) {
+            return res.status(200).json({
+              result: gptResponse,
+            });
+          } else {
+            res.status(500).json({
+              error: "Gagal memproses permintaan GPT.",
+            });
+          }
+          break;
+        case "restore":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: "URL gambar diperlukan.",
+            });
+          }
+          imageBuffer = await linangData.restorePhoto(params);
+          if (imageBuffer) {
+            res.setHeader("Content-Type", "image/png");
+            res.send(imageBuffer);
+          } else {
+            res.status(500).json({
+              error: "Gagal memulihkan gambar.",
+            });
+          }
+          break;
+        case "remove":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: "URL gambar diperlukan.",
+            });
+          }
+          imageBuffer = await linangData.removeBackground(params);
+          if (imageBuffer) {
+            res.setHeader("Content-Type", "image/png");
+            res.send(imageBuffer);
+          } else {
+            res.status(500).json({
+              error: "Gagal menghapus background gambar.",
+            });
+          }
+          break;
+        case "revive":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: "URL gambar diperlukan.",
+            });
+          }
+          imageBuffer = await linangData.reviveColor(params);
+          if (imageBuffer) {
+            res.setHeader("Content-Type", "image/png");
+            res.send(imageBuffer);
+          } else {
+            res.status(500).json({
+              error: "Gagal menghidupkan warna gambar.",
+            });
+          }
+          break;
+        default:
+          res.status(400).json({
+            error: "Aksi tidak dikenal.",
           });
-        }
-        imageBuffer = await linangData.generateImage(params);
-        if (imageBuffer) {
-          res.setHeader("Content-Type", "image/png");
-          res.send(imageBuffer);
-        } else {
-          res.status(500).json({
-            error: "Gagal membuat gambar.",
-          });
-        }
-        break;
-      case "chatgpt":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt diperlukan.",
-          });
-        }
-        const gptResponse = await linangData.sendMessageToGPT(params);
-        if (gptResponse) {
-          return res.status(200).json({
-            result: gptResponse,
-          });
-        } else {
-          res.status(500).json({
-            error: "Gagal memproses permintaan GPT.",
-          });
-        }
-        break;
-      case "restore":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: "URL gambar diperlukan.",
-          });
-        }
-        imageBuffer = await linangData.restorePhoto(params);
-        if (imageBuffer) {
-          res.setHeader("Content-Type", "image/png");
-          res.send(imageBuffer);
-        } else {
-          res.status(500).json({
-            error: "Gagal memulihkan gambar.",
-          });
-        }
-        break;
-      case "remove":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: "URL gambar diperlukan.",
-          });
-        }
-        imageBuffer = await linangData.removeBackground(params);
-        if (imageBuffer) {
-          res.setHeader("Content-Type", "image/png");
-          res.send(imageBuffer);
-        } else {
-          res.status(500).json({
-            error: "Gagal menghapus background gambar.",
-          });
-        }
-        break;
-      case "revive":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: "URL gambar diperlukan.",
-          });
-        }
-        imageBuffer = await linangData.reviveColor(params);
-        if (imageBuffer) {
-          res.setHeader("Content-Type", "image/png");
-          res.send(imageBuffer);
-        } else {
-          res.status(500).json({
-            error: "Gagal menghidupkan warna gambar.",
-          });
-        }
-        break;
-      default:
-        res.status(400).json({
-          error: "Aksi tidak dikenal.",
-        });
-        break;
+          break;
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      res.status(500).json({
+        error: error.message || "Kesalahan server internal.",
+      });
     }
-  } catch (error) {
-    console.error("API Error:", error);
-    res.status(500).json({
-      error: error.message || "Kesalahan server internal.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

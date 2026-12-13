@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 class ApiClient {
@@ -605,104 +603,126 @@ class ApiClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-    });
-  }
-  const api = new ApiClient();
-  try {
-    let response;
-    switch (action) {
-      case "get_styles":
-        response = await api.getStyles(params);
-        break;
-      case "dreamer":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'dreamer'.",
-          });
-        }
-        response = await api.dreamer(params);
-        break;
-      case "raphael":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'raphael'.",
-          });
-        }
-        response = await api.raphael(params);
-        break;
-      case "age_portrait":
-        if (!params.image) {
-          return res.status(400).json({
-            error: "Parameter 'image' wajib diisi untuk action 'age_portrait'.",
-          });
-        }
-        response = await api.agePortrait(params);
-        break;
-      case "baby_face":
-        if (!params.image1) {
-          return res.status(400).json({
-            error: "Parameter 'image1' wajib diisi untuk action 'baby_face'.",
-          });
-        }
-        response = await api.babyFace(params);
-        break;
-      case "hair_style":
-        if (!params.image) {
-          return res.status(400).json({
-            error: "Parameter 'image' wajib diisi untuk action 'hair_style'.",
-          });
-        }
-        response = await api.hairStyle(params);
-        break;
-      case "couple_face_swap":
-        if (!params.image1 || !params.image2) {
-          return res.status(400).json({
-            error: "Parameter 'image1' dan 'image2' wajib diisi untuk action 'couple_face_swap'.",
-          });
-        }
-        response = await api.coupleFaceSwap(params);
-        break;
-      case "portrait":
-        if (!params.image) {
-          return res.status(400).json({
-            error: "Parameter 'image' wajib diisi untuk action 'portrait'.",
-          });
-        }
-        response = await api.portrait(params);
-        break;
-      case "color_changer":
-        if (!params.image) {
-          return res.status(400).json({
-            error: "Parameter 'image' wajib diisi untuk action 'color_changer'.",
-          });
-        }
-        response = await api.colorChanger(params);
-        break;
-      case "decrypt_payload":
-        if (!params.encrypted_payload) {
-          return res.status(400).json({
-            error: "Parameter 'encrypted_payload' wajib diisi untuk action 'decrypt_payload'.",
-          });
-        }
-        response = await api.decryptPayload(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'get_styles', 'dreamer', 'raphael', 'age_portrait', 'baby_face', 'hair_style', 'couple_face_swap', 'portrait', 'color_changer', 'decrypt_payload'.`,
-        });
+export default {
+  name: "riafy",
+  aliases: [],
+  description: "Riafy (sumber: us-central1-riafycloudfunction.cloudfunctions.net)",
+  category: "ai",
+  example: "/api/ai/riafy?action=get_styles",
+  required: ["action"],
+  optional: ["prompt", "image", "image1", "image2", "encrypted_payload"],
+  options: {
+    action: [
+      "get_styles",
+      "dreamer",
+      "raphael",
+      "age_portrait",
+      "baby_face",
+      "hair_style",
+      "couple_face_swap",
+      "portrait",
+      "color_changer",
+      "decrypt_payload",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/ai/riafy",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new ApiClient();
+    try {
+      let response;
+      switch (action) {
+        case "get_styles":
+          response = await api.getStyles(params);
+          break;
+        case "dreamer":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'dreamer'.",
+            });
+          }
+          response = await api.dreamer(params);
+          break;
+        case "raphael":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'raphael'.",
+            });
+          }
+          response = await api.raphael(params);
+          break;
+        case "age_portrait":
+          if (!params.image) {
+            return res.status(400).json({
+              error: "Parameter 'image' wajib diisi untuk action 'age_portrait'.",
+            });
+          }
+          response = await api.agePortrait(params);
+          break;
+        case "baby_face":
+          if (!params.image1) {
+            return res.status(400).json({
+              error: "Parameter 'image1' wajib diisi untuk action 'baby_face'.",
+            });
+          }
+          response = await api.babyFace(params);
+          break;
+        case "hair_style":
+          if (!params.image) {
+            return res.status(400).json({
+              error: "Parameter 'image' wajib diisi untuk action 'hair_style'.",
+            });
+          }
+          response = await api.hairStyle(params);
+          break;
+        case "couple_face_swap":
+          if (!params.image1 || !params.image2) {
+            return res.status(400).json({
+              error: "Parameter 'image1' dan 'image2' wajib diisi untuk action 'couple_face_swap'.",
+            });
+          }
+          response = await api.coupleFaceSwap(params);
+          break;
+        case "portrait":
+          if (!params.image) {
+            return res.status(400).json({
+              error: "Parameter 'image' wajib diisi untuk action 'portrait'.",
+            });
+          }
+          response = await api.portrait(params);
+          break;
+        case "color_changer":
+          if (!params.image) {
+            return res.status(400).json({
+              error: "Parameter 'image' wajib diisi untuk action 'color_changer'.",
+            });
+          }
+          response = await api.colorChanger(params);
+          break;
+        case "decrypt_payload":
+          if (!params.encrypted_payload) {
+            return res.status(400).json({
+              error: "Parameter 'encrypted_payload' wajib diisi untuk action 'decrypt_payload'.",
+            });
+          }
+          response = await api.decryptPayload(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'get_styles', 'dreamer', 'raphael', 'age_portrait', 'baby_face', 'hair_style', 'couple_face_swap', 'portrait', 'color_changer', 'decrypt_payload'.`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

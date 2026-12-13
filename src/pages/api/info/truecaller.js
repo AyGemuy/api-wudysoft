@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import parsePhoneNumber from "awesome-phonenumber";
 const trueCallerModels = [
@@ -517,53 +515,62 @@ async function TrueSearchBulk(token, number) {
       })
     );
 }
-async function handler(req, res) {
-  const { action, number, key, otp, token, numbers } = req.method === "GET" ? req.query : req.body;
-  try {
-    switch (action) {
-      case "login":
-        if (!number) {
+export default {
+  name: "truecaller",
+  aliases: [],
+  description: "Truecaller (sumber: account-asia-south1.truecaller.com)",
+  category: "info",
+  example: "/api/info/truecaller",
+  required: [],
+  optional: ["action", "number", "key", "otp", "token", "numbers"],
+  options: { action: ["login", "otp", "search", "search_bulk"] },
+  methods: ["GET", "POST"],
+  path: "/api/info/truecaller",
+  async execute({ action, number, key, otp, token, numbers, req, res }) {
+    try {
+      switch (action) {
+        case "login":
+          if (!number) {
+            return res.status(400).json({
+              error: "Number parameter is required for login",
+            });
+          }
+          const loginResult = await TrueLogin(number);
+          return res.status(200).json(loginResult);
+        case "otp":
+          if (!number || !key || !otp) {
+            return res.status(400).json({
+              error: "Number, key, and otp parameters are required for OTP verification",
+            });
+          }
+          const otpResult = await TrueOtp(number, key, otp);
+          return res.status(200).json(otpResult);
+        case "search":
+          if (!token || !number) {
+            return res.status(400).json({
+              error: "Token and number parameters are required for search",
+            });
+          }
+          const searchResult = await TrueSearch(token, number);
+          return res.status(200).json(searchResult);
+        case "search_bulk":
+          if (!token || !numbers) {
+            return res.status(400).json({
+              error: "Token and numbers parameter are required for bulk search",
+            });
+          }
+          const bulkResult = await TrueSearchBulk(token, numbers.split(","));
+          return res.status(200).json(bulkResult);
+        default:
           return res.status(400).json({
-            error: "Number parameter is required for login",
+            error: "Invalid action parameter",
           });
-        }
-        const loginResult = await TrueLogin(number);
-        return res.status(200).json(loginResult);
-      case "otp":
-        if (!number || !key || !otp) {
-          return res.status(400).json({
-            error: "Number, key, and otp parameters are required for OTP verification",
-          });
-        }
-        const otpResult = await TrueOtp(number, key, otp);
-        return res.status(200).json(otpResult);
-      case "search":
-        if (!token || !number) {
-          return res.status(400).json({
-            error: "Token and number parameters are required for search",
-          });
-        }
-        const searchResult = await TrueSearch(token, number);
-        return res.status(200).json(searchResult);
-      case "search_bulk":
-        if (!token || !numbers) {
-          return res.status(400).json({
-            error: "Token and numbers parameter are required for bulk search",
-          });
-        }
-        const bulkResult = await TrueSearchBulk(token, numbers.split(","));
-        return res.status(200).json(bulkResult);
-      default:
-        return res.status(400).json({
-          error: "Invalid action parameter",
-        });
+      }
+    } catch (error) {
+      console.error("Handler Error:", error);
+      return res.status(500).json({
+        error: "Internal server error",
+      });
     }
-  } catch (error) {
-    console.error("Handler Error:", error);
-    return res.status(500).json({
-      error: "Internal server error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

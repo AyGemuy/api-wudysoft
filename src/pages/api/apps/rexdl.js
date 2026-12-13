@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import * as cheerio from "cheerio";
 const proxyUrls = [`https://${cfg.DOMAIN_URL}/api/tools/web/html/v1?url=`];
@@ -77,26 +75,35 @@ async function getRexdl(url) {
     return {};
   }
 }
-async function handler(req, res) {
-  const { method } = req;
-  const { action, query } = req.method === "GET" ? req.query : req.body;
-  try {
-    if (action === "search") {
-      const results = await searchRexdl(query);
-      return res.status(200).json(results);
-    } else if (action === "detail") {
-      const result = await getRexdl(query);
-      return res.status(200).json(result);
-    } else {
-      return res.status(400).json({
-        message: "Invalid action",
+export default {
+  name: "rexdl",
+  aliases: [],
+  description: "Rexdl (sumber: rexdl.com)",
+  category: "apps",
+  example: "/api/apps/rexdl",
+  required: [],
+  optional: ["action", "query"],
+  methods: ["GET", "POST"],
+  path: "/api/apps/rexdl",
+  async execute({ action, query, req, res }) {
+    const { method } = req;
+
+    try {
+      if (action === "search") {
+        const results = await searchRexdl(query);
+        return res.status(200).json(results);
+      } else if (action === "detail") {
+        const result = await getRexdl(query);
+        return res.status(200).json(result);
+      } else {
+        return res.status(400).json({
+          message: "Invalid action",
+        });
+      }
+    } catch (error) {
+      return res.status(500).json({
+        message: error.message,
       });
     }
-  } catch (error) {
-    return res.status(500).json({
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

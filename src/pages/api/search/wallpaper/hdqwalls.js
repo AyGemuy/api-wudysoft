@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { URL } from "url";
@@ -1041,187 +1039,195 @@ class HdqwallsScraper {
   }
 }
 export { HdqwallsScraper };
-async function handler(req, res) {
-  try {
-    const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
-    const validActions = [
-      "home",
-      "latest",
-      "upcoming",
-      "random",
-      "popular",
-      "category",
-      "tag",
-      "resolution",
-      "search",
-      "detail",
-      "meta",
-    ];
-    if (!action) {
-      return res.status(400).json({
-        status: false,
-        error: "Parameter 'action' wajib diisi.",
-        available_actions: validActions,
-        usage: {
-          method: "GET / POST",
-          examples: {
-            home: "/?action=home&page=1",
-            latest: "/?action=latest&page=1",
-            upcoming: "/?action=upcoming&page=1",
-            random: "/?action=random&page=1",
-            popular: "/?action=popular&page=1",
-            category: "/?action=category&slug=superheroes&page=1",
-            tag: "/?action=tag&slug=iron&page=1",
-            resolution: "/?action=resolution&res=1920x1080&page=1",
-            search: "/?action=search&query=Iron&page=1",
-            detail: "/?action=detail&slug=iron-flash-artwork",
-            meta: "/?action=meta",
-          },
-        },
-      });
-    }
-    if (!validActions.includes(action)) {
-      return res.status(400).json({
-        status: false,
-        error: `Action tidak valid: '${action}'.`,
-        valid_actions: validActions,
-      });
-    }
-    const pageNum = (v, def = 1) => {
-      const n = parseInt(v, 10);
-      return Number.isFinite(n) && n > 0 ? n : def;
-    };
-    const api = new HdqwallsScraper();
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.home({
-          page: pageNum(params.page),
-        });
-        break;
-      case "latest":
-        response = await api.latest({
-          page: pageNum(params.page),
-        });
-        break;
-      case "upcoming":
-        response = await api.upcoming({
-          page: pageNum(params.page),
-        });
-        break;
-      case "random":
-        response = await api.random({
-          page: pageNum(params.page),
-        });
-        break;
-      case "popular":
-        response = await api.popular({
-          page: pageNum(params.page),
-        });
-        break;
-      case "category": {
-        const target = params.slug || params.category;
-        if (!target) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'slug' wajib diisi untuk kategori.",
-          });
-        }
-        response = await api.category({
-          slug: target,
-          page: pageNum(params.page),
-        });
-        break;
-      }
-      case "tag": {
-        const target = params.slug || params.tag;
-        if (!target) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'slug' wajib diisi untuk tag.",
-          });
-        }
-        response = await api.tag({
-          slug: target,
-          page: pageNum(params.page),
-        });
-        break;
-      }
-      case "resolution": {
-        const target = params.res || params.resolution;
-        if (!target) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'res' wajib diisi. Contoh: 1920x1080",
-          });
-        }
-        response = await api.resolution({
-          res: target,
-          page: pageNum(params.page),
-        });
-        break;
-      }
-      case "search": {
-        const q = params.query || params.q || params.keyword;
-        if (!q) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk pencarian.",
-          });
-        }
-        response = await api.search({
-          query: q,
-          sort: params.sort || undefined,
-          page: pageNum(params.page),
-        });
-        break;
-      }
-      case "detail": {
-        const target = params.url || params.slug || params.link;
-        if (!target) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' atau 'slug' wajib diisi untuk detail.",
-          });
-        }
-        response = await api.detail({
-          url: target,
-        });
-        break;
-      }
-      case "meta":
-        response = await api.meta();
-        break;
-      default:
+export default {
+  name: "wallpaper-hdqwalls",
+  aliases: [],
+  description: "Wallpaper Hdqwalls (sumber: hdqwalls.com)",
+  category: "search",
+  example: "/api/search/wallpaper/hdqwalls",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/search/wallpaper/hdqwalls",
+  async execute({ req, res }) {
+    try {
+      const { action, ...params } = req.method === "GET" ? req.query : req.body || {};
+      const validActions = [
+        "home",
+        "latest",
+        "upcoming",
+        "random",
+        "popular",
+        "category",
+        "tag",
+        "resolution",
+        "search",
+        "detail",
+        "meta",
+      ];
+      if (!action) {
         return res.status(400).json({
           status: false,
-          error: "Action tidak dikenali.",
+          error: "Parameter 'action' wajib diisi.",
+          available_actions: validActions,
+          usage: {
+            method: "GET / POST",
+            examples: {
+              home: "/?action=home&page=1",
+              latest: "/?action=latest&page=1",
+              upcoming: "/?action=upcoming&page=1",
+              random: "/?action=random&page=1",
+              popular: "/?action=popular&page=1",
+              category: "/?action=category&slug=superheroes&page=1",
+              tag: "/?action=tag&slug=iron&page=1",
+              resolution: "/?action=resolution&res=1920x1080&page=1",
+              search: "/?action=search&query=Iron&page=1",
+              detail: "/?action=detail&slug=iron-flash-artwork",
+              meta: "/?action=meta",
+            },
+          },
         });
-    }
-    if (!response) {
-      return res.status(502).json({
-        status: false,
-        error: "Server target tidak memberikan respon atau data kosong.",
-      });
-    }
-    if (response.status === false) {
-      return res.status(422).json({
+      }
+      if (!validActions.includes(action)) {
+        return res.status(400).json({
+          status: false,
+          error: `Action tidak valid: '${action}'.`,
+          valid_actions: validActions,
+        });
+      }
+      const pageNum = (v, def = 1) => {
+        const n = parseInt(v, 10);
+        return Number.isFinite(n) && n > 0 ? n : def;
+      };
+      const api = new HdqwallsScraper();
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.home({
+            page: pageNum(params.page),
+          });
+          break;
+        case "latest":
+          response = await api.latest({
+            page: pageNum(params.page),
+          });
+          break;
+        case "upcoming":
+          response = await api.upcoming({
+            page: pageNum(params.page),
+          });
+          break;
+        case "random":
+          response = await api.random({
+            page: pageNum(params.page),
+          });
+          break;
+        case "popular":
+          response = await api.popular({
+            page: pageNum(params.page),
+          });
+          break;
+        case "category": {
+          const target = params.slug || params.category;
+          if (!target) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'slug' wajib diisi untuk kategori.",
+            });
+          }
+          response = await api.category({
+            slug: target,
+            page: pageNum(params.page),
+          });
+          break;
+        }
+        case "tag": {
+          const target = params.slug || params.tag;
+          if (!target) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'slug' wajib diisi untuk tag.",
+            });
+          }
+          response = await api.tag({
+            slug: target,
+            page: pageNum(params.page),
+          });
+          break;
+        }
+        case "resolution": {
+          const target = params.res || params.resolution;
+          if (!target) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'res' wajib diisi. Contoh: 1920x1080",
+            });
+          }
+          response = await api.resolution({
+            res: target,
+            page: pageNum(params.page),
+          });
+          break;
+        }
+        case "search": {
+          const q = params.query || params.q || params.keyword;
+          if (!q) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk pencarian.",
+            });
+          }
+          response = await api.search({
+            query: q,
+            sort: params.sort || undefined,
+            page: pageNum(params.page),
+          });
+          break;
+        }
+        case "detail": {
+          const target = params.url || params.slug || params.link;
+          if (!target) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' atau 'slug' wajib diisi untuk detail.",
+            });
+          }
+          response = await api.detail({
+            url: target,
+          });
+          break;
+        }
+        case "meta":
+          response = await api.meta();
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          error: "Server target tidak memberikan respon atau data kosong.",
+        });
+      }
+      if (response.status === false) {
+        return res.status(422).json({
+          action: action,
+          ...response,
+        });
+      }
+      return res.status(200).json({
         action: action,
         ...response,
       });
+    } catch (error) {
+      console.error("[API ERROR] Exception:", error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error?.message || "Unknown Error",
+      });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error("[API ERROR] Exception:", error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

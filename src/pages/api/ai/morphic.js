@@ -1,7 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
-import fetch from "node-fetch";
-import { FormData } from "formdata-node";
 const url = "https://www.morphic.sh/";
 async function morphic(query) {
   const formData = new FormData();
@@ -74,16 +70,23 @@ async function morphic(query) {
     throw error;
   }
 }
-async function handler(req, res) {
-  const { prompt } = req.method === "GET" ? req.query : req.body;
-  if (!prompt)
-    return res.status(400).json({
-      message: "No prompt provided",
+export default {
+  name: "morphic",
+  aliases: [],
+  description: "Morphic (sumber: morphic.sh)",
+  category: "ai",
+  example: "/api/ai/morphic?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/morphic",
+  async execute({ prompt, req, res }) {
+    if (!prompt)
+      return res.status(400).json({
+        message: "No prompt provided",
+      });
+    const result = await morphic(prompt);
+    return res.status(200).json({
+      result: typeof result === "object" ? result : result,
     });
-  const result = await morphic(prompt);
-  return res.status(200).json({
-    result: typeof result === "object" ? result : result,
-  });
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

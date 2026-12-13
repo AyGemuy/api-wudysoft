@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class ApiService {
   constructor() {
@@ -48,17 +46,24 @@ class ApiService {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  try {
-    const api = new ApiService();
-    const response = await api.media_list();
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "video-v1",
+  aliases: [],
+  description: "Video V1 (sumber: 011.video)",
+  category: "random",
+  example: "/api/random/video/v1",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/random/video/v1",
+  async execute({ req, res }) {
+    try {
+      const api = new ApiService();
+      const response = await api.media_list();
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

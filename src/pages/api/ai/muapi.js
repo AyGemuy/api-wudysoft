@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 const BASE_URL = "https://api.muapi.ai/api/v1";
 const TASK_DATA_URL = "https://muapi.ai/api/app/get-task-data?name=";
@@ -248,76 +246,85 @@ class MuApi {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-    });
-  }
-  const api = new MuApi();
-  try {
-    let response;
-    switch (action) {
-      case "tools":
-        response = await api.tools();
-        break;
-      case "detail":
-        if (!params.tools) {
-          console.log(`[AUTO] 'tools' kosong pada action 'detail'. Mengembalikan daftar tools.`);
-          response = await api.tools();
-          if (response && response.error) {
-            return res.status(400).json({
-              error: response.error,
-            });
-          }
-          return res.status(200).json({
-            message: "Parameter 'tools' diperlukan untuk 'detail'.",
-            tip: "Gunakan action=detail&tools=nama_tools untuk melihat detail skema input.",
-            example: "Contoh: action=detail&tools=nano-banana",
-            tools: response,
-          });
-        }
-        response = await api.detail(params);
-        break;
-      case "generate":
-        if (!params.tools) {
-          console.log(`[AUTO] 'tools' kosong pada action 'generate'. Mengembalikan daftar tools.`);
-          response = await api.tools();
-          if (response && response.error) {
-            return res.status(400).json({
-              error: response.error,
-            });
-          }
-          return res.status(200).json({
-            message: "Parameter 'tools' diperlukan untuk 'generate'.",
-            tip: "Gunakan action=detail&tools=nama_tools untuk melihat detail skema input sebelum generate.",
-            example: "Contoh: action=detail&tools=nano-banana",
-            tools: response,
-          });
-        }
-        response = await api.generate(params);
-        break;
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "Parameter 'task_id' wajib untuk status.",
-          });
-        }
-        response = await api.status(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Didukung: tools, detail, generate, status`,
-        });
+export default {
+  name: "muapi",
+  aliases: [],
+  description: "Muapi (sumber: api.muapi.ai)",
+  category: "ai",
+  example: "/api/ai/muapi?action=tools",
+  required: ["action"],
+  optional: ["tools", "task_id"],
+  options: { action: ["tools", "detail", "generate", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/muapi",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Action '${action}':`, error.message);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new MuApi();
+    try {
+      let response;
+      switch (action) {
+        case "tools":
+          response = await api.tools();
+          break;
+        case "detail":
+          if (!params.tools) {
+            console.log(`[AUTO] 'tools' kosong pada action 'detail'. Mengembalikan daftar tools.`);
+            response = await api.tools();
+            if (response && response.error) {
+              return res.status(400).json({
+                error: response.error,
+              });
+            }
+            return res.status(200).json({
+              message: "Parameter 'tools' diperlukan untuk 'detail'.",
+              tip: "Gunakan action=detail&tools=nama_tools untuk melihat detail skema input.",
+              example: "Contoh: action=detail&tools=nano-banana",
+              tools: response,
+            });
+          }
+          response = await api.detail(params);
+          break;
+        case "generate":
+          if (!params.tools) {
+            console.log(`[AUTO] 'tools' kosong pada action 'generate'. Mengembalikan daftar tools.`);
+            response = await api.tools();
+            if (response && response.error) {
+              return res.status(400).json({
+                error: response.error,
+              });
+            }
+            return res.status(200).json({
+              message: "Parameter 'tools' diperlukan untuk 'generate'.",
+              tip: "Gunakan action=detail&tools=nama_tools untuk melihat detail skema input sebelum generate.",
+              example: "Contoh: action=detail&tools=nano-banana",
+              tools: response,
+            });
+          }
+          response = await api.generate(params);
+          break;
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "Parameter 'task_id' wajib untuk status.",
+            });
+          }
+          response = await api.status(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Didukung: tools, detail, generate, status`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Action '${action}':`, error.message);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal.",
+      });
+    }
+  },
+};

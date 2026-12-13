@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class TikCdn {
   constructor() {
@@ -27,28 +25,36 @@ class TikCdn {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { url } = req.method === "GET" ? req.query : req.body;
-    if (!url) {
-      return res.status(400).json({
+export default {
+  name: "tiktok-v12",
+  aliases: [],
+  description: "Tiktok V12 (sumber: tikcdn.live)",
+  category: "download",
+  example: "/api/download/tiktok/v12",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/tiktok/v12",
+  async execute({ req, res }) {
+    try {
+      const { url } = req.method === "GET" ? req.query : req.body;
+      if (!url) {
+        return res.status(400).json({
+          success: false,
+          message: "URL diperlukan.",
+        });
+      }
+      const tikCdn = new TikCdn();
+      const data = await tikCdn.fetchData(url);
+      return res.status(200).json({
+        success: true,
+        data: data,
+      });
+    } catch (err) {
+      res.status(500).json({
         success: false,
-        message: "URL diperlukan.",
+        message: "Terjadi kesalahan.",
+        error: err.message,
       });
     }
-    const tikCdn = new TikCdn();
-    const data = await tikCdn.fetchData(url);
-    return res.status(200).json({
-      success: true,
-      data: data,
-    });
-  } catch (err) {
-    res.status(500).json({
-      success: false,
-      message: "Terjadi kesalahan.",
-      error: err.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

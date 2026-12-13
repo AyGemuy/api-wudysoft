@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class Ccmixter {
@@ -62,44 +60,53 @@ class Ccmixter {
     return match ? match[0] : null;
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.query;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action parameter is required",
-    });
-  }
-  const ccmixter = new Ccmixter();
-  try {
-    switch (action) {
-      case "search":
-        const { query } = params;
-        if (!query) {
-          return res.status(400).json({
-            error: "Query parameter is required for search",
-          });
-        }
-        const searchResults = await ccmixter.search(query);
-        return res.status(200).json(searchResults);
-      case "download":
-        const { ids } = params;
-        if (!ids) {
-          return res.status(400).json({
-            error: "IDs parameter is required for download",
-          });
-        }
-        const downloadResults = await ccmixter.download(ids);
-        return res.status(200).json(downloadResults);
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}`,
-        });
+export default {
+  name: "ccmixter",
+  aliases: [],
+  description: "Ccmixter (sumber: ccmixter.org)",
+  category: "search",
+  example: "/api/search/ccmixter?action=search",
+  required: ["action"],
+  options: { action: ["search", "download"] },
+  methods: ["GET"],
+  path: "/api/search/ccmixter",
+  async execute({ req, res }) {
+    const { action, ...params } = req.query;
+    if (!action) {
+      return res.status(400).json({
+        error: "Action parameter is required",
+      });
     }
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const ccmixter = new Ccmixter();
+    try {
+      switch (action) {
+        case "search":
+          const { query } = params;
+          if (!query) {
+            return res.status(400).json({
+              error: "Query parameter is required for search",
+            });
+          }
+          const searchResults = await ccmixter.search(query);
+          return res.status(200).json(searchResults);
+        case "download":
+          const { ids } = params;
+          if (!ids) {
+            return res.status(400).json({
+              error: "IDs parameter is required for download",
+            });
+          }
+          const downloadResults = await ccmixter.download(ids);
+          return res.status(200).json(downloadResults);
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}`,
+          });
+      }
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

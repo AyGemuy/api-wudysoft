@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import { url as PROXY } from "@/config/proxy";
@@ -249,69 +247,78 @@ class TempMail {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["domain", "create", "message"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      result: {
-        error: "Parameter 'action' wajib diisi.",
-        available_actions: validActions,
-        usage: {
-          method: "GET / POST",
-          example: "/?action=create",
+export default {
+  name: "v25",
+  aliases: [],
+  description: "V25 (sumber: api.mail.tm)",
+  category: "mails",
+  example: "/api/mails/v25?action=domain",
+  required: ["action"],
+  optional: ["token"],
+  options: { action: ["domain", "create", "message"] },
+  methods: ["GET", "POST"],
+  path: "/api/mails/v25",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["domain", "create", "message"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        result: {
+          error: "Parameter 'action' wajib diisi.",
+          available_actions: validActions,
+          usage: {
+            method: "GET / POST",
+            example: "/?action=create",
+          },
         },
-      },
-      token: params.token || null,
-    });
-  }
-  const api = new TempMail();
-  try {
-    let response;
-    switch (action) {
-      case "domain":
-        response = await api.domain(params);
-        break;
-      case "create":
-        response = await api.create(params);
-        break;
-      case "message":
-        if (!params.token) {
+        token: params.token || null,
+      });
+    }
+    const api = new TempMail();
+    try {
+      let response;
+      switch (action) {
+        case "domain":
+          response = await api.domain(params);
+          break;
+        case "create":
+          response = await api.create(params);
+          break;
+        case "message":
+          if (!params.token) {
+            return res.status(400).json({
+              status: false,
+              result: "Parameter 'token' wajib diisi untuk action 'message'.",
+              token: null,
+            });
+          }
+          response = await api.message(params);
+          break;
+        default:
           return res.status(400).json({
             status: false,
-            result: "Parameter 'token' wajib diisi untuk action 'message'.",
-            token: null,
+            result: {
+              error: `Action tidak valid: ${action}.`,
+              valid_actions: validActions,
+            },
+            token: params.token || null,
           });
-        }
-        response = await api.message(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          result: {
-            error: `Action tidak valid: ${action}.`,
-            valid_actions: validActions,
-          },
-          token: params.token || null,
-        });
+      }
+      return res.status(200).json({
+        status: response.status,
+        result: response.result,
+        token: response.token,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        result: {
+          message: "Terjadi kesalahan internal pada server atau target website.",
+          error: error.message || "Unknown Error",
+        },
+        token: params.token || null,
+      });
     }
-    return res.status(200).json({
-      status: response.status,
-      result: response.result,
-      token: response.token,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      result: {
-        message: "Terjadi kesalahan internal pada server atau target website.",
-        error: error.message || "Unknown Error",
-      },
-      token: params.token || null,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

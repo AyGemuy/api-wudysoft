@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class GoogleBridgeChat {
@@ -37,23 +35,31 @@ class GoogleBridgeChat {
     }
   }
 }
-async function handler(req, res) {
-  const { prompt: input, book_id, conversation_id } = req.method === "GET" ? req.query : req.body;
-  if (!input)
-    return res.status(400).json({
-      error: "Prompt is required",
-    });
-  try {
-    const chatAPI = new GoogleBridgeChat();
-    const result = await chatAPI.postChat(input, book_id, conversation_id);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "google-bridge",
+  aliases: [],
+  description: "Google Bridge (sumber: googlebridge.com)",
+  category: "ai",
+  example: "/api/ai/google-bridge?input=test",
+  required: ["input"],
+  optional: ["book_id", "conversation_id"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/google-bridge",
+  async execute({ prompt: input, book_id, conversation_id, req, res }) {
+    if (!input)
+      return res.status(400).json({
+        error: "Prompt is required",
+      });
+    try {
+      const chatAPI = new GoogleBridgeChat();
+      const result = await chatAPI.postChat(input, book_id, conversation_id);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class BingSearch {
   constructor(apiKey) {
@@ -31,26 +29,34 @@ class BingSearch {
   }
 }
 const apiKey = "D41D8CD98F00B204E9800998ECF8427E4F4A7492";
-async function handler(req, res) {
-  const { query, type, count, offset, safeSearch, ...extraParams } = req.method === "GET" ? req.query : req.body;
-  try {
-    const bingSearch = new BingSearch(apiKey);
-    const data = await bingSearch.search(
-      type ?? "images",
-      query ?? "cars",
-      {
-        count: count ? parseInt(count) : 10,
-        offset: offset ? parseInt(offset) : 10,
-        safeSearch: safeSearch || "Moderate",
-      },
-      extraParams
-    );
-    return res.status(200).json(data);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "bing",
+  aliases: [],
+  description: "Bing (sumber: bingapis.com)",
+  category: "search",
+  example: "/api/search/bing",
+  required: [],
+  optional: ["query", "type", "count", "offset", "safeSearch"],
+  methods: ["GET", "POST"],
+  path: "/api/search/bing",
+  async execute({ query, type, count, offset, safeSearch, req, res, ...extraParams }) {
+    try {
+      const bingSearch = new BingSearch(apiKey);
+      const data = await bingSearch.search(
+        type ?? "images",
+        query ?? "cars",
+        {
+          count: count ? parseInt(count) : 10,
+          offset: offset ? parseInt(offset) : 10,
+          safeSearch: safeSearch || "Moderate",
+        },
+        extraParams
+      );
+      return res.status(200).json(data);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

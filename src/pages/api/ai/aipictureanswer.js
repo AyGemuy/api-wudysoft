@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class AiPictureAnswer {
   constructor() {
@@ -125,32 +123,41 @@ class AiPictureAnswer {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    if (!params?.image) {
-      return res.status(400).json({
-        status: false,
-        error: "Parameter 'image' diperlukan (URL gambar atau teks Base64).",
-      });
-    }
-    const solver = new AiPictureAnswer();
-    const result = await solver.solve(params);
-    if (!result?.status) {
+export default {
+  name: "aipictureanswer",
+  aliases: [],
+  description: "Aipictureanswer (sumber: aipictureanswer.com)",
+  category: "ai",
+  example: "/api/ai/aipictureanswer",
+  required: [],
+  methods: ["GET", "POST"],
+  auth: true,
+  path: "/api/ai/aipictureanswer",
+  async execute({ req, res }) {
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      if (!params?.image) {
+        return res.status(400).json({
+          status: false,
+          error: "Parameter 'image' diperlukan (URL gambar atau teks Base64).",
+        });
+      }
+      const solver = new AiPictureAnswer();
+      const result = await solver.solve(params);
+      if (!result?.status) {
+        return res.status(500).json({
+          status: false,
+          error: result?.error || "Gagal mendapatkan penyelesaian soal.",
+        });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      const errorMsg = error?.message || "Terjadi kesalahan internal pada server.";
+      console.error("[ERROR:handler]", errorMsg);
       return res.status(500).json({
         status: false,
-        error: result?.error || "Gagal mendapatkan penyelesaian soal.",
+        error: errorMsg,
       });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    const errorMsg = error?.message || "Terjadi kesalahan internal pada server.";
-    console.error("[ERROR:handler]", errorMsg);
-    return res.status(500).json({
-      status: false,
-      error: errorMsg,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

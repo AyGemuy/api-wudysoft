@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { url as PROXY } from "@/config/proxy";
 const proxy = PROXY.url();
@@ -109,18 +107,25 @@ class AnimalQuiz {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const api = new AnimalQuiz();
-  try {
-    const data = await api.generate();
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "tebak-hewan",
+  aliases: [],
+  description: "Tebak Hewan (sumber: id.wikipedia.org)",
+  category: "game",
+  example: "/api/game/tebak-hewan",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/game/tebak-hewan",
+  async execute({ req, res }) {
+    const api = new AnimalQuiz();
+    try {
+      const data = await api.generate();
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Lalals {
   constructor() {
@@ -23,16 +21,24 @@ class Lalals {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const lalals = new Lalals();
-    const response = await lalals.get();
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "lyrics-random-v1",
+  aliases: [],
+  description: "Lyrics Random V1 (sumber: devapi.lalals.com)",
+  category: "ai",
+  example: "/api/ai/lyrics/random/v1",
+  required: [],
+  methods: ["GET"],
+  path: "/api/ai/lyrics/random/v1",
+  async execute({ req, res }) {
+    try {
+      const lalals = new Lalals();
+      const response = await lalals.get();
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Lyrics {
   async search(query) {
@@ -49,56 +47,65 @@ class Lyrics {
       .replace(/^-+|-+$/g, "");
   }
 }
-async function handler(req, res) {
-  const { action, query, artist, title } = req.method === "GET" ? req.query : req.body;
-  const lirik = new Lyrics();
-  try {
-    switch (action) {
-      case "search":
-        if (!query) {
-          return res.status(400).json({
-            error: "Query parameter is required for search.",
-          });
-        }
-        const songs = await lirik.search(query);
-        return res.status(200).json({
-          result: songs,
-        });
-      case "lyrics":
-        if (!(artist && title)) {
-          return res.status(400).json({
-            error: "Artist and title parameters are required for lyrics.",
-          });
-        }
-        const lyrics = await lirik.lyrics(artist, title);
-        return res.status(200).json({
-          result: lyrics,
-        });
-      default:
-        if (query) {
-          const searchResults = await lirik.search(query);
-          if (searchResults.length === 0) {
-            return res.status(404).json({
-              error: "No songs found.",
+export default {
+  name: "lyrics-v7",
+  aliases: [],
+  description: "Lyrics V7 (sumber: api.lyrics.ovh)",
+  category: "search",
+  example: "/api/search/lyrics/v7",
+  required: [],
+  optional: ["action", "query", "artist", "title"],
+  options: { action: ["search", "lyrics"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/lyrics/v7",
+  async execute({ action, query, artist, title, req, res }) {
+    const lirik = new Lyrics();
+    try {
+      switch (action) {
+        case "search":
+          if (!query) {
+            return res.status(400).json({
+              error: "Query parameter is required for search.",
             });
           }
-          const firstSong = searchResults[0];
-          const songLyrics = await lirik.lyrics(firstSong?.artist?.name, firstSong?.title);
+          const songs = await lirik.search(query);
           return res.status(200).json({
-            song: firstSong,
-            lyrics: songLyrics,
+            result: songs,
           });
-        }
-        return res.status(400).json({
-          error: "Invalid request. Provide an action, query, or valid parameters.",
-        });
+        case "lyrics":
+          if (!(artist && title)) {
+            return res.status(400).json({
+              error: "Artist and title parameters are required for lyrics.",
+            });
+          }
+          const lyrics = await lirik.lyrics(artist, title);
+          return res.status(200).json({
+            result: lyrics,
+          });
+        default:
+          if (query) {
+            const searchResults = await lirik.search(query);
+            if (searchResults.length === 0) {
+              return res.status(404).json({
+                error: "No songs found.",
+              });
+            }
+            const firstSong = searchResults[0];
+            const songLyrics = await lirik.lyrics(firstSong?.artist?.name, firstSong?.title);
+            return res.status(200).json({
+              song: firstSong,
+              lyrics: songLyrics,
+            });
+          }
+          return res.status(400).json({
+            error: "Invalid request. Provide an action, query, or valid parameters.",
+          });
+      }
+    } catch (error) {
+      console.error("Error handling request:", error);
+      return res.status(500).json({
+        error: "Internal Server Error.",
+      });
     }
-  } catch (error) {
-    console.error("Error handling request:", error);
-    return res.status(500).json({
-      error: "Internal Server Error.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

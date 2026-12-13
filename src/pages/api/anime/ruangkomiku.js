@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class Ruangkomiku {
@@ -303,127 +301,136 @@ class Ruangkomiku {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["home", "search", "detail", "chapter", "trending", "latestUpdates"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          home: "/?action=home",
-          trending: "/?action=trending",
-          latestUpdates: "/?action=latestUpdates",
-          search: "/?action=search&query=Kami",
-          detail: "/?action=detail&slug=303-goushitsu-no-kami-sama",
-          chapter: "/?action=chapter&slug=303-goushitsu-no-kami-sama-chapter-23",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new Ruangkomiku();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.getHome(params);
-        break;
-      case "trending": {
-        const homeData = await api.getHome(params);
-        response = homeData.status
-          ? {
-              status: true,
-              result: homeData.result.trending,
-            }
-          : homeData;
-        break;
-      }
-      case "latestUpdates": {
-        const homeData = await api.getHome(params);
-        response = homeData.status
-          ? {
-              status: true,
-              result: homeData.result.latest_updates,
-            }
-          : homeData;
-        break;
-      }
-      case "search": {
-        const query = params.query || params.q || params.title;
-        if (!query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' atau 'title' wajib diisi untuk search.",
-          });
-        }
-        response = await api.searchComic({
-          query: query,
-          ...params,
-        });
-        break;
-      }
-      case "detail": {
-        const slug = params.slug || params.id;
-        if (!slug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'slug' wajib diisi untuk detail.",
-          });
-        }
-        response = await api.getDetail({
-          slug: slug,
-          ...params,
-        });
-        break;
-      }
-      case "chapter": {
-        const slug = params.slug || params.chapterSlug;
-        if (!slug) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'slug' wajib diisi untuk chapter.",
-          });
-        }
-        response = await api.getChapter({
-          slug: slug,
-          ...params,
-        });
-        break;
-      }
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "ruangkomiku",
+  aliases: [],
+  description: "Ruangkomiku (sumber: ruangkomiku.com)",
+  category: "anime",
+  example: "/api/anime/ruangkomiku?action=home",
+  required: ["action"],
+  optional: ["query", "q", "title", "slug", "id", "chapterSlug"],
+  options: { action: ["home", "trending", "latestUpdates", "search", "detail", "chapter"] },
+  methods: ["GET", "POST"],
+  path: "/api/anime/ruangkomiku",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["home", "search", "detail", "chapter", "trending", "latestUpdates"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        error: "Server target tidak memberikan respon atau data kosong.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            home: "/?action=home",
+            trending: "/?action=trending",
+            latestUpdates: "/?action=latestUpdates",
+            search: "/?action=search&query=Kami",
+            detail: "/?action=detail&slug=303-goushitsu-no-kami-sama",
+            chapter: "/?action=chapter&slug=303-goushitsu-no-kami-sama-chapter-23",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new Ruangkomiku();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.getHome(params);
+          break;
+        case "trending": {
+          const homeData = await api.getHome(params);
+          response = homeData.status
+            ? {
+                status: true,
+                result: homeData.result.trending,
+              }
+            : homeData;
+          break;
+        }
+        case "latestUpdates": {
+          const homeData = await api.getHome(params);
+          response = homeData.status
+            ? {
+                status: true,
+                result: homeData.result.latest_updates,
+              }
+            : homeData;
+          break;
+        }
+        case "search": {
+          const query = params.query || params.q || params.title;
+          if (!query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' atau 'title' wajib diisi untuk search.",
+            });
+          }
+          response = await api.searchComic({
+            query: query,
+            ...params,
+          });
+          break;
+        }
+        case "detail": {
+          const slug = params.slug || params.id;
+          if (!slug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'slug' wajib diisi untuk detail.",
+            });
+          }
+          response = await api.getDetail({
+            slug: slug,
+            ...params,
+          });
+          break;
+        }
+        case "chapter": {
+          const slug = params.slug || params.chapterSlug;
+          if (!slug) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'slug' wajib diisi untuk chapter.",
+            });
+          }
+          response = await api.getChapter({
+            slug: slug,
+            ...params,
+          });
+          break;
+        }
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          error: "Server target tidak memberikan respon atau data kosong.",
+        });
+      }
+      return res.status(200).json({
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

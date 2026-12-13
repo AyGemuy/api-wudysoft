@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class SpaceAPI {
   constructor(apiKey = "DEMO_KEY") {
@@ -88,16 +86,24 @@ class SpaceAPI {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const spaceAPI = new SpaceAPI();
-    const result = await spaceAPI.getSpaceData();
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "nasa",
+  aliases: [],
+  description: "Nasa (sumber: api.nasa.gov)",
+  category: "info",
+  example: "/api/info/nasa",
+  required: [],
+  methods: ["GET"],
+  path: "/api/info/nasa",
+  async execute({ req, res }) {
+    try {
+      const spaceAPI = new SpaceAPI();
+      const result = await spaceAPI.getSpaceData();
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

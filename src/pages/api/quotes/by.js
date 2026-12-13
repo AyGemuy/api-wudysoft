@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 const urls = {
   dare: "https://raw.githubusercontent.com/BochilTeam/database/master/kata-kata/dare.json",
   truth: "https://raw.githubusercontent.com/BochilTeam/database/master/kata-kata/truth.json",
@@ -16,23 +14,31 @@ const getRandom = async (type) => {
   }
   return cache[type][Math.floor(Math.random() * cache[type].length)];
 };
-async function handler(req, res) {
-  try {
-    const { type } = req.method === "GET" ? req.query : req.body;
-    const result = urls[type] ? await getRandom(type) : null;
-    return result
-      ? res.status(200).json({
-          quote: result,
-        })
-      : res.status(400).json({
-          error: 'Invalid type. Use "dare", "truth", "bucin", "gombalan", or "renungan".',
-        });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "by",
+  aliases: [],
+  description: "By (sumber: raw.githubusercontent.com)",
+  category: "quotes",
+  example: "/api/quotes/by",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/quotes/by",
+  async execute({ req, res }) {
+    try {
+      const { type } = req.method === "GET" ? req.query : req.body;
+      const result = urls[type] ? await getRandom(type) : null;
+      return result
+        ? res.status(200).json({
+            quote: result,
+          })
+        : res.status(400).json({
+            error: 'Invalid type. Use "dare", "truth", "bucin", "gombalan", or "renungan".',
+          });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

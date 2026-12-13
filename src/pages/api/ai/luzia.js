@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import FormData from "form-data";
@@ -510,170 +508,179 @@ class LuziaClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } =
-    req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
-  const valid_actions = ["chat", "characters", "character", "guest", "upload"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: valid_actions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          chat: "/?action=chat&prompt=Halo!&character=LuzIA",
-          chat_image: "/?action=chat&prompt=Buat gambar kucing lucu&character=LuzIA",
-          characters: "/?action=characters&style=3d&hidden=true",
-          character: "/?action=character&id=professor",
-          guest: "/?action=guest",
-          upload: "/?action=upload&media=https://example.com/image.jpg",
-        },
-      },
-    });
-  }
-  if (!valid_actions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: valid_actions,
-    });
-  }
-  const api = new LuziaClient();
-  try {
-    let response;
-    switch (action) {
-      case "chat": {
-        const prompt = params.prompt || params.q || params.message || params.content;
-        const messages = params.messages;
-        const media = params.media || params.file || params.image;
-        if (!prompt && (!Array.isArray(messages) || messages.length === 0) && !media) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt', 'messages', atau 'media' wajib diisi untuk action 'chat'.",
-          });
-        }
-        response = await api.chat({
-          prompt: prompt,
-          messages: messages,
-          media: media,
-          state: params.state,
-          character: params.character || params.personality || params.personality_id,
-          isWebSearch: params.is_web_search || params.isWebSearch,
-          reasoning: params.reasoning,
-          threadId: params.thread_id || params.threadId,
-          ...params,
-        });
-        break;
-      }
-      case "characters": {
-        response = await api.chars({
-          state: params.state,
-          style: params.style || "3d",
-          hidden: params.hidden !== "false",
-          ...params,
-        });
-        break;
-      }
-      case "character": {
-        const id = params.id || params.personality_id || params.character;
-        if (!id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' (atau 'personality_id' / 'character') wajib diisi.",
-          });
-        }
-        response = await api.char(id, {
-          state: params.state,
-          style: params.style || "3d",
-          ...params,
-        });
-        break;
-      }
-      case "guest": {
-        try {
-          const authData = await api.guest(params);
-          response = {
-            status: true,
-            result: authData,
-            state: api.enc(authData),
-          };
-        } catch (authErr) {
-          response = {
-            status: false,
-            result: {
-              error: authErr?.message || "Gagal autentikasi guest",
-            },
-          };
-        }
-        break;
-      }
-      case "upload": {
-        const mediaItem = params.media || params.file || params.image;
-        if (!mediaItem) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'media' (berisi URL, Base64, atau Buffer) wajib diisi.",
-          });
-        }
-        let currState = api.dec(params.state) || {};
-        if (!currState?.token) {
-          const guestAuth = await api.guest(currState);
-          currState = {
-            ...currState,
-            ...guestAuth,
-          };
-        }
-        const tid = params.thread_id || params.threadId || currState?.thread_id || api.uid();
-        const pid = params.character || params.personality || currState?.personality_id || "LuzIA";
-        const attachmentId = await api.up(mediaItem, currState, tid, pid);
-        if (!attachmentId) {
-          return res.status(502).json({
-            status: false,
-            error: "Gagal mengunggah media ke server target.",
-          });
-        }
-        response = {
-          status: true,
-          result: {
-            attachment_id: attachmentId,
-            thread_id: tid,
-            personality_id: pid,
-          },
-          state: api.enc({
-            ...currState,
-            thread_id: tid,
-            personality_id: pid,
-          }),
-        };
-        break;
-      }
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response || response?.status === false || !response?.result) {
-      return res.status(502).json({
+export default {
+  name: "luzia",
+  aliases: [],
+  description: "Luzia (sumber: luzia-api.thewordlab.net)",
+  category: "ai",
+  example: "/api/ai/luzia?action=chat",
+  required: ["action"],
+  options: { action: ["chat", "characters", "character", "guest", "upload"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/luzia",
+  async execute({ req, res }) {
+    const { action, ...params } =
+      req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
+    const valid_actions = ["chat", "characters", "character", "guest", "upload"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action: action,
-        error: response?.result?.error || "Server target tidak memberikan respon atau data kosong.",
-        result: response?.result || null,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: valid_actions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            chat: "/?action=chat&prompt=Halo!&character=LuzIA",
+            chat_image: "/?action=chat&prompt=Buat gambar kucing lucu&character=LuzIA",
+            characters: "/?action=characters&style=3d&hidden=true",
+            character: "/?action=character&id=professor",
+            guest: "/?action=guest",
+            upload: "/?action=upload&media=https://example.com/image.jpg",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!valid_actions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: valid_actions,
+      });
+    }
+    const api = new LuziaClient();
+    try {
+      let response;
+      switch (action) {
+        case "chat": {
+          const prompt = params.prompt || params.q || params.message || params.content;
+          const messages = params.messages;
+          const media = params.media || params.file || params.image;
+          if (!prompt && (!Array.isArray(messages) || messages.length === 0) && !media) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt', 'messages', atau 'media' wajib diisi untuk action 'chat'.",
+            });
+          }
+          response = await api.chat({
+            prompt: prompt,
+            messages: messages,
+            media: media,
+            state: params.state,
+            character: params.character || params.personality || params.personality_id,
+            isWebSearch: params.is_web_search || params.isWebSearch,
+            reasoning: params.reasoning,
+            threadId: params.thread_id || params.threadId,
+            ...params,
+          });
+          break;
+        }
+        case "characters": {
+          response = await api.chars({
+            state: params.state,
+            style: params.style || "3d",
+            hidden: params.hidden !== "false",
+            ...params,
+          });
+          break;
+        }
+        case "character": {
+          const id = params.id || params.personality_id || params.character;
+          if (!id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' (atau 'personality_id' / 'character') wajib diisi.",
+            });
+          }
+          response = await api.char(id, {
+            state: params.state,
+            style: params.style || "3d",
+            ...params,
+          });
+          break;
+        }
+        case "guest": {
+          try {
+            const authData = await api.guest(params);
+            response = {
+              status: true,
+              result: authData,
+              state: api.enc(authData),
+            };
+          } catch (authErr) {
+            response = {
+              status: false,
+              result: {
+                error: authErr?.message || "Gagal autentikasi guest",
+              },
+            };
+          }
+          break;
+        }
+        case "upload": {
+          const mediaItem = params.media || params.file || params.image;
+          if (!mediaItem) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'media' (berisi URL, Base64, atau Buffer) wajib diisi.",
+            });
+          }
+          let currState = api.dec(params.state) || {};
+          if (!currState?.token) {
+            const guestAuth = await api.guest(currState);
+            currState = {
+              ...currState,
+              ...guestAuth,
+            };
+          }
+          const tid = params.thread_id || params.threadId || currState?.thread_id || api.uid();
+          const pid = params.character || params.personality || currState?.personality_id || "LuzIA";
+          const attachmentId = await api.up(mediaItem, currState, tid, pid);
+          if (!attachmentId) {
+            return res.status(502).json({
+              status: false,
+              error: "Gagal mengunggah media ke server target.",
+            });
+          }
+          response = {
+            status: true,
+            result: {
+              attachment_id: attachmentId,
+              thread_id: tid,
+              personality_id: pid,
+            },
+            state: api.enc({
+              ...currState,
+              thread_id: tid,
+              personality_id: pid,
+            }),
+          };
+          break;
+        }
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response || response?.status === false || !response?.result) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: response?.result?.error || "Server target tidak memberikan respon atau data kosong.",
+          result: response?.result || null,
+        });
+      }
+      return res.status(200).json({
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Animob {
   constructor() {
@@ -137,68 +135,76 @@ class Animob {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Action parameter is required",
-      available_actions: ["home", "genre", "search", "detail", "episode"],
-    });
-  }
-  const api = new Animob();
-  try {
-    let response;
-    switch (action.toLowerCase()) {
-      case "home":
-        response = await api.home(params);
-        break;
-      case "genre":
-        response = await api.genre(params);
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Query parameter is required for search",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "detail":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "ID parameter is required for detail",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      case "episode":
-        if (!params.episodeId) {
-          return res.status(400).json({
-            status: false,
-            error: "episodeId parameter is required",
-          });
-        }
-        response = await api.episode(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Unknown action: ${action}`,
-          available_actions: ["home", "genre", "search", "detail", "episode"],
-        });
+export default {
+  name: "animob",
+  aliases: [],
+  description: "Animob (sumber: animob-vidstr.fun)",
+  category: "anime",
+  example: "/api/anime/animob?action=test",
+  required: ["action"],
+  optional: ["query", "id", "episodeId"],
+  methods: ["GET", "POST"],
+  path: "/api/anime/animob",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Action parameter is required",
+        available_actions: ["home", "genre", "search", "detail", "episode"],
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`Error in action ${action}:`, error.message);
-    return res.status(500).json({
-      status: false,
-      action: action,
-      error: error.message || "Internal server error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new Animob();
+    try {
+      let response;
+      switch (action.toLowerCase()) {
+        case "home":
+          response = await api.home(params);
+          break;
+        case "genre":
+          response = await api.genre(params);
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Query parameter is required for search",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "detail":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "ID parameter is required for detail",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        case "episode":
+          if (!params.episodeId) {
+            return res.status(400).json({
+              status: false,
+              error: "episodeId parameter is required",
+            });
+          }
+          response = await api.episode(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Unknown action: ${action}`,
+            available_actions: ["home", "genre", "search", "detail", "episode"],
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`Error in action ${action}:`, error.message);
+      return res.status(500).json({
+        status: false,
+        action: action,
+        error: error.message || "Internal server error",
+      });
+    }
+  },
+};

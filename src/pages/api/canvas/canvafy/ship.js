@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import canvafy from "canvafy";
 import * as cfg from "@/config/api";
 class ShipImageGenerator {
@@ -51,23 +49,31 @@ class ShipImageGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const shipGenerator = new ShipImageGenerator();
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    const config = {
-      ...shipGenerator.defaultConfig,
-      ...params,
-    };
-    const validatedConfig = shipGenerator.validateInputs(config);
-    const shipImage = await shipGenerator.generateShipImage(validatedConfig);
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(shipImage);
-  } catch (error) {
-    return res.status(400).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "canvafy-ship",
+  aliases: [],
+  description: "Endpoint Canvafy Ship",
+  category: "canvas",
+  example: "/api/canvas/canvafy/ship",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/canvas/canvafy/ship",
+  async execute({ req, res }) {
+    const shipGenerator = new ShipImageGenerator();
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      const config = {
+        ...shipGenerator.defaultConfig,
+        ...params,
+      };
+      const validatedConfig = shipGenerator.validateInputs(config);
+      const shipImage = await shipGenerator.generateShipImage(validatedConfig);
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(shipImage);
+    } catch (error) {
+      return res.status(400).json({
+        error: error.message,
+      });
+    }
+  },
+};

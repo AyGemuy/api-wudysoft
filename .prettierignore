@@ -3,5 +3,4 @@ node_modules
 .data
 public
 package-lock.json
-src/generated
 src/data

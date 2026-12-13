@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 class SoraAI {
@@ -210,78 +208,87 @@ class SoraAI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi",
-      actions: ["txt2vid", "img2vid", "status"],
-    });
-  }
-  const sora = new SoraAI();
-  try {
-    let result;
-    switch (action) {
-      case "txt2vid":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'txt2vid'",
-            example: {
-              action: "txt2vid",
-              prompt: "A futuristic car driving through neon city",
-              aspectRatio: "720*1280",
-              resolution: "1080p",
-              duration: "8",
-            },
-          });
-        }
-        result = await sora.txt2vid(params);
-        break;
-      case "img2vid":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'img2vid'",
-          });
-        }
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: "Parameter 'imageUrl' wajib diisi untuk action 'img2vid'",
-            example: {
-              action: "img2vid",
-              prompt: "Slow motion waves crashing",
-              imageUrl: "https://example.com/image.jpg",
-            },
-          });
-        }
-        result = await sora.img2vid(params);
-        break;
-      case "status":
-        if (!params.taskId) {
-          return res.status(400).json({
-            error: "Parameter 'taskId' wajib diisi untuk action 'status'",
-            example: {
-              action: "status",
-              taskId: "xxx-xxx-xxx",
-            },
-          });
-        }
-        result = await sora.status(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-          valid_actions: ["txt2vid", "img2vid", "status"],
-        });
+export default {
+  name: "video-v39",
+  aliases: [],
+  description: "Video V39 (sumber: turnitn.org)",
+  category: "ai",
+  example: "/api/ai/video/v39?action=txt2vid",
+  required: ["action"],
+  optional: ["prompt", "imageUrl", "taskId"],
+  options: { action: ["txt2vid", "img2vid", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/video/v39",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi",
+        actions: ["txt2vid", "img2vid", "status"],
+      });
     }
-    return res.status(200).json(result);
-  } catch (e) {
-    console.error(`[API ERROR] Action '${action}':`, e?.message);
-    return res.status(500).json({
-      status: false,
-      error: e?.message || "Terjadi kesalahan internal pada server",
-      action: action,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const sora = new SoraAI();
+    try {
+      let result;
+      switch (action) {
+        case "txt2vid":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'txt2vid'",
+              example: {
+                action: "txt2vid",
+                prompt: "A futuristic car driving through neon city",
+                aspectRatio: "720*1280",
+                resolution: "1080p",
+                duration: "8",
+              },
+            });
+          }
+          result = await sora.txt2vid(params);
+          break;
+        case "img2vid":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'img2vid'",
+            });
+          }
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: "Parameter 'imageUrl' wajib diisi untuk action 'img2vid'",
+              example: {
+                action: "img2vid",
+                prompt: "Slow motion waves crashing",
+                imageUrl: "https://example.com/image.jpg",
+              },
+            });
+          }
+          result = await sora.img2vid(params);
+          break;
+        case "status":
+          if (!params.taskId) {
+            return res.status(400).json({
+              error: "Parameter 'taskId' wajib diisi untuk action 'status'",
+              example: {
+                action: "status",
+                taskId: "xxx-xxx-xxx",
+              },
+            });
+          }
+          result = await sora.status(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+            valid_actions: ["txt2vid", "img2vid", "status"],
+          });
+      }
+      return res.status(200).json(result);
+    } catch (e) {
+      console.error(`[API ERROR] Action '${action}':`, e?.message);
+      return res.status(500).json({
+        status: false,
+        error: e?.message || "Terjadi kesalahan internal pada server",
+        action: action,
+      });
+    }
+  },
+};

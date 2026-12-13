@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const extractData = (input) => {
   return input
@@ -40,22 +38,30 @@ class HyperGenerate {
     }
   }
 }
-async function handler(req, res) {
-  const { prompt } = req.method === "POST" ? req.body : req.query;
-  if (!prompt)
-    return res.status(400).json({
-      error: "Prompt is required",
-    });
-  try {
-    const result = await new HyperGenerate().generate(prompt);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "hyper",
+  aliases: [],
+  description: "Hyper (sumber: compute.hyper.space)",
+  category: "ai",
+  example: "/api/ai/hyper?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/hyper",
+  async execute({ req, res }) {
+    const { prompt } = req.method === "POST" ? req.body : req.query;
+    if (!prompt)
+      return res.status(400).json({
+        error: "Prompt is required",
+      });
+    try {
+      const result = await new HyperGenerate().generate(prompt);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

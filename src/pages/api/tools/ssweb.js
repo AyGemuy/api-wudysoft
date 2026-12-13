@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class ScreenshotProvider {
   async fetchBuffer(url, options = {}) {
@@ -235,24 +233,32 @@ class ScreenshotService {
     throw new Error("Semua provider gagal.");
   }
 }
-async function handler(req, res) {
-  const { url, type: v = 2 } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "Paramenter url diperlukan",
-    });
-  }
-  const screenshotService = new ScreenshotService();
-  try {
-    const result = await screenshotService.screenshot(url, v);
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(result);
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      error: "Gagal mengambil gambar dari provider",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "ssweb",
+  aliases: [],
+  description: "Ssweb (sumber: webss.yasirweb.eu.org)",
+  category: "tools",
+  example: "/api/tools/ssweb?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  optional: ["v"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/ssweb",
+  async execute({ url, type: v = 2, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "Paramenter url diperlukan",
+      });
+    }
+    const screenshotService = new ScreenshotService();
+    try {
+      const result = await screenshotService.screenshot(url, v);
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(result);
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        error: "Gagal mengambil gambar dari provider",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const baseUrl = "https://iseehf-hf-llm-api.hf.space";
 const headers = {
@@ -59,8 +57,17 @@ async function chatCompletions({
     }
   }
 }
-async function handler(req, res) {
-  const {
+export default {
+  name: "iseehf",
+  aliases: [],
+  description: "Iseehf (sumber: iseehf-hf-llm-api.hf.space)",
+  category: "ai",
+  example: "/api/ai/iseehf",
+  required: [],
+  optional: ["action", "prompt", "model", "temperature", "top_p", "max_tokens", "use_cache", "stream"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/iseehf",
+  async execute({
     action = "chat",
     prompt = "Hello, who are you?",
     model = "gpt-3.5-turbo",
@@ -69,37 +76,38 @@ async function handler(req, res) {
     max_tokens = -1,
     use_cache = false,
     stream = false,
-  } = req.method === "GET" ? req.query : req.body;
-  try {
-    if (action === "chat") {
-      const result = await chatCompletions({
-        prompt: prompt,
-        model: model,
-        temperature: temperature,
-        top_p: top_p,
-        max_tokens: max_tokens,
-        use_cache: use_cache,
-        stream: stream,
-      });
-      return res.status(200).json({
-        result: result,
-      });
-    } else if (action === "models") {
-      const models = await getAvailableModels();
-      return res.status(200).json({
-        models: models,
-      });
-    } else {
-      return res.status(400).json({
-        error: "Invalid action parameter",
+    req,
+    res,
+  }) {
+    try {
+      if (action === "chat") {
+        const result = await chatCompletions({
+          prompt: prompt,
+          model: model,
+          temperature: temperature,
+          top_p: top_p,
+          max_tokens: max_tokens,
+          use_cache: use_cache,
+          stream: stream,
+        });
+        return res.status(200).json({
+          result: result,
+        });
+      } else if (action === "models") {
+        const models = await getAvailableModels();
+        return res.status(200).json({
+          models: models,
+        });
+      } else {
+        return res.status(400).json({
+          error: "Invalid action parameter",
+        });
+      }
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        error: error.message,
       });
     }
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

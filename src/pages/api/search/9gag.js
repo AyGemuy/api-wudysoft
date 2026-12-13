@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class NineGag {
@@ -31,22 +29,30 @@ class NineGag {
     }
   }
 }
-async function handler(req, res) {
-  const pageParser = new NineGag();
-  const { query, url } = req.query;
-  try {
-    return url
-      ? res.status(200).json(await pageParser.detail(url))
-      : query
-        ? res.status(200).json(await pageParser.search(query))
-        : res.status(400).json({
-            error: "Missing query or url parameter",
-          });
-  } catch (error) {
-    return res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "9gag",
+  aliases: [],
+  description: "9gag (sumber: api.allorigins.win)",
+  category: "search",
+  example: "/api/search/9gag",
+  required: [],
+  methods: ["GET"],
+  path: "/api/search/9gag",
+  async execute({ req, res }) {
+    const pageParser = new NineGag();
+    const { query, url } = req.query;
+    try {
+      return url
+        ? res.status(200).json(await pageParser.detail(url))
+        : query
+          ? res.status(200).json(await pageParser.search(query))
+          : res.status(400).json({
+              error: "Missing query or url parameter",
+            });
+    } catch (error) {
+      return res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

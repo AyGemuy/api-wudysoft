@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import https from "https";
 class MusicGenerator {
@@ -59,47 +57,56 @@ class MusicGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Paramenter 'action' wajib diisi.",
-    });
-  }
-  const api = new MusicGenerator();
-  try {
-    const validActions = ["generate", "status"];
-    if (!validActions.includes(action)) {
+export default {
+  name: "music-v31",
+  aliases: [],
+  description: "Music V31 (sumber: api.magicmusic.pro)",
+  category: "ai",
+  example: "/api/ai/music/v31?action=generate",
+  required: ["action"],
+  optional: ["prompt", "task_id"],
+  options: { action: ["generate", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/v31",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
       return res.status(400).json({
-        error: `Action tidak valid: ${action}. Action yang didukung: ${validActions.join(", ")}.`,
+        error: "Paramenter 'action' wajib diisi.",
       });
     }
-    let responseData;
-    switch (action) {
-      case "generate":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Paramenter 'prompt' wajib diisi.",
-          });
-        }
-        responseData = await api.generate(params);
-        break;
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "Paramenter 'task_id' wajib diisi.",
-          });
-        }
-        responseData = await api.status(params);
-        break;
+    const api = new MusicGenerator();
+    try {
+      const validActions = ["generate", "status"];
+      if (!validActions.includes(action)) {
+        return res.status(400).json({
+          error: `Action tidak valid: ${action}. Action yang didukung: ${validActions.join(", ")}.`,
+        });
+      }
+      let responseData;
+      switch (action) {
+        case "generate":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Paramenter 'prompt' wajib diisi.",
+            });
+          }
+          responseData = await api.generate(params);
+          break;
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "Paramenter 'task_id' wajib diisi.",
+            });
+          }
+          responseData = await api.status(params);
+          break;
+      }
+      return res.status(200).json(responseData);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
     }
-    return res.status(200).json(responseData);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

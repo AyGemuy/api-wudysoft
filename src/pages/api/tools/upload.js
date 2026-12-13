@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import crypto from "crypto";
 import FormData from "form-data";
 import { fileTypeFromBuffer } from "file-type";
@@ -1511,125 +1509,134 @@ const upload = multer({
   },
   storage: multer.memoryStorage(),
 });
-async function handler(req, res) {
-  if (!["GET", "POST"].includes(req.method)) {
-    return res.status(405).json({
-      error: `Metode ${req.method} tidak diizinkan`,
-    });
-  }
-  const uploader = new Uploader();
-  if (req.method === "GET") {
-    const availableHosts = Object.getOwnPropertyNames(Object.getPrototypeOf(uploader)).filter(
-      (fn) => typeof uploader[fn] === "function" && fn !== "constructor" && !fn.startsWith("_")
-    );
-    return res.status(200).json({
-      hosts: availableHosts,
-    });
-  }
-  try {
-    let buffer;
-    let fileName = "unknown_file";
-    let host;
-    const contentType = req.headers["content-type"] || "";
-    if (contentType.startsWith("multipart/form-data")) {
-      await new Promise((resolve, reject) => {
-        upload.single("file")(req, res, (err) => {
-          if (err) return reject(err);
-          resolve();
-        });
+export default {
+  name: "upload",
+  aliases: [],
+  description: "Upload (sumber: krakenfiles.com)",
+  category: "tools",
+  example: "/api/tools/upload",
+  required: [],
+  optional: ["host"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/upload",
+  async execute({ req, res }) {
+    if (!["GET", "POST"].includes(req.method)) {
+      return res.status(405).json({
+        error: `Metode ${req.method} tidak diizinkan`,
       });
-      if (!req.file) {
-        return res.status(400).json({
-          error: "Field 'file' kosong.",
-        });
-      }
-      buffer = req.file.buffer;
-      fileName = req.file.originalname;
-      host = req.body.host || req.query.host || "Poners";
-    } else {
-      let rawBody = "";
-      await new Promise((resolve, reject) => {
-        req.on("data", (chunk) => (rawBody += chunk.toString()));
-        req.on("end", resolve);
-        req.on("error", reject);
+    }
+    const uploader = new Uploader();
+    if (req.method === "GET") {
+      const availableHosts = Object.getOwnPropertyNames(Object.getPrototypeOf(uploader)).filter(
+        (fn) => typeof uploader[fn] === "function" && fn !== "constructor" && !fn.startsWith("_")
+      );
+      return res.status(200).json({
+        hosts: availableHosts,
       });
-      let parsed;
-      try {
-        parsed = JSON.parse(rawBody);
-      } catch {
-        return res.status(400).json({
-          error: "Gagal parsing JSON",
+    }
+    try {
+      let buffer;
+      let fileName = "unknown_file";
+      let host;
+      const contentType = req.headers["content-type"] || "";
+      if (contentType.startsWith("multipart/form-data")) {
+        await new Promise((resolve, reject) => {
+          upload.single("file")(req, res, (err) => {
+            if (err) return reject(err);
+            resolve();
+          });
         });
-      }
-      host = parsed?.host || req.query.host || "Tmpfiles";
-      const media = parsed?.file || parsed?.url;
-      const urlRegex = /^https?:\/\/[^\s]+$/;
-      const base64Regex = /^data:([a-zA-Z0-9/+.-]+);base64,(.+)$/;
-      if (!media) {
-        return res.status(400).json({
-          error: "Field file/url kosong",
-        });
-      }
-      if (urlRegex.test(media)) {
-        const { data } = await uploader._http.get(media, {
-          responseType: "arraybuffer",
-        });
-        buffer = Buffer.from(data);
-        fileName = media.split("/").pop().split("?")[0] || fileName;
-      } else if (base64Regex.test(media)) {
-        const [, mimeType, base64Data] = media.match(base64Regex);
-        buffer = Buffer.from(base64Data, "base64");
-        const ext = mimeType.split("/")[1];
-        fileName = `upload.${ext}`;
-      } else {
-        try {
-          buffer = Buffer.from(media, "base64");
-          fileName = "upload.bin";
-        } catch (e) {
+        if (!req.file) {
           return res.status(400).json({
-            error: "Input bukan URL atau base64 yang valid",
+            error: "Field 'file' kosong.",
           });
         }
+        buffer = req.file.buffer;
+        fileName = req.file.originalname;
+        host = req.body.host || req.query.host || "Poners";
+      } else {
+        let rawBody = "";
+        await new Promise((resolve, reject) => {
+          req.on("data", (chunk) => (rawBody += chunk.toString()));
+          req.on("end", resolve);
+          req.on("error", reject);
+        });
+        let parsed;
+        try {
+          parsed = JSON.parse(rawBody);
+        } catch {
+          return res.status(400).json({
+            error: "Gagal parsing JSON",
+          });
+        }
+        host = parsed?.host || req.query.host || "Tmpfiles";
+        const media = parsed?.file || parsed?.url;
+        const urlRegex = /^https?:\/\/[^\s]+$/;
+        const base64Regex = /^data:([a-zA-Z0-9/+.-]+);base64,(.+)$/;
+        if (!media) {
+          return res.status(400).json({
+            error: "Field file/url kosong",
+          });
+        }
+        if (urlRegex.test(media)) {
+          const { data } = await uploader._http.get(media, {
+            responseType: "arraybuffer",
+          });
+          buffer = Buffer.from(data);
+          fileName = media.split("/").pop().split("?")[0] || fileName;
+        } else if (base64Regex.test(media)) {
+          const [, mimeType, base64Data] = media.match(base64Regex);
+          buffer = Buffer.from(base64Data, "base64");
+          const ext = mimeType.split("/")[1];
+          fileName = `upload.${ext}`;
+        } else {
+          try {
+            buffer = Buffer.from(media, "base64");
+            fileName = "upload.bin";
+          } catch (e) {
+            return res.status(400).json({
+              error: "Input bukan URL atau base64 yang valid",
+            });
+          }
+        }
       }
-    }
-    if (!buffer) {
-      return res.status(400).json({
-        error: "Buffer kosong. Tidak dapat memproses file.",
+      if (!buffer) {
+        return res.status(400).json({
+          error: "Buffer kosong. Tidak dapat memproses file.",
+        });
+      }
+      const availableHosts = Object.getOwnPropertyNames(Object.getPrototypeOf(uploader)).filter(
+        (fn) => typeof uploader[fn] === "function" && fn !== "constructor" && !fn.startsWith("_")
+      );
+      if (!availableHosts.includes(host)) {
+        return res.status(400).json({
+          error: `Penyedia tidak valid. Gunakan salah satu: ${availableHosts.join(", ")}`,
+        });
+      }
+      console.log(`[Handler] Memproses unggahan ke ${host}...`);
+      const result = await uploader[host](buffer, fileName);
+      if (result && typeof result === "object" && result.status === false) {
+        return res.status(500).json({
+          error: `Gagal unggah ke ${host}: ${result.message}`,
+        });
+      }
+      const info = await uploader._getBufferInfo(buffer);
+      return res.status(200).json({
+        result: result,
+        name: fileName,
+        host: host,
+        ...info,
       });
-    }
-    const availableHosts = Object.getOwnPropertyNames(Object.getPrototypeOf(uploader)).filter(
-      (fn) => typeof uploader[fn] === "function" && fn !== "constructor" && !fn.startsWith("_")
-    );
-    if (!availableHosts.includes(host)) {
-      return res.status(400).json({
-        error: `Penyedia tidak valid. Gunakan salah satu: ${availableHosts.join(", ")}`,
-      });
-    }
-    console.log(`[Handler] Memproses unggahan ke ${host}...`);
-    const result = await uploader[host](buffer, fileName);
-    if (result && typeof result === "object" && result.status === false) {
+    } catch (err) {
+      console.error("[Handler] Terjadi kesalahan:", err.message);
+      if (err.message.includes("too large")) {
+        return res.status(413).json({
+          error: `Payload terlalu besar. Batas platform terlampaui. Pesan: ${err.message}`,
+        });
+      }
       return res.status(500).json({
-        error: `Gagal unggah ke ${host}: ${result.message}`,
+        error: `Kesalahan server: ${err.message}`,
       });
     }
-    const info = await uploader._getBufferInfo(buffer);
-    return res.status(200).json({
-      result: result,
-      name: fileName,
-      host: host,
-      ...info,
-    });
-  } catch (err) {
-    console.error("[Handler] Terjadi kesalahan:", err.message);
-    if (err.message.includes("too large")) {
-      return res.status(413).json({
-        error: `Payload terlalu besar. Batas platform terlampaui. Pesan: ${err.message}`,
-      });
-    }
-    return res.status(500).json({
-      error: `Kesalahan server: ${err.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

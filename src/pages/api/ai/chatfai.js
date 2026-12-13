@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class ChatfaiAPI {
   constructor(authToken) {
@@ -94,50 +92,58 @@ class ChatfaiAPI {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { action = "chat", prompt, cid: characterId, timeout, query } = req.method === "GET" ? req.query : req.body;
-    if (!action) {
-      return res.status(400).json({
-        error: "action diperlukan.",
-      });
-    }
-    const authToken =
-      "eyJhbGciOiJSUzI1NiIsImtpZCI6ImMwYTQwNGExYTc4ZmUzNGM5YTVhZGU5NTBhMjE2YzkwYjVkNjMwYjMiLCJ0eXAiOiJKV1QifQ.eyJwcm92aWRlcl9pZCI6ImFub255bW91cyIsImlzcyI6Imh0dHBzOi8vc2VjdXJldG9rZW4uZ29vZ2xlLmNvbS9jaGF0ZmFpLXNiIiwiYXVkIjoiY2hhdGZhaS1zYiIsImF1dGhfdGltZSI6MTczNTc1NjE0NywidXNlcl9pZCI6Inh3SFFtSk53aFRUWVE1T21JVzdDT0w4NlhYbTIiLCJzdWIiOiJ4d0hRbUpOd2hUVFlRNU9tSVc3Q09MODZYWG0yIiwiaWF0IjoxNzM1NzU2MTQ3LCJleHAiOjE3MzU3NTk3NDcsImZpcmViYXNlIjp7ImlkZW50aXRpZXMiOnt9LCJzaWduX2luX3Byb3ZpZGVyIjoiYW5vbnltb3VzIn19.V5VGzvRELxFWNbFVHvKtI1iLtJXd4CmZsQstTR3Lxg2L3IBK8DqpK6-4EdiGAcMxocCvhvas98sEqFpL7ZUkTJd17JUAohrjETZZ2y0ZdTdGAJAAli9Ntgs5EJwLXbMevcq6_ejhgu4Elv0UYT705mHaaaglb9W2A0Bf_1cQ0heFZ3LnyFjz1X2ngV69MlkmW4VpZwgg1kGWnpKkpn1deA0PRcNhKL5VvBoGsgLz9tjr51smOBSvjoWUHGKQH5jx87VJfVTmy5-AOZI9m73-lSr2CGdQg9VAiL57J_QjBPmprtc-_NZj4BCkJ-YIfmGp0raIhCGhVom5sCUB-5q5nQ";
-    if (!authToken) {
-      return res.status(500).json({
-        error: "CHATFAI_API_TOKEN tidak ditemukan dalam environment.",
-      });
-    }
-    const api = new ChatfaiAPI(authToken);
-    if (action === "search") {
-      if (!query) {
+export default {
+  name: "chatfai",
+  aliases: [],
+  description: "Chatfai (sumber: api.chatfai.com)",
+  category: "ai",
+  example: "/api/ai/chatfai",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/chatfai",
+  async execute({ req, res }) {
+    try {
+      const { action = "chat", prompt, cid: characterId, timeout, query } = req.method === "GET" ? req.query : req.body;
+      if (!action) {
         return res.status(400).json({
-          error: "query diperlukan untuk pencarian.",
+          error: "action diperlukan.",
         });
       }
-      const searchResults = await api.searchCharacters(query);
-      return res.status(200).json({
-        success: true,
-        results: searchResults,
+      const authToken =
+        "eyJhbGciOiJSUzI1NiIsImtpZCI6ImMwYTQwNGExYTc4ZmUzNGM5YTVhZGU5NTBhMjE2YzkwYjVkNjMwYjMiLCJ0eXAiOiJKV1QifQ.eyJwcm92aWRlcl9pZCI6ImFub255bW91cyIsImlzcyI6Imh0dHBzOi8vc2VjdXJldG9rZW4uZ29vZ2xlLmNvbS9jaGF0ZmFpLXNiIiwiYXVkIjoiY2hhdGZhaS1zYiIsImF1dGhfdGltZSI6MTczNTc1NjE0NywidXNlcl9pZCI6Inh3SFFtSk53aFRUWVE1T21JVzdDT0w4NlhYbTIiLCJzdWIiOiJ4d0hRbUpOd2hUVFlRNU9tSVc3Q09MODZYWG0yIiwiaWF0IjoxNzM1NzU2MTQ3LCJleHAiOjE3MzU3NTk3NDcsImZpcmViYXNlIjp7ImlkZW50aXRpZXMiOnt9LCJzaWduX2luX3Byb3ZpZGVyIjoiYW5vbnltb3VzIn19.V5VGzvRELxFWNbFVHvKtI1iLtJXd4CmZsQstTR3Lxg2L3IBK8DqpK6-4EdiGAcMxocCvhvas98sEqFpL7ZUkTJd17JUAohrjETZZ2y0ZdTdGAJAAli9Ntgs5EJwLXbMevcq6_ejhgu4Elv0UYT705mHaaaglb9W2A0Bf_1cQ0heFZ3LnyFjz1X2ngV69MlkmW4VpZwgg1kGWnpKkpn1deA0PRcNhKL5VvBoGsgLz9tjr51smOBSvjoWUHGKQH5jx87VJfVTmy5-AOZI9m73-lSr2CGdQg9VAiL57J_QjBPmprtc-_NZj4BCkJ-YIfmGp0raIhCGhVom5sCUB-5q5nQ";
+      if (!authToken) {
+        return res.status(500).json({
+          error: "CHATFAI_API_TOKEN tidak ditemukan dalam environment.",
+        });
+      }
+      const api = new ChatfaiAPI(authToken);
+      if (action === "search") {
+        if (!query) {
+          return res.status(400).json({
+            error: "query diperlukan untuk pencarian.",
+          });
+        }
+        const searchResults = await api.searchCharacters(query);
+        return res.status(200).json({
+          success: true,
+          results: searchResults,
+        });
+      }
+      if (action === "chat" && prompt) {
+        const latestMessage = await api.sendAndRetrieve(prompt, characterId || "zJRCoXBaX53HLo3FtuNb", timeout || 1e4);
+        return res.status(200).json({
+          success: true,
+          message: latestMessage,
+        });
+      }
+      return res.status(400).json({
+        error: "Aksi tidak dikenal.",
+      });
+    } catch (error) {
+      console.error("Error dalam handler:", error.message);
+      return res.status(500).json({
+        error: error.message,
       });
     }
-    if (action === "chat" && prompt) {
-      const latestMessage = await api.sendAndRetrieve(prompt, characterId || "zJRCoXBaX53HLo3FtuNb", timeout || 1e4);
-      return res.status(200).json({
-        success: true,
-        message: latestMessage,
-      });
-    }
-    return res.status(400).json({
-      error: "Aksi tidak dikenal.",
-    });
-  } catch (error) {
-    console.error("Error dalam handler:", error.message);
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

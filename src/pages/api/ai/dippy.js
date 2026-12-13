@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class DippyApi {
   constructor() {
@@ -300,40 +298,48 @@ class DippyApi {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { action, ...params } = req.method === "GET" ? req.query : req.body;
-    const dippy = new DippyApi();
-    switch (action) {
-      case "chat":
-        console.log("Menangani action chat dengan parameter:", params);
-        if (!params.prompt) {
+export default {
+  name: "dippy",
+  aliases: [],
+  description: "Dippy (sumber: jwtvtseywhwvubpbmlfu.supabase.co)",
+  category: "ai",
+  example: "/api/ai/dippy",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/dippy",
+  async execute({ req, res }) {
+    try {
+      const { action, ...params } = req.method === "GET" ? req.query : req.body;
+      const dippy = new DippyApi();
+      switch (action) {
+        case "chat":
+          console.log("Menangani action chat dengan parameter:", params);
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt diperlukan untuk action chat.",
+            });
+          }
+          const chatResult = await dippy.chat(params);
+          return res.status(200).json(chatResult);
+        case "search":
+          console.log("Menangani action search dengan parameter:", params);
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Query diperlukan untuk action search.",
+            });
+          }
+          const searchResult = await dippy.search(params);
+          return res.status(200).json(searchResult);
+        default:
           return res.status(400).json({
-            error: "Prompt diperlukan untuk action chat.",
+            error: "action tidak valid. action yang tersedia: 'chat', 'search'.",
           });
-        }
-        const chatResult = await dippy.chat(params);
-        return res.status(200).json(chatResult);
-      case "search":
-        console.log("Menangani action search dengan parameter:", params);
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Query diperlukan untuk action search.",
-          });
-        }
-        const searchResult = await dippy.search(params);
-        return res.status(200).json(searchResult);
-      default:
-        return res.status(400).json({
-          error: "action tidak valid. action yang tersedia: 'chat', 'search'.",
-        });
+      }
+    } catch (error) {
+      console.error("Error dalam rute API:", error.message);
+      return res.status(500).json({
+        error: `Kesalahan Server Internal: ${error.message}`,
+      });
     }
-  } catch (error) {
-    console.error("Error dalam rute API:", error.message);
-    return res.status(500).json({
-      error: `Kesalahan Server Internal: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

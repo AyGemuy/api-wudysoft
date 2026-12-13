@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { wrapper } from "axios-cookiejar-support";
 import { CookieJar } from "tough-cookie";
@@ -99,18 +97,27 @@ class APIDL {
     };
   }
 }
-async function handler(req, res) {
-  const downloader = new APIDL();
-  const { url, format = "mp4", quality = "720" } = req.method === "GET" ? req.query : req.body;
-  try {
-    const result = await downloader.download(url, format, quality);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
-  }
-}
+export default {
+  name: "youtube-v17",
+  aliases: [],
+  description: "Youtube V17 (sumber: apidl.net)",
+  category: "download",
+  example: "/api/download/youtube/v17",
+  required: [],
+  optional: ["url", "format", "quality"],
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/v17",
+  async execute({ url, format = "mp4", quality = "720", req, res }) {
+    const downloader = new APIDL();
 
-export default lg.wrap(rl.limit(handler));
+    try {
+      const result = await downloader.download(url, format, quality);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(400).json({
+        success: false,
+        error: error.message,
+      });
+    }
+  },
+};

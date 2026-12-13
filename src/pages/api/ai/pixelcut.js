@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 const BASE_URL = "https://api2.pixelcut.app";
@@ -169,37 +167,44 @@ class PixelcutAPI {
     throw new Error("Input tidak valid: gunakan URL, base64, atau Buffer");
   }
 }
-async function handler(req, res) {
-  const { mode, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!mode) {
-    return res.status(400).json({
-      error: 'Parameter "mode" wajib diisi',
-      available_modes: SUPPORTED_MODES,
-    });
-  }
-  if (!SUPPORTED_MODES.includes(mode)) {
-    return res.status(400).json({
-      error: `Mode "${mode}" tidak didukung`,
-      available_modes: SUPPORTED_MODES,
-    });
-  }
-  try {
-    const api = new PixelcutAPI();
-    const result = await api.generate({
-      mode: mode,
-      ...params,
-    });
-    if (result.json) {
-      return res.status(200).json(result.json);
+export default {
+  name: "pixelcut",
+  aliases: [],
+  description: "Pixelcut (sumber: api2.pixelcut.app)",
+  category: "ai",
+  example: "/api/ai/pixelcut?mode=test",
+  required: ["mode"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/pixelcut",
+  async execute({ mode, req, res, ...params }) {
+    if (!mode) {
+      return res.status(400).json({
+        error: 'Parameter "mode" wajib diisi',
+        available_modes: SUPPORTED_MODES,
+      });
     }
-    res.setHeader("Content-Type", result.contentType);
-    return res.status(200).send(result.buffer);
-  } catch (error) {
-    return res.status(400).json({
-      error: error.message,
-      available_modes: SUPPORTED_MODES,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!SUPPORTED_MODES.includes(mode)) {
+      return res.status(400).json({
+        error: `Mode "${mode}" tidak didukung`,
+        available_modes: SUPPORTED_MODES,
+      });
+    }
+    try {
+      const api = new PixelcutAPI();
+      const result = await api.generate({
+        mode: mode,
+        ...params,
+      });
+      if (result.json) {
+        return res.status(200).json(result.json);
+      }
+      res.setHeader("Content-Type", result.contentType);
+      return res.status(200).send(result.buffer);
+    } catch (error) {
+      return res.status(400).json({
+        error: error.message,
+        available_modes: SUPPORTED_MODES,
+      });
+    }
+  },
+};

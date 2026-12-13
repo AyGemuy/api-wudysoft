@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class CriblAIClient {
   constructor(apiKey) {
@@ -30,35 +28,45 @@ class CriblAIClient {
     }
   }
 }
-async function handler(req, res) {
-  const {
+export default {
+  name: "cribl",
+  aliases: [],
+  description: "Cribl (sumber: ai.cribl.cloud)",
+  category: "ai",
+  example: "/api/ai/cribl",
+  required: [],
+  optional: ["prompt", "messages", "apiKey", "type"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/cribl",
+  async execute({
     prompt = "halo",
     messages,
     apiKey = "c4e80f46-c905-40c2-8ae7-eea9816f9bd0",
     type = "generic_logged_out",
-  } = req.method === "GET" ? req.query : req.body;
-  const client = new CriblAIClient(apiKey);
-  try {
-    const messagePayload = messages
-      ? JSON.parse(messages)
-      : [
-          {
-            role: "user",
-            content: prompt,
-            type: type,
-          },
-        ];
-    const response = await client.sendMessage(messagePayload);
-    return res.status(200).json({
-      success: true,
-      data: response,
-    });
-  } catch {
-    res.status(500).json({
-      success: false,
-      error: "Terjadi kesalahan",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    req,
+    res,
+  }) {
+    const client = new CriblAIClient(apiKey);
+    try {
+      const messagePayload = messages
+        ? JSON.parse(messages)
+        : [
+            {
+              role: "user",
+              content: prompt,
+              type: type,
+            },
+          ];
+      const response = await client.sendMessage(messagePayload);
+      return res.status(200).json({
+        success: true,
+        data: response,
+      });
+    } catch {
+      res.status(500).json({
+        success: false,
+        error: "Terjadi kesalahan",
+      });
+    }
+  },
+};

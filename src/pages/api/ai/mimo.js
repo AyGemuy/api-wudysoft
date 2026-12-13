@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 const ENCRYPTION_KEY = Buffer.from("@sk=Rigel5729%2-diordnA", "utf-8");
@@ -501,69 +499,78 @@ class MimoClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["chat", "models"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: [
-          "/?action=chat&prompt=Halo+siapa+kamu&model=xiaomi/mimo-v2.5-pro",
-          "/?action=chat&prompt=Jelaskan+gambar+ini&image=https://example.com/foto.jpg",
-          "/?action=models",
-        ],
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: "${action}". Pilihan: ${validActions.join(", ")}`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new MimoClient();
-  try {
-    switch (action) {
-      case "models": {
-        const data = await api.models({
-          mode: params.mode || "chat",
-        });
-        return res.status(200).json(data);
-      }
-      case "chat": {
-        if (!params.prompt && (!params.messages || params.messages.length === 0)) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' atau 'messages' wajib diisi untuk action 'chat'.",
-          });
-        }
-        const data = await api.chat({
-          prompt: params.prompt,
-          messages: params.messages,
-          model: params.model,
-          image: params.image,
-          systemPrompt: params.systemPrompt,
-          ...params,
-        });
-        if (data.status) {
-          return res.status(200).json(data);
-        } else {
-          return res.status(400).json(data);
-        }
-      }
+export default {
+  name: "mimo",
+  aliases: [],
+  description: "Mimo (sumber: aiv1.clemy.top)",
+  category: "ai",
+  example: "/api/ai/mimo?action=models",
+  required: ["action"],
+  optional: ["mode", "prompt", "messages", "model", "image", "systemPrompt"],
+  options: { action: ["models", "chat"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/mimo",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["chat", "models"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: [
+            "/?action=chat&prompt=Halo+siapa+kamu&model=xiaomi/mimo-v2.5-pro",
+            "/?action=chat&prompt=Jelaskan+gambar+ini&image=https://example.com/foto.jpg",
+            "/?action=models",
+          ],
+        },
+      });
     }
-  } catch (error) {
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: "${action}". Pilihan: ${validActions.join(", ")}`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new MimoClient();
+    try {
+      switch (action) {
+        case "models": {
+          const data = await api.models({
+            mode: params.mode || "chat",
+          });
+          return res.status(200).json(data);
+        }
+        case "chat": {
+          if (!params.prompt && (!params.messages || params.messages.length === 0)) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' atau 'messages' wajib diisi untuk action 'chat'.",
+            });
+          }
+          const data = await api.chat({
+            prompt: params.prompt,
+            messages: params.messages,
+            model: params.model,
+            image: params.image,
+            systemPrompt: params.systemPrompt,
+            ...params,
+          });
+          if (data.status) {
+            return res.status(200).json(data);
+          } else {
+            return res.status(400).json(data);
+          }
+        }
+      }
+    } catch (error) {
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

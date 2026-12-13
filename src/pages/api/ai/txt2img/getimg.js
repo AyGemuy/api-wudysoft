@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 class GetImg {
   constructor() {
     this.modelsCache = [];
@@ -70,52 +68,60 @@ class GetImg {
     return response.json();
   }
 }
-async function handler(req, res) {
-  const { action, ...query } = req.method === "GET" ? req.query : req.body;
-  const getImg = new GetImg();
-  try {
-    if (action === "model") {
-      const models = await getImg.models();
-      return res.status(200).json(models);
-    }
-    if (action === "create") {
-      const {
-        model,
-        prompt,
-        random = false,
-        ratio = "512,512",
-        fix = false,
-        quality = 1,
-        steps = 25,
-        gscale = 9,
-        nprompt = "Disfigured, cartoon, blurry, nude",
-      } = query;
-      if (!model) {
-        return res.status(400).json({
-          error: "model is required",
-        });
+export default {
+  name: "txt2img-getimg",
+  aliases: [],
+  description: "Txt2img Getimg (sumber: getimg.ai)",
+  category: "ai",
+  example: "/api/ai/txt2img/getimg",
+  required: [],
+  optional: ["action"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/getimg",
+  async execute({ action, req, res, ...query }) {
+    const getImg = new GetImg();
+    try {
+      if (action === "model") {
+        const models = await getImg.models();
+        return res.status(200).json(models);
       }
-      const result = await getImg.create({
-        model: parseInt(model, 10),
-        prompt: prompt,
-        random: random === "true",
-        ratio: ratio,
-        fix: fix === "true",
-        quality: parseInt(quality, 10),
-        steps: parseInt(steps, 10),
-        gscale: parseInt(gscale, 10),
-        nprompt: nprompt,
+      if (action === "create") {
+        const {
+          model,
+          prompt,
+          random = false,
+          ratio = "512,512",
+          fix = false,
+          quality = 1,
+          steps = 25,
+          gscale = 9,
+          nprompt = "Disfigured, cartoon, blurry, nude",
+        } = query;
+        if (!model) {
+          return res.status(400).json({
+            error: "model is required",
+          });
+        }
+        const result = await getImg.create({
+          model: parseInt(model, 10),
+          prompt: prompt,
+          random: random === "true",
+          ratio: ratio,
+          fix: fix === "true",
+          quality: parseInt(quality, 10),
+          steps: parseInt(steps, 10),
+          gscale: parseInt(gscale, 10),
+          nprompt: nprompt,
+        });
+        return res.status(200).json(result);
+      }
+      return res.status(400).json({
+        error: "Invalid action",
       });
-      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
     }
-    return res.status(400).json({
-      error: "Invalid action",
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

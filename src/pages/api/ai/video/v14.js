@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { CookieJar } from "tough-cookie";
@@ -293,44 +291,53 @@ class AxiosClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required.",
-    });
-  }
-  const client = new AxiosClient();
-  try {
-    let response;
-    switch (action) {
-      case "create":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt is required for create.",
-          });
-        }
-        const txt2vid_task = await client.create(params);
-        return res.status(200).json(txt2vid_task);
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "task_id is required for status.",
-          });
-        }
-        response = await client.status(params);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Supported actions are 'create', and 'status'.`,
-        });
+export default {
+  name: "video-v14",
+  aliases: [],
+  description: "Video V14 (sumber: sisif.ai)",
+  category: "ai",
+  example: "/api/ai/video/v14?action=create",
+  required: ["action"],
+  optional: ["prompt", "task_id"],
+  options: { action: ["create", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/video/v14",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action is required.",
+      });
     }
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const client = new AxiosClient();
+    try {
+      let response;
+      switch (action) {
+        case "create":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt is required for create.",
+            });
+          }
+          const txt2vid_task = await client.create(params);
+          return res.status(200).json(txt2vid_task);
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "task_id is required for status.",
+            });
+          }
+          response = await client.status(params);
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Supported actions are 'create', and 'status'.`,
+          });
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

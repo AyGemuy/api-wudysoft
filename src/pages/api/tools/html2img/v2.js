@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class HtmlToImg {
   constructor() {
@@ -87,24 +85,32 @@ class HtmlToImg {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    if (!params.html) {
-      return res.status(400).json({
-        error: "Missing 'html' parameter",
+export default {
+  name: "html2img-v2",
+  aliases: [],
+  description: "Html2img V2 (sumber: page2images.com)",
+  category: "tools",
+  example: "/api/tools/html2img/v2",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/tools/html2img/v2",
+  async execute({ req, res }) {
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      if (!params.html) {
+        return res.status(400).json({
+          error: "Missing 'html' parameter",
+        });
+      }
+      const converter = new HtmlToImg();
+      const result = await converter.execute_run(params);
+      return res.status(200).json({
+        url: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
       });
     }
-    const converter = new HtmlToImg();
-    const result = await converter.execute_run(params);
-    return res.status(200).json({
-      url: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

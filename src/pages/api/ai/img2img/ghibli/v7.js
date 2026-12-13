@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 import SpoofHead from "@/lib/spoof-head";
 class PhotoStyleLab {
   constructor() {
@@ -79,22 +77,29 @@ class PhotoStyleLab {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.imageUrl) {
-    return res.status(400).json({
-      error: "imageUrl is required",
-    });
-  }
-  const ghibliImage = new PhotoStyleLab();
-  try {
-    const data = await ghibliImage.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    return res.status(500).json({
-      error: "Error during image processing",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "img2img-ghibli-v7",
+  aliases: [],
+  description: "Img2img Ghibli V7 (sumber: photostylelab.com)",
+  category: "ai",
+  example: "/api/ai/img2img/ghibli/v7?imageUrl=https%3A%2F%2Fexample.com",
+  required: ["imageUrl"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/img2img/ghibli/v7",
+  async execute({ req, res, ...params }) {
+    if (!params.imageUrl) {
+      return res.status(400).json({
+        error: "imageUrl is required",
+      });
+    }
+    const ghibliImage = new PhotoStyleLab();
+    try {
+      const data = await ghibliImage.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      return res.status(500).json({
+        error: "Error during image processing",
+      });
+    }
+  },
+};

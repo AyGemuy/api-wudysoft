@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class Anhmoe {
@@ -122,17 +120,24 @@ class Anhmoe {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  try {
-    const anh = new Anhmoe();
-    const response = await anh.search(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "image-anh",
+  aliases: [],
+  description: "Image Anh (sumber: anh.moe)",
+  category: "random",
+  example: "/api/random/image/anh",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/random/image/anh",
+  async execute({ req, res, ...params }) {
+    try {
+      const anh = new Anhmoe();
+      const response = await anh.search(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

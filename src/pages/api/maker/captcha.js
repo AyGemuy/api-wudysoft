@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class ImageGenerator {
@@ -55,23 +53,32 @@ class ImageGenerator {
     return await this.fetchImage(url, code);
   }
 }
-async function handler(req, res) {
-  const generator = new ImageGenerator();
-  const { text, version = "1" } = req.method === "GET" ? req.query : req.body;
-  if (!text) {
-    return res.status(400).json({
-      error: "text parameter is required",
-    });
-  }
-  const imageResponse = await generator.generateImage(version, text);
-  if (imageResponse.buffer) {
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(imageResponse.buffer);
-  } else {
-    res.status(500).json({
-      error: "Failed to generate captcha",
-    });
-  }
-}
+export default {
+  name: "captcha",
+  aliases: [],
+  description: "Captcha (sumber: dummyimage.com)",
+  category: "maker",
+  example: "/api/maker/captcha?text=halo",
+  required: ["text"],
+  optional: ["version"],
+  methods: ["GET", "POST"],
+  path: "/api/maker/captcha",
+  async execute({ text, version = "1", req, res }) {
+    const generator = new ImageGenerator();
 
-export default lg.wrap(rl.limit(handler));
+    if (!text) {
+      return res.status(400).json({
+        error: "text parameter is required",
+      });
+    }
+    const imageResponse = await generator.generateImage(version, text);
+    if (imageResponse.buffer) {
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(imageResponse.buffer);
+    } else {
+      res.status(500).json({
+        error: "Failed to generate captcha",
+      });
+    }
+  },
+};

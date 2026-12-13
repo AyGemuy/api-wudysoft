@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Grok {
   constructor() {
@@ -82,23 +80,30 @@ class Grok {
     throw new Error("Format gambar tidak didukung");
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.messages) {
-    return res.status(400).json({
-      error: "Parameter 'messages' diperlukan",
-    });
-  }
-  const api = new Grok();
-  try {
-    const data = await api.chat(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "grackle",
+  aliases: [],
+  description: "Grackle (sumber: api.x.ai)",
+  category: "ai",
+  example: "/api/ai/grackle?messages=halo",
+  required: ["messages"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/grackle",
+  async execute({ req, res, ...params }) {
+    if (!params.messages) {
+      return res.status(400).json({
+        error: "Parameter 'messages' diperlukan",
+      });
+    }
+    const api = new Grok();
+    try {
+      const data = await api.chat(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

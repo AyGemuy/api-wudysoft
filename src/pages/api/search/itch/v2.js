@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 class Itch {
   async search(query) {
@@ -109,34 +107,42 @@ class Itch {
     }
   }
 }
-async function handler(req, res) {
-  const { method } = req;
-  const query = method === "GET" ? req.query : req.body;
-  try {
-    const { action, query: search, url: link } = query;
-    const itch = new Itch();
-    let result;
-    if (method === "GET") {
-      if (action === "search" && search) {
-        result = await itch.search(search);
-      } else if (action === "detail" && link) {
-        result = await itch.detail(link);
+export default {
+  name: "itch-v2",
+  aliases: [],
+  description: "Itch V2 (sumber: itch.io)",
+  category: "search",
+  example: "/api/search/itch/v2",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/search/itch/v2",
+  async execute({ req, res }) {
+    const { method } = req;
+    const query = method === "GET" ? req.query : req.body;
+    try {
+      const { action, query: search, url: link } = query;
+      const itch = new Itch();
+      let result;
+      if (method === "GET") {
+        if (action === "search" && search) {
+          result = await itch.search(search);
+        } else if (action === "detail" && link) {
+          result = await itch.detail(link);
+        } else {
+          return res.status(400).json({
+            error: "Invalid action or missing parameters",
+          });
+        }
+        return res.status(200).json(result);
       } else {
-        return res.status(400).json({
-          error: "Invalid action or missing parameters",
+        res.status(405).json({
+          error: "Method Not Allowed",
         });
       }
-      return res.status(200).json(result);
-    } else {
-      res.status(405).json({
-        error: "Method Not Allowed",
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
     }
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

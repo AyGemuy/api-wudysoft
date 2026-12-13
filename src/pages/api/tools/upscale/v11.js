@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import WebSocket from "ws";
 class PixnovaAI {
@@ -94,28 +92,36 @@ class PixnovaAI {
     return Math.random().toString(36).substring(2, 15);
   }
 }
-async function handler(req, res) {
-  const { url, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!url)
-    return res.status(400).json({
-      error: 'Paramenter "url" diperlukan',
-    });
-  try {
-    const pixnova = new PixnovaAI();
-    const payload = {
-      scale: parseFloat(params.scale) || 2,
-      request_from: parseInt(params.request_from) || 2,
-      ...params,
-    };
-    const resultUrl = await pixnova.processImage(url, payload);
-    return res.status(200).json({
-      result: resultUrl,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "upscale-v11",
+  aliases: [],
+  description: "Upscale V11 (sumber: pixnova.ai)",
+  category: "tools",
+  example: "/api/tools/upscale/v11?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  optional: ["scale", "request_from"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/upscale/v11",
+  async execute({ url, req, res, ...params }) {
+    if (!url)
+      return res.status(400).json({
+        error: 'Paramenter "url" diperlukan',
+      });
+    try {
+      const pixnova = new PixnovaAI();
+      const payload = {
+        scale: parseFloat(params.scale) || 2,
+        request_from: parseInt(params.request_from) || 2,
+        ...params,
+      };
+      const resultUrl = await pixnova.processImage(url, payload);
+      return res.status(200).json({
+        result: resultUrl,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const KITSU_URI = "https://kitsu.io/api/edge/";
 const fetchKitsuData = async (url) => {
@@ -15,55 +13,77 @@ const fetchKitsuData = async (url) => {
     throw new Error(error.response?.data?.errors || error.message);
   }
 };
-async function handler(req, res) {
-  const { action, query = "", offset = "0" } = req.method === "GET" ? req.query : req.body;
-  let url = "";
-  switch (action) {
-    case "searchAnime":
-      url = `${KITSU_URI}anime?filter[text]=${query}&page[offset]=${offset}`;
-      break;
-    case "listAnime":
-      url = `${KITSU_URI}anime?page[limit]=10&page[offset]=${offset}`;
-      break;
-    case "searchManga":
-      url = `${KITSU_URI}manga?filter[text]=${query}&page[offset]=${offset}`;
-      break;
-    case "listManga":
-      url = `${KITSU_URI}manga?page[limit]=10&page[offset]=${offset}`;
-      break;
-    case "searchDrama":
-      url = `${KITSU_URI}drama?filter[text]=${query}&page[offset]=${offset}`;
-      break;
-    case "listDrama":
-      url = `${KITSU_URI}drama?page[limit]=10&page[offset]=${offset}`;
-      break;
-    case "listUsers":
-      url = `${KITSU_URI}users?page[limit]=10&page[offset]=${offset}`;
-      break;
-    case "getUser":
-      url = `${KITSU_URI}users?filter[slug]=${query}`;
-      break;
-    case "listGenres":
-      url = `${KITSU_URI}genres?page[limit]=10&page[offset]=${offset}`;
-      break;
-    case "findCharacter":
-      url = `${KITSU_URI}characters?filter[name]=${query}&page[limit]=10&page[offset]=${offset}`;
-      break;
-    default:
-      return res.status(400).json({
-        error: "Invalid action parameter",
+export default {
+  name: "kitsu",
+  aliases: [],
+  description: "Kitsu (sumber: kitsu.io)",
+  category: "anime",
+  example: "/api/anime/kitsu",
+  required: [],
+  optional: ["action", "query", "offset"],
+  options: {
+    action: [
+      "searchAnime",
+      "listAnime",
+      "searchManga",
+      "listManga",
+      "searchDrama",
+      "listDrama",
+      "listUsers",
+      "getUser",
+      "listGenres",
+      "findCharacter",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/anime/kitsu",
+  async execute({ action, query = "", offset = "0", req, res }) {
+    let url = "";
+    switch (action) {
+      case "searchAnime":
+        url = `${KITSU_URI}anime?filter[text]=${query}&page[offset]=${offset}`;
+        break;
+      case "listAnime":
+        url = `${KITSU_URI}anime?page[limit]=10&page[offset]=${offset}`;
+        break;
+      case "searchManga":
+        url = `${KITSU_URI}manga?filter[text]=${query}&page[offset]=${offset}`;
+        break;
+      case "listManga":
+        url = `${KITSU_URI}manga?page[limit]=10&page[offset]=${offset}`;
+        break;
+      case "searchDrama":
+        url = `${KITSU_URI}drama?filter[text]=${query}&page[offset]=${offset}`;
+        break;
+      case "listDrama":
+        url = `${KITSU_URI}drama?page[limit]=10&page[offset]=${offset}`;
+        break;
+      case "listUsers":
+        url = `${KITSU_URI}users?page[limit]=10&page[offset]=${offset}`;
+        break;
+      case "getUser":
+        url = `${KITSU_URI}users?filter[slug]=${query}`;
+        break;
+      case "listGenres":
+        url = `${KITSU_URI}genres?page[limit]=10&page[offset]=${offset}`;
+        break;
+      case "findCharacter":
+        url = `${KITSU_URI}characters?filter[name]=${query}&page[limit]=10&page[offset]=${offset}`;
+        break;
+      default:
+        return res.status(400).json({
+          error: "Invalid action parameter",
+        });
+    }
+    try {
+      const data = await fetchKitsuData(url);
+      return res.status(200).json({
+        data: data,
       });
-  }
-  try {
-    const data = await fetchKitsuData(url);
-    return res.status(200).json({
-      data: data,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

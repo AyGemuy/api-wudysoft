@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class YouTubeDownloader {
@@ -79,21 +77,29 @@ class YouTubeDownloader {
     };
   }
 }
-async function handler(req, res) {
-  try {
-    const { url } = req.method === "GET" ? req.query : req.body;
-    if (!url)
-      return res.status(400).json({
-        error: "Invalid YouTube URL",
+export default {
+  name: "youtube-v23",
+  aliases: [],
+  description: "Youtube V23 (sumber: vidswatch.com)",
+  category: "download",
+  example: "/api/download/youtube/v23",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/v23",
+  async execute({ req, res }) {
+    try {
+      const { url } = req.method === "GET" ? req.query : req.body;
+      if (!url)
+        return res.status(400).json({
+          error: "Invalid YouTube URL",
+        });
+      const downloader = new YouTubeDownloader();
+      const data = await downloader.fetchDownloadLinks(url);
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
-    const downloader = new YouTubeDownloader();
-    const data = await downloader.fetchDownloadLinks(url);
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    }
+  },
+};

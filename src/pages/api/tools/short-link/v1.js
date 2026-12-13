@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 class ShortLink {
   async tinyurl(url) {
     try {
@@ -334,16 +332,24 @@ const shortlink = async (url, index) => {
   const shortLink = new ShortLink();
   return await shortLink.gen(url, index);
 };
-async function handler(req, res) {
-  const { url, type } = req.method === "GET" ? req.query : req.body;
-  if (!(url || type))
-    return res.status(400).json({
-      message: "No url, type provided",
+export default {
+  name: "short-link-v1",
+  aliases: [],
+  description: "Short Link V1 (sumber: tinyurl.com)",
+  category: "tools",
+  example: "/api/tools/short-link/v1",
+  required: [],
+  optional: ["url", "type"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/short-link/v1",
+  async execute({ url, type, req, res }) {
+    if (!(url || type))
+      return res.status(400).json({
+        message: "No url, type provided",
+      });
+    const result = await shortlink(url, type);
+    return res.status(200).json({
+      result: result,
     });
-  const result = await shortlink(url, type);
-  return res.status(200).json({
-    result: result,
-  });
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

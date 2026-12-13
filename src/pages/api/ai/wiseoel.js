@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import FormData from "form-data";
@@ -351,80 +349,89 @@ class WiseoelClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["template", "generate"];
-  if (!action) {
-    return res.status(400).json({
-      success: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          template: "/?action=template&isSelfie=false",
-          generate: {
-            endpoint: "/?action=generate",
-            method: "POST",
-            body: {
-              mode: "ai-style",
-              image: "URL_ATAU_BASE64_GAMBAR_WAJIB",
-              effect: "4921",
-              prompt: "Kucing lucu, 3D render",
+export default {
+  name: "wiseoel",
+  aliases: [],
+  description: "Wiseoel (sumber: cpi.wiseoel.com)",
+  category: "ai",
+  example: "/api/ai/wiseoel?action=template",
+  required: ["action"],
+  optional: ["image"],
+  options: { action: ["template", "generate"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/wiseoel",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["template", "generate"];
+    if (!action) {
+      return res.status(400).json({
+        success: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            template: "/?action=template&isSelfie=false",
+            generate: {
+              endpoint: "/?action=generate",
+              method: "POST",
+              body: {
+                mode: "ai-style",
+                image: "URL_ATAU_BASE64_GAMBAR_WAJIB",
+                effect: "4921",
+                prompt: "Kucing lucu, 3D render",
+              },
             },
           },
         },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      success: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new WiseoelClient();
-  try {
-    let response;
-    console.log(`[Next.js API] Executing action: '${action}'`);
-    switch (action) {
-      case "template":
-        response = await api.template(params);
-        break;
-      case "generate":
-        if (!params.image) {
-          return res.status(400).json({
-            success: false,
-            error: "Parameter 'image' wajib diisi untuk memproses gambar.",
-          });
-        }
-        response = await api.generate(params);
-        break;
-      default:
-        return res.status(400).json({
-          success: false,
-          error: "Aksi tidak dikenali oleh sistem API.",
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
-        success: false,
-        error: "Koneksi ke server hulu API gagal atau data kosong.",
       });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on action '${action}':`, error);
-    return res.status(500).json({
-      success: false,
-      message: "Terjadi kesalahan sistem internal pada API Next.js.",
-      error: error.message || "Unknown Error Exception",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        success: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new WiseoelClient();
+    try {
+      let response;
+      console.log(`[Next.js API] Executing action: '${action}'`);
+      switch (action) {
+        case "template":
+          response = await api.template(params);
+          break;
+        case "generate":
+          if (!params.image) {
+            return res.status(400).json({
+              success: false,
+              error: "Parameter 'image' wajib diisi untuk memproses gambar.",
+            });
+          }
+          response = await api.generate(params);
+          break;
+        default:
+          return res.status(400).json({
+            success: false,
+            error: "Aksi tidak dikenali oleh sistem API.",
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          success: false,
+          error: "Koneksi ke server hulu API gagal atau data kosong.",
+        });
+      }
+      return res.status(200).json({
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on action '${action}':`, error);
+      return res.status(500).json({
+        success: false,
+        message: "Terjadi kesalahan sistem internal pada API Next.js.",
+        error: error.message || "Unknown Error Exception",
+      });
+    }
+  },
+};

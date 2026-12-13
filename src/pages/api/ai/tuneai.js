@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 const url = "https://chat.tune.app/api/chat/completions";
 const headers = {
   Authorization: "tune-b4042fc3-b3ae-4b05-a24e-b26dc3b2c0241708053579",
@@ -52,16 +50,24 @@ async function TuneAi(query, profile = "AI", model = "tune-gpt-4o-mini") {
     throw new Error("Failed to fetch data from TuneAi.");
   }
 }
-async function handler(req, res) {
-  const { prompt, profile, model } = req.method === "GET" ? req.query : req.body;
-  if (!(prompt || profile || model))
-    return res.status(400).json({
-      message: "No prompt, profile, model provided",
+export default {
+  name: "tuneai",
+  aliases: [],
+  description: "Tuneai (sumber: chat.tune.app)",
+  category: "ai",
+  example: "/api/ai/tuneai",
+  required: [],
+  optional: ["prompt", "profile", "model"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/tuneai",
+  async execute({ prompt, profile, model, req, res }) {
+    if (!(prompt || profile || model))
+      return res.status(400).json({
+        message: "No prompt, profile, model provided",
+      });
+    const result = await TuneAi(prompt, profile, model);
+    return res.status(200).json({
+      result: typeof result === "object" ? result : result,
     });
-  const result = await TuneAi(prompt, profile, model);
-  return res.status(200).json({
-    result: typeof result === "object" ? result : result,
-  });
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

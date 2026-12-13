@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cf from "@/config/api";
 import axios from "axios";
 import crypto from "crypto";
@@ -1029,182 +1027,194 @@ class PalumaClient {
     }
   }
 }
-async function handler(req, res) {
-  const raw_input =
-    req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
-  const { action, ...params } = raw_input || {};
-  const valid_actions = ["feed", "search", "chat", "glimp", "init"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: valid_actions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          init: "/?action=init (Inisialisasi akun & state baru)",
-          feed: "/?action=feed&mode=all&gender=all&limit=20",
-          search: "/?action=search&query=luca&page=1&per_page=20",
-          chat: "/?action=chat&slug=luca&prompt=Halo (POST: { prompt, messages, media, slug, state })",
-          glimp: "/?action=glimp&slug=luca&width=512 (POST: { conversation_id, character_id, slug, width, state })",
-        },
-      },
-    });
-  }
-  if (!valid_actions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: valid_actions,
-    });
-  }
-  const api = new PalumaClient();
-  try {
-    let response;
-    switch (action) {
-      case "init": {
-        const sess = await api.mk(params?.state);
-        if (!sess?.ok) {
-          return res.status(502).json({
-            status: false,
-            action: action,
-            error: sess?.error_message || "Gagal menginisialisasi sesi Paluma.",
-            result: {
-              error_message: sess?.error_message || "init_failed",
-              error_detail: sess?.error_detail || null,
-            },
-            state: api.enc(sess?.state || {}),
-          });
-        }
-        response = {
-          status: true,
-          result: {
-            user_id: sess?.state?.user_id || "",
-            username: sess?.state?.username || "",
-            email: sess?.state?.email || "",
-            expires_at: sess?.state?.expires_at || 0,
-            message: "Sesi berhasil diinisialisasi.",
-          },
-          state: api.enc(sess?.state || {}),
-        };
-        break;
-      }
-      case "feed": {
-        if (params?.limit !== undefined && (Number.isNaN(Number(params.limit)) || Number(params.limit) < 1)) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'limit' harus berupa angka >= 1.",
-          });
-        }
-        response = await api.feed({
-          state: params?.state,
-          ...params,
-        });
-        break;
-      }
-      case "search": {
-        const query_val = String(params?.query ?? params?.q ?? "").trim();
-        if (!query_val) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi string non-kosong.",
-          });
-        }
-        response = await api.search({
-          state: params?.state,
-          query: query_val,
-          ...params,
-        });
-        break;
-      }
-      case "chat": {
-        let parsed_messages = params?.messages;
-        if (typeof parsed_messages === "string" && parsed_messages.trim().startsWith("[")) {
-          try {
-            parsed_messages = JSON.parse(parsed_messages);
-          } catch (_) {}
-        }
-        let parsed_media = params?.media;
-        if (typeof parsed_media === "string" && parsed_media.trim().startsWith("[")) {
-          try {
-            parsed_media = JSON.parse(parsed_media);
-          } catch (_) {}
-        }
-        const has_prompt = typeof params?.prompt === "string" && params.prompt.trim() !== "";
-        const has_messages = Array.isArray(parsed_messages)
-          ? parsed_messages.length > 0
-          : Boolean(parsed_messages && String(parsed_messages).trim() !== "");
-        const has_media = Array.isArray(parsed_media) ? parsed_media.length > 0 : Boolean(parsed_media);
-        if (!has_prompt && !has_messages && !has_media) {
-          return res.status(400).json({
-            status: false,
-            error: "Minimal salah satu dari 'prompt', 'messages', atau 'media' wajib diisi.",
-          });
-        }
-        response = await api.chat({
-          ...params,
-          state: params?.state,
-          prompt: params?.prompt,
-          messages: parsed_messages,
-          media: parsed_media,
-        });
-        break;
-      }
-      case "glimp": {
-        const decoded_state = api.dec(params?.state);
-        const has_target = Boolean(
-          params?.conversation_id ||
-          params?.character_id ||
-          params?.slug ||
-          decoded_state?.conversation_id ||
-          decoded_state?.character_id
-        );
-        if (!has_target) {
-          return res.status(400).json({
-            status: false,
-            error:
-              "Parameter 'conversation_id', 'character_id', 'slug', atau 'state' dengan conversation/character aktif wajib diisi.",
-          });
-        }
-        if (params?.width !== undefined && (Number.isNaN(Number(params.width)) || Number(params.width) < 1)) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'width' harus berupa angka >= 1.",
-          });
-        }
-        response = await api.glimp({
-          state: params?.state,
-          ...params,
-        });
-        break;
-      }
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response || !response.status) {
-      return res.status(502).json({
+export default {
+  name: "paluma",
+  aliases: [],
+  description: "Paluma (sumber: api.palumachat.com)",
+  category: "ai",
+  example: "/api/ai/paluma?action=init",
+  required: ["action"],
+  options: { action: ["init", "feed", "search", "chat"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/paluma",
+  async execute({ req, res }) {
+    const raw_input =
+      req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
+    const { action, ...params } = raw_input || {};
+    const valid_actions = ["feed", "search", "chat", "glimp", "init"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action: action,
-        error:
-          response?.result?.error_message || response?.result?.error || "Gagal memproses permintaan ke server target.",
-        result: response?.result || null,
-        state: response?.state || null,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: valid_actions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            init: "/?action=init (Inisialisasi akun & state baru)",
+            feed: "/?action=feed&mode=all&gender=all&limit=20",
+            search: "/?action=search&query=luca&page=1&per_page=20",
+            chat: "/?action=chat&slug=luca&prompt=Halo (POST: { prompt, messages, media, slug, state })",
+            glimp: "/?action=glimp&slug=luca&width=512 (POST: { conversation_id, character_id, slug, width, state })",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-export default lg.wrap(rl.limit(handler));
+    if (!valid_actions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: valid_actions,
+      });
+    }
+    const api = new PalumaClient();
+    try {
+      let response;
+      switch (action) {
+        case "init": {
+          const sess = await api.mk(params?.state);
+          if (!sess?.ok) {
+            return res.status(502).json({
+              status: false,
+              action: action,
+              error: sess?.error_message || "Gagal menginisialisasi sesi Paluma.",
+              result: {
+                error_message: sess?.error_message || "init_failed",
+                error_detail: sess?.error_detail || null,
+              },
+              state: api.enc(sess?.state || {}),
+            });
+          }
+          response = {
+            status: true,
+            result: {
+              user_id: sess?.state?.user_id || "",
+              username: sess?.state?.username || "",
+              email: sess?.state?.email || "",
+              expires_at: sess?.state?.expires_at || 0,
+              message: "Sesi berhasil diinisialisasi.",
+            },
+            state: api.enc(sess?.state || {}),
+          };
+          break;
+        }
+        case "feed": {
+          if (params?.limit !== undefined && (Number.isNaN(Number(params.limit)) || Number(params.limit) < 1)) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'limit' harus berupa angka >= 1.",
+            });
+          }
+          response = await api.feed({
+            state: params?.state,
+            ...params,
+          });
+          break;
+        }
+        case "search": {
+          const query_val = String(params?.query ?? params?.q ?? "").trim();
+          if (!query_val) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi string non-kosong.",
+            });
+          }
+          response = await api.search({
+            state: params?.state,
+            query: query_val,
+            ...params,
+          });
+          break;
+        }
+        case "chat": {
+          let parsed_messages = params?.messages;
+          if (typeof parsed_messages === "string" && parsed_messages.trim().startsWith("[")) {
+            try {
+              parsed_messages = JSON.parse(parsed_messages);
+            } catch (_) {}
+          }
+          let parsed_media = params?.media;
+          if (typeof parsed_media === "string" && parsed_media.trim().startsWith("[")) {
+            try {
+              parsed_media = JSON.parse(parsed_media);
+            } catch (_) {}
+          }
+          const has_prompt = typeof params?.prompt === "string" && params.prompt.trim() !== "";
+          const has_messages = Array.isArray(parsed_messages)
+            ? parsed_messages.length > 0
+            : Boolean(parsed_messages && String(parsed_messages).trim() !== "");
+          const has_media = Array.isArray(parsed_media) ? parsed_media.length > 0 : Boolean(parsed_media);
+          if (!has_prompt && !has_messages && !has_media) {
+            return res.status(400).json({
+              status: false,
+              error: "Minimal salah satu dari 'prompt', 'messages', atau 'media' wajib diisi.",
+            });
+          }
+          response = await api.chat({
+            ...params,
+            state: params?.state,
+            prompt: params?.prompt,
+            messages: parsed_messages,
+            media: parsed_media,
+          });
+          break;
+        }
+        case "glimp": {
+          const decoded_state = api.dec(params?.state);
+          const has_target = Boolean(
+            params?.conversation_id ||
+            params?.character_id ||
+            params?.slug ||
+            decoded_state?.conversation_id ||
+            decoded_state?.character_id
+          );
+          if (!has_target) {
+            return res.status(400).json({
+              status: false,
+              error:
+                "Parameter 'conversation_id', 'character_id', 'slug', atau 'state' dengan conversation/character aktif wajib diisi.",
+            });
+          }
+          if (params?.width !== undefined && (Number.isNaN(Number(params.width)) || Number(params.width) < 1)) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'width' harus berupa angka >= 1.",
+            });
+          }
+          response = await api.glimp({
+            state: params?.state,
+            ...params,
+          });
+          break;
+        }
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response || !response.status) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error:
+            response?.result?.error_message ||
+            response?.result?.error ||
+            "Gagal memproses permintaan ke server target.",
+          result: response?.result || null,
+          state: response?.state || null,
+        });
+      }
+      return res.status(200).json({
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

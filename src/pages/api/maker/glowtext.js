@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { parseStringPromise } from "xml2js";
 class GlowText {
@@ -201,19 +199,27 @@ class GlowText {
     }
   }
 }
-async function handler(req, res) {
-  const { effect = "sweetheart", text = "Hello" } = req.method === "GET" ? req.query : req.body;
-  const glowText = new GlowText();
-  const result = await glowText.create(effect, text);
-  if (result) {
-    return res.status(200).json({
-      url: result,
-    });
-  } else {
-    res.status(500).json({
-      error: "Failed to create glow text",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "glowtext",
+  aliases: [],
+  description: "Glowtext (sumber: glowtxt.com)",
+  category: "maker",
+  example: "/api/maker/glowtext",
+  required: [],
+  optional: ["effect", "text"],
+  methods: ["GET", "POST"],
+  path: "/api/maker/glowtext",
+  async execute({ effect = "sweetheart", text = "Hello", req, res }) {
+    const glowText = new GlowText();
+    const result = await glowText.create(effect, text);
+    if (result) {
+      return res.status(200).json({
+        url: result,
+      });
+    } else {
+      res.status(500).json({
+        error: "Failed to create glow text",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class ZonaKomik {
@@ -237,56 +235,65 @@ class ZonaKomik {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-    });
-  }
-  const api = new ZonaKomik();
-  try {
-    let response;
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "detail":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Parameter 'id' wajib diisi untuk action 'detail'.",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      case "chapter":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Parameter 'id' wajib diisi untuk action 'chapter'.",
-          });
-        }
-        response = await api.chapter(params);
-        break;
-      case "home":
-        response = await api.home(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'home', 'search', 'detail', dan 'chapter'.`,
-        });
+export default {
+  name: "baca-komik-v4",
+  aliases: [],
+  description: "Baca Komik V4 (sumber: zonakomik.web.id)",
+  category: "anime",
+  example: "/api/anime/baca-komik/v4?action=search",
+  required: ["action"],
+  optional: ["query", "id"],
+  options: { action: ["search", "detail", "chapter", "home"] },
+  methods: ["GET", "POST"],
+  path: "/api/anime/baca-komik/v4",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new ZonaKomik();
+    try {
+      let response;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "detail":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Parameter 'id' wajib diisi untuk action 'detail'.",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        case "chapter":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Parameter 'id' wajib diisi untuk action 'chapter'.",
+            });
+          }
+          response = await api.chapter(params);
+          break;
+        case "home":
+          response = await api.home(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'home', 'search', 'detail', dan 'chapter'.`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

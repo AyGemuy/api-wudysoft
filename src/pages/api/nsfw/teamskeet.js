@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
 import * as cheerio from "cheerio";
@@ -74,41 +72,50 @@ class TeamSkeet {
     return null;
   }
 }
-async function handler(req, res) {
-  const { action, query, url } = req.method === "GET" ? req.query : req.body;
-  if (!action)
-    return res.status(400).json({
-      error: "Action is required",
-    });
-  try {
-    const downloader = new TeamSkeet();
-    let result;
-    switch (action) {
-      case "search":
-        if (!query)
+export default {
+  name: "teamskeet",
+  aliases: [],
+  description: "Teamskeet (sumber: teamskeet.com)",
+  category: "nsfw",
+  example: "/api/nsfw/teamskeet?action=search",
+  required: ["action"],
+  optional: ["query", "url"],
+  options: { action: ["search", "detail"] },
+  methods: ["GET", "POST"],
+  path: "/api/nsfw/teamskeet",
+  async execute({ action, query, url, req, res }) {
+    if (!action)
+      return res.status(400).json({
+        error: "Action is required",
+      });
+    try {
+      const downloader = new TeamSkeet();
+      let result;
+      switch (action) {
+        case "search":
+          if (!query)
+            return res.status(400).json({
+              error: "Query is required for search",
+            });
+          result = await downloader.search(query);
+          break;
+        case "detail":
+          if (!url)
+            return res.status(400).json({
+              error: "URL is required for detail",
+            });
+          result = await downloader.detail(url);
+          break;
+        default:
           return res.status(400).json({
-            error: "Query is required for search",
+            error: `Invalid action: ${action}`,
           });
-        result = await downloader.search(query);
-        break;
-      case "detail":
-        if (!url)
-          return res.status(400).json({
-            error: "URL is required for detail",
-          });
-        result = await downloader.detail(url);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}`,
-        });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

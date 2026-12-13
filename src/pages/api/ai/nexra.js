@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 class Arya {
   constructor(baseURL = "https://nexra.aryahcr.cc") {
     this.baseURL = baseURL;
@@ -180,75 +178,100 @@ class Arya {
     });
   }
 }
-async function handler(req, res) {
-  const { action } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing 'action' query parameter",
-    });
-  }
-  const arya = new Arya();
-  const { prompt, model, assistant, user, text, source, target, style, modelA, modelB } =
-    req.method === "GET" ? req.query : req.body;
-  try {
-    let result;
-    switch (action) {
-      case "stablediffusion15":
-        result = await arya.stablediffusion15(prompt, model);
-        break;
-      case "stablediffusion21":
-        result = await arya.stablediffusion21(prompt, model);
-        break;
-      case "stablediffusionXL":
-        result = await arya.stablediffusionXL(prompt, model, style);
-        break;
-      case "pixartA":
-        result = await arya.pixartA(prompt, model, style);
-        break;
-      case "pixartLcm":
-        result = await arya.pixartLcm(prompt, model);
-        break;
-      case "dalle":
-        result = await arya.dalle(prompt, model);
-        break;
-      case "dalleMini":
-        result = await arya.dalleMini(prompt, model);
-        break;
-      case "prodia":
-        result = await arya.prodia(prompt, modelA, modelB);
-        break;
-      case "prodiaStablediffusion":
-        result = await arya.prodiaStablediffusion(prompt, modelA, modelB);
-        break;
-      case "prodiaStablediffusionXL":
-        result = await arya.prodiaStablediffusionXL(prompt, modelA, modelB);
-        break;
-      case "emi":
-        result = await arya.emi(prompt, model);
-        break;
-      case "chatGPT":
-        result = await arya.chatGPT(assistant, user, prompt, model);
-        break;
-      case "chatComplements":
-        result = await arya.chatComplements(assistant, user, model, style);
-        break;
-      case "translate":
-        result = await arya.translate(text, source, target);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}`,
-        });
+export default {
+  name: "nexra",
+  aliases: [],
+  description: "Nexra (sumber: nexra.aryahcr.cc)",
+  category: "ai",
+  example: "/api/ai/nexra?action=stablediffusion15",
+  required: ["action"],
+  options: {
+    action: [
+      "stablediffusion15",
+      "stablediffusion21",
+      "stablediffusionXL",
+      "pixartA",
+      "pixartLcm",
+      "dalle",
+      "dalleMini",
+      "prodia",
+      "prodiaStablediffusion",
+      "prodiaStablediffusionXL",
+      "emi",
+      "chatGPT",
+      "chatComplements",
+      "translate",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/ai/nexra",
+  async execute({ action, req, res }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing 'action' query parameter",
+      });
     }
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    console.error("Error in handler:", error);
-    res.status(500).json({
-      error: "Server error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const arya = new Arya();
+    const { prompt, model, assistant, user, text, source, target, style, modelA, modelB } =
+      req.method === "GET" ? req.query : req.body;
+    try {
+      let result;
+      switch (action) {
+        case "stablediffusion15":
+          result = await arya.stablediffusion15(prompt, model);
+          break;
+        case "stablediffusion21":
+          result = await arya.stablediffusion21(prompt, model);
+          break;
+        case "stablediffusionXL":
+          result = await arya.stablediffusionXL(prompt, model, style);
+          break;
+        case "pixartA":
+          result = await arya.pixartA(prompt, model, style);
+          break;
+        case "pixartLcm":
+          result = await arya.pixartLcm(prompt, model);
+          break;
+        case "dalle":
+          result = await arya.dalle(prompt, model);
+          break;
+        case "dalleMini":
+          result = await arya.dalleMini(prompt, model);
+          break;
+        case "prodia":
+          result = await arya.prodia(prompt, modelA, modelB);
+          break;
+        case "prodiaStablediffusion":
+          result = await arya.prodiaStablediffusion(prompt, modelA, modelB);
+          break;
+        case "prodiaStablediffusionXL":
+          result = await arya.prodiaStablediffusionXL(prompt, modelA, modelB);
+          break;
+        case "emi":
+          result = await arya.emi(prompt, model);
+          break;
+        case "chatGPT":
+          result = await arya.chatGPT(assistant, user, prompt, model);
+          break;
+        case "chatComplements":
+          result = await arya.chatComplements(assistant, user, model, style);
+          break;
+        case "translate":
+          result = await arya.translate(text, source, target);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}`,
+          });
+      }
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      console.error("Error in handler:", error);
+      res.status(500).json({
+        error: "Server error",
+      });
+    }
+  },
+};

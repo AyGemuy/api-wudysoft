@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Quotly {
   constructor() {
@@ -51,60 +49,68 @@ class Quotly {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const data = req.method === "GET" ? req.query : req.body;
-    const text = "Hello World";
-    const username = "Alι_Aryαɴ";
-    const avatar = "https://telegra.ph/file/59952c903fdfb10b752b3.jpg";
-    const formattedData = {
-      type: data.type || "quote",
-      format: data.format || "png",
-      backgroundColor: data.backgroundColor || "#FFFFFF",
-      width: data.width || 512,
-      height: data.height || 768,
-      scale: data.scale || 2,
-      messages: [
-        {
-          entities: [],
-          avatar: data.avatar || true,
-          from: {
-            id: data.id || 1,
-            name: data.username || username,
-            photo: {
-              url: data.photo || avatar,
+export default {
+  name: "qc",
+  aliases: [],
+  description: "Qc (sumber: quotly.netorare.codes)",
+  category: "maker",
+  example: "/api/maker/qc",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/maker/qc",
+  async execute({ req, res }) {
+    try {
+      const data = req.method === "GET" ? req.query : req.body;
+      const text = "Hello World";
+      const username = "Alι_Aryαɴ";
+      const avatar = "https://telegra.ph/file/59952c903fdfb10b752b3.jpg";
+      const formattedData = {
+        type: data.type || "quote",
+        format: data.format || "png",
+        backgroundColor: data.backgroundColor || "#FFFFFF",
+        width: data.width || 512,
+        height: data.height || 768,
+        scale: data.scale || 2,
+        messages: [
+          {
+            entities: [],
+            avatar: data.avatar || true,
+            from: {
+              id: data.id || 1,
+              name: data.username || username,
+              photo: {
+                url: data.photo || avatar,
+              },
             },
+            text: data.text || text,
+            replyMessage: data.reply
+              ? {
+                  id: data.replyId || 1,
+                  name: data.replyUsername || username,
+                  photo: {
+                    url: data.replyPhoto || avatar,
+                  },
+                  text: data.replyText || text,
+                }
+              : {},
           },
-          text: data.text || text,
-          replyMessage: data.reply
-            ? {
-                id: data.replyId || 1,
-                name: data.replyUsername || username,
-                photo: {
-                  url: data.replyPhoto || avatar,
-                },
-                text: data.replyText || text,
-              }
-            : {},
-        },
-      ],
-    };
-    const quotly = new Quotly();
-    const imageBuffer = await quotly.generateQuote(req.method === "POST" ? data : formattedData);
-    if (imageBuffer) {
-      res.setHeader("Content-Type", "image/png");
-      return res.status(200).send(imageBuffer);
-    } else {
+        ],
+      };
+      const quotly = new Quotly();
+      const imageBuffer = await quotly.generateQuote(req.method === "POST" ? data : formattedData);
+      if (imageBuffer) {
+        res.setHeader("Content-Type", "image/png");
+        return res.status(200).send(imageBuffer);
+      } else {
+        res.status(500).json({
+          error: "Failed to generate quote image",
+        });
+      }
+    } catch (error) {
+      console.error("Handler Error:", error.message);
       res.status(500).json({
-        error: "Failed to generate quote image",
+        error: error.message,
       });
     }
-  } catch (error) {
-    console.error("Handler Error:", error.message);
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

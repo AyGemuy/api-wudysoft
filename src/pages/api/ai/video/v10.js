@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 class AiLabs {
@@ -216,52 +214,61 @@ class AiLabs {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required.",
-    });
-  }
-  const aiLabs = new AiLabs();
-  try {
-    let response;
-    switch (action) {
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt is required for txt2img.",
-          });
-        }
-        const txt2img_task = await aiLabs.txt2img(params);
-        return res.status(200).json(txt2img_task);
-      case "txt2vid":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt is required for txt2vid.",
-          });
-        }
-        const txt2vid_task = await aiLabs.txt2vid(params);
-        return res.status(200).json(txt2vid_task);
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "task_id is required for status.",
-          });
-        }
-        response = await aiLabs.status(params);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Supported actions are 'txt2img', 'txt2vid', and 'status'.`,
-        });
+export default {
+  name: "video-v10",
+  aliases: [],
+  description: "Video V10 (sumber: text2video.aritek.app)",
+  category: "ai",
+  example: "/api/ai/video/v10?action=txt2img",
+  required: ["action"],
+  optional: ["prompt", "task_id"],
+  options: { action: ["txt2img", "txt2vid", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/video/v10",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action is required.",
+      });
     }
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const aiLabs = new AiLabs();
+    try {
+      let response;
+      switch (action) {
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt is required for txt2img.",
+            });
+          }
+          const txt2img_task = await aiLabs.txt2img(params);
+          return res.status(200).json(txt2img_task);
+        case "txt2vid":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt is required for txt2vid.",
+            });
+          }
+          const txt2vid_task = await aiLabs.txt2vid(params);
+          return res.status(200).json(txt2vid_task);
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "task_id is required for status.",
+            });
+          }
+          response = await aiLabs.status(params);
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Supported actions are 'txt2img', 'txt2vid', and 'status'.`,
+          });
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import SpoofHead from "@/lib/spoof-head";
@@ -118,50 +116,59 @@ class VozartApi {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action (create or status) is required.",
-    });
-  }
-  const generator = new VozartApi();
-  try {
-    switch (action) {
-      case "create":
-        if (!params.lyrics) {
-          return res.status(400).json({
-            error: "lyrics is required for 'create' action.",
-          });
-        }
-        const createResponse = await generator.create(params);
-        return res.status(200).json(createResponse);
-      case "lyrics":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "prompt is required for 'lyrics' action.",
-          });
-        }
-        const lyricsResponse = await generator.lyrics(params);
-        return res.status(200).json(lyricsResponse);
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "task_id is required for 'status' action.",
-          });
-        }
-        const statusResponse = await generator.status(params);
-        return res.status(200).json(statusResponse);
-      default:
-        return res.status(400).json({
-          error: "Invalid action. Supported actions are 'create' and 'status'.",
-        });
+export default {
+  name: "music-v16",
+  aliases: [],
+  description: "Music V16 (sumber: vozart.ai)",
+  category: "ai",
+  example: "/api/ai/music/v16?action=create",
+  required: ["action"],
+  optional: ["lyrics", "prompt", "task_id"],
+  options: { action: ["create", "lyrics", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/music/v16",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action (create or status) is required.",
+      });
     }
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const generator = new VozartApi();
+    try {
+      switch (action) {
+        case "create":
+          if (!params.lyrics) {
+            return res.status(400).json({
+              error: "lyrics is required for 'create' action.",
+            });
+          }
+          const createResponse = await generator.create(params);
+          return res.status(200).json(createResponse);
+        case "lyrics":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "prompt is required for 'lyrics' action.",
+            });
+          }
+          const lyricsResponse = await generator.lyrics(params);
+          return res.status(200).json(lyricsResponse);
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "task_id is required for 'status' action.",
+            });
+          }
+          const statusResponse = await generator.status(params);
+          return res.status(200).json(statusResponse);
+        default:
+          return res.status(400).json({
+            error: "Invalid action. Supported actions are 'create' and 'status'.",
+          });
+      }
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

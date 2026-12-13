@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 import crypto from "crypto";
 class OpenLTranslate {
   constructor() {
@@ -84,31 +82,40 @@ class OpenLTranslate {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const openL = new OpenLTranslate();
-  try {
-    let result;
-    switch (action) {
-      case "text":
-        if (!params.text) throw new Error("Text is required.");
-        result = await openL.textToBraille(params);
-        break;
-      case "image":
-        if (!params.url) throw new Error("Image URL is required.");
-        result = await openL.imageToBraille(params);
-        break;
-      default:
-        throw new Error("Invalid action.");
+export default {
+  name: "braille-v2",
+  aliases: [],
+  description: "Braille V2 (sumber: api.openl.io)",
+  category: "tools",
+  example: "/api/tools/braille/v2",
+  required: [],
+  optional: ["action", "text", "url"],
+  options: { action: ["text", "image"] },
+  methods: ["GET", "POST"],
+  path: "/api/tools/braille/v2",
+  async execute({ action, req, res, ...params }) {
+    const openL = new OpenLTranslate();
+    try {
+      let result;
+      switch (action) {
+        case "text":
+          if (!params.text) throw new Error("Text is required.");
+          result = await openL.textToBraille(params);
+          break;
+        case "image":
+          if (!params.url) throw new Error("Image URL is required.");
+          result = await openL.imageToBraille(params);
+          break;
+        default:
+          throw new Error("Invalid action.");
+      }
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      res.status(400).json({
+        error: error.message,
+      });
     }
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    res.status(400).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

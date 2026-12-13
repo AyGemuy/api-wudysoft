@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as log_ from "@/server/log";
 import axios from "axios";
 import CryptoJS from "crypto-js";
 const API_KEY = "rtbEmoZco90ivweeskCcdjRk9Pda5UgxIoixlzSLJzpzuEnaQL8nnDpKLqrt";
@@ -234,46 +232,54 @@ class ChatEvo {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      supportedActions: ["models", "generate"],
-    });
-  }
-  const api = new ChatEvo();
-  try {
-    let response;
-    switch (action) {
-      case "models":
-        response = await api.models(params);
-        return res.status(200).json(response);
-      case "generate":
-        if (!params?.prompt) {
+export default {
+  name: "chatevo",
+  aliases: [],
+  description: "Chatevo (sumber: api.chatevo.app)",
+  category: "ai",
+  example: "/api/ai/chatevo?action=models",
+  required: ["action"],
+  options: { action: ["models", "generate"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/chatevo",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        supportedActions: ["models", "generate"],
+      });
+    }
+    const api = new ChatEvo();
+    try {
+      let response;
+      switch (action) {
+        case "models":
+          response = await api.models(params);
+          return res.status(200).json(response);
+        case "generate":
+          if (!params?.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'generate'.",
+            });
+          }
+          response = await api.generate(params);
+          return res.status(200).json(response);
+        default:
           return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'generate'.",
+            error: `Action tidak valid: ${action}`,
+            supportedActions: ["models", "generate"],
           });
-        }
-        response = await api.generate(params);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-          supportedActions: ["models", "generate"],
-        });
+      }
+    } catch (error) {
+      console.error(`[FATAL] Action '${action}' error:`, error?.message);
+      if (error?.response?.data) {
+        console.error("API Response:", error.response.data);
+      }
+      return res.status(500).json({
+        success: false,
+        error: error?.message || "Terjadi kesalahan internal pada server.",
+        action: action,
+      });
     }
-  } catch (error) {
-    console.error(`[FATAL] Action '${action}' error:`, error?.message);
-    if (error?.response?.data) {
-      console.error("API Response:", error.response.data);
-    }
-    return res.status(500).json({
-      success: false,
-      error: error?.message || "Terjadi kesalahan internal pada server.",
-      action: action,
-    });
-  }
-}
-
-export default log_.wrap(rl.limit(handler));
+  },
+};

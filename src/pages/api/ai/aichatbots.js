@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { wrapper } from "axios-cookiejar-support";
 import { CookieJar } from "tough-cookie";
@@ -99,27 +97,35 @@ class ApiClient {
     return await this.submitChat(session_id, sessionResponse.restNonce, chatMessages);
   }
 }
-async function handler(req, res) {
-  const { prompt, session_id, messages } = req.method === "GET" ? req.query : req.body;
-  if (!prompt && !messages) {
-    return res.status(400).json({
-      error: "Input prompt or messages is required.",
-    });
-  }
-  const client = new ApiClient();
-  try {
-    const response = await client.chat({
-      prompt: prompt ? prompt : null,
-      session_id: session_id,
-      messages: messages ? messages : prompt ? null : undefined,
-    });
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error("Error in chat API:", error.message);
-    res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "aichatbots",
+  aliases: [],
+  description: "Aichatbots (sumber: aichatbots.one)",
+  category: "ai",
+  example: "/api/ai/aichatbots",
+  required: [],
+  optional: ["prompt", "session_id", "messages"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/aichatbots",
+  async execute({ prompt, session_id, messages, req, res }) {
+    if (!prompt && !messages) {
+      return res.status(400).json({
+        error: "Input prompt or messages is required.",
+      });
+    }
+    const client = new ApiClient();
+    try {
+      const response = await client.chat({
+        prompt: prompt ? prompt : null,
+        session_id: session_id,
+        messages: messages ? messages : prompt ? null : undefined,
+      });
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error("Error in chat API:", error.message);
+      res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

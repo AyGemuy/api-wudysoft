@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class TRWBypass {
   constructor() {
@@ -50,24 +48,31 @@ class TRWBypass {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.url) {
-    return res.status(400).json({
-      success: false,
-      error: "Parameter 'url' diperlukan",
-    });
-  }
-  const api = new TRWBypass();
-  try {
-    const data = await api.solve(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      error: error.message || "Terjadi kesalahan saat memproses URL",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "web-bypass-v5",
+  aliases: [],
+  description: "Web Bypass V5 (sumber: trw.lat)",
+  category: "tools",
+  example: "/api/tools/web/bypass/v5?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/web/bypass/v5",
+  async execute({ req, res, ...params }) {
+    if (!params.url) {
+      return res.status(400).json({
+        success: false,
+        error: "Parameter 'url' diperlukan",
+      });
+    }
+    const api = new TRWBypass();
+    try {
+      const data = await api.solve(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        error: error.message || "Terjadi kesalahan saat memproses URL",
+      });
+    }
+  },
+};

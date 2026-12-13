@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import SpoofHead from "@/lib/spoof-head";
 class PixelArtGenerator {
@@ -127,52 +125,61 @@ class PixelArtGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required.",
-    });
-  }
-  const pixelArt = new PixelArtGenerator();
-  try {
-    let response;
-    switch (action) {
-      case "img2img":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: "imageUrl are required for img2img.",
-          });
-        }
-        response = await pixelArt.img2img(params);
-        return res.status(200).json(response);
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt is required for txt2img.",
-          });
-        }
-        response = await pixelArt.txt2img(params);
-        return res.status(200).json(response);
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "task_id is required for status.",
-          });
-        }
-        response = await pixelArt.status(params);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Supported actions are 'img2img', 'txt2img', and 'status'.`,
-        });
+export default {
+  name: "pixel-art",
+  aliases: [],
+  description: "Pixel Art (sumber: pixelartgenerator.app)",
+  category: "ai",
+  example: "/api/ai/pixel-art?action=img2img",
+  required: ["action"],
+  optional: ["imageUrl", "prompt", "task_id"],
+  options: { action: ["img2img", "txt2img", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/pixel-art",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action is required.",
+      });
     }
-  } catch (error) {
-    console.error("API Error:", error);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const pixelArt = new PixelArtGenerator();
+    try {
+      let response;
+      switch (action) {
+        case "img2img":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: "imageUrl are required for img2img.",
+            });
+          }
+          response = await pixelArt.img2img(params);
+          return res.status(200).json(response);
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt is required for txt2img.",
+            });
+          }
+          response = await pixelArt.txt2img(params);
+          return res.status(200).json(response);
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "task_id is required for status.",
+            });
+          }
+          response = await pixelArt.status(params);
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Supported actions are 'img2img', 'txt2img', and 'status'.`,
+          });
+      }
+    } catch (error) {
+      console.error("API Error:", error);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

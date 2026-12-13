@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import CryptoJS from "crypto-js";
 class Tiqu {
@@ -88,21 +86,28 @@ class Tiqu {
     }
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      status: false,
-      error: "URL parameter is required.",
-    });
-  }
-  const tiquInstance = new Tiqu();
-  const result = await tiquInstance.download(url);
-  if (result.status) {
-    return res.status(200).json(result);
-  } else {
-    return res.status(400).json(result);
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "all-v5",
+  aliases: [],
+  description: "All V5 (sumber: wapi.tiqu.cc)",
+  category: "download",
+  example: "/api/download/all/v5?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/all/v5",
+  async execute({ url, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        status: false,
+        error: "URL parameter is required.",
+      });
+    }
+    const tiquInstance = new Tiqu();
+    const result = await tiquInstance.download(url);
+    if (result.status) {
+      return res.status(200).json(result);
+    } else {
+      return res.status(400).json(result);
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class YtMp3 {
   constructor() {
@@ -114,24 +112,32 @@ class YtMp3 {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
   }
 }
-async function handler(req, res) {
-  try {
-    const { url, format } = req.method === "GET" ? req.query : req.body;
-    if (!url)
-      return res.status(400).json({
-        error: "Invalid YouTube URL",
+export default {
+  name: "youtube-v33",
+  aliases: [],
+  description: "Youtube V33 (sumber: ytmp3.mobi)",
+  category: "download",
+  example: "/api/download/youtube/v33",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/v33",
+  async execute({ req, res }) {
+    try {
+      const { url, format } = req.method === "GET" ? req.query : req.body;
+      if (!url)
+        return res.status(400).json({
+          error: "Invalid YouTube URL",
+        });
+      const ytConverter = new YtMp3();
+      const result = await ytConverter.convert(url, format);
+      return res.status(200).json({
+        result: result,
       });
-    const ytConverter = new YtMp3();
-    const result = await ytConverter.convert(url, format);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

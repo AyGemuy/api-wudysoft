@@ -1,10 +1,11 @@
-import spec from "@/generated/openapi.json";
+import * as oa from "@/lib/openapi";
 import * as cfg from "@/config/api";
 
 /**
- * GET /api/openapi → dokumen OpenAPI 3 (dibuat otomatis oleh scripts/openapi-gen.mjs
- * saat `dev`/`build`, tidak lagi bergantung pada request ke domain produksi).
- * Bisa diimpor langsung ke Postman, Insomnia, atau Swagger UI.
+ * GET /api/openapi                  → seluruh dokumen OpenAPI 3
+ * GET /api/openapi?category=ai       → hanya satu kategori (jauh lebih kecil)
+ * GET /api/openapi?categories=1      → daftar kategori + jumlah endpoint
+ * Dibuat otomatis dari metadata route (tanpa file generate). Bisa diimpor ke Postman, Insomnia, atau Swagger UI.
  */
 export default function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -28,5 +29,12 @@ export default function handler(req, res) {
   }
 
   res.setHeader("Cache-Control", "public, max-age=60");
+  if (req.query.categories) return res.status(200).json({ ok: true, categories: oa.getCategories() });
+  const category = typeof req.query.category === "string" ? req.query.category.toLowerCase() : undefined;
+  const spec = oa.getSpec(category);
+  if (category && !Object.keys(spec.paths).length)
+    return res
+      .status(404)
+      .json({ ok: false, error: `Kategori '${category}' tidak ditemukan.`, categories: oa.getCategories() });
   return res.status(200).json({ ...spec, servers });
 }

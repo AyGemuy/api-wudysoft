@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
@@ -8,70 +6,14 @@ import FormData from "form-data";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
 import PROMPT from "@/config/ai-prompt";
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-function base64URLEncode(str) {
-  return str.toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
-}
+import { sleep } from "@/utils/time";
+import { base64URLEncode } from "@/utils/hash";
+import { logCookies, followRedirects } from "@/utils/http";
 
 function sha256(buffer) {
   return createHash("sha256").update(buffer).digest();
 }
-async function logCookies(jar, url, label) {
-  try {
-    const cookies = await jar.getCookies(url);
-    console.log(`\n[COOKIES ${label}] URL: ${url}`);
-    if (cookies.length === 0) {
-      console.log("  - (Tidak ada cookie)");
-      return;
-    }
-    cookies.forEach((c) => {
-      const valuePreview = c.value ? c.value.substring(0, 80) : "(null)";
-      const ellipsis = c.value && c.value.length > 80 ? "..." : "";
-      console.log(`  - ${c.key} = ${valuePreview}${ellipsis}`);
-    });
-  } catch (e) {
-    console.error(`Gagal membaca cookie untuk ${url}: ${e.message}`);
-  }
-}
-async function followRedirects(client, url, headers, maxRedirects = 10) {
-  let currentUrl = url;
-  let redirectCount = 0;
-  while (redirectCount < maxRedirects) {
-    console.log(`\n[REQUEST ${redirectCount + 1}] ${currentUrl}`);
-    let response;
-    try {
-      response = await client.get(currentUrl, {
-        headers: headers,
-        maxRedirects: 0,
-        validateStatus: (status) => status >= 200 && status < 400,
-      });
-    } catch (error) {
-      if (error.response) {
-        response = error.response;
-      } else {
-        throw error;
-      }
-    }
-    console.log(`[RESPONSE ${redirectCount + 1}] Status: ${response.status}`);
-    await logCookies(client.defaults.jar, currentUrl, `after req ${redirectCount + 1}`);
-    if (response.status >= 300 && response.status < 400) {
-      const location = response.headers.location;
-      if (!location) {
-        throw new Error(`Status ${response.status} redirect tanpa header location.`);
-      }
-      const nextUrl = new URL(location, currentUrl);
-      console.log(`[REDIRECT ${redirectCount + 1}] -> ${nextUrl.href}`);
-      currentUrl = nextUrl.href;
-      redirectCount++;
-    } else {
-      return {
-        finalUrl: currentUrl,
-      };
-    }
-  }
-  throw new Error(`Terlalu banyak redirect (melebihi ${maxRedirects})`);
-}
+
 class WudysoftAPI {
   constructor() {
     this.client = axios.create({
@@ -489,59 +431,68 @@ class ZeroeditAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Paramenter 'action' wajib diisi.",
-    });
-  }
-  const api = new ZeroeditAPI();
-  try {
-    let response;
-    switch (action) {
-      case "register":
-        response = await api.register();
-        break;
-      case "generate":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: "Paramenter 'imageUrl' wajib diisi untuk action 'generate'.",
-          });
-        }
-        response = await api.generate(params);
-        break;
-      case "credit":
-        if (!params.key) {
-          return res.status(400).json({
-            error: "Paramenter 'key' wajib diisi untuk action 'credit'.",
-          });
-        }
-        response = await api.credit(params);
-        break;
-      case "list_key":
-        response = await api.list_key();
-        break;
-      case "del_key":
-        if (!params.key) {
-          return res.status(400).json({
-            error: "Paramenter 'key' wajib diisi untuk action 'del_key'.",
-          });
-        }
-        response = await api.del_key(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'register', 'generate', 'credit', 'list_key', 'del_key'.`,
-        });
+export default {
+  name: "zeroedit",
+  aliases: [],
+  description: "Zeroedit (sumber: zeroedit.me)",
+  category: "ai",
+  example: "/api/ai/zeroedit?action=register",
+  required: ["action"],
+  optional: ["imageUrl", "key"],
+  options: { action: ["register", "generate", "credit", "list_key", "del_key"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/zeroedit",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Paramenter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new ZeroeditAPI();
+    try {
+      let response;
+      switch (action) {
+        case "register":
+          response = await api.register();
+          break;
+        case "generate":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: "Paramenter 'imageUrl' wajib diisi untuk action 'generate'.",
+            });
+          }
+          response = await api.generate(params);
+          break;
+        case "credit":
+          if (!params.key) {
+            return res.status(400).json({
+              error: "Paramenter 'key' wajib diisi untuk action 'credit'.",
+            });
+          }
+          response = await api.credit(params);
+          break;
+        case "list_key":
+          response = await api.list_key();
+          break;
+        case "del_key":
+          if (!params.key) {
+            return res.status(400).json({
+              error: "Paramenter 'key' wajib diisi untuk action 'del_key'.",
+            });
+          }
+          response = await api.del_key(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'register', 'generate', 'credit', 'list_key', 'del_key'.`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

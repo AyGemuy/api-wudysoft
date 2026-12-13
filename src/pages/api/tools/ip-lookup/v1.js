@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { wrapper } from "axios-cookiejar-support";
 import { CookieJar } from "tough-cookie";
@@ -68,23 +66,30 @@ class IPLookup {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.ip) {
-    return res.status(400).json({
-      error: "Parameter 'ip' diperlukan",
-    });
-  }
-  const api = new IPLookup();
-  try {
-    const data = await api.lookup(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "ip-lookup-v1",
+  aliases: [],
+  description: "Ip Lookup V1 (sumber: ip2location.com)",
+  category: "tools",
+  example: "/api/tools/ip-lookup/v1?ip=test",
+  required: ["ip"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/ip-lookup/v1",
+  async execute({ req, res, ...params }) {
+    if (!params.ip) {
+      return res.status(400).json({
+        error: "Parameter 'ip' diperlukan",
+      });
+    }
+    const api = new IPLookup();
+    try {
+      const data = await api.lookup(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

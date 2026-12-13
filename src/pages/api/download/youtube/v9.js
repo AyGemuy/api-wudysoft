@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { Parser } from "xml2js";
 const htmlToJson = async (html) => {
@@ -66,22 +64,30 @@ class YouTubeDownloader {
     }
   }
 }
-async function handler(req, res) {
-  const { url, provider } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "Invalid YouTube URL",
-    });
-  }
-  const downloader = new YouTubeDownloader(provider);
-  try {
-    const data = await downloader.analyzeVideo(url);
-    return res.status(200).json(data);
-  } catch (error) {
-    return res.status(500).json({
-      error: "Error processing the YouTube URL",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "youtube-v9",
+  aliases: [],
+  description: "Youtube V9 (sumber: v1.ytdownloader.click)",
+  category: "download",
+  example: "/api/download/youtube/v9?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  optional: ["provider"],
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/v9",
+  async execute({ url, provider, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "Invalid YouTube URL",
+      });
+    }
+    const downloader = new YouTubeDownloader(provider);
+    try {
+      const data = await downloader.analyzeVideo(url);
+      return res.status(200).json(data);
+    } catch (error) {
+      return res.status(500).json({
+        error: "Error processing the YouTube URL",
+      });
+    }
+  },
+};

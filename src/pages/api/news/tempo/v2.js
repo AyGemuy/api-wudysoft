@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class TempoNews {
@@ -69,17 +67,24 @@ class TempoNews {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const scraper = new TempoNews();
-  try {
-    const data = await scraper.getNews(params);
-    return res.status(200).json(data);
-  } catch (err) {
-    res.status(500).json({
-      error: err.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "tempo-v2",
+  aliases: [],
+  description: "Tempo V2 (sumber: nasional.tempo.co)",
+  category: "news",
+  example: "/api/news/tempo/v2",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/news/tempo/v2",
+  async execute({ req, res, ...params }) {
+    const scraper = new TempoNews();
+    try {
+      const data = await scraper.getNews(params);
+      return res.status(200).json(data);
+    } catch (err) {
+      res.status(500).json({
+        error: err.message,
+      });
+    }
+  },
+};

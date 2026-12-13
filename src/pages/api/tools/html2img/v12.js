@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 import { randomUUID as uuidv4 } from "node:crypto";
 import * as cfg from "@/config/api";
 class HtmlToImg {
@@ -174,24 +172,32 @@ class HtmlToImg {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    if (!params.html) {
-      return res.status(400).json({
-        error: "Missing 'html' parameter",
+export default {
+  name: "html2img-v12",
+  aliases: [],
+  description: "Html2img V12 (sumber: app-widgets-y1390q5d.k8s.dynabic.com)",
+  category: "tools",
+  example: "/api/tools/html2img/v12",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/tools/html2img/v12",
+  async execute({ req, res }) {
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      if (!params.html) {
+        return res.status(400).json({
+          error: "Missing 'html' parameter",
+        });
+      }
+      const converter = new HtmlToImg();
+      const result = await converter.execute_run(params);
+      return res.status(200).json({
+        url: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
       });
     }
-    const converter = new HtmlToImg();
-    const result = await converter.execute_run(params);
-    return res.status(200).json({
-      url: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

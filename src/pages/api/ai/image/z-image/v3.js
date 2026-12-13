@@ -1,9 +1,8 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { wrapper } from "axios-cookiejar-support";
 import { CookieJar } from "tough-cookie";
 import * as cfg from "@/config/api";
+import { sleep } from "@/utils/time";
 const BASE = "https://zimage2.com";
 const MAIL = `https://${cfg.DOMAIN_URL}/api/mails/v9`;
 const UA =
@@ -12,7 +11,7 @@ const ACTION_DASHBOARD = "7f81eb6cfe2b1c2a9ff93ba33bf13d06828ffd6a4d";
 const ACTION_CREDITS = "7fb7c352d68fd8d271182bd8d23730f5a850aa7b96";
 const SIZES = ["1:1", "9:16", "3:4", "2:3", "4:5", "16:9", "21:9", "4:3", "3:2", "5:4"];
 const log = (t, ...a) => console.log(`[${t}]`, ...a);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
 class ZImage {
   constructor() {
     this.jar = new CookieJar();
@@ -410,23 +409,30 @@ class ZImage {
     return await this.poll(taskId);
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "Parameter 'prompt' diperlukan",
-    });
-  }
-  const api = new ZImage();
-  try {
-    const data = await api.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "image-z-image-v3",
+  aliases: [],
+  description: "Image Z Image V3 (sumber: zimage2.com)",
+  category: "ai",
+  example: "/api/ai/image/z-image/v3?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/image/z-image/v3",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "Parameter 'prompt' diperlukan",
+      });
+    }
+    const api = new ZImage();
+    try {
+      const data = await api.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses URL";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

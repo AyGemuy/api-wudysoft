@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 
@@ -122,75 +120,84 @@ class AiConvert {
     };
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["create", "voice_list"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/?action=create&text=Halo+dunia",
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: "${action}".`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new AiConvert();
-  try {
-    switch (action) {
-      case "create": {
-        if (!params.text) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'text' wajib diisi untuk action 'create'.",
-          });
-        }
-        const audioResult = await api.create(params);
-        if (audioResult && audioResult.success) {
-          res.setHeader("Content-Type", audioResult.content_type);
-          res.setHeader("Content-Disposition", 'inline; filename="generated_audio.mp3"');
-          return res.status(200).send(audioResult.buffer);
-        } else {
-          return res.status(400).json({
-            status: false,
-            action: action,
-            error: audioResult?.error || "Gagal memproses request TTS.",
-          });
-        }
-      }
-      case "voice_list": {
-        const response = await api.voiceList();
-        if (response && response.success) {
-          return res.status(200).json({
-            status: true,
-            action: action,
-            ...response,
-          });
-        } else {
-          return res.status(400).json({
-            status: false,
-            action: action,
-            error: response?.error || "Gagal mengambil daftar suara.",
-          });
-        }
-      }
+export default {
+  name: "tts-v50",
+  aliases: [],
+  description: "Tts V50 (sumber: aiconvert.online)",
+  category: "misc",
+  example: "/api/misc/tts/v50?action=create",
+  required: ["action"],
+  optional: ["text"],
+  options: { action: ["create", "voice_list"] },
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v50",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["create", "voice_list"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/?action=create&text=Halo+dunia",
+        },
+      });
     }
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: "${action}".`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new AiConvert();
+    try {
+      switch (action) {
+        case "create": {
+          if (!params.text) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'text' wajib diisi untuk action 'create'.",
+            });
+          }
+          const audioResult = await api.create(params);
+          if (audioResult && audioResult.success) {
+            res.setHeader("Content-Type", audioResult.content_type);
+            res.setHeader("Content-Disposition", 'inline; filename="generated_audio.mp3"');
+            return res.status(200).send(audioResult.buffer);
+          } else {
+            return res.status(400).json({
+              status: false,
+              action: action,
+              error: audioResult?.error || "Gagal memproses request TTS.",
+            });
+          }
+        }
+        case "voice_list": {
+          const response = await api.voiceList();
+          if (response && response.success) {
+            return res.status(200).json({
+              status: true,
+              action: action,
+              ...response,
+            });
+          } else {
+            return res.status(400).json({
+              status: false,
+              action: action,
+              error: response?.error || "Gagal mengambil daftar suara.",
+            });
+          }
+        }
+      }
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

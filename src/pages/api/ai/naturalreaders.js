@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 
@@ -338,86 +336,94 @@ class NaturalReadersGemini {
   }
 }
 
-async function handler(req, res) {
-  try {
-    const { action, ...params } = req.method === "GET" ? req.query : req.body;
-    const validActions = ["ask", "chat", "models", "model_list"];
+export default {
+  name: "naturalreaders",
+  aliases: [],
+  description: "Naturalreaders (sumber: naturalreaders.com)",
+  category: "ai",
+  example: "/api/ai/naturalreaders",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/naturalreaders",
+  async execute({ req, res }) {
+    try {
+      const { action, ...params } = req.method === "GET" ? req.query : req.body;
+      const validActions = ["ask", "chat", "models", "model_list"];
 
-    if (!action) {
-      return res.status(400).json({
-        status: false,
-        error: "Parameter 'action' wajib diisi.",
-        available_actions: validActions,
-        usage: {
-          method: "GET / POST",
-          examples: [
-            "/?action=ask&prompt=Jelaskan+tentang+lubang+hitam&model=38flash",
-            "/?action=ask&prompt=Ringkas+teks+ini&context=Isi+artikel+panjang...&model=25flash-default",
-            "/?action=model_list",
-          ],
-        },
-      });
-    }
-
-    if (!validActions.includes(action)) {
-      return res.status(400).json({
-        status: false,
-        error: `Action tidak valid: "${action}".`,
-        valid_actions: validActions,
-      });
-    }
-
-    const api = new NaturalReadersGemini();
-    let response;
-
-    switch (action) {
-      case "ask":
-      case "chat": {
-        const text_input = params.prompt || params.text || "";
-        if (!text_input || !String(text_input).trim()) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' atau 'text' wajib diisi untuk action 'ask'.",
-          });
-        }
-        response = await api.ask({
-          prompt: text_input,
-          model: params.model || "38flash",
-          context: params.context || "",
-          history: params.history || [],
-          temperature: params.temperature ? Number(params.temperature) : 0.7,
-          ...params,
+      if (!action) {
+        return res.status(400).json({
+          status: false,
+          error: "Parameter 'action' wajib diisi.",
+          available_actions: validActions,
+          usage: {
+            method: "GET / POST",
+            examples: [
+              "/?action=ask&prompt=Jelaskan+tentang+lubang+hitam&model=38flash",
+              "/?action=ask&prompt=Ringkas+teks+ini&context=Isi+artikel+panjang...&model=25flash-default",
+              "/?action=model_list",
+            ],
+          },
         });
-        break;
       }
-      case "models":
-      case "model_list": {
-        response = await api.model_list({ ...params });
-        break;
-      }
-    }
 
-    if (response && response.status) {
-      return res.status(200).json({
-        status: true,
-        action: action,
-        result: response.result,
-      });
-    } else {
-      return res.status(400).json({
+      if (!validActions.includes(action)) {
+        return res.status(400).json({
+          status: false,
+          error: `Action tidak valid: "${action}".`,
+          valid_actions: validActions,
+        });
+      }
+
+      const api = new NaturalReadersGemini();
+      let response;
+
+      switch (action) {
+        case "ask":
+        case "chat": {
+          const text_input = params.prompt || params.text || "";
+          if (!text_input || !String(text_input).trim()) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' atau 'text' wajib diisi untuk action 'ask'.",
+            });
+          }
+          response = await api.ask({
+            prompt: text_input,
+            model: params.model || "38flash",
+            context: params.context || "",
+            history: params.history || [],
+            temperature: params.temperature ? Number(params.temperature) : 0.7,
+            ...params,
+          });
+          break;
+        }
+        case "models":
+        case "model_list": {
+          response = await api.model_list({ ...params });
+          break;
+        }
+      }
+
+      if (response && response.status) {
+        return res.status(200).json({
+          status: true,
+          action: action,
+          result: response.result,
+        });
+      } else {
+        return res.status(400).json({
+          status: false,
+          action: action,
+          error: response?.result?.message || "Gagal memproses request ke Gemini.",
+        });
+      }
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada handler Gemini:`, error);
+      return res.status(500).json({
         status: false,
-        action: action,
-        error: response?.result?.message || "Gagal memproses request ke Gemini.",
+        message: "Terjadi kesalahan internal pada server.",
+        error: error?.message || "Unknown Error",
       });
     }
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada handler Gemini:`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

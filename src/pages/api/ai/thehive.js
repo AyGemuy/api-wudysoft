@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper as axiosCookieJarSupport } from "axios-cookiejar-support";
@@ -404,62 +402,72 @@ class HiveAI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Paramenter 'action' wajib diisi.",
-    });
-  }
-  const api = new HiveAI();
-  try {
-    let response;
-    switch (action) {
-      case "register":
-        response = await api.register();
-        break;
-      case "generate":
-        if (!params.prompt)
-          return res.status(400).json({
-            error: "Paramenter 'prompt' wajib diisi untuk action 'generate'.",
-          });
-        response = await api.generate(params);
-        break;
-      case "list_key":
-        response = await api.listKeys();
-        break;
-      case "profile":
-        if (!params.key)
-          return res.status(400).json({
-            error: "Paramenter 'key' wajib diisi untuk action 'profile'.",
-          });
-        response = await api.getProfile(params);
-        break;
-      case "del_key":
-        if (!params.key)
-          return res.status(400).json({
-            error: "Paramenter 'key' wajib diisi untuk action 'del_key'.",
-          });
-        response = await api.delKey(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung adalah 'register', 'generate', 'list_key', 'del_key', and 'profile'.`,
-        });
-    }
-    if (response === null) {
-      return res.status(500).json({
-        error: `Proses untuk action '${action}' gagal. Periksa log server untuk detail.`,
+export default {
+  name: "thehive",
+  aliases: [],
+  description: "Thehive (sumber: portal.thehive.ai)",
+  category: "ai",
+  example: "/api/ai/thehive?action=register",
+  required: ["action"],
+  optional: ["prompt", "key"],
+  options: { action: ["register", "generate", "list_key", "profile", "del_key"] },
+  methods: ["GET", "POST"],
+  auth: true,
+  path: "/api/ai/thehive",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Paramenter 'action' wajib diisi.",
       });
     }
-    console.log(`Handler - Merespons untuk action '${action}':`, JSON.stringify(response, null, 2));
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan tidak terduga di handler untuk action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new HiveAI();
+    try {
+      let response;
+      switch (action) {
+        case "register":
+          response = await api.register();
+          break;
+        case "generate":
+          if (!params.prompt)
+            return res.status(400).json({
+              error: "Paramenter 'prompt' wajib diisi untuk action 'generate'.",
+            });
+          response = await api.generate(params);
+          break;
+        case "list_key":
+          response = await api.listKeys();
+          break;
+        case "profile":
+          if (!params.key)
+            return res.status(400).json({
+              error: "Paramenter 'key' wajib diisi untuk action 'profile'.",
+            });
+          response = await api.getProfile(params);
+          break;
+        case "del_key":
+          if (!params.key)
+            return res.status(400).json({
+              error: "Paramenter 'key' wajib diisi untuk action 'del_key'.",
+            });
+          response = await api.delKey(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung adalah 'register', 'generate', 'list_key', 'del_key', and 'profile'.`,
+          });
+      }
+      if (response === null) {
+        return res.status(500).json({
+          error: `Proses untuk action '${action}' gagal. Periksa log server untuk detail.`,
+        });
+      }
+      console.log(`Handler - Merespons untuk action '${action}':`, JSON.stringify(response, null, 2));
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan tidak terduga di handler untuk action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class DoronimeScraper {
@@ -642,97 +640,108 @@ class DoronimeScraper {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = [
-    "home",
-    "anime_list",
-    "search",
-    "detail",
-    "batch",
-    "movie",
-    "ost",
-    "genre",
-    "season",
-    "schedule",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        example: "/?action=search&query=gadis",
-      },
-    });
-  }
-  const api = new DoronimeScraper();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.home(params);
-        break;
-      case "anime_list":
-        response = await api.anime_list(params);
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "detail":
-        if (!params.url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' wajib diisi untuk action 'detail'.",
-            example: "https://doronime.id/anime/padahal-pengen-jadi-gadis-penyihir",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      case "batch":
-        response = await api.batch(params);
-        break;
-      case "movie":
-        response = await api.movie(params);
-        break;
-      case "ost":
-        response = await api.ost(params);
-        break;
-      case "genre":
-        response = await api.genre(params);
-        break;
-      case "season":
-        response = await api.season(params);
-        break;
-      case "schedule":
-        response = await api.schedule(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: validActions,
-        });
+export default {
+  name: "doronime-v1",
+  aliases: [],
+  description: "Doronime V1 (sumber: doronime.id)",
+  category: "anime",
+  example: "/api/anime/doronime/v1?action=home",
+  required: ["action"],
+  optional: ["query", "url"],
+  options: {
+    action: ["home", "anime_list", "search", "detail", "batch", "movie", "ost", "genre", "season", "schedule"],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/anime/doronime/v1",
+  async execute({ action, req, res, ...params }) {
+    const validActions = [
+      "home",
+      "anime_list",
+      "search",
+      "detail",
+      "batch",
+      "movie",
+      "ost",
+      "genre",
+      "season",
+      "schedule",
+    ];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          example: "/?action=search&query=gadis",
+        },
+      });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server atau target website.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new DoronimeScraper();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.home(params);
+          break;
+        case "anime_list":
+          response = await api.anime_list(params);
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "detail":
+          if (!params.url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' wajib diisi untuk action 'detail'.",
+              example: "https://doronime.id/anime/padahal-pengen-jadi-gadis-penyihir",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        case "batch":
+          response = await api.batch(params);
+          break;
+        case "movie":
+          response = await api.movie(params);
+          break;
+        case "ost":
+          response = await api.ost(params);
+          break;
+        case "genre":
+          response = await api.genre(params);
+          break;
+        case "season":
+          response = await api.season(params);
+          break;
+        case "schedule":
+          response = await api.schedule(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: validActions,
+          });
+      }
+      return res.status(200).json({
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server atau target website.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

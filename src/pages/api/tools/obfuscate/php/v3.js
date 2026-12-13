@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 const VALID_OPTIONS = ["Weak Obfuscation", "Medium Level Obfuscation", "Strong Obfuscation", "High Level Obfuscation"];
@@ -57,27 +55,34 @@ class PrinshToolsObfuscator {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.code) {
-    return res.status(400).json({
-      error: "Input 'code' wajib diisi.",
-    });
-  }
-  try {
-    const api = new PrinshToolsObfuscator();
-    const response = await api.generate(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    if (error.message.startsWith("Opsi")) {
+export default {
+  name: "obfuscate-php-v3",
+  aliases: [],
+  description: "Obfuscate Php V3 (sumber: tools.prinsh.com)",
+  category: "tools",
+  example: "/api/tools/obfuscate/php/v3?code=test",
+  required: ["code"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/obfuscate/php/v3",
+  async execute({ req, res, ...params }) {
+    if (!params.code) {
       return res.status(400).json({
-        error: error.message,
+        error: "Input 'code' wajib diisi.",
       });
     }
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      const api = new PrinshToolsObfuscator();
+      const response = await api.generate(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      if (error.message.startsWith("Opsi")) {
+        return res.status(400).json({
+          error: error.message,
+        });
+      }
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

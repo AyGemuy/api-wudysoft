@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 class Tarotap {
   async daily(name = "Anonymous", locale = "en", email = "", date = new Date().toISOString().split("T")[0]) {
     const url = "https://tarotap.com/api/fortune-daily";
@@ -59,26 +57,34 @@ class Tarotap {
     }
   }
 }
-async function handler(req, res) {
-  const { action } = req.method === "GET" ? req.query : req.body;
-  const tarotap = new Tarotap();
-  if (action === "daily") {
-    const { name, locale, email, date } = req.method === "GET" ? req.query : req.body;
-    const result = await tarotap.daily(name, locale, email, date);
-    return res.status(200).json({
-      result: result,
+export default {
+  name: "tarotap",
+  aliases: [],
+  description: "Tarotap (sumber: tarotap.com)",
+  category: "fun",
+  example: "/api/fun/tarotap",
+  required: [],
+  optional: ["action"],
+  methods: ["GET", "POST"],
+  path: "/api/fun/tarotap",
+  async execute({ action, req, res }) {
+    const tarotap = new Tarotap();
+    if (action === "daily") {
+      const { name, locale, email, date } = req.method === "GET" ? req.query : req.body;
+      const result = await tarotap.daily(name, locale, email, date);
+      return res.status(200).json({
+        result: result,
+      });
+    }
+    if (action === "yesno") {
+      const { locale, selectedValue, question } = req.method === "GET" ? req.query : req.body;
+      const result = await tarotap.yesno(locale, selectedValue, question);
+      return res.status(200).json({
+        result: result,
+      });
+    }
+    res.status(400).json({
+      error: "Invalid action",
     });
-  }
-  if (action === "yesno") {
-    const { locale, selectedValue, question } = req.method === "GET" ? req.query : req.body;
-    const result = await tarotap.yesno(locale, selectedValue, question);
-    return res.status(200).json({
-      result: result,
-    });
-  }
-  res.status(400).json({
-    error: "Invalid action",
-  });
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

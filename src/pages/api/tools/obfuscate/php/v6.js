@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class ObfuscatorLol {
@@ -59,27 +57,34 @@ class ObfuscatorLol {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.code) {
-    return res.status(400).json({
-      error: "Input 'code' wajib diisi.",
-    });
-  }
-  try {
-    const api = new ObfuscatorLol();
-    const response = await api.generate(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    if (error.message.includes("menjadi kosong")) {
+export default {
+  name: "obfuscate-php-v6",
+  aliases: [],
+  description: "Obfuscate Php V6 (sumber: obfuscator.lol)",
+  category: "tools",
+  example: "/api/tools/obfuscate/php/v6?code=test",
+  required: ["code"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/obfuscate/php/v6",
+  async execute({ req, res, ...params }) {
+    if (!params.code) {
       return res.status(400).json({
-        error: error.message,
+        error: "Input 'code' wajib diisi.",
       });
     }
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      const api = new ObfuscatorLol();
+      const response = await api.generate(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      if (error.message.includes("menjadi kosong")) {
+        return res.status(400).json({
+          error: error.message,
+        });
+      }
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

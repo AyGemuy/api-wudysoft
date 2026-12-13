@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class ApiClient {
   constructor(cfg = {}) {
@@ -233,78 +231,87 @@ class ApiClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      actions: ["search", "latest", "download", "style_list", "styles"],
-    });
-  }
-  const api = new ApiClient();
-  try {
-    let response;
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Parameter 'query' wajib untuk action 'search'.",
-            example: "action=search&query=cat&style=flux&limit=5&format=original",
-          });
-        }
-        console.log("[ACTION] Searching:", params.query);
-        response = await api.search(params);
-        break;
-      case "latest":
-        console.log("[ACTION] Getting latest images");
-        response = await api.latest(params);
-        break;
-      case "download":
-        if (!params.img_id || !params.img_type) {
-          return res.status(400).json({
-            error: "Parameter 'img_id' dan 'img_type' wajib untuk action 'download'.",
-            example: "action=download&img_id=xxx&img_type=img_sas_wasticker",
-            valid_types: ["img_sas_original", "img_sas_wasticker", "img_sas_wasticker_rembg"],
-          });
-        }
-        console.log("[ACTION] Downloading:", params.img_id);
-        response = await api.download(params);
-        break;
-      case "style_list":
-        console.log("[ACTION] Getting style images:", params.style || "flux");
-        response = await api.style_list(params);
-        break;
-      case "styles":
-        console.log("[ACTION] Getting available styles");
-        response = await api.styles();
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-          supported: ["search", "latest", "download", "style_list", "styles"],
-          examples: {
-            search: "?action=search&query=cat&style=flux&limit=5&format=wasticker",
-            latest: "?action=latest&offset=0&limit=10&format=original",
-            download: "?action=download&img_id=xxx&img_type=img_sas_wasticker",
-            style_list: "?action=style_list&style=flux&offset=0&limit=5",
-            styles: "?action=styles",
-          },
-          parameters: {
-            format: ["original", "wasticker", "rembg"],
-            style: "flux | sticker | realistic | anime | ...",
-            img_type: ["img_sas_original", "img_sas_wasticker", "img_sas_wasticker_rembg"],
-          },
-        });
+export default {
+  name: "wasticker",
+  aliases: [],
+  description: "Wasticker (sumber: api.sebastianspross.de)",
+  category: "sticker",
+  example: "/api/sticker/wasticker?action=search",
+  required: ["action"],
+  optional: ["query", "img_id", "img_type", "style"],
+  options: { action: ["search", "latest", "download", "style_list", "styles"] },
+  methods: ["GET", "POST"],
+  path: "/api/sticker/wasticker",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        actions: ["search", "latest", "download", "style_list", "styles"],
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Action '${action}':`, error?.message || error);
-    return res.status(500).json({
-      error: error?.message || "Terjadi kesalahan internal.",
-      action: action,
-      params: Object.keys(params),
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new ApiClient();
+    try {
+      let response;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Parameter 'query' wajib untuk action 'search'.",
+              example: "action=search&query=cat&style=flux&limit=5&format=original",
+            });
+          }
+          console.log("[ACTION] Searching:", params.query);
+          response = await api.search(params);
+          break;
+        case "latest":
+          console.log("[ACTION] Getting latest images");
+          response = await api.latest(params);
+          break;
+        case "download":
+          if (!params.img_id || !params.img_type) {
+            return res.status(400).json({
+              error: "Parameter 'img_id' dan 'img_type' wajib untuk action 'download'.",
+              example: "action=download&img_id=xxx&img_type=img_sas_wasticker",
+              valid_types: ["img_sas_original", "img_sas_wasticker", "img_sas_wasticker_rembg"],
+            });
+          }
+          console.log("[ACTION] Downloading:", params.img_id);
+          response = await api.download(params);
+          break;
+        case "style_list":
+          console.log("[ACTION] Getting style images:", params.style || "flux");
+          response = await api.style_list(params);
+          break;
+        case "styles":
+          console.log("[ACTION] Getting available styles");
+          response = await api.styles();
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+            supported: ["search", "latest", "download", "style_list", "styles"],
+            examples: {
+              search: "?action=search&query=cat&style=flux&limit=5&format=wasticker",
+              latest: "?action=latest&offset=0&limit=10&format=original",
+              download: "?action=download&img_id=xxx&img_type=img_sas_wasticker",
+              style_list: "?action=style_list&style=flux&offset=0&limit=5",
+              styles: "?action=styles",
+            },
+            parameters: {
+              format: ["original", "wasticker", "rembg"],
+              style: "flux | sticker | realistic | anime | ...",
+              img_type: ["img_sas_original", "img_sas_wasticker", "img_sas_wasticker_rembg"],
+            },
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Action '${action}':`, error?.message || error);
+      return res.status(500).json({
+        error: error?.message || "Terjadi kesalahan internal.",
+        action: action,
+        params: Object.keys(params),
+      });
+    }
+  },
+};

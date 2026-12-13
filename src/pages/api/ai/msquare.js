@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import WebSocket from "ws";
 class WebSocketClient {
   constructor() {
@@ -257,25 +255,33 @@ class WebSocketClient {
     if (this.ws) this.ws.close();
   }
 }
-async function handler(req, res) {
-  const { prompt, ...params } = req.method === "POST" ? req.body : req.query;
-  if (!prompt) {
-    return res.status(400).json({
-      message: "Prompt is required.",
-    });
-  }
-  try {
-    const wsClient = new WebSocketClient();
-    const result = await wsClient.connect({
-      prompt: prompt,
-      ...params,
-    });
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "msquare",
+  aliases: [],
+  description: "Msquare (sumber: msquare.pro)",
+  category: "ai",
+  example: "/api/ai/msquare?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/msquare",
+  async execute({ req, res }) {
+    const { prompt, ...params } = req.method === "POST" ? req.body : req.query;
+    if (!prompt) {
+      return res.status(400).json({
+        message: "Prompt is required.",
+      });
+    }
+    try {
+      const wsClient = new WebSocketClient();
+      const result = await wsClient.connect({
+        prompt: prompt,
+        ...params,
+      });
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        message: error.message,
+      });
+    }
+  },
+};

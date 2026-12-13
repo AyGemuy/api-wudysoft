@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class Alqanime {
@@ -393,175 +391,201 @@ class Alqanime {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["home", "latest", "search", "detail", "filter", "completed", "movies", "popular", "ongoing"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          home: "/?action=home",
-          latest: "/?action=latest&page=1",
-          search: "/?action=search&query=Kami&page=1",
-          detail: "/?action=detail&url=https://alqanime.net/kamiina-botan-yoeru-sugata-wa-yuri-no-hana/",
-          filter: "/?action=filter&status=completed&order=popular&type=tv&genre=action&page=1",
-          completed: "/?action=completed&page=1",
-          movies: "/?action=movies&page=1",
-          popular: "/?action=popular&range=weekly",
-          ongoing: "/?action=ongoing",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new Alqanime();
-  try {
-    let response;
-    switch (action) {
-      case "home":
-        response = await api.getHome(params);
-        break;
-      case "latest":
-        response = await api.getLatest({
-          page: parseInt(params.page || "1", 10),
-          ...params,
-        });
-        break;
-      case "search": {
-        const query = params.query || params.q || params.title || params.s;
-        if (!query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query', 'q', atau 'title' wajib diisi untuk search.",
-          });
-        }
-        response = await api.searchAnime({
-          query: query,
-          page: parseInt(params.page || "1", 10),
-          ...params,
-        });
-        break;
-      }
-      case "detail": {
-        let targetUrl = params.url || params.link;
-        if (!targetUrl && params.slug) {
-          targetUrl = `https://alqanime.net/${params.slug.replace(/^\/+|\/+$/g, "")}/`;
-        }
-        if (!targetUrl) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' atau 'slug' wajib diisi untuk detail.",
-          });
-        }
-        response = await api.getDetail({
-          url: targetUrl,
-          ...params,
-        });
-        break;
-      }
-      case "filter": {
-        const toArray = (val) => {
-          if (!val) return [];
-          return Array.isArray(val) ? val : [val];
-        };
-        response = await api.getFilter({
-          genre: toArray(params.genre || params["genre[]"]),
-          season: toArray(params.season || params["season[]"]),
-          studio: toArray(params.studio || params["studio[]"]),
-          type: toArray(params.type || params["type[]"]),
-          status: params.status || "",
-          order: params.order || "",
-          page: parseInt(params.page || "1", 10),
-          ...params,
-        });
-        break;
-      }
-      case "completed":
-        response = await api.getFilter({
-          status: "completed",
-          order: params.order || "update",
-          page: parseInt(params.page || "1", 10),
-          ...params,
-        });
-        break;
-      case "movies":
-        response = await api.getFilter({
-          type: ["movie"],
-          order: params.order || "update",
-          page: parseInt(params.page || "1", 10),
-          ...params,
-        });
-        break;
-      case "popular": {
-        const homeData = await api.getHome(params);
-        if (!homeData?.status) {
-          response = homeData;
-        } else {
-          const range = (params.range || params.period || "all").toLowerCase();
-          let list = homeData.result?.popular?.all_time || [];
-          if (range === "weekly" || range === "week") {
-            list = homeData.result?.popular?.weekly || [];
-          } else if (range === "monthly" || range === "month") {
-            list = homeData.result?.popular?.monthly || [];
-          }
-          response = {
-            status: true,
-            result: {
-              range: range,
-              data: list,
-            },
-          };
-        }
-        break;
-      }
-      case "ongoing": {
-        const homeData = await api.getHome(params);
-        if (!homeData?.status) {
-          response = homeData;
-        } else {
-          response = {
-            status: true,
-            result: {
-              data: homeData.result?.ongoing || [],
-            },
-          };
-        }
-        break;
-      }
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "alqanime",
+  aliases: [],
+  description: "Alqanime (sumber: alqanime.net)",
+  category: "anime",
+  example: "/api/anime/alqanime?action=home",
+  required: ["action"],
+  optional: [
+    "page",
+    "query",
+    "q",
+    "title",
+    "s",
+    "url",
+    "link",
+    "slug",
+    "genre",
+    "season",
+    "studio",
+    "type",
+    "status",
+    "order",
+    "range",
+    "period",
+  ],
+  options: { action: ["home", "latest", "search", "detail", "filter", "completed", "movies", "popular"] },
+  methods: ["GET", "POST"],
+  path: "/api/anime/alqanime",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["home", "latest", "search", "detail", "filter", "completed", "movies", "popular", "ongoing"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        error: "Server target tidak memberikan respon atau data kosong.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            home: "/?action=home",
+            latest: "/?action=latest&page=1",
+            search: "/?action=search&query=Kami&page=1",
+            detail: "/?action=detail&url=https://alqanime.net/kamiina-botan-yoeru-sugata-wa-yuri-no-hana/",
+            filter: "/?action=filter&status=completed&order=popular&type=tv&genre=action&page=1",
+            completed: "/?action=completed&page=1",
+            movies: "/?action=movies&page=1",
+            popular: "/?action=popular&range=weekly",
+            ongoing: "/?action=ongoing",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new Alqanime();
+    try {
+      let response;
+      switch (action) {
+        case "home":
+          response = await api.getHome(params);
+          break;
+        case "latest":
+          response = await api.getLatest({
+            page: parseInt(params.page || "1", 10),
+            ...params,
+          });
+          break;
+        case "search": {
+          const query = params.query || params.q || params.title || params.s;
+          if (!query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query', 'q', atau 'title' wajib diisi untuk search.",
+            });
+          }
+          response = await api.searchAnime({
+            query: query,
+            page: parseInt(params.page || "1", 10),
+            ...params,
+          });
+          break;
+        }
+        case "detail": {
+          let targetUrl = params.url || params.link;
+          if (!targetUrl && params.slug) {
+            targetUrl = `https://alqanime.net/${params.slug.replace(/^\/+|\/+$/g, "")}/`;
+          }
+          if (!targetUrl) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' atau 'slug' wajib diisi untuk detail.",
+            });
+          }
+          response = await api.getDetail({
+            url: targetUrl,
+            ...params,
+          });
+          break;
+        }
+        case "filter": {
+          const toArray = (val) => {
+            if (!val) return [];
+            return Array.isArray(val) ? val : [val];
+          };
+          response = await api.getFilter({
+            genre: toArray(params.genre || params["genre[]"]),
+            season: toArray(params.season || params["season[]"]),
+            studio: toArray(params.studio || params["studio[]"]),
+            type: toArray(params.type || params["type[]"]),
+            status: params.status || "",
+            order: params.order || "",
+            page: parseInt(params.page || "1", 10),
+            ...params,
+          });
+          break;
+        }
+        case "completed":
+          response = await api.getFilter({
+            status: "completed",
+            order: params.order || "update",
+            page: parseInt(params.page || "1", 10),
+            ...params,
+          });
+          break;
+        case "movies":
+          response = await api.getFilter({
+            type: ["movie"],
+            order: params.order || "update",
+            page: parseInt(params.page || "1", 10),
+            ...params,
+          });
+          break;
+        case "popular": {
+          const homeData = await api.getHome(params);
+          if (!homeData?.status) {
+            response = homeData;
+          } else {
+            const range = (params.range || params.period || "all").toLowerCase();
+            let list = homeData.result?.popular?.all_time || [];
+            if (range === "weekly" || range === "week") {
+              list = homeData.result?.popular?.weekly || [];
+            } else if (range === "monthly" || range === "month") {
+              list = homeData.result?.popular?.monthly || [];
+            }
+            response = {
+              status: true,
+              result: {
+                range: range,
+                data: list,
+              },
+            };
+          }
+          break;
+        }
+        case "ongoing": {
+          const homeData = await api.getHome(params);
+          if (!homeData?.status) {
+            response = homeData;
+          } else {
+            response = {
+              status: true,
+              result: {
+                data: homeData.result?.ongoing || [],
+              },
+            };
+          }
+          break;
+        }
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          error: "Server target tidak memberikan respon atau data kosong.",
+        });
+      }
+      return res.status(200).json({
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

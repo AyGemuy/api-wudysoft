@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { url as PROXY } from "@/config/proxy";
@@ -222,46 +220,55 @@ class Area51Scraper {
     return Number(str) || 0;
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Paramenter 'action' wajib diisi.",
-    });
-  }
-  const scraper = new Area51Scraper();
-  try {
-    let result;
-    switch (action) {
-      case "home":
-        result = await scraper.home();
-        break;
-      case "search":
-        if (!params.query)
-          return res.status(400).json({
-            error: "Paramenter 'query' wajib.",
-          });
-        result = await scraper.search(params);
-        break;
-      case "detail":
-        if (!params.url)
-          return res.status(400).json({
-            error: "Paramenter 'url' wajib.",
-          });
-        result = await scraper.detail(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-        });
+export default {
+  name: "area51",
+  aliases: [],
+  description: "Area51 (sumber: area51.porn)",
+  category: "nsfw",
+  example: "/api/nsfw/area51?action=home",
+  required: ["action"],
+  optional: ["query", "url"],
+  options: { action: ["home", "search", "detail"] },
+  methods: ["GET", "POST"],
+  path: "/api/nsfw/area51",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Paramenter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(result);
-  } catch (err) {
-    console.error("Handler error:", err);
-    res.status(500).json({
-      error: err.message || "Server error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const scraper = new Area51Scraper();
+    try {
+      let result;
+      switch (action) {
+        case "home":
+          result = await scraper.home();
+          break;
+        case "search":
+          if (!params.query)
+            return res.status(400).json({
+              error: "Paramenter 'query' wajib.",
+            });
+          result = await scraper.search(params);
+          break;
+        case "detail":
+          if (!params.url)
+            return res.status(400).json({
+              error: "Paramenter 'url' wajib.",
+            });
+          result = await scraper.detail(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (err) {
+      console.error("Handler error:", err);
+      res.status(500).json({
+        error: err.message || "Server error",
+      });
+    }
+  },
+};

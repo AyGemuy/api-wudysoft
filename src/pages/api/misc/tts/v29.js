@@ -1,6 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
-import fetch from "node-fetch";
 import https from "https";
 import ApiKey from "@/config/api-key";
 class OpenAITTS {
@@ -57,25 +54,32 @@ class OpenAITTS {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.text) {
-    return res.status(400).json({
-      error: "Text is required",
-    });
-  }
-  try {
-    const api = new OpenAITTS();
-    const result = await api.generate(params);
-    res.setHeader("Content-Type", "audio/mp3");
-    res.setHeader("Content-Disposition", 'inline; filename="generated_audio.mp3"');
-    return res.status(200).send(result);
-  } catch (error) {
-    console.error("Terjadi kesalahan di handler API:", error.message);
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "tts-v29",
+  aliases: [],
+  description: "Tts V29 (sumber: api.openai.com)",
+  category: "misc",
+  example: "/api/misc/tts/v29?text=halo",
+  required: ["text"],
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v29",
+  async execute({ req, res, ...params }) {
+    if (!params.text) {
+      return res.status(400).json({
+        error: "Text is required",
+      });
+    }
+    try {
+      const api = new OpenAITTS();
+      const result = await api.generate(params);
+      res.setHeader("Content-Type", "audio/mp3");
+      res.setHeader("Content-Disposition", 'inline; filename="generated_audio.mp3"');
+      return res.status(200).send(result);
+    } catch (error) {
+      console.error("Terjadi kesalahan di handler API:", error.message);
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const uploadImageFromUrl = async (imageUrl) => {
   try {
@@ -83,33 +81,41 @@ const getBabyTaskResult = async (taskId) => {
     throw error;
   }
 };
-async function handler(req, res) {
-  const { ayah: fatherImageUrl, ibu: motherImageUrl, gender = "girl" } = req.method === "GET" ? req.query : req.body;
-  if (!fatherImageUrl || !motherImageUrl) {
-    console.log("⛔ Paramenter gambar tidak lengkap.");
-    return res.status(400).json({
-      error: "Paramenter ayah dan ibu harus diisi!",
-    });
-  }
-  try {
-    console.log("🚀 Memulai proses pembuatan gambar bayi...");
-    const taskId = await generateBabyTask(fatherImageUrl, motherImageUrl, gender);
-    let taskResult;
-    do {
-      console.log("⏳ Menunggu hasil dari server...");
-      await new Promise((resolve) => setTimeout(resolve, 5e3));
-      taskResult = await getBabyTaskResult(taskId);
-    } while (taskResult.status !== "SUCCEED");
-    console.log("✅ Gambar bayi berhasil dibuat!");
-    return res.status(200).json({
-      imageUrl: taskResult.imageUrl,
-    });
-  } catch (error) {
-    console.error("❌ Terjadi kesalahan saat memproses pembuatan gambar bayi:", error);
-    return res.status(500).json({
-      error: "Terjadi kesalahan dalam proses pembuatan gambar bayi.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "aibaby",
+  aliases: [],
+  description: "Aibaby (sumber: ai-baby-generator.net)",
+  category: "ai",
+  example: "/api/ai/aibaby?fatherImageUrl=https%3A%2F%2Fexample.com&motherImageUrl=https%3A%2F%2Fexample.com",
+  required: ["fatherImageUrl", "motherImageUrl"],
+  optional: ["gender"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/aibaby",
+  async execute({ ayah: fatherImageUrl, ibu: motherImageUrl, gender = "girl", req, res }) {
+    if (!fatherImageUrl || !motherImageUrl) {
+      console.log("⛔ Paramenter gambar tidak lengkap.");
+      return res.status(400).json({
+        error: "Paramenter ayah dan ibu harus diisi!",
+      });
+    }
+    try {
+      console.log("🚀 Memulai proses pembuatan gambar bayi...");
+      const taskId = await generateBabyTask(fatherImageUrl, motherImageUrl, gender);
+      let taskResult;
+      do {
+        console.log("⏳ Menunggu hasil dari server...");
+        await new Promise((resolve) => setTimeout(resolve, 5e3));
+        taskResult = await getBabyTaskResult(taskId);
+      } while (taskResult.status !== "SUCCEED");
+      console.log("✅ Gambar bayi berhasil dibuat!");
+      return res.status(200).json({
+        imageUrl: taskResult.imageUrl,
+      });
+    } catch (error) {
+      console.error("❌ Terjadi kesalahan saat memproses pembuatan gambar bayi:", error);
+      return res.status(500).json({
+        error: "Terjadi kesalahan dalam proses pembuatan gambar bayi.",
+      });
+    }
+  },
+};

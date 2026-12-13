@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class AlisiaAPI {
   constructor() {
@@ -27,20 +25,27 @@ class AlisiaAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { prompt: query, session_id = "7f2fc21a-ee30-4e76-8b24-2b6dd4d6a7ca" } =
-    req.method === "GET" ? req.query : req.body;
-  const api = new AlisiaAPI();
-  try {
-    const response = await api.fetchData(query, session_id);
-    return res.status(200).json({
-      result: response,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "alisia",
+  aliases: [],
+  description: "Alisia (sumber: search-with-alisia-1.onrender.com)",
+  category: "ai",
+  example: "/api/ai/alisia",
+  required: [],
+  optional: ["query", "session_id"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/alisia",
+  async execute({ prompt: query, session_id = "7f2fc21a-ee30-4e76-8b24-2b6dd4d6a7ca", req, res }) {
+    const api = new AlisiaAPI();
+    try {
+      const response = await api.fetchData(query, session_id);
+      return res.status(200).json({
+        result: response,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

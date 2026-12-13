@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
 import * as cheerio from "cheerio";
@@ -124,28 +122,36 @@ class XGroovy {
     }
   }
 }
-async function handler(req, res) {
-  const { method, query } = req;
-  const { action = "search", query: searchQuery = "furry", url } = query;
-  const xGroovy = new XGroovy();
-  if (method === "GET") {
-    const actions = {
-      search: () => xGroovy.search(searchQuery),
-      detail: () => xGroovy.detail(url),
-      photoai: () => xGroovy.photoai(),
-      photo: () => xGroovy.photo(),
-    };
-    const actionResult = actions[action]
-      ? await actions[action]()
-      : {
-          result: "Invalid action",
-        };
-    return res.status(200).json(actionResult);
-  } else {
-    return res.status(405).json({
-      result: "Method Not Allowed",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "search-xgroovy",
+  aliases: [],
+  description: "Search Xgroovy (sumber: xgroovy.com)",
+  category: "nsfw",
+  example: "/api/nsfw/search/xgroovy",
+  required: [],
+  methods: ["GET"],
+  path: "/api/nsfw/search/xgroovy",
+  async execute({ req, res }) {
+    const { method, query } = req;
+    const { action = "search", query: searchQuery = "furry", url } = query;
+    const xGroovy = new XGroovy();
+    if (method === "GET") {
+      const actions = {
+        search: () => xGroovy.search(searchQuery),
+        detail: () => xGroovy.detail(url),
+        photoai: () => xGroovy.photoai(),
+        photo: () => xGroovy.photo(),
+      };
+      const actionResult = actions[action]
+        ? await actions[action]()
+        : {
+            result: "Invalid action",
+          };
+      return res.status(200).json(actionResult);
+    } else {
+      return res.status(405).json({
+        result: "Method Not Allowed",
+      });
+    }
+  },
+};

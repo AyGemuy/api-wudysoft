@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
@@ -53,25 +51,32 @@ class OpenIndexAPI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.q) {
-    return res.status(400).json({
-      error: "Params q is required",
-    });
-  }
-  try {
-    const api = new OpenIndexAPI();
-    const results = await api.searchAnswer(params);
-    return res.status(200).json({
-      result: results,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: "Internal Server Error",
-      details: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "openindex",
+  aliases: [],
+  description: "Openindex (sumber: openindex.fly.dev)",
+  category: "ai",
+  example: "/api/ai/openindex?q=halo",
+  required: ["q"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/openindex",
+  async execute({ req, res, ...params }) {
+    if (!params.q) {
+      return res.status(400).json({
+        error: "Params q is required",
+      });
+    }
+    try {
+      const api = new OpenIndexAPI();
+      const results = await api.searchAnswer(params);
+      return res.status(200).json({
+        result: results,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: "Internal Server Error",
+        details: error.message,
+      });
+    }
+  },
+};

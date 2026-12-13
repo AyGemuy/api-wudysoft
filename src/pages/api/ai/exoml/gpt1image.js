@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class GPT1Image {
@@ -67,22 +65,29 @@ class GPT1Image {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "prompt is required",
-    });
-  }
-  const generator = new GPT1Image();
-  try {
-    const data = await generator.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "exoml-gpt1image",
+  aliases: [],
+  description: "Exoml Gpt1image (sumber: gpt1image.exomlapi.com)",
+  category: "ai",
+  example: "/api/ai/exoml/gpt1image?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/exoml/gpt1image",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "prompt is required",
+      });
+    }
+    const generator = new GPT1Image();
+    try {
+      const data = await generator.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

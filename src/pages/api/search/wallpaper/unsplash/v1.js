@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import ApiKey from "@/config/api-key";
 class Unsplash {
@@ -353,134 +351,161 @@ class Unsplash {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const available_actions = [
-    "me",
-    "update_me",
-    "user",
-    "user_photos",
-    "photos",
-    "photo",
-    "random_photo",
-    "search_photos",
-    "search_collections",
-    "search_users",
-    "collections",
-    "collection",
-    "create_collection",
-    "topics",
-    "total_stats",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      actions: available_actions,
-    });
-  }
-  const api = new Unsplash();
-  try {
-    let response;
-    switch (action) {
-      case "me":
-        response = await api.me();
-        break;
-      case "update_me":
-        response = await api.update_me(params);
-        break;
-      case "user":
-        if (!params.username) {
-          return res.status(400).json({
-            error: "Parameter 'username' wajib diisi untuk action 'user'.",
-          });
-        }
-        response = await api.user(params);
-        break;
-      case "user_photos":
-        if (!params.username) {
-          return res.status(400).json({
-            error: "Parameter 'username' wajib diisi untuk action 'user_photos'.",
-          });
-        }
-        response = await api.user_photos(params);
-        break;
-      case "photos":
-        response = await api.photos(params);
-        break;
-      case "photo":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Parameter 'id' wajib diisi untuk action 'photo'.",
-          });
-        }
-        response = await api.photo(params);
-        break;
-      case "random_photo":
-        response = await api.random_photo(params);
-        break;
-      case "search_photos":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Parameter 'query' wajib diisi untuk action 'search_photos'.",
-          });
-        }
-        response = await api.search_photos(params);
-        break;
-      case "search_collections":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Parameter 'query' wajib diisi untuk action 'search_collections'.",
-          });
-        }
-        response = await api.search_collections(params);
-        break;
-      case "search_users":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Parameter 'query' wajib diisi untuk action 'search_users'.",
-          });
-        }
-        response = await api.search_users(params);
-        break;
-      case "collections":
-        response = await api.collections(params);
-        break;
-      case "collection":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Parameter 'id' wajib diisi untuk action 'collection'.",
-          });
-        }
-        response = await api.collection(params);
-        break;
-      case "create_collection":
-        if (!params.title) {
-          return res.status(400).json({
-            error: "Parameter 'title' wajib diisi untuk action 'create_collection'.",
-          });
-        }
-        response = await api.create_collection(params);
-        break;
-      case "topics":
-        response = await api.topics(params);
-        break;
-      case "total_stats":
-        response = await api.total_stats();
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: available_actions,
-        });
+export default {
+  name: "wallpaper-unsplash-v1",
+  aliases: [],
+  description: "Wallpaper Unsplash V1 (sumber: api.unsplash.com)",
+  category: "search",
+  example: "/api/search/wallpaper/unsplash/v1?action=me",
+  required: ["action"],
+  optional: ["username", "id", "query", "title"],
+  options: {
+    action: [
+      "me",
+      "update_me",
+      "user",
+      "user_photos",
+      "photos",
+      "photo",
+      "random_photo",
+      "search_photos",
+      "search_collections",
+      "search_users",
+      "collections",
+      "collection",
+      "create_collection",
+      "topics",
+      "total_stats",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/search/wallpaper/unsplash/v1",
+  async execute({ action, req, res, ...params }) {
+    const available_actions = [
+      "me",
+      "update_me",
+      "user",
+      "user_photos",
+      "photos",
+      "photo",
+      "random_photo",
+      "search_photos",
+      "search_collections",
+      "search_users",
+      "collections",
+      "collection",
+      "create_collection",
+      "topics",
+      "total_stats",
+    ];
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        actions: available_actions,
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new Unsplash();
+    try {
+      let response;
+      switch (action) {
+        case "me":
+          response = await api.me();
+          break;
+        case "update_me":
+          response = await api.update_me(params);
+          break;
+        case "user":
+          if (!params.username) {
+            return res.status(400).json({
+              error: "Parameter 'username' wajib diisi untuk action 'user'.",
+            });
+          }
+          response = await api.user(params);
+          break;
+        case "user_photos":
+          if (!params.username) {
+            return res.status(400).json({
+              error: "Parameter 'username' wajib diisi untuk action 'user_photos'.",
+            });
+          }
+          response = await api.user_photos(params);
+          break;
+        case "photos":
+          response = await api.photos(params);
+          break;
+        case "photo":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Parameter 'id' wajib diisi untuk action 'photo'.",
+            });
+          }
+          response = await api.photo(params);
+          break;
+        case "random_photo":
+          response = await api.random_photo(params);
+          break;
+        case "search_photos":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Parameter 'query' wajib diisi untuk action 'search_photos'.",
+            });
+          }
+          response = await api.search_photos(params);
+          break;
+        case "search_collections":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Parameter 'query' wajib diisi untuk action 'search_collections'.",
+            });
+          }
+          response = await api.search_collections(params);
+          break;
+        case "search_users":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Parameter 'query' wajib diisi untuk action 'search_users'.",
+            });
+          }
+          response = await api.search_users(params);
+          break;
+        case "collections":
+          response = await api.collections(params);
+          break;
+        case "collection":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Parameter 'id' wajib diisi untuk action 'collection'.",
+            });
+          }
+          response = await api.collection(params);
+          break;
+        case "create_collection":
+          if (!params.title) {
+            return res.status(400).json({
+              error: "Parameter 'title' wajib diisi untuk action 'create_collection'.",
+            });
+          }
+          response = await api.create_collection(params);
+          break;
+        case "topics":
+          response = await api.topics(params);
+          break;
+        case "total_stats":
+          response = await api.total_stats();
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: available_actions,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

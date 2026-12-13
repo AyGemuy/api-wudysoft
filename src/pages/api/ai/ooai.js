@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
 class OoAi {
@@ -73,27 +71,34 @@ class OoAi {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt)
-    return res.status(400).json({
-      error: "Prompt tidak boleh kosong",
-    });
-  try {
-    const chatbot = new OoAi();
-    const response = await chatbot.search(params);
-    return response
-      ? res.json({
-          result: response,
-        })
-      : res.status(500).json({
-          error: "Gagal mengirim prompt",
-        });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "ooai",
+  aliases: [],
+  description: "Ooai (sumber: oo.ai)",
+  category: "ai",
+  example: "/api/ai/ooai?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/ooai",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt)
+      return res.status(400).json({
+        error: "Prompt tidak boleh kosong",
+      });
+    try {
+      const chatbot = new OoAi();
+      const response = await chatbot.search(params);
+      return response
+        ? res.json({
+            result: response,
+          })
+        : res.status(500).json({
+            error: "Gagal mengirim prompt",
+          });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

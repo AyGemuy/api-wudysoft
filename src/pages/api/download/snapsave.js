@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData } from "formdata-node";
+import { FormData } from "@/utils/form";
 class SnapSave {
   constructor() {
     this.api = {
@@ -203,22 +201,29 @@ class SnapSave {
     }
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url)
-    return res.status(400).json({
-      message: "No URL provided",
-    });
-  try {
-    const downloader = new SnapSave();
-    const result = await downloader.download(url);
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("Error:", error);
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "snapsave",
+  aliases: [],
+  description: "Snapsave (sumber: snapsave.app)",
+  category: "download",
+  example: "/api/download/snapsave?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/snapsave",
+  async execute({ url, req, res }) {
+    if (!url)
+      return res.status(400).json({
+        message: "No URL provided",
+      });
+    try {
+      const downloader = new SnapSave();
+      const result = await downloader.download(url);
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("Error:", error);
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

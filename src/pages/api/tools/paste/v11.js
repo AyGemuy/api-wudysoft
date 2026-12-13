@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 const API_ORIGIN = "https://api.pastes.dev";
 const WEB_ORIGIN = "https://pastes.dev";
@@ -118,82 +116,91 @@ class PastesDev {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "create | read | raw",
-      },
-      examples: {
-        create: {
-          action: "create",
-          content: "Your paste content here",
+export default {
+  name: "paste-v11",
+  aliases: [],
+  description: "Paste V11 (sumber: api.pastes.dev)",
+  category: "tools",
+  example: "/api/tools/paste/v11?action=create",
+  required: ["action"],
+  optional: ["content", "key"],
+  options: { action: ["create", "read", "raw"] },
+  methods: ["GET", "POST"],
+  path: "/api/tools/paste/v11",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "create | read | raw",
         },
-        read: {
-          action: "read",
-          key: "paste_key",
+        examples: {
+          create: {
+            action: "create",
+            content: "Your paste content here",
+          },
+          read: {
+            action: "read",
+            key: "paste_key",
+          },
+          raw: {
+            action: "raw",
+            key: "paste_key",
+          },
         },
-        raw: {
-          action: "raw",
-          key: "paste_key",
-        },
-      },
-    });
-  }
-  const scraper = new PastesDev();
-  try {
-    let result;
-    switch (action) {
-      case "create":
-        if (!params.content) {
-          return res.status(400).json({
-            error: "Missing required field: content",
-            example: {
-              action: "create",
-              content: "Your paste content here",
-            },
-          });
-        }
-        result = await scraper.create(params);
-        break;
-      case "read":
-        if (!params.key) {
-          return res.status(400).json({
-            error: "Missing required field: key",
-            example: {
-              action: "read",
-              key: "paste_key",
-            },
-          });
-        }
-        result = await scraper.read(params);
-        break;
-      case "raw":
-        if (!params.key) {
-          return res.status(400).json({
-            error: "Missing required field: key",
-            example: {
-              action: "raw",
-              key: "paste_key",
-            },
-          });
-        }
-        result = await scraper.raw(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}`,
-          allowed: ["create", "read", "raw"],
-        });
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const scraper = new PastesDev();
+    try {
+      let result;
+      switch (action) {
+        case "create":
+          if (!params.content) {
+            return res.status(400).json({
+              error: "Missing required field: content",
+              example: {
+                action: "create",
+                content: "Your paste content here",
+              },
+            });
+          }
+          result = await scraper.create(params);
+          break;
+        case "read":
+          if (!params.key) {
+            return res.status(400).json({
+              error: "Missing required field: key",
+              example: {
+                action: "read",
+                key: "paste_key",
+              },
+            });
+          }
+          result = await scraper.read(params);
+          break;
+        case "raw":
+          if (!params.key) {
+            return res.status(400).json({
+              error: "Missing required field: key",
+              example: {
+                action: "raw",
+                key: "paste_key",
+              },
+            });
+          }
+          result = await scraper.raw(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}`,
+            allowed: ["create", "read", "raw"],
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

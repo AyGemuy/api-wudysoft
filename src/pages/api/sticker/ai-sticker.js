@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 class StickerAPI {
@@ -238,170 +236,193 @@ class StickerAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      actions: [
-        "tags",
-        "search",
-        "related",
-        "emoji",
-        "suggestions",
-        "add_prompt",
-        "prompt_status",
-        "cancel_prompt",
-        "add_face",
-        "face_status",
-        "cancel_face",
-        "report",
-      ],
-    });
-  }
-  const api = new StickerAPI();
-  try {
-    let response;
-    switch (action) {
-      case "tags":
-        console.log("[ACTION] Getting tags list");
-        response = await api.tags();
-        break;
-      case "search":
-        console.log("[ACTION] Searching stickers:", params.search || "all");
-        response = await api.search_list(params);
-        break;
-      case "related":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Parameter 'id' wajib untuk action 'related'.",
-            example: "action=related&id=12345",
-          });
-        }
-        console.log("[ACTION] Getting related stickers for:", params.id);
-        response = await api.related(params);
-        break;
-      case "emoji":
-        console.log("[ACTION] Getting emoji list");
-        response = await api.emoji();
-        break;
-      case "suggestions":
-        console.log("[ACTION] Getting prompt suggestions");
-        response = await api.suggestion();
-        break;
-      case "add_prompt":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib untuk action 'add_prompt'.",
-            example: "action=add_prompt&prompt=A dog wearing a hat",
-          });
-        }
-        console.log("[ACTION] Adding prompt:", params.prompt);
-        response = await api.add_prompt(params);
-        break;
-      case "prompt_status":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Parameter 'id' wajib untuk action 'prompt_status'.",
-            example: "action=prompt_status&id=123",
-          });
-        }
-        console.log("[ACTION] Checking prompt status:", params.id);
-        response = await api.prompt_status(params);
-        break;
-      case "cancel_prompt":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Parameter 'id' wajib untuk action 'cancel_prompt'.",
-            example: "action=cancel_prompt&id=123",
-          });
-        }
-        console.log("[ACTION] Cancelling prompt:", params.id);
-        response = await api.cancel_prompt(params);
-        break;
-      case "add_face":
-        if (!params.img) {
-          return res.status(400).json({
-            error: "Parameter 'img' wajib untuk action 'add_face'.",
-            tip: "img bisa berupa URL, base64, atau buffer",
-            example: "action=add_face&img=https://example.com/photo.jpg",
-          });
-        }
-        console.log("[ACTION] Adding face sticker");
-        response = await api.add_face(params);
-        break;
-      case "face_status":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Parameter 'id' wajib untuk action 'face_status'.",
-            example: "action=face_status&id=456",
-          });
-        }
-        console.log("[ACTION] Checking face sticker status:", params.id);
-        response = await api.face_status(params);
-        break;
-      case "cancel_face":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Parameter 'id' wajib untuk action 'cancel_face'.",
-            example: "action=cancel_face&id=456",
-          });
-        }
-        console.log("[ACTION] Cancelling face sticker:", params.id);
-        response = await api.cancel_face(params);
-        break;
-      case "report":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Parameter 'id' wajib untuk action 'report'.",
-            example: "action=report&id=789&type=AI&desc=Inappropriate content",
-          });
-        }
-        console.log("[ACTION] Reporting sticker:", params.id);
-        response = await api.report(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-          supported: [
-            "tags",
-            "search",
-            "related",
-            "emoji",
-            "suggestions",
-            "add_prompt",
-            "prompt_status",
-            "cancel_prompt",
-            "add_face",
-            "face_status",
-            "cancel_face",
-            "report",
-          ],
-          examples: {
-            tags: "?action=tags",
-            search: "?action=search&search=cat&page=1",
-            related: "?action=related&id=12345",
-            emoji: "?action=emoji",
-            suggestions: "?action=suggestions",
-            add_prompt: "?action=add_prompt&prompt=A dog wearing a hat",
-            prompt_status: "?action=prompt_status&id=123",
-            cancel_prompt: "?action=cancel_prompt&id=123",
-            add_face: "?action=add_face&img=https://example.com/photo.jpg",
-            face_status: "?action=face_status&id=456",
-            cancel_face: "?action=cancel_face&id=456",
-            report: "?action=report&id=789&type=AI&desc=Bad content",
-          },
-        });
+export default {
+  name: "ai-sticker",
+  aliases: [],
+  description: "Ai Sticker (sumber: stickercommunity.com)",
+  category: "sticker",
+  example: "/api/sticker/ai-sticker?action=tags",
+  required: ["action"],
+  optional: ["search", "id", "prompt", "img"],
+  options: {
+    action: [
+      "tags",
+      "search",
+      "related",
+      "emoji",
+      "suggestions",
+      "add_prompt",
+      "prompt_status",
+      "cancel_prompt",
+      "add_face",
+      "face_status",
+      "cancel_face",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/sticker/ai-sticker",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        actions: [
+          "tags",
+          "search",
+          "related",
+          "emoji",
+          "suggestions",
+          "add_prompt",
+          "prompt_status",
+          "cancel_prompt",
+          "add_face",
+          "face_status",
+          "cancel_face",
+          "report",
+        ],
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Action '${action}':`, error?.message || error);
-    return res.status(500).json({
-      error: error?.message || "Terjadi kesalahan internal.",
-      action: action,
-      params: Object.keys(params),
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new StickerAPI();
+    try {
+      let response;
+      switch (action) {
+        case "tags":
+          console.log("[ACTION] Getting tags list");
+          response = await api.tags();
+          break;
+        case "search":
+          console.log("[ACTION] Searching stickers:", params.search || "all");
+          response = await api.search_list(params);
+          break;
+        case "related":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Parameter 'id' wajib untuk action 'related'.",
+              example: "action=related&id=12345",
+            });
+          }
+          console.log("[ACTION] Getting related stickers for:", params.id);
+          response = await api.related(params);
+          break;
+        case "emoji":
+          console.log("[ACTION] Getting emoji list");
+          response = await api.emoji();
+          break;
+        case "suggestions":
+          console.log("[ACTION] Getting prompt suggestions");
+          response = await api.suggestion();
+          break;
+        case "add_prompt":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib untuk action 'add_prompt'.",
+              example: "action=add_prompt&prompt=A dog wearing a hat",
+            });
+          }
+          console.log("[ACTION] Adding prompt:", params.prompt);
+          response = await api.add_prompt(params);
+          break;
+        case "prompt_status":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Parameter 'id' wajib untuk action 'prompt_status'.",
+              example: "action=prompt_status&id=123",
+            });
+          }
+          console.log("[ACTION] Checking prompt status:", params.id);
+          response = await api.prompt_status(params);
+          break;
+        case "cancel_prompt":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Parameter 'id' wajib untuk action 'cancel_prompt'.",
+              example: "action=cancel_prompt&id=123",
+            });
+          }
+          console.log("[ACTION] Cancelling prompt:", params.id);
+          response = await api.cancel_prompt(params);
+          break;
+        case "add_face":
+          if (!params.img) {
+            return res.status(400).json({
+              error: "Parameter 'img' wajib untuk action 'add_face'.",
+              tip: "img bisa berupa URL, base64, atau buffer",
+              example: "action=add_face&img=https://example.com/photo.jpg",
+            });
+          }
+          console.log("[ACTION] Adding face sticker");
+          response = await api.add_face(params);
+          break;
+        case "face_status":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Parameter 'id' wajib untuk action 'face_status'.",
+              example: "action=face_status&id=456",
+            });
+          }
+          console.log("[ACTION] Checking face sticker status:", params.id);
+          response = await api.face_status(params);
+          break;
+        case "cancel_face":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Parameter 'id' wajib untuk action 'cancel_face'.",
+              example: "action=cancel_face&id=456",
+            });
+          }
+          console.log("[ACTION] Cancelling face sticker:", params.id);
+          response = await api.cancel_face(params);
+          break;
+        case "report":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Parameter 'id' wajib untuk action 'report'.",
+              example: "action=report&id=789&type=AI&desc=Inappropriate content",
+            });
+          }
+          console.log("[ACTION] Reporting sticker:", params.id);
+          response = await api.report(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+            supported: [
+              "tags",
+              "search",
+              "related",
+              "emoji",
+              "suggestions",
+              "add_prompt",
+              "prompt_status",
+              "cancel_prompt",
+              "add_face",
+              "face_status",
+              "cancel_face",
+              "report",
+            ],
+            examples: {
+              tags: "?action=tags",
+              search: "?action=search&search=cat&page=1",
+              related: "?action=related&id=12345",
+              emoji: "?action=emoji",
+              suggestions: "?action=suggestions",
+              add_prompt: "?action=add_prompt&prompt=A dog wearing a hat",
+              prompt_status: "?action=prompt_status&id=123",
+              cancel_prompt: "?action=cancel_prompt&id=123",
+              add_face: "?action=add_face&img=https://example.com/photo.jpg",
+              face_status: "?action=face_status&id=456",
+              cancel_face: "?action=cancel_face&id=456",
+              report: "?action=report&id=789&type=AI&desc=Bad content",
+            },
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Action '${action}':`, error?.message || error);
+      return res.status(500).json({
+        error: error?.message || "Terjadi kesalahan internal.",
+        action: action,
+        params: Object.keys(params),
+      });
+    }
+  },
+};

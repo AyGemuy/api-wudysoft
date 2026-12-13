@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class FreeConvertJob {
   constructor(apiKey) {
@@ -84,25 +82,32 @@ class FreeConvertJob {
     }
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "Paramenter url wajib diisi",
-    });
-  }
-  try {
-    const apiKey = "null";
-    const freeConvert = new FreeConvertJob(apiKey);
-    const result = await freeConvert.run(url);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "web-save-v3",
+  aliases: [],
+  description: "Web Save V3 (sumber: api.freeconvert.com)",
+  category: "tools",
+  example: "/api/tools/web/save/v3?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/web/save/v3",
+  async execute({ url, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "Paramenter url wajib diisi",
+      });
+    }
+    try {
+      const apiKey = "null";
+      const freeConvert = new FreeConvertJob(apiKey);
+      const result = await freeConvert.run(url);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

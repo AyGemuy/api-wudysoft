@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
@@ -226,109 +224,120 @@ class BigoClient {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action wajib diisi",
-      actions: [
-        "games",
-        "rankings",
-        "live",
-        "stalk",
-        "regions",
-        "blogTags",
-        "posts",
-        "userStudio",
-        "gifts",
-        "blogList",
-      ],
-    });
-  }
-  try {
-    const api = new BigoClient();
-    let result;
-    switch (action) {
-      case "games":
-        result = await api.getCat();
-        break;
-      case "rankings":
-        result = await api.getRank();
-        break;
-      case "live":
-        if (!params.type) {
-          return res.status(400).json({
-            error: "Parameter 'type' wajib diisi",
-            types: ["ID", "ALL", "3k", "69", ""],
-          });
-        }
-        result = await api.getLive(params);
-        break;
-      case "stalk":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Parameter 'id' wajib diisi",
-          });
-        }
-        result = await api.stalk(params);
-        break;
-      case "regions":
-        result = await api.getRegions();
-        break;
-      case "blogTags":
-        result = await api.getBlogTags(params);
-        break;
-      case "posts":
-        result = await api.getPosts(params);
-        break;
-      case "userStudio":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Parameter 'id' wajib diisi",
-          });
-        }
-        result = await api.getUserStudio(params);
-        break;
-      case "gifts":
-        result = await api.getGifts();
-        break;
-      case "blogList":
-        if (!params.id && !params.slugId) {
-          return res.status(400).json({
-            error: "Parameter 'id' atau 'slugId' wajib diisi",
-          });
-        }
-        result = await api.getBlogList(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-          actions: [
-            "games",
-            "rankings",
-            "live",
-            "stalk",
-            "regions",
-            "blogTags",
-            "posts",
-            "userStudio",
-            "gifts",
-            "blogList",
-          ],
-        });
+export default {
+  name: "bigo",
+  aliases: [],
+  description: "Bigo (sumber: ta.bigo.tv)",
+  category: "fun",
+  example: "/api/fun/bigo?action=games",
+  required: ["action"],
+  optional: ["type", "id", "slugId"],
+  options: {
+    action: ["games", "rankings", "live", "stalk", "regions", "blogTags", "posts", "userStudio", "gifts", "blogList"],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/fun/bigo",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action wajib diisi",
+        actions: [
+          "games",
+          "rankings",
+          "live",
+          "stalk",
+          "regions",
+          "blogTags",
+          "posts",
+          "userStudio",
+          "gifts",
+          "blogList",
+        ],
+      });
     }
-    return res.status(200).json({
-      status: true,
-      result: result,
-      message: `${action} berhasil diambil`,
-    });
-  } catch (e) {
-    console.error(`[BIGO API] ${action}:`, e?.message);
-    return res.status(500).json({
-      status: false,
-      error: e?.message || "Internal server error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      const api = new BigoClient();
+      let result;
+      switch (action) {
+        case "games":
+          result = await api.getCat();
+          break;
+        case "rankings":
+          result = await api.getRank();
+          break;
+        case "live":
+          if (!params.type) {
+            return res.status(400).json({
+              error: "Parameter 'type' wajib diisi",
+              types: ["ID", "ALL", "3k", "69", ""],
+            });
+          }
+          result = await api.getLive(params);
+          break;
+        case "stalk":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Parameter 'id' wajib diisi",
+            });
+          }
+          result = await api.stalk(params);
+          break;
+        case "regions":
+          result = await api.getRegions();
+          break;
+        case "blogTags":
+          result = await api.getBlogTags(params);
+          break;
+        case "posts":
+          result = await api.getPosts(params);
+          break;
+        case "userStudio":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Parameter 'id' wajib diisi",
+            });
+          }
+          result = await api.getUserStudio(params);
+          break;
+        case "gifts":
+          result = await api.getGifts();
+          break;
+        case "blogList":
+          if (!params.id && !params.slugId) {
+            return res.status(400).json({
+              error: "Parameter 'id' atau 'slugId' wajib diisi",
+            });
+          }
+          result = await api.getBlogList(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+            actions: [
+              "games",
+              "rankings",
+              "live",
+              "stalk",
+              "regions",
+              "blogTags",
+              "posts",
+              "userStudio",
+              "gifts",
+              "blogList",
+            ],
+          });
+      }
+      return res.status(200).json({
+        status: true,
+        result: result,
+        message: `${action} berhasil diambil`,
+      });
+    } catch (e) {
+      console.error(`[BIGO API] ${action}:`, e?.message);
+      return res.status(500).json({
+        status: false,
+        error: e?.message || "Internal server error",
+      });
+    }
+  },
+};

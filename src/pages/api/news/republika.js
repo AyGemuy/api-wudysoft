@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class RepublikaNews {
@@ -73,17 +71,24 @@ class RepublikaNews {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const scraper = new RepublikaNews();
-  try {
-    const data = await scraper.getNews(params);
-    return res.status(200).json(data);
-  } catch (err) {
-    res.status(500).json({
-      error: err.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "republika",
+  aliases: [],
+  description: "Republika (sumber: m.republika.co.id)",
+  category: "news",
+  example: "/api/news/republika",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/news/republika",
+  async execute({ req, res, ...params }) {
+    const scraper = new RepublikaNews();
+    try {
+      const data = await scraper.getNews(params);
+      return res.status(200).json(data);
+    } catch (err) {
+      res.status(500).json({
+        error: err.message,
+      });
+    }
+  },
+};

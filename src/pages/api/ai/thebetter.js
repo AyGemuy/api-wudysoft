@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import crypto from "crypto";
 import { v7 as uuidv7 } from "uuid";
 import axios from "axios";
@@ -427,76 +425,85 @@ class TheBetterAi {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["templates", "generate"];
-  const validModes = ["enhance", "colorize", "descratch", "restore", "face-swapper", "chat-edit"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-    });
-  }
-  const api = new TheBetterAi();
-  try {
-    switch (action) {
-      case "templates": {
-        const templatesRes = await api.templates(params);
-        return res.status(200).json({
-          status: true,
-          action: action,
-          ...templatesRes,
-        });
-      }
-      case "generate": {
-        const { mode, image } = params;
-        if (!mode || !validModes.includes(mode)) {
-          return res.status(400).json({
-            status: false,
-            error: `Parameter 'mode' tidak valid.`,
-            valid_modes: validModes,
-          });
-        }
-        if (!image) {
-          return res.status(400).json({
-            status: false,
-            error: `Parameter 'image' wajib diisi.`,
-          });
-        }
-        if (mode === "chat-edit" && !params.prompt) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' wajib diisi untuk mode 'chat-edit'.",
-          });
-        }
-        const response = await api.generate({
-          mode: mode,
-          ...params,
-        });
-        if (!response?.status || !response?.buffer) {
-          return res.status(500).json({
-            status: false,
-            error: "Gagal memproses gambar dari server AI.",
-          });
-        }
-        res.setHeader("Content-Type", response.contentType || "image/jpeg");
-        return res.status(200).send(response.buffer);
-      }
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak valid: ${action}.`,
-        });
+export default {
+  name: "thebetter",
+  aliases: [],
+  description: "Thebetter (sumber: api.thebetter.ai)",
+  category: "ai",
+  example: "/api/ai/thebetter?action=templates",
+  required: ["action"],
+  optional: ["prompt"],
+  options: { action: ["templates", "generate"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/thebetter",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["templates", "generate"];
+    const validModes = ["enhance", "colorize", "descratch", "restore", "face-swapper", "chat-edit"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+      });
     }
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new TheBetterAi();
+    try {
+      switch (action) {
+        case "templates": {
+          const templatesRes = await api.templates(params);
+          return res.status(200).json({
+            status: true,
+            action: action,
+            ...templatesRes,
+          });
+        }
+        case "generate": {
+          const { mode, image } = params;
+          if (!mode || !validModes.includes(mode)) {
+            return res.status(400).json({
+              status: false,
+              error: `Parameter 'mode' tidak valid.`,
+              valid_modes: validModes,
+            });
+          }
+          if (!image) {
+            return res.status(400).json({
+              status: false,
+              error: `Parameter 'image' wajib diisi.`,
+            });
+          }
+          if (mode === "chat-edit" && !params.prompt) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' wajib diisi untuk mode 'chat-edit'.",
+            });
+          }
+          const response = await api.generate({
+            mode: mode,
+            ...params,
+          });
+          if (!response?.status || !response?.buffer) {
+            return res.status(500).json({
+              status: false,
+              error: "Gagal memproses gambar dari server AI.",
+            });
+          }
+          res.setHeader("Content-Type", response.contentType || "image/jpeg");
+          return res.status(200).send(response.buffer);
+        }
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak valid: ${action}.`,
+          });
+      }
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

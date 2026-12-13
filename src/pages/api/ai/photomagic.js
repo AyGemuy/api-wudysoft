@@ -1,6 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
-import fetch from "node-fetch";
 import { randomBytes } from "crypto";
 import FormData from "form-data";
 class PhotoMagic {
@@ -354,66 +351,75 @@ class PhotoMagic {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-    });
-  }
-  const api = new PhotoMagic();
-  try {
-    let response;
-    switch (action) {
-      case "img2vid":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: "Parameter 'imageUrl' wajib diisi untuk action 'img2vid'.",
-          });
-        }
-        response = await api.img2vid(params);
-        break;
-      case "enhance":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: "Parameter 'imageUrl' wajib diisi untuk action 'enhance'.",
-          });
-        }
-        response = await api.enhance(params);
-        break;
-      case "bgremove":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: "Parameter 'imageUrl' wajib diisi untuk action 'bgremove'.",
-          });
-        }
-        response = await api.bgremove(params);
-        break;
-      case "faceswap":
-        if (!params.target) {
-          return res.status(400).json({
-            error: "Parameter 'target' wajib diisi untuk action 'faceswap'.",
-          });
-        }
-        if (!params.source) {
-          return res.status(400).json({
-            error: "Parameter 'source' wajib diisi untuk action 'faceswap'.",
-          });
-        }
-        response = await api.faceswap(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'img2vid', 'enhance', 'bgremove', 'faceswap'.`,
-        });
+export default {
+  name: "photomagic",
+  aliases: [],
+  description: "Photomagic (sumber: firebaseremoteconfig.googleapis.com)",
+  category: "ai",
+  example: "/api/ai/photomagic?action=img2vid",
+  required: ["action"],
+  optional: ["imageUrl", "target", "source"],
+  options: { action: ["img2vid", "enhance", "bgremove", "faceswap"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/photomagic",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new PhotoMagic();
+    try {
+      let response;
+      switch (action) {
+        case "img2vid":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: "Parameter 'imageUrl' wajib diisi untuk action 'img2vid'.",
+            });
+          }
+          response = await api.img2vid(params);
+          break;
+        case "enhance":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: "Parameter 'imageUrl' wajib diisi untuk action 'enhance'.",
+            });
+          }
+          response = await api.enhance(params);
+          break;
+        case "bgremove":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: "Parameter 'imageUrl' wajib diisi untuk action 'bgremove'.",
+            });
+          }
+          response = await api.bgremove(params);
+          break;
+        case "faceswap":
+          if (!params.target) {
+            return res.status(400).json({
+              error: "Parameter 'target' wajib diisi untuk action 'faceswap'.",
+            });
+          }
+          if (!params.source) {
+            return res.status(400).json({
+              error: "Parameter 'source' wajib diisi untuk action 'faceswap'.",
+            });
+          }
+          response = await api.faceswap(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'img2vid', 'enhance', 'bgremove', 'faceswap'.`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

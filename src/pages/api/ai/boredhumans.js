@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cheerio from "cheerio";
 class BoredHumans {
   constructor() {
@@ -447,30 +445,37 @@ class BoredHumans {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...options } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action is required.",
-    });
-  }
-  try {
-    const boredHumans = new BoredHumans();
-    if (!(action in boredHumans.tools)) {
+export default {
+  name: "boredhumans",
+  aliases: [],
+  description: "Boredhumans (sumber: boredhumans.com)",
+  category: "ai",
+  example: "/api/ai/boredhumans?action=test",
+  required: ["action"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/boredhumans",
+  async execute({ action, req, res, ...options }) {
+    if (!action) {
       return res.status(400).json({
-        error: "Invalid action.",
+        error: "Action is required.",
       });
     }
-    const result = await boredHumans.executeTool(action, options);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      error: "Failed to execute action.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      const boredHumans = new BoredHumans();
+      if (!(action in boredHumans.tools)) {
+        return res.status(400).json({
+          error: "Invalid action.",
+        });
+      }
+      const result = await boredHumans.executeTool(action, options);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        error: "Failed to execute action.",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { cors as PROXY } from "@/config/proxy";
@@ -299,95 +297,104 @@ class FontMeme {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["search", "assets", "generate", "font_use"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          search: "/?action=search&query=neon",
-          generate: "/?action=generate&text=Hello&slug=beef-tv-series-font",
-          assets: "/?action=assets&type=effects",
-          font_use: "/?action=font_use&page=1",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new FontMeme();
-  try {
-    let response;
-    switch (action) {
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-            example: "/?action=search&query=neon",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "assets":
-        if (!params.type) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'type' (fonts / effects) wajib diisi untuk action 'assets'.",
-            example: "/?action=assets&type=effects",
-          });
-        }
-        response = await api.assets(params);
-        break;
-      case "generate":
-        if (!params.text) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'text' wajib diisi untuk action 'generate'.",
-            example: "/?action=generate&text=Smart&slug=beef-tv-series-font",
-          });
-        }
-        response = await api.generate(params);
-        break;
-      case "font_use":
-        response = await api.font_use(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak dikenali: '${action}'.`,
-          valid_actions: validActions,
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "fontmeme",
+  aliases: [],
+  description: "Fontmeme (sumber: fontmeme.com)",
+  category: "search",
+  example: "/api/search/fontmeme?action=search",
+  required: ["action"],
+  optional: ["query", "type", "text"],
+  options: { action: ["search", "assets", "generate", "font_use"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/fontmeme",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["search", "assets", "generate", "font_use"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action: action,
-        error: "Tidak ada respons. Coba lagi nanti.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            search: "/?action=search&query=neon",
+            generate: "/?action=generate&text=Hello&slug=beef-tv-series-font",
+            assets: "/?action=assets&type=effects",
+            font_use: "/?action=font_use&page=1",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server scraper.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new FontMeme();
+    try {
+      let response;
+      switch (action) {
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+              example: "/?action=search&query=neon",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "assets":
+          if (!params.type) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'type' (fonts / effects) wajib diisi untuk action 'assets'.",
+              example: "/?action=assets&type=effects",
+            });
+          }
+          response = await api.assets(params);
+          break;
+        case "generate":
+          if (!params.text) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'text' wajib diisi untuk action 'generate'.",
+              example: "/?action=generate&text=Smart&slug=beef-tv-series-font",
+            });
+          }
+          response = await api.generate(params);
+          break;
+        case "font_use":
+          response = await api.font_use(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak dikenali: '${action}'.`,
+            valid_actions: validActions,
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: "Tidak ada respons. Coba lagi nanti.",
+        });
+      }
+      return res.status(200).json({
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server scraper.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

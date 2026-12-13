@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
 import * as cheerio from "cheerio";
@@ -80,22 +78,29 @@ class GroupScraper {
     };
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.query) {
-    return res.status(400).json({
-      error: "Query are required",
-    });
-  }
-  try {
-    const api = new GroupScraper();
-    const response = await api.search(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "group-wa-v3",
+  aliases: [],
+  description: "Group Wa V3 (sumber: en.groupio.app)",
+  category: "search",
+  example: "/api/search/group-wa/v3?query=halo",
+  required: ["query"],
+  methods: ["GET", "POST"],
+  path: "/api/search/group-wa/v3",
+  async execute({ req, res, ...params }) {
+    if (!params.query) {
+      return res.status(400).json({
+        error: "Query are required",
+      });
+    }
+    try {
+      const api = new GroupScraper();
+      const response = await api.search(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

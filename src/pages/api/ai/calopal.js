@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { randomUUID } from "crypto";
 import fakeUa from "fake-useragent";
@@ -69,25 +67,33 @@ class CalopalChat {
     }
   }
 }
-async function handler(req, res) {
-  const method = req.method;
-  const { prompt: text, assistant } = method === "POST" ? req.body : req.query;
-  if (!text) {
-    return res.status(400).json({
-      message: "Prompt is required.",
-    });
-  }
-  const calopal = new CalopalChat();
-  try {
-    const result = await calopal.chat(text);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "calopal",
+  aliases: [],
+  description: "Calopal (sumber: api.calopal.ai)",
+  category: "ai",
+  example: "/api/ai/calopal?text=halo",
+  required: ["text"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/calopal",
+  async execute({ req, res }) {
+    const method = req.method;
+    const { prompt: text, assistant } = method === "POST" ? req.body : req.query;
+    if (!text) {
+      return res.status(400).json({
+        message: "Prompt is required.",
+      });
+    }
+    const calopal = new CalopalChat();
+    try {
+      const result = await calopal.chat(text);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        message: error.message,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { randomUUID } from "crypto";
 import { createHash } from "crypto";
@@ -321,58 +319,67 @@ class AIVideo {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi",
-      actions: ["generate", "status"],
-    });
-  }
-  const api = new AIVideo();
-  try {
-    let result;
-    switch (action) {
-      case "generate":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'generate'",
-            example: {
-              action: "generate",
-              prompt: "A futuristic car driving through neon city",
-            },
-          });
-        }
-        result = await api.generate(params);
-        break;
-      case "status":
-        if (!params.videoId || !params.token) {
-          return res.status(400).json({
-            error: "Parameter 'videoId' dan 'token' wajib diisi untuk action 'status'",
-            example: {
-              action: "status",
-              videoId: "xxxxxxxxx",
-              token: "eyxxxxxxxxx",
-            },
-          });
-        }
-        result = await api.status(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}`,
-          valid_actions: ["generate", "status"],
-        });
+export default {
+  name: "video-v41",
+  aliases: [],
+  description: "Video V41 (sumber: googleapis.com)",
+  category: "ai",
+  example: "/api/ai/video/v41?action=generate",
+  required: ["action"],
+  optional: ["prompt", "videoId", "token"],
+  options: { action: ["generate", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/video/v41",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi",
+        actions: ["generate", "status"],
+      });
     }
-    return res.status(200).json(result);
-  } catch (e) {
-    console.error(`[API ERROR] Action '${action}':`, e?.message);
-    return res.status(500).json({
-      status: false,
-      error: e?.message || "Terjadi kesalahan internal pada server",
-      action: action,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new AIVideo();
+    try {
+      let result;
+      switch (action) {
+        case "generate":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'generate'",
+              example: {
+                action: "generate",
+                prompt: "A futuristic car driving through neon city",
+              },
+            });
+          }
+          result = await api.generate(params);
+          break;
+        case "status":
+          if (!params.videoId || !params.token) {
+            return res.status(400).json({
+              error: "Parameter 'videoId' dan 'token' wajib diisi untuk action 'status'",
+              example: {
+                action: "status",
+                videoId: "xxxxxxxxx",
+                token: "eyxxxxxxxxx",
+              },
+            });
+          }
+          result = await api.status(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}`,
+            valid_actions: ["generate", "status"],
+          });
+      }
+      return res.status(200).json(result);
+    } catch (e) {
+      console.error(`[API ERROR] Action '${action}':`, e?.message);
+      return res.status(500).json({
+        status: false,
+        error: e?.message || "Terjadi kesalahan internal pada server",
+        action: action,
+      });
+    }
+  },
+};

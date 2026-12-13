@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class QrCodeGenerator {
   async generateQRCode(data, options = {}) {
@@ -63,25 +61,33 @@ class QrCodeGenerator {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const qrCodeGenerator = new QrCodeGenerator();
-    const { data, ...options } = req.method === "GET" ? req.query : req.body;
-    if (!data) {
-      return res.status(400).json({
-        error: "Paramenter 'data' is required.",
+export default {
+  name: "qr-v3",
+  aliases: [],
+  description: "Qr V3 (sumber: qrcode.tec-it.com)",
+  category: "maker",
+  example: "/api/maker/qr/v3",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/maker/qr/v3",
+  async execute({ req, res }) {
+    try {
+      const qrCodeGenerator = new QrCodeGenerator();
+      const { data, ...options } = req.method === "GET" ? req.query : req.body;
+      if (!data) {
+        return res.status(400).json({
+          error: "Paramenter 'data' is required.",
+        });
+      }
+      const qrImageBuffer = await qrCodeGenerator.generateQRCode(data, options);
+      res.setHeader("Content-Type", "image/png");
+      res.setHeader("Content-Disposition", 'inline; filename="qrcode.png"');
+      return res.status(200).send(qrImageBuffer);
+    } catch (error) {
+      console.error("Error in handler:", error);
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
       });
     }
-    const qrImageBuffer = await qrCodeGenerator.generateQRCode(data, options);
-    res.setHeader("Content-Type", "image/png");
-    res.setHeader("Content-Disposition", 'inline; filename="qrcode.png"');
-    return res.status(200).send(qrImageBuffer);
-  } catch (error) {
-    console.error("Error in handler:", error);
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

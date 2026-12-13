@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData } from "formdata-node";
+import { FormData } from "@/utils/form";
 import * as cheerio from "cheerio";
 class BeautyScore {
   async check(imgUrl) {
@@ -65,28 +63,36 @@ class BeautyScore {
     }
   }
 }
-async function handler(req, res) {
-  if (req.method === "POST" || req.method === "GET") {
-    try {
-      const { imgUrl } = req.method === "GET" ? req.query : req.body;
-      if (!imgUrl) {
-        return res.status(400).json({
-          error: "URL gambar tidak ditemukan",
+export default {
+  name: "beauty-score",
+  aliases: [],
+  description: "Beauty Score (sumber: beautyscoretest.com)",
+  category: "tools",
+  example: "/api/tools/beauty-score",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/tools/beauty-score",
+  async execute({ req, res }) {
+    if (req.method === "POST" || req.method === "GET") {
+      try {
+        const { imgUrl } = req.method === "GET" ? req.query : req.body;
+        if (!imgUrl) {
+          return res.status(400).json({
+            error: "URL gambar tidak ditemukan",
+          });
+        }
+        const facialAge = new BeautyScore();
+        const result = await BeautyScore.check(imgUrl);
+        return res.status(200).json(result);
+      } catch (error) {
+        return res.status(500).json({
+          error: error.message,
         });
       }
-      const facialAge = new BeautyScore();
-      const result = await BeautyScore.check(imgUrl);
-      return res.status(200).json(result);
-    } catch (error) {
-      return res.status(500).json({
-        error: error.message,
+    } else {
+      res.status(405).json({
+        error: "Method not allowed",
       });
     }
-  } else {
-    res.status(405).json({
-      error: "Method not allowed",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

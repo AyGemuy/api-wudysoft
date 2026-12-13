@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class YouTubeConverter {
   constructor() {
@@ -72,32 +70,40 @@ class YouTubeConverter {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { url, ...params } = req.method === "GET" ? req.query : req.body;
-    if (!url)
-      return res.status(400).json({
-        error: "Invalid YouTube URL",
+export default {
+  name: "youtube-v32",
+  aliases: [],
+  description: "Youtube V32 (sumber: api.mp3youtube.cc)",
+  category: "download",
+  example: "/api/download/youtube/v32",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/v32",
+  async execute({ req, res }) {
+    try {
+      const { url, ...params } = req.method === "GET" ? req.query : req.body;
+      if (!url)
+        return res.status(400).json({
+          error: "Invalid YouTube URL",
+        });
+      const ytConverter = new YouTubeConverter();
+      const videoInfo = await ytConverter.getVideoInfo(url);
+      const videoDownload = await ytConverter.download({
+        url: url,
+        ...params,
       });
-    const ytConverter = new YouTubeConverter();
-    const videoInfo = await ytConverter.getVideoInfo(url);
-    const videoDownload = await ytConverter.download({
-      url: url,
-      ...params,
-    });
-    const result = {
-      info: videoInfo,
-      download: videoDownload,
-    };
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+      const result = {
+        info: videoInfo,
+        download: videoDownload,
+      };
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

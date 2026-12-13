@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
 import * as cheerio from "cheerio";
@@ -116,27 +114,36 @@ class ApkTools {
     }
   }
 }
-async function handler(req, res) {
-  const { action, query, url } = req.method === "GET" ? req.query : req.body;
-  const apk = new ApkTools();
-  try {
-    switch (action) {
-      case "search":
-        return res.status(200).json(await apk.search(query));
-      case "detail":
-        return res.status(200).json(await apk.detail(url));
-      case "variant":
-        return res.status(200).json(await apk.getVariant(url));
-      default:
-        return res.status(400).json({
-          message: "Invalid action",
-        });
+export default {
+  name: "apktools",
+  aliases: [],
+  description: "Apktools (sumber: apk.tools)",
+  category: "apps",
+  example: "/api/apps/apktools",
+  required: [],
+  optional: ["action", "query", "url"],
+  options: { action: ["search", "detail", "variant"] },
+  methods: ["GET", "POST"],
+  path: "/api/apps/apktools",
+  async execute({ action, query, url, req, res }) {
+    const apk = new ApkTools();
+    try {
+      switch (action) {
+        case "search":
+          return res.status(200).json(await apk.search(query));
+        case "detail":
+          return res.status(200).json(await apk.detail(url));
+        case "variant":
+          return res.status(200).json(await apk.getVariant(url));
+        default:
+          return res.status(400).json({
+            message: "Invalid action",
+          });
+      }
+    } catch (error) {
+      return res.status(500).json({
+        message: error.message,
+      });
     }
-  } catch (error) {
-    return res.status(500).json({
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

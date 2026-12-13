@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import SpoofHead from "@/lib/spoof-head";
 class TikTokStalker {
@@ -167,22 +165,29 @@ class TikTokStalker {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.username) {
-    return res.status(400).json({
-      error: "Username are required",
-    });
-  }
-  try {
-    const api = new TikTokStalker();
-    const response = await api.stalker(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "tiktok-v7",
+  aliases: [],
+  description: "Tiktok V7 (sumber: tiktok.com)",
+  category: "stalker",
+  example: "/api/stalker/tiktok/v7?username=Wudysoft",
+  required: ["username"],
+  methods: ["GET", "POST"],
+  path: "/api/stalker/tiktok/v7",
+  async execute({ req, res, ...params }) {
+    if (!params.username) {
+      return res.status(400).json({
+        error: "Username are required",
+      });
+    }
+    try {
+      const api = new TikTokStalker();
+      const response = await api.stalker(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

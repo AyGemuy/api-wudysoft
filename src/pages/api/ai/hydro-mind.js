@@ -1,7 +1,5 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 class HydroMindChat {
   constructor() {
     this.url = "https://mind.hydrooo.web.id/v2/chat";
@@ -65,20 +63,28 @@ class HydroMindChat {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "POST" ? req.body : req.query;
-  if (!params.prompt)
-    return res.status(400).json({
-      error: "Prompt is required",
-    });
-  try {
-    const result = await new HydroMindChat().chat(params);
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "hydro-mind",
+  aliases: [],
+  description: "Hydro Mind (sumber: mind.hydrooo.web.id)",
+  category: "ai",
+  example: "/api/ai/hydro-mind?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/hydro-mind",
+  async execute({ req, res }) {
+    const params = req.method === "POST" ? req.body : req.query;
+    if (!params.prompt)
+      return res.status(400).json({
+        error: "Prompt is required",
+      });
+    try {
+      const result = await new HydroMindChat().chat(params);
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

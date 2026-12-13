@@ -1,6 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
-
 const ROUTES = {
   // === AUTH & SESSION ===
   get_app_collection_screen: { method: "GET", path: "/app/collection-screen" },
@@ -798,103 +795,111 @@ class NanimeClient {
   }
 }
 
-async function handler(req, res) {
-  const { action, ...params } =
-    req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
+export default {
+  name: "nanimeid",
+  aliases: [],
+  description: "Nanimeid (sumber: mainappsv1.nanimeid.xyz)",
+  category: "anime",
+  example: "/api/anime/nanimeid?action=test",
+  required: ["action"],
+  methods: ["GET", "POST"],
+  path: "/api/anime/nanimeid",
+  async execute({ req, res }) {
+    const { action, ...params } =
+      req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
 
-  const routeNames = Object.keys(ROUTES);
-  const aliasNames = Object.keys(ALIASES);
-  const extraActions = ["search", "download", "custom", "routes"];
+    const routeNames = Object.keys(ROUTES);
+    const aliasNames = Object.keys(ALIASES);
+    const extraActions = ["search", "download", "custom", "routes"];
 
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      total_routes: routeNames.length,
-      aliases: aliasNames,
-      extra_actions: extraActions,
-      hint: "Gunakan ?action=routes untuk melihat daftar lengkap semua endpoint yang didukung.",
-      usage: {
-        method: "GET / POST",
-        examples: {
-          routes: "/?action=routes",
-          latest: "/?action=latest&page=1&limit=20",
-          search_live: "/?action=search&q=naruto",
-          search_paginated: "/?action=search&q=naruto&page=1&limit=10",
-          detail: "/?action=detail&anime_id=2779",
-          episodes: "/?action=episodes&anime_id=2779",
-          stream: "/?action=stream&episode_id=39742",
-          download_link: "/?action=download&episode_id=39742&quality=720p",
-          manga_popular: "/?action=manga_popular&page=1&limit=20",
-          waifu_groups: "/?action=waifu_groups",
-          login: {
-            url: "/?action=login",
-            body: { id_token: "GOOGLE_ID_TOKEN" },
-          },
-          curl_fn_style: "/?action=ep_get_anime_latest&page=1&limit=20",
-          custom: {
-            url: "/?action=custom",
-            body: { method: "GET", path: "/anime/latest", query: { page: 1, limit: 10 } },
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        total_routes: routeNames.length,
+        aliases: aliasNames,
+        extra_actions: extraActions,
+        hint: "Gunakan ?action=routes untuk melihat daftar lengkap semua endpoint yang didukung.",
+        usage: {
+          method: "GET / POST",
+          examples: {
+            routes: "/?action=routes",
+            latest: "/?action=latest&page=1&limit=20",
+            search_live: "/?action=search&q=naruto",
+            search_paginated: "/?action=search&q=naruto&page=1&limit=10",
+            detail: "/?action=detail&anime_id=2779",
+            episodes: "/?action=episodes&anime_id=2779",
+            stream: "/?action=stream&episode_id=39742",
+            download_link: "/?action=download&episode_id=39742&quality=720p",
+            manga_popular: "/?action=manga_popular&page=1&limit=20",
+            waifu_groups: "/?action=waifu_groups",
+            login: {
+              url: "/?action=login",
+              body: { id_token: "GOOGLE_ID_TOKEN" },
+            },
+            curl_fn_style: "/?action=ep_get_anime_latest&page=1&limit=20",
+            custom: {
+              url: "/?action=custom",
+              body: { method: "GET", path: "/anime/latest", query: { page: 1, limit: 10 } },
+            },
           },
         },
-      },
-    });
-  }
-
-  if (action === "routes") {
-    return res.status(200).json({
-      status: true,
-      action: "routes",
-      total: routeNames.length,
-      aliases: ALIASES,
-      routes: Object.fromEntries(Object.entries(ROUTES).map(([k, v]) => [k, `${v.method} ${v.path}`])),
-    });
-  }
-
-  const api = new NanimeClient();
-  const isSpecial = ["search", "download", "custom", "raw"].includes(action);
-  if (!isSpecial && !api.resolveRouteKey(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'. Gunakan ?action=routes untuk melihat daftar lengkap.`,
-      aliases: aliasNames,
-    });
-  }
-
-  try {
-    const response = await api.execute(action, params);
-
-    if (response?.status && response._buffer) {
-      res.setHeader("Content-Type", response._mime || "video/mp4");
-      res.setHeader(
-        "Content-Disposition",
-        `attachment; filename="nanime_${params.episode_id || params.id || "video"}.mp4"`
-      );
-      return res.status(200).send(response._buffer);
-    }
-
-    if (!response || response.status === false) {
-      return res.status(502).json({
-        status: false,
-        action,
-        error: response?.result?.error || "Gagal memproses request pada server NanimeID.",
-        result: response?.result || null,
-        ...(response?.state ? { state: response.state } : {}),
       });
     }
 
-    return res.status(200).json({
-      action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API HANDLER ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada Serverless Handler.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
+    if (action === "routes") {
+      return res.status(200).json({
+        status: true,
+        action: "routes",
+        total: routeNames.length,
+        aliases: ALIASES,
+        routes: Object.fromEntries(Object.entries(ROUTES).map(([k, v]) => [k, `${v.method} ${v.path}`])),
+      });
+    }
 
-export default lg.wrap(rl.limit(handler));
+    const api = new NanimeClient();
+    const isSpecial = ["search", "download", "custom", "raw"].includes(action);
+    if (!isSpecial && !api.resolveRouteKey(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'. Gunakan ?action=routes untuk melihat daftar lengkap.`,
+        aliases: aliasNames,
+      });
+    }
+
+    try {
+      const response = await api.execute(action, params);
+
+      if (response?.status && response._buffer) {
+        res.setHeader("Content-Type", response._mime || "video/mp4");
+        res.setHeader(
+          "Content-Disposition",
+          `attachment; filename="nanime_${params.episode_id || params.id || "video"}.mp4"`
+        );
+        return res.status(200).send(response._buffer);
+      }
+
+      if (!response || response.status === false) {
+        return res.status(502).json({
+          status: false,
+          action,
+          error: response?.result?.error || "Gagal memproses request pada server NanimeID.",
+          result: response?.result || null,
+          ...(response?.state ? { state: response.state } : {}),
+        });
+      }
+
+      return res.status(200).json({
+        action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[API HANDLER ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada Serverless Handler.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

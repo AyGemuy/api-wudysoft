@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import * as cfg from "@/config/api";
@@ -634,61 +632,70 @@ class PixaraAPI {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Action required: txt2img, txt2vid, img2vid, status, or models",
-    });
-  }
-  const pixara = new PixaraAPI();
-  try {
-    switch (action) {
-      case "models":
-        const modelsResponse = await pixara.models(params);
-        return res.status(200).json(modelsResponse);
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt required for txt2img",
-          });
-        }
-        const txt2imgResponse = await pixara.txt2img(params);
-        return res.status(200).json(txt2imgResponse);
-      case "txt2vid":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Prompt required for txt2vid",
-          });
-        }
-        const txt2vidResponse = await pixara.txt2vid(params);
-        return res.status(200).json(txt2vidResponse);
-      case "img2vid":
-        if (!params.imageUrl || !params.prompt) {
-          return res.status(400).json({
-            error: "imageUrl and prompt required for img2vid",
-          });
-        }
-        const img2vidResponse = await pixara.img2vid(params);
-        return res.status(200).json(img2vidResponse);
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: "task_id required for status",
-          });
-        }
-        const statusResponse = await pixara.status(params);
-        return res.status(200).json(statusResponse);
-      default:
-        return res.status(400).json({
-          error: "Invalid action. Supported: txt2img, txt2vid, img2vid, status, models",
-        });
+export default {
+  name: "pixara",
+  aliases: [],
+  description: "Pixara (sumber: app.pixara.ai)",
+  category: "ai",
+  example: "/api/ai/pixara?action=models",
+  required: ["action"],
+  optional: ["prompt", "imageUrl", "task_id"],
+  options: { action: ["models", "txt2img", "txt2vid", "img2vid", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/pixara",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Action required: txt2img, txt2vid, img2vid, status, or models",
+      });
     }
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const pixara = new PixaraAPI();
+    try {
+      switch (action) {
+        case "models":
+          const modelsResponse = await pixara.models(params);
+          return res.status(200).json(modelsResponse);
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt required for txt2img",
+            });
+          }
+          const txt2imgResponse = await pixara.txt2img(params);
+          return res.status(200).json(txt2imgResponse);
+        case "txt2vid":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Prompt required for txt2vid",
+            });
+          }
+          const txt2vidResponse = await pixara.txt2vid(params);
+          return res.status(200).json(txt2vidResponse);
+        case "img2vid":
+          if (!params.imageUrl || !params.prompt) {
+            return res.status(400).json({
+              error: "imageUrl and prompt required for img2vid",
+            });
+          }
+          const img2vidResponse = await pixara.img2vid(params);
+          return res.status(200).json(img2vidResponse);
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: "task_id required for status",
+            });
+          }
+          const statusResponse = await pixara.status(params);
+          return res.status(200).json(statusResponse);
+        default:
+          return res.status(400).json({
+            error: "Invalid action. Supported: txt2img, txt2vid, img2vid, status, models",
+          });
+      }
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

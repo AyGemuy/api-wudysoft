@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 async function katasad() {
   try {
     const url = "https://raw.githubusercontent.com/onlybot12/galau/a3d5c0a37435a9c694c6b69e027385c1fd776df0/sad.json";
@@ -21,17 +19,25 @@ async function getRandomSadQuote() {
     return "Error fetching quotes.";
   }
 }
-async function handler(req, res) {
-  try {
-    const randomQuote = await getRandomSadQuote();
-    return res.status(200).json({
-      quote: randomQuote,
-    });
-  } catch {
-    res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "sad",
+  aliases: [],
+  description: "Sad (sumber: raw.githubusercontent.com)",
+  category: "quotes",
+  example: "/api/quotes/sad",
+  required: [],
+  methods: ["GET"],
+  path: "/api/quotes/sad",
+  async execute({ req, res }) {
+    try {
+      const randomQuote = await getRandomSadQuote();
+      return res.status(200).json({
+        quote: randomQuote,
+      });
+    } catch {
+      res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import SpoofHead from "@/lib/spoof-head";
 class VidQuAI {
@@ -245,63 +243,72 @@ class VidQuAI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "txt2img | img2img | img2vid | status",
-      },
-    });
-  }
-  const generator = new VidQuAI();
-  try {
-    let result;
-    switch (action) {
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required field: prompt (required for ${action})`,
-          });
-        }
-        result = await generator.txt2img(params);
-        break;
-      case "img2img":
-        if (!params.prompt || !params.imageUrl) {
-          return res.status(400).json({
-            error: `Missing required field: prompt, imageUrl (required for ${action})`,
-          });
-        }
-        result = await generator.img2img(params);
-        break;
-      case "img2vid":
-        if (!params.prompt || !params.imageUrl) {
-          return res.status(400).json({
-            error: `Missing required field: prompt, imageUrl (required for ${action})`,
-          });
-        }
-        result = await generator.img2vid(params);
-        break;
-      case "status":
-        if (!params.task_id) {
-          return res.status(400).json({
-            error: `Missing required fields: task_id (required for ${action})`,
-          });
-        }
-        result = await generator.status(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: txt2img | img2img | img2vid | status`,
-        });
+export default {
+  name: "vidqu",
+  aliases: [],
+  description: "Vidqu (sumber: tool-api.vidqu.ai)",
+  category: "ai",
+  example: "/api/ai/vidqu?action=txt2img",
+  required: ["action"],
+  optional: ["prompt", "imageUrl", "task_id"],
+  options: { action: ["txt2img", "img2img", "img2vid", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/vidqu",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "txt2img | img2img | img2vid | status",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const generator = new VidQuAI();
+    try {
+      let result;
+      switch (action) {
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field: prompt (required for ${action})`,
+            });
+          }
+          result = await generator.txt2img(params);
+          break;
+        case "img2img":
+          if (!params.prompt || !params.imageUrl) {
+            return res.status(400).json({
+              error: `Missing required field: prompt, imageUrl (required for ${action})`,
+            });
+          }
+          result = await generator.img2img(params);
+          break;
+        case "img2vid":
+          if (!params.prompt || !params.imageUrl) {
+            return res.status(400).json({
+              error: `Missing required field: prompt, imageUrl (required for ${action})`,
+            });
+          }
+          result = await generator.img2vid(params);
+          break;
+        case "status":
+          if (!params.task_id) {
+            return res.status(400).json({
+              error: `Missing required fields: task_id (required for ${action})`,
+            });
+          }
+          result = await generator.status(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: txt2img | img2img | img2vid | status`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

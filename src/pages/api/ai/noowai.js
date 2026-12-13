@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class NoowaiChat {
   constructor() {
@@ -89,29 +87,38 @@ class NoowaiChat {
     }
   }
 }
-async function handler(req, res) {
-  const chat = new NoowaiChat();
-  const { chatId = "u4ye0hwdop", prompt: message } = req.method === "GET" ? req.query : req.body;
-  if (!message) {
-    return res.status(400).json({
-      error: "prompt is required.",
-    });
-  }
-  const session = await chat.startSession();
-  if (!session) {
-    return res.status(500).json({
-      error: "Failed to start session.",
-    });
-  }
-  const response = await chat.sendMessage(chatId, message);
-  if (!response) {
-    return res.status(500).json({
-      error: "Failed to send message.",
-    });
-  }
-  return res.status(200).json({
-    response: response,
-  });
-}
+export default {
+  name: "noowai",
+  aliases: [],
+  description: "Noowai (sumber: noowai.com)",
+  category: "ai",
+  example: "/api/ai/noowai?message=halo",
+  required: ["message"],
+  optional: ["chatId"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/noowai",
+  async execute({ chatId = "u4ye0hwdop", prompt: message, req, res }) {
+    const chat = new NoowaiChat();
 
-export default lg.wrap(rl.limit(handler));
+    if (!message) {
+      return res.status(400).json({
+        error: "prompt is required.",
+      });
+    }
+    const session = await chat.startSession();
+    if (!session) {
+      return res.status(500).json({
+        error: "Failed to start session.",
+      });
+    }
+    const response = await chat.sendMessage(chatId, message);
+    if (!response) {
+      return res.status(500).json({
+        error: "Failed to send message.",
+      });
+    }
+    return res.status(200).json({
+      response: response,
+    });
+  },
+};

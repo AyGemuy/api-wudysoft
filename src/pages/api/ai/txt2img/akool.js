@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
@@ -384,22 +382,29 @@ class AkoolAPI {
     throw new Error(`Image generation for task ${taskId} timed out after ${maxAttempts} attempts.`);
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "prompt is required",
-    });
-  }
-  const akoolApi = new AkoolAPI();
-  try {
-    const data = await akoolApi.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "txt2img-akool",
+  aliases: [],
+  description: "Txt2img Akool (sumber: akool.com)",
+  category: "ai",
+  example: "/api/ai/txt2img/akool?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/akool",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "prompt is required",
+      });
+    }
+    const akoolApi = new AkoolAPI();
+    try {
+      const data = await akoolApi.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

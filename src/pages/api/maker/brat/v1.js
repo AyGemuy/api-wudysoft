@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
 class BratService {
@@ -28,31 +26,39 @@ class BratService {
     }
   }
 }
-async function handler(req, res) {
-  const { text, host } = req.method === "GET" ? req.query : req.body;
-  if (!text) {
-    return res.status(400).json({
-      error: "Text parameter is required",
-    });
-  }
-  const hostInt = host ? parseInt(host) : 1;
-  const downloader = new BratService(hostInt);
-  if (hostInt < 1 || hostInt > downloader.totalHosts) {
-    return res.status(400).json({
-      error: `Host must be between 1 and ${downloader.totalHosts}.`,
-    });
-  }
-  try {
-    const imageBuffer = await downloader.fetchImage(text);
-    console.log("Query processing complete!");
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(imageBuffer);
-  } catch (error) {
-    console.error("Error processing query:", error);
-    return res.status(500).json({
-      error: "Failed to process the request",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "brat-v1",
+  aliases: [],
+  description: "Brat V1 (sumber: brat.caliphdev.com)",
+  category: "maker",
+  example: "/api/maker/brat/v1?text=halo",
+  required: ["text"],
+  optional: ["host"],
+  methods: ["GET", "POST"],
+  path: "/api/maker/brat/v1",
+  async execute({ text, host, req, res }) {
+    if (!text) {
+      return res.status(400).json({
+        error: "Text parameter is required",
+      });
+    }
+    const hostInt = host ? parseInt(host) : 1;
+    const downloader = new BratService(hostInt);
+    if (hostInt < 1 || hostInt > downloader.totalHosts) {
+      return res.status(400).json({
+        error: `Host must be between 1 and ${downloader.totalHosts}.`,
+      });
+    }
+    try {
+      const imageBuffer = await downloader.fetchImage(text);
+      console.log("Query processing complete!");
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(imageBuffer);
+    } catch (error) {
+      console.error("Error processing query:", error);
+      return res.status(500).json({
+        error: "Failed to process the request",
+      });
+    }
+  },
+};

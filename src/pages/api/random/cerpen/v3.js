@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class CerpenAPI {
@@ -109,18 +107,25 @@ class CerpenAPI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const api = new CerpenAPI();
-  try {
-    const data = await api.search(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "cerpen-v3",
+  aliases: [],
+  description: "Cerpen V3 (sumber: cerpen-remaja-default-rtdb.firebaseio.com)",
+  category: "random",
+  example: "/api/random/cerpen/v3",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/random/cerpen/v3",
+  async execute({ req, res, ...params }) {
+    const api = new CerpenAPI();
+    try {
+      const data = await api.search(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

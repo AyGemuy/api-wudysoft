@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
 const ACTION_REQUIREMENTS = {
@@ -156,20 +154,27 @@ class AIImageGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  const aiGenerator = new AIImageGenerator();
-  try {
-    const imageBuffer = await aiGenerator.generate(params);
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(imageBuffer);
-  } catch (error) {
-    console.error("Error in API route:", error);
-    const statusCode = error.message.includes("required") || error.message.includes("Invalid action") ? 400 : 500;
-    res.status(statusCode).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "ai-image",
+  aliases: [],
+  description: "Endpoint Ai Image",
+  category: "ai",
+  example: "/api/ai/ai-image",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/ai-image",
+  async execute({ req, res, ...params }) {
+    const aiGenerator = new AIImageGenerator();
+    try {
+      const imageBuffer = await aiGenerator.generate(params);
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(imageBuffer);
+    } catch (error) {
+      console.error("Error in API route:", error);
+      const statusCode = error.message.includes("required") || error.message.includes("Invalid action") ? 400 : 500;
+      res.status(statusCode).json({
+        error: error.message,
+      });
+    }
+  },
+};

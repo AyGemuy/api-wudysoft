@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class TurboChat {
   constructor() {
@@ -100,26 +98,34 @@ class TurboChat {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "Prompt are required",
-    });
-  }
-  try {
-    const api = new TurboChat();
-    const response = await api.chat(params);
-    if (params.type === "dalle" && response.result instanceof Buffer) {
-      res.setHeader("Content-Type", "image/png");
-      return res.status(200).send(response.result);
+export default {
+  name: "turbochat",
+  aliases: [],
+  description: "Turbochat (sumber: theturbochat.com)",
+  category: "ai",
+  example: "/api/ai/turbochat?prompt=halo",
+  required: ["prompt"],
+  optional: ["type"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/turbochat",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "Prompt are required",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      const api = new TurboChat();
+      const response = await api.chat(params);
+      if (params.type === "dalle" && response.result instanceof Buffer) {
+        res.setHeader("Content-Type", "image/png");
+        return res.status(200).send(response.result);
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

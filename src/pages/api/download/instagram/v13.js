@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class InstagramDownloader {
@@ -61,24 +59,31 @@ class InstagramDownloader {
     }
   }
 }
-async function handler(req, res) {
-  const { url } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "Invalid Instagram URL",
-    });
-  }
-  try {
-    const instagramDownloader = new InstagramDownloader();
-    const downloadLinks = await instagramDownloader.downloadVideo(url);
-    return res.status(200).json({
-      result: downloadLinks,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "instagram-v13",
+  aliases: [],
+  description: "Instagram V13 (sumber: snapvid.net)",
+  category: "download",
+  example: "/api/download/instagram/v13?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/download/instagram/v13",
+  async execute({ url, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "Invalid Instagram URL",
+      });
+    }
+    try {
+      const instagramDownloader = new InstagramDownloader();
+      const downloadLinks = await instagramDownloader.downloadVideo(url);
+      return res.status(200).json({
+        result: downloadLinks,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

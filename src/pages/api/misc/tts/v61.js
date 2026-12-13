@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 const APIKEY =
@@ -497,222 +495,231 @@ class VocalisRepo {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } =
-    req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
-  const valid_actions = [
-    "search",
-    "generate",
-    "clone",
-    "transcribe",
-    "languages",
-    "stats",
-    "bonus",
-    "credits",
-    "spend",
-  ];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: valid_actions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          search: "/?action=search&q=trump&page=1&page_size=5",
-          generate: "/?action=generate&text=Hello+America&voice_id=5196af35f6ff4a0dbf541793fc9f2157",
-          clone: "/?action=clone&audio=https://domain.com/sample.mp3&text=Contoh+kloning+suara",
-          transcribe: "/?action=transcribe&audio=https://domain.com/sample.mp3",
-          languages: "/?action=languages",
-          stats: "/?action=stats&uid=77f6de5e-0943-4fe1-a9ba-eac1881f16fc",
-          bonus: "/?action=bonus&uid=77f6de5e-0943-4fe1-a9ba-eac1881f16fc",
-          credits: "/?action=credits&amount=30",
-          spend: "/?action=spend&credit=1",
-        },
-      },
-    });
-  }
-  if (!valid_actions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: valid_actions,
-    });
-  }
-  const api = new VocalisRepo({
-    token: params.token || null,
-    uid: params.uid || null,
-    defaultVoiceId: params.voice_id || params.referenceId || DEFAULT_VOICE_ID,
-  });
-  try {
-    let response;
-    switch (action) {
-      case "search": {
-        const query = params.q || params.query || params.title || "";
-        response = await api.search({
-          query: query,
-          language: params.language || params.lang,
-          pageNumber: Number(params.page || params.page_number || 1),
-          pageSize: Number(params.page_size || params.pageSize || 20),
-          ...params,
-        });
-        break;
-      }
-      case "generate": {
-        const text = params.text || params.prompt || "";
-        if (!text.trim()) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'text' wajib diisi untuk generate audio.",
-          });
-        }
-        const voice_id = params.voice_id || params.reference_id || params.referenceId || DEFAULT_VOICE_ID;
-        response = await api.generate({
-          text: text,
-          referenceId: voice_id,
-          options: params.options || {},
-        });
-        if (response.status === 200 && response.buffer) {
-          if (params.format === "json" || params.as_base64 === "true" || params.as_base64 === true) {
-            return res.status(200).json({
-              status: true,
-              action: action,
-              voice_id: voice_id,
-              contentType: response.contentType || "audio/mpeg",
-              base64: response.buffer.toString("base64"),
-            });
-          }
-          res.setHeader("Content-Type", response.contentType || "audio/mpeg");
-          res.setHeader("Content-Length", response.buffer.length);
-          res.setHeader("Content-Disposition", 'inline; filename="generated_voice.mp3"');
-          return res.send(response.buffer);
-        }
-        break;
-      }
-      case "clone": {
-        const audio = params.audio || params.file;
-        const text = params.text || "";
-        if (!audio) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'audio' (URL/Base64) wajib diisi untuk clone.",
-          });
-        }
-        if (!text.trim()) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'text' wajib diisi untuk clone.",
-          });
-        }
-        response = await api.generateVoiceAudioFromReference({
-          audio: audio,
-          text: text,
-          transcript: params.transcript || "",
-          options: params.options || {},
-        });
-        if (response.status === 200 && response.buffer) {
-          if (params.format === "json" || params.as_base64 === "true" || params.as_base64 === true) {
-            return res.status(200).json({
-              status: true,
-              action: action,
-              contentType: response.contentType || "audio/mpeg",
-              base64: response.buffer.toString("base64"),
-            });
-          }
-          res.setHeader("Content-Type", response.contentType || "audio/mpeg");
-          res.setHeader("Content-Length", response.buffer.length);
-          res.setHeader("Content-Disposition", 'inline; filename="cloned_voice.mp3"');
-          return res.send(response.buffer);
-        }
-        break;
-      }
-      case "transcribe": {
-        const audio = params.audio || params.file;
-        if (!audio) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'audio' (URL/Base64) wajib diisi untuk transcribe.",
-          });
-        }
-        response = await api.transcribeAudioFile({
-          audio: audio,
-          ...params,
-        });
-        break;
-      }
-      case "languages": {
-        response = await api.langs();
-        break;
-      }
-      case "stats": {
-        const uid = params.uid || params.id;
-        if (!uid) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'uid' wajib diisi.",
-          });
-        }
-        response = await api.stats({
-          uid: uid,
-        });
-        break;
-      }
-      case "bonus": {
-        const uid = params.uid || params.id;
-        if (!uid) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'uid' wajib diisi.",
-          });
-        }
-        response = await api.bonus({
-          uid: uid,
-          dailyBonusGenerations: Number(params.dailyBonusGenerations || 1),
-        });
-        break;
-      }
-      case "credits": {
-        const amount = Number(params.amount || 30);
-        response = await api.credits({
-          amount: amount,
-        });
-        break;
-      }
-      case "spend": {
-        const credit = Number(params.credit || 1);
-        const today = params.today || new Date().toISOString().slice(0, 10);
-        response = await api.spend({
-          credit: credit,
-          today: today,
-        });
-        break;
-      }
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response || (response.status && response.status >= 400)) {
-      return res.status(response?.status || 502).json({
+export default {
+  name: "tts-v61",
+  aliases: [],
+  description: "Tts V61 (sumber: huwmlzkjhjvvifbhpmhr.supabase.co)",
+  category: "misc",
+  example: "/api/misc/tts/v61?action=search",
+  required: ["action"],
+  options: { action: ["search", "generate", "clone"] },
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v61",
+  async execute({ req, res }) {
+    const { action, ...params } =
+      req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
+    const valid_actions = [
+      "search",
+      "generate",
+      "clone",
+      "transcribe",
+      "languages",
+      "stats",
+      "bonus",
+      "credits",
+      "spend",
+    ];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action: action,
-        error: response?.result || "Gagal memproses request pada layanan server target.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: valid_actions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            search: "/?action=search&q=trump&page=1&page_size=5",
+            generate: "/?action=generate&text=Hello+America&voice_id=5196af35f6ff4a0dbf541793fc9f2157",
+            clone: "/?action=clone&audio=https://domain.com/sample.mp3&text=Contoh+kloning+suara",
+            transcribe: "/?action=transcribe&audio=https://domain.com/sample.mp3",
+            languages: "/?action=languages",
+            stats: "/?action=stats&uid=77f6de5e-0943-4fe1-a9ba-eac1881f16fc",
+            bonus: "/?action=bonus&uid=77f6de5e-0943-4fe1-a9ba-eac1881f16fc",
+            credits: "/?action=credits&amount=30",
+            spend: "/?action=spend&credit=1",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      result: response?.result !== undefined ? response.result : response,
+    if (!valid_actions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: valid_actions,
+      });
+    }
+    const api = new VocalisRepo({
+      token: params.token || null,
+      uid: params.uid || null,
+      defaultVoiceId: params.voice_id || params.referenceId || DEFAULT_VOICE_ID,
     });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    try {
+      let response;
+      switch (action) {
+        case "search": {
+          const query = params.q || params.query || params.title || "";
+          response = await api.search({
+            query: query,
+            language: params.language || params.lang,
+            pageNumber: Number(params.page || params.page_number || 1),
+            pageSize: Number(params.page_size || params.pageSize || 20),
+            ...params,
+          });
+          break;
+        }
+        case "generate": {
+          const text = params.text || params.prompt || "";
+          if (!text.trim()) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'text' wajib diisi untuk generate audio.",
+            });
+          }
+          const voice_id = params.voice_id || params.reference_id || params.referenceId || DEFAULT_VOICE_ID;
+          response = await api.generate({
+            text: text,
+            referenceId: voice_id,
+            options: params.options || {},
+          });
+          if (response.status === 200 && response.buffer) {
+            if (params.format === "json" || params.as_base64 === "true" || params.as_base64 === true) {
+              return res.status(200).json({
+                status: true,
+                action: action,
+                voice_id: voice_id,
+                contentType: response.contentType || "audio/mpeg",
+                base64: response.buffer.toString("base64"),
+              });
+            }
+            res.setHeader("Content-Type", response.contentType || "audio/mpeg");
+            res.setHeader("Content-Length", response.buffer.length);
+            res.setHeader("Content-Disposition", 'inline; filename="generated_voice.mp3"');
+            return res.send(response.buffer);
+          }
+          break;
+        }
+        case "clone": {
+          const audio = params.audio || params.file;
+          const text = params.text || "";
+          if (!audio) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'audio' (URL/Base64) wajib diisi untuk clone.",
+            });
+          }
+          if (!text.trim()) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'text' wajib diisi untuk clone.",
+            });
+          }
+          response = await api.generateVoiceAudioFromReference({
+            audio: audio,
+            text: text,
+            transcript: params.transcript || "",
+            options: params.options || {},
+          });
+          if (response.status === 200 && response.buffer) {
+            if (params.format === "json" || params.as_base64 === "true" || params.as_base64 === true) {
+              return res.status(200).json({
+                status: true,
+                action: action,
+                contentType: response.contentType || "audio/mpeg",
+                base64: response.buffer.toString("base64"),
+              });
+            }
+            res.setHeader("Content-Type", response.contentType || "audio/mpeg");
+            res.setHeader("Content-Length", response.buffer.length);
+            res.setHeader("Content-Disposition", 'inline; filename="cloned_voice.mp3"');
+            return res.send(response.buffer);
+          }
+          break;
+        }
+        case "transcribe": {
+          const audio = params.audio || params.file;
+          if (!audio) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'audio' (URL/Base64) wajib diisi untuk transcribe.",
+            });
+          }
+          response = await api.transcribeAudioFile({
+            audio: audio,
+            ...params,
+          });
+          break;
+        }
+        case "languages": {
+          response = await api.langs();
+          break;
+        }
+        case "stats": {
+          const uid = params.uid || params.id;
+          if (!uid) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'uid' wajib diisi.",
+            });
+          }
+          response = await api.stats({
+            uid: uid,
+          });
+          break;
+        }
+        case "bonus": {
+          const uid = params.uid || params.id;
+          if (!uid) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'uid' wajib diisi.",
+            });
+          }
+          response = await api.bonus({
+            uid: uid,
+            dailyBonusGenerations: Number(params.dailyBonusGenerations || 1),
+          });
+          break;
+        }
+        case "credits": {
+          const amount = Number(params.amount || 30);
+          response = await api.credits({
+            amount: amount,
+          });
+          break;
+        }
+        case "spend": {
+          const credit = Number(params.credit || 1);
+          const today = params.today || new Date().toISOString().slice(0, 10);
+          response = await api.spend({
+            credit: credit,
+            today: today,
+          });
+          break;
+        }
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response || (response.status && response.status >= 400)) {
+        return res.status(response?.status || 502).json({
+          status: false,
+          action: action,
+          error: response?.result || "Gagal memproses request pada layanan server target.",
+        });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        result: response?.result !== undefined ? response.result : response,
+      });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error?.message || "Unknown Error",
+      });
+    }
+  },
+};

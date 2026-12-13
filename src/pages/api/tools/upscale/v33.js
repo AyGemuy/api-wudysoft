@@ -1,11 +1,10 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
 import { createHash, randomBytes } from "crypto";
 import * as cfg from "@/config/api";
+import { sleep } from "@/utils/time";
 const API_MAIL = `https://${cfg.DOMAIN_URL}/api/mails/v9`;
 const API_BASE = "https://www.nightmare-ai.com";
 const SUPABASE_URL = "https://hbwtvodxughhtbtdhypv.supabase.co";
@@ -23,7 +22,7 @@ function generatePkce() {
     challenge: challenge,
   };
 }
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 class NightmareAI {
   constructor() {
     this.cfg = {
@@ -347,23 +346,30 @@ class NightmareAI {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.imageUrl) {
-    return res.status(400).json({
-      error: "Parameter 'imageUrl' diperlukan",
-    });
-  }
-  const api = new NightmareAI();
-  try {
-    const data = await api.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
-    return res.status(500).json({
-      error: errorMessage,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "upscale-v33",
+  aliases: [],
+  description: "Upscale V33 (sumber: nightmare-ai.com)",
+  category: "tools",
+  example: "/api/tools/upscale/v33?imageUrl=https%3A%2F%2Fexample.com",
+  required: ["imageUrl"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/upscale/v33",
+  async execute({ req, res, ...params }) {
+    if (!params.imageUrl) {
+      return res.status(400).json({
+        error: "Parameter 'imageUrl' diperlukan",
+      });
+    }
+    const api = new NightmareAI();
+    try {
+      const data = await api.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      const errorMessage = error.message || "Terjadi kesalahan saat memproses.";
+      return res.status(500).json({
+        error: errorMessage,
+      });
+    }
+  },
+};

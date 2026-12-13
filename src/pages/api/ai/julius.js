@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Julius {
   constructor(token = "null") {
@@ -55,44 +53,63 @@ class Julius {
     }
   }
 }
-async function handler(req, res) {
-  const { method } = req;
-  try {
-    let payload;
-    if (req.body && Object.keys(req.body).length > 0) {
-      payload = req.body;
-    } else if (req.query && Object.keys(req.query).length > 0) {
-      payload = {
-        message: {
-          content: req.query.message || "Hy",
-        },
-        provider: req.query.provider || "default",
-        chat_mode: req.query.chat_mode || "auto",
-        client_version: req.query.client_version || "20240130",
-        theme: req.query.theme || "dark",
-        new_images: req.query.new_images || null,
-        new_attachments: req.query.new_attachments || null,
-        dataframe_format: req.query.dataframe_format || "json",
-        selectedModels: req.query.selectedModels ? [req.query.selectedModels] : ["GPT-4o mini"],
-      };
-    }
-    if (!payload) {
-      return res.status(400).json({
-        error: "Payload is missing",
+export default {
+  name: "julius",
+  aliases: [],
+  description: "Julius (sumber: playground.julius.ai)",
+  category: "ai",
+  example: "/api/ai/julius",
+  required: [],
+  optional: [
+    "message",
+    "provider",
+    "chat_mode",
+    "client_version",
+    "theme",
+    "new_images",
+    "new_attachments",
+    "dataframe_format",
+    "selectedModels",
+  ],
+  methods: ["GET", "POST"],
+  path: "/api/ai/julius",
+  async execute({ req, res }) {
+    const { method } = req;
+    try {
+      let payload;
+      if (req.body && Object.keys(req.body).length > 0) {
+        payload = req.body;
+      } else if (req.query && Object.keys(req.query).length > 0) {
+        payload = {
+          message: {
+            content: req.query.message || "Hy",
+          },
+          provider: req.query.provider || "default",
+          chat_mode: req.query.chat_mode || "auto",
+          client_version: req.query.client_version || "20240130",
+          theme: req.query.theme || "dark",
+          new_images: req.query.new_images || null,
+          new_attachments: req.query.new_attachments || null,
+          dataframe_format: req.query.dataframe_format || "json",
+          selectedModels: req.query.selectedModels ? [req.query.selectedModels] : ["GPT-4o mini"],
+        };
+      }
+      if (!payload) {
+        return res.status(400).json({
+          error: "Payload is missing",
+        });
+      }
+      const julius = new Julius();
+      const chatResponse = await julius.chat({
+        payload: payload,
+      });
+      return res.status(200).json({
+        result: chatResponse,
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
     }
-    const julius = new Julius();
-    const chatResponse = await julius.chat({
-      payload: payload,
-    });
-    return res.status(200).json({
-      result: chatResponse,
-    });
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

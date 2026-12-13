@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { EventSource } from "eventsource";
 import FormData from "form-data";
@@ -104,23 +102,30 @@ class Upscaler {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.imageUrl) {
-    return res.status(400).json({
-      error: "Paramenter 'imageUrl' is required",
-    });
-  }
-  try {
-    const upscaler = new Upscaler();
-    const result = await upscaler.upscale(params);
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("Error processing request:", error);
-    return res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "upscale-v17",
+  aliases: [],
+  description: "Upscale V17 (sumber: tuan2308-upscaler.hf.space)",
+  category: "tools",
+  example: "/api/tools/upscale/v17?imageUrl=https%3A%2F%2Fexample.com",
+  required: ["imageUrl"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/upscale/v17",
+  async execute({ req, res, ...params }) {
+    if (!params.imageUrl) {
+      return res.status(400).json({
+        error: "Paramenter 'imageUrl' is required",
+      });
+    }
+    try {
+      const upscaler = new Upscaler();
+      const result = await upscaler.upscale(params);
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("Error processing request:", error);
+      return res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

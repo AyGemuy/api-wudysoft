@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as log_ from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class PineDrama {
@@ -376,62 +374,69 @@ class PineDrama {
     }
   }
 }
-async function handler(req, res) {
-  const payload = req.method === "GET" ? req.query : req.body;
-  const { action, ...params } = payload;
-  const scraper = new PineDrama();
-  const availableActions = Object.getOwnPropertyNames(Object.getPrototypeOf(scraper))
-    .filter((name) => typeof scraper[name] === "function" && name !== "constructor" && !name.startsWith("_"))
-    .sort();
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      message: "Parameter 'action' wajib diisi.",
-      available_actions: availableActions,
-    });
-  }
-  if (action === "search" && !params.q?.trim()) {
-    return res.status(400).json({
-      status: false,
-      message: "Parameter 'q' (query pencarian) wajib diisi untuk action 'search'.",
-    });
-  }
-  if (["detail", "episode", "genre"].includes(action) && !params.slug?.trim()) {
-    return res.status(400).json({
-      status: false,
-      message: `Parameter 'slug' wajib diisi untuk action '${action}'.`,
-    });
-  }
-  try {
-    if (typeof scraper[action] === "function" && !action.startsWith("_")) {
-      const result = await scraper[action](params);
-      const finalData =
-        result && typeof result === "object"
-          ? result.data || result
-          : {
-              value: result,
-            };
-      return res.status(200).json({
-        status: true,
-        action: action,
-        ...finalData,
-      });
-    } else {
-      return res.status(404).json({
+export default {
+  name: "pinedrama",
+  aliases: [],
+  description: "Pinedrama (sumber: pinedrama.com)",
+  category: "film",
+  example: "/api/film/pinedrama?action=test",
+  required: ["action"],
+  methods: ["GET", "POST"],
+  path: "/api/film/pinedrama",
+  async execute({ req, res, ...payload }) {
+    const { action, ...params } = payload;
+    const scraper = new PineDrama();
+    const availableActions = Object.getOwnPropertyNames(Object.getPrototypeOf(scraper))
+      .filter((name) => typeof scraper[name] === "function" && name !== "constructor" && !name.startsWith("_"))
+      .sort();
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        error: `Action '${action}' tidak ditemukan atau bersifat internal.`,
+        message: "Parameter 'action' wajib diisi.",
         available_actions: availableActions,
       });
     }
-  } catch (error) {
-    console.error(`[API Error] Action: ${action} |`, error.message);
-    return res.status(500).json({
-      status: false,
-      action: action,
-      message: "Terjadi kesalahan internal pada server.",
-      error: error.message,
-    });
-  }
-}
-
-export default log_.wrap(rl.limit(handler));
+    if (action === "search" && !params.q?.trim()) {
+      return res.status(400).json({
+        status: false,
+        message: "Parameter 'q' (query pencarian) wajib diisi untuk action 'search'.",
+      });
+    }
+    if (["detail", "episode", "genre"].includes(action) && !params.slug?.trim()) {
+      return res.status(400).json({
+        status: false,
+        message: `Parameter 'slug' wajib diisi untuk action '${action}'.`,
+      });
+    }
+    try {
+      if (typeof scraper[action] === "function" && !action.startsWith("_")) {
+        const result = await scraper[action](params);
+        const finalData =
+          result && typeof result === "object"
+            ? result.data || result
+            : {
+                value: result,
+              };
+        return res.status(200).json({
+          status: true,
+          action: action,
+          ...finalData,
+        });
+      } else {
+        return res.status(404).json({
+          status: false,
+          error: `Action '${action}' tidak ditemukan atau bersifat internal.`,
+          available_actions: availableActions,
+        });
+      }
+    } catch (error) {
+      console.error(`[API Error] Action: ${action} |`, error.message);
+      return res.status(500).json({
+        status: false,
+        action: action,
+        message: "Terjadi kesalahan internal pada server.",
+        error: error.message,
+      });
+    }
+  },
+};

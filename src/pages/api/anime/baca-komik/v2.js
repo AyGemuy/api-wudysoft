@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class BacaKomikAPI {
   constructor() {
@@ -75,45 +73,53 @@ class BacaKomikAPI {
     }
   }
 }
-async function handler(req, res) {
-  const bacaKomikAPI = new BacaKomikAPI();
-  const { method } = req;
-  const queryParams = req.method === "GET" ? req.query : req.body;
-  const { action, mangaId, title, author, genre } = queryParams;
-  try {
-    switch (action) {
-      case "popular":
-        const popularComics = await bacaKomikAPI.getPopularComics();
-        return res.status(200).json(popularComics);
-      case "all":
-        const allComics =
-          title || author || genre ? await bacaKomikAPI.searchComics(queryParams) : await bacaKomikAPI.getAllComics();
-        return res.status(200).json(allComics);
-      case "update":
-        const comicUpdates = await bacaKomikAPI.getComicUpdates();
-        return res.status(200).json(comicUpdates);
-      case "search":
-        const searchResults = await bacaKomikAPI.searchComics(queryParams);
-        return res.status(200).json(searchResults);
-      case "details":
-        if (mangaId) {
-          const mangaDetails = await bacaKomikAPI.getMangaDetails(mangaId);
-          return res.status(200).json(mangaDetails);
-        } else {
-          return res.status(400).json({
-            error: "Manga ID is required for details",
-          });
-        }
-      default:
-        return res.status(400).json({
-          error: "Invalid action",
-        });
-    }
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
+export default {
+  name: "baca-komik-v2",
+  aliases: [],
+  description: "Baca Komik V2 (sumber: bacakomik-gilt.vercel.app)",
+  category: "anime",
+  example: "/api/anime/baca-komik/v2",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/anime/baca-komik/v2",
+  async execute({ req, res, ...queryParams }) {
+    const bacaKomikAPI = new BacaKomikAPI();
+    const { method } = req;
 
-export default lg.wrap(rl.limit(handler));
+    const { action, mangaId, title, author, genre } = queryParams;
+    try {
+      switch (action) {
+        case "popular":
+          const popularComics = await bacaKomikAPI.getPopularComics();
+          return res.status(200).json(popularComics);
+        case "all":
+          const allComics =
+            title || author || genre ? await bacaKomikAPI.searchComics(queryParams) : await bacaKomikAPI.getAllComics();
+          return res.status(200).json(allComics);
+        case "update":
+          const comicUpdates = await bacaKomikAPI.getComicUpdates();
+          return res.status(200).json(comicUpdates);
+        case "search":
+          const searchResults = await bacaKomikAPI.searchComics(queryParams);
+          return res.status(200).json(searchResults);
+        case "details":
+          if (mangaId) {
+            const mangaDetails = await bacaKomikAPI.getMangaDetails(mangaId);
+            return res.status(200).json(mangaDetails);
+          } else {
+            return res.status(400).json({
+              error: "Manga ID is required for details",
+            });
+          }
+        default:
+          return res.status(400).json({
+            error: "Invalid action",
+          });
+      }
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

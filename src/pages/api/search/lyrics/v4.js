@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Musix {
   constructor() {
@@ -63,51 +61,60 @@ class Musix {
     };
   }
 }
-async function handler(req, res) {
-  const { action, query, id } = req.method === "GET" ? req.query : req.body;
-  const musix = new Musix();
-  try {
-    switch (action) {
-      case "search":
-        if (!query) {
-          return res.status(400).json({
-            error: "Query parameter is required for search.",
-          });
-        }
-        const track = await musix.searchTrack(query);
-        return res.status(200).json({
-          result: track,
-        });
-      case "lyrics":
-        if (!id) {
-          return res.status(400).json({
-            error: "ID parameter is required for lyrics.",
-          });
-        }
-        const lyrics = await musix.getLyrics(id);
-        return res.status(200).json({
-          result: lyrics,
-        });
-      default:
-        if (query) {
-          const trackResult = await musix.searchTrack(query);
-          const lyricsResult = await musix.getLyrics(trackResult.id);
+export default {
+  name: "lyrics-v4",
+  aliases: [],
+  description: "Lyrics V4 (sumber: apic-desktop.musixmatch.com)",
+  category: "search",
+  example: "/api/search/lyrics/v4",
+  required: [],
+  optional: ["action", "query", "id"],
+  options: { action: ["search", "lyrics"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/lyrics/v4",
+  async execute({ action, query, id, req, res }) {
+    const musix = new Musix();
+    try {
+      switch (action) {
+        case "search":
+          if (!query) {
+            return res.status(400).json({
+              error: "Query parameter is required for search.",
+            });
+          }
+          const track = await musix.searchTrack(query);
           return res.status(200).json({
-            track: trackResult,
-            lyrics: lyricsResult,
+            result: track,
           });
-        }
-        return res.status(400).json({
-          error: "Invalid request. Provide an action, query, or ID.",
-        });
+        case "lyrics":
+          if (!id) {
+            return res.status(400).json({
+              error: "ID parameter is required for lyrics.",
+            });
+          }
+          const lyrics = await musix.getLyrics(id);
+          return res.status(200).json({
+            result: lyrics,
+          });
+        default:
+          if (query) {
+            const trackResult = await musix.searchTrack(query);
+            const lyricsResult = await musix.getLyrics(trackResult.id);
+            return res.status(200).json({
+              track: trackResult,
+              lyrics: lyricsResult,
+            });
+          }
+          return res.status(400).json({
+            error: "Invalid request. Provide an action, query, or ID.",
+          });
+      }
+    } catch (error) {
+      console.error("Error handling request:", error.message);
+      res.status(500).json({
+        error: "Internal Server Error",
+        details: error.message,
+      });
     }
-  } catch (error) {
-    console.error("Error handling request:", error.message);
-    res.status(500).json({
-      error: "Internal Server Error",
-      details: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

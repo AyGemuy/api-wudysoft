@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import crypto from "crypto";
@@ -327,158 +325,166 @@ class PhotunaAI {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const queryParams =
-      req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
-    const { action, ...params } = queryParams || {};
-    const validActions = ["template", "templates", "generate", "enhance", "beautify", "upscale", "prompt_edit"];
-    if (!action) {
-      return res.status(400).json({
+export default {
+  name: "lumipixa",
+  aliases: [],
+  description: "Lumipixa (sumber: api-gp.aicloudside.com)",
+  category: "ai",
+  example: "/api/ai/lumipixa",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/lumipixa",
+  async execute({ req, res }) {
+    try {
+      const queryParams =
+        req.method === "GET" ? req.query : typeof req.body === "object" && req.body !== null ? req.body : {};
+      const { action, ...params } = queryParams || {};
+      const validActions = ["template", "templates", "generate", "enhance", "beautify", "upscale", "prompt_edit"];
+      if (!action) {
+        return res.status(400).json({
+          status: false,
+          error: "Parameter 'action' wajib diisi.",
+          available_actions: ["template", "generate", "enhance", "beautify", "upscale", "prompt_edit"],
+          usage: {
+            method: "GET / POST",
+            examples: [
+              "/?action=template&limit=20",
+              "/?action=generate&mode=template&template_id=xxx&image=https://example.com/foto.jpg",
+              "/?action=enhance&image=https://example.com/foto.jpg",
+              "/?action=beautify&image=https://example.com/foto.jpg",
+              "/?action=upscale&image=https://example.com/foto.jpg&target=UHD",
+              "/?action=prompt_edit&prompt=change background to beach&image=https://example.com/foto.jpg",
+            ],
+          },
+        });
+      }
+      const normalizedAction = action.toLowerCase();
+      if (!validActions.includes(normalizedAction)) {
+        return res.status(400).json({
+          status: false,
+          error: `Action tidak valid: "${action}".`,
+          valid_actions: ["template", "generate", "enhance", "beautify", "upscale", "prompt_edit"],
+        });
+      }
+      const api = new PhotunaAI();
+      let response;
+      switch (normalizedAction) {
+        case "template":
+        case "templates": {
+          response = await api.template(params);
+          break;
+        }
+        case "generate": {
+          const mode = params.mode;
+          const image = params.image || params.file || params.media;
+          if (!mode) {
+            return res.status(400).json({
+              status: false,
+              error: `Parameter 'mode' wajib diisi untuk action 'generate'. Pilihan: ${api.validModes.join(", ")}`,
+            });
+          }
+          if (!image) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'image' (URL, Base64, atau Buffer) wajib diisi untuk action 'generate'.",
+            });
+          }
+          response = await api.generate({
+            mode: mode,
+            image: image,
+            ...params,
+          });
+          break;
+        }
+        case "enhance": {
+          const image = params.image || params.file || params.media;
+          if (!image) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'image' wajib diisi untuk action 'enhance'.",
+            });
+          }
+          response = await api.generate({
+            mode: "enhance",
+            image: image,
+            ...params,
+          });
+          break;
+        }
+        case "beautify": {
+          const image = params.image || params.file || params.media;
+          if (!image) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'image' wajib diisi untuk action 'beautify'.",
+            });
+          }
+          response = await api.generate({
+            mode: "beautify",
+            image: image,
+            ...params,
+          });
+          break;
+        }
+        case "upscale": {
+          const image = params.image || params.file || params.media;
+          if (!image) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'image' wajib diisi untuk action 'upscale'.",
+            });
+          }
+          response = await api.generate({
+            mode: "upscale",
+            image: image,
+            ...params,
+          });
+          break;
+        }
+        case "prompt_edit": {
+          const image = params.image || params.file || params.media;
+          const prompt = params.prompt || params.text;
+          if (!image) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'image' wajib diisi untuk action 'prompt_edit'.",
+            });
+          }
+          if (!prompt || !String(prompt).trim()) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' wajib diisi untuk action 'prompt_edit'.",
+            });
+          }
+          response = await api.generate({
+            mode: "prompt_edit",
+            image: image,
+            prompt: prompt,
+            ...params,
+          });
+          break;
+        }
+      }
+      if (response && response.status) {
+        return res.status(200).json({
+          status: true,
+          action: normalizedAction,
+          result: response.result,
+        });
+      } else {
+        return res.status(400).json({
+          status: false,
+          action: normalizedAction,
+          error: response?.result?.error || "Gagal memproses request.",
+        });
+      }
+    } catch (error) {
+      console.error(`[FATAL ERROR] Handler PhotunaAI:`, error);
+      return res.status(500).json({
         status: false,
-        error: "Parameter 'action' wajib diisi.",
-        available_actions: ["template", "generate", "enhance", "beautify", "upscale", "prompt_edit"],
-        usage: {
-          method: "GET / POST",
-          examples: [
-            "/?action=template&limit=20",
-            "/?action=generate&mode=template&template_id=xxx&image=https://example.com/foto.jpg",
-            "/?action=enhance&image=https://example.com/foto.jpg",
-            "/?action=beautify&image=https://example.com/foto.jpg",
-            "/?action=upscale&image=https://example.com/foto.jpg&target=UHD",
-            "/?action=prompt_edit&prompt=change background to beach&image=https://example.com/foto.jpg",
-          ],
-        },
+        message: "Terjadi kesalahan internal pada server PhotunaAI.",
+        error: error?.message || "Unknown Error",
       });
     }
-    const normalizedAction = action.toLowerCase();
-    if (!validActions.includes(normalizedAction)) {
-      return res.status(400).json({
-        status: false,
-        error: `Action tidak valid: "${action}".`,
-        valid_actions: ["template", "generate", "enhance", "beautify", "upscale", "prompt_edit"],
-      });
-    }
-    const api = new PhotunaAI();
-    let response;
-    switch (normalizedAction) {
-      case "template":
-      case "templates": {
-        response = await api.template(params);
-        break;
-      }
-      case "generate": {
-        const mode = params.mode;
-        const image = params.image || params.file || params.media;
-        if (!mode) {
-          return res.status(400).json({
-            status: false,
-            error: `Parameter 'mode' wajib diisi untuk action 'generate'. Pilihan: ${api.validModes.join(", ")}`,
-          });
-        }
-        if (!image) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'image' (URL, Base64, atau Buffer) wajib diisi untuk action 'generate'.",
-          });
-        }
-        response = await api.generate({
-          mode: mode,
-          image: image,
-          ...params,
-        });
-        break;
-      }
-      case "enhance": {
-        const image = params.image || params.file || params.media;
-        if (!image) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'image' wajib diisi untuk action 'enhance'.",
-          });
-        }
-        response = await api.generate({
-          mode: "enhance",
-          image: image,
-          ...params,
-        });
-        break;
-      }
-      case "beautify": {
-        const image = params.image || params.file || params.media;
-        if (!image) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'image' wajib diisi untuk action 'beautify'.",
-          });
-        }
-        response = await api.generate({
-          mode: "beautify",
-          image: image,
-          ...params,
-        });
-        break;
-      }
-      case "upscale": {
-        const image = params.image || params.file || params.media;
-        if (!image) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'image' wajib diisi untuk action 'upscale'.",
-          });
-        }
-        response = await api.generate({
-          mode: "upscale",
-          image: image,
-          ...params,
-        });
-        break;
-      }
-      case "prompt_edit": {
-        const image = params.image || params.file || params.media;
-        const prompt = params.prompt || params.text;
-        if (!image) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'image' wajib diisi untuk action 'prompt_edit'.",
-          });
-        }
-        if (!prompt || !String(prompt).trim()) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' wajib diisi untuk action 'prompt_edit'.",
-          });
-        }
-        response = await api.generate({
-          mode: "prompt_edit",
-          image: image,
-          prompt: prompt,
-          ...params,
-        });
-        break;
-      }
-    }
-    if (response && response.status) {
-      return res.status(200).json({
-        status: true,
-        action: normalizedAction,
-        result: response.result,
-      });
-    } else {
-      return res.status(400).json({
-        status: false,
-        action: normalizedAction,
-        error: response?.result?.error || "Gagal memproses request.",
-      });
-    }
-  } catch (error) {
-    console.error(`[FATAL ERROR] Handler PhotunaAI:`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server PhotunaAI.",
-      error: error?.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

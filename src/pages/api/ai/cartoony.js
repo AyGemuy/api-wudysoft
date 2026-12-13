@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 class CartoonyAPI {
@@ -108,51 +106,60 @@ class CartoonyAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Paramenter 'action' wajib diisi.",
-    });
-  }
-  const api = new CartoonyAPI();
-  try {
-    let response;
-    switch (action) {
-      case "generate":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Paramenter 'prompt' wajib diisi untuk action 'generate'.",
-          });
-        }
-        response = await api.generate(params);
-        if (
-          response.success &&
-          response.generatedImage &&
-          response.generatedImage.mimeType === "image/png" &&
-          response.generatedImage.data
-        ) {
-          const buffer = Buffer.from(response.generatedImage.data, "base64");
-          res.setHeader("Content-Type", "image/png");
-          res.setHeader("Content-Length", buffer.length);
-          return res.send(buffer);
-        } else {
-          return res.status(200).json(response);
-        }
-      case "styles":
-        response = await api.styles(params);
-        return res.status(200).json(response);
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'generate', 'styles'.`,
-        });
+export default {
+  name: "cartoony",
+  aliases: [],
+  description: "Cartoony (sumber: api.cartoony.app)",
+  category: "ai",
+  example: "/api/ai/cartoony?action=generate",
+  required: ["action"],
+  optional: ["prompt"],
+  options: { action: ["generate", "styles"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/cartoony",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Paramenter 'action' wajib diisi.",
+      });
     }
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new CartoonyAPI();
+    try {
+      let response;
+      switch (action) {
+        case "generate":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Paramenter 'prompt' wajib diisi untuk action 'generate'.",
+            });
+          }
+          response = await api.generate(params);
+          if (
+            response.success &&
+            response.generatedImage &&
+            response.generatedImage.mimeType === "image/png" &&
+            response.generatedImage.data
+          ) {
+            const buffer = Buffer.from(response.generatedImage.data, "base64");
+            res.setHeader("Content-Type", "image/png");
+            res.setHeader("Content-Length", buffer.length);
+            return res.send(buffer);
+          } else {
+            return res.status(200).json(response);
+          }
+        case "styles":
+          response = await api.styles(params);
+          return res.status(200).json(response);
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'generate', 'styles'.`,
+          });
+      }
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

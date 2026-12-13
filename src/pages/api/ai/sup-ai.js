@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cfg from "@/config/api";
 class SupAi {
@@ -78,25 +76,32 @@ class SupAi {
     }
   }
 }
-async function handler(req, res) {
-  const { prompt } = req.method === "GET" ? req.query : req.body;
-  if (!prompt) {
-    return res.status(400).json({
-      error: "Prompt wajib diberikan.",
-    });
-  }
-  const supai = new SupAi();
-  try {
-    const result = await supai.sendPrompt(prompt);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    console.error("Error while calling LLM API:", error.message);
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "sup-ai",
+  aliases: [],
+  description: "Sup Ai (sumber: sup.ai)",
+  category: "ai",
+  example: "/api/ai/sup-ai?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/sup-ai",
+  async execute({ prompt, req, res }) {
+    if (!prompt) {
+      return res.status(400).json({
+        error: "Prompt wajib diberikan.",
+      });
+    }
+    const supai = new SupAi();
+    try {
+      const result = await supai.sendPrompt(prompt);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      console.error("Error while calling LLM API:", error.message);
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

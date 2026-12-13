@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 class BmkgGempa {
   constructor() {
     this.baseImageUrl = "https://data.bmkg.go.id/DataMKG/TEWS/";
@@ -63,22 +61,30 @@ class BmkgGempa {
     return data;
   }
 }
-async function handler(req, res) {
-  const { type } = req.method === "GET" ? req.query : req.body;
-  const bmkg = new BmkgGempa();
-  try {
-    console.log(`[Handler] Incoming request with type: ${type}`);
-    const result = await bmkg.fetchData(type);
-    console.log(`[Handler] Sending response with status: ${result.status}`);
-    res.status(result.status === "success" ? 200 : result.status).json(result);
-  } catch (error) {
-    console.error(`[Handler] Error in handler: ${error.message}`);
-    res.status(500).json({
-      status: "error",
-      message: "Terjadi kesalahan dalam handler.",
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "gempa",
+  aliases: [],
+  description: "Gempa (sumber: data.bmkg.go.id)",
+  category: "info",
+  example: "/api/info/gempa",
+  required: [],
+  optional: ["type"],
+  methods: ["GET", "POST"],
+  path: "/api/info/gempa",
+  async execute({ type, req, res }) {
+    const bmkg = new BmkgGempa();
+    try {
+      console.log(`[Handler] Incoming request with type: ${type}`);
+      const result = await bmkg.fetchData(type);
+      console.log(`[Handler] Sending response with status: ${result.status}`);
+      res.status(result.status === "success" ? 200 : result.status).json(result);
+    } catch (error) {
+      console.error(`[Handler] Error in handler: ${error.message}`);
+      res.status(500).json({
+        status: "error",
+        message: "Terjadi kesalahan dalam handler.",
+        error: error.message,
+      });
+    }
+  },
+};

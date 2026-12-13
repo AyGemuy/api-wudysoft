@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class YTSubtitleFetcher {
   async download({ url }) {
@@ -12,21 +10,29 @@ class YTSubtitleFetcher {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const { url } = req.method === "GET" ? req.query : req.body;
-    if (!url)
-      return res.status(400).json({
-        error: "No URL",
+export default {
+  name: "youtube-v43",
+  aliases: [],
+  description: "Youtube V43 (sumber: yt-helper.com)",
+  category: "download",
+  example: "/api/download/youtube/v43",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/v43",
+  async execute({ req, res }) {
+    try {
+      const { url } = req.method === "GET" ? req.query : req.body;
+      if (!url)
+        return res.status(400).json({
+          error: "No URL",
+        });
+      const fetcher = new YTSubtitleFetcher();
+      const result = await fetcher.download(url);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
-    const fetcher = new YTSubtitleFetcher();
-    const result = await fetcher.download(url);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 async function Fiddle(prompt) {
   try {
@@ -26,25 +24,33 @@ async function Fiddle(prompt) {
     };
   }
 }
-async function handler(req, res) {
-  try {
-    const { prompt } = req.method === "GET" ? req.query : req.body;
-    if (!prompt) {
-      return res.status(400).json({
-        error: "Prompt is required.",
+export default {
+  name: "py-fiddle",
+  aliases: [],
+  description: "Py Fiddle (sumber: backend.python-fiddle.com)",
+  category: "ai",
+  example: "/api/ai/py-fiddle",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/ai/py-fiddle",
+  async execute({ req, res }) {
+    try {
+      const { prompt } = req.method === "GET" ? req.query : req.body;
+      if (!prompt) {
+        return res.status(400).json({
+          error: "Prompt is required.",
+        });
+      }
+      const result = await Fiddle(prompt);
+      if (result.error) {
+        return res.status(500).json(result);
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("Error in API route:", error);
+      res.status(500).json({
+        error: "An error occurred while processing the request.",
       });
     }
-    const result = await Fiddle(prompt);
-    if (result.error) {
-      return res.status(500).json(result);
-    }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("Error in API route:", error);
-    res.status(500).json({
-      error: "An error occurred while processing the request.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

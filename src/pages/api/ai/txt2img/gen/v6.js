@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 const NeuralBlender = async (prompt) => {
   const url = "https://nb3corsproxyfunction2.azurewebsites.net/api/corsproxy/render";
   const blends = ["mnemosyne", "nb3"];
@@ -29,25 +27,33 @@ const NeuralBlender = async (prompt) => {
     throw error;
   }
 };
-async function handler(req, res) {
-  const { method } = req;
-  const { prompt } = req.method === "GET" ? req.query : req.body;
-  if (!prompt) {
-    return res.status(400).json({
-      error: "Prompt parameter is required",
-    });
-  }
-  try {
-    const result = await NeuralBlender(prompt);
-    res.setHeader("Content-Type", "image/png");
-    res.setHeader("Content-Disposition", 'inline; filename="generated_image.png"');
-    return res.status(200).send(Buffer.from(result));
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      error: "Failed to fetch image from Bing",
-    });
-  }
-}
+export default {
+  name: "txt2img-gen-v6",
+  aliases: [],
+  description: "Txt2img Gen V6 (sumber: nb3corsproxyfunction2.azurewebsites.net)",
+  category: "ai",
+  example: "/api/ai/txt2img/gen/v6?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/gen/v6",
+  async execute({ prompt, req, res }) {
+    const { method } = req;
 
-export default lg.wrap(rl.limit(handler));
+    if (!prompt) {
+      return res.status(400).json({
+        error: "Prompt parameter is required",
+      });
+    }
+    try {
+      const result = await NeuralBlender(prompt);
+      res.setHeader("Content-Type", "image/png");
+      res.setHeader("Content-Disposition", 'inline; filename="generated_image.png"');
+      return res.status(200).send(Buffer.from(result));
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({
+        error: "Failed to fetch image from Bing",
+      });
+    }
+  },
+};

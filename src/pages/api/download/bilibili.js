@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class BStation {
@@ -153,59 +151,68 @@ class BStation {
     }
   }
 }
-async function handler(req, res) {
-  const { url, action, query, quality } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      message: "No action provided",
-    });
-  }
-  const videoDownloader = new BStation();
-  try {
-    let result;
-    switch (action) {
-      case "download":
-        if (!url) {
-          return res.status(400).json({
-            message: "No url provided for download",
-          });
-        }
-        result = await videoDownloader.download(url, quality);
-        return res.status(200).json({
-          result: result,
-        });
-      case "search":
-        if (!query) {
-          return res.status(400).json({
-            message: "No query provided for search",
-          });
-        }
-        result = await videoDownloader.search(query);
-        return res.status(200).json({
-          result: result,
-        });
-      case "getVideo":
-        if (!url) {
-          return res.status(400).json({
-            message: "No url provided for getVideo",
-          });
-        }
-        const videoBuffer = await videoDownloader.getVideo(url);
-        res.setHeader("Content-Type", "video/mp4");
-        res.setHeader("Content-Length", videoBuffer.length);
-        return res.status(200).send(videoBuffer);
-      default:
-        return res.status(400).json({
-          message: "Invalid action",
-        });
+export default {
+  name: "bilibili",
+  aliases: [],
+  description: "Bilibili (sumber: bilibili.tv)",
+  category: "download",
+  example: "/api/download/bilibili?action=download",
+  required: ["action"],
+  optional: ["url", "query", "quality"],
+  options: { action: ["download", "search", "getVideo"] },
+  methods: ["GET", "POST"],
+  path: "/api/download/bilibili",
+  async execute({ url, action, query, quality, req, res }) {
+    if (!action) {
+      return res.status(400).json({
+        message: "No action provided",
+      });
     }
-  } catch (error) {
-    console.error("Error during media processing:", error);
-    return res.status(500).json({
-      message: "Error during media processing",
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const videoDownloader = new BStation();
+    try {
+      let result;
+      switch (action) {
+        case "download":
+          if (!url) {
+            return res.status(400).json({
+              message: "No url provided for download",
+            });
+          }
+          result = await videoDownloader.download(url, quality);
+          return res.status(200).json({
+            result: result,
+          });
+        case "search":
+          if (!query) {
+            return res.status(400).json({
+              message: "No query provided for search",
+            });
+          }
+          result = await videoDownloader.search(query);
+          return res.status(200).json({
+            result: result,
+          });
+        case "getVideo":
+          if (!url) {
+            return res.status(400).json({
+              message: "No url provided for getVideo",
+            });
+          }
+          const videoBuffer = await videoDownloader.getVideo(url);
+          res.setHeader("Content-Type", "video/mp4");
+          res.setHeader("Content-Length", videoBuffer.length);
+          return res.status(200).send(videoBuffer);
+        default:
+          return res.status(400).json({
+            message: "Invalid action",
+          });
+      }
+    } catch (error) {
+      console.error("Error during media processing:", error);
+      return res.status(500).json({
+        message: "Error during media processing",
+        error: error.message,
+      });
+    }
+  },
+};

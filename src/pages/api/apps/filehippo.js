@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import * as cheerio from "cheerio";
 const proxyUrl = `https://${cfg.DOMAIN_URL}/api/tools/web/html/v1?url=`;
@@ -61,21 +59,29 @@ const getHippo = async (url) => {
     throw new Error("Gagal mencari aplikasi");
   }
 };
-async function handler(req, res) {
-  const { action, query: app_name } = req.method === "GET" ? req.query : req.body;
-  try {
-    const result =
-      action === "search" ? await searchHippo(app_name) : action === "detail" ? await getHippo(app_name) : null;
-    return result
-      ? res.status(200).json(result)
-      : res.status(400).json({
-          message: "Invalid action",
-        });
-  } catch (error) {
-    return res.status(500).json({
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "filehippo",
+  aliases: [],
+  description: "Filehippo (sumber: filehippo.com)",
+  category: "apps",
+  example: "/api/apps/filehippo",
+  required: [],
+  optional: ["action", "app_name"],
+  methods: ["GET", "POST"],
+  path: "/api/apps/filehippo",
+  async execute({ action, query: app_name, req, res }) {
+    try {
+      const result =
+        action === "search" ? await searchHippo(app_name) : action === "detail" ? await getHippo(app_name) : null;
+      return result
+        ? res.status(200).json(result)
+        : res.status(400).json({
+            message: "Invalid action",
+          });
+    } catch (error) {
+      return res.status(500).json({
+        message: error.message,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { randomBytes, createHash } from "crypto";
 import FormData from "form-data";
@@ -8,7 +6,8 @@ import { wrapper } from "axios-cookiejar-support";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
 import PROMPT from "@/config/ai-prompt";
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+import { sleep } from "@/utils/time";
+
 class WudysoftAPI {
   constructor() {
     this.client = axios.create({
@@ -1050,110 +1049,134 @@ class BestPhotoAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-    });
-  }
-  const api = new BestPhotoAPI();
-  try {
-    let response;
-    switch (action) {
-      case "register":
-        response = await api.register();
-        break;
-      case "login":
-        if (!params.email || !params.password) {
-          return res.status(400).json({
-            error: "Parameter 'email' dan 'password' wajib diisi untuk action 'login'.",
-          });
-        }
-        response = await api.login(params);
-        break;
-      case "user_info":
-        response = await api.user_info(params);
-        break;
-      case "txt2img":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'txt2img'.",
-          });
-        }
-        response = await api.txt2img(params);
-        break;
-      case "img2img":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: "Parameter 'imageUrl' wajib diisi untuk action 'img2img'.",
-          });
-        }
-        response = await api.img2img(params);
-        break;
-      case "txt2vid":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Parameter 'prompt' wajib diisi untuk action 'txt2vid'.",
-          });
-        }
-        response = await api.txt2vid(params);
-        break;
-      case "img2vid":
-        if (!params.imageUrl) {
-          return res.status(400).json({
-            error: "Parameter 'imageUrl' wajib diisi untuk action 'img2vid'.",
-          });
-        }
-        response = await api.img2vid(params);
-        break;
-      case "status_txt2img":
-        if (!params.taskId) {
-          return res.status(400).json({
-            error: "Parameter 'taskId' wajib diisi untuk action 'status_txt2img'.",
-          });
-        }
-        response = await api.status_txt2img(params);
-        break;
-      case "status_img2img":
-        if (!params.taskId) {
-          return res.status(400).json({
-            error: "Parameter 'taskId' wajib diisi untuk action 'status_img2img'.",
-          });
-        }
-        response = await api.status_img2img(params);
-        break;
-      case "status_vid":
-        if (!params.taskId) {
-          return res.status(400).json({
-            error: "Parameter 'taskId' wajib diisi untuk action 'status_vid'.",
-          });
-        }
-        response = await api.status_vid(params);
-        break;
-      case "list_key":
-        response = await api.list_key();
-        break;
-      case "del_key":
-        if (!params.key) {
-          return res.status(400).json({
-            error: "Parameter 'key' wajib diisi untuk action 'del_key'.",
-          });
-        }
-        response = await api.del_key(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}. Action yang didukung: 'register', 'login', 'user_info', 'txt2img', 'img2img', 'txt2vid', 'img2vid', 'status_txt2img', 'status_img2img', 'status_vid', 'list_key', 'del_key'.`,
-        });
+export default {
+  name: "bestphoto",
+  aliases: [],
+  description: "Bestphoto (sumber: bestphoto.ai)",
+  category: "ai",
+  example: "/api/ai/bestphoto?action=register",
+  required: ["action"],
+  optional: ["email", "password", "prompt", "imageUrl", "taskId", "key"],
+  options: {
+    action: [
+      "register",
+      "login",
+      "user_info",
+      "txt2img",
+      "img2img",
+      "txt2vid",
+      "img2vid",
+      "status_txt2img",
+      "status_img2img",
+      "status_vid",
+      "list_key",
+      "del_key",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/ai/bestphoto",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      error: error.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new BestPhotoAPI();
+    try {
+      let response;
+      switch (action) {
+        case "register":
+          response = await api.register();
+          break;
+        case "login":
+          if (!params.email || !params.password) {
+            return res.status(400).json({
+              error: "Parameter 'email' dan 'password' wajib diisi untuk action 'login'.",
+            });
+          }
+          response = await api.login(params);
+          break;
+        case "user_info":
+          response = await api.user_info(params);
+          break;
+        case "txt2img":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'txt2img'.",
+            });
+          }
+          response = await api.txt2img(params);
+          break;
+        case "img2img":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: "Parameter 'imageUrl' wajib diisi untuk action 'img2img'.",
+            });
+          }
+          response = await api.img2img(params);
+          break;
+        case "txt2vid":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Parameter 'prompt' wajib diisi untuk action 'txt2vid'.",
+            });
+          }
+          response = await api.txt2vid(params);
+          break;
+        case "img2vid":
+          if (!params.imageUrl) {
+            return res.status(400).json({
+              error: "Parameter 'imageUrl' wajib diisi untuk action 'img2vid'.",
+            });
+          }
+          response = await api.img2vid(params);
+          break;
+        case "status_txt2img":
+          if (!params.taskId) {
+            return res.status(400).json({
+              error: "Parameter 'taskId' wajib diisi untuk action 'status_txt2img'.",
+            });
+          }
+          response = await api.status_txt2img(params);
+          break;
+        case "status_img2img":
+          if (!params.taskId) {
+            return res.status(400).json({
+              error: "Parameter 'taskId' wajib diisi untuk action 'status_img2img'.",
+            });
+          }
+          response = await api.status_img2img(params);
+          break;
+        case "status_vid":
+          if (!params.taskId) {
+            return res.status(400).json({
+              error: "Parameter 'taskId' wajib diisi untuk action 'status_vid'.",
+            });
+          }
+          response = await api.status_vid(params);
+          break;
+        case "list_key":
+          response = await api.list_key();
+          break;
+        case "del_key":
+          if (!params.key) {
+            return res.status(400).json({
+              error: "Parameter 'key' wajib diisi untuk action 'del_key'.",
+            });
+          }
+          response = await api.del_key(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}. Action yang didukung: 'register', 'login', 'user_info', 'txt2img', 'img2img', 'txt2vid', 'img2vid', 'status_txt2img', 'status_img2img', 'status_vid', 'list_key', 'del_key'.`,
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        error: error.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import { EventSource } from "eventsource";
 import axios from "axios";
 class ImageGenerator {
@@ -197,23 +195,30 @@ class ImageGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "prompt is required",
-    });
-  }
-  const ai = new ImageGenerator();
-  try {
-    const data = await ai.generate(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "txt2img-gen-v45",
+  aliases: [],
+  description: "Txt2img Gen V45 (sumber: nech-c-wainsfwillustrious-v140.hf.space)",
+  category: "ai",
+  example: "/api/ai/txt2img/gen/v45?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/txt2img/gen/v45",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "prompt is required",
+      });
+    }
+    const ai = new ImageGenerator();
+    try {
+      const data = await ai.generate(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

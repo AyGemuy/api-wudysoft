@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class Gogoanime {
@@ -122,35 +120,44 @@ class Gogoanime {
     return popularAnime;
   }
 }
-async function handler(req, res) {
-  const gogoanime = new Gogoanime({});
-  try {
-    if (req.query.action === "search") {
-      const result = await gogoanime.search(req.query.name, {
-        page: req.query.page,
+export default {
+  name: "gogoanime",
+  aliases: [],
+  description: "Gogoanime (sumber: gogoanime.fi)",
+  category: "anime",
+  example: "/api/anime/gogoanime",
+  required: [],
+  optional: ["action", "name", "page", "episode"],
+  methods: ["GET"],
+  path: "/api/anime/gogoanime",
+  async execute({ req, res }) {
+    const gogoanime = new Gogoanime({});
+    try {
+      if (req.query.action === "search") {
+        const result = await gogoanime.search(req.query.name, {
+          page: req.query.page,
+        });
+        return res.status(200).json(result);
+      }
+      if (req.query.action === "getEpisodes") {
+        const result = await gogoanime.getEpisodes(req.query.name, req.query.episode);
+        return res.status(200).json(result);
+      }
+      if (req.query.action === "getPopular") {
+        const result = await gogoanime.getPopularAnime();
+        return res.status(200).json(result);
+      }
+      if (req.query.action === "getRecent") {
+        const result = await gogoanime.getRecentAnime();
+        return res.status(200).json(result);
+      }
+      return res.status(400).json({
+        error: "Invalid action",
       });
-      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
     }
-    if (req.query.action === "getEpisodes") {
-      const result = await gogoanime.getEpisodes(req.query.name, req.query.episode);
-      return res.status(200).json(result);
-    }
-    if (req.query.action === "getPopular") {
-      const result = await gogoanime.getPopularAnime();
-      return res.status(200).json(result);
-    }
-    if (req.query.action === "getRecent") {
-      const result = await gogoanime.getRecentAnime();
-      return res.status(200).json(result);
-    }
-    return res.status(400).json({
-      error: "Invalid action",
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

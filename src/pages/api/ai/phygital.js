@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 import * as cfg from "@/config/api";
@@ -595,69 +593,78 @@ class Phygital {
   }
 }
 const validActions = ["credits", "models", "generate"];
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  if (action === "generate" && !params.prompt) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'prompt' wajib diisi untuk action 'generate'.",
-    });
-  }
-  const api = new Phygital();
-  try {
-    let response;
-    switch (action) {
-      case "credits":
-        response = await api.credits(params);
-        break;
-      case "models":
-        response = await api.models(params);
-        break;
-      case "generate":
-        response = await api.generate(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak dikenali: '${action}'.`,
-          valid_actions: validActions,
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "phygital",
+  aliases: [],
+  description: "Phygital (sumber: app-server-azure.phygital.plus)",
+  category: "ai",
+  example: "/api/ai/phygital?action=credits",
+  required: ["action"],
+  optional: ["prompt"],
+  options: { action: ["credits", "models", "generate"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/phygital",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action: action,
-        error: "Tidak ada respons dari server Phygital. Coba lagi nanti.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
       });
     }
-    return res.status(200).json({
-      status: true,
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      action: action,
-      message: "Terjadi kesalahan internal pada server atau target website.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    if (action === "generate" && !params.prompt) {
+      return res.status(400).json({
+        status: false,
+        error: "Parameter 'prompt' wajib diisi untuk action 'generate'.",
+      });
+    }
+    const api = new Phygital();
+    try {
+      let response;
+      switch (action) {
+        case "credits":
+          response = await api.credits(params);
+          break;
+        case "models":
+          response = await api.models(params);
+          break;
+        case "generate":
+          response = await api.generate(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak dikenali: '${action}'.`,
+            valid_actions: validActions,
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: "Tidak ada respons dari server Phygital. Coba lagi nanti.",
+        });
+      }
+      return res.status(200).json({
+        status: true,
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        action: action,
+        message: "Terjadi kesalahan internal pada server atau target website.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

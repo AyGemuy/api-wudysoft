@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class MusicFinder {
   async search(params) {
@@ -81,36 +79,44 @@ class MusicFinder {
     return response.data;
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.service)
-    return res.status(400).json({
-      error: "Service parameter is required.",
-    });
-  if (["1", "4", "6", "7", "8", "10", "12", "13"].includes(params.service) && !params.query) {
-    return res.status(400).json({
-      error: "Query parameter is required.",
-    });
-  }
-  if (["2", "3", "9"].includes(params.service) && !params.url) {
-    return res.status(400).json({
-      error: "URL parameter is required.",
-    });
-  }
-  if (params.service === "3" && (!params.quality || !params.extension || !params.title)) {
-    return res.status(400).json({
-      error: "Quality, extension, and title parameters are required.",
-    });
-  }
-  try {
-    const musicAPI = new MusicFinder();
-    const result = await musicAPI.search(params);
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message || "Internal server error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "music-finder",
+  aliases: [],
+  description: "Music Finder (sumber: backendace.1010diy.com)",
+  category: "search",
+  example: "/api/search/music-finder?service=test",
+  required: ["service"],
+  optional: ["query", "url", "quality", "extension", "title"],
+  methods: ["GET", "POST"],
+  path: "/api/search/music-finder",
+  async execute({ req, res, ...params }) {
+    if (!params.service)
+      return res.status(400).json({
+        error: "Service parameter is required.",
+      });
+    if (["1", "4", "6", "7", "8", "10", "12", "13"].includes(params.service) && !params.query) {
+      return res.status(400).json({
+        error: "Query parameter is required.",
+      });
+    }
+    if (["2", "3", "9"].includes(params.service) && !params.url) {
+      return res.status(400).json({
+        error: "URL parameter is required.",
+      });
+    }
+    if (params.service === "3" && (!params.quality || !params.extension || !params.title)) {
+      return res.status(400).json({
+        error: "Quality, extension, and title parameters are required.",
+      });
+    }
+    try {
+      const musicAPI = new MusicFinder();
+      const result = await musicAPI.search(params);
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message || "Internal server error",
+      });
+    }
+  },
+};

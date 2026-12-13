@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class GoogleTTS {
   constructor() {
@@ -25,25 +23,33 @@ class GoogleTTS {
     }
   }
 }
-async function handler(req, res) {
-  const { text, lang = "id" } = req.method === "GET" ? req.query : req.body;
-  if (!text) {
-    return res.status(400).json({
-      success: false,
-      message: "Text parameter is required",
-    });
-  }
-  try {
-    const tts = new GoogleTTS();
-    const audioBuffer = await tts.generate(text, lang);
-    res.setHeader("Content-Type", "audio/mp3");
-    return res.status(200).send(audioBuffer);
-  } catch (error) {
-    return res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "tts-v4",
+  aliases: [],
+  description: "Tts V4 (sumber: translate.google.com)",
+  category: "misc",
+  example: "/api/misc/tts/v4?text=halo",
+  required: ["text"],
+  optional: ["lang"],
+  methods: ["GET", "POST"],
+  path: "/api/misc/tts/v4",
+  async execute({ text, lang = "id", req, res }) {
+    if (!text) {
+      return res.status(400).json({
+        success: false,
+        message: "Text parameter is required",
+      });
+    }
+    try {
+      const tts = new GoogleTTS();
+      const audioBuffer = await tts.generate(text, lang);
+      res.setHeader("Content-Type", "audio/mp3");
+      return res.status(200).send(audioBuffer);
+    } catch (error) {
+      return res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
+  },
+};

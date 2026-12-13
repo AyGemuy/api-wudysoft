@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Squid {
   constructor() {
@@ -312,50 +310,59 @@ class Squid {
     }
   }
 }
-async function handler(req, res) {
-  const { action, q, input, quality, isAlbum } = req.method === "GET" ? req.query : req.body;
-  const squid = new Squid();
-  try {
-    switch (action) {
-      case "search":
-        if (!q)
-          return res.status(400).json({
-            error: 'Paramenter "q" dibutuhkan.',
-          });
-        const searchResults = await squid.search(q);
-        return searchResults
-          ? res.status(200).json(searchResults)
-          : res.status(500).json({
-              error: "Pencarian gagal.",
+export default {
+  name: "squid",
+  aliases: [],
+  description: "Squid (sumber: eu.qobuz.squid.wtf)",
+  category: "search",
+  example: "/api/search/squid",
+  required: [],
+  optional: ["action", "q", "input", "quality", "isAlbum"],
+  options: { action: ["search", "download"] },
+  methods: ["GET", "POST"],
+  path: "/api/search/squid",
+  async execute({ action, q, input, quality, isAlbum, req, res }) {
+    const squid = new Squid();
+    try {
+      switch (action) {
+        case "search":
+          if (!q)
+            return res.status(400).json({
+              error: 'Paramenter "q" dibutuhkan.',
             });
-      case "download":
-        if (!input)
-          return res.status(400).json({
-            error: 'Paramenter "input" dibutuhkan.',
-          });
-        const downloadOptions = quality
-          ? {
-              quality: quality,
-            }
-          : {};
-        if (isAlbum === "true") downloadOptions.isAlbum = true;
-        const downloadInfo = await squid.download(input, downloadOptions);
-        return downloadInfo
-          ? res.status(200).json(downloadInfo)
-          : res.status(500).json({
-              error: "Download gagal.",
+          const searchResults = await squid.search(q);
+          return searchResults
+            ? res.status(200).json(searchResults)
+            : res.status(500).json({
+                error: "Pencarian gagal.",
+              });
+        case "download":
+          if (!input)
+            return res.status(400).json({
+              error: 'Paramenter "input" dibutuhkan.',
             });
-      default:
-        return res.status(400).json({
-          error: `Action "${action}" tidak valid.`,
-        });
+          const downloadOptions = quality
+            ? {
+                quality: quality,
+              }
+            : {};
+          if (isAlbum === "true") downloadOptions.isAlbum = true;
+          const downloadInfo = await squid.download(input, downloadOptions);
+          return downloadInfo
+            ? res.status(200).json(downloadInfo)
+            : res.status(500).json({
+                error: "Download gagal.",
+              });
+        default:
+          return res.status(400).json({
+            error: `Action "${action}" tidak valid.`,
+          });
+      }
+    } catch (error) {
+      console.error("Terjadi kesalahan:", error);
+      return res.status(500).json({
+        error: "Kesalahan server.",
+      });
     }
-  } catch (error) {
-    console.error("Terjadi kesalahan:", error);
-    return res.status(500).json({
-      error: "Kesalahan server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import * as cfg from "@/config/api";
 import axios from "axios";
 class PlaywrightService {
@@ -62,24 +60,31 @@ class PlaywrightService {
     }
   }
 }
-async function handler(req, res) {
-  const { depan, nomor, belakang } = req.method === "GET" ? req.query : req.body;
-  if (!depan || !nomor || !belakang) {
-    return res.status(400).json({
-      error: "Missing required query parameters: depan, nomor, belakang.",
-    });
-  }
-  try {
-    const playwrightService = new PlaywrightService();
-    const result = await playwrightService.executeCode(depan, nomor, belakang);
-    return res.status(200).json({
-      result: result,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "plat",
+  aliases: [],
+  description: "Plat (sumber: samsat.info)",
+  category: "info",
+  example: "/api/info/plat?depan=test&nomor=test&belakang=test",
+  required: ["depan", "nomor", "belakang"],
+  methods: ["GET", "POST"],
+  path: "/api/info/plat",
+  async execute({ depan, nomor, belakang, req, res }) {
+    if (!depan || !nomor || !belakang) {
+      return res.status(400).json({
+        error: "Missing required query parameters: depan, nomor, belakang.",
+      });
+    }
+    try {
+      const playwrightService = new PlaywrightService();
+      const result = await playwrightService.executeCode(depan, nomor, belakang);
+      return res.status(200).json({
+        result: result,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

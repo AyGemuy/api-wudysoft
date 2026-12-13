@@ -1,9 +1,16 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import { AnimeWallpaper, AnimeSource } from "anime-wallpaper";
 const wall = new AnimeWallpaper();
-async function handler(req, res) {
-  const {
+export default {
+  name: "wallpaper-anime",
+  aliases: [],
+  description: "Endpoint Wallpaper Anime",
+  category: "random",
+  example: "/api/random/wallpaper/anime",
+  required: [],
+  optional: ["source", "query", "resolution", "game", "postType", "live2d", "page", "type", "aiArt"],
+  methods: ["GET", "POST"],
+  path: "/api/random/wallpaper/anime",
+  async execute({
     source = "random",
     query,
     resolution = "1920x1080",
@@ -13,104 +20,105 @@ async function handler(req, res) {
     page = 1,
     type = "sfw",
     aiArt = false,
-  } = req.method === "GET" ? req.query : req.body;
-  try {
-    if (source === "random" && !resolution) {
-      return res.status(400).json({
-        success: false,
-        error: "Paramenter 'resolution' diperlukan untuk source 'random'.",
-      });
-    }
-    if (source === "wallhaven" && !query) {
-      return res.status(400).json({
-        success: false,
-        error: "Paramenter 'query' diperlukan untuk source 'wallhaven'.",
-      });
-    }
-    if (source === "wallpapers" && !query) {
-      return res.status(400).json({
-        success: false,
-        error: "Paramenter 'query' diperlukan untuk source 'wallpapers'.",
-      });
-    }
-    if (source === "zerochan" && !query) {
-      return res.status(400).json({
-        success: false,
-        error: "Paramenter 'query' diperlukan untuk source 'zerochan'.",
-      });
-    }
-    if (source === "live2d" && !live2d) {
-      return res.status(400).json({
-        success: false,
-        error: "Paramenter 'live2d' diperlukan untuk source 'live2d'.",
-      });
-    }
-    if (source === "hoyolab" && (!game || !postType)) {
-      return res.status(400).json({
-        success: false,
-        error: "Paramenter 'game' dan 'postType' diperlukan untuk source 'hoyolab'.",
-      });
-    }
-    if (source === "pinterest" && !query) {
-      return res.status(400).json({
-        success: false,
-        error: "Paramenter 'query' diperlukan untuk source 'pinterest'.",
-      });
-    }
-    const result =
-      source === "random"
-        ? await wall.random({
-            resolution: resolution,
-          })
-        : source === "wallhaven"
-          ? await wall.search(
-              {
-                title: query,
-                page: page,
-                type: type,
-                aiArt: aiArt === "true",
-              },
-              AnimeSource.WallHaven
-            )
-          : source === "wallpapers"
+    req,
+    res,
+  }) {
+    try {
+      if (source === "random" && !resolution) {
+        return res.status(400).json({
+          success: false,
+          error: "Paramenter 'resolution' diperlukan untuk source 'random'.",
+        });
+      }
+      if (source === "wallhaven" && !query) {
+        return res.status(400).json({
+          success: false,
+          error: "Paramenter 'query' diperlukan untuk source 'wallhaven'.",
+        });
+      }
+      if (source === "wallpapers" && !query) {
+        return res.status(400).json({
+          success: false,
+          error: "Paramenter 'query' diperlukan untuk source 'wallpapers'.",
+        });
+      }
+      if (source === "zerochan" && !query) {
+        return res.status(400).json({
+          success: false,
+          error: "Paramenter 'query' diperlukan untuk source 'zerochan'.",
+        });
+      }
+      if (source === "live2d" && !live2d) {
+        return res.status(400).json({
+          success: false,
+          error: "Paramenter 'live2d' diperlukan untuk source 'live2d'.",
+        });
+      }
+      if (source === "hoyolab" && (!game || !postType)) {
+        return res.status(400).json({
+          success: false,
+          error: "Paramenter 'game' dan 'postType' diperlukan untuk source 'hoyolab'.",
+        });
+      }
+      if (source === "pinterest" && !query) {
+        return res.status(400).json({
+          success: false,
+          error: "Paramenter 'query' diperlukan untuk source 'pinterest'.",
+        });
+      }
+      const result =
+        source === "random"
+          ? await wall.random({
+              resolution: resolution,
+            })
+          : source === "wallhaven"
             ? await wall.search(
                 {
                   title: query,
+                  page: page,
+                  type: type,
+                  aiArt: aiArt === "true",
                 },
-                AnimeSource.Wallpapers
+                AnimeSource.WallHaven
               )
-            : source === "zerochan"
+            : source === "wallpapers"
               ? await wall.search(
                   {
                     title: query,
                   },
-                  AnimeSource.ZeroChan
+                  AnimeSource.Wallpapers
                 )
-              : source === "live2d"
-                ? await wall.live2d(live2d)
-                : source === "hoyolab"
-                  ? await wall.hoyolab({
-                      game: game,
-                      postType: postType,
-                    })
-                  : source === "pinterest"
-                    ? await wall.pinterest(query)
-                    : null;
-    if (!result)
-      return res.status(400).json({
-        success: false,
-        error: "Invalid source parameter.",
+              : source === "zerochan"
+                ? await wall.search(
+                    {
+                      title: query,
+                    },
+                    AnimeSource.ZeroChan
+                  )
+                : source === "live2d"
+                  ? await wall.live2d(live2d)
+                  : source === "hoyolab"
+                    ? await wall.hoyolab({
+                        game: game,
+                        postType: postType,
+                      })
+                    : source === "pinterest"
+                      ? await wall.pinterest(query)
+                      : null;
+      if (!result)
+        return res.status(400).json({
+          success: false,
+          error: "Invalid source parameter.",
+        });
+      return res.status(200).json({
+        success: true,
+        data: result,
       });
-    return res.status(200).json({
-      success: true,
-      data: result,
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        error: error.message,
+      });
+    }
+  },
+};

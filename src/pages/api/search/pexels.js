@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class AxiosClient {
   constructor() {
@@ -114,17 +112,24 @@ class AxiosClient {
     );
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  try {
-    const api = new AxiosClient();
-    const response = await api.run(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "pexels",
+  aliases: [],
+  description: "Pexels (sumber: api.pexels.com)",
+  category: "search",
+  example: "/api/search/pexels",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/search/pexels",
+  async execute({ req, res, ...params }) {
+    try {
+      const api = new AxiosClient();
+      const response = await api.run(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message || "Internal Server Error",
+      });
+    }
+  },
+};

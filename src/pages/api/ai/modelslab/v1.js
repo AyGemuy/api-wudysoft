@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class ModelsLab {
   constructor() {
@@ -475,145 +473,179 @@ class ModelsLab {
     return await this._request(endpoint, payload);
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Aksi diperlukan.",
-    });
-  }
-  const api = new ModelsLab();
-  try {
-    let response;
-    switch (action) {
-      case "img2vid":
-        if (!params.prompt || !params.imageUrl)
-          return res.status(400).json({
-            error: "Prompt dan imageUrl diperlukan untuk img2vid.",
-          });
-        response = await api.img2vid(params);
-        return res.status(200).json(response);
-      case "txt2vid":
-        if (!params.prompt)
-          return res.status(400).json({
-            error: "Prompt diperlukan untuk txt2vid.",
-          });
-        response = await api.txt2vid(params);
-        return res.status(200).json(response);
-      case "img2img":
-        if (!params.prompt || !params.imageUrl)
-          return res.status(400).json({
-            error: "Prompt dan imageUrl diperlukan untuk img2img.",
-          });
-        response = await api.img2img(params);
-        return res.status(200).json(response);
-      case "txt2img":
-        if (!params.prompt)
-          return res.status(400).json({
-            error: "Prompt diperlukan untuk txt2img.",
-          });
-        response = await api.txt2img(params);
-        return res.status(200).json(response);
-      case "status":
-        if (!params.type || !params.task_id)
-          return res.status(400).json({
-            error: "Tipe (image/video) dan task_id diperlukan untuk status.",
-          });
-        response = await api.status(params);
-        return res.status(200).json(response);
-      case "super_resolution":
-        if (!params.imageUrl)
-          return res.status(400).json({
-            error: "imageUrl diperlukan untuk super_resolution.",
-          });
-        response = await api.super_resolution(params);
-        return res.status(200).json(response);
-      case "mask_creator":
-        if (!params.imageUrl || !params.specific_object)
-          return res.status(400).json({
-            error: "imageUrl dan specific_object diperlukan untuk mask_creator.",
-          });
-        response = await api.mask_creator(params);
-        return res.status(200).json(response);
-      case "face_gen":
-        if (!params.faceImageUrl)
-          return res.status(400).json({
-            error: "faceImageUrl diperlukan untuk face_gen.",
-          });
-        response = await api.face_gen(params);
-        return res.status(200).json(response);
-      case "head_shot":
-        if (!params.faceImageUrl)
-          return res.status(400).json({
-            error: "faceImageUrl diperlukan untuk head_shot.",
-          });
-        response = await api.head_shot(params);
-        return res.status(200).json(response);
-      case "tts":
-        if (!params.prompt)
-          return res.status(400).json({
-            error: "prompt diperlukan untuk tts.",
-          });
-        response = await api.tts(params);
-        return res.status(200).json(response);
-      case "music_gen":
-        response = await api.music_gen(params);
-        return res.status(200).json(response);
-      case "voice_cover":
-        if (!params.audioUrl)
-          return res.status(400).json({
-            error: "audioUrl diperlukan untuk voice_cover.",
-          });
-        response = await api.voice_cover(params);
-        return res.status(200).json(response);
-      case "song_generator":
-        if (params.lyrics_generation === true && !params.prompt) {
-          return res.status(400).json({
-            error: "prompt diperlukan saat lyrics_generation bernilai true.",
-          });
-        }
-        if (params.lyrics_generation === false && (!params.audioUrl || !params.lyrics)) {
-          return res.status(400).json({
-            error: "audioUrl dan lyrics diperlukan saat lyrics_generation bernilai false.",
-          });
-        }
-        response = await api.song_generator(params);
-        return res.status(200).json(response);
-      case "chat":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: "Diperlukan 'prompt' untuk chat.",
-          });
-        }
-        response = await api.chat(params);
-        return res.status(200).json(response);
-      default:
-        const supportedActions = [
-          "img2vid",
-          "txt2vid",
-          "img2img",
-          "txt2img",
-          "status",
-          "super_resolution",
-          "mask_creator",
-          "face_gen",
-          "head_shot",
-          "tts",
-          "music_gen",
-          "voice_cover",
-          "song_generator",
-          "chat",
-        ].join(", ");
-        return res.status(400).json({
-          error: `Aksi tidak valid: ${action}. Aksi yang didukung adalah: ${supportedActions}.`,
-        });
+export default {
+  name: "modelslab-v1",
+  aliases: [],
+  description: "Modelslab V1 (sumber: apikey-api.vercel.app)",
+  category: "ai",
+  example: "/api/ai/modelslab/v1?action=img2vid",
+  required: ["action"],
+  optional: [
+    "prompt",
+    "imageUrl",
+    "type",
+    "task_id",
+    "specific_object",
+    "faceImageUrl",
+    "audioUrl",
+    "lyrics_generation",
+    "lyrics",
+  ],
+  options: {
+    action: [
+      "img2vid",
+      "txt2vid",
+      "img2img",
+      "txt2img",
+      "status",
+      "super_resolution",
+      "mask_creator",
+      "face_gen",
+      "head_shot",
+      "tts",
+      "music_gen",
+      "voice_cover",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/ai/modelslab/v1",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Aksi diperlukan.",
+      });
     }
-  } catch (error) {
-    console.error("Kesalahan API:", error);
-    return res.status(500).json({
-      error: error.message || "Terjadi Kesalahan Internal Server",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new ModelsLab();
+    try {
+      let response;
+      switch (action) {
+        case "img2vid":
+          if (!params.prompt || !params.imageUrl)
+            return res.status(400).json({
+              error: "Prompt dan imageUrl diperlukan untuk img2vid.",
+            });
+          response = await api.img2vid(params);
+          return res.status(200).json(response);
+        case "txt2vid":
+          if (!params.prompt)
+            return res.status(400).json({
+              error: "Prompt diperlukan untuk txt2vid.",
+            });
+          response = await api.txt2vid(params);
+          return res.status(200).json(response);
+        case "img2img":
+          if (!params.prompt || !params.imageUrl)
+            return res.status(400).json({
+              error: "Prompt dan imageUrl diperlukan untuk img2img.",
+            });
+          response = await api.img2img(params);
+          return res.status(200).json(response);
+        case "txt2img":
+          if (!params.prompt)
+            return res.status(400).json({
+              error: "Prompt diperlukan untuk txt2img.",
+            });
+          response = await api.txt2img(params);
+          return res.status(200).json(response);
+        case "status":
+          if (!params.type || !params.task_id)
+            return res.status(400).json({
+              error: "Tipe (image/video) dan task_id diperlukan untuk status.",
+            });
+          response = await api.status(params);
+          return res.status(200).json(response);
+        case "super_resolution":
+          if (!params.imageUrl)
+            return res.status(400).json({
+              error: "imageUrl diperlukan untuk super_resolution.",
+            });
+          response = await api.super_resolution(params);
+          return res.status(200).json(response);
+        case "mask_creator":
+          if (!params.imageUrl || !params.specific_object)
+            return res.status(400).json({
+              error: "imageUrl dan specific_object diperlukan untuk mask_creator.",
+            });
+          response = await api.mask_creator(params);
+          return res.status(200).json(response);
+        case "face_gen":
+          if (!params.faceImageUrl)
+            return res.status(400).json({
+              error: "faceImageUrl diperlukan untuk face_gen.",
+            });
+          response = await api.face_gen(params);
+          return res.status(200).json(response);
+        case "head_shot":
+          if (!params.faceImageUrl)
+            return res.status(400).json({
+              error: "faceImageUrl diperlukan untuk head_shot.",
+            });
+          response = await api.head_shot(params);
+          return res.status(200).json(response);
+        case "tts":
+          if (!params.prompt)
+            return res.status(400).json({
+              error: "prompt diperlukan untuk tts.",
+            });
+          response = await api.tts(params);
+          return res.status(200).json(response);
+        case "music_gen":
+          response = await api.music_gen(params);
+          return res.status(200).json(response);
+        case "voice_cover":
+          if (!params.audioUrl)
+            return res.status(400).json({
+              error: "audioUrl diperlukan untuk voice_cover.",
+            });
+          response = await api.voice_cover(params);
+          return res.status(200).json(response);
+        case "song_generator":
+          if (params.lyrics_generation === true && !params.prompt) {
+            return res.status(400).json({
+              error: "prompt diperlukan saat lyrics_generation bernilai true.",
+            });
+          }
+          if (params.lyrics_generation === false && (!params.audioUrl || !params.lyrics)) {
+            return res.status(400).json({
+              error: "audioUrl dan lyrics diperlukan saat lyrics_generation bernilai false.",
+            });
+          }
+          response = await api.song_generator(params);
+          return res.status(200).json(response);
+        case "chat":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: "Diperlukan 'prompt' untuk chat.",
+            });
+          }
+          response = await api.chat(params);
+          return res.status(200).json(response);
+        default:
+          const supportedActions = [
+            "img2vid",
+            "txt2vid",
+            "img2img",
+            "txt2img",
+            "status",
+            "super_resolution",
+            "mask_creator",
+            "face_gen",
+            "head_shot",
+            "tts",
+            "music_gen",
+            "voice_cover",
+            "song_generator",
+            "chat",
+          ].join(", ");
+          return res.status(400).json({
+            error: `Aksi tidak valid: ${action}. Aksi yang didukung adalah: ${supportedActions}.`,
+          });
+      }
+    } catch (error) {
+      console.error("Kesalahan API:", error);
+      return res.status(500).json({
+        error: error.message || "Terjadi Kesalahan Internal Server",
+      });
+    }
+  },
+};

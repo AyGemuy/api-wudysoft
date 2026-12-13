@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { randomUUID } from "crypto";
 class ToonApp {
@@ -434,46 +432,55 @@ class ToonApp {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["generate", "styles", "models"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      result: `Parameter 'action' wajib diisi. Pilihan action yang tersedia: ${validActions.join(", ")}`,
-    });
-  }
-  const app = new ToonApp();
-  try {
-    let response;
-    switch (action) {
-      case "styles":
-      case "models":
-        response = app.styles();
-        break;
-      case "generate":
-        if (!params.image) {
+export default {
+  name: "toonap",
+  aliases: [],
+  description: "Toonap (sumber: cloud-api.appstr.org)",
+  category: "ai",
+  example: "/api/ai/toonap?action=styles",
+  required: ["action"],
+  optional: ["image"],
+  options: { action: ["styles", "models", "generate"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/toonap",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["generate", "styles", "models"];
+    if (!action) {
+      return res.status(400).json({
+        status: false,
+        result: `Parameter 'action' wajib diisi. Pilihan action yang tersedia: ${validActions.join(", ")}`,
+      });
+    }
+    const app = new ToonApp();
+    try {
+      let response;
+      switch (action) {
+        case "styles":
+        case "models":
+          response = app.styles();
+          break;
+        case "generate":
+          if (!params.image) {
+            return res.status(400).json({
+              status: false,
+              result: "Parameter 'image' (berupa URL atau Base64 string) wajib diisi untuk action 'generate'.",
+            });
+          }
+          response = await app.generate(params);
+          break;
+        default:
           return res.status(400).json({
             status: false,
-            result: "Parameter 'image' (berupa URL atau Base64 string) wajib diisi untuk action 'generate'.",
+            result: `Action '${action}' tidak valid. Pilihan action yang tersedia: ${validActions.join(", ")}`,
           });
-        }
-        response = await app.generate(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          result: `Action '${action}' tidak valid. Pilihan action yang tersedia: ${validActions.join(", ")}`,
-        });
+      }
+      const statusCode = response.status ? 200 : 400;
+      return res.status(statusCode).json(response);
+    } catch (error) {
+      return res.status(500).json({
+        status: false,
+        result: error.message || "Internal Server Error",
+      });
     }
-    const statusCode = response.status ? 200 : 400;
-    return res.status(statusCode).json(response);
-  } catch (error) {
-    return res.status(500).json({
-      status: false,
-      result: error.message || "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

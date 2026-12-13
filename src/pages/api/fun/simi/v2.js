@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class SimSimiAPI {
   constructor() {
@@ -29,24 +27,32 @@ class SimSimiAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { text, lang } = req.method === "GET" ? req.query : req.body;
-  if (!text) {
-    return res.status(400).json({
-      error: 'Paramenter "text" diperlukan',
-    });
-  }
-  const simChat = new SimSimiAPI();
-  try {
-    const result = await simChat.sendMessage(text, lang);
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error("Error in handler:", error);
-    return res.status(500).json({
-      error: "Failed to process the request",
-      details: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "simi-v2",
+  aliases: [],
+  description: "Simi V2 (sumber: api.simsimi.vn)",
+  category: "fun",
+  example: "/api/fun/simi/v2?text=halo",
+  required: ["text"],
+  optional: ["lang"],
+  methods: ["GET", "POST"],
+  path: "/api/fun/simi/v2",
+  async execute({ text, lang, req, res }) {
+    if (!text) {
+      return res.status(400).json({
+        error: 'Paramenter "text" diperlukan',
+      });
+    }
+    const simChat = new SimSimiAPI();
+    try {
+      const result = await simChat.sendMessage(text, lang);
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error("Error in handler:", error);
+      return res.status(500).json({
+        error: "Failed to process the request",
+        details: error.message,
+      });
+    }
+  },
+};

@@ -1,8 +1,6 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import CryptoJS from "crypto-js";
-import { FormData, Blob } from "formdata-node";
+import { FormData, Blob } from "@/utils/form";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
 class Dewatermark {
@@ -130,22 +128,29 @@ class Dewatermark {
     }
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.url) {
-    return res.status(400).json({
-      error: "Url is required",
-    });
-  }
-  const dewatermark = new Dewatermark();
-  try {
-    const data = await dewatermark.removeWatermark(params);
-    return res.status(200).json(data);
-  } catch (error) {
-    res.status(500).json({
-      error: "Internal Server Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "dewatermark",
+  aliases: [],
+  description: "Dewatermark (sumber: api.dewatermark.ai)",
+  category: "tools",
+  example: "/api/tools/dewatermark?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  methods: ["GET", "POST"],
+  path: "/api/tools/dewatermark",
+  async execute({ req, res, ...params }) {
+    if (!params.url) {
+      return res.status(400).json({
+        error: "Url is required",
+      });
+    }
+    const dewatermark = new Dewatermark();
+    try {
+      const data = await dewatermark.removeWatermark(params);
+      return res.status(200).json(data);
+    } catch (error) {
+      res.status(500).json({
+        error: "Internal Server Error",
+      });
+    }
+  },
+};

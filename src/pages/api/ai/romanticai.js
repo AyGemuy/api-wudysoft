@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import { WebSocket } from "ws";
 class RomanticAI {
@@ -494,113 +492,122 @@ class RomanticAI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["chat", "image", "traits", "search", "category"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          chat: "/?action=chat&prompt=Halo+Ava&botId=5139831",
-          image: "/?action=image&prompt=beautiful+girl",
-          traits: "/?action=traits&traits[Hair Color]=Blonde&traits[Figure]=Slim",
-          search: "/?action=search&query=Ava",
-          category: "/?action=category&limit=5",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new RomanticAI();
-  try {
-    let response;
-    switch (action) {
-      case "chat":
-        if (!params.prompt && (!params.messages || params.messages.length === 0)) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' atau array 'messages' wajib disediakan untuk action 'chat'.",
-            example: "/?action=chat&prompt=Halo+Ava&botId=5139831",
-          });
-        }
-        response = await api.chat(params);
-        break;
-      case "image":
-        if (!params.prompt) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'prompt' wajib diisi untuk action 'image'.",
-            example: "/?action=image&prompt=beautiful+girl",
-          });
-        }
-        response = await api.image(params);
-        break;
-      case "traits":
-        if (!params.traits || typeof params.traits !== "object") {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'traits' (objek opsi trait) wajib diisi untuk action 'traits'.",
-            example: {
-              action: "traits",
-              traits: {
-                "Hair Color": "Blonde",
-                Figure: "Slim",
-              },
-            },
-          });
-        }
-        response = await api.traits(params);
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'query' (pencarian nama bot) wajib diisi untuk action 'search'.",
-            example: "/?action=search&query=Ava",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "category":
-        response = await api.category(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: `Action tidak dikenali: '${action}'.`,
-          valid_actions: validActions,
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "romanticai",
+  aliases: [],
+  description: "Romanticai (sumber: chat.romanticai.com)",
+  category: "ai",
+  example: "/api/ai/romanticai?action=chat",
+  required: ["action"],
+  optional: ["prompt", "messages", "traits", "query"],
+  options: { action: ["chat", "image", "traits", "search", "category"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/romanticai",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["chat", "image", "traits", "search", "category"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        action: action,
-        error: "Tidak ada respons dari sistem target. Silakan coba kembali nanti.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            chat: "/?action=chat&prompt=Halo+Ava&botId=5139831",
+            image: "/?action=image&prompt=beautiful+girl",
+            traits: "/?action=traits&traits[Hair Color]=Blonde&traits[Figure]=Slim",
+            search: "/?action=search&query=Ava",
+            category: "/?action=category&limit=5",
+          },
+        },
       });
     }
-    return res.status(200).json({
-      status: response.status === "success",
-      action: action,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan internal pada server api route atau website target.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
+        status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new RomanticAI();
+    try {
+      let response;
+      switch (action) {
+        case "chat":
+          if (!params.prompt && (!params.messages || params.messages.length === 0)) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' atau array 'messages' wajib disediakan untuk action 'chat'.",
+              example: "/?action=chat&prompt=Halo+Ava&botId=5139831",
+            });
+          }
+          response = await api.chat(params);
+          break;
+        case "image":
+          if (!params.prompt) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'prompt' wajib diisi untuk action 'image'.",
+              example: "/?action=image&prompt=beautiful+girl",
+            });
+          }
+          response = await api.image(params);
+          break;
+        case "traits":
+          if (!params.traits || typeof params.traits !== "object") {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'traits' (objek opsi trait) wajib diisi untuk action 'traits'.",
+              example: {
+                action: "traits",
+                traits: {
+                  "Hair Color": "Blonde",
+                  Figure: "Slim",
+                },
+              },
+            });
+          }
+          response = await api.traits(params);
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'query' (pencarian nama bot) wajib diisi untuk action 'search'.",
+              example: "/?action=search&query=Ava",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "category":
+          response = await api.category(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: `Action tidak dikenali: '${action}'.`,
+            valid_actions: validActions,
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          action: action,
+          error: "Tidak ada respons dari sistem target. Silakan coba kembali nanti.",
+        });
+      }
+      return res.status(200).json({
+        status: response.status === "success",
+        action: action,
+        ...response,
+      });
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan internal pada server api route atau website target.",
+        error: error.message || "Unknown Error",
+      });
+    }
+  },
+};

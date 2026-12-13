@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import ApiKey from "@/config/api-key";
 const AVAILABLE_ACTIONS = [
   "chat",
@@ -254,77 +252,86 @@ class OpenRouterAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: {
-        message: "Parameter 'action' is required.",
-        available_actions: AVAILABLE_ACTIONS,
-      },
-    });
-  }
-  const api = new OpenRouterAPI();
-  let result;
-  try {
-    switch (action) {
-      case "chat":
-        result = await api.chat(params);
-        break;
-      case "image_gen":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: {
-              message: "Prompt is required for image_gen",
-            },
-          });
-        }
-        result = await api.generateImage(params);
-        break;
-      case "embeddings":
-        if (!params.input) {
-          return res.status(400).json({
-            error: {
-              message: "Input is required for embeddings",
-            },
-          });
-        }
-        result = await api.embeddings(params);
-        break;
-      case "status":
-      case "check_key":
-        result = await api.checkKeyInfo(params);
-        break;
-      case "models":
-        result = await api.getModels(params);
-        break;
-      case "credits":
-        result = await api.getCredits(params);
-        break;
-      case "completions":
-        result = await api.chat({
-          ...params,
-          model: params.model || "openai/gpt-3.5-turbo-instruct",
-        });
-        break;
-      default:
-        return res.status(400).json({
-          error: {
-            message: `Invalid action: '${action}'`,
-            available_actions: AVAILABLE_ACTIONS,
-          },
-        });
+export default {
+  name: "openrouter",
+  aliases: [],
+  description: "Openrouter (sumber: openrouter.ai)",
+  category: "ai",
+  example: "/api/ai/openrouter?action=chat",
+  required: ["action"],
+  optional: ["prompt", "input", "model"],
+  options: { action: ["chat", "image_gen", "embeddings", "status", "check_key", "models", "credits", "completions"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/openrouter",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: {
+          message: "Parameter 'action' is required.",
+          available_actions: AVAILABLE_ACTIONS,
+        },
+      });
     }
-    return res.status(result.status).json(result.data);
-  } catch (error) {
-    console.error("Internal Handler Error:", error);
-    return res.status(500).json({
-      error: {
-        message: "Internal Server Error",
-        details: error.message,
-      },
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new OpenRouterAPI();
+    let result;
+    try {
+      switch (action) {
+        case "chat":
+          result = await api.chat(params);
+          break;
+        case "image_gen":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: {
+                message: "Prompt is required for image_gen",
+              },
+            });
+          }
+          result = await api.generateImage(params);
+          break;
+        case "embeddings":
+          if (!params.input) {
+            return res.status(400).json({
+              error: {
+                message: "Input is required for embeddings",
+              },
+            });
+          }
+          result = await api.embeddings(params);
+          break;
+        case "status":
+        case "check_key":
+          result = await api.checkKeyInfo(params);
+          break;
+        case "models":
+          result = await api.getModels(params);
+          break;
+        case "credits":
+          result = await api.getCredits(params);
+          break;
+        case "completions":
+          result = await api.chat({
+            ...params,
+            model: params.model || "openai/gpt-3.5-turbo-instruct",
+          });
+          break;
+        default:
+          return res.status(400).json({
+            error: {
+              message: `Invalid action: '${action}'`,
+              available_actions: AVAILABLE_ACTIONS,
+            },
+          });
+      }
+      return res.status(result.status).json(result.data);
+    } catch (error) {
+      console.error("Internal Handler Error:", error);
+      return res.status(500).json({
+        error: {
+          message: "Internal Server Error",
+          details: error.message,
+        },
+      });
+    }
+  },
+};

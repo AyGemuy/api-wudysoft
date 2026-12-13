@@ -1,5 +1,4 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
+import crypto from "node:crypto";
 import axios from "axios";
 class ChordMax {
   constructor() {
@@ -28,7 +27,6 @@ class ChordMax {
   }
   decrypt(b64, hexKey) {
     try {
-      const crypto = require("crypto");
       const key = Buffer.from(hexKey, "hex");
       const enc = Buffer.from(b64, "base64");
       if (enc.length < 28) return null;
@@ -93,95 +91,116 @@ class ChordMax {
     return res;
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Parameter 'action' wajib diisi.",
-      actions: [
-        "latest",
-        "popular",
-        "search",
-        "keyword_rec",
-        "popular_all",
-        "chord_rec",
-        "artist_popular",
-        "by_singer",
-        "detail",
-      ],
-    });
-  }
-  const api = new ChordMax();
-  try {
-    let response;
-    switch (action) {
-      case "latest":
-        response = await api.latest(params);
-        break;
-      case "popular":
-        response = await api.popular(params);
-        break;
-      case "search":
-        if (!params.query) {
-          return res.status(400).json({
-            error: "Parameter 'query' wajib diisi untuk action 'search'.",
-            info: "Gunakan parameter 'type' untuk menentukan jenis pencarian (chord/artist/lyric). Default: chord",
-          });
-        }
-        response = await api.search(params);
-        break;
-      case "keyword_rec":
-        response = await api.keyword_rec();
-        break;
-      case "popular_all":
-        response = await api.popular_all();
-        break;
-      case "chord_rec":
-        response = await api.chord_rec();
-        break;
-      case "artist_popular":
-        response = await api.artist_popular();
-        break;
-      case "by_singer":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Parameter 'id' wajib diisi untuk action 'by_singer'.",
-          });
-        }
-        response = await api.by_singer(params);
-        break;
-      case "detail":
-        if (!params.id) {
-          return res.status(400).json({
-            error: "Parameter 'id' wajib diisi untuk action 'detail'. Contoh: 66c952a2bb1b3dd52114512c",
-          });
-        }
-        response = await api.detail(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Action tidak valid: ${action}.`,
-          valid_actions: [
-            "latest",
-            "popular",
-            "search",
-            "keyword_rec",
-            "popular_all",
-            "chord_rec",
-            "artist_popular",
-            "by_singer",
-            "detail",
-          ],
-        });
+export default {
+  name: "chord-v4",
+  aliases: [],
+  description: "Chord V4 (sumber: api.chordmaxapp.com)",
+  category: "search",
+  example: "/api/search/chord/v4?action=latest",
+  required: ["action"],
+  optional: ["query", "id"],
+  options: {
+    action: [
+      "latest",
+      "popular",
+      "search",
+      "keyword_rec",
+      "popular_all",
+      "chord_rec",
+      "artist_popular",
+      "by_singer",
+      "detail",
+    ],
+  },
+  methods: ["GET", "POST"],
+  path: "/api/search/chord/v4",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Parameter 'action' wajib diisi.",
+        actions: [
+          "latest",
+          "popular",
+          "search",
+          "keyword_rec",
+          "popular_all",
+          "chord_rec",
+          "artist_popular",
+          "by_singer",
+          "detail",
+        ],
+      });
     }
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      error: error?.message || "Terjadi kesalahan internal pada server.",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const api = new ChordMax();
+    try {
+      let response;
+      switch (action) {
+        case "latest":
+          response = await api.latest(params);
+          break;
+        case "popular":
+          response = await api.popular(params);
+          break;
+        case "search":
+          if (!params.query) {
+            return res.status(400).json({
+              error: "Parameter 'query' wajib diisi untuk action 'search'.",
+              info: "Gunakan parameter 'type' untuk menentukan jenis pencarian (chord/artist/lyric). Default: chord",
+            });
+          }
+          response = await api.search(params);
+          break;
+        case "keyword_rec":
+          response = await api.keyword_rec();
+          break;
+        case "popular_all":
+          response = await api.popular_all();
+          break;
+        case "chord_rec":
+          response = await api.chord_rec();
+          break;
+        case "artist_popular":
+          response = await api.artist_popular();
+          break;
+        case "by_singer":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Parameter 'id' wajib diisi untuk action 'by_singer'.",
+            });
+          }
+          response = await api.by_singer(params);
+          break;
+        case "detail":
+          if (!params.id) {
+            return res.status(400).json({
+              error: "Parameter 'id' wajib diisi untuk action 'detail'. Contoh: 66c952a2bb1b3dd52114512c",
+            });
+          }
+          response = await api.detail(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Action tidak valid: ${action}.`,
+            valid_actions: [
+              "latest",
+              "popular",
+              "search",
+              "keyword_rec",
+              "popular_all",
+              "chord_rec",
+              "artist_popular",
+              "by_singer",
+              "detail",
+            ],
+          });
+      }
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error(`[FATAL ERROR] Kegagalan pada action '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        error: error?.message || "Terjadi kesalahan internal pada server.",
+      });
+    }
+  },
+};

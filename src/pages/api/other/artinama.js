@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class CekArtiNama {
@@ -50,21 +48,28 @@ class CekArtiNama {
     }
   }
 }
-async function handler(req, res) {
-  const { nama } = req.method === "GET" ? req.query : req.body;
-  if (!nama)
-    return res.status(400).json({
-      error: "nama is required",
-    });
-  const ArtiNama = new CekArtiNama();
-  try {
-    const data = await ArtiNama.cariArtiNama(nama);
-    return res.status(200).json(data);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "artinama",
+  aliases: [],
+  description: "Artinama (sumber: cekartinama.com)",
+  category: "other",
+  example: "/api/other/artinama?nama=test",
+  required: ["nama"],
+  methods: ["GET", "POST"],
+  path: "/api/other/artinama",
+  async execute({ nama, req, res }) {
+    if (!nama)
+      return res.status(400).json({
+        error: "nama is required",
+      });
+    const ArtiNama = new CekArtiNama();
+    try {
+      const data = await ArtiNama.cariArtiNama(nama);
+      return res.status(200).json(data);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

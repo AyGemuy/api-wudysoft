@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 class WebToApp {
@@ -215,84 +213,93 @@ class WebToApp {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  const validActions = ["create", "status"];
-  if (!action) {
-    return res.status(400).json({
-      status: false,
-      error: "Parameter 'action' wajib diisi.",
-      available_actions: validActions,
-      usage: {
-        method: "GET / POST",
-        examples: {
-          create: "/api/webtoapk?action=create&url=https://s.id&name=SidApp",
-          status: "/api/webtoapk?action=status&id=6a648f8ae3985_1784975242",
-        },
-      },
-    });
-  }
-  if (!validActions.includes(action)) {
-    return res.status(400).json({
-      status: false,
-      error: `Action tidak valid: '${action}'.`,
-      valid_actions: validActions,
-    });
-  }
-  const api = new WebToApp();
-  try {
-    let response;
-    switch (action) {
-      case "create":
-        if (!params.url) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'url' wajib diisi untuk melakukan inisiasi build APK.",
-          });
-        }
-        response = await api.create(params);
-        break;
-      case "status":
-        if (!params.id) {
-          return res.status(400).json({
-            status: false,
-            error: "Parameter 'id' (build_id) wajib diisi untuk memeriksa status build.",
-          });
-        }
-        response = await api.status(params);
-        break;
-      default:
-        return res.status(400).json({
-          status: false,
-          error: "Action tidak dikenali.",
-        });
-    }
-    if (!response) {
-      return res.status(502).json({
+export default {
+  name: "web2app-v6",
+  aliases: [],
+  description: "Web2app V6 (sumber: webtooapk.com)",
+  category: "tools",
+  example: "/api/tools/web2app/v6?action=create",
+  required: ["action"],
+  optional: ["url", "id"],
+  options: { action: ["create", "status"] },
+  methods: ["GET", "POST"],
+  path: "/api/tools/web2app/v6",
+  async execute({ action, req, res, ...params }) {
+    const validActions = ["create", "status"];
+    if (!action) {
+      return res.status(400).json({
         status: false,
-        error: "Server target tidak memberikan respon atau data kosong.",
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: validActions,
+        usage: {
+          method: "GET / POST",
+          examples: {
+            create: "/api/webtoapk?action=create&url=https://s.id&name=SidApp",
+            status: "/api/webtoapk?action=status&id=6a648f8ae3985_1784975242",
+          },
+        },
       });
     }
-    if (response.success === false) {
-      return res.status(422).json({
-        action: action,
+    if (!validActions.includes(action)) {
+      return res.status(400).json({
         status: false,
+        error: `Action tidak valid: '${action}'.`,
+        valid_actions: validActions,
+      });
+    }
+    const api = new WebToApp();
+    try {
+      let response;
+      switch (action) {
+        case "create":
+          if (!params.url) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'url' wajib diisi untuk melakukan inisiasi build APK.",
+            });
+          }
+          response = await api.create(params);
+          break;
+        case "status":
+          if (!params.id) {
+            return res.status(400).json({
+              status: false,
+              error: "Parameter 'id' (build_id) wajib diisi untuk memeriksa status build.",
+            });
+          }
+          response = await api.status(params);
+          break;
+        default:
+          return res.status(400).json({
+            status: false,
+            error: "Action tidak dikenali.",
+          });
+      }
+      if (!response) {
+        return res.status(502).json({
+          status: false,
+          error: "Server target tidak memberikan respon atau data kosong.",
+        });
+      }
+      if (response.success === false) {
+        return res.status(422).json({
+          action: action,
+          status: false,
+          ...response,
+        });
+      }
+      return res.status(200).json({
+        action: action,
+        status: true,
         ...response,
       });
+    } catch (error) {
+      console.error(`[API ERROR] Exception on '${action}':`, error);
+      return res.status(500).json({
+        status: false,
+        message: "Terjadi kesalahan pada internal server API.",
+        error: error.message || "Unknown Error",
+      });
     }
-    return res.status(200).json({
-      action: action,
-      status: true,
-      ...response,
-    });
-  } catch (error) {
-    console.error(`[API ERROR] Exception on '${action}':`, error);
-    return res.status(500).json({
-      status: false,
-      message: "Terjadi kesalahan pada internal server API.",
-      error: error.message || "Unknown Error",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

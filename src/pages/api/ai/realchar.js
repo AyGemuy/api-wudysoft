@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import WebSocket from "ws";
 class RealCharAI {
   async chat({
@@ -46,23 +44,30 @@ class RealCharAI {
     });
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "Input prompt is required!",
-    });
-  }
-  const realChar = new RealCharAI();
-  try {
-    const response = await realChar.chat(params);
-    return res.status(200).json(response);
-  } catch (error) {
-    console.error("Error in handler:", error);
-    return res.status(500).json({
-      error: "Error connecting to WebSocket",
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "realchar",
+  aliases: [],
+  description: "Endpoint Realchar",
+  category: "ai",
+  example: "/api/ai/realchar?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/realchar",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "Input prompt is required!",
+      });
+    }
+    const realChar = new RealCharAI();
+    try {
+      const response = await realChar.chat(params);
+      return res.status(200).json(response);
+    } catch (error) {
+      console.error("Error in handler:", error);
+      return res.status(500).json({
+        error: "Error connecting to WebSocket",
+      });
+    }
+  },
+};

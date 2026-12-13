@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class UDESIRE {
   constructor(baseURL = "https://ai-gf-production.up.railway.app/api") {
@@ -182,55 +180,64 @@ class UDESIRE {
     }
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "model | chat | image",
-      },
-    });
-  }
-  const udesire = new UDESIRE();
-  try {
-    let result;
-    switch (action) {
-      case "model":
-        if (!params.type) {
-          return res.status(400).json({
-            error: `Missing required field: type (required anime/girlfriends/boyfriends)`,
-          });
-        }
-        result = await udesire[action](params);
-        break;
-      case "chat":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required field: prompt (required for ${action})`,
-          });
-        }
-        result = await udesire[action](params);
-        break;
-      case "image":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required field: prompt (required for ${action})`,
-          });
-        }
-        result = await udesire[action](params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: model | chat | image`,
-        });
+export default {
+  name: "udesire",
+  aliases: [],
+  description: "Udesire (sumber: ai-gf-production.up.railway.app)",
+  category: "ai",
+  example: "/api/ai/udesire?action=model",
+  required: ["action"],
+  optional: ["type", "prompt"],
+  options: { action: ["model", "chat", "image"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/udesire",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "model | chat | image",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const udesire = new UDESIRE();
+    try {
+      let result;
+      switch (action) {
+        case "model":
+          if (!params.type) {
+            return res.status(400).json({
+              error: `Missing required field: type (required anime/girlfriends/boyfriends)`,
+            });
+          }
+          result = await udesire[action](params);
+          break;
+        case "chat":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field: prompt (required for ${action})`,
+            });
+          }
+          result = await udesire[action](params);
+          break;
+        case "image":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field: prompt (required for ${action})`,
+            });
+          }
+          result = await udesire[action](params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: model | chat | image`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};

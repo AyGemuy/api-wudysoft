@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class RoleAiChat {
   constructor(baseUrl = "https://roleai.chat", apiKey = "3edc4rfv%TGB^YHNasd") {
@@ -80,24 +78,31 @@ class RoleAiChat {
     return result;
   }
 }
-async function handler(req, res) {
-  const params = req.method === "GET" ? req.query : req.body;
-  if (!params.prompt) {
-    return res.status(400).json({
-      error: "Prompt is required",
-    });
-  }
-  const chat = new RoleAiChat();
-  try {
-    const data = await chat.sendMessage(params);
-    return res.status(200).json({
-      result: data,
-    });
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "roleai",
+  aliases: [],
+  description: "Roleai (sumber: roleai.chat)",
+  category: "ai",
+  example: "/api/ai/roleai?prompt=halo",
+  required: ["prompt"],
+  methods: ["GET", "POST"],
+  path: "/api/ai/roleai",
+  async execute({ req, res, ...params }) {
+    if (!params.prompt) {
+      return res.status(400).json({
+        error: "Prompt is required",
+      });
+    }
+    const chat = new RoleAiChat();
+    try {
+      const data = await chat.sendMessage(params);
+      return res.status(200).json({
+        result: data,
+      });
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class TeraboxDownAPI {
   constructor() {
@@ -120,22 +118,30 @@ class TeraboxDownAPI {
     }
   }
 }
-async function handler(req, res) {
-  const { url, pwd = "", num, alt = false } = req.method === "GET" ? req.query : req.body;
-  if (!url) {
-    return res.status(400).json({
-      error: "Paramenter `url` wajib disertakan",
-    });
-  }
-  const teraboxDownAPI = new TeraboxDownAPI();
-  try {
-    const result = await teraboxDownAPI.fetchFiles(url, pwd, num, alt);
-    return res.status(200).json(result);
-  } catch (error) {
-    return res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "terabox-v4",
+  aliases: [],
+  description: "Terabox V4 (sumber: teraboxdown.xyz)",
+  category: "download",
+  example: "/api/download/terabox/v4?url=https%3A%2F%2Fexample.com",
+  required: ["url"],
+  optional: ["pwd", "num", "alt"],
+  methods: ["GET", "POST"],
+  path: "/api/download/terabox/v4",
+  async execute({ url, pwd = "", num, alt = false, req, res }) {
+    if (!url) {
+      return res.status(400).json({
+        error: "Paramenter `url` wajib disertakan",
+      });
+    }
+    const teraboxDownAPI = new TeraboxDownAPI();
+    try {
+      const result = await teraboxDownAPI.fetchFiles(url, pwd, num, alt);
+      return res.status(200).json(result);
+    } catch (error) {
+      return res.status(500).json({
+        error: error.message,
+      });
+    }
+  },
+};

@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class Ytmp4Downloader {
   constructor() {
@@ -68,23 +66,31 @@ class Ytmp4Downloader {
     }
   }
 }
-async function handler(req, res) {
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    if (!params.url) {
-      return res.status(400).json({
-        error: "No URL",
+export default {
+  name: "youtube-v54",
+  aliases: [],
+  description: "Youtube V54 (sumber: api.ytmp4.fit)",
+  category: "download",
+  example: "/api/download/youtube/v54",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/download/youtube/v54",
+  async execute({ req, res }) {
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      if (!params.url) {
+        return res.status(400).json({
+          error: "No URL",
+        });
+      }
+      res.setHeader("Accept-Encoding", "gzip, deflate, br, zstd");
+      const downloader = new Ytmp4Downloader();
+      const result = await downloader.download(params);
+      return res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({
+        error: error.message,
       });
     }
-    res.setHeader("Accept-Encoding", "gzip, deflate, br, zstd");
-    const downloader = new Ytmp4Downloader();
-    const result = await downloader.download(params);
-    return res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+  },
+};

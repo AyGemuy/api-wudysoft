@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 class AnimeQuote {
   constructor() {
@@ -33,26 +31,35 @@ class AnimeQuote {
     }
   }
 }
-async function handler(req, res) {
-  const quote = new AnimeQuote();
-  const params = req.method === "GET" ? req.query : req.body;
-  try {
-    const result = await quote.getQuote({
-      host: Number(params.host) || 1,
-    });
-    return res.status(200).json(result);
-  } catch (err) {
-    if (err.list) {
-      res.status(400).json({
-        message: err.message,
-        availableHosts: err.list,
-      });
-    } else {
-      res.status(500).json({
-        message: err.message,
-      });
-    }
-  }
-}
+export default {
+  name: "anime-v1",
+  aliases: [],
+  description: "Anime V1 (sumber: api.animechan.io)",
+  category: "quotes",
+  example: "/api/quotes/anime/v1",
+  required: [],
+  optional: ["host"],
+  methods: ["GET", "POST"],
+  path: "/api/quotes/anime/v1",
+  async execute({ host, req, res }) {
+    const quote = new AnimeQuote();
 
-export default lg.wrap(rl.limit(handler));
+    try {
+      const result = await quote.getQuote({
+        host: Number(host) || 1,
+      });
+      return res.status(200).json(result);
+    } catch (err) {
+      if (err.list) {
+        res.status(400).json({
+          message: err.message,
+          availableHosts: err.list,
+        });
+      } else {
+        res.status(500).json({
+          message: err.message,
+        });
+      }
+    }
+  },
+};

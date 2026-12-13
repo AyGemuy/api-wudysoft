@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import canvafy from "canvafy";
 import * as cfg from "@/config/api";
 class RankImageGenerator {
@@ -80,24 +78,32 @@ class RankImageGenerator {
     }
   }
 }
-async function handler(req, res) {
-  const rankGenerator = new RankImageGenerator();
-  try {
-    const params = req.method === "GET" ? req.query : req.body;
-    const config = {
-      ...rankGenerator.defaultConfig,
-      ...params,
-    };
-    const validatedConfig = rankGenerator.validateInputs(config);
-    const rankImage = await rankGenerator.generateRankImage(validatedConfig);
-    res.setHeader("Content-Type", "image/png");
-    return res.status(200).send(rankImage);
-  } catch (error) {
-    console.error(error);
-    return res.status(400).json({
-      error: error.message,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+export default {
+  name: "canvafy-rank",
+  aliases: [],
+  description: "Endpoint Canvafy Rank",
+  category: "canvas",
+  example: "/api/canvas/canvafy/rank",
+  required: [],
+  methods: ["GET", "POST"],
+  path: "/api/canvas/canvafy/rank",
+  async execute({ req, res }) {
+    const rankGenerator = new RankImageGenerator();
+    try {
+      const params = req.method === "GET" ? req.query : req.body;
+      const config = {
+        ...rankGenerator.defaultConfig,
+        ...params,
+      };
+      const validatedConfig = rankGenerator.validateInputs(config);
+      const rankImage = await rankGenerator.generateRankImage(validatedConfig);
+      res.setHeader("Content-Type", "image/png");
+      return res.status(200).send(rankImage);
+    } catch (error) {
+      console.error(error);
+      return res.status(400).json({
+        error: error.message,
+      });
+    }
+  },
+};

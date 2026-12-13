@@ -1,5 +1,3 @@
-import * as rl from "@/lib/rateLimit";
-import * as lg from "@/server/log";
 import axios from "axios";
 import FormData from "form-data";
 class MagiclyAPI {
@@ -138,43 +136,52 @@ class MagiclyAPI {
     return 17423134;
   }
 }
-async function handler(req, res) {
-  const { action, ...params } = req.method === "GET" ? req.query : req.body;
-  if (!action) {
-    return res.status(400).json({
-      error: "Missing required field: action",
-      required: {
-        action: "generate | trending",
-      },
-    });
-  }
-  const magicly = new MagiclyAPI();
-  try {
-    let result;
-    switch (action) {
-      case "generate":
-        if (!params.prompt) {
-          return res.status(400).json({
-            error: `Missing required field: prompt (required for ${action})`,
-          });
-        }
-        result = await magicly.generate(params);
-        break;
-      case "trending":
-        result = await magicly.trending(params);
-        break;
-      default:
-        return res.status(400).json({
-          error: `Invalid action: ${action}. Allowed: generate | trending`,
-        });
+export default {
+  name: "magicly",
+  aliases: [],
+  description: "Magicly (sumber: core.magicly.ai)",
+  category: "ai",
+  example: "/api/ai/magicly?action=generate",
+  required: ["action"],
+  optional: ["prompt"],
+  options: { action: ["generate", "trending"] },
+  methods: ["GET", "POST"],
+  path: "/api/ai/magicly",
+  async execute({ action, req, res, ...params }) {
+    if (!action) {
+      return res.status(400).json({
+        error: "Missing required field: action",
+        required: {
+          action: "generate | trending",
+        },
+      });
     }
-    return res.status(200).json(result);
-  } catch (error) {
-    console.error(`[MagiclyAPI Handler] Error:`, error);
-    return res.status(500).json({
-      error: `Processing error: ${error.message}`,
-    });
-  }
-}
-
-export default lg.wrap(rl.limit(handler));
+    const magicly = new MagiclyAPI();
+    try {
+      let result;
+      switch (action) {
+        case "generate":
+          if (!params.prompt) {
+            return res.status(400).json({
+              error: `Missing required field: prompt (required for ${action})`,
+            });
+          }
+          result = await magicly.generate(params);
+          break;
+        case "trending":
+          result = await magicly.trending(params);
+          break;
+        default:
+          return res.status(400).json({
+            error: `Invalid action: ${action}. Allowed: generate | trending`,
+          });
+      }
+      return res.status(200).json(result);
+    } catch (error) {
+      console.error(`[MagiclyAPI Handler] Error:`, error);
+      return res.status(500).json({
+        error: `Processing error: ${error.message}`,
+      });
+    }
+  },
+};
