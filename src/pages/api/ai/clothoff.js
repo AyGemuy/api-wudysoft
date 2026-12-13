@@ -3,7 +3,7 @@ import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
 import FormData from "form-data";
-import PROXY from "@/config/proxy-cors";
+import { cors as PROXY } from "@/config/proxy";
 const proxy = PROXY.url();
 console.log("CORS proxy", proxy);
 class ClothOff {

@@ -6,7 +6,7 @@ import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
 import FormData from "form-data";
 import { randomUUID as uuidv4 } from "node:crypto";
-import PROXY from "@/config/proxy-url";
+import { url as PROXY } from "@/config/proxy";
 const proxy = PROXY.url();
 console.log("CORS proxy", proxy);
 class AiChat {

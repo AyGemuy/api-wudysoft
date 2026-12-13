@@ -836,9 +836,6 @@ async function handler(req, res) {
       case "edisi_home2":
         data = await t.edisi_home2(params);
         break;
-      case "edisi_tag":
-        data = await t.edisi_tag(params);
-        break;
       case "edisi_editor":
         data = await t.edisi_editor(params);
         break;

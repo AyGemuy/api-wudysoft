@@ -3,7 +3,7 @@ import * as lg from "@/server/log";
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { URL } from "url";
-import PROXY from "@/config/proxy-url";
+import { url as PROXY } from "@/config/proxy";
 const proxy = PROXY.url();
 console.log("CORS proxy", proxy);
 const DEFAULT_PROXY = proxy;

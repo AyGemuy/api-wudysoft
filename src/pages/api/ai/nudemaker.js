@@ -3,7 +3,7 @@ import * as lg from "@/server/log";
 import axios from "axios";
 import { randomBytes } from "crypto";
 import sizeOf from "image-size";
-import PROXY from "@/config/proxy-cors";
+import { cors as PROXY } from "@/config/proxy";
 const proxy = PROXY.url();
 console.log("CORS proxy", proxy);
 class NudeMaker {

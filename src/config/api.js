@@ -57,6 +57,8 @@ const api = {
   // External Keys
   SONIVA_KEY: "tn15hejzwk27li3xmk7zslbypzc6a2zx8ihvalpc2js700938k7a4g9b9i0dgc9f",
   SUNOAPI_KEY: "977ca7b8be925e1bf426e5290c3c7fbc",
+  // Kunci RapidAPI bersama (gptbest, geoip, youtube, instagram, download all)
+  RAPIDAPI_KEY: "0647bc5201msh84a9358b48d00eep163485jsne7ecf062e49f",
 };
 
 const {
@@ -78,6 +80,7 @@ const {
   JOIN_WEBHOOK_URL,
   SONIVA_KEY,
   SUNOAPI_KEY,
+  RAPIDAPI_KEY,
 } = api;
 
 export {
@@ -99,4 +102,5 @@ export {
   JOIN_WEBHOOK_URL,
   SONIVA_KEY,
   SUNOAPI_KEY,
+  RAPIDAPI_KEY,
 };

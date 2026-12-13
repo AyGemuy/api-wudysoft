@@ -347,7 +347,6 @@ class WachangaAI {
         ...parsed,
         history: this.messages,
         token: tk,
-        model: mdl,
         mode: mode,
         model: MODELS,
       };

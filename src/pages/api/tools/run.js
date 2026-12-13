@@ -98,22 +98,18 @@ export default async function handler(req, res) {
     if (!r.ok) return res.status(502).json({ ok: false, error: `Layanan eksekusi membalas HTTP ${r.status}` });
     const j = await r.json();
     const status = String(j.status ?? "0");
-    return res
-      .status(200)
-      .json({
-        ok: status === "0",
-        compiler: comp.name,
-        status,
-        signal: j.signal || "",
-        stdout: j.program_output || "",
-        stderr: [j.compiler_error, j.program_error].filter(Boolean).join("\n"),
-      });
+    return res.status(200).json({
+      ok: status === "0",
+      compiler: comp.name,
+      status,
+      signal: j.signal || "",
+      stdout: j.program_output || "",
+      stderr: [j.compiler_error, j.program_error].filter(Boolean).join("\n"),
+    });
   } catch (e) {
-    return res
-      .status(502)
-      .json({
-        ok: false,
-        error: e?.name === "AbortError" ? "Layanan eksekusi timeout" : "Tidak dapat menghubungi layanan eksekusi",
-      });
+    return res.status(502).json({
+      ok: false,
+      error: e?.name === "AbortError" ? "Layanan eksekusi timeout" : "Tidak dapat menghubungi layanan eksekusi",
+    });
   }
 }

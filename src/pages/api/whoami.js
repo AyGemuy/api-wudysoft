@@ -19,18 +19,16 @@ async function handler(req, res) {
 
   const session = await getServerSession(req, res, authOptions).catch(() => null);
   if (session?.user)
-    return res
-      .status(200)
-      .json({
-        ok: true,
-        via: "session",
-        user: {
-          id: session.user.id,
-          name: session.user.name,
-          role: session.user.role,
-          isGuest: !!session.user.isGuest,
-        },
-      });
+    return res.status(200).json({
+      ok: true,
+      via: "session",
+      user: {
+        id: session.user.id,
+        name: session.user.name,
+        role: session.user.role,
+        isGuest: !!session.user.isGuest,
+      },
+    });
   return res.status(200).json({ ok: true, via: "anonymous", user: null });
 }
 

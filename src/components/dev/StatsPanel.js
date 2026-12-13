@@ -8,6 +8,7 @@ import { useLive } from "@/components/stats/useLive";
 import LiveChart from "@/components/stats/LiveChart";
 import LogTable from "@/components/stats/LogTable";
 import LogDetail from "@/components/stats/LogDetail";
+import HitsPanel from "@/components/stats/HitsPanel";
 import { Portal, MethodBadge, cx } from "@/components/playground/ui";
 import { formatBytes } from "@/lib/playgroundCore";
 import s from "@/styles/stats.module.css";
@@ -250,6 +251,8 @@ function StatsPage() {
                 }
               />
             </div>
+
+            <HitsPanel />
 
             <div className={s.grid2}>
               <div className={s.card}>

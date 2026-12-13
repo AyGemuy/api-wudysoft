@@ -3,7 +3,7 @@ import * as lg from "@/server/log";
 import * as $db from "@/db";
 import * as gm from "@/db/repos/games";
 const akiSession = gm.akinatorV2;
-import PROXY from "@/config/proxy-url";
+import { url as PROXY } from "@/config/proxy";
 import axios from "axios";
 import { Agent } from "https";
 import * as cheerio from "cheerio";

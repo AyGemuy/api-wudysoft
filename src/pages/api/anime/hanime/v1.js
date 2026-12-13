@@ -2,7 +2,7 @@ import * as rl from "@/lib/rateLimit";
 import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
-import PROXY from "@/config/proxy-url";
+import { url as PROXY } from "@/config/proxy";
 class HanimeAPI {
   constructor() {
     this.config = {

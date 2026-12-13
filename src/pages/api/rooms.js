@@ -68,13 +68,11 @@ async function handler(req, res) {
         const limit = Math.min(48, Math.max(1, parseInt(req.query.limit, 10) || 12));
         const page = Math.max(1, parseInt(req.query.page, 10) || 1);
         const { items, total } = await rooms.list({ q, sort: req.query.sort, page, limit, paged });
-        return res
-          .status(200)
-          .json({
-            success: true,
-            data: items,
-            meta: { page, limit, total, pages: Math.max(1, Math.ceil(total / limit)) },
-          });
+        return res.status(200).json({
+          success: true,
+          data: items,
+          meta: { page, limit, total, pages: Math.max(1, Math.ceil(total / limit)) },
+        });
       } catch (error) {
         return res.status(500).json({ success: false, message: "Error fetching rooms" });
       }

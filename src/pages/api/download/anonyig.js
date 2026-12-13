@@ -2,7 +2,7 @@ import * as rl from "@/lib/rateLimit";
 import * as lg from "@/server/log";
 import axios from "axios";
 import crypto from "crypto";
-import PROXY from "@/config/proxy-cors";
+import { cors as PROXY } from "@/config/proxy";
 const proxy = PROXY.url();
 console.log("CORS proxy untuk AnonyIG:", proxy);
 class AnonyIG {

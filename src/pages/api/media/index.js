@@ -1,15 +1,9 @@
 import { getServerSession } from "next-auth/next";
-import * as fileType from "file-type";
+import { fileTypeFromBuffer } from "file-type";
 import * as db from "@/db";
 import * as media from "@/db/repos/media";
 import * as auth from "@/lib/auth";
 import * as ms from "@/lib/mediaStore";
-
-const fileTypeFromBuffer =
-  fileType.fileTypeFromBuffer ||
-  fileType.fromBuffer ||
-  fileType.default?.fileTypeFromBuffer ||
-  fileType.default?.fromBuffer;
 
 // Body mentah (biner) dibaca manual agar tidak ada batas bodyParser & tidak ada base64.
 export const config = { api: { bodyParser: false } };
@@ -61,7 +55,7 @@ export default async function handler(req, res) {
     .slice(0, 120);
   let mime = "application/octet-stream";
   try {
-    const ft = fileTypeFromBuffer ? await fileTypeFromBuffer(buf) : null;
+    const ft = await fileTypeFromBuffer(buf);
     if (ft?.mime) mime = ft.mime;
     else if (/\.(txt|md|json|csv|log)$/i.test(name)) mime = "text/plain";
   } catch {}

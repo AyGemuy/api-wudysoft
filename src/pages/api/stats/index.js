@@ -26,7 +26,7 @@ async function handler(req, res) {
     if (!authed || session.user.isGuest)
       return res.status(401).json({ ok: false, error: "Masuk dengan akun untuk menghapus log." });
     try {
-      log.clearLogs();
+      log.clear();
       await logs.clear();
       live.invalidateCounters();
       return res.status(200).json({ ok: true, message: "Log telemetri berhasil dibersihkan." });

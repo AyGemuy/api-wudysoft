@@ -1,6 +1,7 @@
 import * as rl from "@/lib/rateLimit";
 import * as lg from "@/server/log";
-const API_KEY = "0647bc5201msh84a9358b48d00eep163485jsne7ecf062e49f";
+import { RAPIDAPI_KEY } from "@/config/api";
+const API_KEY = RAPIDAPI_KEY;
 const RAPIDAPI_HOST = "all-media-downloader.p.rapidapi.com";
 async function handler(req, res) {
   const { url: urlMedia } = req.method === "GET" ? req.query : req.body;

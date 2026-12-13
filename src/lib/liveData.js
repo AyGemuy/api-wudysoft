@@ -48,7 +48,7 @@ const invalidateCounters = () => {
 };
 
 async function liveSnapshot({ after = 0, limit = 150 } = {}) {
-  const mem = after ? log.snapshot(300).filter((e) => e.ts >= after) : log.snapshot(limit);
+  const mem = after ? log.snap(300).filter((e) => e.ts >= after) : log.snap(limit);
   const unsaved = log.pending().filter((e) => !after || e.ts >= after);
   let dbEvents = [];
   let source = "memory";

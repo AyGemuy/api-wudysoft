@@ -4,6 +4,9 @@
  * Semua nilai ditulis langsung; proyek ini TIDAK membaca .env sama sekali.
  */
 const DOMAIN_URL = "wudysoft.my.id";
+const GITHUB_USER = "AyGemuy";
+const REPO = `${GITHUB_USER}/api-wudysoft`;
+const WA_NUMBER = "6282195322106";
 
 const site = {
   APP_NAME: "Wudysoft",
@@ -16,18 +19,18 @@ const site = {
   OBFUSCATE_CLIENT: true,
   PORT: 3000,
   // Pengembang / pemilik repo yang ditampilkan di halaman profil
-  GITHUB_USER: "AyGemuy",
+  GITHUB_USER,
   // Kontak admin/author & komunitas (publik, tampil di footer, /contact, dan popup sambutan)
   CONTACT: {
-    NAME: "AyGemuy",
-    WHATSAPP: "+6282195322106",
-    WHATSAPP_URL: "https://wa.me/6282195322106",
+    NAME: GITHUB_USER,
+    WHATSAPP: `+${WA_NUMBER}`,
+    WHATSAPP_URL: `https://wa.me/${WA_NUMBER}`,
     EMAIL: "abdmalikalqadri2001@gmail.com",
     WA_GROUP_URL: "https://chat.whatsapp.com/G8WsbzAmIIx6HEWlAFod9x?s=cl&p=a&iam=2",
     WA_COMMUNITY_URL: "https://chat.whatsapp.com/KENDS5ewj35BA6yDQPvU2e",
-    GITHUB_URL: "https://github.com/AyGemuy",
-    REPO: "AyGemuy/api-wudysoft",
-    REPO_URL: "https://github.com/AyGemuy/api-wudysoft",
+    GITHUB_URL: `https://github.com/${GITHUB_USER}`,
+    REPO,
+    REPO_URL: `https://github.com/${REPO}`,
   },
   // BGM bawaan (link YouTube video/playlist), otomatis menyala setelah interaksi pertama.
   // Kosongkan "" bila tidak ingin ada musik bawaan.
@@ -35,6 +38,6 @@ const site = {
   DEFAULT_BGM_URL: "https://music.youtube.com/playlist?list=PL9Ck6jKzRuTyqAT-NO6UVfjCoShbewT6Q&drli=1",
 };
 
-const { APP_NAME, APP_TAGLINE, SITE_URL, OBFUSCATE_CLIENT, PORT, GITHUB_USER, CONTACT, DEFAULT_BGM_URL } = site;
+const { APP_NAME, APP_TAGLINE, SITE_URL, OBFUSCATE_CLIENT, PORT, CONTACT, DEFAULT_BGM_URL } = site;
 
 export { APP_NAME, APP_TAGLINE, SITE_URL, OBFUSCATE_CLIENT, PORT, GITHUB_USER, CONTACT, DEFAULT_BGM_URL, DOMAIN_URL };

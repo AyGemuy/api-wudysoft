@@ -84,4 +84,47 @@ const last = (n = 10) =>
 
 const clear = () => d.exec("DELETE FROM api_logs");
 
-export { addMany, recent, byClass, sum, last, clear };
+// Kategori = segmen pertama setelah /api/ (mis. /api/ai/chat → "ai").
+const CAT =
+  "CASE WHEN instr(substr(path,6),'/') > 0 THEN substr(path,6,instr(substr(path,6),'/')-1) ELSE substr(path,6) END";
+
+/** Ringkasan hit sejak `since` (ms): total, pengguna unik. */
+const hitTotal = async (since) => {
+  const r = await d.one(
+    "SELECT COUNT(*) AS n, COUNT(DISTINCT ip) AS u, COALESCE(SUM(is_success=0),0) AS err FROM api_logs WHERE ts >= ?",
+    [since]
+  );
+  return { hits: r.n, users: r.u, errors: r.err };
+};
+
+/** Hit per pengguna (IP) — UA terbaru ikut dibawa. */
+const hitUsers = (since, limit = 50) =>
+  d.all(
+    `SELECT ip, ua, COUNT(*) AS n, MAX(ts) AS last, COALESCE(SUM(is_success=0),0) AS err,
+            CAST(AVG(latency_ms) AS INTEGER) AS ms, COUNT(DISTINCT path) AS paths
+     FROM api_logs WHERE ts >= ? GROUP BY ip ORDER BY n DESC LIMIT ?`,
+    [since, limit]
+  );
+
+/** Hit per kategori. */
+const hitCats = (since, limit = 50) =>
+  d.all(
+    `SELECT ${CAT} AS cat, COUNT(*) AS n, COALESCE(SUM(is_success=0),0) AS err, CAST(AVG(latency_ms) AS INTEGER) AS ms,
+            COUNT(DISTINCT ip) AS users, MAX(ts) AS last
+     FROM api_logs WHERE ts >= ? GROUP BY cat ORDER BY n DESC LIMIT ?`,
+    [since, limit]
+  );
+
+/** Rincian silang: kategori milik satu IP, atau pengguna milik satu kategori. */
+const hitCross = ({ ip, cat }, since, limit = 30) =>
+  ip
+    ? d.all(
+        `SELECT ${CAT} AS cat, COUNT(*) AS n, MAX(ts) AS last FROM api_logs WHERE ts >= ? AND ip = ? GROUP BY cat ORDER BY n DESC LIMIT ?`,
+        [since, ip, limit]
+      )
+    : d.all(
+        `SELECT ip, ua, COUNT(*) AS n, MAX(ts) AS last FROM api_logs WHERE ts >= ? AND ${CAT} = ? GROUP BY ip ORDER BY n DESC LIMIT ?`,
+        [since, cat, limit]
+      );
+
+export { addMany, recent, byClass, sum, last, clear, hitTotal, hitUsers, hitCats, hitCross };

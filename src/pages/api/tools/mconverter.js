@@ -5,7 +5,7 @@ import * as cheerio from "cheerio";
 import FormData from "form-data";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
-import PROXY from "@/config/proxy-cors";
+import { cors as PROXY } from "@/config/proxy";
 const proxy = PROXY.url();
 console.log("CORS proxy", proxy);
 class MConverter {

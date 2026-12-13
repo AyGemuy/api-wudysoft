@@ -4,7 +4,7 @@ import axios from "axios";
 import FormData from "form-data";
 import crypto from "node:crypto";
 import AdmZip from "adm-zip";
-import PROXY from "@/config/proxy-cors";
+import { cors as PROXY } from "@/config/proxy";
 const proxy = PROXY.url();
 console.log("CORS proxy", proxy);
 class PokeCutAI {

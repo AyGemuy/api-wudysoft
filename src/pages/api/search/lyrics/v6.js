@@ -46,7 +46,6 @@ class Songfact {
       return {
         title: songTitle,
         artist: artist,
-        album: album,
         chart: chartPosition,
         album: albumLink,
         lyrics: this.cleanText(lyrics),

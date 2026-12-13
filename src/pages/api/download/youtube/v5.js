@@ -1,5 +1,6 @@
 import * as rl from "@/lib/rateLimit";
 import * as lg from "@/server/log";
+import { RAPIDAPI_KEY } from "@/config/api";
 import axios from "axios";
 class YouTubeDownloader {
   constructor(apiKey) {
@@ -33,7 +34,7 @@ class YouTubeDownloader {
 }
 async function handler(req, res) {
   const { url } = req.method === "GET" ? req.query : req.body;
-  const downloader = new YouTubeDownloader("0647bc5201msh84a9358b48d00eep163485jsne7ecf062e49f");
+  const downloader = new YouTubeDownloader(RAPIDAPI_KEY);
   try {
     const data = await downloader.download(url);
     return res.status(200).json(data);

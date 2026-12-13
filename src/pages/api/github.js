@@ -85,12 +85,10 @@ export default async function handler(req, res) {
   } catch (e) {
     res.setHeader("Cache-Control", "no-store");
     if (cache.data) return res.status(200).json({ ok: true, stale: true, ...cache.data });
-    return res
-      .status(200)
-      .json({
-        ok: false,
-        message: "GitHub tidak terjangkau",
-        fallback: { login: USER, url: `https://github.com/${USER}` },
-      });
+    return res.status(200).json({
+      ok: false,
+      message: "GitHub tidak terjangkau",
+      fallback: { login: USER, url: `https://github.com/${USER}` },
+    });
   }
 }

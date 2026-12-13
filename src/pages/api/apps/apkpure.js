@@ -4,7 +4,7 @@ import * as cheerio from "cheerio";
 import crypto from "crypto";
 import axios from "axios";
 import * as cfg from "@/config/api";
-import PROXY from "@/config/proxy-cors";
+import { cors as PROXY } from "@/config/proxy";
 const proxy = PROXY.url();
 console.log("CORS proxy", proxy);
 class APKPure {

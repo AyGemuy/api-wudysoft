@@ -56,8 +56,6 @@ const OBFUSCATOR_EXCLUDES = [
   "**/node_modules/**",
 ];
 
-// const here = dirname(fileURLToPath(import.meta.url));
-
 const nextConfig = {
   // 1. Kompresi HTTP response bawaan Next.js (gzip)
   compress: true,
@@ -92,6 +90,8 @@ const nextConfig = {
     optimizePackageImports: ["lucide-react", "framer-motion", "date-fns"],
     // modul native/driver database jangan di-bundle webpack
     serverComponentsExternalPackages: ["better-sqlite3", "@libsql/client"],
+    // package.json "type":"module": paksa interop CJS (next-auth dkk.) seperti sebelumnya, bukan import ESM
+    esmExternals: false,
     outputFileTracingExcludes: {
       "*": EXCLUDE_FROM_SERVER_TRACE,
     },
@@ -106,6 +106,10 @@ const nextConfig = {
         bufferutil: "commonjs bufferutil",
       });
     }
+
+    // package.json "type":"module" membuat webpack memakai semantik ESM-ketat untuk src/ (default import dari
+    // paket CJS = module.exports, bukan .default). Pakai interop biasa agar next-auth dkk. tetap jalan.
+    config.module.rules.push({ test: /\.jsx?$/, include: join(here, "src"), type: "javascript/auto" });
 
     // Log API otomatis: bungkus semua route pages/api/** (kecuali daftar di bawah) tanpa mengubah file route.
     if (isServer) {

@@ -1,7 +1,7 @@
 import * as rl from "@/lib/rateLimit";
 import * as lg from "@/server/log";
 import axios from "axios";
-import PROXY from "@/config/proxy-url";
+import { url as PROXY } from "@/config/proxy";
 const proxy = PROXY.url();
 console.log("CORS proxy", proxy);
 class GlobalPrayerTime {

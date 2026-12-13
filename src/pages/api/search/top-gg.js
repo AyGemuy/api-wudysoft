@@ -107,8 +107,6 @@ class TopggSearch {
       input: {
         limit: limit,
         skip: 0,
-        platform: platform,
-        type: type,
         searchQuery: query,
         tagSlugs: [],
         languageCodes: [],

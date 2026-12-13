@@ -6,7 +6,6 @@ class WebPilotAPI {
     this.url = "https://api.webpilotai.com/rupee/v1/search";
     this.config = {
       headers: {
-        Accept: "application/json, text/plain, */*",
         "Content-Type": "application/json;charset=UTF-8",
         Authorization: "Bearer null",
         Accept: "text/event-stream",

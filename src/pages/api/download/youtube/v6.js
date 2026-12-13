@@ -1,12 +1,10 @@
 import * as rl from "@/lib/rateLimit";
 import * as lg from "@/server/log";
+import { RAPIDAPI_KEY } from "@/config/api";
 import axios from "axios";
 class VideoDownloader {
   constructor() {
-    this.apiKeys = [
-      "4601f4fa84msh4d3ccc10e5945bbp1ada17jsna239b9ae3d0f",
-      "0647bc5201msh84a9358b48d00eep163485jsne7ecf062e49f",
-    ];
+    this.apiKeys = ["4601f4fa84msh4d3ccc10e5945bbp1ada17jsna239b9ae3d0f", RAPIDAPI_KEY];
   }
   getRandomApiKey() {
     const randomIndex = Math.floor(Math.random() * this.apiKeys.length);
