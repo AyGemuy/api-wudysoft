@@ -56,7 +56,7 @@ const OBFUSCATOR_EXCLUDES = [
   "**/node_modules/**",
 ];
 
-const here = dirname(fileURLToPath(import.meta.url));
+// const here = dirname(fileURLToPath(import.meta.url));
 
 const nextConfig = {
   // 1. Kompresi HTTP response bawaan Next.js (gzip)
