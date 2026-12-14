@@ -51,7 +51,7 @@ class VoeClient {
       await this.init();
     }
   }
-  async logCurrentCookies() {
+  async logCurCks() {
     try {
       const currentCookies = await this.jar.getCookieString("https://usevoe.com");
       console.log(`[COOKIE JAR STATUS] Cookies saat ini untuk usevoe.com:\n   "${currentCookies}"`);
@@ -71,7 +71,7 @@ class VoeClient {
       const csrfToken = csrfResponse.data?.csrfToken;
       if (!csrfToken) throw new Error("Gagal mendapatkan CSRF token.");
       console.log("Proses: CSRF token berhasil didapatkan.");
-      await this.logCurrentCookies();
+      await this.logCurCks();
       console.log("Proses: Membuat email sementara...");
       const tempMailResponse = await axios.get(`https://${cfg.DOMAIN_URL}/api/mails/v9?action=create`);
       const email = tempMailResponse.data?.email;
@@ -95,7 +95,9 @@ class VoeClient {
       const maxAttempts = 60;
       let attempts = 0;
       while (!verificationLink && attempts < maxAttempts) {
-        await new Promise((resolve) => setTimeout(resolve, 3e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 3e3);
+        });
         attempts++;
         console.log(`Proses: Percobaan ke-${attempts} untuk mengambil email...`);
         const messagesResponse = await axios.get(
@@ -112,7 +114,7 @@ class VoeClient {
       console.log("[REDIRECT LOG] Mengikuti link verifikasi...");
       await this.axios.get(verificationLink);
       console.log("[REDIRECT LOG] Redirect selesai.");
-      await this.logCurrentCookies();
+      await this.logCurCks();
       console.log("Proses: Inisialisasi berhasil. Sesi siap digunakan.");
       this.initialized = true;
       return {

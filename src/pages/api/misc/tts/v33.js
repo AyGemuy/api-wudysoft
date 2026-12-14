@@ -63,79 +63,86 @@ class VoiceRankings {
     console.log(`[Init] JobId: ${jobId}`);
     console.log(`[Init] Session: ${this.sessionId}`);
     console.log(`[WS] Connecting...`);
-    return new Promise((resolve, reject) => {
-      const ws = new WebSocket(this.wsUrl, {
-        headers: {
-          origin: "https://voicerankings.com",
-          "user-agent":
-            "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
-          "accept-language": "id-ID",
-          pragma: "no-cache",
-          "cache-control": "no-cache",
-        },
-      });
-      const timeout = setTimeout(() => {
-        ws.terminate();
-        reject(new Error("Timeout waiting for audio generation"));
-      }, 3e4);
-      ws.on("open", () => console.log("[WS] Connected."));
-      ws.on("error", (e) => {
-        clearTimeout(timeout);
-        reject(e);
-      });
-      ws.on("message", async (raw) => {
-        try {
-          const msg = JSON.parse(raw.toString());
-          console.log("[WS] Message:", JSON.stringify(msg));
-          if (msg?.action === "Your Connection ID") {
-            const connectionId = msg?.connectionId;
-            console.log(`[WS] ConnectionId: ${connectionId}`);
-            const payload = {
-              action: "start",
-              jobId: jobId,
-              connectionId: connectionId,
-              text: targetText,
-              serviceName: serviceName,
-              voice_id: voiceId,
-              voice_instructions: rest.instructions ?? "",
-              gender: gender,
-              speaker_id: speakerId,
-              languageCode: rest.languageCode || "en-US",
-              voice_speed: rest.speed ?? 1,
-              voice_snippet_shared: true,
-              includeAudioTimestamps: true,
-              createSnippet: true,
-              directory: "snippets",
-              fileName: `snippet-${snippetId}.mp3`,
-            };
+    return new Promise(
+      function (resolve, reject) {
+        const ws = new WebSocket(this.wsUrl, {
+          headers: {
+            origin: "https://voicerankings.com",
+            "user-agent":
+              "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
+            "accept-language": "id-ID",
+            pragma: "no-cache",
+            "cache-control": "no-cache",
+          },
+        });
+        const timeout = setTimeout(function () {
+          ws.terminate();
+          reject(new Error("Timeout waiting for audio generation"));
+        }, 3e4);
+        ws.on("open", function () {
+          return console.log("[WS] Connected.");
+        });
+        ws.on("error", function (e) {
+          clearTimeout(timeout);
+          reject(e);
+        });
+        ws.on(
+          "message",
+          async function (raw) {
             try {
-              console.log("[HTTP] Sending speech request...");
-              const res = await axios.post(`${this.baseUrl}/speech`, payload, {
-                headers: this.headers(snippetId),
-              });
-              const status = res?.data?.status || "unknown";
-              console.log("[HTTP] Status:", status);
-              if (status !== "processing") throw new Error("API rejected request: " + status);
+              const msg = JSON.parse(raw.toString());
+              console.log("[WS] Message:", JSON.stringify(msg));
+              if (msg?.action === "Your Connection ID") {
+                const connectionId = msg?.connectionId;
+                console.log(`[WS] ConnectionId: ${connectionId}`);
+                const payload = {
+                  action: "start",
+                  jobId: jobId,
+                  connectionId: connectionId,
+                  text: targetText,
+                  serviceName: serviceName,
+                  voice_id: voiceId,
+                  voice_instructions: rest.instructions ?? "",
+                  gender: gender,
+                  speaker_id: speakerId,
+                  languageCode: rest.languageCode || "en-US",
+                  voice_speed: rest.speed ?? 1,
+                  voice_snippet_shared: true,
+                  includeAudioTimestamps: true,
+                  createSnippet: true,
+                  directory: "snippets",
+                  fileName: `snippet-${snippetId}.mp3`,
+                };
+                try {
+                  console.log("[HTTP] Sending speech request...");
+                  const res = await axios.post(`${this.baseUrl}/speech`, payload, {
+                    headers: this.headers(snippetId),
+                  });
+                  const status = res?.data?.status || "unknown";
+                  console.log("[HTTP] Status:", status);
+                  if (status !== "processing") throw new Error("API rejected request: " + status);
+                } catch (e) {
+                  ws.close();
+                  clearTimeout(timeout);
+                  reject(e);
+                }
+              }
+              if (msg?.action === "ttsCompleted" && msg?.jobId === jobId) {
+                console.log("[WS] TTS Complete! URL:", msg?.data?.finalAudioUrl);
+                ws.close();
+                clearTimeout(timeout);
+                resolve({
+                  status: "success",
+                  ...msg.data,
+                });
+              }
             } catch (e) {
-              ws.close();
-              clearTimeout(timeout);
-              reject(e);
+              console.error("[WS] Parse error:", e.message);
             }
-          }
-          if (msg?.action === "ttsCompleted" && msg?.jobId === jobId) {
-            console.log("[WS] TTS Complete! URL:", msg?.data?.finalAudioUrl);
-            ws.close();
-            clearTimeout(timeout);
-            resolve({
-              status: "success",
-              ...msg.data,
-            });
-          }
-        } catch (e) {
-          console.error("[WS] Parse error:", e.message);
-        }
-      });
-    });
+          }.bind(this)
+        );
+      }.bind(this)
+    );
   }
 }
 export default {

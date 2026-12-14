@@ -1,7 +1,7 @@
 import axios from "axios";
 import https from "https";
 import * as cheerio from "cheerio";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 class Samehadaku {
   constructor() {
     this.BASE_URL = "https://samehadaku.mba";
@@ -27,7 +27,7 @@ class Samehadaku {
       const data = [];
       $("main#main")
         .find("article.animpost")
-        .each((i, el) => {
+        .each(function (i, el) {
           data.push({
             title: $(el).find("img").attr("title")?.trim(),
             id: $(el).attr("id")?.split("-")[1] || "",
@@ -35,11 +35,15 @@ class Samehadaku {
             description: $(el).find("div.ttls").text().trim(),
             genre: $(el)
               .find("div.genres > .mta > a")
-              .map((i, el) => $(el).text().trim())
+              .map(function (i, el) {
+                return $(el).text().trim();
+              })
               .get(),
             type: $(el)
               .find("div.type")
-              .map((i, el) => $(el).text().trim())
+              .map(function (i, el) {
+                return $(el).text().trim();
+              })
               .get(),
             star: $(el).find("div.score").text().trim(),
             views: $(el).find("div.metadata > span").eq(2).text().trim(),
@@ -61,7 +65,7 @@ class Samehadaku {
         total: 0,
         anime: [],
       };
-      ul.each((i, el) => {
+      ul.each(function (i, el) {
         data.anime.push({
           title: $(el).find("h2.entry-title").text().trim().split(" Episode")[0],
           thumbnail: $(el).find("div.thumb > a > img").attr("src") || "",
@@ -121,23 +125,29 @@ class Samehadaku {
           $(".infoanime").find('i.hidden[itemprop="ratingCount"]').attr("content"),
         description: $(".infox > .desc").text().trim(),
         genre: $(".infox > .genre-info > a")
-          .map((i, e) => $(e).text().trim())
+          .map(function (i, e) {
+            return $(e).text().trim();
+          })
           .get(),
         detail: $("h3.anim-detail")
           .next()
           .find("span")
-          .map((i, el) => ({
-            name: $(el).find("b").text().trim(),
-            data: `${$(el).text().trim()}`.replace($(el).find("b").text().trim() + " ", "").trim(),
-          }))
+          .map(function (i, el) {
+            return {
+              name: $(el).find("b").text().trim(),
+              data: `${$(el).text().trim()}`.replace($(el).find("b").text().trim() + " ", "").trim(),
+            };
+          })
           .get(),
         batch: $(".listbatch").find("a").attr("href") || null,
         episode: $(".lstepsiode > ul > li")
-          .map((i, el) => ({
-            title: $(el).find(".lchx > a").text().trim(),
-            date: $(el).find(".date").text().trim(),
-            link: $(el).find(".eps > a").attr("href") || "",
-          }))
+          .map(function (i, el) {
+            return {
+              title: $(el).find(".lchx > a").text().trim(),
+              date: $(el).find(".date").text().trim(),
+              link: $(el).find(".eps > a").attr("href") || "",
+            };
+          })
           .get(),
       };
     } catch (err) {

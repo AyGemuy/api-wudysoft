@@ -75,10 +75,12 @@ class StellarDownloader {
     console.log(`%c[Format] Ukuran data: ${n} -> ${result}`, "color: #38a169;");
     return result;
   }
-  convertToSeconds(timeStr) {
+  cvtToSeconds(timeStr) {
     if (!timeStr) return 0;
     if (!isNaN(timeStr)) return parseInt(timeStr);
-    const parts = timeStr.split(":").map((part) => parseInt(part));
+    const parts = timeStr.split(":").map(function (part) {
+      return parseInt(part);
+    });
     const result =
       parts.length === 3
         ? parts[0] * 3600 + parts[1] * 60 + parts[2]
@@ -92,7 +94,9 @@ class StellarDownloader {
   }
   delay(ms) {
     console.log(`%c[Penundaan] Menunggu ${ms}ms...`, "color: #a0aec0;");
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   async getVideoData(url) {
     this._validateLink(url);
@@ -130,7 +134,7 @@ class StellarDownloader {
       throw new Error(errorMessage);
     }
   }
-  async getDownloadStatus(taskId) {
+  async getDlStatus(taskId) {
     if (!taskId) {
       const error = "ID tugas unduhan tidak teridentifikasi.";
       console.error(`%c[Kesalahan] ${error}`, "color: #e53e3e; font-weight: bold;");
@@ -175,12 +179,12 @@ class StellarDownloader {
         is_trim: validatedIsTrim,
         format_id: validatedVideoFormatId || validatedAudioFormatId,
         audio_format_id: validatedAudioFormatId,
-        start_time: validatedIsTrim ? this.convertToSeconds(startTime) : 0,
-        end_time: validatedIsTrim ? this.convertToSeconds(endTime) : 0,
+        start_time: validatedIsTrim ? this.cvtToSeconds(startTime) : 0,
+        end_time: validatedIsTrim ? this.cvtToSeconds(endTime) : 0,
       };
       if (validatedIsTrim) {
-        const startTimeSeconds = this.convertToSeconds(startTime);
-        const endTimeSeconds = this.convertToSeconds(endTime);
+        const startTimeSeconds = this.cvtToSeconds(startTime);
+        const endTimeSeconds = this.cvtToSeconds(endTime);
         if (endTimeSeconds > 0 && endTimeSeconds <= startTimeSeconds) {
           const error = "Konflik temporal: Waktu akhir harus melampaui waktu awal.";
           console.error(`%c[Kesalahan] ${error}`, "color: #e53e3e; font-weight: bold;");
@@ -216,7 +220,7 @@ class StellarDownloader {
       let attempts = 0;
       const maxAttempts = 100;
       while (!isComplete && attempts < maxAttempts) {
-        const status = await this.getDownloadStatus(taskId);
+        const status = await this.getDlStatus(taskId);
         console.log(`%c[Status] ${status.progress}`, "color: #a0aec0;");
         if (status.state === "uploaded") {
           isComplete = true;
@@ -256,17 +260,29 @@ class StellarDownloader {
     try {
       const videoInfo = await this.getVideoData(url);
       const audioFormats = videoInfo.formats
-        .filter(({ is_audio }) => is_audio)
-        .map(({ is_audio, url, filesize, ...rest }) => ({
-          ...rest,
-          filesize: this.formatSize(filesize),
-        }));
+        .filter(function ({ is_audio }) {
+          return is_audio;
+        })
+        .map(
+          function ({ is_audio, url, filesize, ...rest }) {
+            return {
+              ...rest,
+              filesize: this.formatSize(filesize),
+            };
+          }.bind(this)
+        );
       const videoFormats = videoInfo.formats
-        .filter(({ is_audio }) => !is_audio)
-        .map(({ is_audio, url, filesize, ...rest }) => ({
-          ...rest,
-          filesize: this.formatSize(filesize),
-        }));
+        .filter(function ({ is_audio }) {
+          return !is_audio;
+        })
+        .map(
+          function ({ is_audio, url, filesize, ...rest }) {
+            return {
+              ...rest,
+              filesize: this.formatSize(filesize),
+            };
+          }.bind(this)
+        );
       const result = {
         title: videoInfo.title,
         duration: videoInfo.duration,

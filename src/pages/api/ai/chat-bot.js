@@ -152,11 +152,15 @@ class AIGenerator {
             status: data?.status,
           };
         }
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         cnt++;
       } catch (e) {
         this.log("Poll error:", e.message);
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         cnt++;
       }
     }

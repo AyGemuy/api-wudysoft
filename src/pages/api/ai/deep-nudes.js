@@ -21,37 +21,43 @@ class DeepNudes {
         headers: this.baseHeaders,
       });
       this.client.interceptors.response.use(
-        (response) => {
+        function (response) {
           try {
             const url = response.config?.url || "";
             if (url.includes("deep-nudes.com")) {
               const setCookie = response.headers["set-cookie"];
               if (setCookie) {
-                setCookie.forEach((cookieStr) => {
-                  const part = cookieStr.split(";")[0]?.split("=") || [];
-                  if (part.length === 2) {
-                    const key = part[0].trim();
-                    const val = part[1].trim();
-                    this.cookies[key] = val;
-                    console.log(`[Cookie Tersimpan] ${key}`);
-                  }
-                });
+                setCookie.forEach(
+                  function (cookieStr) {
+                    const part = cookieStr.split(";")[0]?.split("=") || [];
+                    if (part.length === 2) {
+                      const key = part[0].trim();
+                      const val = part[1].trim();
+                      this.cookies[key] = val;
+                      console.log(`[Cookie Tersimpan] ${key}`);
+                    }
+                  }.bind(this)
+                );
               }
             }
           } catch (err) {
             console.log(`[Error Interceptor Response] ${err.message}`);
           }
           return response;
-        },
-        (error) => Promise.reject(error)
+        }.bind(this),
+        function (error) {
+          return Promise.reject(error);
+        }
       );
       this.client.interceptors.request.use(
-        (config) => {
+        function (config) {
           try {
             const url = config.url || "";
             if (url.includes("deep-nudes.com")) {
               const cookieHeader = Object.entries(this.cookies)
-                .map(([key, val]) => `${key}=${val}`)
+                .map(function ([key, val]) {
+                  return `${key}=${val}`;
+                })
                 .join("; ");
               if (cookieHeader) {
                 config.headers["cookie"] = cookieHeader;
@@ -61,8 +67,10 @@ class DeepNudes {
             console.log(`[Error Interceptor Request] ${err.message}`);
           }
           return config;
-        },
-        (error) => Promise.reject(error)
+        }.bind(this),
+        function (error) {
+          return Promise.reject(error);
+        }
       );
     } catch (err) {
       console.log(`[Error Inisialisasi] ${err.message}`);
@@ -156,7 +164,9 @@ class DeepNudes {
           console.log(`[Warning] Gagal membaca inbox pada percobaan ke-${i}: ${pollErr.message}`);
         }
         console.log(`[Proses] Mencoba kembali (${i}/${limit}) dalam 3 detik...`);
-        await new Promise((resolve) => setTimeout(resolve, delay));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, delay);
+        });
       }
       throw new Error("Batas maksimum percobaan pemantauan inbox tercapai.");
     } catch (err) {
@@ -169,7 +179,9 @@ class DeepNudes {
       console.log("[Proses] Memproses masuk menggunakan token...");
       await this.client.get(`${proxy}https://api.deep-nudes.com/auth/magic-login?token=${token}`, {
         maxRedirects: 0,
-        validateStatus: (status) => status >= 200 && status < 400,
+        validateStatus(status) {
+          return status >= 200 && status < 400;
+        },
         headers: {
           ...this.baseHeaders,
           accept:

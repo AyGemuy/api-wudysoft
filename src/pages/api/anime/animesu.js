@@ -8,14 +8,16 @@ class AnimeSu {
       const { data } = await axios.get(this.searchUrl + encodeURIComponent(q));
       const $ = cheerio.load(data);
       return $(".a-item")
-        .map((i, el) => ({
-          title: $(el).find(".judul").text().trim() || "",
-          link: $(el).find("a.ml-mask").attr("href") || "",
-          image: $(el).find("img.mli-thumb").attr("src") || "",
-          type: $(el).find(".fa-file-movie-o").parent().text().trim() || "",
-          season: $(el).find(".fa-calendar").parent().text().trim().replace(/.*:/, "") || "",
-          description: $(el).find(".mli-desc").text().trim() || "",
-        }))
+        .map(function (i, el) {
+          return {
+            title: $(el).find(".judul").text().trim() || "",
+            link: $(el).find("a.ml-mask").attr("href") || "",
+            image: $(el).find("img.mli-thumb").attr("src") || "",
+            type: $(el).find(".fa-file-movie-o").parent().text().trim() || "",
+            season: $(el).find(".fa-calendar").parent().text().trim().replace(/.*:/, "") || "",
+            description: $(el).find(".mli-desc").text().trim() || "",
+          };
+        })
         .get();
     } catch (err) {
       console.error("Error in search:", err.message);
@@ -31,7 +33,9 @@ class AnimeSu {
         image: $(".mli-thumb-wrap img").attr("src") || "",
         releaseSeason:
           $('.mli-mvi a[rel="tag"]')
-            .map((i, el) => $(el).text().trim())
+            .map(function (i, el) {
+              return $(el).text().trim();
+            })
             .get()
             .join(", ") || "",
         rating: {
@@ -49,14 +53,18 @@ class AnimeSu {
             .replace(/Encode\s*:/, "")
             .trim() || "",
         genres: $('.mli-mvi a[itemprop="genre"]')
-          .map((i, el) => $(el).text().trim() || "")
+          .map(function (i, el) {
+            return $(el).text().trim() || "";
+          })
           .get(),
         synopsis: $(".mli-desc").text().trim() || "",
         episodes: $(".tvseason .les-content a")
-          .map((i, el) => ({
-            title: $(el).text().trim() || "",
-            link: $(el).attr("href") || "",
-          }))
+          .map(function (i, el) {
+            return {
+              title: $(el).text().trim() || "",
+              link: $(el).attr("href") || "",
+            };
+          })
           .get(),
         trailer: $("iframe").attr("src") || "",
       };
@@ -75,7 +83,9 @@ class AnimeSu {
         info: {
           season:
             $('.mli-mvi a[rel="tag"]')
-              .map((i, el) => $(el).text().trim())
+              .map(function (i, el) {
+                return $(el).text().trim();
+              })
               .get()
               .join(", ") || "",
           rating: $('span[itemprop="ratingValue"]').text().trim() || "0",
@@ -93,21 +103,27 @@ class AnimeSu {
               .trim()
               .replace(/Encode\s*:/, "") || "",
           genre: $('.mli-mvi:contains("Genre") a')
-            .map((i, el) => $(el).text().trim() || "")
+            .map(function (i, el) {
+              return $(el).text().trim() || "";
+            })
             .get(),
         },
         synopsis: $(".mli-desc").text().trim() || "",
         downloads: $("div.download-eps ul li")
-          .map((i, el) => ({
-            resolution: $(el).find("strong").text().trim() || "",
-            links: $(el)
-              .find("span a")
-              .map((i, link) => ({
-                source: $(link).text().trim() || "",
-                url: $(link).attr("href") || "",
-              }))
-              .get(),
-          }))
+          .map(function (i, el) {
+            return {
+              resolution: $(el).find("strong").text().trim() || "",
+              links: $(el)
+                .find("span a")
+                .map(function (i, link) {
+                  return {
+                    source: $(link).text().trim() || "",
+                    url: $(link).attr("href") || "",
+                  };
+                })
+                .get(),
+            };
+          })
           .get(),
         recommendations: $(".list-title h2").text().trim() || "",
       };

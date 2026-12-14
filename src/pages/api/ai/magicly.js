@@ -25,12 +25,12 @@ class MagiclyAPI {
   async generate({ prompt, asset = 17423134, ...rest }) {
     try {
       const result = await this.createRequest({
-        asset: asset || this._getDefaultAsset(),
+        asset: asset || this._getDefAsset(),
         text: prompt,
         ...rest,
       });
       if (rest.waitForCompletion !== false) {
-        const completed = await this.waitForRequestCompletion(result.id);
+        const completed = await this.waitForRqstCompl(result.id);
         return completed;
       }
       return result;
@@ -78,7 +78,7 @@ class MagiclyAPI {
       throw error;
     }
   }
-  async waitForRequestCompletion(requestId, { interval = 3e3, maxAttempts = 60 } = {}) {
+  async waitForRqstCompl(requestId, { interval = 3e3, maxAttempts = 60 } = {}) {
     let attempts = 0;
     while (attempts < maxAttempts) {
       try {
@@ -88,7 +88,9 @@ class MagiclyAPI {
         } else if (status.status === "failed" || status.status === "error") {
           throw new Error(`Request failed with status: ${status.status}`);
         }
-        await new Promise((resolve) => setTimeout(resolve, interval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, interval);
+        });
         attempts++;
       } catch (error) {
         console.error("[MagiclyAPI] Wait for completion error:", error);
@@ -122,17 +124,27 @@ class MagiclyAPI {
     if (!result || !result.assets) {
       return [];
     }
-    return result.assets.filter((asset) => asset.status === "success" && asset.url).map((asset) => asset.url);
+    return result.assets
+      .filter(function (asset) {
+        return asset.status === "success" && asset.url;
+      })
+      .map(function (asset) {
+        return asset.url;
+      });
   }
   getThumbnailUrls(result) {
     if (!result || !result.assets) {
       return [];
     }
     return result.assets
-      .filter((asset) => asset.status === "success" && asset.thumbnail_url)
-      .map((asset) => asset.thumbnail_url);
+      .filter(function (asset) {
+        return asset.status === "success" && asset.thumbnail_url;
+      })
+      .map(function (asset) {
+        return asset.thumbnail_url;
+      });
   }
-  _getDefaultAsset() {
+  _getDefAsset() {
     return 17423134;
   }
 }

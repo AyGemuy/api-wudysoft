@@ -25,10 +25,12 @@ class AIFluxGenerator {
   }
   setupInterceptors() {
     this.axiosInstance.interceptors.request.use(
-      (config) => {
+      function (config) {
         if (Object.keys(this.cookies).length > 0) {
           config.headers["Cookie"] = Object.entries(this.cookies)
-            .map(([key, value]) => `${key}=${value}`)
+            .map(function ([key, value]) {
+              return `${key}=${value}`;
+            })
             .join("; ");
         }
         if (this.bearerToken && !config.headers["Authorization"]) {
@@ -37,40 +39,42 @@ class AIFluxGenerator {
         config.headers["Cache-Control"] = "no-cache";
         config.headers["Pragma"] = "no-cache";
         return config;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         console.error("❌ Request Interceptor Error:", error.message);
         return Promise.reject(error);
       }
     );
     this.axiosInstance.interceptors.response.use(
-      (response) => {
+      function (response) {
         const setCookieHeader = response.headers["set-cookie"];
         if (setCookieHeader) {
           console.log("🍪 Set-Cookie Header Received:", setCookieHeader);
-          setCookieHeader.forEach((cookie) => {
-            const [cookiePair] = cookie.split(";")[0].split("=");
-            const name = cookiePair[0];
-            const value = cookiePair[1];
-            if (name && value) {
-              const trimmedName = name.trim();
-              const trimmedValue = value.trim();
-              this.cookies[trimmedName] = trimmedValue;
-              console.log(`🍪 Cookie Updated: ${trimmedName}=${trimmedValue}`);
-              if (
-                trimmedName === "FE_TOKEN" &&
-                trimmedValue.match(/^eyJ[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+$/)
-              ) {
-                if (!this.bearerToken) {
-                  this.bearerToken = trimmedValue;
-                  console.log("✅ Bearer token (FE_TOKEN) extracted from cookie!");
+          setCookieHeader.forEach(
+            function (cookie) {
+              const [cookiePair] = cookie.split(";")[0].split("=");
+              const name = cookiePair[0];
+              const value = cookiePair[1];
+              if (name && value) {
+                const trimmedName = name.trim();
+                const trimmedValue = value.trim();
+                this.cookies[trimmedName] = trimmedValue;
+                console.log(`🍪 Cookie Updated: ${trimmedName}=${trimmedValue}`);
+                if (
+                  trimmedName === "FE_TOKEN" &&
+                  trimmedValue.match(/^eyJ[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+$/)
+                ) {
+                  if (!this.bearerToken) {
+                    this.bearerToken = trimmedValue;
+                    console.log("✅ Bearer token (FE_TOKEN) extracted from cookie!");
+                  }
+                }
+                if (trimmedName.startsWith("_ga")) {
+                  console.log(`🍪 Google Analytics Cookie Captured: ${trimmedName}=${trimmedValue}`);
                 }
               }
-              if (trimmedName.startsWith("_ga")) {
-                console.log(`🍪 Google Analytics Cookie Captured: ${trimmedName}=${trimmedValue}`);
-              }
-            }
-          });
+            }.bind(this)
+          );
         }
         try {
           if (response.data && response.data.data && response.data.data.token) {
@@ -88,8 +92,8 @@ class AIFluxGenerator {
           console.warn("⚠️ Could not parse response data or extract token from body:", e.message);
         }
         return response;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         console.error("❌ Response Interceptor Error:", error.message);
         if (error.response) {
           console.error(`❌ Response Status: ${error.response.status}`);
@@ -168,13 +172,17 @@ class AIFluxGenerator {
           console.log(`📦 Poll OTP Response Data (Attempt ${attempt}): [No new messages]`);
         }
         console.log(`⏳ Attempt ${attempt}/${maxAttempts} - No OTP yet, waiting...`);
-        await new Promise((resolve) => setTimeout(resolve, intervalMs));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, intervalMs);
+        });
       } catch (error) {
         console.error(`❌ Error polling OTP (attempt ${attempt}):`, error.message);
         if (attempt === maxAttempts) {
           throw new Error("Failed to receive OTP after maximum attempts");
         }
-        await new Promise((resolve) => setTimeout(resolve, intervalMs));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, intervalMs);
+        });
       }
     }
     throw new Error("OTP polling timeout");
@@ -211,7 +219,7 @@ class AIFluxGenerator {
       throw error;
     }
   }
-  async startImageGeneration({ prompt, is_public = true, ...rest }) {
+  async startImgGener({ prompt, is_public = true, ...rest }) {
     console.log("🚀 Starting image generation for aiflux.cc...");
     try {
       const payload = {
@@ -300,7 +308,9 @@ class AIFluxGenerator {
             JSON.stringify(statusResponse.data.data, null, 2)
           );
         }
-        await new Promise((resolve) => setTimeout(resolve, intervalMs));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, intervalMs);
+        });
       } catch (error) {
         console.error(`❌ Error polling result (attempt ${attempt}):`, error.message);
         if (error.response) {
@@ -309,7 +319,9 @@ class AIFluxGenerator {
         if (attempt === maxAttempts) {
           throw new Error("Failed to get result after maximum attempts");
         }
-        await new Promise((resolve) => setTimeout(resolve, intervalMs));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, intervalMs);
+        });
       }
     }
     throw new Error("Task polling timeout");
@@ -327,7 +339,7 @@ class AIFluxGenerator {
       if (!this.bearerToken) {
         throw new Error("Failed to obtain bearer token after login.");
       }
-      const taskId = await this.startImageGeneration({
+      const taskId = await this.startImgGener({
         prompt: prompt,
         is_public: is_public,
         ...rest,

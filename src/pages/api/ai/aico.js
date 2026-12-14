@@ -3,7 +3,7 @@ import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 class WudysoftAPI {
   constructor() {
@@ -406,7 +406,7 @@ class FirebaseIdentityAPI {
       throw err;
     }
   }
-  async performRegistration() {
+  async performReg() {
     try {
       console.log("\n====== MEMULAI PROSES REGISTRASI ======");
       const mail = await this.wudy.createMail();
@@ -491,7 +491,7 @@ class FirebaseIdentityAPI {
   async register(email, password) {
     try {
       console.log("-> Mendaftarkan sesi baru...");
-      const sessionData = await this.performRegistration();
+      const sessionData = await this.performReg();
       console.log(`-> Sesi baru berhasil didaftarkan. Kunci: ${sessionData.key}`);
       return sessionData;
     } catch (err) {
@@ -618,7 +618,13 @@ class FirebaseIdentityAPI {
     try {
       console.log("[LIST] Mengambil daftar key...");
       const all = await this.wudy.listPaste();
-      const keys = all.filter((p) => p?.title?.startsWith("firebase-session-")).map((p) => p.key);
+      const keys = all
+        .filter(function (p) {
+          return p?.title?.startsWith("firebase-session-");
+        })
+        .map(function (p) {
+          return p.key;
+        });
       console.log(`[LIST] Ditemukan ${keys.length} key`);
       return keys;
     } catch (err) {

@@ -47,8 +47,8 @@ async function randomCerpen() {
   }
 }
 async function ceritahantu() {
-  return new Promise((t, e) => {
-    axios.get("https://cerita-hantu.com/list-cerita-hantu-a-z/").then(({ data: e }) => {
+  return new Promise(function (t, e) {
+    axios.get("https://cerita-hantu.com/list-cerita-hantu-a-z/").then(function ({ data: e }) {
       const n = cheerio.load(e),
         a = [];
       (n("div > div > ul:nth-child(7) > li > a").each(function (t, e) {
@@ -60,14 +60,14 @@ async function ceritahantu() {
         n("div > div > ol > li > a").each(function (t, e) {
           null != n(e).attr("href") && a.push(n(e).attr("href"));
         }),
-        axios.get(a[Math.floor(Math.random() * a.length)]).then(({ data: e }) => {
+        axios.get(a[Math.floor(Math.random() * a.length)]).then(function ({ data: e }) {
           const n = cheerio.load(e),
             a = [];
           (n("div > div > a").each(function (t, e) {
             n(e).attr("href").startsWith("https:") && a.push(n(e).attr("href"));
           }),
             (rand = a[Math.floor(Math.random() * a.length)]),
-            axios.get(rand).then(({ data: e }) => {
+            axios.get(rand).then(function ({ data: e }) {
               const n = cheerio.load(e);
               t({
                 judul: n("div > header > div > h1 > a").text(),

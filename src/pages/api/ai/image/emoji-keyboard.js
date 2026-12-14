@@ -25,7 +25,9 @@ class EmojiKeyboardAI {
     return Math.floor(Date.now() / 1e3);
   }
   wait(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
   signH(timestamp) {
     const randkey = this.md5(`${timestamp}${this.uid}${this.key}`);

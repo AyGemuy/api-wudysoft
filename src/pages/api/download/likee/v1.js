@@ -24,7 +24,9 @@ class LikeeDownloader {
       const [views, likes, comments] = $("p.infotext")
         .text()
         .split(",")
-        .map((text) => text.trim());
+        .map(function (text) {
+          return text.trim();
+        });
       const imageUrl = $("div.img_thumb img").attr("src") || "";
       const decodedImageUrl = this.decode(this.getSegments(imageUrl));
       return {
@@ -33,14 +35,16 @@ class LikeeDownloader {
         comments: comments || "No comments",
         image: decodedImageUrl,
         download: $("div.result-links-item")
-          .map((_, el) => {
-            const encodedLink = $(el).find("a.download_link").attr("href") || "";
-            const decodedLink = this.decode(this.getSegments(encodedLink));
-            return {
-              type: $(el).find("div").eq(0).text().trim() || "Unknown",
-              link: decodedLink || "",
-            };
-          })
+          .map(
+            function (_, el) {
+              const encodedLink = $(el).find("a.download_link").attr("href") || "";
+              const decodedLink = this.decode(this.getSegments(encodedLink));
+              return {
+                type: $(el).find("div").eq(0).text().trim() || "Unknown",
+                link: decodedLink || "",
+              };
+            }.bind(this)
+          )
           .get(),
       };
     } catch (error) {

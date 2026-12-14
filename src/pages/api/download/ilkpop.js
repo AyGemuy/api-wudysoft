@@ -5,7 +5,9 @@ class IlkpopDownloader {
     try {
       return data
         .split(".")
-        .map((part) => String.fromCharCode(parseInt(Buffer.from(part, "base64").toString().replace(/\D/g, ""))))
+        .map(function (part) {
+          return String.fromCharCode(parseInt(Buffer.from(part, "base64").toString().replace(/\D/g, "")));
+        })
         .join("");
     } catch {
       return "";
@@ -19,7 +21,9 @@ class IlkpopDownloader {
       if (!match) return null;
       const encData = match[1]
         .split(/\s*\+\s*/)
-        .map((part) => part.replace(/^'|'$/g, ""))
+        .map(function (part) {
+          return part.replace(/^'|'$/g, "");
+        })
         .join("");
       const decData = decodeURIComponent(this.decode(encData));
       const notnotkey = decData.match(/nonot\('(.*?)','.*?','.*?'\)/);

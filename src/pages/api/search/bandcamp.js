@@ -18,12 +18,16 @@ const SEARCH_TYPE_MAP = {
 };
 
 function camelToSnakeCase(str) {
-  return str.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
+  return str.replace(/[A-Z]/g, function (letter) {
+    return `_${letter.toLowerCase()}`;
+  });
 }
 
 function cleanJsonKeys(data) {
   if (Array.isArray(data)) {
-    return data.map((item) => cleanJsonKeys(item));
+    return data.map(function (item) {
+      return cleanJsonKeys(item);
+    });
   }
   if (typeof data === "object" && data !== null) {
     const cleaned = {};
@@ -131,14 +135,16 @@ class BCClient {
       const rawDescription = cleanedJsonLd.description || "No Description";
       const description = rawDescription.trim().replace(/\r?\n/g, " ").replace(/\s+/g, " ");
       const tracks = tralbumData.trackinfo
-        ? tralbumData.trackinfo.map((t) => ({
-            id: t.id,
-            title: t.title,
-            stream_url: t.file && t.file["mp3-128"] ? t.file["mp3-128"].split("?")[0] : null,
-            duration_s: t.duration,
-            track_num: t.track_num,
-            title_link: t.title_link ? BASE_URL + t.title_link : null,
-          }))
+        ? tralbumData.trackinfo.map(function (t) {
+            return {
+              id: t.id,
+              title: t.title,
+              stream_url: t.file && t.file["mp3-128"] ? t.file["mp3-128"].split("?")[0] : null,
+              duration_s: t.duration,
+              track_num: t.track_num,
+              title_link: t.title_link ? BASE_URL + t.title_link : null,
+            };
+          })
         : [];
       const currentData = tralbumData.current || {};
       const price = currentData.minimum_price !== undefined ? currentData.minimum_price : currentData.set_price || 0;
@@ -165,7 +171,9 @@ class BCClient {
         total_tracks: tracks.length,
         keywords: undefined,
       };
-      Object.keys(detailResult).forEach((key) => detailResult[key] === undefined && delete detailResult[key]);
+      Object.keys(detailResult).forEach(function (key) {
+        return detailResult[key] === undefined && delete detailResult[key];
+      });
       this.log(`Detail berhasil diurai: ${detailResult.name} (${detailResult.type})`);
       return detailResult;
     } catch (e) {

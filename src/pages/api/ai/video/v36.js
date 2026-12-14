@@ -380,7 +380,9 @@ class CryptoUtils {
     if (typeof crypto !== "undefined" && crypto.getRandomValues) {
       const e = new Uint32Array(56);
       crypto.getRandomValues(e);
-      return Array.from(e, (e) => ("0" + e.toString(16)).substr(-2)).join("");
+      return Array.from(e, function (e) {
+        return ("0" + e.toString(16)).substr(-2);
+      }).join("");
     }
     const e = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
     let r = "";
@@ -392,7 +394,9 @@ class CryptoUtils {
   async sha256(e) {
     const r = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(e));
     return Array.from(new Uint8Array(r))
-      .map((e) => String.fromCharCode(e))
+      .map(function (e) {
+        return String.fromCharCode(e);
+      })
       .join("");
   }
   b64enc(e) {
@@ -415,7 +419,9 @@ class CryptoUtils {
     };
   }
   sleep(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
 }
 class Wudy {
@@ -535,7 +541,9 @@ class Sora2AI {
         jar: this.jar,
         withCredentials: true,
         maxRedirects: 0,
-        validateStatus: (s) => s >= 200 && s < 400,
+        validateStatus(s) {
+          return s >= 200 && s < 400;
+        },
         headers: {
           ...headers,
           accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
@@ -569,7 +577,9 @@ class Sora2AI {
     try {
       console.log(`🍪 Extracting token from cookies...`);
       const cookies = await this.jar.getCookies("https://sora2ai.io");
-      const auth = cookies.find((c) => c.key.startsWith("sb-") && c.key.includes("-auth-token"));
+      const auth = cookies.find(function (c) {
+        return c.key.startsWith("sb-") && c.key.includes("-auth-token");
+      });
       if (!auth?.value) {
         console.log(`⚠️ No auth cookie found`);
         return null;
@@ -764,7 +774,13 @@ class Sora2AI {
     } catch (e) {
       console.error(`❌ Register error:`, e.message);
       if (e.name === "ValidationFailed") {
-        throw new Error(`Validation: ${e.errors.map((e) => e.message).join(", ")}`);
+        throw new Error(
+          `Validation: ${e.errors
+            .map(function (e) {
+              return e.message;
+            })
+            .join(", ")}`
+        );
       }
       throw e;
     }
@@ -792,7 +808,7 @@ class Sora2AI {
         console.log(`Extracting session from current cookies...`);
         session = await this.extractToken();
       }
-      const validateSession = async (sess) => {
+      const validateSession = async function (sess) {
         try {
           this.api.defaults.headers.common["Authorization"] = `Bearer ${sess.access_token}`;
           console.log(`Validating session by fetching credits...`);
@@ -807,7 +823,7 @@ class Sora2AI {
           return false;
         }
         return false;
-      };
+      }.bind(this);
       if (session) {
         const isValid = await validateSession(session);
         if (isValid) {
@@ -912,7 +928,13 @@ class Sora2AI {
     } catch (e) {
       console.error(`❌ Get credits error:`, e.message);
       if (e.name === "ValidationFailed") {
-        throw new Error(`Validation: ${e.errors.map((e) => e.message).join(", ")}`);
+        throw new Error(
+          `Validation: ${e.errors
+            .map(function (e) {
+              return e.message;
+            })
+            .join(", ")}`
+        );
       }
       throw new Error(e.response?.data?.message || e.message);
     }
@@ -936,7 +958,13 @@ class Sora2AI {
     } catch (e) {
       console.error(`❌ Upload image error:`, e.message);
       if (e.name === "ValidationFailed") {
-        throw new Error(`Validation: ${e.errors.map((e) => e.message).join(", ")}`);
+        throw new Error(
+          `Validation: ${e.errors
+            .map(function (e) {
+              return e.message;
+            })
+            .join(", ")}`
+        );
       }
       throw new Error(e.response?.data?.message || e.message);
     }
@@ -994,7 +1022,7 @@ class Sora2AI {
       } else {
         console.log(`Text-to-video only`);
       }
-      const tryGenerate = async (modelKey) => {
+      const tryGenerate = async function (modelKey) {
         const endpoint = this.models.get(modelKey);
         if (!endpoint) throw new Error(`No endpoint for ${modelKey}`);
         const payload = {
@@ -1014,12 +1042,14 @@ class Sora2AI {
           model: modelKey,
           imageUrl: presignedImageUrl,
         };
-      };
+      }.bind(this);
       try {
         return await tryGenerate(v.model);
       } catch (e) {
         console.warn(`Model ${v.model} failed → trying fallback...`);
-        const fallbacks = ["sora2", "fast", "pixverse", "veo3", "wan25"].filter((m) => m !== v.model);
+        const fallbacks = ["sora2", "fast", "pixverse", "veo3", "wan25"].filter(function (m) {
+          return m !== v.model;
+        });
         for (const fb of fallbacks) {
           try {
             return await tryGenerate(fb);
@@ -1032,7 +1062,13 @@ class Sora2AI {
     } catch (e) {
       console.error(`Generate failed:`, e.message);
       if (e.name === "ValidationFailed") {
-        throw new Error(`Validation: ${e.errors.map((x) => x.message).join(", ")}`);
+        throw new Error(
+          `Validation: ${e.errors
+            .map(function (x) {
+              return x.message;
+            })
+            .join(", ")}`
+        );
       }
       throw new Error(e.response?.data?.message || e.message);
     }
@@ -1052,7 +1088,7 @@ class Sora2AI {
       const v = this.validator.validate(input, this.schemas.videoStatus);
       console.log(`Validation passed - taskId: ${v.taskId}, model: ${v.model}`);
       const { key } = await this.ensureSession(v);
-      const requestStatus = async (modelKey) => {
+      const requestStatus = async function (modelKey) {
         const endpoint = this.models.get(modelKey);
         if (!endpoint) {
           throw new Error(`No endpoint defined for model "${modelKey}"`);
@@ -1091,12 +1127,16 @@ class Sora2AI {
           }
           throw apiError;
         }
-      };
+      }.bind(this);
       let modelsToTry = [v.model];
       if (v.model !== "sora2") {
         modelsToTry.push("sora2", "fast");
       }
-      modelsToTry.push(...["pixverse", "veo3", "wan25", "pixverse-token"].filter((m) => !modelsToTry.includes(m)));
+      modelsToTry.push(
+        ...["pixverse", "veo3", "wan25", "pixverse-token"].filter(function (m) {
+          return !modelsToTry.includes(m);
+        })
+      );
       console.log(`Trying models in order:`, modelsToTry);
       let lastError = null;
       for (const modelKey of modelsToTry) {
@@ -1124,7 +1164,13 @@ class Sora2AI {
         console.error(`API Response:`, e.response.data);
       }
       if (e.name === "ValidationFailed") {
-        throw new Error(`Validation: ${e.errors.map((err) => err.message).join(", ")}`);
+        throw new Error(
+          `Validation: ${e.errors
+            .map(function (err) {
+              return err.message;
+            })
+            .join(", ")}`
+        );
       }
       throw new Error(e.response?.data?.message || e.message);
     }
@@ -1157,7 +1203,13 @@ class Sora2AI {
     try {
       console.log(`\n📋 List Keys - Starting...`);
       const pastes = await this.wudy.listPastes();
-      const keys = pastes.filter((p) => p.title?.startsWith("sora2ai-session-")).map((p) => p.key);
+      const keys = pastes
+        .filter(function (p) {
+          return p.title?.startsWith("sora2ai-session-");
+        })
+        .map(function (p) {
+          return p.key;
+        });
       console.log(`✅ Found ${keys.length} session keys`);
       return keys;
     } catch (error) {
@@ -1275,11 +1327,13 @@ export default {
         return res.status(400).json({
           error: "Validation failed",
           code: "VALIDATION_FAILED",
-          details: error.errors.map((e) => ({
-            field: e.field,
-            message: e.message,
-            value: e.value,
-          })),
+          details: error.errors.map(function (e) {
+            return {
+              field: e.field,
+              message: e.message,
+              value: e.value,
+            };
+          }),
           timestamp: new Date().toISOString(),
         });
       }

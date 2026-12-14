@@ -8,7 +8,9 @@ const headers = {
   "User-Agent": "Postify/1.0.0",
   "X-Forwarded-For": new Array(4)
     .fill(0)
-    .map(() => Math.floor(Math.random() * 256))
+    .map(function () {
+      return Math.floor(Math.random() * 256);
+    })
     .join("."),
   "Content-Type": "application/x-www-form-urlencoded",
 };
@@ -53,7 +55,9 @@ const SaraStudyAI = {
           "User-Agent": "Postify/1.0.0",
           "X-Forwarded-For": new Array(4)
             .fill(0)
-            .map(() => Math.floor(Math.random() * 256))
+            .map(function () {
+              return Math.floor(Math.random() * 256);
+            })
             .join("."),
         },
         body: formData,

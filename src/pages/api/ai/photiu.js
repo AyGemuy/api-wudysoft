@@ -155,7 +155,9 @@ class PhotoAI {
           contentType: "image/jpeg",
         });
       }
-      Object.entries(cfg.fields).forEach(([k, v]) => fd.append(k, v));
+      Object.entries(cfg.fields).forEach(function ([k, v]) {
+        return fd.append(k, v);
+      });
       console.log(`📤 Sending to ${cfg.ep}...`);
       const { data, headers } = await this.client.post(`${this.url}${cfg.ep}`, fd, {
         headers: {

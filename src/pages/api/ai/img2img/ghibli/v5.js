@@ -32,11 +32,11 @@ class GhibliArtGenerator {
       "Reimagine this image in Studio Ghibli style, preserving the composition and adding magical lighting, soft colors, and painterly textures for a whimsical look.",
     ];
   }
-  getRandomPrompt() {
+  getRndPrompt() {
     const randomIndex = Math.floor(Math.random() * this.prompts.length);
     return this.prompts[randomIndex];
   }
-  async generate({ imageUrl, prompt = this.getRandomPrompt() }) {
+  async generate({ imageUrl, prompt = this.getRndPrompt() }) {
     try {
       const uniqueid = Math.random().toString(36).substring(2, 15);
       console.log(`Generating image with unique ID: ${uniqueid}`);
@@ -84,7 +84,9 @@ class GhibliArtGenerator {
           throw new Error("Polling timed out.");
         }
         console.log("Waiting for result...");
-        await new Promise((resolve) => setTimeout(resolve, 3e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 3e3);
+        });
       }
     } catch (error) {
       console.error("Error checking result:", error.message);

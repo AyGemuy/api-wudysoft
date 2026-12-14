@@ -29,7 +29,7 @@ class ApiRequest {
       );
       if (response.data.code === 200) {
         const result = {};
-        Object.keys(response.data).forEach((key) => {
+        Object.keys(response.data).forEach(function (key) {
           if (key !== "code") result[key] = response.data[key];
         });
         if (result.originalVideoUrl) {

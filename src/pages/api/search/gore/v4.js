@@ -22,24 +22,26 @@ class AliveGore {
     return link.replace(this.baseUrl, "").replace(/^\/+/g, "").replace(/\/+$/g, "");
   }
   _mapCards($, selector) {
-    return [...$(selector)].map((el) => {
-      const item = $(el);
-      const link = item.find("a.th-img");
-      const relativeUrl = link.attr("href") || "";
-      const url = relativeUrl.startsWith("http") ? relativeUrl : `${this.baseUrl}${relativeUrl}`;
-      const slug = this._getSlug(url);
-      const title = item.find("a.th-title").text()?.trim() || item.find("img").attr("alt")?.trim() || "";
-      const relativeThumb = item.find("img").attr("src") || "";
-      const thumbnail = relativeThumb.startsWith("http") ? relativeThumb : `${this.baseUrl}${relativeThumb}`;
-      const views = item.find(".th-rate").text()?.trim() || "0";
-      return {
-        title: title,
-        slug: slug,
-        url: url,
-        thumbnail: thumbnail,
-        views_count: views,
-      };
-    });
+    return [...$(selector)].map(
+      function (el) {
+        const item = $(el);
+        const link = item.find("a.th-img");
+        const relativeUrl = link.attr("href") || "";
+        const url = relativeUrl.startsWith("http") ? relativeUrl : `${this.baseUrl}${relativeUrl}`;
+        const slug = this._getSlug(url);
+        const title = item.find("a.th-title").text()?.trim() || item.find("img").attr("alt")?.trim() || "";
+        const relativeThumb = item.find("img").attr("src") || "";
+        const thumbnail = relativeThumb.startsWith("http") ? relativeThumb : `${this.baseUrl}${relativeThumb}`;
+        const views = item.find(".th-rate").text()?.trim() || "0";
+        return {
+          title: title,
+          slug: slug,
+          url: url,
+          thumbnail: thumbnail,
+          views_count: views,
+        };
+      }.bind(this)
+    );
   }
   async home({ page = 1, ...rest } = {}) {
     console.log(`[INFO] Memulai proses pengambilan konten terbaru AliveGore (Halaman: ${page})`);
@@ -130,7 +132,7 @@ class AliveGore {
         $(".f-rate").attr("id")?.replace("f-rate-", "") || data.match(/doRateLD\([^,]+,\s*['"](\d+)['"]/)?.[1] || "";
       const title = $(".full-in h1").text()?.trim() || "";
       const meta = {};
-      [...$("head meta")].map((el) => {
+      [...$("head meta")].map(function (el) {
         const m = $(el);
         const name = m.attr("name") || m.attr("property") || m.attr("itemprop") || m.attr("charset") || "";
         const content = m.attr("content") || "";
@@ -160,16 +162,20 @@ class AliveGore {
           : `${this.baseUrl}${relativePoster}`
         : "";
       const categories = [...$(".full-tags a")]
-        .map((el) => {
-          const cat = $(el);
-          const href = cat.attr("href") || "";
-          return {
-            name: cat.text()?.trim() || "",
-            url: href,
-            slug: this._getSlug(href),
-          };
-        })
-        .filter((cat) => cat.url && !cat.url.includes("AddComplaint"));
+        .map(
+          function (el) {
+            const cat = $(el);
+            const href = cat.attr("href") || "";
+            return {
+              name: cat.text()?.trim() || "",
+              url: href,
+              slug: this._getSlug(href),
+            };
+          }.bind(this)
+        )
+        .filter(function (cat) {
+          return cat.url && !cat.url.includes("AddComplaint");
+        });
       const views = $(".f-views").text()?.trim() || "0";
       const relatedPosts = this._mapCards($, ".rels-t ~ .floats .thumb, .rels-t ~ .thumb");
       const type = videoUrl ? "video" : "unknown";

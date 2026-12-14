@@ -121,7 +121,7 @@ class GalaxyAI {
         filename: fd.name,
         contentType: fd.type,
       });
-      Object.keys(prms).forEach((f) => {
+      Object.keys(prms).forEach(function (f) {
         if (
           !["k", "text", "userId", "query", "to", "module"].includes(f) &&
           prms[f] !== null &&

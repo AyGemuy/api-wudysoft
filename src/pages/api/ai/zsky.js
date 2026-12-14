@@ -19,20 +19,28 @@ class ZskyClient {
       timeout: 0,
     });
     this.http.interceptors.request.use(
-      (cfg) => {
+      function (cfg) {
         cfg.headers = cfg?.headers || {};
         return cfg;
       },
-      (err) => Promise.reject(err)
+      function (err) {
+        return Promise.reject(err);
+      }
     );
     this.http.interceptors.response.use(
-      (res) => res,
-      (err) => Promise.reject(err)
+      function (res) {
+        return res;
+      },
+      function (err) {
+        return Promise.reject(err);
+      }
     );
   }
   slp(ms = 1e3) {
     try {
-      return new Promise((resolve) => setTimeout(resolve, ms));
+      return new Promise(function (resolve) {
+        return setTimeout(resolve, ms);
+      });
     } catch (e) {
       console.log(`[Sleep Error] ${e?.message || e}`);
       return Promise.resolve();
@@ -168,7 +176,9 @@ class ZskyClient {
       console.log("[Auth] Mengeksekusi verifikasi akun...");
       await axios.get(verifyUrl, {
         maxRedirects: 0,
-        validateStatus: (status) => status >= 200 && status < 400,
+        validateStatus(status) {
+          return status >= 200 && status < 400;
+        },
         headers: {
           "User-Agent":
             "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Mobile Safari/537.36",

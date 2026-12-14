@@ -28,13 +28,21 @@ class ImageStudio {
   }
   toS(o) {
     try {
-      if (Array.isArray(o)) return o.map((item) => this.toS(item));
+      if (Array.isArray(o))
+        return o.map(
+          function (item) {
+            return this.toS(item);
+          }.bind(this)
+        );
       if (o !== null && typeof o === "object") {
-        return Object.keys(o).reduce((acc, key) => {
-          const snakeKey = key.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase();
-          acc[snakeKey] = this.toS(o[key]);
-          return acc;
-        }, {});
+        return Object.keys(o).reduce(
+          function (acc, key) {
+            const snakeKey = key.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase();
+            acc[snakeKey] = this.toS(o[key]);
+            return acc;
+          }.bind(this),
+          {}
+        );
       }
       return o;
     } catch (err) {

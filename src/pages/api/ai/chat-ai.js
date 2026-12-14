@@ -30,7 +30,7 @@ class ChatAI {
       data.append("packageName", "com.demo.aigirlfriend");
       data.append("templateId", templateId);
       data.append("message", prompt);
-      Object.keys(rest).forEach((key) => {
+      Object.keys(rest).forEach(function (key) {
         data.append(key, rest[key]);
       });
       const response = await axios.post(`${this.baseURL}/chatTemplate`, data, {

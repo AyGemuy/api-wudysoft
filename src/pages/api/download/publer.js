@@ -28,7 +28,9 @@ async function publer(url) {
       jobStatus = responseStatus?.data?.status;
       console.log(jobStatus);
       if (jobStatus !== "complete") {
-        await new Promise((resolve) => setTimeout(resolve, 1e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 1e3);
+        });
       }
     }
     const result = jobStatus === "complete" ? responseStatus?.data : null;

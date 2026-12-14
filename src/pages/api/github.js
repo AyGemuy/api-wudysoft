@@ -15,7 +15,9 @@ const HEAD = {
 
 async function gh(path) {
   const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), 6000);
+  const t = setTimeout(function () {
+    return ctl.abort();
+  }, 6000);
   try {
     const r = await fetch(`https://api.github.com${path}`, { headers: HEAD, signal: ctl.signal });
     if (!r.ok) throw new Error(`GitHub ${r.status}`);
@@ -27,7 +29,9 @@ async function gh(path) {
 
 async function load() {
   const [u, repos] = await Promise.all([gh(`/users/${USER}`), gh(`/users/${USER}/repos?per_page=100&sort=pushed`)]);
-  const own = repos.filter((r) => !r.fork);
+  const own = repos.filter(function (r) {
+    return !r.fork;
+  });
   const langs = {};
   for (const r of own) if (r.language) langs[r.language] = (langs[r.language] || 0) + 1;
   return {
@@ -46,26 +50,38 @@ async function load() {
       createdAt: u.created_at,
     },
     stats: {
-      stars: own.reduce((a, r) => a + r.stargazers_count, 0),
-      forks: own.reduce((a, r) => a + r.forks_count, 0),
+      stars: own.reduce(function (a, r) {
+        return a + r.stargazers_count;
+      }, 0),
+      forks: own.reduce(function (a, r) {
+        return a + r.forks_count;
+      }, 0),
       languages: Object.entries(langs)
-        .sort((a, b) => b[1] - a[1])
+        .sort(function (a, b) {
+          return b[1] - a[1];
+        })
         .slice(0, 6)
-        .map(([name, count]) => ({ name, count })),
+        .map(function ([name, count]) {
+          return { name, count };
+        }),
     },
     repos: own
-      .sort((a, b) => b.stargazers_count - a.stargazers_count || new Date(b.pushed_at) - new Date(a.pushed_at))
+      .sort(function (a, b) {
+        return b.stargazers_count - a.stargazers_count || new Date(b.pushed_at) - new Date(a.pushed_at);
+      })
       .slice(0, 6)
-      .map((r) => ({
-        name: r.name,
-        url: r.html_url,
-        description: r.description,
-        language: r.language,
-        stars: r.stargazers_count,
-        forks: r.forks_count,
-        pushedAt: r.pushed_at,
-        topics: (r.topics || []).slice(0, 3),
-      })),
+      .map(function (r) {
+        return {
+          name: r.name,
+          url: r.html_url,
+          description: r.description,
+          language: r.language,
+          stars: r.stargazers_count,
+          forks: r.forks_count,
+          pushedAt: r.pushed_at,
+          topics: (r.topics || []).slice(0, 3),
+        };
+      }),
   };
 }
 

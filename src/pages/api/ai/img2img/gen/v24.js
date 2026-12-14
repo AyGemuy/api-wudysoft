@@ -1,7 +1,7 @@
 import axios from "axios";
 import PROMPT from "@/config/ai-prompt";
 import * as cfg from "@/config/api";
-import { wait } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 const BASE = "https://ai-photo-studio-2025.vercel.app";
 const SB = "https://jyiykmipgvcfdbdxwhmh.supabase.co";
 const ANON =
@@ -58,7 +58,7 @@ class AiPhotoStudio {
   async getOtp(email, retry = 60, ms = 3e3) {
     for (let i = 0; i < retry; i++) {
       try {
-        await wait(ms);
+        await sleep(ms);
         console.log(`Inbox check [${i + 1}/${retry}]...`);
         const { data } = await axios.get(`${MAIL}?action=message&email=${encodeURIComponent(email)}`);
         for (const m of data?.data || []) {
@@ -86,7 +86,9 @@ class AiPhotoStudio {
         headers: {
           "User-Agent": UA,
         },
-        validateStatus: (s) => s < 500,
+        validateStatus(s) {
+          return s < 500;
+        },
       });
       const final = res?.request?.res?.responseUrl || res?.config?.url || "";
       const tok =

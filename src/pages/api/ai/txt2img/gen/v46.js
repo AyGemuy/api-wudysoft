@@ -4,7 +4,7 @@ class MiragicImageGenerator {
   constructor() {
     this.baseUrl = "https://miragic-ai-miragic-ai-image-generator.hf.space";
   }
-  createSessionHash() {
+  createSessHash() {
     const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
     let result = "";
     for (let i = 0; i < 11; i++) {
@@ -13,7 +13,7 @@ class MiragicImageGenerator {
     return result;
   }
   async process(headers, payload) {
-    const sessionHash = this.createSessionHash();
+    const sessionHash = this.createSessHash();
     payload.session_hash = sessionHash;
     console.log("Mengirim permintaan ke antrian dengan session hash:", sessionHash);
     try {
@@ -21,29 +21,31 @@ class MiragicImageGenerator {
         headers: headers,
       });
       console.log("Berhasil bergabung dengan antrian. Menunggu data stream...");
-      return new Promise((resolve, reject) => {
-        const eventSourceUrl = `${this.baseUrl}/gradio_api/queue/data?session_hash=${sessionHash}`;
-        const eventSource = new EventSource(eventSourceUrl);
-        eventSource.onmessage = (event) => {
-          const eventData = JSON.parse(event.data);
-          const msg = eventData.msg || "status_update";
-          console.log(`Menerima pesan stream: ${msg}`);
-          if (eventData.msg === "process_starts") {
-            console.log(`Proses dimulai, peringkat antrian: ${eventData.rank}`);
-          }
-          if (eventData.msg === "process_completed") {
-            console.log("Proses selesai.");
+      return new Promise(
+        function (resolve, reject) {
+          const eventSourceUrl = `${this.baseUrl}/gradio_api/queue/data?session_hash=${sessionHash}`;
+          const eventSource = new EventSource(eventSourceUrl);
+          eventSource.onmessage = function (event) {
+            const eventData = JSON.parse(event.data);
+            const msg = eventData.msg || "status_update";
+            console.log(`Menerima pesan stream: ${msg}`);
+            if (eventData.msg === "process_starts") {
+              console.log(`Proses dimulai, peringkat antrian: ${eventData.rank}`);
+            }
+            if (eventData.msg === "process_completed") {
+              console.log("Proses selesai.");
+              eventSource.close();
+              console.log("Koneksi stream ditutup.");
+              resolve(eventData.output);
+            }
+          };
+          eventSource.onerror = function (error) {
+            console.error("Terjadi error pada EventSource:", error);
             eventSource.close();
-            console.log("Koneksi stream ditutup.");
-            resolve(eventData.output);
-          }
-        };
-        eventSource.onerror = (error) => {
-          console.error("Terjadi error pada EventSource:", error);
-          eventSource.close();
-          reject(new Error("Koneksi stream gagal atau terputus."));
-        };
-      });
+            reject(new Error("Koneksi stream gagal atau terputus."));
+          };
+        }.bind(this)
+      );
     } catch (error) {
       const errorMessage = error.response ? JSON.stringify(error.response.data) : error.message;
       console.error("Gagal melakukan permintaan API:", errorMessage);

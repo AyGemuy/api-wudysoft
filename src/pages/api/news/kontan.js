@@ -9,7 +9,7 @@ class KontanNews {
       const { data } = await axios.get(this.baseURL);
       const $ = cheerio.load(data);
       const hasil = [];
-      $("section-left div.list-berita ul li").each((i, el) => {
+      $("section-left div.list-berita ul li").each(function (i, el) {
         if (hasil.length >= limit) return false;
         const anchor = $(el).find("a");
         const url = anchor.attr("href");
@@ -29,9 +29,13 @@ class KontanNews {
           });
         }
       });
-      const detailPromises = hasil.map((item) => this.getDetail(item.url));
+      const detailPromises = hasil.map(
+        function (item) {
+          return this.getDetail(item.url);
+        }.bind(this)
+      );
       const details = await Promise.all(detailPromises);
-      details.forEach((detail, index) => {
+      details.forEach(function (detail, index) {
         hasil[index].detail = detail;
       });
       return hasil;
@@ -51,7 +55,7 @@ class KontanNews {
       const image = $('meta[property="og:image"]').attr("content") || "";
       const publishedAt = $('meta[name="content_PublishedDate"]').attr("content") || "";
       const content = [];
-      $("p").each((i, el) => {
+      $("p").each(function (i, el) {
         const text = $(el).text().trim();
         if (text) content.push(text);
       });

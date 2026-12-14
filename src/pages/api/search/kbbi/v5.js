@@ -26,7 +26,9 @@ class KbbiBizlab {
     console.log(`[LOG] Mengakses URL: ${url}`);
     return await axios.get(url, {
       headers: this.heads,
-      validateStatus: (status) => status < 500,
+      validateStatus(status) {
+        return status < 500;
+      },
     });
   }
   proc(htmlRaw, defaultLema) {
@@ -49,7 +51,7 @@ class KbbiBizlab {
       teks: [],
       contoh: [],
     };
-    const flush = () => {
+    const flush = function () {
       const desc = this.clean(buffer.teks.join(" "));
       if (desc) {
         defs.push({
@@ -61,35 +63,37 @@ class KbbiBizlab {
       }
       buffer.teks = [];
       buffer.contoh = [];
-    };
-    nodes.each((i, el) => {
-      const $el = $(el);
-      const tag = el.tagName;
-      const txt = $el.text();
-      if (tag === "b") {
-        if (/^\d+$/.test(txt.trim())) {
-          flush();
-          buffer.nomor = txt.trim();
-          buffer.kelas = [];
-        } else {
-          buffer.teks.push(txt);
+    }.bind(this);
+    nodes.each(
+      function (i, el) {
+        const $el = $(el);
+        const tag = el.tagName;
+        const txt = $el.text();
+        if (tag === "b") {
+          if (/^\d+$/.test(txt.trim())) {
+            flush();
+            buffer.nomor = txt.trim();
+            buffer.kelas = [];
+          } else {
+            buffer.teks.push(txt);
+          }
+        } else if (tag === "em") {
+          const cleanEm = this.clean(txt);
+          const isKelasKata = cleanEm.length <= 5 && /^[a-z]+$/.test(cleanEm);
+          if (isKelasKata) {
+            if (buffer.teks.length > 0) flush();
+            buffer.kelas.push(cleanEm);
+          } else {
+            buffer.contoh.push(cleanEm);
+          }
+        } else if (el.type === "text") {
+          const t = this.clean(txt);
+          if (t && t !== ";") {
+            buffer.teks.push(t);
+          }
         }
-      } else if (tag === "em") {
-        const cleanEm = this.clean(txt);
-        const isKelasKata = cleanEm.length <= 5 && /^[a-z]+$/.test(cleanEm);
-        if (isKelasKata) {
-          if (buffer.teks.length > 0) flush();
-          buffer.kelas.push(cleanEm);
-        } else {
-          buffer.contoh.push(cleanEm);
-        }
-      } else if (el.type === "text") {
-        const t = this.clean(txt);
-        if (t && t !== ";") {
-          buffer.teks.push(t);
-        }
-      }
-    });
+      }.bind(this)
+    );
     flush();
     return {
       lema: defaultLema,

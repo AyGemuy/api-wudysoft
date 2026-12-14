@@ -25,25 +25,29 @@ class ScreenshotInk {
       },
     });
     this.client.interceptors.response.use(
-      (res) => {
+      function (res) {
         const sc = res.headers["set-cookie"];
         if (sc) {
           this.cookies = [...this.cookies, ...sc];
           console.log("[LOG] Cookie berhasil disinkronisasi.");
         }
         return res;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
     this.client.interceptors.request.use(
-      (config) => {
+      function (config) {
         if (this.cookies.length > 0) {
           const originalCookie = config.headers["cookie"] || "";
           config.headers["cookie"] = `${originalCookie}; ${this.cookies.join("; ")}`.trim();
         }
         return config;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
   }
   async init() {
@@ -60,7 +64,9 @@ class ScreenshotInk {
       });
       const $ = cheerio.load(res.data);
       const scripts = $("script")
-        .map((_, el) => $(el).text())
+        .map(function (_, el) {
+          return $(el).text();
+        })
         .get();
       let foundToken = "";
       for (const scriptContent of scripts) {
@@ -72,7 +78,9 @@ class ScreenshotInk {
       }
       this.token = foundToken || "";
       this.widths = $("#pg-size option")
-        .map((_, el) => $(el).attr("value") || $(el).val())
+        .map(function (_, el) {
+          return $(el).attr("value") || $(el).val();
+        })
         .get();
       console.log("[LOG] Token berhasil didapatkan:", this.token ? "Ya" : "Tidak");
       console.log("[LOG] Daftar resolusi lebar layar terdeteksi:", this.widths.join(", ") || "tidak ditemukan");

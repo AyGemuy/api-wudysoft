@@ -25,35 +25,43 @@ class AIPhotoTrend {
       },
     });
     this.client.interceptors.response.use(
-      (response) => {
+      function (response) {
         const setCookie = response.headers["set-cookie"];
         if (setCookie) {
-          setCookie.forEach((cookie) => {
-            const [nameValue] = cookie.split(";");
-            const [name, value] = nameValue.split("=");
-            if (name && value) {
-              this.cookies[name.trim()] = value.trim();
-            }
-          });
+          setCookie.forEach(
+            function (cookie) {
+              const [nameValue] = cookie.split(";");
+              const [name, value] = nameValue.split("=");
+              if (name && value) {
+                this.cookies[name.trim()] = value.trim();
+              }
+            }.bind(this)
+          );
         }
         return response;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
     this.client.interceptors.request.use(
-      (config) => {
+      function (config) {
         const cookieString = Object.entries(this.cookies)
-          .map(([name, value]) => `${name}=${value}`)
+          .map(function ([name, value]) {
+            return `${name}=${value}`;
+          })
           .join("; ");
         if (cookieString) {
           config.headers.Cookie = cookieString;
         }
         return config;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
   }
-  getMimeFromBuffer(buffer) {
+  getMimeFromBuf(buffer) {
     const arr = new Uint8Array(buffer).subarray(0, 4);
     let header = "";
     for (let i = 0; i < arr.length; i++) {
@@ -149,28 +157,30 @@ class AIPhotoTrend {
           const $ = cheerio.load(data);
           const result = $(".ai-theme-card")
             .get()
-            .map((el) => {
-              try {
-                const em = $(el);
-                const id = em.attr("href")?.match(/id=(\d+)/)?.[1];
-                const img = em.find("img").attr("src");
-                const title = em.find(".ai-theme-card__title-text").text().trim();
-                const views = em.find(".ai-theme-card__meta-inline-item").eq(0).text().trim();
-                const uses = em.find(".ai-theme-card__meta-inline-item").eq(1).text().trim();
-                return id
-                  ? {
-                      id: id,
-                      title: title,
-                      image: img ? `${this.base}/${img}` : null,
-                      views: views,
-                      uses: uses,
-                    }
-                  : null;
-              } catch (error) {
-                console.error("✗ Parse theme item error:", error.message);
-                return null;
-              }
-            })
+            .map(
+              function (el) {
+                try {
+                  const em = $(el);
+                  const id = em.attr("href")?.match(/id=(\d+)/)?.[1];
+                  const img = em.find("img").attr("src");
+                  const title = em.find(".ai-theme-card__title-text").text().trim();
+                  const views = em.find(".ai-theme-card__meta-inline-item").eq(0).text().trim();
+                  const uses = em.find(".ai-theme-card__meta-inline-item").eq(1).text().trim();
+                  return id
+                    ? {
+                        id: id,
+                        title: title,
+                        image: img ? `${this.base}/${img}` : null,
+                        views: views,
+                        uses: uses,
+                      }
+                    : null;
+                } catch (error) {
+                  console.error("✗ Parse theme item error:", error.message);
+                  return null;
+                }
+              }.bind(this)
+            )
             .filter(Boolean);
           console.log(`✓ Found ${result.length} themes (${filter}${category ? `, ${category}` : ""})`);
           return {
@@ -195,7 +205,7 @@ class AIPhotoTrend {
   async solveMedia(media) {
     try {
       if (Buffer.isBuffer(media)) {
-        const mime = this.getMimeFromBuffer(media);
+        const mime = this.getMimeFromBuf(media);
         return {
           buffer: media,
           mime: mime,
@@ -391,24 +401,26 @@ class AIPhotoTrend {
           const $ = cheerio.load(data);
           const result = $(".gallery-item")
             .get()
-            .map((el) => {
-              try {
-                const em = $(el);
-                const original = em.find(".gallery-before img").attr("src");
-                const generated = em.find(".gallery-after img").attr("src");
-                const theme = em.find(".gallery-theme").text().trim();
-                const date = em.find(".gallery-date").text().trim();
-                return {
-                  theme: theme,
-                  date: date,
-                  original: original ? `${this.base}/${original}` : null,
-                  generated: generated ? `${this.base}/${generated}` : null,
-                };
-              } catch (error) {
-                console.error("✗ Parse gallery item error:", error.message);
-                return null;
-              }
-            })
+            .map(
+              function (el) {
+                try {
+                  const em = $(el);
+                  const original = em.find(".gallery-before img").attr("src");
+                  const generated = em.find(".gallery-after img").attr("src");
+                  const theme = em.find(".gallery-theme").text().trim();
+                  const date = em.find(".gallery-date").text().trim();
+                  return {
+                    theme: theme,
+                    date: date,
+                    original: original ? `${this.base}/${original}` : null,
+                    generated: generated ? `${this.base}/${generated}` : null,
+                  };
+                } catch (error) {
+                  console.error("✗ Parse gallery item error:", error.message);
+                  return null;
+                }
+              }.bind(this)
+            )
             .filter(Boolean);
           console.log(`✓ Gallery: ${result.length} items`);
           return {

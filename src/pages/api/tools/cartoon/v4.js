@@ -50,13 +50,15 @@ class Avatar {
       httpsAgent: agent,
       timeout: 6e4,
     });
-    const applyHead = (c) => ({
-      ...c,
-      headers: {
-        ...this.buildHead(),
-        ...c.headers,
-      },
-    });
+    const applyHead = function (c) {
+      return {
+        ...c,
+        headers: {
+          ...this.buildHead(),
+          ...c.headers,
+        },
+      };
+    }.bind(this);
     this.auth.interceptors.request.use(applyHead);
     this.ai.interceptors.request.use(applyHead);
   }
@@ -116,7 +118,9 @@ class Avatar {
           console.error("[Polling] Error:", e.message);
         }
       }
-      await new Promise((r) => setTimeout(r, interval));
+      await new Promise(function (r) {
+        return setTimeout(r, interval);
+      });
     }
     throw new Error("Polling timeout.");
   }

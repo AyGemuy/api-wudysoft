@@ -217,13 +217,15 @@ class SomioAI {
   async userInfo({ session } = {}) {
     try {
       await this._ens(session);
-      const data = await this._req(async () => {
-        const res = await this.http.get("/and/getUserInfo?refresh=0", {
-          headers: this._hdr(),
-        });
-        if (res.data?.code !== 200) throw new Error(res.data?.msg || "Gagal mengambil user info");
-        return res.data?.data || res.data;
-      });
+      const data = await this._req(
+        async function () {
+          const res = await this.http.get("/and/getUserInfo?refresh=0", {
+            headers: this._hdr(),
+          });
+          if (res.data?.code !== 200) throw new Error(res.data?.msg || "Gagal mengambil user info");
+          return res.data?.data || res.data;
+        }.bind(this)
+      );
       return {
         status: true,
         result: data,
@@ -243,13 +245,15 @@ class SomioAI {
   async credits({ session } = {}) {
     try {
       await this._ens(session);
-      const data = await this._req(async () => {
-        const res = await this.http.get("/and/getUserActualCredits", {
-          headers: this._hdr(),
-        });
-        if (res.data?.code !== 200) throw new Error(res.data?.msg || "Gagal mengambil credits");
-        return res.data?.data || res.data;
-      });
+      const data = await this._req(
+        async function () {
+          const res = await this.http.get("/and/getUserActualCredits", {
+            headers: this._hdr(),
+          });
+          if (res.data?.code !== 200) throw new Error(res.data?.msg || "Gagal mengambil credits");
+          return res.data?.data || res.data;
+        }.bind(this)
+      );
       return {
         status: true,
         result: data,
@@ -313,20 +317,22 @@ class SomioAI {
   async lyrics({ session, prompt = "cute lofi song", ...rest } = {}) {
     try {
       await this._ens(session);
-      const data = await this._req(async () => {
-        const res = await this.http.post(
-          "/gemini/vertexGenerate",
-          {
-            prompt: prompt || rest?.text || "cute lofi song",
-            template: "prompt_lyric_generation_optimized_limit",
-          },
-          {
-            headers: this._hdr(),
-          }
-        );
-        if (res.data?.code !== 200) throw new Error(res.data?.msg || "Gagal generate lirik");
-        return res.data?.data || res.data;
-      });
+      const data = await this._req(
+        async function () {
+          const res = await this.http.post(
+            "/gemini/vertexGenerate",
+            {
+              prompt: prompt || rest?.text || "cute lofi song",
+              template: "prompt_lyric_generation_optimized_limit",
+            },
+            {
+              headers: this._hdr(),
+            }
+          );
+          if (res.data?.code !== 200) throw new Error(res.data?.msg || "Gagal generate lirik");
+          return res.data?.data || res.data;
+        }.bind(this)
+      );
       return {
         status: true,
         result: {
@@ -386,13 +392,16 @@ class SomioAI {
         vocal_style: vocalStyle,
         voice_type: voiceType,
       };
-      const data = await this._req(async () => {
-        const res = await this.http.post("/music/v2/MusicAI", payload, {
-          headers: this._hdr(),
-        });
-        if (res.data?.code !== 200 || !res.data?.data?.task_id) throw new Error(res.data?.msg || "Gagal membuat lagu");
-        return res.data.data;
-      });
+      const data = await this._req(
+        async function () {
+          const res = await this.http.post("/music/v2/MusicAI", payload, {
+            headers: this._hdr(),
+          });
+          if (res.data?.code !== 200 || !res.data?.data?.task_id)
+            throw new Error(res.data?.msg || "Gagal membuat lagu");
+          return res.data.data;
+        }.bind(this)
+      );
       this.lastId = data.task_id;
       return {
         status: true,
@@ -419,14 +428,21 @@ class SomioAI {
       await this._ens(session);
       const tId = taskId || id || rest?.task_id || this.lastId;
       if (!tId) throw new Error("Parameter 'taskId' wajib diisi.");
-      const data = await this._req(async () => {
-        const res = await this.http.get(`/music/getMoreTaskStatus?task_ids=${tId}`, {
-          headers: this._hdr(),
-        });
-        if (res.data?.code !== 200) throw new Error(res.data?.msg || "Gagal mengambil status");
-        return res.data?.data || [];
-      });
-      const cur = data.find((i) => i.task_id === tId) || data[0] || null;
+      const data = await this._req(
+        async function () {
+          const res = await this.http.get(`/music/getMoreTaskStatus?task_ids=${tId}`, {
+            headers: this._hdr(),
+          });
+          if (res.data?.code !== 200) throw new Error(res.data?.msg || "Gagal mengambil status");
+          return res.data?.data || [];
+        }.bind(this)
+      );
+      const cur =
+        data.find(function (i) {
+          return i.task_id === tId;
+        }) ||
+        data[0] ||
+        null;
       return {
         status: true,
         result: {
@@ -450,25 +466,29 @@ class SomioAI {
   async history({ session, status = "complete", type = "song" } = {}) {
     try {
       await this._ens(session);
-      const list = await this._req(async () => {
-        const res = await this.http.get(`/and/data/generateList?status=${status}&type=${type}`, {
-          headers: this._hdr(),
-        });
-        if (res.data?.code !== 200) throw new Error(res.data?.msg || "Gagal mengambil riwayat lagu");
-        return res.data?.data || [];
+      const list = await this._req(
+        async function () {
+          const res = await this.http.get(`/and/data/generateList?status=${status}&type=${type}`, {
+            headers: this._hdr(),
+          });
+          if (res.data?.code !== 200) throw new Error(res.data?.msg || "Gagal mengambil riwayat lagu");
+          return res.data?.data || [];
+        }.bind(this)
+      );
+      const formatted = list.map(function (s) {
+        return {
+          id: s.id,
+          taskId: s.task_id,
+          title: s.title || s.song_name,
+          duration: s.duration,
+          audioUrl: s.conversion_path,
+          coverUrl: s.album_cover_path,
+          lyrics: s.lyrics,
+          model: s.model || s.model_name,
+          tags: s.tags,
+          createdAt: s.created_at,
+        };
       });
-      const formatted = list.map((s) => ({
-        id: s.id,
-        taskId: s.task_id,
-        title: s.title || s.song_name,
-        duration: s.duration,
-        audioUrl: s.conversion_path,
-        coverUrl: s.album_cover_path,
-        lyrics: s.lyrics,
-        model: s.model || s.model_name,
-        tags: s.tags,
-        createdAt: s.created_at,
-      }));
       return {
         status: true,
         result: formatted,

@@ -52,20 +52,22 @@ class AskMe {
     console.log(`[Process] Sanitizing history (Count: ${this.history.length})...`);
     try {
       const sanitized = await Promise.all(
-        this.history.map(async (msg, index) => {
-          let rawBase64 = "";
-          if (msg.data) {
-            console.log(`[Process] Processing media for history item #${index} (${msg.role})...`);
-            rawBase64 = await this._resolve({
-              media: msg.data,
-            });
-          }
-          return {
-            role: msg.role,
-            content: msg.content,
-            data: rawBase64,
-          };
-        })
+        this.history.map(
+          async function (msg, index) {
+            let rawBase64 = "";
+            if (msg.data) {
+              console.log(`[Process] Processing media for history item #${index} (${msg.role})...`);
+              rawBase64 = await this._resolve({
+                media: msg.data,
+              });
+            }
+            return {
+              role: msg.role,
+              content: msg.content,
+              data: rawBase64,
+            };
+          }.bind(this)
+        )
       );
       this.history = sanitized;
       console.log(`[Process] History sanitized successfully.`);

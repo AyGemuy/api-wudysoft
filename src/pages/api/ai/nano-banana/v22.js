@@ -150,7 +150,9 @@ class NananaAI {
         console.log("[SUCCESS] Task completed");
         return result?.data;
       }
-      await new Promise((r) => setTimeout(r, delay));
+      await new Promise(function (r) {
+        return setTimeout(r, delay);
+      });
     }
   }
   async generate({ prompt, imageUrl }) {

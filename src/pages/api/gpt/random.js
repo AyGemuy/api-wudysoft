@@ -12,7 +12,9 @@ class GPTService {
     const html = await (await fetch(baseUrl)).text();
     const $ = cheerio.load(html);
     return $(".wpaicg-chat-shortcode")
-      .map((index, element) => Object.fromEntries(Object.entries(element.attribs)))
+      .map(function (index, element) {
+        return Object.fromEntries(Object.entries(element.attribs));
+      })
       .get();
   }
   async gptAudio(audioUrl, type = 0) {

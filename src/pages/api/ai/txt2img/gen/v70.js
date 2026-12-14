@@ -24,8 +24,15 @@ class ArtGenerator {
       parsedSize = size
         .toLowerCase()
         .split("x")
-        .map((num) => parseInt(num, 10));
-      if (parsedSize.length !== 2 || parsedSize.some((v) => isNaN(v) || v <= 0)) {
+        .map(function (num) {
+          return parseInt(num, 10);
+        });
+      if (
+        parsedSize.length !== 2 ||
+        parsedSize.some(function (v) {
+          return isNaN(v) || v <= 0;
+        })
+      ) {
         throw new Error();
       }
       console.log("[PROSES] Auto-split size sukses:", JSON.stringify(parsedSize));

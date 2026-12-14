@@ -11,57 +11,75 @@ class PixnovaAI {
   generateHash() {
     return Math.random().toString(36).substring(2, 15);
   }
-  generateWebSocketKey() {
+  genWebSocketKey() {
     const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     return Buffer.from(
       Array.from(
         {
           length: 22,
         },
-        () => chars[Math.floor(Math.random() * chars.length)]
+        function () {
+          return chars[Math.floor(Math.random() * chars.length)];
+        }
       ).join("")
     ).toString("base64");
   }
   async connect(wsUrl, operationType) {
     try {
-      return new Promise((resolve, reject) => {
-        this.currentOperationType = operationType;
-        this.result = null;
-        this.ws = new WebSocket(wsUrl, {
-          headers: {
-            Upgrade: "websocket",
-            Origin: "https://pixnova.ai",
-            "Cache-Control": "no-cache",
-            "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
-            Pragma: "no-cache",
-            Connection: "Upgrade",
-            "Sec-WebSocket-Version": "13",
-            "Sec-WebSocket-Key": this.generateWebSocketKey(),
-            "Sec-WebSocket-Extensions": "permessage-deflate; client_max_window_bits",
-            "User-Agent":
-              "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
-          },
-        });
-        this.ws.on("open", () => {
-          console.log(`[PixnovaAI] [${this.currentOperationType}] WebSocket connected.`);
-          this.ws.send(
-            JSON.stringify({
-              session_hash: this.sessionHash,
-            })
+      return new Promise(
+        function (resolve, reject) {
+          this.currentOperationType = operationType;
+          this.result = null;
+          this.ws = new WebSocket(wsUrl, {
+            headers: {
+              Upgrade: "websocket",
+              Origin: "https://pixnova.ai",
+              "Cache-Control": "no-cache",
+              "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
+              Pragma: "no-cache",
+              Connection: "Upgrade",
+              "Sec-WebSocket-Version": "13",
+              "Sec-WebSocket-Key": this.genWebSocketKey(),
+              "Sec-WebSocket-Extensions": "permessage-deflate; client_max_window_bits",
+              "User-Agent":
+                "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+            },
+          });
+          this.ws.on(
+            "open",
+            function () {
+              console.log(`[PixnovaAI] [${this.currentOperationType}] WebSocket connected.`);
+              this.ws.send(
+                JSON.stringify({
+                  session_hash: this.sessionHash,
+                })
+              );
+              resolve();
+            }.bind(this)
           );
-          resolve();
-        });
-        this.ws.on("message", (data) => this.handleMessage(data));
-        this.ws.on("error", (err) => {
-          console.error(`[PixnovaAI] [${this.currentOperationType}] WebSocket error:`, err);
-          reject(err);
-        });
-        this.ws.on("close", (code, reason) => {
-          console.log(
-            `[PixnovaAI] [${this.currentOperationType}] WebSocket disconnected. Code: ${code}, Reason: ${reason}`
+          this.ws.on(
+            "message",
+            function (data) {
+              return this.handleMessage(data);
+            }.bind(this)
           );
-        });
-      });
+          this.ws.on(
+            "error",
+            function (err) {
+              console.error(`[PixnovaAI] [${this.currentOperationType}] WebSocket error:`, err);
+              reject(err);
+            }.bind(this)
+          );
+          this.ws.on(
+            "close",
+            function (code, reason) {
+              console.log(
+                `[PixnovaAI] [${this.currentOperationType}] WebSocket disconnected. Code: ${code}, Reason: ${reason}`
+              );
+            }.bind(this)
+          );
+        }.bind(this)
+      );
     } catch (error) {
       console.error(`[PixnovaAI] [${this.currentOperationType}] Error connecting to WebSocket:`, error);
       throw new Error("Failed to connect to WebSocket: " + error.message);
@@ -145,20 +163,25 @@ class PixnovaAI {
     }
   }
   async waitForCompletion() {
-    return new Promise((resolve, reject) => {
-      console.log(`[PixnovaAI] [${this.currentOperationType}] Waiting for process completion...`);
-      const checkInterval = setInterval(() => {
-        if (this.result) {
-          clearInterval(checkInterval);
-          this.ws.close();
-          if (this.result.error) {
-            reject(new Error(this.result.error));
-          } else {
-            resolve(this.result);
-          }
-        }
-      }, 1e3);
-    });
+    return new Promise(
+      function (resolve, reject) {
+        console.log(`[PixnovaAI] [${this.currentOperationType}] Waiting for process completion...`);
+        const checkInterval = setInterval(
+          function () {
+            if (this.result) {
+              clearInterval(checkInterval);
+              this.ws.close();
+              if (this.result.error) {
+                reject(new Error(this.result.error));
+              } else {
+                resolve(this.result);
+              }
+            }
+          }.bind(this),
+          1e3
+        );
+      }.bind(this)
+    );
   }
   async img2img({
     imageUrl,

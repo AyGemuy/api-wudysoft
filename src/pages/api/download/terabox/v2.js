@@ -26,7 +26,9 @@ class TeraboxDownAPI {
     try {
       const { headers } = await this.client.get(url, {
         maxRedirects: 0,
-        validateStatus: (s) => s >= 300 && s < 400,
+        validateStatus(s) {
+          return s >= 300 && s < 400;
+        },
       });
       return new URL(headers.location).searchParams.get("surl") || url;
     } catch {
@@ -47,7 +49,7 @@ class TeraboxDownAPI {
       throw new Error(`Terjadi kesalahan: ${error.message}`);
     }
   }
-  async getDownloadLink({ shareid, uk, sign, timestamp, fs_id }, isPremium = false) {
+  async getDlLink({ shareid, uk, sign, timestamp, fs_id }, isPremium = false) {
     try {
       const endpoint = isPremium ? "get-downloadp" : "get-download";
       const response = await this.client.post(
@@ -80,9 +82,9 @@ class TeraboxDownAPI {
       const fileInfo = await this.getFileInfo(shorturl, pwd);
       const { shareid, uk, sign, timestamp, list } = fileInfo;
       if (!list.length) throw new Error("Tidak ada file yang tersedia.");
-      const getAllFiles = (items) => {
+      function getAllFiles(items) {
         let files = [];
-        items.forEach((item) => {
+        items.forEach(function (item) {
           if (item.is_dir === "1" && item.children) {
             files = files.concat(getAllFiles(item.children));
           } else {
@@ -90,27 +92,29 @@ class TeraboxDownAPI {
           }
         });
         return files;
-      };
+      }
       const allFiles = getAllFiles(list);
       const filteredList = num ? [allFiles[num - 1]].filter(Boolean) : allFiles;
       const downloadLinks = await Promise.all(
-        filteredList.map(async (file) => {
-          const linkData = await this.getDownloadLink(
-            {
-              shareid: shareid,
-              uk: uk,
-              sign: sign,
-              timestamp: timestamp,
-              fs_id: file.fs_id,
-            },
-            isPremium
-          );
-          return {
-            fileName: file.filename,
-            size: file.size,
-            ...linkData,
-          };
-        })
+        filteredList.map(
+          async function (file) {
+            const linkData = await this.getDlLink(
+              {
+                shareid: shareid,
+                uk: uk,
+                sign: sign,
+                timestamp: timestamp,
+                fs_id: file.fs_id,
+              },
+              isPremium
+            );
+            return {
+              fileName: file.filename,
+              size: file.size,
+              ...linkData,
+            };
+          }.bind(this)
+        )
       );
       return downloadLinks;
     } catch (error) {

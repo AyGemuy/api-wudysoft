@@ -44,7 +44,9 @@ class FotorAPI {
         headers: this.getHeaders(),
       });
       if (data.status && data.data) {
-        const taskIds = data.data.map((item) => item.taskId);
+        const taskIds = data.data.map(function (item) {
+          return item.taskId;
+        });
         return await this.pollForResults(taskIds);
       }
       throw new Error("Invalid response from API");
@@ -74,7 +76,9 @@ class FotorAPI {
         const { data } = await axios.get(`${this.statusURL}?taskIds=${taskIds.join(",")}`, {
           headers: this.getHeaders(),
         });
-        const completedTasks = data.data.filter((item) => item.status === 1);
+        const completedTasks = data.data.filter(function (item) {
+          return item.status === 1;
+        });
         if (completedTasks.length === taskIds.length) {
           return {
             result: completedTasks,
@@ -85,7 +89,9 @@ class FotorAPI {
           error: error.message,
         };
       }
-      await new Promise((res) => setTimeout(res, 3e3));
+      await new Promise(function (res) {
+        return setTimeout(res, 3e3);
+      });
     }
     return {
       error: "Polling timed out",

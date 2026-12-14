@@ -7,7 +7,7 @@ class BilibiliSearch {
       let { data: m } = await axios.get(`https://www.bilibili.tv/id/search-result?q=${encodeURIComponent(query)}`);
       let $ = cheerio.load(m);
       const results = [];
-      $("li.section__list__item").each((index, element) => {
+      $("li.section__list__item").each(function (index, element) {
         const title = $(element).find(".highlights__text--active").text().trim();
         const videoLink = $(element).find(".bstar-video-card__cover-link").attr("href");
         const thumbnail = $(element).find(".bstar-video-card__cover-img source").attr("srcset");

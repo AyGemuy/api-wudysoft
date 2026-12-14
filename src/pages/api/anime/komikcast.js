@@ -29,224 +29,258 @@ class Komikcast {
     };
   }
   async getHotUpdate() {
-    return new Promise(async (resolve, reject) => {
-      try {
-        const r = await axios
-          .get(this.base_url, {
-            headers: this.base_header,
-          })
-          .then((v) => v.data)
-          .catch((e) => {
-            throw new Error("Failed to fetch website data" + e.status);
-          });
-        const $ = cheerio.load(r);
-        const d = $("div.listupd.komikinfo")
-          .find(".swiper-wrapper")
-          .children("div.splide-slide")
-          .map((i, el) => {
-            return {
-              title: $(el).find("a[href]").attr("title"),
-              link: $(el).find("a[href]").attr("href"),
-              type: $(el)
-                .find("span.type")
-                .map((i, el) => $(el).text().trim())
-                .get(),
-              thumbnail: $(el).find("img").attr("src"),
-              chapter: {
-                number: $(el).find("div.chapter").text().trim(),
-                link: $(el).find("div.chapter").attr("href"),
-              },
-              rating: +$(el).find("div.numscore").text().replace(",", ".").trim(),
-              star: Math.round(+$(el).find("div.numscore").text().replace(",", ".").trim() / 2),
-            };
-          })
-          .get();
-        return resolve(d);
-      } catch (e) {
-        return reject(`Error in getHotUpdate : ${e}`);
-      }
-    });
+    return new Promise(
+      async function (resolve, reject) {
+        try {
+          const r = await axios
+            .get(this.base_url, {
+              headers: this.base_header,
+            })
+            .then(function (v) {
+              return v.data;
+            })
+            .catch(function (e) {
+              throw new Error("Failed to fetch website data" + e.status);
+            });
+          const $ = cheerio.load(r);
+          const d = $("div.listupd.komikinfo")
+            .find(".swiper-wrapper")
+            .children("div.splide-slide")
+            .map(function (i, el) {
+              return {
+                title: $(el).find("a[href]").attr("title"),
+                link: $(el).find("a[href]").attr("href"),
+                type: $(el)
+                  .find("span.type")
+                  .map(function (i, el) {
+                    return $(el).text().trim();
+                  })
+                  .get(),
+                thumbnail: $(el).find("img").attr("src"),
+                chapter: {
+                  number: $(el).find("div.chapter").text().trim(),
+                  link: $(el).find("div.chapter").attr("href"),
+                },
+                rating: +$(el).find("div.numscore").text().replace(",", ".").trim(),
+                star: Math.round(+$(el).find("div.numscore").text().replace(",", ".").trim() / 2),
+              };
+            })
+            .get();
+          return resolve(d);
+        } catch (e) {
+          return reject(`Error in getHotUpdate : ${e}`);
+        }
+      }.bind(this)
+    );
   }
   async getProjectList(page) {
-    return new Promise(async (resolve, reject) => {
-      try {
-        const d = await this.getKomikFunc(`${this.base_url}project-list`, {
-          page: page || 0,
-        });
-        return resolve(d);
-      } catch (e) {
-        return reject(`Error in getProjectList : ${e}`);
-      }
-    });
+    return new Promise(
+      async function (resolve, reject) {
+        try {
+          const d = await this.getKomikFunc(`${this.base_url}project-list`, {
+            page: page || 0,
+          });
+          return resolve(d);
+        } catch (e) {
+          return reject(`Error in getProjectList : ${e}`);
+        }
+      }.bind(this)
+    );
   }
   async getKomik(data) {
-    return new Promise(async (resolve, reject) => {
-      try {
-        const d = await this.getKomikFunc(`${this.base_url}daftar-komik`, {
-          ...data,
-        });
-        return resolve(d);
-      } catch (e) {
-        return reject(`Error in getKomik : ${e}`);
-      }
-    });
+    return new Promise(
+      async function (resolve, reject) {
+        try {
+          const d = await this.getKomikFunc(`${this.base_url}daftar-komik`, {
+            ...data,
+          });
+          return resolve(d);
+        } catch (e) {
+          return reject(`Error in getKomik : ${e}`);
+        }
+      }.bind(this)
+    );
   }
   async getSearch(query) {
-    return new Promise(async (resolve, reject) => {
-      try {
-        const d = await this.getKomikFunc(`${this.base_url}?s=${encodeURI(query)}`);
-        return resolve(d);
-      } catch (e) {
-        return reject(`Error in getSearch : ${e}`);
-      }
-    });
+    return new Promise(
+      async function (resolve, reject) {
+        try {
+          const d = await this.getKomikFunc(`${this.base_url}?s=${encodeURI(query)}`);
+          return resolve(d);
+        } catch (e) {
+          return reject(`Error in getSearch : ${e}`);
+        }
+      }.bind(this)
+    );
   }
   async getDetails(url) {
-    return new Promise(async (resolve, reject) => {
-      try {
-        const r = await axios
-          .get(url, {
-            headers: this.base_header,
-          })
-          .then((v) => v.data)
-          .catch((e) => {
-            throw new Error(`Failed to get website data : ${e.status}`);
-          });
-        const $ = cheerio.load(r);
-        const c = $("div.komik_info");
-        const [c1, c2, c3] = $(c).children("div.komik_info-body");
-        const d = {
-          title: $(c1).find("h1.komik_info-content-body-title").text().trim(),
-          id: $(c).attr("data-komikid"),
-          thumbnail: $(c1).find("img").attr("src"),
-          nativeTitle: $(c1)
-            .find("span.komik_info-content-native")
-            .text()
-            .trim()
-            .split(", ")
-            .map((v) => v.trim()),
-          genre: $(c1)
-            .find("span.komik_info-content-genre")
-            .children("a")
-            .map((i, el) => {
-              return {
-                tag: $(el).text().trim().toLowerCase(),
-                link: $(el).attr("href"),
-              };
+    return new Promise(
+      async function (resolve, reject) {
+        try {
+          const r = await axios
+            .get(url, {
+              headers: this.base_header,
             })
-            .get(),
-          released: $(c1).find("span.komik_info-content-info-release").text().replace("\n", " ").trim(),
-          info: $(c1)
-            .find("span.komik_info-content-info")
-            .map((i, el) => $(el).text().replace("\n", " ").trim())
-            .get(),
-          updated: {
-            formated: $(c1).find("span.komik_info-content-update > time").text().trim(),
-            date: $(c1).find("span.komik_info-content-update > time").attr("datetime"),
-          },
-          synopsys: $(c1).find("div.komik_info-description-sinopsis > p").text().trim(),
-          chapter: $(c2)
-            .find("ul#chapter-wrapper")
-            .children("li.komik_info-chapters-item")
-            .map((i, el) => {
-              return {
-                index: $(el).find("a").text().replace("\n", " ").trim(),
-                link: $(el).find("a").attr("href"),
-                time: $(el).find("div.chapter-link-time").text().trim(),
-              };
+            .then(function (v) {
+              return v.data;
             })
-            .get(),
-        };
-        if (!d?.title) throw new Error("Failed to get komik details!");
-        return resolve(d);
-      } catch (e) {
-        return reject(`Error in getDetails : ${e}`);
-      }
-    });
+            .catch(function (e) {
+              throw new Error(`Failed to get website data : ${e.status}`);
+            });
+          const $ = cheerio.load(r);
+          const c = $("div.komik_info");
+          const [c1, c2, c3] = $(c).children("div.komik_info-body");
+          const d = {
+            title: $(c1).find("h1.komik_info-content-body-title").text().trim(),
+            id: $(c).attr("data-komikid"),
+            thumbnail: $(c1).find("img").attr("src"),
+            nativeTitle: $(c1)
+              .find("span.komik_info-content-native")
+              .text()
+              .trim()
+              .split(", ")
+              .map(function (v) {
+                return v.trim();
+              }),
+            genre: $(c1)
+              .find("span.komik_info-content-genre")
+              .children("a")
+              .map(function (i, el) {
+                return {
+                  tag: $(el).text().trim().toLowerCase(),
+                  link: $(el).attr("href"),
+                };
+              })
+              .get(),
+            released: $(c1).find("span.komik_info-content-info-release").text().replace("\n", " ").trim(),
+            info: $(c1)
+              .find("span.komik_info-content-info")
+              .map(function (i, el) {
+                return $(el).text().replace("\n", " ").trim();
+              })
+              .get(),
+            updated: {
+              formated: $(c1).find("span.komik_info-content-update > time").text().trim(),
+              date: $(c1).find("span.komik_info-content-update > time").attr("datetime"),
+            },
+            synopsys: $(c1).find("div.komik_info-description-sinopsis > p").text().trim(),
+            chapter: $(c2)
+              .find("ul#chapter-wrapper")
+              .children("li.komik_info-chapters-item")
+              .map(function (i, el) {
+                return {
+                  index: $(el).find("a").text().replace("\n", " ").trim(),
+                  link: $(el).find("a").attr("href"),
+                  time: $(el).find("div.chapter-link-time").text().trim(),
+                };
+              })
+              .get(),
+          };
+          if (!d?.title) throw new Error("Failed to get komik details!");
+          return resolve(d);
+        } catch (e) {
+          return reject(`Error in getDetails : ${e}`);
+        }
+      }.bind(this)
+    );
   }
   async getChapter(url) {
-    return new Promise(async (resolve, reject) => {
-      try {
-        const r = await axios
-          .get(url, {
-            headers: this.base_header,
-          })
-          .then((v) => v.data)
-          .catch((e) => {
-            throw new Error(`Failed to get website data ${e.status}`);
-          });
-        const $ = cheerio.load(r);
-        const ch = $("div.chapter_");
-        const d = {
-          title: $(ch).find('h1[itemprop="name"]').text().trim(),
-          id: $(ch).find("meta").attr("content"),
-          image: $(ch)
-            .find("div.main-reading-area")
-            .children("img")
-            .map((i, el) => $(el).attr("src"))
-            .get(),
-        };
-        if (!d.title) throw new Error("Failed to get chapter!");
-        return resolve(d);
-      } catch (e) {
-        return reject(`Error in getChapter : ${e}`);
-      }
-    });
+    return new Promise(
+      async function (resolve, reject) {
+        try {
+          const r = await axios
+            .get(url, {
+              headers: this.base_header,
+            })
+            .then(function (v) {
+              return v.data;
+            })
+            .catch(function (e) {
+              throw new Error(`Failed to get website data ${e.status}`);
+            });
+          const $ = cheerio.load(r);
+          const ch = $("div.chapter_");
+          const d = {
+            title: $(ch).find('h1[itemprop="name"]').text().trim(),
+            id: $(ch).find("meta").attr("content"),
+            image: $(ch)
+              .find("div.main-reading-area")
+              .children("img")
+              .map(function (i, el) {
+                return $(el).attr("src");
+              })
+              .get(),
+          };
+          if (!d.title) throw new Error("Failed to get chapter!");
+          return resolve(d);
+        } catch (e) {
+          return reject(`Error in getChapter : ${e}`);
+        }
+      }.bind(this)
+    );
   }
   async getKomikFunc(link, config) {
-    return new Promise(async (resolve, reject) => {
-      try {
-        link = `${link}${config?.page ? `/page/${config.page}` : ""}${
-          config
-            ? "?" +
-              [""]
-                .concat(config?.genre || [])
-                .map((v) => encodeURI(`data[]=${v}`))
-                .join("&") +
-              "&" +
-              new URLSearchParams({
-                status: config?.status || "",
-                type: config?.type || "",
-                orderby: config?.type || "popular",
-              }).toString()
-            : ""
-        }`;
-        console.log(link);
-        const r = await axios
-          .get(link, {
-            headers: this.base_header,
-          })
-          .then((v) => v.data)
-          .catch((e) => {
-            throw new Error("Failed to fetch website data " + e.status);
-          });
-        const $ = cheerio.load(r);
-        if (!$("div.list-update_items-wrapper").children("div").length) throw new Error("No items is available");
-        const d = $("div.list-update_items-wrapper")
-          .children("div.list-update_item")
-          .map((i, el) => {
-            return {
-              title: $(el).find("h3").text().trim(),
-              link: $(el).find("a").attr("href"),
-              thumbnail: $(el).find("img").attr("src"),
-              type: $(el)
-                .find("span.type")
-                .map((i, el) => $(el).text().trim())
-                .get(),
-              chapter: {
-                number: $(el).find("div.chapter").text().trim(),
-                link: $(el).find("div.chapter").attr("href"),
-              },
-              rating: +$(el).find("div.numscore").text().replace(",", ".").trim(),
-              star: Math.round(+$(el).find("div.numscore").text().replace(",", ".").trim() / 2),
-            };
-          })
-          .get();
-        return resolve(d);
-      } catch (e) {
-        return reject(`Error in getKomikFunc : ${e}`);
-      }
-    });
+    return new Promise(
+      async function (resolve, reject) {
+        try {
+          link = `${link}${config?.page ? `/page/${config.page}` : ""}${
+            config
+              ? "?" +
+                [""]
+                  .concat(config?.genre || [])
+                  .map(function (v) {
+                    return encodeURI(`data[]=${v}`);
+                  })
+                  .join("&") +
+                "&" +
+                new URLSearchParams({
+                  status: config?.status || "",
+                  type: config?.type || "",
+                  orderby: config?.type || "popular",
+                }).toString()
+              : ""
+          }`;
+          console.log(link);
+          const r = await axios
+            .get(link, {
+              headers: this.base_header,
+            })
+            .then(function (v) {
+              return v.data;
+            })
+            .catch(function (e) {
+              throw new Error("Failed to fetch website data " + e.status);
+            });
+          const $ = cheerio.load(r);
+          if (!$("div.list-update_items-wrapper").children("div").length) throw new Error("No items is available");
+          const d = $("div.list-update_items-wrapper")
+            .children("div.list-update_item")
+            .map(function (i, el) {
+              return {
+                title: $(el).find("h3").text().trim(),
+                link: $(el).find("a").attr("href"),
+                thumbnail: $(el).find("img").attr("src"),
+                type: $(el)
+                  .find("span.type")
+                  .map(function (i, el) {
+                    return $(el).text().trim();
+                  })
+                  .get(),
+                chapter: {
+                  number: $(el).find("div.chapter").text().trim(),
+                  link: $(el).find("div.chapter").attr("href"),
+                },
+                rating: +$(el).find("div.numscore").text().replace(",", ".").trim(),
+                star: Math.round(+$(el).find("div.numscore").text().replace(",", ".").trim() / 2),
+              };
+            })
+            .get();
+          return resolve(d);
+        } catch (e) {
+          return reject(`Error in getKomikFunc : ${e}`);
+        }
+      }.bind(this)
+    );
   }
 }
 export default {

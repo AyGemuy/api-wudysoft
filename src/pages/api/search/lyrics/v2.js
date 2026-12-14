@@ -13,7 +13,7 @@ class Lirik {
       );
       const $ = cheerio.load(data);
       const result = $(".best-matches .bm-case")
-        .map((i, element) => {
+        .map(function (i, element) {
           const title = $(element).find(".bm-label a").first().text();
           const artist = $(element).find(".bm-label a").last().text();
           const album = $(element).find(".bm-label").eq(1).text().trim().replace(/\s+/g, " ");

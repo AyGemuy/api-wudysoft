@@ -29,14 +29,18 @@ export default {
       const html = await response.text();
       const $ = cheerio.load(html);
       const results = $(".ft-logo")
-        .map((index, element) => {
+        .map(function (index, element) {
           const anchor = $(element).find("a");
           const img = $(element).find("img");
           const link = "https://api.flamingtext.com" + anchor.attr("href");
           const linkImage = "https://api.flamingtext.com" + img.attr("logo-src");
           const textParam = new URLSearchParams(linkImage.split("?")[1]).get("script");
           return {
-            title: textParam ? textParam.replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()) : "",
+            title: textParam
+              ? textParam.replace(/-/g, " ").replace(/\b\w/g, function (l) {
+                  return l.toUpperCase();
+                })
+              : "",
             link: link,
             linkImage: linkImage,
             page: pageNumber,
@@ -44,7 +48,9 @@ export default {
           };
         })
         .get()
-        .filter((url) => url.linkImage.includes("api.flamingtext.com/net-fu"));
+        .filter(function (url) {
+          return url.linkImage.includes("api.flamingtext.com/net-fu");
+        });
       return res.status(200).json(results);
     } catch (error) {
       res.status(500).json({

@@ -9,7 +9,9 @@ class GhibliControl {
   randomCryptoIP() {
     const bytes = crypto.randomBytes(4);
     return Array.from(bytes)
-      .map((b) => b % 256)
+      .map(function (b) {
+        return b % 256;
+      })
       .join(".");
   }
   randomID(length = 12) {
@@ -70,22 +72,24 @@ class GhibliControl {
     }
   }
   async getTaskStatus() {
-    return new Promise((resolve, reject) => {
-      const source = new EventSource(`${this.baseUrl}/queue/data?session_hash=${this.sessionHash}`);
-      source.onmessage = (event) => {
-        const data = JSON.parse(event.data);
-        if (data.msg === "process_completed") {
-          console.log("[getTaskStatus] Process completed");
-          resolve(data);
+    return new Promise(
+      function (resolve, reject) {
+        const source = new EventSource(`${this.baseUrl}/queue/data?session_hash=${this.sessionHash}`);
+        source.onmessage = function (event) {
+          const data = JSON.parse(event.data);
+          if (data.msg === "process_completed") {
+            console.log("[getTaskStatus] Process completed");
+            resolve(data);
+            source.close();
+          }
+        };
+        source.onerror = function (error) {
+          console.error("[getTaskStatus] Error:", error);
+          reject(error);
           source.close();
-        }
-      };
-      source.onerror = (error) => {
-        console.error("[getTaskStatus] Error:", error);
-        reject(error);
-        source.close();
-      };
-    });
+        };
+      }.bind(this)
+    );
   }
 }
 export default {

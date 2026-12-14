@@ -1,19 +1,27 @@
 import WebSocket from "ws";
 import axios from "axios";
 import crypto from "crypto";
-const toSnakeCase = (str) => str.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`).replace(/^_/, "");
-const toSnakeCaseKeys = (obj) => {
+function toSnakeCase(str) {
+  return str
+    .replace(/[A-Z]/g, function (letter) {
+      return `_${letter.toLowerCase()}`;
+    })
+    .replace(/^_/, "");
+}
+function toSnakeCaseKeys(obj) {
   if (Array.isArray(obj)) {
-    return obj.map((v) => toSnakeCaseKeys(v));
+    return obj.map(function (v) {
+      return toSnakeCaseKeys(v);
+    });
   } else if (obj !== null && obj.constructor === Object) {
-    return Object.keys(obj).reduce((result, key) => {
+    return Object.keys(obj).reduce(function (result, key) {
       const newKey = toSnakeCase(key);
       result[newKey] = toSnakeCaseKeys(obj[key]);
       return result;
     }, {});
   }
   return obj;
-};
+}
 class VoicerTool {
   constructor() {
     this.apiToken = "6A5AA1D4EAFF4E9FB37E23D68491D6F4";
@@ -24,14 +32,14 @@ class VoicerTool {
   }
   generateUUID() {
     return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx"
-      .replace(/[xy]/g, (c) => {
+      .replace(/[xy]/g, function (c) {
         const r = (Math.random() * 16) | 0;
         const v = c === "x" ? r : (r & 3) | 8;
         return v.toString(16);
       })
       .replace(/-/g, "");
   }
-  async generateSecMsGec() {
+  async genSecMsGec() {
     const WINDOWS_TICKS = 11644473600;
     const TICKS_PER_SECOND = 1e7;
     let timestamp = Date.now() / 1e3;
@@ -75,7 +83,7 @@ class VoicerTool {
     const inputLower = voiceInput.toLowerCase().trim();
     for (const [locale, data] of Object.entries(voices)) {
       if (data.voices && Array.isArray(data.voices)) {
-        const found = data.voices.find((v) => {
+        const found = data.voices.find(function (v) {
           if (v.value && v.value.toLowerCase() === inputLower) return true;
           if (v.name && v.name.toLowerCase() === inputLower) return true;
           return false;
@@ -106,106 +114,115 @@ class VoicerTool {
   async generate({ text, voice, rate, pitch, volume, style }) {
     const selectedVoice = await this.findVoice(voice);
     const connectionId = this.generateUUID();
-    const secMsGec = await this.generateSecMsGec();
+    const secMsGec = await this.genSecMsGec();
     console.log(`[VoicerTool] Membuat audio... Voice: ${selectedVoice}`);
     const wsUrl = `${this.wssUrl}?ConnectionId=${connectionId}&TrustedClientToken=${this.apiToken}&Sec-MS-GEC=${secMsGec}&Sec-MS-GEC-Version=${this.secMsGecVersion}`;
-    return new Promise((resolve, reject) => {
-      const audioChunks = [];
-      const metadata = [];
-      const ws = new WebSocket(wsUrl, {
-        headers: {
-          Pragma: "no-cache",
-          Origin: "https://voicertool.com",
-          "Accept-Language": "id-ID",
-          "User-Agent":
-            "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
-          Upgrade: "websocket",
-          "Cache-Control": "no-cache",
-          Connection: "Upgrade",
-        },
-      });
-      ws.on("open", () => {
-        const timestamp = new Date().toString();
-        const configHeader = {
-          "Content-Type": "application/json; charset=utf-8",
-          Path: "speech.config",
-          "X-Timestamp": timestamp,
-        };
-        const configContent = JSON.stringify({
-          context: {
-            synthesis: {
-              audio: {
-                metadataoptions: {
-                  sentenceBoundaryEnabled: false,
-                  wordBoundaryEnabled: true,
-                },
-                outputFormat: "audio-24khz-96kbitrate-mono-mp3",
-              },
-            },
+    return new Promise(
+      function (resolve, reject) {
+        const audioChunks = [];
+        const metadata = [];
+        const ws = new WebSocket(wsUrl, {
+          headers: {
+            Pragma: "no-cache",
+            Origin: "https://voicertool.com",
+            "Accept-Language": "id-ID",
+            "User-Agent":
+              "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
+            Upgrade: "websocket",
+            "Cache-Control": "no-cache",
+            Connection: "Upgrade",
           },
         });
-        const configMessage =
-          Object.entries(configHeader)
-            .map(([k, v]) => `${k}:${v}`)
-            .join("\r\n") +
-          "\r\n\r\n" +
-          configContent;
-        ws.send(configMessage);
-        const ssml = this.createSSML(text, selectedVoice, rate, pitch, volume, style);
-        const ssmlHeader = {
-          "Content-Type": "application/ssml+xml",
-          Path: "ssml",
-          "X-RequestId": connectionId,
-          "X-Timestamp": timestamp,
-        };
-        const ssmlMessage =
-          Object.entries(ssmlHeader)
-            .map(([k, v]) => `${k}:${v}`)
-            .join("\r\n") +
-          "\r\n\r\n" +
-          ssml;
-        ws.send(ssmlMessage);
-      });
-      ws.on("message", (data, isBinary) => {
-        if (isBinary || data instanceof Buffer) {
-          const headerLength = data.readUInt16BE(0);
-          const headerStr = data.subarray(2, headerLength + 2).toString();
-          if (headerStr.includes("Path:audio")) {
-            audioChunks.push(data.subarray(headerLength + 2));
-          }
-        } else {
-          const message = data.toString();
-          if (message.includes("Path:audio.metadata")) {
-            try {
-              const jsonStart = message.indexOf("{");
-              if (jsonStart !== -1) {
-                const jsonData = JSON.parse(message.substring(jsonStart));
-                if (jsonData.Metadata) {
-                  metadata.push(...jsonData.Metadata);
+        ws.on(
+          "open",
+          function () {
+            const timestamp = new Date().toString();
+            const configHeader = {
+              "Content-Type": "application/json; charset=utf-8",
+              Path: "speech.config",
+              "X-Timestamp": timestamp,
+            };
+            const configContent = JSON.stringify({
+              context: {
+                synthesis: {
+                  audio: {
+                    metadataoptions: {
+                      sentenceBoundaryEnabled: false,
+                      wordBoundaryEnabled: true,
+                    },
+                    outputFormat: "audio-24khz-96kbitrate-mono-mp3",
+                  },
+                },
+              },
+            });
+            const configMessage =
+              Object.entries(configHeader)
+                .map(function ([k, v]) {
+                  return `${k}:${v}`;
+                })
+                .join("\r\n") +
+              "\r\n\r\n" +
+              configContent;
+            ws.send(configMessage);
+            const ssml = this.createSSML(text, selectedVoice, rate, pitch, volume, style);
+            const ssmlHeader = {
+              "Content-Type": "application/ssml+xml",
+              Path: "ssml",
+              "X-RequestId": connectionId,
+              "X-Timestamp": timestamp,
+            };
+            const ssmlMessage =
+              Object.entries(ssmlHeader)
+                .map(function ([k, v]) {
+                  return `${k}:${v}`;
+                })
+                .join("\r\n") +
+              "\r\n\r\n" +
+              ssml;
+            ws.send(ssmlMessage);
+          }.bind(this)
+        );
+        ws.on("message", function (data, isBinary) {
+          if (isBinary || data instanceof Buffer) {
+            const headerLength = data.readUInt16BE(0);
+            const headerStr = data.subarray(2, headerLength + 2).toString();
+            if (headerStr.includes("Path:audio")) {
+              audioChunks.push(data.subarray(headerLength + 2));
+            }
+          } else {
+            const message = data.toString();
+            if (message.includes("Path:audio.metadata")) {
+              try {
+                const jsonStart = message.indexOf("{");
+                if (jsonStart !== -1) {
+                  const jsonData = JSON.parse(message.substring(jsonStart));
+                  if (jsonData.Metadata) {
+                    metadata.push(...jsonData.Metadata);
+                  }
                 }
-              }
-            } catch (e) {}
+              } catch (e) {}
+            }
+            if (message.includes("Path:turn.end")) {
+              ws.close();
+            }
           }
-          if (message.includes("Path:turn.end")) {
-            ws.close();
+        });
+        ws.on("close", function () {
+          if (audioChunks.length > 0) {
+            resolve({
+              audio: Buffer.concat(audioChunks),
+              metadata: metadata,
+            });
+          } else {
+            reject(new Error("Tidak ada audio yang diterima"));
           }
-        }
-      });
-      ws.on("close", () => {
-        if (audioChunks.length > 0) {
-          resolve({
-            audio: Buffer.concat(audioChunks),
-            metadata: metadata,
-          });
-        } else {
-          reject(new Error("Tidak ada audio yang diterima"));
-        }
-      });
-      ws.on("error", (err) => {
-        console.error("[VoicerTool] WebSocket error:", err);
-        reject(err);
-      });
-    });
+        });
+        ws.on("error", function (err) {
+          console.error("[VoicerTool] WebSocket error:", err);
+          reject(err);
+        });
+      }.bind(this)
+    );
   }
 }
 export default {

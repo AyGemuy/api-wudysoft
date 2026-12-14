@@ -42,7 +42,11 @@ class TempMail4Me {
   parse_cookies(headers) {
     const setCookie = headers["set-cookie"];
     if (!setCookie) return "";
-    return setCookie.map((c) => c.split(";")[0]).join("; ");
+    return setCookie
+      .map(function (c) {
+        return c.split(";")[0];
+      })
+      .join("; ");
   }
   async create({ name, domain, ...rest } = {}) {
     this.log("Initializing session...");
@@ -115,34 +119,36 @@ class TempMail4Me {
       });
       const $ = cheerio.load(data);
       const messages = [];
-      $(".mail-item").each((i, el) => {
-        const id_raw = $(el).attr("id");
-        const id = id_raw ? id_raw.replace("mail-", "") : null;
-        if (!id) return;
-        const $content = $(`#content-mail-${id}`);
-        const sender_raw = $content.find(".sender").text().trim() || $(el).find(".sender").text().trim();
-        const subject = $content.find(".subject").text().trim() || $(el).find(".subject").text().trim();
-        const time = $content.find(".time").text().trim() || $(el).find(".time").text().trim();
-        const html_body = $content.find(".message").html() || "";
-        const text_body = this.parse_text(html_body);
-        let from_name = sender_raw;
-        let from_email = "";
-        if (sender_raw.includes("-")) {
-          const split = sender_raw.split("-");
-          from_name = split[0].trim();
-          from_email = split.slice(1).join("-").trim();
-        }
-        messages.push({
-          id: id,
-          from: from_email || from_name,
-          from_name: from_name,
-          subject: subject,
-          date: time,
-          html_body: html_body.trim(),
-          text_body: text_body,
-          attachments: [],
-        });
-      });
+      $(".mail-item").each(
+        function (i, el) {
+          const id_raw = $(el).attr("id");
+          const id = id_raw ? id_raw.replace("mail-", "") : null;
+          if (!id) return;
+          const $content = $(`#content-mail-${id}`);
+          const sender_raw = $content.find(".sender").text().trim() || $(el).find(".sender").text().trim();
+          const subject = $content.find(".subject").text().trim() || $(el).find(".subject").text().trim();
+          const time = $content.find(".time").text().trim() || $(el).find(".time").text().trim();
+          const html_body = $content.find(".message").html() || "";
+          const text_body = this.parse_text(html_body);
+          let from_name = sender_raw;
+          let from_email = "";
+          if (sender_raw.includes("-")) {
+            const split = sender_raw.split("-");
+            from_name = split[0].trim();
+            from_email = split.slice(1).join("-").trim();
+          }
+          messages.push({
+            id: id,
+            from: from_email || from_name,
+            from_name: from_name,
+            subject: subject,
+            date: time,
+            html_body: html_body.trim(),
+            text_body: text_body,
+            attachments: [],
+          });
+        }.bind(this)
+      );
       this.log(`Inbox count: ${messages.length}`);
       return {
         result: messages,

@@ -16,12 +16,16 @@ class Downloader {
         alternativeAddress:
           $('div[style="background-color:black;color:#fff;padding:20px;"]').next().text() || "No alternative address",
         videos: $(".thumb-block")
-          .map((_, el) => ({
-            title: $(el).find("p a").attr("title") || "No title",
-            link: this.baseResultUrl + ($(el).find("p a").attr("href") || "#"),
-            imgSrc: $(el).find("img").attr("data-src") || "",
-            duration: $(el).find(".duration").text() || "No duration",
-          }))
+          .map(
+            function (_, el) {
+              return {
+                title: $(el).find("p a").attr("title") || "No title",
+                link: this.baseResultUrl + ($(el).find("p a").attr("href") || "#"),
+                imgSrc: $(el).find("img").attr("data-src") || "",
+                duration: $(el).find(".duration").text() || "No duration",
+              };
+            }.bind(this)
+          )
           .get(),
       };
     } catch {
@@ -53,11 +57,11 @@ class Downloader {
   extractVideoLinks(html) {
     const $ = cheerio.load(html);
     const links = [];
-    $("script").each((_, script) => {
+    $("script").each(function (_, script) {
       const scriptContent = $(script).html();
       if (scriptContent) {
         const $temp = cheerio.load(scriptContent);
-        $temp("a").each((_, a) => {
+        $temp("a").each(function (_, a) {
           const href = $temp(a).attr("href");
           const title = $temp(a).attr("title") || "No title";
           if (href)

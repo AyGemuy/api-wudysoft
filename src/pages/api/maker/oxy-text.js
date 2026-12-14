@@ -47,7 +47,11 @@ class TextEffect {
   saveCookie(headers) {
     const sc = headers?.["set-cookie"];
     if (sc?.length) {
-      this.cookie = sc.map((c) => c.split(";")[0]).join("; ");
+      this.cookie = sc
+        .map(function (c) {
+          return c.split(";")[0];
+        })
+        .join("; ");
       console.log(`[cookie] Saved: ${this.cookie.slice(0, 30)}...`);
     }
   }
@@ -73,7 +77,9 @@ class TextEffect {
         console.error(`[request] Failed: ${err.message}`);
         if (i === this.maxRetry - 1) throw new Error(errorData);
         const delay = Math.pow(2, i) * 1e3;
-        await new Promise((r) => setTimeout(r, delay));
+        await new Promise(function (r) {
+          return setTimeout(r, delay);
+        });
       }
     }
   }
@@ -92,7 +98,7 @@ class TextEffect {
         buildServerId: $("input#build_server_id").first().val() ?? "1",
         inputs: [],
       };
-      $('input[name="text[]"]').each((i, el) => {
+      $('input[name="text[]"]').each(function (i, el) {
         res.inputs.push({
           index: i,
           value: $(el).val(),
@@ -110,8 +116,12 @@ class TextEffect {
       console.log(`[submitForm] Submitting to get signature...`);
       const form = new FormData();
       const texts = Array.isArray(userText) ? userText : [userText];
-      const finalTexts = pageData.inputs.map((_, i) => texts[i] || "");
-      finalTexts.forEach((t) => form.append("text[]", t));
+      const finalTexts = pageData.inputs.map(function (_, i) {
+        return texts[i] || "";
+      });
+      finalTexts.forEach(function (t) {
+        return form.append("text[]", t);
+      });
       form.append("token", pageData.token ?? "");
       form.append("build_server", pageData.buildServer);
       form.append("build_server_id", pageData.buildServerId);
@@ -143,7 +153,9 @@ class TextEffect {
       const payload = new URLSearchParams();
       const texts = Array.isArray(params.text) ? params.text : [params.text];
       payload.append("id", params.id ?? "");
-      texts.forEach((t) => payload.append("text[]", t));
+      texts.forEach(function (t) {
+        return payload.append("text[]", t);
+      });
       payload.append("token", params.token ?? "");
       payload.append("build_server", params.buildServer);
       payload.append("build_server_id", params.buildServerId);

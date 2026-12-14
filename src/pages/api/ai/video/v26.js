@@ -5,8 +5,9 @@ import FormData from "form-data";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
 import PROMPT from "@/config/ai-prompt";
-import { sleep } from "@/utils/time";
-import { logCookies, followRedirects } from "@/utils/http";
+import { sleep } from "@/utils/helper/timer";
+import { logCookies } from "@/utils/helper/cookie";
+import { follow } from "@/utils/helper/redirect";
 
 class WudysoftAPI {
   constructor() {
@@ -110,7 +111,9 @@ class Veo3o1API {
         userInfo: "/api/get-user-info",
         uploadImage: "/api/upload-video-image",
         generateVideo: "/api/generate-video",
-        videoStatus: (task_id) => `/api/video-status/${task_id}`,
+        videoStatus(task_id) {
+          return `/api/video-status/${task_id}`;
+        },
         downloadR2: "/api/videos/download-to-r2",
       },
       locale: "en",
@@ -207,11 +210,13 @@ class Veo3o1API {
         withCredentials: true,
       })
     );
-    await followRedirects(redirectClient, verificationLink, browserHeaders, 10);
+    await follow(redirectClient, verificationLink, browserHeaders, 10);
     console.log("\n====== EKSTRAKSI TOKEN ======");
     await logCookies(this.cookieJar, this.config.endpoints.base, "FINAL");
     const cookies = await this.cookieJar.getCookies(this.config.endpoints.base);
-    const sessionCookie = cookies.find((c) => c.key === "__Secure-authjs.session-token");
+    const sessionCookie = cookies.find(function (c) {
+      return c.key === "__Secure-authjs.session-token";
+    });
     if (!sessionCookie?.value) throw new Error("Gagal mengekstrak session-token setelah redirect.");
     console.log("\n[SUCCESS] Sesi berhasil diekstrak!");
     console.log(`[TOKEN] ${sessionCookie.value.substring(0, 50)}...`);
@@ -239,7 +244,7 @@ class Veo3o1API {
       throw error;
     }
   }
-  async _ensureValidSession({ key }) {
+  async _ensureValidSess({ key }) {
     let sessionData;
     let currentKey = key;
     if (key) {
@@ -287,8 +292,12 @@ class Veo3o1API {
       console.log("Proses: Mengambil daftar semua kunci sesi...");
       const allPastes = await this.wudysoft.listPastes();
       return allPastes
-        .filter((paste) => paste.title && paste.title.startsWith("veo3o1-session-"))
-        .map((paste) => paste.key);
+        .filter(function (paste) {
+          return paste.title && paste.title.startsWith("veo3o1-session-");
+        })
+        .map(function (paste) {
+          return paste.key;
+        });
     } catch (error) {
       console.error("Gagal mengambil daftar kunci:", error.message);
       throw error;
@@ -345,7 +354,7 @@ class Veo3o1API {
   }
   async txt2vid({ key, prompt = PROMPT.text, aspectRatio = "auto", ...rest }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log("Proses: Membuat video dari teks...");
@@ -368,7 +377,7 @@ class Veo3o1API {
   }
   async img2vid({ key, prompt = PROMPT.text, imageUrl, aspectRatio = "auto", ...rest }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log("Proses: Membuat video dari gambar...");
@@ -378,8 +387,12 @@ class Veo3o1API {
       for (const img of imageUrls) {
         uploaded.push(await this._uploadImage(img));
       }
-      const imageUrlsArr = uploaded.map((u) => u.imageUrl);
-      const imageKeysArr = uploaded.map((u) => u.imageKey);
+      const imageUrlsArr = uploaded.map(function (u) {
+        return u.imageUrl;
+      });
+      const imageKeysArr = uploaded.map(function (u) {
+        return u.imageKey;
+      });
       const payload = {
         generationType: "image_to_video",
         prompt: prompt,
@@ -401,7 +414,7 @@ class Veo3o1API {
   }
   async status({ key, task_id }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Mengecek status untuk task_id ${task_id}...`);

@@ -21,7 +21,7 @@ class OCR {
     const timestamp = new Date().toISOString();
     console.log(`[${timestamp}] [OCR_PROCESS] [${step}] ${message}`);
   }
-  generateSession() {
+  genSess() {
     return crypto.randomUUID();
   }
   async generateHash(buffer) {
@@ -58,7 +58,7 @@ class OCR {
       } else {
         throw new Error("Tipe input tidak dikenal (Harus Buffer, Base64, atau URL).");
       }
-      const session = this.generateSession();
+      const session = this.genSess();
       const srcHash = await this.generateHash(imageData.buffer);
       this.log("SESSION", `Generated Session ID: ${session}`);
       this.log("FORM_DATA", "Menyusun payload multipart/form-data...");
@@ -97,7 +97,9 @@ class OCR {
         } catch (apiErr) {
           this.log("API_ERROR", `Koneksi gagal pada percobaan ${retryCount + 1}: ${apiErr.message}`);
         }
-        await new Promise((resolve) => setTimeout(resolve, 2e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 2e3);
+        });
         retryCount++;
       }
       throw new Error("Timeout: Server tidak mengembalikan hasil dalam waktu yang ditentukan.");

@@ -62,7 +62,7 @@ export default {
 
 function parse(data) {
   let result = "";
-  data.split("\n").forEach((line) => {
+  data.split("\n").forEach(function (line) {
     if (line.startsWith("data: ")) {
       try {
         const json = JSON.parse(line.substring(6));

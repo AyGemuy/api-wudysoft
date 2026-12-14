@@ -39,7 +39,7 @@ class SoundCloudDownloader {
       });
       const $ = cheerio.load(response.data);
       const tableData = $("table tbody tr")
-        .map((idx, el) => {
+        .map(function (idx, el) {
           const trackImage = $(el).find("td img").attr("src") || "";
           const trackTitle = $(el).find("td").eq(1).text().trim() || "Unknown";
           const bitrate = $(el).find("td").eq(2).text().trim() || "Unknown";

@@ -67,7 +67,9 @@ class ChordTela {
       const apiUrl =
         "https://cse.google.com/cse/element/v1?" +
         Object.entries(apiParams)
-          .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
+          .map(function ([k, v]) {
+            return `${k}=${encodeURIComponent(v)}`;
+          })
           .join("&");
       const apiProxyUrl = this.buildUrl(apiUrl);
       const apiRes = await axios.get(apiProxyUrl);
@@ -80,13 +82,15 @@ class ChordTela {
         throw new Error("Failed to parse JSON response from Google CSE");
       }
       const items = jsonData.results || [];
-      const results = items.map((item) => ({
-        title: item.titleNoFormatting || item.title?.text || "No Title",
-        url: item.unescapedUrl || item.url || "",
-        snippet: item.contentNoFormatting || item.content || "",
-        thumbnail_url: item.richSnippet?.cseImage?.[0]?.src || item.richSnippet?.metatags?.ogImage || null,
-        published_time: item.richSnippet?.metatags?.articlePublishedTime || null,
-      }));
+      const results = items.map(function (item) {
+        return {
+          title: item.titleNoFormatting || item.title?.text || "No Title",
+          url: item.unescapedUrl || item.url || "",
+          snippet: item.contentNoFormatting || item.content || "",
+          thumbnail_url: item.richSnippet?.cseImage?.[0]?.src || item.richSnippet?.metatags?.ogImage || null,
+          published_time: item.richSnippet?.metatags?.articlePublishedTime || null,
+        };
+      });
       console.log(`[LOG] ✅ Found ${results.length} results`);
       return {
         status: true,
@@ -128,9 +132,13 @@ class ChordTela {
         song_title = titleMatch[2].trim();
       }
       const breadcrumbs = $(".breadcrumb .breadcrumb-item, .breadcrumb span")
-        .map((i, el) => $(el).text().trim())
+        .map(function (i, el) {
+          return $(el).text().trim();
+        })
         .get()
-        .filter((text) => text && !text.includes("›") && !text.includes("Home"));
+        .filter(function (text) {
+          return text && !text.includes("›") && !text.includes("Home");
+        });
       let published_date = null;
       published_date = $("time[datetime]").attr("datetime");
       if (!published_date) {
@@ -150,7 +158,9 @@ class ChordTela {
             if (schema.datePublished) {
               published_date = schema.datePublished;
             } else if (schema["@graph"]) {
-              const article = schema["@graph"].find((item) => item["@type"] === "WebPage");
+              const article = schema["@graph"].find(function (item) {
+                return item["@type"] === "WebPage";
+              });
               if (article?.datePublished) {
                 published_date = article.datePublished;
               }
@@ -184,14 +194,14 @@ class ChordTela {
         }
       }
       const chords_used = [];
-      $(".tbi-tooltip").each((i, el) => {
+      $(".tbi-tooltip").each(function (i, el) {
         const chord_name = $(el).text()?.trim();
         if (chord_name && !chords_used.includes(chord_name)) {
           chords_used.push(chord_name);
         }
       });
       if (chords_used.length === 0) {
-        $('a[class*="chord"], span[class*="chord"], .chord-name, .chord-item').each((i, el) => {
+        $('a[class*="chord"], span[class*="chord"], .chord-name, .chord-item').each(function (i, el) {
           const chord_name = $(el).text()?.trim();
           if (chord_name && /^[A-G]/.test(chord_name) && !chords_used.includes(chord_name)) {
             chords_used.push(chord_name);
@@ -203,15 +213,17 @@ class ChordTela {
         const chordPattern = /\b([A-G](?:#|b)?(?:m|maj|min|aug|dim|sus)?[0-9]?(?:\/[A-G](?:#|b)?)?)\b/g;
         const matches = chordBody.match(chordPattern) || [];
         const falsePositives = ["Intro", "Chorus", "Outro", "Verse", "Bridge", "Capo", "Interlude", "Reff"];
-        const validChords = matches.filter((chord) => /^[A-G]/.test(chord) && !falsePositives.includes(chord));
-        validChords.forEach((chord) => {
+        const validChords = matches.filter(function (chord) {
+          return /^[A-G]/.test(chord) && !falsePositives.includes(chord);
+        });
+        validChords.forEach(function (chord) {
           if (!chords_used.includes(chord)) {
             chords_used.push(chord);
           }
         });
       }
       const related_songs = [];
-      $('.widget_recent_entries ul li a, .sidebar a[title*="Chord"], .related-posts a').each((i, el) => {
+      $('.widget_recent_entries ul li a, .sidebar a[title*="Chord"], .related-posts a').each(function (i, el) {
         const rel_title = $(el).text()?.trim();
         const rel_url = $(el).attr("href");
         if (rel_title && rel_url && rel_url.includes("chordtela.com")) {
@@ -254,7 +266,9 @@ class ChordTela {
         '[class*="comment"]',
         '[id*="comment"]',
       ];
-      junk_selectors.forEach((sel) => content_area.find(sel).remove());
+      junk_selectors.forEach(function (sel) {
+        return content_area.find(sel).remove();
+      });
       let chord_body = "";
       const preElement = content_area.find("pre, .telabox, .chord-content");
       if (preElement.length > 0) {

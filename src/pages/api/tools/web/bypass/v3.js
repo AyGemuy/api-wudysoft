@@ -14,7 +14,7 @@ class Yuumari {
   ser(arr) {
     const list = arr || [];
     let res = `a:${list.length}:{`;
-    list.forEach((v, i) => {
+    list.forEach(function (v, i) {
       res += `i:${i};s:${v.length}:"${v}";`;
     });
     return res + `}`;

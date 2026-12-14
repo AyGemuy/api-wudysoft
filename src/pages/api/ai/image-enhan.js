@@ -13,7 +13,7 @@ class ImageEnchanter {
       },
     });
     this.api.interceptors.request.use(
-      (config) => {
+      function (config) {
         const dynamicHeaders = this.buildHeaders(config.dynamicHeaderOptions);
         config.headers = {
           ...config.headers,
@@ -30,21 +30,21 @@ class ImageEnchanter {
           config.headers
         );
         return config;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         console.error("[INTERCEPTOR REQUEST ERROR]", error);
         return Promise.reject(error);
       }
     );
     this.api.interceptors.response.use(
-      (response) => {
+      function (response) {
         console.log(
           `[INTERCEPTOR RESPONSE] URL: ${response.config.url}, Status: ${response.status}, Data:`,
           response.data
         );
         return response;
       },
-      (error) => {
+      function (error) {
         console.error(
           `[INTERCEPTOR RESPONSE ERROR] URL: ${error.config?.url}, Status: ${error.response?.status}, Data:`,
           error.response?.data || error.message
@@ -56,7 +56,9 @@ class ImageEnchanter {
   randomCryptoIP() {
     const bytes = crypto.randomBytes(4);
     return Array.from(bytes)
-      .map((b) => b % 256)
+      .map(function (b) {
+        return b % 256;
+      })
       .join(".");
   }
   randomID(length = 16) {
@@ -171,7 +173,9 @@ class ImageEnchanter {
       } catch (error) {
         console.error(`[POLLING ERROR] Terjadi kesalahan saat polling action ID ${actionId}:`, error.message);
       }
-      await new Promise((resolve) => setTimeout(resolve, interval));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, interval);
+      });
     }
     console.error(`[POLLING TIMEOUT] Polling mencapai batas maksimum percobaan untuk action ID: ${actionId}`);
     throw new Error("Polling timed out.");

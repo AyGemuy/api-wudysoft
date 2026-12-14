@@ -77,7 +77,9 @@ class Vicsee {
     });
   }
   slp(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   enc(data) {
     try {
@@ -185,7 +187,9 @@ class Vicsee {
         `/api/auth/magic-link/verify?token=${encodeURIComponent(linkRes.token)}&callbackURL=%2Fnano-banana-pro`,
         {
           maxRedirects: 0,
-          validateStatus: (status) => status >= 200 && status < 400,
+          validateStatus(status) {
+            return status >= 200 && status < 400;
+          },
         }
       );
       const rawCookies = verifyRes?.headers?.["set-cookie"] || [];
@@ -357,7 +361,14 @@ class Vicsee {
           error: `Aspect ratio '${aspect_ratio}' tidak valid. Pilihan rasio:\n${this.ratios.join(", ")}`,
         };
       }
-      if (resolution && !this.resolutions.map((r) => r.toLowerCase()).includes(String(resolution).toLowerCase())) {
+      if (
+        resolution &&
+        !this.resolutions
+          .map(function (r) {
+            return r.toLowerCase();
+          })
+          .includes(String(resolution).toLowerCase())
+      ) {
         return {
           valid: false,
           error: `Resolusi '${resolution}' tidak valid. Pilihan resolusi:\n${this.resolutions.join(", ")}`,

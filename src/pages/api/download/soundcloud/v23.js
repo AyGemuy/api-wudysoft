@@ -24,7 +24,7 @@ class SoundCloud {
         },
       });
       this.cl.interceptors.request.use(
-        (c) => {
+        function (c) {
           try {
             c.headers["cookie"] = this.ck || "";
             return c;
@@ -32,15 +32,21 @@ class SoundCloud {
             console.error("[ERR_REQ_INTERCEPT]", e?.message);
             return c;
           }
-        },
-        (e) => Promise.reject(e)
+        }.bind(this),
+        function (e) {
+          return Promise.reject(e);
+        }
       );
       this.cl.interceptors.response.use(
-        (r) => {
+        function (r) {
           try {
             const sc = r.headers?.["set-cookie"];
             if (sc) {
-              const p = sc.map((c) => c.split(";")[0]).join("; ");
+              const p = sc
+                .map(function (c) {
+                  return c.split(";")[0];
+                })
+                .join("; ");
               this.ck = this.ck ? `${this.ck}; ${p}` : p;
             }
             return r;
@@ -48,20 +54,34 @@ class SoundCloud {
             console.error("[ERR_RES_INTERCEPT]", e?.message);
             return r;
           }
-        },
-        (e) => Promise.reject(e)
+        }.bind(this),
+        function (e) {
+          return Promise.reject(e);
+        }
       );
     } catch (err) {
       console.error("[ERR_CONSTRUCTOR]", err?.message);
     }
   }
   _toSnake(str) {
-    return str.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`).replace(/^_/, "");
+    return str
+      .replace(/[A-Z]/g, function (letter) {
+        return `_${letter.toLowerCase()}`;
+      })
+      .replace(/^_/, "");
   }
   _clean(obj) {
     if (obj === null || obj === undefined) return null;
     if (Array.isArray(obj)) {
-      return obj.map((v) => this._clean(v)).filter((v) => v !== null);
+      return obj
+        .map(
+          function (v) {
+            return this._clean(v);
+          }.bind(this)
+        )
+        .filter(function (v) {
+          return v !== null;
+        });
     }
     if (typeof obj === "object") {
       const res = {};
@@ -108,7 +128,9 @@ class SoundCloud {
         if (d.status === "Failed" || d.errorMessage) {
           throw new Error(d.errorMessage || "Server internal job failed.");
         }
-        await new Promise((res) => setTimeout(res, delay));
+        await new Promise(function (res) {
+          return setTimeout(res, delay);
+        });
       }
       throw new Error("Timeout menunggu penyelesaian pemrosesan audio.");
     } catch (err) {

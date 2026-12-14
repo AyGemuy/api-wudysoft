@@ -16,17 +16,19 @@ class Downloader {
       });
       const $ = cheerio.load(html);
       return $("#vidresults .mb")
-        .map((index, el) => ({
-          id: $(el).data("id") || "ID not available",
-          quality: $(el).find(".mvhdico span").text() || "Quality not available",
-          title: $(el).find(".mbtit a").text() || "Title not available",
-          duration: $(el).find(".mbtim").text() || "Duration not available",
-          rating: $(el).find(".mbrate").text() || "Rating not available",
-          views: $(el).find(".mbvie").text() || "Views not available",
-          uploader: $(el).find(".mb-uploader a").text() || "Uploader not available",
-          url: new URL($(el).find(".mbtit a").attr("href"), "https://www.eporner.com").href || "Link not available",
-          thumbnail: $(el).find(".mbimg img").attr("src") || "Thumbnail not available",
-        }))
+        .map(function (index, el) {
+          return {
+            id: $(el).data("id") || "ID not available",
+            quality: $(el).find(".mvhdico span").text() || "Quality not available",
+            title: $(el).find(".mbtit a").text() || "Title not available",
+            duration: $(el).find(".mbtim").text() || "Duration not available",
+            rating: $(el).find(".mbrate").text() || "Rating not available",
+            views: $(el).find(".mbvie").text() || "Views not available",
+            uploader: $(el).find(".mb-uploader a").text() || "Uploader not available",
+            url: new URL($(el).find(".mbtit a").attr("href"), "https://www.eporner.com").href || "Link not available",
+            thumbnail: $(el).find(".mbimg img").attr("src") || "Thumbnail not available",
+          };
+        })
         .get();
     } catch (error) {
       console.error("Error fetching data:", error.message || error);
@@ -53,7 +55,7 @@ class Downloader {
         description: description,
         thumbnail: thumbnail,
         download: $(".dloaddivcol .download-h264 a")
-          .map((idx, downloadEl) => {
+          .map(function (idx, downloadEl) {
             const qualityMatch = $(downloadEl).text().match(/\d+p/),
               fileSizeMatch = $(downloadEl)
                 .text()

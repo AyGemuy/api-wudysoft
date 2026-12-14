@@ -10,23 +10,23 @@ class DrakorIndo {
     let rilis = [];
     let sinopsis = [];
     let result = [];
-    $(".mh-loop-thumb img").each((a, b) => {
+    $(".mh-loop-thumb img").each(function (a, b) {
       let x = $(b).attr("alt");
       title.push(x);
     });
-    $(".mh-loop-thumb img").each((a, b) => {
+    $(".mh-loop-thumb img").each(function (a, b) {
       let x = $(b).attr("src");
       image.push(x);
     });
-    $(".mh-loop-thumb a").each((a, b) => {
+    $(".mh-loop-thumb a").each(function (a, b) {
       let x = $(b).attr("href");
       link.push(x);
     });
-    $("span[class='mh-meta-date updated']").each((a, b) => {
+    $("span[class='mh-meta-date updated']").each(function (a, b) {
       let x = $(b).text().trim();
       rilis.push(x);
     });
-    $(".mh-excerpt p").each((a, b) => {
+    $(".mh-excerpt p").each(function (a, b) {
       let x = $(b).text().trim();
       sinopsis.push(x);
     });
@@ -50,23 +50,23 @@ class DrakorIndo {
     let rilis = [];
     let sinopsis = [];
     let result = [];
-    $(".mh-loop-thumb img").each((a, b) => {
+    $(".mh-loop-thumb img").each(function (a, b) {
       let x = $(b).attr("alt");
       title.push(x);
     });
-    $(".mh-loop-thumb img").each((a, b) => {
+    $(".mh-loop-thumb img").each(function (a, b) {
       let x = $(b).attr("src");
       image.push(x);
     });
-    $(".mh-loop-thumb a").each((a, b) => {
+    $(".mh-loop-thumb a").each(function (a, b) {
       let x = $(b).attr("href");
       link.push(x);
     });
-    $("span[class='mh-meta-date updated']").each((a, b) => {
+    $("span[class='mh-meta-date updated']").each(function (a, b) {
       let x = $(b).text().trim();
       rilis.push(x);
     });
-    $(".mh-excerpt p").each((a, b) => {
+    $(".mh-excerpt p").each(function (a, b) {
       let x = $(b).text().trim();
       sinopsis.push(x);
     });
@@ -93,12 +93,12 @@ class DrakorIndo {
       const synopsis = $('p strong:contains("Sinopsis Running Man")').next().text();
       const details = $('p strong:contains("Detail")').next().html();
       const downloadLinks = [];
-      $('p:contains("Episode")').each((i, elem) => {
+      $('p:contains("Episode")').each(function (i, elem) {
         const episode = $(elem).find("strong").text().trim();
         const links = [];
         $(elem)
           .find("a")
-          .each((i, link) => {
+          .each(function (i, link) {
             links.push({
               text: $(link).text(),
               href: $(link).attr("href"),

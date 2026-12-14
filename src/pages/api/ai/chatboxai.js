@@ -1,4 +1,4 @@
-const AiContinues = async (inputText, uid = "uid") => {
+async function AiContinues(inputText, uid = "uid") {
   const params = new URLSearchParams({
     q: inputText,
     uid: uid,
@@ -16,7 +16,7 @@ const AiContinues = async (inputText, uid = "uid") => {
     console.error("AI response fetch failed:", error);
     throw new Error("AI response fetch failed.");
   }
-};
+}
 export default {
   name: "chatboxai",
   aliases: [],

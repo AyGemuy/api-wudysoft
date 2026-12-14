@@ -27,13 +27,21 @@ class MovieBoxClient {
           obj = JSON.parse(obj);
         } catch (_) {}
       }
-      if (Array.isArray(obj)) return obj.map((item) => this._snk(item));
+      if (Array.isArray(obj))
+        return obj.map(
+          function (item) {
+            return this._snk(item);
+          }.bind(this)
+        );
       if (obj && obj.constructor === Object) {
-        return Object.keys(obj).reduce((acc, key) => {
-          const snakeKey = key.replace(/([A-Z])/g, "_$1").toLowerCase();
-          acc[snakeKey] = this._snk(obj[key]);
-          return acc;
-        }, {});
+        return Object.keys(obj).reduce(
+          function (acc, key) {
+            const snakeKey = key.replace(/([A-Z])/g, "_$1").toLowerCase();
+            acc[snakeKey] = this._snk(obj[key]);
+            return acc;
+          }.bind(this),
+          {}
+        );
       }
       return obj;
     } catch (err) {
@@ -293,7 +301,9 @@ class MovieBoxClient {
             ...headers,
           },
           timeout: this.timeout,
-          validateStatus: () => true,
+          validateStatus() {
+            return true;
+          },
         });
         console.log(`[Process] Status respon dari ${base}: ${response.status}`);
         const xUser = response.headers?.["x-user"];

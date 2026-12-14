@@ -22,7 +22,7 @@ class ImageToImageTech {
     };
     console.log("Proses: Klien HTTP untuk ImageToImage.tech telah diinisialisasi.");
   }
-  async _initializeSession() {
+  async _initSess() {
     console.log("Proses: Langkah 1 - Menginisialisasi sesi & mendapatkan CSRF token...");
     const response = await this.client.get("/api/auth/csrf");
     if (!response.data.csrfToken) {
@@ -30,9 +30,11 @@ class ImageToImageTech {
     }
     console.log("Proses: Sesi berhasil diinisialisasi.");
   }
-  _parseUploadUrlResponse(responseText) {
+  _prsUplUrlResp(responseText) {
     const lines = responseText.split("\n");
-    const jsonLine = lines.find((line) => line.startsWith("1:"));
+    const jsonLine = lines.find(function (line) {
+      return line.startsWith("1:");
+    });
     if (!jsonLine) {
       throw new Error("Tidak dapat menemukan baris JSON yang valid dalam respons URL unggah.");
     }
@@ -53,7 +55,7 @@ class ImageToImageTech {
         "next-action": "f5c9f94f5b370b337d1195b4e3e09f3fc73ce571",
       },
     });
-    const { url, key } = this._parseUploadUrlResponse(response.data);
+    const { url, key } = this._prsUplUrlResp(response.data);
     console.log("Proses: URL unggah berhasil didapatkan.");
     return {
       uploadUrl: url,
@@ -89,7 +91,7 @@ class ImageToImageTech {
     return response.data;
   }
   async generate({ imageUrl, prompt, options = {} }) {
-    await this._initializeSession();
+    await this._initSess();
     let imageBuffer;
     let contentType;
     if (Buffer.isBuffer(imageUrl)) {

@@ -89,16 +89,24 @@ class HiTube {
   }
   _snake(obj, tk, suf) {
     try {
-      if (Array.isArray(obj)) return obj.map((v) => this._snake(v, tk, suf));
+      if (Array.isArray(obj))
+        return obj.map(
+          function (v) {
+            return this._snake(v, tk, suf);
+          }.bind(this)
+        );
       if (obj !== null && obj.constructor === Object) {
-        return Object.keys(obj).reduce((res, k) => {
-          const sk = k
-            .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
-            .replace(/([A-Z])([A-Z][a-z])/g, "$1_$2")
-            .toLowerCase();
-          res[sk] = this._snake(obj[k], tk, suf);
-          return res;
-        }, {});
+        return Object.keys(obj).reduce(
+          function (res, k) {
+            const sk = k
+              .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+              .replace(/([A-Z])([A-Z][a-z])/g, "$1_$2")
+              .toLowerCase();
+            res[sk] = this._snake(obj[k], tk, suf);
+            return res;
+          }.bind(this),
+          {}
+        );
       }
       if (typeof obj === "string" && obj.startsWith("eyJ")) {
         return `${tk}${obj}${suf}`;

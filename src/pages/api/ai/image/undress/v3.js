@@ -77,7 +77,9 @@ class AiUndress {
     this.log(`Menunggu OTP masuk ke ${email} (max 60s)...`);
     let attempts = 0;
     while (attempts < 60) {
-      await new Promise((r) => setTimeout(r, 3e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 3e3);
+      });
       try {
         const {
           data: { data },
@@ -211,7 +213,9 @@ class AiUndress {
     };
     let attempts = 0;
     while (attempts < 60) {
-      await new Promise((r) => setTimeout(r, 3e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 3e3);
+      });
       try {
         const data = await this.request("workflow.getOrderTaskResult", payload);
         if (data?.status === "COMPLETED") {

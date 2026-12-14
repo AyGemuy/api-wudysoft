@@ -14,7 +14,9 @@ class WaterBot {
     const buf = crypto.randomBytes(12);
     return buf
       .toString("base64")
-      .replace(/[+/=]/g, (m) => (m === "+" ? "-" : m === "/" ? "_" : ""))
+      .replace(/[+/=]/g, function (m) {
+        return m === "+" ? "-" : m === "/" ? "_" : "";
+      })
       .substring(0, 22);
   }
   async chat({ prompt, ...rest }) {

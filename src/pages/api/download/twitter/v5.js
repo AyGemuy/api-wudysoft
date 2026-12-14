@@ -26,7 +26,7 @@ class XSaver {
         thumbnail: $(".video-thumbnail img").attr("src"),
         downloads: [],
       };
-      $(".video-card a.download-bttn").each((i, el) => {
+      $(".video-card a.download-bttn").each(function (i, el) {
         const rawLink = $(el).attr("href");
         let cleanLink = rawLink;
         if (rawLink.includes("force-save.php?url=")) {

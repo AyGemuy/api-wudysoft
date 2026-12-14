@@ -89,7 +89,9 @@ class NuQuran {
         code: code,
         result: result,
       };
-    const surah = result.find((s) => s.id === number);
+    const surah = result.find(function (s) {
+      return s.id === number;
+    });
     if (!surah)
       return {
         status: false,
@@ -116,7 +118,9 @@ class NuQuran {
         code: code,
         result: result,
       };
-    const surah = result.find((s) => s.name.toLowerCase() === name.toLowerCase());
+    const surah = result.find(function (s) {
+      return s.name.toLowerCase() === name.toLowerCase();
+    });
     if (!surah)
       return {
         status: false,
@@ -136,7 +140,9 @@ class NuQuran {
           message: "ID Qori tidak boleh kosong.",
         },
       };
-    const qori = this.qoriNya.find((q) => q.id === id);
+    const qori = this.qoriNya.find(function (q) {
+      return q.id === id;
+    });
     return qori
       ? {
           status: true,
@@ -160,7 +166,9 @@ class NuQuran {
           message: "Nama Qori tidak boleh kosong.",
         },
       };
-    const qori = this.qoriNya.find((q) => q.name.toLowerCase() === name.toLowerCase());
+    const qori = this.qoriNya.find(function (q) {
+      return q.name.toLowerCase() === name.toLowerCase();
+    });
     return qori
       ? {
           status: true,
@@ -223,7 +231,9 @@ export default {
   async execute({ req, res }) {
     try {
       const { action, ...params } = req.method === "GET" ? req.query : req.body;
-      const args = Object.values(params).map((p) => (isNaN(p) ? p : Number(p)));
+      const args = Object.values(params).map(function (p) {
+        return isNaN(p) ? p : Number(p);
+      });
       const nuQuran = new NuQuran();
       let response;
       switch (action) {

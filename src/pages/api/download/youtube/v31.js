@@ -25,14 +25,14 @@ class YouTubeDetail {
       });
       const $ = cheerio.load(response.data);
       const videoDetails = $(".videoDetail")
-        .map((_, el) => {
+        .map(function (_, el) {
           const rawDuration =
             $(".duration label", el)
               .text()
               .replace(/Duration:/i, "")
               .trim() || "00:00";
           const options = [];
-          $("table.list tr:not(.mobile-header)").each((i, row) => {
+          $("table.list tr:not(.mobile-header)").each(function (i, row) {
             const type = $(row).find("td").eq(0).text().trim();
             const size = $(row).find("td").eq(1).text().trim();
             const downloadLink = $(row)

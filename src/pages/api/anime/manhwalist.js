@@ -35,10 +35,17 @@ class Manhwalist {
   }
   _snakeKeys(obj) {
     if (!obj || typeof obj !== "object") return obj;
-    if (Array.isArray(obj)) return obj.map((v) => this._snakeKeys(v));
+    if (Array.isArray(obj))
+      return obj.map(
+        function (v) {
+          return this._snakeKeys(v);
+        }.bind(this)
+      );
     const newObj = {};
     for (const [key, val] of Object.entries(obj)) {
-      const snake = key.replace(/[A-Z]/g, (m) => `_${m.toLowerCase()}`);
+      const snake = key.replace(/[A-Z]/g, function (m) {
+        return `_${m.toLowerCase()}`;
+      });
       newObj[snake] = this._snakeKeys(val);
     }
     return newObj;
@@ -130,114 +137,130 @@ class Manhwalist {
       const $ = cheerio.load(html);
       const popular = $(".popconslide .bs")
         .get()
-        .map((el) => {
-          const card = this._parseCard($, el);
-          return card.title ? card : null;
-        })
+        .map(
+          function (el) {
+            const card = this._parseCard($, el);
+            return card.title ? card : null;
+          }.bind(this)
+        )
         .filter(Boolean);
       const updates = $(".listupd .utao")
         .get()
-        .map((el) => {
-          const $utao = $(el);
-          const title = $utao.find(".luf h4").text().trim();
-          const link = $utao.find(".luf a.series").attr("href");
-          const icon = $utao.find(".imgu img").attr("src") || null;
-          const type = $utao.find(".luf ul").attr("class") || null;
-          const chapters = $utao
-            .find(".luf ul li")
-            .get()
-            .map((li) => {
-              const $li = $(li);
-              const chLink = $li.find("a").attr("href");
-              const chText = $li.find("a").text().trim();
-              const chDate = $li.find("span").text().trim();
-              return {
-                chapter: chText,
-                url: chLink ? (chLink.startsWith("http") ? chLink : this.baseURL + chLink) : null,
-                date: chDate,
-              };
-            });
-          let slug = null;
-          if (link) {
-            const parts = link.split("/").filter(Boolean);
-            slug = parts.pop();
-          }
-          return {
-            title: title,
-            slug: slug,
-            url: link ? (link.startsWith("http") ? link : this.baseURL + link) : null,
-            icon: icon ? (icon.startsWith("http") ? icon : this.baseURL + icon) : null,
-            type: type,
-            chapters: chapters,
-          };
-        })
+        .map(
+          function (el) {
+            const $utao = $(el);
+            const title = $utao.find(".luf h4").text().trim();
+            const link = $utao.find(".luf a.series").attr("href");
+            const icon = $utao.find(".imgu img").attr("src") || null;
+            const type = $utao.find(".luf ul").attr("class") || null;
+            const chapters = $utao
+              .find(".luf ul li")
+              .get()
+              .map(
+                function (li) {
+                  const $li = $(li);
+                  const chLink = $li.find("a").attr("href");
+                  const chText = $li.find("a").text().trim();
+                  const chDate = $li.find("span").text().trim();
+                  return {
+                    chapter: chText,
+                    url: chLink ? (chLink.startsWith("http") ? chLink : this.baseURL + chLink) : null,
+                    date: chDate,
+                  };
+                }.bind(this)
+              );
+            let slug = null;
+            if (link) {
+              const parts = link.split("/").filter(Boolean);
+              slug = parts.pop();
+            }
+            return {
+              title: title,
+              slug: slug,
+              url: link ? (link.startsWith("http") ? link : this.baseURL + link) : null,
+              icon: icon ? (icon.startsWith("http") ? icon : this.baseURL + icon) : null,
+              type: type,
+              chapters: chapters,
+            };
+          }.bind(this)
+        )
         .filter(Boolean);
       let recommendations = [];
       if (!tab) {
-        $(".series-gen .tab-pane").each((_, pane) => {
-          const $pane = $(pane);
-          const tabId = $pane.attr("id");
-          const items = $pane
-            .find(".bs")
-            .get()
-            .map((el) => {
-              const card = this._parseCard($, el);
-              return card.title
-                ? {
-                    ...card,
-                    tab: tabId,
-                  }
-                : null;
-            })
-            .filter(Boolean);
-          recommendations = [...recommendations, ...items];
-        });
+        $(".series-gen .tab-pane").each(
+          function (_, pane) {
+            const $pane = $(pane);
+            const tabId = $pane.attr("id");
+            const items = $pane
+              .find(".bs")
+              .get()
+              .map(
+                function (el) {
+                  const card = this._parseCard($, el);
+                  return card.title
+                    ? {
+                        ...card,
+                        tab: tabId,
+                      }
+                    : null;
+                }.bind(this)
+              )
+              .filter(Boolean);
+            recommendations = [...recommendations, ...items];
+          }.bind(this)
+        );
       } else {
         const $pane = $(`#${tab}`);
         if ($pane.length) {
           recommendations = $pane
             .find(".bs")
             .get()
-            .map((el) => {
-              const card = this._parseCard($, el);
-              return card.title
-                ? {
-                    ...card,
-                    tab: tab,
-                  }
-                : null;
-            })
+            .map(
+              function (el) {
+                const card = this._parseCard($, el);
+                return card.title
+                  ? {
+                      ...card,
+                      tab: tab,
+                    }
+                  : null;
+              }.bind(this)
+            )
             .filter(Boolean);
         }
       }
       const sidebarPopular = $(".serieslist.pop ul li")
         .get()
-        .map((li) => {
-          const $li = $(li);
-          const title = $li.find(".leftseries h2 a").text().trim();
-          const link = $li.find(".leftseries h2 a").attr("href");
-          const icon = $li.find(".imgseries img").attr("src") || null;
-          const rating = this._parseRating($li);
-          const genres = $li
-            .find(".leftseries span a")
-            .get()
-            .map((a) => $(a).text().trim())
-            .filter(Boolean);
-          let slug = null;
-          if (link) {
-            const parts = link.split("/").filter(Boolean);
-            slug = parts.pop();
-          }
-          return {
-            title: title,
-            slug: slug,
-            url: link ? (link.startsWith("http") ? link : this.baseURL + link) : null,
-            icon: icon ? (icon.startsWith("http") ? icon : this.baseURL + icon) : null,
-            rating: rating.value,
-            rating_percent: rating.percent,
-            genres: genres,
-          };
-        });
+        .map(
+          function (li) {
+            const $li = $(li);
+            const title = $li.find(".leftseries h2 a").text().trim();
+            const link = $li.find(".leftseries h2 a").attr("href");
+            const icon = $li.find(".imgseries img").attr("src") || null;
+            const rating = this._parseRating($li);
+            const genres = $li
+              .find(".leftseries span a")
+              .get()
+              .map(function (a) {
+                return $(a).text().trim();
+              })
+              .filter(Boolean);
+            let slug = null;
+            if (link) {
+              const parts = link.split("/").filter(Boolean);
+              slug = parts.pop();
+            }
+            return {
+              title: title,
+              slug: slug,
+              url: link ? (link.startsWith("http") ? link : this.baseURL + link) : null,
+              icon: icon ? (icon.startsWith("http") ? icon : this.baseURL + icon) : null,
+              rating: rating.value,
+              rating_percent: rating.percent,
+              genres: genres,
+            };
+          }.bind(this)
+        );
       const result = {
         popular: popular,
         updates: updates,
@@ -295,24 +318,28 @@ class Manhwalist {
       const $ = cheerio.load(html);
       const products = $(".listupd .bs")
         .get()
-        .map((el) => {
-          const card = this._parseCard($, el);
-          return card.title ? card : null;
-        })
+        .map(
+          function (el) {
+            const card = this._parseCard($, el);
+            return card.title ? card : null;
+          }.bind(this)
+        )
         .filter(Boolean);
       const paginationLinks = $(".pagination a.page-numbers, .pagination .page-numbers.current")
         .get()
-        .map((el) => {
-          const $el = $(el);
-          const text = $el.text().trim();
-          const href = $el.attr("href");
-          const isCurrent = $el.hasClass("current");
-          return {
-            label: text,
-            url: href ? (href.startsWith("http") ? href : this.baseURL + href) : null,
-            current: isCurrent,
-          };
-        });
+        .map(
+          function (el) {
+            const $el = $(el);
+            const text = $el.text().trim();
+            const href = $el.attr("href");
+            const isCurrent = $el.hasClass("current");
+            return {
+              label: text,
+              url: href ? (href.startsWith("http") ? href : this.baseURL + href) : null,
+              current: isCurrent,
+            };
+          }.bind(this)
+        );
       const nextPage = $(".pagination .next").attr("href") ? page + 1 : null;
       const result = {
         products: products,
@@ -385,83 +412,99 @@ class Manhwalist {
           .replace(/Followed by\s*/, "") || null;
       const genres = $(".mgen a")
         .get()
-        .map((a) => $(a).text().trim())
+        .map(function (a) {
+          return $(a).text().trim();
+        })
         .filter(Boolean);
       const rating = this._parseRating($(".rating-prc, .rating"));
       const chapters = $("#chapterlist ul li")
         .get()
-        .map((el) => {
-          const $li = $(el);
-          const link = $li.find("a").attr("href");
-          const rawNum = $li.attr("data-num") || $li.data("num");
-          const chapText = $li.find(".chapternum").text().trim();
-          const number = rawNum
-            ? parseFloat(rawNum)
-            : chapText.replace(/Chapter\s*/i, "")
-              ? parseFloat(chapText.replace(/Chapter\s*/i, ""))
-              : null;
-          const date = $li.find(".chapterdate").text().trim() || null;
-          let chSlug = null;
-          if (link) {
-            const parts = link.split("/").filter(Boolean);
-            chSlug = parts.pop();
-          }
-          return {
-            number: number,
-            title: chapText || null,
-            slug: chSlug,
-            url: link ? (link.startsWith("http") ? link : this.baseURL + link) : null,
-            date: date,
-          };
-        })
-        .filter((ch) => ch.number !== null);
+        .map(
+          function (el) {
+            const $li = $(el);
+            const link = $li.find("a").attr("href");
+            const rawNum = $li.attr("data-num") || $li.data("num");
+            const chapText = $li.find(".chapternum").text().trim();
+            const number = rawNum
+              ? parseFloat(rawNum)
+              : chapText.replace(/Chapter\s*/i, "")
+                ? parseFloat(chapText.replace(/Chapter\s*/i, ""))
+                : null;
+            const date = $li.find(".chapterdate").text().trim() || null;
+            let chSlug = null;
+            if (link) {
+              const parts = link.split("/").filter(Boolean);
+              chSlug = parts.pop();
+            }
+            return {
+              number: number,
+              title: chapText || null,
+              slug: chSlug,
+              url: link ? (link.startsWith("http") ? link : this.baseURL + link) : null,
+              date: date,
+            };
+          }.bind(this)
+        )
+        .filter(function (ch) {
+          return ch.number !== null;
+        });
       const firstChapter = chapters.length ? chapters[chapters.length - 1] : null;
       const lastChapter = chapters.length ? chapters[0] : null;
       const related = $(".listupd .bs")
         .get()
-        .map((el) => {
-          const card = this._parseCard($, el);
-          return card.title ? card : null;
-        })
+        .map(
+          function (el) {
+            const card = this._parseCard($, el);
+            return card.title ? card : null;
+          }.bind(this)
+        )
         .filter(Boolean);
       const sidebarPopular = $(".serieslist.pop ul li")
         .get()
-        .map((li) => {
-          const $li = $(li);
-          const titlePop = $li.find(".leftseries h2 a").text().trim();
-          const linkPop = $li.find(".leftseries h2 a").attr("href");
-          const iconPop = $li.find(".imgseries img").attr("src") || null;
-          const ratingPop = this._parseRating($li);
-          const genresPop = $li
-            .find(".leftseries span a")
-            .get()
-            .map((a) => $(a).text().trim())
-            .filter(Boolean);
-          let slugPop = null;
-          if (linkPop) {
-            const parts = linkPop.split("/").filter(Boolean);
-            slugPop = parts.pop();
-          }
-          return {
-            title: titlePop,
-            slug: slugPop,
-            url: linkPop ? (linkPop.startsWith("http") ? linkPop : this.baseURL + linkPop) : null,
-            icon: iconPop ? (iconPop.startsWith("http") ? iconPop : this.baseURL + iconPop) : null,
-            rating: ratingPop.value,
-            rating_percent: ratingPop.percent,
-            genres: genresPop,
-          };
-        });
+        .map(
+          function (li) {
+            const $li = $(li);
+            const titlePop = $li.find(".leftseries h2 a").text().trim();
+            const linkPop = $li.find(".leftseries h2 a").attr("href");
+            const iconPop = $li.find(".imgseries img").attr("src") || null;
+            const ratingPop = this._parseRating($li);
+            const genresPop = $li
+              .find(".leftseries span a")
+              .get()
+              .map(function (a) {
+                return $(a).text().trim();
+              })
+              .filter(Boolean);
+            let slugPop = null;
+            if (linkPop) {
+              const parts = linkPop.split("/").filter(Boolean);
+              slugPop = parts.pop();
+            }
+            return {
+              title: titlePop,
+              slug: slugPop,
+              url: linkPop ? (linkPop.startsWith("http") ? linkPop : this.baseURL + linkPop) : null,
+              icon: iconPop ? (iconPop.startsWith("http") ? iconPop : this.baseURL + iconPop) : null,
+              rating: ratingPop.value,
+              rating_percent: ratingPop.percent,
+              genres: genresPop,
+            };
+          }.bind(this)
+        );
       const breadcrumb = $(".ts-breadcrumb a")
         .get()
-        .map((a) => ({
-          name: $(a).text().trim(),
-          url: $(a).attr("href")
-            ? $(a).attr("href").startsWith("http")
-              ? $(a).attr("href")
-              : this.baseURL + $(a).attr("href")
-            : null,
-        }));
+        .map(
+          function (a) {
+            return {
+              name: $(a).text().trim(),
+              url: $(a).attr("href")
+                ? $(a).attr("href").startsWith("http")
+                  ? $(a).attr("href")
+                  : this.baseURL + $(a).attr("href")
+                : null,
+            };
+          }.bind(this)
+        );
       const result = {
         title: title,
         alternative: alternative,
@@ -530,7 +573,7 @@ class Manhwalist {
       let images = [];
       let mangaPostId = null;
       let currentChapterId = null;
-      $("script").each((_, script) => {
+      $("script").each(function (_, script) {
         const content = $(script).html() || "";
         if (content.includes("ts_reader.run")) {
           try {
@@ -555,7 +598,7 @@ class Manhwalist {
       if (images.length === 0) {
         images = $("#readerarea img.ts-main-image, #readerarea img")
           .get()
-          .map((el) => {
+          .map(function (el) {
             return $(el).attr("src") || $(el).attr("data-src");
           })
           .filter(Boolean);
@@ -602,19 +645,23 @@ class Manhwalist {
             const $ajax = cheerio.load(ajaxHtml);
             chapterOptions = $ajax("option")
               .get()
-              .map((el) => {
-                const $opt = $ajax(el);
-                const value = $opt.val();
-                const label = $opt.text().trim();
-                const chId = $opt.attr("data-id") || null;
-                return {
-                  chapter_id: chId ? parseInt(chId) : null,
-                  label: label,
-                  url: value && value !== "" ? (value.startsWith("http") ? value : this.baseURL + value) : null,
-                  selected: chId === currentChapterId,
-                };
-              })
-              .filter((opt) => opt.url !== null);
+              .map(
+                function (el) {
+                  const $opt = $ajax(el);
+                  const value = $opt.val();
+                  const label = $opt.text().trim();
+                  const chId = $opt.attr("data-id") || null;
+                  return {
+                    chapter_id: chId ? parseInt(chId) : null,
+                    label: label,
+                    url: value && value !== "" ? (value.startsWith("http") ? value : this.baseURL + value) : null,
+                    selected: chId === currentChapterId,
+                  };
+                }.bind(this)
+              )
+              .filter(function (opt) {
+                return opt.url !== null;
+              });
           }
         } catch (e) {
           console.error("[chapter] Gagal mengambil chapters via AJAX:", e.message);
@@ -623,18 +670,22 @@ class Manhwalist {
       if (chapterOptions.length === 0) {
         chapterOptions = $("#chapter option")
           .get()
-          .map((el) => {
-            const $opt = $(el);
-            const value = $opt.val();
-            const label = $opt.text().trim();
-            return {
-              chapter_id: null,
-              label: label,
-              url: value && value !== "" ? (value.startsWith("http") ? value : this.baseURL + value) : null,
-              selected: $opt.prop("selected") || false,
-            };
-          })
-          .filter((opt) => opt.url !== null);
+          .map(
+            function (el) {
+              const $opt = $(el);
+              const value = $opt.val();
+              const label = $opt.text().trim();
+              return {
+                chapter_id: null,
+                label: label,
+                url: value && value !== "" ? (value.startsWith("http") ? value : this.baseURL + value) : null,
+                selected: $opt.prop("selected") || false,
+              };
+            }.bind(this)
+          )
+          .filter(function (opt) {
+            return opt.url !== null;
+          });
       }
       const prevLink = $(".ch-prev-btn").attr("href") || null;
       const nextLink = $(".ch-next-btn").attr("href") || null;
@@ -642,17 +693,19 @@ class Manhwalist {
       const seriesTitle = $(".allc a").text().trim() || null;
       const breadcrumb = $(".ts-breadcrumb a")
         .get()
-        .map((el) => {
-          const $a = $(el);
-          return {
-            name: $a.text().trim(),
-            url: $a.attr("href")
-              ? $a.attr("href").startsWith("http")
-                ? $a.attr("href")
-                : this.baseURL + $a.attr("href")
-              : null,
-          };
-        });
+        .map(
+          function (el) {
+            const $a = $(el);
+            return {
+              name: $a.text().trim(),
+              url: $a.attr("href")
+                ? $a.attr("href").startsWith("http")
+                  ? $a.attr("href")
+                  : this.baseURL + $a.attr("href")
+                : null,
+            };
+          }.bind(this)
+        );
       const result = {
         title: title,
         manga_id: mangaPostId ? parseInt(mangaPostId) : null,

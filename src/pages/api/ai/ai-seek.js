@@ -153,7 +153,10 @@ class AiSeek {
       }
       const req_model = rest?.model || "openai/gpt-5-mini";
       const models_res = await this.mdl(active_tok);
-      const valid_models = models_res?.result?.map((m) => m?.id) || [];
+      const valid_models =
+        models_res?.result?.map(function (m) {
+          return m?.id;
+        }) || [];
       let model_name = req_model;
       if (valid_models.length > 0 && !valid_models.includes(req_model)) {
         console.log(`[LOG] Model [${req_model}] invalid! Fallback to [${valid_models[0]}]`);
@@ -184,8 +187,8 @@ class AiSeek {
       });
       const chunks = [];
       let full_res = "";
-      await new Promise((resolve, reject) => {
-        res.data.on("data", (chunk) => {
+      await new Promise(function (resolve, reject) {
+        res.data.on("data", function (chunk) {
           const lines = chunk.toString().split("\n");
           for (const line of lines) {
             if (line.startsWith("data: ")) {

@@ -7,7 +7,7 @@ async function searchApkhome(query) {
     const $ = cheerio.load(html);
     const elements = $("li > dl > a");
     return elements
-      .map((index, element) => {
+      .map(function (index, element) {
         const anchorElement = $(element);
         return {
           href: anchorElement.attr("href"),

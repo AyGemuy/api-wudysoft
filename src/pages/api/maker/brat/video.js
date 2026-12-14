@@ -22,7 +22,11 @@ class BratService {
     });
   }
   async fetchData(url, responseType = "json", headers = {}) {
-    const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    function delay(ms) {
+      return new Promise(function (resolve) {
+        return setTimeout(resolve, ms);
+      });
+    }
     let response;
     while (true) {
       try {
@@ -58,9 +62,9 @@ class BratService {
   }
   async processInput(input) {
     try {
-      const urls = input
-        .split(" ")
-        .map((word) => `https://${cfg.DOMAIN_URL}/api/maker/brat/v1?text=${encodeURIComponent(word)}`);
+      const urls = input.split(" ").map(function (word) {
+        return `https://${cfg.DOMAIN_URL}/api/maker/brat/v1?text=${encodeURIComponent(word)}`;
+      });
       const { data } = await this.client.post(
         `https://${cfg.DOMAIN_URL}/api/tools/onlineconvert`,
         {

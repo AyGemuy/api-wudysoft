@@ -157,7 +157,9 @@ class PixaryClient {
       console.log("[Pixary] Menunggu OTP dikirim...");
       let otp = null;
       for (let i = 0; i < 30; i++) {
-        await new Promise((resolve) => setTimeout(resolve, 3e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 3e3);
+        });
         const check = await axios.get(`https://${cf.DOMAIN_URL}/api/mails/v9?action=message&email=${email}`);
         const messages = check?.data?.data || [];
         if (messages.length > 0) {
@@ -720,7 +722,9 @@ export default {
       generate: ["mode"],
       status: ["mode"],
     };
-    const missing = (requiredMap[action] || []).filter((k) => !rest[k]);
+    const missing = (requiredMap[action] || []).filter(function (k) {
+      return !rest[k];
+    });
     if (missing.length > 0) {
       return res.status(400).json({
         status: false,

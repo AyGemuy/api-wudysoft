@@ -1,5 +1,5 @@
 import * as cheerio from "cheerio";
-const getHentaiList = async () => {
+async function getHentaiList() {
   try {
     const page = Math.floor(1153 * Math.random());
     const response = await fetch(`https://sfmcompile.club/page/${page}`);
@@ -23,7 +23,7 @@ const getHentaiList = async () => {
     console.error("Error fetching hentai list:", error);
     throw new Error("Terjadi kesalahan saat mengambil daftar video hentai dari sfmcompile.club.");
   }
-};
+}
 export default {
   name: "image-hentai",
   aliases: [],

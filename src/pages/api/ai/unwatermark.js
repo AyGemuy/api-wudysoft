@@ -264,15 +264,21 @@ class UnwatermarkAI {
         }
         if (status === 0 || code === 3e5) {
           console.log(`[poll] Processing... waiting ${delay}ms`);
-          await new Promise((r) => setTimeout(r, delay));
+          await new Promise(function (r) {
+            return setTimeout(r, delay);
+          });
           continue;
         }
         console.log(`[poll] Unknown status=${status}, code=${code}, waiting...`);
-        await new Promise((r) => setTimeout(r, delay));
+        await new Promise(function (r) {
+          return setTimeout(r, delay);
+        });
       } catch (err) {
         if (i === maxAttempts - 1) throw err;
         console.log("[poll] Retry on error...");
-        await new Promise((r) => setTimeout(r, delay));
+        await new Promise(function (r) {
+          return setTimeout(r, delay);
+        });
       }
     }
     throw new Error("Polling timeout");

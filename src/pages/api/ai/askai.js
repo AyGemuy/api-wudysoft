@@ -88,26 +88,37 @@ class AskAI {
     }
   }
   connect() {
-    return new Promise((resolve, reject) => {
-      if (this.ws?.readyState === WebSocket.OPEN) return resolve(this.ws);
-      this.log(`Connecting to ${CONFIG.URL}...`);
-      this.ws = new WebSocket(CONFIG.URL, {
-        headers: CONFIG.HEADERS,
-      });
-      this.ws.on("open", () => {
-        this.isConnected = true;
-        this.log("WebSocket Connected");
-        resolve(this.ws);
-      });
-      this.ws.on("error", (err) => {
-        this.log(`WS Error: ${err?.message}`, "ERR");
-        reject(err);
-      });
-      this.ws.on("close", () => {
-        this.isConnected = false;
-        this.log("WebSocket Closed");
-      });
-    });
+    return new Promise(
+      function (resolve, reject) {
+        if (this.ws?.readyState === WebSocket.OPEN) return resolve(this.ws);
+        this.log(`Connecting to ${CONFIG.URL}...`);
+        this.ws = new WebSocket(CONFIG.URL, {
+          headers: CONFIG.HEADERS,
+        });
+        this.ws.on(
+          "open",
+          function () {
+            this.isConnected = true;
+            this.log("WebSocket Connected");
+            resolve(this.ws);
+          }.bind(this)
+        );
+        this.ws.on(
+          "error",
+          function (err) {
+            this.log(`WS Error: ${err?.message}`, "ERR");
+            reject(err);
+          }.bind(this)
+        );
+        this.ws.on(
+          "close",
+          function () {
+            this.isConnected = false;
+            this.log("WebSocket Closed");
+          }.bind(this)
+        );
+      }.bind(this)
+    );
   }
   async chat({ model = "gpt-4o-mini", prompt, image, messages, ...rest }) {
     const hasInput = prompt || image || (messages && messages.length > 0);
@@ -123,72 +134,74 @@ class AskAI {
     }
     try {
       await this.connect();
-      return new Promise((resolve, reject) => {
-        const iv = crypto.randomBytes(16).toString("base64");
-        const user = rest.user || this.uuid();
-        const dataPayload = {
-          user: user,
-          messages: msgList,
-          model: model,
-          version: rest.version || "0.0.9",
-          locale: rest.locale || "id",
-          iv: iv,
-        };
-        const sign = this.enc(JSON.stringify(dataPayload), iv);
-        const finalMessage = {
-          data: dataPayload,
-          sign: sign,
-        };
-        this.log(`Sending Payload (Model: ${model})...`);
-        this.ws.send(JSON.stringify(finalMessage));
-        let resultText = "";
-        let resultImage = null;
-        let metaInfo = {
-          predicts: null,
-          model: model,
-        };
-        const handleMsg = async (data) => {
-          try {
-            const parsed = JSON.parse(data.toString());
-            const status = parsed?.status;
-            if (status === "active") {
-              if (parsed.message) {
-                process.stdout.write(parsed.message);
-                resultText += parsed.message;
+      return new Promise(
+        function (resolve, reject) {
+          const iv = crypto.randomBytes(16).toString("base64");
+          const user = rest.user || this.uuid();
+          const dataPayload = {
+            user: user,
+            messages: msgList,
+            model: model,
+            version: rest.version || "0.0.9",
+            locale: rest.locale || "id",
+            iv: iv,
+          };
+          const sign = this.enc(JSON.stringify(dataPayload), iv);
+          const finalMessage = {
+            data: dataPayload,
+            sign: sign,
+          };
+          this.log(`Sending Payload (Model: ${model})...`);
+          this.ws.send(JSON.stringify(finalMessage));
+          let resultText = "";
+          let resultImage = null;
+          let metaInfo = {
+            predicts: null,
+            model: model,
+          };
+          const handleMsg = async function (data) {
+            try {
+              const parsed = JSON.parse(data.toString());
+              const status = parsed?.status;
+              if (status === "active") {
+                if (parsed.message) {
+                  process.stdout.write(parsed.message);
+                  resultText += parsed.message;
+                }
+                if (parsed.image) {
+                  this.log(`Receiving Image Data...`);
+                  resultImage = parsed.image;
+                }
+                if (parsed.predict) {
+                  try {
+                    const pred = typeof parsed.predict === "string" ? JSON.parse(parsed.predict) : parsed.predict;
+                    metaInfo.predicts = pred?.predicts || pred;
+                    console.log();
+                    this.log(`Prediction: ${JSON.stringify(metaInfo.predicts)}`);
+                  } catch (e) {}
+                }
+              } else if (status === "close") {
+                this.log("Session finished.");
+                this.ws.off("message", handleMsg);
+                let finalResult = resultImage || resultText;
+                const type = resultImage ? "image" : "text";
+                if (type === "image" && resultImage) {
+                  const uploadData = await this._upload(resultImage);
+                  if (uploadData) finalResult = uploadData;
+                }
+                resolve({
+                  result: finalResult,
+                  type: type,
+                  info: metaInfo,
+                });
               }
-              if (parsed.image) {
-                this.log(`Receiving Image Data...`);
-                resultImage = parsed.image;
-              }
-              if (parsed.predict) {
-                try {
-                  const pred = typeof parsed.predict === "string" ? JSON.parse(parsed.predict) : parsed.predict;
-                  metaInfo.predicts = pred?.predicts || pred;
-                  console.log();
-                  this.log(`Prediction: ${JSON.stringify(metaInfo.predicts)}`);
-                } catch (e) {}
-              }
-            } else if (status === "close") {
-              this.log("Session finished.");
-              this.ws.off("message", handleMsg);
-              let finalResult = resultImage || resultText;
-              const type = resultImage ? "image" : "text";
-              if (type === "image" && resultImage) {
-                const uploadData = await this._upload(resultImage);
-                if (uploadData) finalResult = uploadData;
-              }
-              resolve({
-                result: finalResult,
-                type: type,
-                info: metaInfo,
-              });
+            } catch (err) {
+              this.log(`Parse Error: ${err.message}`, "ERR");
             }
-          } catch (err) {
-            this.log(`Parse Error: ${err.message}`, "ERR");
-          }
-        };
-        this.ws.on("message", handleMsg);
-      });
+          }.bind(this);
+          this.ws.on("message", handleMsg);
+        }.bind(this)
+      );
     } catch (e) {
       this.log(`Generate Error: ${e.message}`, "ERR");
       throw e;

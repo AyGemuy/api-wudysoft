@@ -24,25 +24,31 @@ class FlowVideo {
       },
     });
     this.client.interceptors.response.use(
-      (res) => {
+      function (res) {
         try {
-          (res.headers["set-cookie"] || []).forEach((c) => {
-            const raw = c.split(";")[0] || "";
-            const eq = raw.indexOf("=");
-            if (eq !== -1) this.cookies[raw.substring(0, eq).trim()] = raw.substring(eq + 1).trim();
-          });
+          (res.headers["set-cookie"] || []).forEach(
+            function (c) {
+              const raw = c.split(";")[0] || "";
+              const eq = raw.indexOf("=");
+              if (eq !== -1) this.cookies[raw.substring(0, eq).trim()] = raw.substring(eq + 1).trim();
+            }.bind(this)
+          );
         } catch (e) {
           console.log("[Error] Cookie interceptor:", e.message);
         }
         return res;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
     this.client.interceptors.request.use(
-      (config) => {
+      function (config) {
         try {
           const cookieStr = Object.entries(this.cookies)
-            .map(([k, v]) => `${k}=${v}`)
+            .map(function ([k, v]) {
+              return `${k}=${v}`;
+            })
             .join("; ");
           if (cookieStr) config.headers["cookie"] = cookieStr;
           if (this.csrf) config.headers["x-csrf-token"] = this.csrf;
@@ -50,8 +56,10 @@ class FlowVideo {
           console.log("[Error] Request interceptor:", e.message);
         }
         return config;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
   }
   _gfp() {
@@ -127,9 +135,13 @@ class FlowVideo {
     try {
       const $ = cheerio.load(html);
       return $("meta")
-        .map((_, el) => ($(el).attr("name") === "csrf-token" ? $(el).attr("content") : null))
+        .map(function (_, el) {
+          return $(el).attr("name") === "csrf-token" ? $(el).attr("content") : null;
+        })
         .get()
-        .find((v) => v);
+        .find(function (v) {
+          return v;
+        });
     } catch (e) {
       console.log("[Error] Ext CSRF:", e.message);
       return null;

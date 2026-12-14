@@ -139,7 +139,9 @@ class AxiosLoras {
   }
   findLoraByName(name) {
     console.log(`Proses: Mencari LoRA dengan nama "${name}"...`);
-    return this.models.find((m) => m.name.toLowerCase() === name.toLowerCase());
+    return this.models.find(function (m) {
+      return m.name.toLowerCase() === name.toLowerCase();
+    });
   }
   async generate({ prompt, lora, seed, ...rest }) {
     if (!prompt || !lora) {
@@ -153,7 +155,11 @@ class AxiosLoras {
     const loraDetails = this.findLoraByName(lora);
     if (!loraDetails) {
       console.error(`Proses: Gagal! LoRA dengan nama "${lora}" tidak ditemukan.`);
-      const availableLoras = this.models.map((m) => m.name).join(", ");
+      const availableLoras = this.models
+        .map(function (m) {
+          return m.name;
+        })
+        .join(", ");
       return {
         success: false,
         error: `LoRA "${lora}" tidak ditemukan. Pilihan yang tersedia: ${availableLoras}`,

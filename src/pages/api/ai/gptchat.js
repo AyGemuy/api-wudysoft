@@ -45,17 +45,19 @@ class GptChat {
     }
   }
   _sse(stream) {
-    return new Promise((resolve, reject) => {
+    return new Promise(function (resolve, reject) {
       try {
         let raw = "";
         const chunks = [];
         let info = {};
-        stream.on("data", (chunk) => {
+        stream.on("data", function (chunk) {
           raw += chunk.toString();
         });
-        stream.on("end", () => {
+        stream.on("end", function () {
           try {
-            const lines = raw.split("\n").filter((line) => line.startsWith("data:"));
+            const lines = raw.split("\n").filter(function (line) {
+              return line.startsWith("data:");
+            });
             if (lines.length === 0) throw new Error("No SSE data received");
             let fullText = "";
             for (const line of lines) {

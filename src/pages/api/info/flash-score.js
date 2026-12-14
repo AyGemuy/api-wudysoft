@@ -83,20 +83,22 @@ class SportsDataFetcher {
     const obj = {};
     if (!sectionString) return obj;
     const keyValuePairs = sectionString.split("¬");
-    keyValuePairs.forEach((pair) => {
-      const parts = pair.split("÷");
-      const originalKey = parts[0].trim();
-      let value = parts.length > 1 ? parts.slice(1).join("÷").trim() : "";
-      if (originalKey) {
-        if ((value.startsWith("{") && value.endsWith("}")) || (value.startsWith("[") && value.endsWith("]"))) {
-          try {
-            value = JSON.parse(value);
-          } catch (e) {}
+    keyValuePairs.forEach(
+      function (pair) {
+        const parts = pair.split("÷");
+        const originalKey = parts[0].trim();
+        let value = parts.length > 1 ? parts.slice(1).join("÷").trim() : "";
+        if (originalKey) {
+          if ((value.startsWith("{") && value.endsWith("}")) || (value.startsWith("[") && value.endsWith("]"))) {
+            try {
+              value = JSON.parse(value);
+            } catch (e) {}
+          }
+          const finalKey = this.keyMappings[originalKey] || originalKey;
+          obj[finalKey] = value;
         }
-        const finalKey = this.keyMappings[originalKey] || originalKey;
-        obj[finalKey] = value;
-      }
-    });
+      }.bind(this)
+    );
     return obj;
   }
   parseFlashscoreData(dataString) {
@@ -104,25 +106,29 @@ class SportsDataFetcher {
       sport_info: {},
       leagues: [],
     };
-    const blocks = dataString.split("~").filter((block) => block);
-    let currentLeague = null;
-    blocks.forEach((block) => {
-      if (block.startsWith("SA÷")) {
-        Object.assign(result.sport_info, this.parseSection(block));
-      } else if (block.startsWith("ZA÷")) {
-        currentLeague = {
-          info: {},
-          matches: [],
-        };
-        Object.assign(currentLeague.info, this.parseSection(block));
-        result.leagues.push(currentLeague);
-      } else if (block.startsWith("AA÷")) {
-        if (currentLeague) {
-          const match = this.parseSection(block);
-          currentLeague.matches.push(match);
-        }
-      }
+    const blocks = dataString.split("~").filter(function (block) {
+      return block;
     });
+    let currentLeague = null;
+    blocks.forEach(
+      function (block) {
+        if (block.startsWith("SA÷")) {
+          Object.assign(result.sport_info, this.parseSection(block));
+        } else if (block.startsWith("ZA÷")) {
+          currentLeague = {
+            info: {},
+            matches: [],
+          };
+          Object.assign(currentLeague.info, this.parseSection(block));
+          result.leagues.push(currentLeague);
+        } else if (block.startsWith("AA÷")) {
+          if (currentLeague) {
+            const match = this.parseSection(block);
+            currentLeague.matches.push(match);
+          }
+        }
+      }.bind(this)
+    );
     return result;
   }
   async detail({ id }) {

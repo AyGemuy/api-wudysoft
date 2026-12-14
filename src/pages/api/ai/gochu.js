@@ -25,21 +25,21 @@ class GochuAI {
         },
       });
       this.req.interceptors.request.use(
-        (cfg) => {
+        function (cfg) {
           console.log(`[HTTP REQ] ${cfg?.method?.toUpperCase()} -> ${cfg?.url}`);
           return cfg;
         },
-        (err) => {
+        function (err) {
           console.log(`[HTTP ERR REQ] ${err?.message}`);
           return Promise.reject(err);
         }
       );
       this.req.interceptors.response.use(
-        (res) => {
+        function (res) {
           console.log(`[HTTP RES] ${res?.status} <- ${res?.config?.url}`);
           return res;
         },
-        (err) => {
+        function (err) {
           console.log(`[HTTP ERR RES] ${err?.response?.status || err?.message}`);
           return Promise.reject(err);
         }
@@ -50,7 +50,9 @@ class GochuAI {
   }
   async slp(ms = 1e3) {
     try {
-      return await new Promise((r) => setTimeout(r, ms));
+      return await new Promise(function (r) {
+        return setTimeout(r, ms);
+      });
     } catch (err) {
       console.log(`[SLEEP ERR] ${err?.message}`);
       return null;
@@ -140,7 +142,7 @@ class GochuAI {
           const jsonStr = raw.substring(startIdx, endIdx);
           const parsed = JSON.parse(jsonStr);
           if (parsed?.hasPart) {
-            return (parsed?.hasPart || []).map((item) => {
+            return (parsed?.hasPart || []).map(function (item) {
               const id = item?.url ? item.url.split("/").filter(Boolean).pop() : null;
               return {
                 id: id ? parseInt(id, 10) || id : null,
@@ -210,10 +212,16 @@ class GochuAI {
       console.log(`[AUTH] Memvalidasi magic link: ${verifyUrl}`);
       const verifyRes = await axios.get(verifyUrl, {
         maxRedirects: 0,
-        validateStatus: (s) => s >= 200 && s < 400,
+        validateStatus(s) {
+          return s >= 200 && s < 400;
+        },
       });
       const rawCookies = verifyRes?.headers?.["set-cookie"] || [];
-      const cookieStr = rawCookies.map((c) => c.split(";")[0]).join("; ");
+      const cookieStr = rawCookies
+        .map(function (c) {
+          return c.split(";")[0];
+        })
+        .join("; ");
       console.log(`[AUTH] Login berhasil, cookie diterima.`);
       const meRes = await this.req.get("/api/auth/me", {
         headers: {
@@ -286,7 +294,7 @@ class GochuAI {
         });
         const _ = cheerio.load(htmlRes?.data || "");
         characters = _('script[type="application/ld+json"]')
-          .map((_, el) => {
+          .map(function (_, el) {
             try {
               const json = JSON.parse(_(el).text() || "{}");
               return json?.hasPart || [];
@@ -296,15 +304,17 @@ class GochuAI {
           })
           .get()
           .flat()
-          .map((c) => ({
-            id: c?.url
-              ? parseInt(c.url.split("/").filter(Boolean).pop(), 10) || c.url.split("/").filter(Boolean).pop()
-              : null,
-            name: c?.name || null,
-            description: c?.description || null,
-            avatar_url: c?.image || null,
-            url: c?.url || null,
-          }));
+          .map(function (c) {
+            return {
+              id: c?.url
+                ? parseInt(c.url.split("/").filter(Boolean).pop(), 10) || c.url.split("/").filter(Boolean).pop()
+                : null,
+              name: c?.name || null,
+              description: c?.description || null,
+              avatar_url: c?.image || null,
+              url: c?.url || null,
+            };
+          });
       }
       console.log(`[CHARACTER] Berhasil mengambil ${characters.length} karakter.`);
       return {

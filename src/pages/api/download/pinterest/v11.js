@@ -26,7 +26,7 @@ class PinDL {
       const { data } = await this.client.get(`${this.base}/en`);
       const $ = cheerio.load(data);
       const token = $("form input")
-        .map((i, el) => {
+        .map(function (i, el) {
           const n = $(el).attr("name"),
             v = $(el).val();
           return n && v && !["url", "lang"].includes(n)
@@ -53,7 +53,7 @@ class PinDL {
         thumb: $(".media-left img").attr("src") || "",
       },
       files: $("tbody tr")
-        .map((i, el) => {
+        .map(function (i, el) {
           const $td = $(el).find("td");
           const label = $td.eq(0).text().trim();
           const $btn = $td.eq(1).find("a");

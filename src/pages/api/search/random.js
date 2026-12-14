@@ -1,8 +1,8 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
 class Search {
-  tiktok = (query) => {
-    return new Promise(async (resolve, reject) => {
+  tiktok = function (query) {
+    return new Promise(async function (resolve, reject) {
       try {
         const response = await axios.post(
           "https://tikwm.com/api/feed/search",
@@ -22,23 +22,25 @@ class Search {
             },
           }
         );
-        const videoUrls = response.data.data.videos.map((video) => `https://tikwm.com${video.play}`);
+        const videoUrls = response.data.data.videos.map(function (video) {
+          return `https://tikwm.com${video.play}`;
+        });
         resolve(videoUrls);
       } catch (error) {
         reject(error);
       }
     });
   };
-  sfile = (query) => {
-    return new Promise(async (resolve, reject) => {
+  sfile = function (query) {
+    return new Promise(async function (resolve, reject) {
       await axios
         .get(`https://sfile.mobi/search.php?q=${query}&search=Search`)
-        .then(({ data }) => {
+        .then(function ({ data }) {
           const $ = cheerio.load(data);
           let result = new Array();
           $("div.w3-card.white > div.list")
             .get()
-            .map((m) => {
+            .map(function (m) {
               let url = $(m).find("a").attr("href");
               let title = $(m).find("a").text().trim();
               let size = $(m).text().split(/\(|\)/g)[1];
@@ -48,16 +50,20 @@ class Search {
                 size: size,
               });
             });
-          resolve(result.filter((a) => a.url !== undefined));
+          resolve(
+            result.filter(function (a) {
+              return a.url !== undefined;
+            })
+          );
         })
         .catch(reject);
     });
   };
-  apkmirror = (query) => {
-    return new Promise(async (resolve, reject) => {
+  apkmirror = function (query) {
+    return new Promise(async function (resolve, reject) {
       await axios
         .get("https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=" + query)
-        .then(({ data }) => {
+        .then(function ({ data }) {
           const $ = cheerio.load(data);
           let title = new Array();
           let developer = new Array();
@@ -103,8 +109,8 @@ class Search {
         .catch(reject);
     });
   };
-  musixmatch = async (query) => {
-    return new Promise(async (resolve, reject) => {
+  musixmatch = async function (query) {
+    return new Promise(async function (resolve, reject) {
       var head = {
         "user-agent":
           "Mozilla/5.0 (Linux; Android 9; CPH1923) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/93.0.4577.62 Mobile Safari/537.36",
@@ -117,7 +123,7 @@ class Search {
           url: `https://www.musixmatch.com/search/${encodeURIComponent(query)}`,
           headers: head,
         })
-        .then(async (anu) => {
+        .then(async function (anu) {
           const $ = cheerio.load(anu.data);
           const urlnya = "https://www.musixmatch.com" + $("meta[itemProp='url']").attr("content");
           let resulter = new Array();
@@ -127,7 +133,7 @@ class Search {
               url: urlnya,
               headers: head,
             })
-            .then((result) => {
+            .then(function (result) {
               const _ = cheerio.load(result.data);
               let parse;
               for (let aw of _("script").eq(5).get()) {
@@ -147,8 +153,8 @@ class Search {
         .catch(reject);
     });
   };
-  chord = (query) => {
-    return new Promise(async (resolve, reject) => {
+  chord = function (query) {
+    return new Promise(async function (resolve, reject) {
       const head = {
         "User-Agent":
           "Mozilla/5.0 (Linux; Android 9; CPH1923) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/93.0.4577.62 Mobile Safari/537.36",
@@ -164,7 +170,7 @@ class Search {
         .get(`http://app.chordindonesia.com/?json=get_post&id=${data.posts[0].id}`, {
           headers: head,
         })
-        .then(({ data }) => {
+        .then(function ({ data }) {
           const $ = cheerio.load(data.post.content);
           resolve({
             title: $("img").attr("alt"),
@@ -174,20 +180,24 @@ class Search {
         .catch(reject);
     });
   };
-  xPanas = (search = "indonesia") => {
-    return new Promise(async (resolve, reject) => {
+  xPanas = function (search = "indonesia") {
+    return new Promise(async function (resolve, reject) {
       try {
         const { data } = await axios.get("http://164.68.127.15/?id=" + search);
         const $ = cheerio.load(data);
         const ajg = [];
-        $("#content > .mozaique.thumbs-5 > center > .thumb-block > .thumb-inside > .thumb > a").each((i, u) => {
+        $("#content > .mozaique.thumbs-5 > center > .thumb-block > .thumb-inside > .thumb > a").each(function (i, u) {
           ajg.push({
             nonton: "https://164.68.127.15" + $(u).attr("href"),
             img: $(u).find("img").attr("data-src"),
             title: $(u).find("img").attr("title"),
           });
         });
-        if (ajg.every((x) => x === undefined))
+        if (
+          ajg.every(function (x) {
+            return x === undefined;
+          })
+        )
           return resolve({
             message: "no result found",
           });
@@ -197,8 +207,8 @@ class Search {
       }
     });
   };
-  wikiMedia = (search) => {
-    return new Promise(async (resolve, reject) => {
+  wikiMedia = function (search) {
+    return new Promise(async function (resolve, reject) {
       try {
         const { data } = await axios.get(
           `https://commons.wikimedia.org/w/index.php?search=${search}&title=Special:MediaSearch&go=Go&type=image`
@@ -212,7 +222,11 @@ class Search {
             image: $(b).find("img").attr("data-src") || $(b).find("img").attr("src"),
           });
         });
-        if (hasil.every((x) => x === undefined))
+        if (
+          hasil.every(function (x) {
+            return x === undefined;
+          })
+        )
           return resolve({
             developer: "@xorizn",
             mess: "no result found",
@@ -223,18 +237,18 @@ class Search {
       }
     });
   };
-  soundCloude = (search) => {
-    return new Promise(async (resolve, reject) => {
+  soundCloude = function (search) {
+    return new Promise(async function (resolve, reject) {
       try {
         const { data, status } = await axios.get(`https://soundcloud.com/search?q=${search}`);
         const $ = cheerio.load(data);
         const ajg = [];
-        $("#app > noscript").each((u, i) => {
+        $("#app > noscript").each(function (u, i) {
           ajg.push($(i).html());
         });
         const _$ = cheerio.load(ajg[1]);
         const hasil = [];
-        _$("ul > li > h2 > a").each((i, u) => {
+        _$("ul > li > h2 > a").each(function (i, u) {
           if ($(u).attr("href").split("/").length === 3) {
             const linkk = $(u).attr("href");
             const judul = $(u).text();
@@ -247,7 +261,11 @@ class Search {
             });
           }
         });
-        if (hasil.every((x) => x === undefined))
+        if (
+          hasil.every(function (x) {
+            return x === undefined;
+          })
+        )
           return {
             developer: "@xorizn",
             mess: "no result found",
@@ -258,8 +276,8 @@ class Search {
       }
     });
   };
-  ringTone = (search) => {
-    return new Promise(async (resolve, reject) => {
+  ringTone = function (search) {
+    return new Promise(async function (resolve, reject) {
       try {
         const { data } = await axios.get("https://meloboom.com/en/search/" + search);
         let $ = cheerio.load(data);
@@ -279,15 +297,15 @@ class Search {
       }
     });
   };
-  playStore = (search) => {
-    return new Promise(async (resolve, reject) => {
+  playStore = function (search) {
+    return new Promise(async function (resolve, reject) {
       try {
         const { data, status } = await axios.get(`https://play.google.com/store/search?q=${search}&c=apps`);
         const hasil = [];
         const $ = cheerio.load(data);
         $(
           ".ULeU3b > .VfPpkd-WsjYwc.VfPpkd-WsjYwc-OWXEXe-INsAgc.KC1dQ.Usd1Ac.AaN0Dd.Y8RQXd > .VfPpkd-aGsRMb > .VfPpkd-EScbFb-JIbuQc.TAQqTe > a"
-        ).each((i, u) => {
+        ).each(function (i, u) {
           const linkk = $(u).attr("href");
           const nama = $(u).find(".j2FCNc > .cXFu1 > .ubGTjb > .DdYX5").text();
           const developer = $(u).find(".j2FCNc > .cXFu1 > .ubGTjb > .wMUdtb").text();
@@ -305,7 +323,11 @@ class Search {
             link_dev: `https://play.google.com/store/apps/developer?id=${developer.split(" ").join("+")}`,
           });
         });
-        if (hasil.every((x) => x === undefined))
+        if (
+          hasil.every(function (x) {
+            return x === undefined;
+          })
+        )
           return resolve({
             developer: "@xorizn",
             mess: "no result found",
@@ -316,13 +338,13 @@ class Search {
       }
     });
   };
-  tixID = () => {
-    return new Promise(async (resolve, reject) => {
+  tixID = function () {
+    return new Promise(async function (resolve, reject) {
       try {
         const { data } = await axios.get("https://www.tix.id/tix-now/");
         const $ = cheerio.load(data);
         const hasil = [];
-        $("div.gt-blog-list > .gt-item").each((i, u) => {
+        $("div.gt-blog-list > .gt-item").each(function (i, u) {
           hasil.push({
             link: $(u).find(".gt-image > a").attr("href"),
             image: $(u).find(".gt-image > a > img").attr("data-src"),
@@ -337,8 +359,8 @@ class Search {
       }
     });
   };
-  bukaLapak = (search) => {
-    return new Promise(async (resolve, reject) => {
+  bukaLapak = function (search) {
+    return new Promise(async function (resolve, reject) {
       try {
         const { data } = await axios.get(
           `https://www.bukalapak.com/products?from=omnisearch&from_keyword_history=false&search[keywords]=${search}&search_source=omnisearch_keyword&source=navbar`,
@@ -351,7 +373,7 @@ class Search {
         const $ = cheerio.load(data);
         const dat = [];
         const b = $("a.slide > img").attr("src");
-        $("div.bl-flex-item.mb-8").each((i, u) => {
+        $("div.bl-flex-item.mb-8").each(function (i, u) {
           const a = $(u).find("observer-tracker > div > div");
           const img = $(a).find("div > a > img").attr("src");
           if (typeof img === "undefined") return;
@@ -378,7 +400,11 @@ class Search {
           };
           dat.push(res_);
         });
-        if (dat.every((x) => x === undefined))
+        if (
+          dat.every(function (x) {
+            return x === undefined;
+          })
+        )
           return resolve({
             developer: "@xorizn",
             mess: "no result found",
@@ -389,19 +415,23 @@ class Search {
       }
     });
   };
-  acaraNow = () => {
-    return new Promise(async (resolve, reject) => {
+  acaraNow = function () {
+    return new Promise(async function (resolve, reject) {
       try {
         const { data } = await axios.get("https://www.jadwaltv.net/channel/acara-tv-nasional-saat-ini");
         const $ = cheerio.load(data);
         let tv = [];
-        $("table.table.table-bordered > tbody > tr").each((u, i) => {
+        $("table.table.table-bordered > tbody > tr").each(function (u, i) {
           let an = $(i).text().split("WIB");
           if (an[0] === "JamAcara") return;
           if (typeof an[1] === "undefined") return tv.push("\n" + "*" + an[0] + "*");
           tv.push(`${an[0]} - ${an[1]}`);
         });
-        if (tv.every((x) => x === undefined))
+        if (
+          tv.every(function (x) {
+            return x === undefined;
+          })
+        )
           return resolve({
             developer: "@xorizn",
             mess: "no result found",
@@ -412,20 +442,24 @@ class Search {
       }
     });
   };
-  jadwal_Sepakbola = () => {
-    return new Promise(async (resolve, reject) => {
+  jadwal_Sepakbola = function () {
+    return new Promise(async function (resolve, reject) {
       try {
         const { data } = await axios.get("https://www.jadwaltv.net/jadwal-sepakbola");
         const $ = cheerio.load(data);
         let tv = [];
-        $("table.table.table-bordered > tbody > tr.jklIv").each((u, i) => {
+        $("table.table.table-bordered > tbody > tr.jklIv").each(function (u, i) {
           let an = $(i)
             .html()
             .replace(/<td>/g, "")
             .replace(/<\/td>/g, " - ");
           tv.push(`${an.substring(0, an.length - 3)}`);
         });
-        if (tv.every((x) => x === undefined))
+        if (
+          tv.every(function (x) {
+            return x === undefined;
+          })
+        )
           return resolve({
             developer: "@xorizn",
             mess: "no result found",
@@ -436,17 +470,21 @@ class Search {
       }
     });
   };
-  JadwalTV = (query) => {
-    return new Promise(async (resolve, reject) => {
+  JadwalTV = function (query) {
+    return new Promise(async function (resolve, reject) {
       try {
         const { data } = await axios.get("https://www.jadwaltv.net/channel/" + query);
         const $ = cheerio.load(data);
         const tv = [];
-        $("table.table.table-bordered > tbody > tr.jklIv").each((u, i) => {
+        $("table.table.table-bordered > tbody > tr.jklIv").each(function (u, i) {
           let an = $(i).text().split("WIB");
           tv.push(`${an[0]} - ${an[1]}`);
         });
-        if (tv.every((x) => x === undefined))
+        if (
+          tv.every(function (x) {
+            return x === undefined;
+          })
+        )
           return resolve({
             developer: "@xorizn",
             mess: "no result found",
@@ -457,13 +495,13 @@ class Search {
       }
     });
   };
-  Steam = (search) => {
-    return new Promise(async (resolve, reject) => {
+  Steam = function (search) {
+    return new Promise(async function (resolve, reject) {
       try {
         const { data, status } = await axios.get("https://store.steampowered.com/search/?term=" + search);
         const $ = cheerio.load(data);
         const hasil = [];
-        $("#search_resultsRows > a").each((a, b) => {
+        $("#search_resultsRows > a").each(function (a, b) {
           const link = $(b).attr("href");
           const judul = $(b).find(`div.responsive_search_name_combined > div.col.search_name.ellipsis > span`).text();
           const harga = $(b)
@@ -496,7 +534,11 @@ class Search {
             rating: rating,
           });
         });
-        if (hasil.every((x) => x === undefined))
+        if (
+          hasil.every(function (x) {
+            return x === undefined;
+          })
+        )
           return resolve({
             developer: "@xorizn",
             mess: "no result found",
@@ -507,14 +549,14 @@ class Search {
       }
     });
   };
-  Steam_Detail = (url) => {
-    return new Promise(async (resolve, reject) => {
+  Steam_Detail = function (url) {
+    return new Promise(async function (resolve, reject) {
       try {
         const { data, status } = await axios.get(url);
         const $ = cheerio.load(data);
         const xorizn = [];
         const img = $("#gameHeaderImageCtn > img").attr("src");
-        $("div.game_area_sys_req.sysreq_content.active > div > ul > ul > li").each((u, i) => {
+        $("div.game_area_sys_req.sysreq_content.active > div > ul > ul > li").each(function (u, i) {
           xorizn.push($(i).text());
         });
         const hasil = $("#genresAndManufacturer")
@@ -540,8 +582,8 @@ class Search {
       }
     });
   };
-  WattPad = (judul) => {
-    return new Promise(async (resolve, reject) => {
+  WattPad = function (judul) {
+    return new Promise(async function (resolve, reject) {
       try {
         const { data } = await axios.get("https://www.wattpad.com/search/" + judul, {
             headers: {
@@ -561,7 +603,7 @@ class Search {
           let _doto = [];
           $(u)
             .find("a > div > div.story-info > .new-story-stats > .stats-item")
-            .each((u, i) => {
+            .each(function (u, i) {
               _doto.push($(i).find(".icon-container > .tool-tip > .sr-only").text());
             });
           _data.push({
@@ -580,8 +622,8 @@ class Search {
       }
     });
   };
-  linkWa = (query) => {
-    return new Promise(async (resolve, reject) => {
+  linkWa = function (query) {
+    return new Promise(async function (resolve, reject) {
       try {
         const { data } = await axios.get(
           "http://ngarang.com/link-grup-wa/daftar-link-grup-wa.php?search=" + query + "&searchby=name"
@@ -590,7 +632,7 @@ class Search {
           _title = [],
           _link = [],
           result = [];
-        $(".wa-chat-title > .wa-chat-title-text").each((u, i) => {
+        $(".wa-chat-title > .wa-chat-title-text").each(function (u, i) {
           $('span[style="display:none;"]').remove();
           _title.push(
             $(i)
@@ -598,7 +640,7 @@ class Search {
               .replace(/<\/?[^>]+(>|$)/g, "")
           );
         });
-        $(".wa-chat-message > a").each((u, i) => {
+        $(".wa-chat-message > a").each(function (u, i) {
           _link.push($(i).text().trim());
         });
         for (let i = 0; i < _link.length; i++) {
@@ -613,20 +655,20 @@ class Search {
       }
     });
   };
-  kbbi = (query) => {
-    return new Promise(async (resolve, reject) => {
+  kbbi = function (query) {
+    return new Promise(async function (resolve, reject) {
       try {
         const { data } = await axios.get("https://kbbi.kemdikbud.go.id/entri/" + query);
         const $ = cheerio.load(data);
         let _kata = [];
         let _arti = [];
         let _ol = [];
-        $('h2[style="margin-bottom:3px"]').each((i, u) => {
+        $('h2[style="margin-bottom:3px"]').each(function (i, u) {
           _kata.push($(u).text().trim());
         });
         $("div.container.body-content")
           .find("li")
-          .each((i, u) => {
+          .each(function (i, u) {
             let hasil = $(u)
               .html()
               .replace(/<[^>]+>/g, " ")
@@ -660,13 +702,13 @@ class Search {
       }
     });
   };
-  Nomina = (query) => {
-    return new Promise(async (resolve, reject) => {
+  Nomina = function (query) {
+    return new Promise(async function (resolve, reject) {
       try {
         const { data } = await axios.get("https://tesaurus.kemdikbud.go.id/tematis/lema/" + query + "/nomina");
         const $ = cheerio.load(data);
         let _arti = [];
-        $(".search-result-area > .result-par > .contain > .result-set").each((i, u) => {
+        $(".search-result-area > .result-par > .contain > .result-set").each(function (i, u) {
           _arti.push($(u).text().trim());
         });
         resolve({
@@ -679,17 +721,17 @@ class Search {
       }
     });
   };
-  KodePos = (query) => {
-    return new Promise(async (resolve, reject) => {
+  KodePos = function (query) {
+    return new Promise(async function (resolve, reject) {
       try {
         const { data } = await axios.get("https://nomorkodepos.com/?s=" + query);
         const $ = cheerio.load(data);
         let _data = [];
-        $("table.pure-table.pure-table-horizontal > tbody > tr").each((i, u) => {
+        $("table.pure-table.pure-table-horizontal > tbody > tr").each(function (i, u) {
           let _doto = [];
           $(u)
             .find("td")
-            .each((l, p) => {
+            .each(function (l, p) {
               _doto.push($(p).text().trim());
             });
           _data.push({
@@ -706,13 +748,13 @@ class Search {
       }
     });
   };
-  listHero = () => {
-    return new Promise(async (resolve, reject) => {
+  listHero = function () {
+    return new Promise(async function (resolve, reject) {
       try {
         const { data } = await axios.get("https://mobile-legends.fandom.com/wiki/List_of_heroes");
         const $ = cheerio.load(data);
         let _data = [];
-        $("table.wikitable.sortable > tbody > tr").each((i, u) => {
+        $("table.wikitable.sortable > tbody > tr").each(function (i, u) {
           let hero_icon = $(u).find("td:nth-child(1) > center > a > img").attr("data-src");
           if (typeof hero_icon === "undefined") return;
           let name = $(u).find("td:nth-child(2)").text().trim();
@@ -739,8 +781,8 @@ class Search {
       }
     });
   };
-  hero = (querry) => {
-    return new Promise(async (resolve, reject) => {
+  hero = function (querry) {
+    return new Promise(async function (resolve, reject) {
       try {
         let upper = querry.charAt(0).toUpperCase() + querry.slice(1).toLowerCase();
         const { data, status } = await axios.get("https://mobile-legends.fandom.com/wiki/" + upper);
@@ -752,11 +794,11 @@ class Search {
           let rell = [];
           let hero_img = $("figure.pi-item.pi-image > a > img").attr("src");
           let desc = $("div.mw-parser-output > p:nth-child(6)").text();
-          $(".mw-parser-output > table:nth-child(9) > tbody > tr").each((u, i) => {
+          $(".mw-parser-output > table:nth-child(9) > tbody > tr").each(function (u, i) {
             let _doto = [];
             $(i)
               .find("td")
-              .each((o, p) => {
+              .each(function (o, p) {
                 _doto.push($(p).text().trim());
               });
             if (_doto.length === 0) return;
@@ -767,17 +809,19 @@ class Search {
               growth: _doto.pop(),
             });
           });
-          $("div.pi-item.pi-data.pi-item-spacing.pi-border-color > div.pi-data-value.pi-font").each((i, u) => {
+          $("div.pi-item.pi-data.pi-item-spacing.pi-border-color > div.pi-data-value.pi-font").each(function (i, u) {
             rill.push($(u).text().trim());
           });
-          $("aside.portable-infobox.pi-background.pi-border-color.pi-theme-wikia.pi-layout-default").each((i, u) => {
-            rull.push($(u).html());
-          });
+          $("aside.portable-infobox.pi-background.pi-border-color.pi-theme-wikia.pi-layout-default").each(
+            function (i, u) {
+              rull.push($(u).html());
+            }
+          );
           const _$ = cheerio.load(rull[1]);
-          _$(".pi-item.pi-data.pi-item-spacing.pi-border-color").each((l, m) => {
+          _$(".pi-item.pi-data.pi-item-spacing.pi-border-color").each(function (l, m) {
             rell.push(_$(m).text().trim().replace(/\n/g, ":").replace(/\t/g, ""));
           });
-          const result = rell.reduce((acc, curr) => {
+          const result = rell.reduce(function (acc, curr) {
             const [key, value] = curr.split("::");
             acc[key] = value;
             return acc;
@@ -814,8 +858,8 @@ class Search {
       }
     });
   };
-  wallpaperHd = (query, maxPages = 5) => {
-    return new Promise(async (resolve, reject) => {
+  wallpaperHd = function (query, maxPages = 5) {
+    return new Promise(async function (resolve, reject) {
       const baseUrl = `https://wallhere.com/id/wallpapers?q=${encodeURIComponent(query)}&order=nsfw&page=`;
       let wallpapers = [];
       for (let page = 1; page <= maxPages; page++) {
@@ -824,11 +868,15 @@ class Search {
           const response = await axios.get(url);
           const html = response.data;
           const $ = cheerio.load(html);
-          $(".item-container a.current-item-photo img").each((i, element) => {
+          $(".item-container a.current-item-photo img").each(function (i, element) {
             const srcset = $(element).attr("srcset");
             if (srcset) {
               const urls = srcset.split(", ");
-              const hdUrl = urls.find((url) => url.includes("2x")).split(" ")[0];
+              const hdUrl = urls
+                .find(function (url) {
+                  return url.includes("2x");
+                })
+                .split(" ")[0];
               if (hdUrl) {
                 wallpapers.push(hdUrl);
               }

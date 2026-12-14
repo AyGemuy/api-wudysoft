@@ -17,8 +17,10 @@ class TikTokScraper {
                 "User-Agent": this.userAgent,
               },
             })
-            .then(({ request }) => request.res.responseUrl.split("/").pop().split("?")[0])
-            .catch(() => {
+            .then(function ({ request }) {
+              return request.res.responseUrl.split("/").pop().split("?")[0];
+            })
+            .catch(function () {
               throw new Error("Invalid TikTok URL");
             }));
   }

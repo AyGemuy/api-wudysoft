@@ -123,7 +123,11 @@ class TmtScraper {
     }
     if (typeof input === "object" && input !== null) {
       if (Array.isArray(input)) {
-        return input.map((item) => this.parseJSON(item));
+        return input.map(
+          function (item) {
+            return this.parseJSON(item);
+          }.bind(this)
+        );
       }
       const result = {};
       for (const key in input) {

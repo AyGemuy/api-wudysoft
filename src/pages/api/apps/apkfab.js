@@ -6,20 +6,22 @@ async function fetchSearchResults(q) {
     const body = await response.text();
     const $ = cheerio.load(body);
     return $(".list-template.lists .list")
-      .map((index, element) => ({
-        title: $(element).find(".title").text().trim(),
-        link: $(element).find("a").attr("href"),
-        image: $(element).find(".icon img").attr("data-src"),
-        rating: $(element).find(".other .rating").text().trim(),
-        review: $(element).find(".other .review").text().trim(),
-      }))
+      .map(function (index, element) {
+        return {
+          title: $(element).find(".title").text().trim(),
+          link: $(element).find("a").attr("href"),
+          image: $(element).find(".icon img").attr("data-src"),
+          rating: $(element).find(".other .rating").text().trim(),
+          review: $(element).find(".other .review").text().trim(),
+        };
+      })
       .get();
   } catch (error) {
     console.error("Error fetching search results:", error);
     return [];
   }
 }
-async function fetchDownloadDetails(url) {
+async function fetchDlDetails(url) {
   try {
     const response = await fetch(url.endsWith("/download") ? url : url + "/download");
     const body = await response.text();
@@ -65,7 +67,7 @@ export default {
             message: "URL is required",
           });
         }
-        const downloadDetails = await fetchDownloadDetails(url);
+        const downloadDetails = await fetchDlDetails(url);
         return res.status(200).json(downloadDetails);
       } else {
         return res.status(400).json({

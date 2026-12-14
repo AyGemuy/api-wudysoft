@@ -98,7 +98,11 @@ class AnichinScraper {
       }
       const genres = $el
         .find('.leftseries span a[rel="tag"]')
-        .map((__, g) => this.cl($(g).text()))
+        .map(
+          function (__, g) {
+            return this.cl($(g).text());
+          }.bind(this)
+        )
         .get();
       return {
         rank: Number(this.cl($el.find(".ctr").text())) || null,
@@ -122,74 +126,108 @@ class AnichinScraper {
       });
       const $ = cheerio.load(data);
       const slider = $("#slidertwo .swiper-slide")
-        .map((_, el) => {
-          try {
-            const $el = $(el);
-            const bgStyle = $el.find(".backdrop").attr("style") || "";
-            const bgMatch = bgStyle.match(/url\('(.*?)'\)/);
-            const backdrop = bgMatch ? bgMatch[1] : "";
-            const a = $el.find(".info h2 a");
-            return {
-              title: this.cl(a.text()),
-              url: this.th(a.attr("href") || ""),
-              backdrop: this.th(backdrop),
-              synopsis: this.cl($el.find(".info p").text()),
-            };
-          } catch {
-            return null;
-          }
-        })
+        .map(
+          function (_, el) {
+            try {
+              const $el = $(el);
+              const bgStyle = $el.find(".backdrop").attr("style") || "";
+              const bgMatch = bgStyle.match(/url\('(.*?)'\)/);
+              const backdrop = bgMatch ? bgMatch[1] : "";
+              const a = $el.find(".info h2 a");
+              return {
+                title: this.cl(a.text()),
+                url: this.th(a.attr("href") || ""),
+                backdrop: this.th(backdrop),
+                synopsis: this.cl($el.find(".info p").text()),
+              };
+            } catch {
+              return null;
+            }
+          }.bind(this)
+        )
         .get()
         .filter(Boolean);
       const popularToday = $(".bixbox:has(.releases.hothome) .excstf article.bs")
-        .map((idx, el) => this.parseCard(idx, el, $))
+        .map(
+          function (idx, el) {
+            return this.parseCard(idx, el, $);
+          }.bind(this)
+        )
         .get();
       const latestReleases = $(".bixbox:has(.releases.latesthome) .excstf article.bs")
-        .map((idx, el) => this.parseCard(idx, el, $))
+        .map(
+          function (idx, el) {
+            return this.parseCard(idx, el, $);
+          }.bind(this)
+        )
         .get();
       const recommendations = {};
-      $(".series-gen .nav-tabs li a").each((_, tab) => {
-        try {
-          const genreName = this.cl($(tab).text()).toLowerCase().replace(/\s+/g, "_");
-          const targetId = $(tab).attr("href");
-          if (targetId) {
-            recommendations[genreName] = $(`${targetId} article.bs`)
-              .map((idx, el) => this.parseCard(idx, el, $))
-              .get();
-          }
-        } catch {}
-      });
-      const ongoingSeries = $("#sidebar .ongoingseries ul li")
-        .map((_, el) => {
+      $(".series-gen .nav-tabs li a").each(
+        function (_, tab) {
           try {
-            const a = $(el).find("a");
-            return {
-              title: this.cl(a.find(".l").text()),
-              url: this.th(a.attr("href") || ""),
-              latest_episode: this.cl(a.find(".r").text()),
-            };
-          } catch {
-            return null;
-          }
-        })
+            const genreName = this.cl($(tab).text()).toLowerCase().replace(/\s+/g, "_");
+            const targetId = $(tab).attr("href");
+            if (targetId) {
+              recommendations[genreName] = $(`${targetId} article.bs`)
+                .map(
+                  function (idx, el) {
+                    return this.parseCard(idx, el, $);
+                  }.bind(this)
+                )
+                .get();
+            }
+          } catch {}
+        }.bind(this)
+      );
+      const ongoingSeries = $("#sidebar .ongoingseries ul li")
+        .map(
+          function (_, el) {
+            try {
+              const a = $(el).find("a");
+              return {
+                title: this.cl(a.find(".l").text()),
+                url: this.th(a.attr("href") || ""),
+                latest_episode: this.cl(a.find(".r").text()),
+              };
+            } catch {
+              return null;
+            }
+          }.bind(this)
+        )
         .get()
         .filter(Boolean);
       const popularRankings = {
         weekly: $("#sidebar .wpop-weekly ul li")
-          .map((idx, el) => this.parseSeriesItem(idx, el, $))
+          .map(
+            function (idx, el) {
+              return this.parseSeriesItem(idx, el, $);
+            }.bind(this)
+          )
           .get(),
         monthly: $("#sidebar .wpop-monthly ul li")
-          .map((idx, el) => this.parseSeriesItem(idx, el, $))
+          .map(
+            function (idx, el) {
+              return this.parseSeriesItem(idx, el, $);
+            }.bind(this)
+          )
           .get(),
         all_time: $("#sidebar .wpop-alltime ul li")
-          .map((idx, el) => this.parseSeriesItem(idx, el, $))
+          .map(
+            function (idx, el) {
+              return this.parseSeriesItem(idx, el, $);
+            }.bind(this)
+          )
           .get(),
       };
       const genres = $("#sidebar ul.genre li a")
-        .map((_, el) => ({
-          title: this.cl($(el).text()),
-          url: this.th($(el).attr("href") || ""),
-        }))
+        .map(
+          function (_, el) {
+            return {
+              title: this.cl($(el).text()),
+              url: this.th($(el).attr("href") || ""),
+            };
+          }.bind(this)
+        )
         .get();
       console.log(`[Anichin.co] Berhasil memproses homepage.`);
       return {
@@ -231,7 +269,11 @@ class AnichinScraper {
       });
       const $ = cheerio.load(data);
       const items = $(".postbody .listupd article.bs")
-        .map((idx, el) => this.parseCard(idx, el, $))
+        .map(
+          function (idx, el) {
+            return this.parseCard(idx, el, $);
+          }.bind(this)
+        )
         .get();
       const paginationEl = $(".pagination");
       const totalPages = paginationEl.find(".page-numbers:not(.next):not(.prev)").last().text() || page;
@@ -272,69 +314,93 @@ class AnichinScraper {
       const rating = parseFloat(this.cl($(".rating strong").text()).replace(/Rating\s*/i, "")) || null;
       const followers = this.cl($(".thumbook .bmc").text()) || null;
       const info = {};
-      $(".spe span").each((_, el) => {
-        try {
-          const text = $(el).text();
-          const [k, ...v] = text.split(":");
-          if (k && v?.length) {
-            const key = this.cl(k).toLowerCase().replace(/\s+/g, "_");
-            info[key] = this.cl(v.join(":"));
-          }
-        } catch {}
-      });
+      $(".spe span").each(
+        function (_, el) {
+          try {
+            const text = $(el).text();
+            const [k, ...v] = text.split(":");
+            if (k && v?.length) {
+              const key = this.cl(k).toLowerCase().replace(/\s+/g, "_");
+              info[key] = this.cl(v.join(":"));
+            }
+          } catch {}
+        }.bind(this)
+      );
       const genres = $(".genxed a")
-        .map((_, el) => this.cl($(el).text()))
+        .map(
+          function (_, el) {
+            return this.cl($(el).text());
+          }.bind(this)
+        )
         .get();
       const tags = $(".bottom.tags a")
-        .map((_, el) => this.cl($(el).text()))
+        .map(
+          function (_, el) {
+            return this.cl($(el).text());
+          }.bind(this)
+        )
         .get();
       const episodes = $(".eplister ul li")
-        .map((_, el) => {
-          try {
-            const $li = $(el);
-            const a = $li.find("a");
-            return {
-              episode_number: this.cl($li.find(".epl-num").text()) || null,
-              title: this.cl($li.find(".epl-title").text()) || null,
-              url: this.th(a.attr("href") || ""),
-              sub_status: this.cl($li.find(".epl-sub").text()) || null,
-              release_date: this.cl($li.find(".epl-date").text()) || null,
-            };
-          } catch {
-            return null;
-          }
-        })
+        .map(
+          function (_, el) {
+            try {
+              const $li = $(el);
+              const a = $li.find("a");
+              return {
+                episode_number: this.cl($li.find(".epl-num").text()) || null,
+                title: this.cl($li.find(".epl-title").text()) || null,
+                url: this.th(a.attr("href") || ""),
+                sub_status: this.cl($li.find(".epl-sub").text()) || null,
+                release_date: this.cl($li.find(".epl-date").text()) || null,
+              };
+            } catch {
+              return null;
+            }
+          }.bind(this)
+        )
         .get()
         .filter(Boolean);
       const batches = [];
-      $(".soraddlx").each((_, el) => {
-        try {
-          const $batch = $(el);
-          const batchTitle = this.cl($batch.find(".sorattlx").text()) || null;
-          const links = [];
-          $batch.find(".soraurlx").each((_, sub) => {
-            const $sub = $(sub);
-            const resolution = this.cl($sub.find("strong").text()) || null;
-            const servers = $sub
-              .find("a")
-              .map((__, a) => ({
-                server: this.cl($(a).text()),
-                url: $(a).attr("href") || "",
-              }))
-              .get();
-            links.push({
-              resolution: resolution,
-              servers: servers,
+      $(".soraddlx").each(
+        function (_, el) {
+          try {
+            const $batch = $(el);
+            const batchTitle = this.cl($batch.find(".sorattlx").text()) || null;
+            const links = [];
+            $batch.find(".soraurlx").each(
+              function (_, sub) {
+                const $sub = $(sub);
+                const resolution = this.cl($sub.find("strong").text()) || null;
+                const servers = $sub
+                  .find("a")
+                  .map(
+                    function (__, a) {
+                      return {
+                        server: this.cl($(a).text()),
+                        url: $(a).attr("href") || "",
+                      };
+                    }.bind(this)
+                  )
+                  .get();
+                links.push({
+                  resolution: resolution,
+                  servers: servers,
+                });
+              }.bind(this)
+            );
+            batches.push({
+              batch_title: batchTitle,
+              downloads: links,
             });
-          });
-          batches.push({
-            batch_title: batchTitle,
-            downloads: links,
-          });
-        } catch {}
-      });
+          } catch {}
+        }.bind(this)
+      );
       const relatedSeries = $('.bixbox:has(.releases:contains("Recommended Series")) article.bs')
-        .map((idx, el) => this.parseCard(idx, el, $))
+        .map(
+          function (idx, el) {
+            return this.parseCard(idx, el, $);
+          }.bind(this)
+        )
         .get();
       console.log(`[Anichin.co] Detail '${title}' berhasil diekstrak.`);
       return {
@@ -375,64 +441,74 @@ class AnichinScraper {
       const title = this.cl($("h1.entry-title").text()) || null;
       const defaultIframe = $("#pembed iframe").attr("src") || null;
       const streamServers = [];
-      $("select.mirror option").each((_, el) => {
-        try {
-          const $opt = $(el);
-          const name = this.cl($opt.text());
-          const rawValue = $opt.attr("value") || "";
-          if (rawValue && name && !name.toLowerCase().includes("select video server")) {
-            let embedUrl = rawValue;
-            try {
-              const decoded = Buffer.from(rawValue, "base64").toString("utf-8");
-              const $frame = cheerio.load(decoded);
-              embedUrl = $frame("iframe").attr("src") || decoded;
-            } catch {}
-            streamServers.push({
-              server_name: name,
-              embed_url: embedUrl,
-            });
-          }
-        } catch {}
-      });
+      $("select.mirror option").each(
+        function (_, el) {
+          try {
+            const $opt = $(el);
+            const name = this.cl($opt.text());
+            const rawValue = $opt.attr("value") || "";
+            if (rawValue && name && !name.toLowerCase().includes("select video server")) {
+              let embedUrl = rawValue;
+              try {
+                const decoded = Buffer.from(rawValue, "base64").toString("utf-8");
+                const $frame = cheerio.load(decoded);
+                embedUrl = $frame("iframe").attr("src") || decoded;
+              } catch {}
+              streamServers.push({
+                server_name: name,
+                embed_url: embedUrl,
+              });
+            }
+          } catch {}
+        }.bind(this)
+      );
       const nav = {
         prev: $('.naveps .nvs a[rel="prev"]').attr("href") || null,
         all_episodes: $(".naveps .nvsc a").attr("href") || null,
         next: $('.naveps .nvs a[rel="next"]').attr("href") || null,
       };
       const downloads = [];
-      $(".soraddlx .soraurlx").each((_, el) => {
-        try {
-          const $dl = $(el);
-          const resolution = this.cl($dl.find("strong").text()) || null;
-          const servers = $dl
-            .find("a")
-            .map((__, a) => ({
-              server: this.cl($(a).text()),
-              url: $(a).attr("href") || "",
-            }))
-            .get();
-          downloads.push({
-            resolution: resolution,
-            servers: servers,
-          });
-        } catch {}
-      });
-      const sidebarEpisodes = $("#singlepisode .episodelist ul li")
-        .map((_, el) => {
+      $(".soraddlx .soraurlx").each(
+        function (_, el) {
           try {
-            const $el = $(el);
-            const a = $el.find("a");
-            return {
-              id: $el.attr("data-id") || null,
-              title: this.cl($el.find(".playinfo h3").text()),
-              url: this.th(a.attr("href") || ""),
-              thumbnail: this.th($el.find("img").attr("src") || ""),
-              info: this.cl($el.find(".playinfo span").text()),
-            };
-          } catch {
-            return null;
-          }
-        })
+            const $dl = $(el);
+            const resolution = this.cl($dl.find("strong").text()) || null;
+            const servers = $dl
+              .find("a")
+              .map(
+                function (__, a) {
+                  return {
+                    server: this.cl($(a).text()),
+                    url: $(a).attr("href") || "",
+                  };
+                }.bind(this)
+              )
+              .get();
+            downloads.push({
+              resolution: resolution,
+              servers: servers,
+            });
+          } catch {}
+        }.bind(this)
+      );
+      const sidebarEpisodes = $("#singlepisode .episodelist ul li")
+        .map(
+          function (_, el) {
+            try {
+              const $el = $(el);
+              const a = $el.find("a");
+              return {
+                id: $el.attr("data-id") || null,
+                title: this.cl($el.find(".playinfo h3").text()),
+                url: this.th(a.attr("href") || ""),
+                thumbnail: this.th($el.find("img").attr("src") || ""),
+                info: this.cl($el.find(".playinfo span").text()),
+              };
+            } catch {
+              return null;
+            }
+          }.bind(this)
+        )
         .get()
         .filter(Boolean);
       console.log(`[Anichin.co] Episode '${title}' berhasil diambil.`);
@@ -472,29 +548,33 @@ class AnichinScraper {
         sch_sunday: "minggu",
       };
       const schedules = {};
-      Object.entries(daysMapping).forEach(([cls, day]) => {
-        try {
-          schedules[day] = $(`.bixbox.schedulepage.${cls} .listupd .bs`)
-            .map((_, el) => {
-              const $el = $(el);
-              const a = $el.find("a");
-              const href = a.attr("href") || "";
-              const img = $el.find("img").attr("src") || "";
-              const countdownEl = $el.find(".bt .epx");
-              return {
-                title: this.cl($el.find(".tt").text()),
-                url: this.th(href),
-                thumbnail: this.th(img),
-                time: this.cl(countdownEl.text()),
-                countdown_seconds: Number(countdownEl.attr("data-cndwn")) || null,
-                latest_episode: this.cl($el.find(".bt .sb").text()) || null,
-              };
-            })
-            .get();
-        } catch {
-          schedules[day] = [];
-        }
-      });
+      Object.entries(daysMapping).forEach(
+        function ([cls, day]) {
+          try {
+            schedules[day] = $(`.bixbox.schedulepage.${cls} .listupd .bs`)
+              .map(
+                function (_, el) {
+                  const $el = $(el);
+                  const a = $el.find("a");
+                  const href = a.attr("href") || "";
+                  const img = $el.find("img").attr("src") || "";
+                  const countdownEl = $el.find(".bt .epx");
+                  return {
+                    title: this.cl($el.find(".tt").text()),
+                    url: this.th(href),
+                    thumbnail: this.th(img),
+                    time: this.cl(countdownEl.text()),
+                    countdown_seconds: Number(countdownEl.attr("data-cndwn")) || null,
+                    latest_episode: this.cl($el.find(".bt .sb").text()) || null,
+                  };
+                }.bind(this)
+              )
+              .get();
+          } catch {
+            schedules[day] = [];
+          }
+        }.bind(this)
+      );
       console.log("[Anichin.co] Jadwal berhasil didapatkan.");
       return {
         status: true,

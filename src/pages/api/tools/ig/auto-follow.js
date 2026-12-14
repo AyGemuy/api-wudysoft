@@ -1,5 +1,5 @@
 import axios from "axios";
-const sendInstagramFollowers = async (data) => {
+async function sendInstaFollo(data) {
   try {
     const response = await axios.post(
       "https://ig.informatikamu.id/fitur/followers-instagram-gratis?formType=send",
@@ -21,7 +21,7 @@ const sendInstagramFollowers = async (data) => {
     console.error("Error sending Instagram followers:", error);
     throw error;
   }
-};
+}
 export default {
   name: "ig-auto-follow",
   aliases: [],
@@ -43,7 +43,7 @@ export default {
       username: username,
     };
     try {
-      const result = await sendInstagramFollowers(data);
+      const result = await sendInstaFollo(data);
       return res.status(200).json(result);
     } catch (error) {
       console.error(error);

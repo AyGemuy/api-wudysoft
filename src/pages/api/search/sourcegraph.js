@@ -41,11 +41,11 @@ class SearchService {
       const response = await this.api.get(requestUrl, {
         responseType: "stream",
       });
-      return new Promise((resolve, reject) => {
+      return new Promise(function (resolve, reject) {
         const stream = response.data;
         let buffer = "";
         const allEvents = {};
-        stream.on("data", (chunk) => {
+        stream.on("data", function (chunk) {
           buffer += chunk.toString();
           let boundary = buffer.indexOf("\n\n");
           while (boundary !== -1) {
@@ -73,7 +73,7 @@ class SearchService {
             boundary = buffer.indexOf("\n\n");
           }
         });
-        stream.on("end", () => {
+        stream.on("end", function () {
           console.log("Proses pencarian stream selesai.");
           const summaryMessage =
             allEvents.matches?.length > 0
@@ -82,7 +82,7 @@ class SearchService {
           console.log(summaryMessage);
           resolve(allEvents);
         });
-        stream.on("error", (error) => {
+        stream.on("error", function (error) {
           console.error("Terjadi kesalahan pada stream:", error.message);
           reject(error);
         });

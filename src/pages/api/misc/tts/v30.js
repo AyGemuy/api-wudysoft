@@ -430,7 +430,9 @@ class NaturalReader {
         ca: "false",
         ...rest,
       };
-      Object.keys(q).forEach((key) => urlObj.searchParams.append(key, q[key]));
+      Object.keys(q).forEach(function (key) {
+        return urlObj.searchParams.append(key, q[key]);
+      });
       const creds = await this.creds();
       if (!creds) throw new Error("No credentials received");
       const body = JSON.stringify({

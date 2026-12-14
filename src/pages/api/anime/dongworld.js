@@ -72,7 +72,7 @@ class DongWorld {
     } catch {}
     return imgSrc;
   }
-  getBackgroundImage(styleStr) {
+  getBgImg(styleStr) {
     if (!styleStr) return "";
     const match = styleStr.match(/url\(['"]?([^'"]+)['"]?\)/);
     return match ? this.cleanImageUrl(match[1]) : "";
@@ -104,37 +104,45 @@ class DongWorld {
     });
     if (!$) return null;
     const heroes = $(".dl-hero-slide")
-      .map((_, el) => {
-        const bgStyle = $(el).attr("style") || "";
-        const image = this.getBackgroundImage(bgStyle);
-        const title = $(el).find(".dl-hero-title").text().trim();
-        const synopsis = $(el).find(".dl-hero-synopsis").text().trim();
-        const href = $(el).find(".dl-hero-watch-btn").attr("href") || "";
-        return {
-          title: title,
-          synopsis: synopsis,
-          image: image,
-          slug: href.replace(/^\/series\//, "").replace(/^\//, ""),
-          url: `${this.base}${href}`,
-        };
-      })
+      .map(
+        function (_, el) {
+          const bgStyle = $(el).attr("style") || "";
+          const image = this.getBgImg(bgStyle);
+          const title = $(el).find(".dl-hero-title").text().trim();
+          const synopsis = $(el).find(".dl-hero-synopsis").text().trim();
+          const href = $(el).find(".dl-hero-watch-btn").attr("href") || "";
+          return {
+            title: title,
+            synopsis: synopsis,
+            image: image,
+            slug: href.replace(/^\/series\//, "").replace(/^\//, ""),
+            url: `${this.base}${href}`,
+          };
+        }.bind(this)
+      )
       .get();
     const sections = $(".col-12.col-md-9 .dl-section")
-      .map((_, sectionEl) => {
-        const sectionId = $(sectionEl).attr("id");
-        if (sectionId === "dl-search-results") return null;
-        const title = $(sectionEl).find(".dl-section-header h2").text().trim();
-        const seeAll = $(sectionEl).find(".dl-see-all").attr("href") || "";
-        const items = $(sectionEl)
-          .find(".dl-card")
-          .map((_, el) => this.parseCard($, el))
-          .get();
-        return {
-          title: title,
-          seeAll: seeAll ? `${this.base}${seeAll}` : undefined,
-          items: items,
-        };
-      })
+      .map(
+        function (_, sectionEl) {
+          const sectionId = $(sectionEl).attr("id");
+          if (sectionId === "dl-search-results") return null;
+          const title = $(sectionEl).find(".dl-section-header h2").text().trim();
+          const seeAll = $(sectionEl).find(".dl-see-all").attr("href") || "";
+          const items = $(sectionEl)
+            .find(".dl-card")
+            .map(
+              function (_, el) {
+                return this.parseCard($, el);
+              }.bind(this)
+            )
+            .get();
+          return {
+            title: title,
+            seeAll: seeAll ? `${this.base}${seeAll}` : undefined,
+            items: items,
+          };
+        }.bind(this)
+      )
       .get()
       .filter(Boolean);
     return {
@@ -156,7 +164,11 @@ class DongWorld {
     if (!$) return null;
     const pageTitle = $(".dl-section-header h2").text().trim() || "Semua Donghua";
     const items = $(".dl-card")
-      .map((_, el) => this.parseCard($, el))
+      .map(
+        function (_, el) {
+          return this.parseCard($, el);
+        }.bind(this)
+      )
       .get();
     return {
       title: pageTitle,
@@ -180,14 +192,16 @@ class DongWorld {
     let episodesInfo = "";
     let views = "";
     $(".dl-details-meta span")
-      .map((_, spanEl) => {
+      .map(function (_, spanEl) {
         const text = $(spanEl).text().trim();
         const html = $(spanEl).html() || "";
         if (html.includes("fa-star")) rating = text;
         else if (html.includes("fa-tags"))
           genres = text
             .split(",")
-            .map((g) => g.trim())
+            .map(function (g) {
+              return g.trim();
+            })
             .filter(Boolean);
         else if (html.includes("fa-calendar")) releaseDate = text;
         else if (html.includes("fa-video")) episodesInfo = text;
@@ -199,33 +213,37 @@ class DongWorld {
     synopsisEl.find("button").remove();
     const synopsis = synopsisEl.text().trim();
     const episodes = $(".dl-mobile-episode-list a")
-      .map((_, el) => {
-        const href = $(el).attr("href") || "";
-        const text = $(el).text().trim();
-        return {
-          title: text,
-          slug: href.replace(/^\/watch\//, "").replace(/^\//, ""),
-          url: `${this.base}${href}`,
-        };
-      })
+      .map(
+        function (_, el) {
+          const href = $(el).attr("href") || "";
+          const text = $(el).text().trim();
+          return {
+            title: text,
+            slug: href.replace(/^\/watch\//, "").replace(/^\//, ""),
+            url: `${this.base}${href}`,
+          };
+        }.bind(this)
+      )
       .get();
     const recommendations = $(".dl-recommendation-container a")
-      .map((_, el) => {
-        const href = $(el).attr("href") || "";
-        const innerSlug = href.replace(/^\/series\//, "").replace(/^\//, "");
-        const innerTitle = $(el).find(".dl-card-title").text().trim();
-        const innerRating = $(el).find(".dl-card-rating").text().trim();
-        const innerEpisodes = $(el).find(".dl-card-meta span").first().text().trim();
-        const innerPoster = $(el).find("img").first().attr("src") || "";
-        return {
-          title: innerTitle,
-          slug: innerSlug,
-          url: `${this.base}${href}`,
-          image: this.cleanImageUrl(innerPoster),
-          rating: innerRating,
-          episodes: innerEpisodes,
-        };
-      })
+      .map(
+        function (_, el) {
+          const href = $(el).attr("href") || "";
+          const innerSlug = href.replace(/^\/series\//, "").replace(/^\//, "");
+          const innerTitle = $(el).find(".dl-card-title").text().trim();
+          const innerRating = $(el).find(".dl-card-rating").text().trim();
+          const innerEpisodes = $(el).find(".dl-card-meta span").first().text().trim();
+          const innerPoster = $(el).find("img").first().attr("src") || "";
+          return {
+            title: innerTitle,
+            slug: innerSlug,
+            url: `${this.base}${href}`,
+            image: this.cleanImageUrl(innerPoster),
+            rating: innerRating,
+            episodes: innerEpisodes,
+          };
+        }.bind(this)
+      )
       .get();
     return {
       title: title,
@@ -249,17 +267,21 @@ class DongWorld {
     if (!$) return null;
     const title = $(".dl-stream-title").text().trim();
     const breadcrumbs = $(".dl-breadcrumb li")
-      .map((_, el) => $(el).text().trim())
+      .map(function (_, el) {
+        return $(el).text().trim();
+      })
       .get();
     const videoUrl = $(".dl-video-container iframe").attr("src") || "";
     const servers = $("#server-select option")
-      .map((_, el) => ({
-        name: $(el).text().trim(),
-        value: $(el).val() || "",
-      }))
+      .map(function (_, el) {
+        return {
+          name: $(el).text().trim(),
+          value: $(el).val() || "",
+        };
+      })
       .get();
     const downloads = $(".dl-download-list a")
-      .map((_, el) => {
+      .map(function (_, el) {
         const href = $(el).attr("href") || "";
         const serverName = $(el).find("span").text().trim();
         return {
@@ -269,28 +291,32 @@ class DongWorld {
       })
       .get();
     const navigation = $(".dl-server-selection .dl-server-nav")
-      .map((_, el) => {
-        const href = $(el).attr("href") || "";
-        const text = $(el).text().trim();
-        return {
-          text: text,
-          slug: href.replace(/^\/watch\//, "").replace(/^\//, ""),
-          url: `${this.base}${href}`,
-        };
-      })
+      .map(
+        function (_, el) {
+          const href = $(el).attr("href") || "";
+          const text = $(el).text().trim();
+          return {
+            text: text,
+            slug: href.replace(/^\/watch\//, "").replace(/^\//, ""),
+            url: `${this.base}${href}`,
+          };
+        }.bind(this)
+      )
       .get();
     const siblingEpisodes = $(".dl-mobile-episode-list a")
-      .map((_, el) => {
-        const href = $(el).attr("href") || "";
-        const epTitle = $(el).text().trim();
-        const active = $(el).hasClass("active");
-        return {
-          title: epTitle,
-          slug: href.replace(/^\/watch\//, "").replace(/^\//, ""),
-          url: `${this.base}${href}`,
-          active: active,
-        };
-      })
+      .map(
+        function (_, el) {
+          const href = $(el).attr("href") || "";
+          const epTitle = $(el).text().trim();
+          const active = $(el).hasClass("active");
+          return {
+            title: epTitle,
+            slug: href.replace(/^\/watch\//, "").replace(/^\//, ""),
+            url: `${this.base}${href}`,
+            active: active,
+          };
+        }.bind(this)
+      )
       .get();
     return {
       title: title,

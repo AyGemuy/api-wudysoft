@@ -24,7 +24,9 @@ class TeraDownloader {
     return s ? `https://terabox.com/s/1${s[1]}` : p ? `https://terabox.com/s/${p[1]}` : null;
   }
   _wait(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
   async _req(url, attempt = 1) {
     try {

@@ -131,7 +131,7 @@ class DailyAPI {
       });
       this.log("Respon API Asli:");
       console.log(res?.data);
-      return this.processResponse(res.data, mode);
+      return this.procResp(res.data, mode);
     } catch (e) {
       const errData = e?.response?.data || e?.message;
       this.log("Error Process:", errData);
@@ -141,7 +141,7 @@ class DailyAPI {
       };
     }
   }
-  processResponse(data, mode) {
+  procResp(data, mode) {
     try {
       if (data.error) {
         return {
@@ -158,7 +158,11 @@ class DailyAPI {
             info = {
               imageCount: data.images.length,
               mode: "ghibli",
-              ...Object.fromEntries(Object.entries(data).filter(([key]) => key !== "images")),
+              ...Object.fromEntries(
+                Object.entries(data).filter(function ([key]) {
+                  return key !== "images";
+                })
+              ),
             };
           }
           break;
@@ -168,7 +172,11 @@ class DailyAPI {
             info = {
               imageCount: data.images.length,
               mode: "upscale",
-              ...Object.fromEntries(Object.entries(data).filter(([key]) => key !== "images")),
+              ...Object.fromEntries(
+                Object.entries(data).filter(function ([key]) {
+                  return key !== "images";
+                })
+              ),
             };
           }
           break;
@@ -178,7 +186,11 @@ class DailyAPI {
             info = {
               message: data.message,
               mode: "swap",
-              ...Object.fromEntries(Object.entries(data).filter(([key]) => key !== "swapped_image")),
+              ...Object.fromEntries(
+                Object.entries(data).filter(function ([key]) {
+                  return key !== "swapped_image";
+                })
+              ),
             };
           }
           break;

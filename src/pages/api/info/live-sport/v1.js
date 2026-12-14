@@ -91,10 +91,13 @@ class SportsApi {
         },
         params: p,
         httpsAgent: this.agent,
-        paramsSerializer: (obj) => {
+        paramsSerializer(obj) {
           const sp = new URLSearchParams();
           for (const [k, v] of Object.entries(obj)) {
-            if (Array.isArray(v)) v.forEach((val) => sp.append(k, val));
+            if (Array.isArray(v))
+              v.forEach(function (val) {
+                return sp.append(k, val);
+              });
             else sp.append(k, v);
           }
           return sp.toString();
@@ -200,11 +203,17 @@ class SportsApi {
         const c = await this.chan(category);
         const info = d?.match || {};
         const teamMap = {};
-        [...(a?.teams ?? []), ...(h?.teams ?? [])].forEach((t) => (teamMap[t.id] = t.name));
-        const channels = (d?.channels || []).map((ch) => ({
-          name: ch.name || "Stream",
-          url: ch.url && ch.url.length > 40 && !ch.url.startsWith("http") ? this.dec(ch.url) : ch.url,
-        }));
+        [...(a?.teams ?? []), ...(h?.teams ?? [])].forEach(function (t) {
+          return (teamMap[t.id] = t.name);
+        });
+        const channels = (d?.channels || []).map(
+          function (ch) {
+            return {
+              name: ch.name || "Stream",
+              url: ch.url && ch.url.length > 40 && !ch.url.startsWith("http") ? this.dec(ch.url) : ch.url,
+            };
+          }.bind(this)
+        );
         out.data.detail = {
           info: {
             match: `${info.homeName} vs ${info.awayName}`,
@@ -214,17 +223,31 @@ class SportsApi {
             weather: info.weather,
           },
           stats: {
-            standings: (a?.leagueStandings || []).slice(0, 6).map((s) => ({
-              rank: s.rank,
-              team: teamMap[s.teamId] || s.teamId,
-              pts: s.integral,
-            })),
-            h2h: (a?.headToHead || []).slice(0, 5).map((m) => this._fmt(m, teamMap)),
-            recent: (h?.matchs || []).slice(0, 5).map((m) => this._fmt(m, teamMap)),
+            standings: (a?.leagueStandings || []).slice(0, 6).map(function (s) {
+              return {
+                rank: s.rank,
+                team: teamMap[s.teamId] || s.teamId,
+                pts: s.integral,
+              };
+            }),
+            h2h: (a?.headToHead || []).slice(0, 5).map(
+              function (m) {
+                return this._fmt(m, teamMap);
+              }.bind(this)
+            ),
+            recent: (h?.matchs || []).slice(0, 5).map(
+              function (m) {
+                return this._fmt(m, teamMap);
+              }.bind(this)
+            ),
           },
           media: {
             streams: channels,
-            config: Array.isArray(c) ? c.find((x) => x.matchId == targetId) : null,
+            config: Array.isArray(c)
+              ? c.find(function (x) {
+                  return x.matchId == targetId;
+                })
+              : null,
           },
         };
       }

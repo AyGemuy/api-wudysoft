@@ -71,7 +71,9 @@ class NekoBot {
       const t = type ? type.toLowerCase().trim() : "neko";
       if (!(t in TYPES)) throw new Error(`Tipe '${t}' tidak valid. Tersedia: ${Object.keys(TYPES).join(", ")}`);
       const required = TYPES[t] || [];
-      const missing = required.filter((k) => !rest?.[k] || `${rest[k]}`.trim() === "");
+      const missing = required.filter(function (k) {
+        return !rest?.[k] || `${rest[k]}`.trim() === "";
+      });
       if (missing.length) throw new Error(`Parameter wajib [${missing.join(", ")}] untuk '${t}' belum diisi`);
       const endpoint = required.length ? "imagegen" : "image";
       console.log(`[PROSES] 1/2 Request [${endpoint}] type: ${t}`);

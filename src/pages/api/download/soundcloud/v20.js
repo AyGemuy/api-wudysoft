@@ -70,7 +70,9 @@ class SoundCloud {
     form.append("tier", 1);
     for (let i = 0; i < 60; i++) {
       try {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         const { data } = await this.api.post(endpoint, form);
         if (data?.cdn_url) {
           console.log("[LOG] CDN URL Ditemukan!");

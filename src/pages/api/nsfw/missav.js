@@ -62,16 +62,18 @@ class MissAV {
     try {
       const meta = {};
       $("meta")
-        .map((_, el) => {
-          try {
-            const rawKey = $(el).attr("name") || $(el).attr("property") || "";
-            const value = $(el).attr("content") || "";
-            if (rawKey && value) {
-              const k = this._toSnakeCase(rawKey.replace(/^(og|twitter):/, ""));
-              meta[k] = meta[k] ? (Array.isArray(meta[k]) ? [...meta[k], value] : [meta[k], value]) : value;
-            }
-          } catch {}
-        })
+        .map(
+          function (_, el) {
+            try {
+              const rawKey = $(el).attr("name") || $(el).attr("property") || "";
+              const value = $(el).attr("content") || "";
+              if (rawKey && value) {
+                const k = this._toSnakeCase(rawKey.replace(/^(og|twitter):/, ""));
+                meta[k] = meta[k] ? (Array.isArray(meta[k]) ? [...meta[k], value] : [meta[k], value]) : value;
+              }
+            } catch {}
+          }.bind(this)
+        )
         .get();
       return meta;
     } catch {
@@ -96,10 +98,15 @@ class MissAV {
       c = parseInt(c, 10);
       const dict = {},
         kArr = k.split("|");
-      const e = (val) =>
-        (val < a ? "" : e(Math.floor(val / a))) + ((val %= a) > 35 ? String.fromCharCode(val + 29) : val.toString(36));
+      function e(val) {
+        return (
+          (val < a ? "" : e(Math.floor(val / a))) + ((val %= a) > 35 ? String.fromCharCode(val + 29) : val.toString(36))
+        );
+      }
       while (c--) dict[e(c)] = kArr[c] || e(c);
-      return p.replace(/\b\w+\b/g, (m) => dict[m] || m);
+      return p.replace(/\b\w+\b/g, function (m) {
+        return dict[m] || m;
+      });
     } catch {
       return "";
     }
@@ -110,67 +117,73 @@ class MissAV {
       let masterPlaylist = null;
       const seekThumbnails = [];
       $("script")
-        .map((_, el) => {
-          try {
-            const rawCode = $(el).html() || "";
-            if (rawCode.includes("eval(function(p,a,c,k,e,d)") || rawCode.includes(".m3u8")) {
-              const code = rawCode.includes("eval(") ? this._unpackJs(rawCode) : rawCode;
-              const varMatches = [
-                ...code.matchAll(
-                  /(?:var|let|const)?\s*([a-zA-Z0-9_$]+)\s*=\s*['"](https?:\/\/[^'"]+\.m3u8[^'"]*)['"]/gi
-                ),
-              ];
-              varMatches.map(([, varName, url]) => {
-                try {
-                  const labelMatch = url.match(/\/(\d+p)\//i) || varName.match(/(\d+)/) || url.match(/(playlist)/i);
-                  const label = labelMatch
-                    ? labelMatch[1].endsWith("p")
-                      ? labelMatch[1]
-                      : `${labelMatch[1]}p`
-                    : varName;
-                  const cleanKey = this._toSnakeCase(label);
-                  if (!streamMap.has(url)) {
-                    streamMap.set(url, {
-                      quality: label,
-                      key: cleanKey,
-                      url: url,
-                    });
-                  }
-                  if (!masterPlaylist || cleanKey.includes("playlist") || cleanKey.includes("auto")) {
-                    masterPlaylist = url;
-                  }
-                } catch {}
-              });
-              const allM3u8 = code.match(/https?:\/\/[^\s'"\\]+\.m3u8[^\s'"\\]*/g) || [];
-              allM3u8.map((url) => {
-                try {
-                  const label = url.match(/\/(\d+p)\//i)?.[1] || (url.includes("playlist") ? "auto" : "default");
-                  const cleanKey = this._toSnakeCase(label);
-                  if (!streamMap.has(url)) {
-                    streamMap.set(url, {
-                      quality: label,
-                      key: cleanKey,
-                      url: url,
-                    });
-                  }
-                  if (!masterPlaylist) masterPlaylist = url;
-                } catch {}
-              });
-            }
-            if (rawCode.includes("seek") || rawCode.includes("urls:")) {
-              const urlsMatch =
-                rawCode.match(/urls:\s*(\[[^\]]+\])/i) || rawCode.match(/(\["https?:\\\/\\\/[^\]]+seek[^\]]+"\])/i);
-              if (urlsMatch) {
-                try {
-                  const parsed = JSON.parse(urlsMatch[1].replace(/\\/g, ""));
-                  if (Array.isArray(parsed) && parsed.length) {
-                    seekThumbnails.push(...parsed);
-                  }
-                } catch {}
+        .map(
+          function (_, el) {
+            try {
+              const rawCode = $(el).html() || "";
+              if (rawCode.includes("eval(function(p,a,c,k,e,d)") || rawCode.includes(".m3u8")) {
+                const code = rawCode.includes("eval(") ? this._unpackJs(rawCode) : rawCode;
+                const varMatches = [
+                  ...code.matchAll(
+                    /(?:var|let|const)?\s*([a-zA-Z0-9_$]+)\s*=\s*['"](https?:\/\/[^'"]+\.m3u8[^'"]*)['"]/gi
+                  ),
+                ];
+                varMatches.map(
+                  function ([, varName, url]) {
+                    try {
+                      const labelMatch = url.match(/\/(\d+p)\//i) || varName.match(/(\d+)/) || url.match(/(playlist)/i);
+                      const label = labelMatch
+                        ? labelMatch[1].endsWith("p")
+                          ? labelMatch[1]
+                          : `${labelMatch[1]}p`
+                        : varName;
+                      const cleanKey = this._toSnakeCase(label);
+                      if (!streamMap.has(url)) {
+                        streamMap.set(url, {
+                          quality: label,
+                          key: cleanKey,
+                          url: url,
+                        });
+                      }
+                      if (!masterPlaylist || cleanKey.includes("playlist") || cleanKey.includes("auto")) {
+                        masterPlaylist = url;
+                      }
+                    } catch {}
+                  }.bind(this)
+                );
+                const allM3u8 = code.match(/https?:\/\/[^\s'"\\]+\.m3u8[^\s'"\\]*/g) || [];
+                allM3u8.map(
+                  function (url) {
+                    try {
+                      const label = url.match(/\/(\d+p)\//i)?.[1] || (url.includes("playlist") ? "auto" : "default");
+                      const cleanKey = this._toSnakeCase(label);
+                      if (!streamMap.has(url)) {
+                        streamMap.set(url, {
+                          quality: label,
+                          key: cleanKey,
+                          url: url,
+                        });
+                      }
+                      if (!masterPlaylist) masterPlaylist = url;
+                    } catch {}
+                  }.bind(this)
+                );
               }
-            }
-          } catch {}
-        })
+              if (rawCode.includes("seek") || rawCode.includes("urls:")) {
+                const urlsMatch =
+                  rawCode.match(/urls:\s*(\[[^\]]+\])/i) || rawCode.match(/(\["https?:\\\/\\\/[^\]]+seek[^\]]+"\])/i);
+                if (urlsMatch) {
+                  try {
+                    const parsed = JSON.parse(urlsMatch[1].replace(/\\/g, ""));
+                    if (Array.isArray(parsed) && parsed.length) {
+                      seekThumbnails.push(...parsed);
+                    }
+                  } catch {}
+                }
+              }
+            } catch {}
+          }.bind(this)
+        )
         .get();
       const sources = Array.from(streamMap.values());
       return {
@@ -197,7 +210,7 @@ class MissAV {
       return `${this.recombeeBaseUri}/${this.recombeeDb}${path}`;
     }
   }
-  _parseVideoItem($, el) {
+  _prsVidItem($, el) {
     try {
       const $el = $(el);
       const linkEl = $el.find("a").first();
@@ -311,25 +324,33 @@ class MissAV {
     try {
       const $ = await this.reqHtml(`/${locale}`);
       const sections = $(".sm\\:container.mx-auto.mb-5")
-        .map((_, sec) => {
-          try {
-            const title = this._clean($(sec).find("h2").text());
-            const items = $(sec)
-              .find(".thumbnail.group")
-              .map((__, el) => this._parseVideoItem($, el))
-              .get()
-              .filter((i) => i.title);
-            return title && items.length
-              ? {
-                  title: title,
-                  key: this._toSnakeCase(title),
-                  items: items,
-                }
-              : null;
-          } catch {
-            return null;
-          }
-        })
+        .map(
+          function (_, sec) {
+            try {
+              const title = this._clean($(sec).find("h2").text());
+              const items = $(sec)
+                .find(".thumbnail.group")
+                .map(
+                  function (__, el) {
+                    return this._prsVidItem($, el);
+                  }.bind(this)
+                )
+                .get()
+                .filter(function (i) {
+                  return i.title;
+                });
+              return title && items.length
+                ? {
+                    title: title,
+                    key: this._toSnakeCase(title),
+                    items: items,
+                  }
+                : null;
+            } catch {
+              return null;
+            }
+          }.bind(this)
+        )
         .get()
         .filter(Boolean);
       return {
@@ -352,9 +373,15 @@ class MissAV {
       const target = `/${locale}/${type}${page > 1 ? `?page=${page}` : ""}`;
       const $ = await this.reqHtml(target);
       const items = $(".grid .thumbnail.group, .grid > div")
-        .map((_, el) => this._parseVideoItem($, el))
+        .map(
+          function (_, el) {
+            return this._prsVidItem($, el);
+          }.bind(this)
+        )
         .get()
-        .filter((i) => i.title || i.slug);
+        .filter(function (i) {
+          return i.title || i.slug;
+        });
       return {
         type: type,
         locale: locale,
@@ -383,9 +410,15 @@ class MissAV {
       const target = `/${locale}/search/${encodeURIComponent(cleanKeyword)}${page > 1 ? `?page=${page}` : ""}`;
       const $ = await this.reqHtml(target);
       const items = $(".thumbnail.group, .grid > div")
-        .map((_, el) => this._parseVideoItem($, el))
+        .map(
+          function (_, el) {
+            return this._prsVidItem($, el);
+          }.bind(this)
+        )
         .get()
-        .filter((i) => i.title && i.slug);
+        .filter(function (i) {
+          return i.title && i.slug;
+        });
       return {
         keyword: cleanKeyword,
         locale: locale,
@@ -417,51 +450,67 @@ class MissAV {
       const metaTags = this._extractMetaTags($);
       const metadata = {};
       $(".text-secondary")
-        .map((_, el) => {
-          try {
-            const rawKey = $(el).find("span").first().text().replace(":", "");
-            const k = this._toSnakeCase(rawKey);
-            const v = this._clean($(el).clone().find("span").first().remove().end().text());
-            if (k && v) metadata[k] = v;
-          } catch {}
-        })
+        .map(
+          function (_, el) {
+            try {
+              const rawKey = $(el).find("span").first().text().replace(":", "");
+              const k = this._toSnakeCase(rawKey);
+              const v = this._clean($(el).clone().find("span").first().remove().end().text());
+              if (k && v) metadata[k] = v;
+            } catch {}
+          }.bind(this)
+        )
         .get();
       const genres = $(".text-secondary a[href*='/genres/']")
-        .map((_, a) => {
-          try {
-            return {
-              name: $(a).text().trim(),
-              url: $(a).attr("href") || "",
-              slug: this._extractSlug($(a).attr("href")),
-            };
-          } catch {
-            return null;
-          }
-        })
+        .map(
+          function (_, a) {
+            try {
+              return {
+                name: $(a).text().trim(),
+                url: $(a).attr("href") || "",
+                slug: this._extractSlug($(a).attr("href")),
+              };
+            } catch {
+              return null;
+            }
+          }.bind(this)
+        )
         .get()
-        .filter((g) => g && g.name);
+        .filter(function (g) {
+          return g && g.name;
+        });
       const actresses = $(".text-secondary a[href*='/actresses/']")
-        .map((_, a) => {
-          try {
-            return {
-              name: $(a).text().trim(),
-              url: $(a).attr("href") || "",
-              slug: this._extractSlug($(a).attr("href")),
-            };
-          } catch {
-            return null;
-          }
-        })
+        .map(
+          function (_, a) {
+            try {
+              return {
+                name: $(a).text().trim(),
+                url: $(a).attr("href") || "",
+                slug: this._extractSlug($(a).attr("href")),
+              };
+            } catch {
+              return null;
+            }
+          }.bind(this)
+        )
         .get()
-        .filter((a) => a && a.name);
+        .filter(function (a) {
+          return a && a.name;
+        });
       const makerEl = $(".text-secondary a[href*='/makers/']").first();
       const directorEl = $(".text-secondary a[href*='/directors/']").first();
       const labelEl = $(".text-secondary a[href*='/labels/']").first();
       const streamData = this._extractStreams($);
       let related = $(".thumbnail.group")
-        .map((_, el) => this._parseVideoItem($, el))
+        .map(
+          function (_, el) {
+            return this._prsVidItem($, el);
+          }.bind(this)
+        )
         .get()
-        .filter((i) => i.title && i.slug !== cleanSlug);
+        .filter(function (i) {
+          return i.title && i.slug !== cleanSlug;
+        });
       if (!related.length) {
         try {
           const recRes = await this.recommendItemsToItem({
@@ -471,33 +520,35 @@ class MissAV {
           });
           if (recRes && recRes.recomms) {
             related = recRes.recomms
-              .map((r) => {
-                try {
-                  const vals = r.values || {};
-                  const dId = r.id;
-                  const rTitle = vals[`title_${locale}`] || vals.title || dId;
-                  return {
-                    code: dId.toUpperCase(),
-                    title: rTitle,
-                    url: `${this.baseUrl}/${locale}/${dId}`,
-                    slug: dId,
-                    poster: `${this.cdnUrl}/${dId}/cover-t.jpg`,
-                    preview_video: `${this.cdnUrl}/${dId}/preview.mp4`,
-                    duration: vals.duration
-                      ? `${Math.floor(vals.duration / 3600)}:${Math.floor((vals.duration % 3600) / 60)
-                          .toString()
-                          .padStart(2, "0")}:${(vals.duration % 60).toString().padStart(2, "0")}`
-                      : "",
-                    badges: {
-                      is_uncensored: !!vals.is_uncensored_leak,
-                      has_chinese_sub: !!vals.has_chinese_subtitle,
-                      has_english_sub: !!vals.has_english_subtitle,
-                    },
-                  };
-                } catch {
-                  return null;
-                }
-              })
+              .map(
+                function (r) {
+                  try {
+                    const vals = r.values || {};
+                    const dId = r.id;
+                    const rTitle = vals[`title_${locale}`] || vals.title || dId;
+                    return {
+                      code: dId.toUpperCase(),
+                      title: rTitle,
+                      url: `${this.baseUrl}/${locale}/${dId}`,
+                      slug: dId,
+                      poster: `${this.cdnUrl}/${dId}/cover-t.jpg`,
+                      preview_video: `${this.cdnUrl}/${dId}/preview.mp4`,
+                      duration: vals.duration
+                        ? `${Math.floor(vals.duration / 3600)}:${Math.floor((vals.duration % 3600) / 60)
+                            .toString()
+                            .padStart(2, "0")}:${(vals.duration % 60).toString().padStart(2, "0")}`
+                        : "",
+                      badges: {
+                        is_uncensored: !!vals.is_uncensored_leak,
+                        has_chinese_sub: !!vals.has_chinese_subtitle,
+                        has_english_sub: !!vals.has_english_subtitle,
+                      },
+                    };
+                  } catch {
+                    return null;
+                  }
+                }.bind(this)
+              )
               .filter(Boolean);
           }
         } catch (e) {
@@ -538,23 +589,25 @@ class MissAV {
     try {
       const $ = await this.reqHtml(`/${locale}/genres${page > 1 ? `?page=${page}` : ""}`);
       const items = $(".grid > div")
-        .map((_, el) => {
-          try {
-            const a = $(el).find("a.text-nord13").first();
-            const name = this._clean(a.text());
-            const count = parseInt(this._clean($(el).find(".text-nord10").text()).replace(/[^\d]/g, ""), 10) || 0;
-            return name
-              ? {
-                  name: name,
-                  url: a.attr("href") || "",
-                  slug: this._extractSlug(a.attr("href")),
-                  count: count,
-                }
-              : null;
-          } catch {
-            return null;
-          }
-        })
+        .map(
+          function (_, el) {
+            try {
+              const a = $(el).find("a.text-nord13").first();
+              const name = this._clean(a.text());
+              const count = parseInt(this._clean($(el).find(".text-nord10").text()).replace(/[^\d]/g, ""), 10) || 0;
+              return name
+                ? {
+                    name: name,
+                    url: a.attr("href") || "",
+                    slug: this._extractSlug(a.attr("href")),
+                    count: count,
+                  }
+                : null;
+            } catch {
+              return null;
+            }
+          }.bind(this)
+        )
         .get()
         .filter(Boolean);
       return {
@@ -582,23 +635,25 @@ class MissAV {
         `/${locale}/actresses${ranking ? "/ranking" : ""}${page > 1 ? `?page=${page}` : ""}`
       );
       const items = $(".grid > div")
-        .map((_, el) => {
-          try {
-            const a = $(el).find("a").first();
-            const name = this._clean($(el).find("h4, .text-nord4, a").last().text());
-            const avatar = $(el).find("img").attr("data-src") || $(el).find("img").attr("src") || "";
-            return name
-              ? {
-                  name: name,
-                  url: a.attr("href") || "",
-                  slug: this._extractSlug(a.attr("href")),
-                  avatar: avatar.startsWith("data:") ? "" : avatar,
-                }
-              : null;
-          } catch {
-            return null;
-          }
-        })
+        .map(
+          function (_, el) {
+            try {
+              const a = $(el).find("a").first();
+              const name = this._clean($(el).find("h4, .text-nord4, a").last().text());
+              const avatar = $(el).find("img").attr("data-src") || $(el).find("img").attr("src") || "";
+              return name
+                ? {
+                    name: name,
+                    url: a.attr("href") || "",
+                    slug: this._extractSlug(a.attr("href")),
+                    avatar: avatar.startsWith("data:") ? "" : avatar,
+                  }
+                : null;
+            } catch {
+              return null;
+            }
+          }.bind(this)
+        )
         .get()
         .filter(Boolean);
       return {
@@ -625,23 +680,25 @@ class MissAV {
     try {
       const $ = await this.reqHtml(`/${locale}/makers${page > 1 ? `?page=${page}` : ""}`);
       const items = $(".grid > div")
-        .map((_, el) => {
-          try {
-            const a = $(el).find("a.text-nord13, a").first();
-            const name = this._clean(a.text());
-            const count = parseInt(this._clean($(el).find(".text-nord10").text()).replace(/[^\d]/g, ""), 10) || 0;
-            return name
-              ? {
-                  name: name,
-                  url: a.attr("href") || "",
-                  slug: this._extractSlug(a.attr("href")),
-                  count: count,
-                }
-              : null;
-          } catch {
-            return null;
-          }
-        })
+        .map(
+          function (_, el) {
+            try {
+              const a = $(el).find("a.text-nord13, a").first();
+              const name = this._clean(a.text());
+              const count = parseInt(this._clean($(el).find(".text-nord10").text()).replace(/[^\d]/g, ""), 10) || 0;
+              return name
+                ? {
+                    name: name,
+                    url: a.attr("href") || "",
+                    slug: this._extractSlug(a.attr("href")),
+                    count: count,
+                  }
+                : null;
+            } catch {
+              return null;
+            }
+          }.bind(this)
+        )
         .get()
         .filter(Boolean);
       return {
@@ -670,9 +727,15 @@ class MissAV {
       const $ = await this.reqHtml(target);
       const title = this._clean($("h1").first().text()) || slug;
       const items = $(".grid .thumbnail.group, .grid > div")
-        .map((_, el) => this._parseVideoItem($, el))
+        .map(
+          function (_, el) {
+            return this._prsVidItem($, el);
+          }.bind(this)
+        )
         .get()
-        .filter((i) => i.title || i.slug);
+        .filter(function (i) {
+          return i.title || i.slug;
+        });
       return {
         category: category,
         slug: slug,
@@ -702,9 +765,15 @@ class MissAV {
       const randNum = Math.floor(Math.random() * 99) + 2;
       const $ = await this.reqHtml(`/random/${randNum}`);
       const items = $("div")
-        .map((_, el) => this._parseVideoItem($, el))
+        .map(
+          function (_, el) {
+            return this._prsVidItem($, el);
+          }.bind(this)
+        )
         .get()
-        .filter((i) => i.title && i.slug);
+        .filter(function (i) {
+          return i.title && i.slug;
+        });
       return {
         locale: locale,
         random_seed: randNum,

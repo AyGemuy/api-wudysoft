@@ -351,7 +351,9 @@ class Uploader {
       });
       const output = uploadResponse.data;
       const regex = /do\.php\?.*?=(\d+)/g;
-      const id = [...output.matchAll(regex)].map((match) => match[1])[0];
+      const id = [...output.matchAll(regex)].map(function (match) {
+        return match[1];
+      })[0];
       if (id) {
         const downloadUrl = `https://www.babup.com/do.php?down=${id}`;
         const refererUrl = `https://www.babup.com/do.php?id=${id}`;
@@ -1366,25 +1368,27 @@ class Uploader {
       const filename = `${this._generateSlug()}.${ext}`;
       const size = content.length;
       let cookieJar = "";
-      const syncCookies = (res) => {
+      function syncCookies(res) {
         const raw = res?.headers?.["set-cookie"];
         if (raw) {
           const map = new Map();
           if (cookieJar) {
-            cookieJar.split("; ").forEach((p) => {
+            cookieJar.split("; ").forEach(function (p) {
               const [k, ...v] = p.split("=");
               if (k) map.set(k.trim(), v.join("="));
             });
           }
-          raw.forEach((p) => {
+          raw.forEach(function (p) {
             const [k, ...v] = p.split(";")[0].split("=");
             if (k) map.set(k.trim(), v.join("="));
           });
           cookieJar = Array.from(map.entries())
-            .map(([k, v]) => `${k}=${v}`)
+            .map(function ([k, v]) {
+              return `${k}=${v}`;
+            })
             .join("; ");
         }
-      };
+      }
       const homeRes = await this._http.get("https://zippyshare.day/");
       syncCookies(homeRes);
       let $ = cheerio.load(homeRes.data);
@@ -1527,9 +1531,9 @@ export default {
     }
     const uploader = new Uploader();
     if (req.method === "GET") {
-      const availableHosts = Object.getOwnPropertyNames(Object.getPrototypeOf(uploader)).filter(
-        (fn) => typeof uploader[fn] === "function" && fn !== "constructor" && !fn.startsWith("_")
-      );
+      const availableHosts = Object.getOwnPropertyNames(Object.getPrototypeOf(uploader)).filter(function (fn) {
+        return typeof uploader[fn] === "function" && fn !== "constructor" && !fn.startsWith("_");
+      });
       return res.status(200).json({
         hosts: availableHosts,
       });
@@ -1540,8 +1544,8 @@ export default {
       let host;
       const contentType = req.headers["content-type"] || "";
       if (contentType.startsWith("multipart/form-data")) {
-        await new Promise((resolve, reject) => {
-          upload.single("file")(req, res, (err) => {
+        await new Promise(function (resolve, reject) {
+          upload.single("file")(req, res, function (err) {
             if (err) return reject(err);
             resolve();
           });
@@ -1556,8 +1560,10 @@ export default {
         host = req.body.host || req.query.host || "Poners";
       } else {
         let rawBody = "";
-        await new Promise((resolve, reject) => {
-          req.on("data", (chunk) => (rawBody += chunk.toString()));
+        await new Promise(function (resolve, reject) {
+          req.on("data", function (chunk) {
+            return (rawBody += chunk.toString());
+          });
           req.on("end", resolve);
           req.on("error", reject);
         });
@@ -1605,9 +1611,9 @@ export default {
           error: "Buffer kosong. Tidak dapat memproses file.",
         });
       }
-      const availableHosts = Object.getOwnPropertyNames(Object.getPrototypeOf(uploader)).filter(
-        (fn) => typeof uploader[fn] === "function" && fn !== "constructor" && !fn.startsWith("_")
-      );
+      const availableHosts = Object.getOwnPropertyNames(Object.getPrototypeOf(uploader)).filter(function (fn) {
+        return typeof uploader[fn] === "function" && fn !== "constructor" && !fn.startsWith("_");
+      });
       if (!availableHosts.includes(host)) {
         return res.status(400).json({
           error: `Penyedia tidak valid. Gunakan salah satu: ${availableHosts.join(", ")}`,

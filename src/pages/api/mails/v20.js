@@ -29,7 +29,9 @@ class EmailnatorClient {
   async getToken() {
     console.log("Proses: Mencari XSRF-TOKEN dari cookie...");
     const cookies = await this.jar.getCookies("https://www.emailnator.com");
-    const xsrfCookie = cookies.find((c) => c.key === "XSRF-TOKEN");
+    const xsrfCookie = cookies.find(function (c) {
+      return c.key === "XSRF-TOKEN";
+    });
     const token = xsrfCookie?.value ? decodeURIComponent(xsrfCookie.value) : "";
     if (token) {
       console.log("Proses: XSRF-TOKEN ditemukan.");

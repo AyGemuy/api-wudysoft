@@ -3,9 +3,9 @@ import { EventSource } from "eventsource";
 class DeepseekChat {
   constructor(baseUrl = "https://ginigen-deepseek-r1-0528-api.hf.space/gradio_api") {
     this.baseUrl = baseUrl;
-    this.sessionHash = this.generateSessionHash();
+    this.sessionHash = this.genSessHash();
   }
-  generateSessionHash() {
+  genSessHash() {
     return Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
   }
   async chat({ prompt, search = true, timeout = 3e4, ...rest }) {
@@ -42,10 +42,10 @@ class DeepseekChat {
       const { event_id } = joinQueueResponse.data;
       console.log(`Berhasil bergabung ke antrian dengan event_id: ${event_id}`);
       const dataStreamUrl = `${this.baseUrl}/queue/data?session_hash=${this.sessionHash}`;
-      return new Promise((resolve, reject) => {
+      return new Promise(function (resolve, reject) {
         const eventSource = new EventSource(dataStreamUrl);
         let isResolved = false;
-        const timeoutId = setTimeout(() => {
+        const timeoutId = setTimeout(function () {
           if (!isResolved) {
             console.error("Timeout: Tidak ada respon dalam waktu yang ditentukan");
             eventSource.close();
@@ -53,7 +53,7 @@ class DeepseekChat {
             reject(new Error(`Timeout: Tidak ada respon dalam ${timeout}ms`));
           }
         }, timeout);
-        eventSource.onmessage = (event) => {
+        eventSource.onmessage = function (event) {
           try {
             const data = JSON.parse(event.data);
             console.log("Received data:", data.msg, data.event_id);
@@ -77,7 +77,7 @@ class DeepseekChat {
             console.error("Error parsing event data:", parseError);
           }
         };
-        eventSource.onerror = (error) => {
+        eventSource.onerror = function (error) {
           if (!isResolved) {
             console.error("Terjadi kesalahan pada EventSource:", error);
             clearTimeout(timeoutId);
@@ -86,7 +86,7 @@ class DeepseekChat {
             reject(new Error("EventSource error: " + (error.message || "Unknown error")));
           }
         };
-        eventSource.onopen = () => {
+        eventSource.onopen = function () {
           console.log("EventSource connection opened");
         };
       });

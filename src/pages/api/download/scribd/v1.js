@@ -43,7 +43,7 @@ class ScribdDownloader {
   extractAbsImages($) {
     try {
       const images = [];
-      $(".absimg").each((i, el) => {
+      $(".absimg").each(function (i, el) {
         const src = $(el).attr("src") || $(el).attr("orig") || $(el).attr("data-src");
         if (src && src.startsWith("http")) images.push(src);
       });
@@ -54,7 +54,7 @@ class ScribdDownloader {
       return [];
     }
   }
-  async processTextSequential(jsonpUrls) {
+  async procTextSeque(jsonpUrls) {
     console.log(`[LOG] Starting Sequential Text Extraction for ${jsonpUrls.length} pages...`);
     let fullText = "";
     for (const url of jsonpUrls) {
@@ -68,7 +68,7 @@ class ScribdDownloader {
           .replace(/\\/g, "");
         const $ = cheerio.load(cleanHtml);
         let pageText = "";
-        $("span.a").each((_, el) => {
+        $("span.a").each(function (_, el) {
           pageText += $(el).text() + "\n";
         });
         fullText += pageText + "\n\n--- PAGE BREAK ---\n\n";
@@ -93,10 +93,10 @@ class ScribdDownloader {
       if (mode === "txt") {
         let textContent = "";
         if (jsonpUrls.length > 0) {
-          textContent = await this.processTextSequential(jsonpUrls);
+          textContent = await this.procTextSeque(jsonpUrls);
         } else {
           console.log(`[LOG] JSONP Text not found. Fallback to static HTML text.`);
-          $(".text_layer").each((_, layer) => {
+          $(".text_layer").each(function (_, layer) {
             textContent += $(layer).text() + "\n";
           });
         }

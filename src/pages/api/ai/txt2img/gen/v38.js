@@ -47,13 +47,13 @@ class GradioAPI {
         throw new Error("Gagal mendapatkan event_id dari respons API.");
       }
       console.log(`Berhasil bergabung ke antrian dengan event_id: ${eventId}`);
-      return new Promise((resolve, reject) => {
+      return new Promise(function (resolve, reject) {
         const eventSourceUrl = `${apiUrl}/queue/data?session_hash=${sessionHash}`;
         const eventSource = new EventSource(eventSourceUrl);
-        eventSource.onopen = () => {
+        eventSource.onopen = function () {
           console.log("Koneksi stream (EventSource) berhasil dibuka.");
         };
-        eventSource.onmessage = (event) => {
+        eventSource.onmessage = function (event) {
           const logMessage = event.data || "Menerima data kosong dari stream.";
           console.log(`Log stream: ${logMessage}`);
           if (event.data) {
@@ -66,7 +66,7 @@ class GradioAPI {
             }
           }
         };
-        eventSource.onerror = (error) => {
+        eventSource.onerror = function (error) {
           console.error("Terjadi error pada EventSource:", error);
           eventSource.close();
           reject(new Error("Koneksi stream gagal atau terputus."));

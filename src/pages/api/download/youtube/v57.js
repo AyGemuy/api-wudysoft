@@ -5,16 +5,22 @@ class YTUtil {
     this.cookie = "";
     this.redirectId = "";
     this.axios = axios.create();
-    this.axios.interceptors.response.use((res) => {
-      const setCookie = res.headers["set-cookie"];
-      if (setCookie) {
-        const newCookies = setCookie.map((c) => c.split(";")[0]).join("; ");
-        if (!this.cookie.includes(newCookies)) {
-          this.cookie = [this.cookie, newCookies].filter(Boolean).join("; ");
+    this.axios.interceptors.response.use(
+      function (res) {
+        const setCookie = res.headers["set-cookie"];
+        if (setCookie) {
+          const newCookies = setCookie
+            .map(function (c) {
+              return c.split(";")[0];
+            })
+            .join("; ");
+          if (!this.cookie.includes(newCookies)) {
+            this.cookie = [this.cookie, newCookies].filter(Boolean).join("; ");
+          }
         }
-      }
-      return res;
-    });
+        return res;
+      }.bind(this)
+    );
   }
   async fetchInfo({ url: youtubeUrl, format = "mp4", quality = "240p" }) {
     try {
@@ -28,12 +34,18 @@ class YTUtil {
       const getRes = await this.axios.get(homepage, {
         headers: getHeaders,
         maxRedirects: 0,
-        validateStatus: (status) => status === 302,
+        validateStatus(status) {
+          return status === 302;
+        },
       });
       const redirectLocation = getRes.headers.location;
       if (!redirectLocation) throw new Error("No redirect location");
       this.redirectId = redirectLocation.split("/").pop();
-      this.cookie = (getRes.headers["set-cookie"] || []).map((c) => c.split(";")[0]).join("; ");
+      this.cookie = (getRes.headers["set-cookie"] || [])
+        .map(function (c) {
+          return c.split(";")[0];
+        })
+        .join("; ");
       const postUrl = `https://s.gets-top.com/s/${this.redirectId}`;
       const postHeaders = {
         ...getHeaders,
@@ -51,7 +63,7 @@ class YTUtil {
       const thumbStyle = $(".search-item__image").attr("style") || "";
       const thumb = (thumbStyle.match(/url\(['"]?(.*?)['"]?\)/) || [])[1] || null;
       const formats = [];
-      $("#dl_format option").each((_, el) => {
+      $("#dl_format option").each(function (_, el) {
         formats.push({
           label: $(el).text().trim(),
           value: $(el).attr("value"),
@@ -78,17 +90,25 @@ class YTUtil {
           );
           if (downloadEl.length > 0) {
             ready = true;
-            downloadEl.each((_, el) => {
+            downloadEl.each(function (_, el) {
               const el$ = $poll(el);
               const url = el$.attr("data-href");
               const text = el$
                 .text()
                 .trim()
                 .split("\n")
-                .map((t) => t.trim())
+                .map(function (t) {
+                  return t.trim();
+                })
                 .filter(Boolean);
-              const label = text.find((t) => /^MP/i.test(t)) || null;
-              const size = text.find((t) => /\d+(\.\d+)?\s?(MB|KB)/i.test(t)) || null;
+              const label =
+                text.find(function (t) {
+                  return /^MP/i.test(t);
+                }) || null;
+              const size =
+                text.find(function (t) {
+                  return /\d+(\.\d+)?\s?(MB|KB)/i.test(t);
+                }) || null;
               if (url) {
                 downloads.push({
                   url: url,
@@ -99,7 +119,9 @@ class YTUtil {
             });
           } else {
             console.log(`Waiting for file to be ready...`);
-            await new Promise((r) => setTimeout(r, pollingInterval));
+            await new Promise(function (r) {
+              return setTimeout(r, pollingInterval);
+            });
           }
         }
         if (!ready) {

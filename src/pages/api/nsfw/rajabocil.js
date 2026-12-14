@@ -29,7 +29,9 @@ class Rajabocil {
       const $el = $(el);
       const href = $el.attr("href") ?? $el.find("a").first().attr("href") ?? "";
       const slug = href.replace(this.baseUrl, "").replace(/^\/|\/$/g, "");
-      const cleanNum = (str) => (str ? str.replace(/[,.]/g, "").trim() : "0");
+      function cleanNum(str) {
+        return str ? str.replace(/[,.]/g, "").trim() : "0";
+      }
       const isHot = $el.find('[class*="hot"], .top-today-badge, [class*="today"]').length > 0;
       return {
         id: $el.attr("data-id") ?? "",
@@ -56,11 +58,19 @@ class Rajabocil {
         .closest(".mb-8")
         .find(".post-card")
         .get()
-        .map((el) => this._parse($, el))
+        .map(
+          function (el) {
+            return this._parse($, el);
+          }.bind(this)
+        )
         .filter(Boolean);
       const posts = $("#posts-grid .post-card, .grid .post-card, .post-card")
         .get()
-        .map((el) => this._parse($, el))
+        .map(
+          function (el) {
+            return this._parse($, el);
+          }.bind(this)
+        )
         .filter(Boolean);
       console.log(`[HOME] Tipe: "${type || "default"}" - Trending: ${trending.length}, Posts: ${posts.length}`);
       return {
@@ -86,7 +96,11 @@ class Rajabocil {
       const $ = cheerio.load(await this._req(path));
       const results = $("#posts-grid .post-card, .grid .post-card, .post-card")
         .get()
-        .map((el) => this._parse($, el))
+        .map(
+          function (el) {
+            return this._parse($, el);
+          }.bind(this)
+        )
         .filter(Boolean);
       console.log(`[SEARCH] "${query}" (Page ${page}) - Total: ${results.length}`);
       return {
@@ -113,30 +127,38 @@ class Rajabocil {
         $(".relative.w-full.aspect-video img").first().attr("src") ??
         "";
       const descEl = $("#post-content");
-      const cleanNum = (str) => (str ? str.replace(/[,.]/g, "").trim() : "0");
+      function cleanNum(str) {
+        return str ? str.replace(/[,.]/g, "").trim() : "0";
+      }
       const result = {
         title: title,
         thumb: thumb,
         views: cleanNum($(".fa-eye").parent().text()),
         date: $(".text-gray-500")
-          .filter((_, el) => /\b(Jan|Feb|Mar|Apr|Mei|Jun|Jul|Aug|Sep|Okt|Nov|Des)\b/i.test($(el).text()))
+          .filter(function (_, el) {
+            return /\b(Jan|Feb|Mar|Apr|Mei|Jun|Jul|Aug|Sep|Okt|Nov|Des)\b/i.test($(el).text());
+          })
           .first()
           .text()
           .trim(),
         description: descEl.clone().children().remove().end().text().trim(),
         desc_images: descEl
           .find("img")
-          .map((_, el) => $(el).attr("src"))
+          .map(function (_, el) {
+            return $(el).attr("src");
+          })
           .get(),
         categories: $("#post-categories a")
           .get()
-          .map((el) => ({
-            name: $(el).text().trim(),
-            url: $(el).attr("href") ?? "",
-          })),
+          .map(function (el) {
+            return {
+              name: $(el).text().trim(),
+              url: $(el).attr("href") ?? "",
+            };
+          }),
         related: $('.lg\\:border-l .grid a, [class*="related"] a')
           .get()
-          .map((el) => {
+          .map(function (el) {
             const $el = $(el);
             const href = $el.attr("href") ?? "";
             return {

@@ -9,24 +9,30 @@ class TempoNews {
       const { data } = await axios.get(this.baseURL);
       const $ = cheerio.load(data);
       const hasil = [];
-      $("div.flex.flex-col.divide-y").each((i, el) => {
-        if (hasil.length >= limit) return false;
-        const anchor = $(el).find("a");
-        const url = this.baseURL + anchor.attr("href");
-        const img = $(el).find("img").attr("src");
-        const title = $(el).find("figcaption p").text().trim();
-        if (url && title && img) {
-          hasil.push({
-            status: 200,
-            title: title,
-            url: url,
-            thumb: img,
-          });
-        }
-      });
-      const detailPromises = hasil.map((item) => this.getDetail(item.url));
+      $("div.flex.flex-col.divide-y").each(
+        function (i, el) {
+          if (hasil.length >= limit) return false;
+          const anchor = $(el).find("a");
+          const url = this.baseURL + anchor.attr("href");
+          const img = $(el).find("img").attr("src");
+          const title = $(el).find("figcaption p").text().trim();
+          if (url && title && img) {
+            hasil.push({
+              status: 200,
+              title: title,
+              url: url,
+              thumb: img,
+            });
+          }
+        }.bind(this)
+      );
+      const detailPromises = hasil.map(
+        function (item) {
+          return this.getDetail(item.url);
+        }.bind(this)
+      );
       const details = await Promise.all(detailPromises);
-      details.forEach((detail, index) => {
+      details.forEach(function (detail, index) {
         hasil[index].detail = detail;
       });
       return hasil;
@@ -46,7 +52,7 @@ class TempoNews {
       const image = $('meta[property="og:image"]').attr("content") || "";
       const publishedAt = $('meta[property="article:published_time"]').attr("content") || "";
       const content = [];
-      $("#content-wrapper p").each((i, el) => {
+      $("#content-wrapper p").each(function (i, el) {
         const text = $(el).text().trim();
         if (text) content.push(text);
       });

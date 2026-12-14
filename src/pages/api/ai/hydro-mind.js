@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 class HydroMindChat {
   constructor() {
     this.url = "https://mind.hydrooo.web.id/v2/chat";

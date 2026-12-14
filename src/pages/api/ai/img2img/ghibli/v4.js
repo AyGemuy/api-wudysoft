@@ -12,7 +12,7 @@ class AiGirlfriend {
     };
   }
   async generate({ imageUrl, style = "ghibli", type = "female" }) {
-    const userId = this.generateRandomUserId();
+    const userId = this.genRndUsrId();
     const data = {
       imageUrl: imageUrl,
       style: style,
@@ -29,7 +29,7 @@ class AiGirlfriend {
       throw error;
     }
   }
-  generateRandomUserId() {
+  genRndUsrId() {
     return `${this.getRandomHex(1)}c133e38-${this.getRandomHex(1)}36d-${this.getRandomHex(1)}4d3-${this.getRandomHex(1)}c05-${this.getRandomHex(1)}6bfe97cf30${this.getRandomHex(1)}`;
   }
   getRandomHex(length) {

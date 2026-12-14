@@ -4,11 +4,16 @@ class WeatherAPI {
     this.api = {
       base: "https://weatherapi.intl.xiaomi.com",
       endpoints: {
-        geo_city: (latitude, longitude) =>
-          `/wtr-v3/location/city/geo?latitude=${encodeURIComponent(latitude)}&longitude=${encodeURIComponent(longitude)}`,
-        search_city: (name) => `/wtr-v3/location/city/search?name=${encodeURIComponent(name)}`,
-        hot_cities: (locale) => `/wtr-v3/location/city/hots?locale=${encodeURIComponent(locale)}`,
-        translate: (city_data, target_locale) => {
+        geo_city(latitude, longitude) {
+          return `/wtr-v3/location/city/geo?latitude=${encodeURIComponent(latitude)}&longitude=${encodeURIComponent(longitude)}`;
+        },
+        search_city(name) {
+          return `/wtr-v3/location/city/search?name=${encodeURIComponent(name)}`;
+        },
+        hot_cities(locale) {
+          return `/wtr-v3/location/city/hots?locale=${encodeURIComponent(locale)}`;
+        },
+        translate(city_data, target_locale) {
           const { latitude, longitude, name, belongings = "", extra = "", locale = "en_US" } = city_data;
           return (
             `/wtr-v3/location/city/translate?isGlobal=true` +
@@ -21,17 +26,23 @@ class WeatherAPI {
             `&tarLocale=${encodeURIComponent(target_locale)}`
           );
         },
-        bg_weather: (latitude, longitude, is_located, location_key) =>
-          `/wtr-v3/weather/apart?latitude=${encodeURIComponent(latitude)}` +
-          `&longitude=${encodeURIComponent(longitude)}` +
-          `&isLocated=${encodeURIComponent(is_located)}` +
-          `&locationKey=${encodeURIComponent(location_key)}`,
-        all_weather: (latitude, longitude, is_located, location_key) =>
-          `/wtr-v3/weather/all?latitude=${encodeURIComponent(latitude)}` +
-          `&longitude=${encodeURIComponent(longitude)}` +
-          `&isLocated=${encodeURIComponent(is_located)}` +
-          `&locationKey=${encodeURIComponent(location_key)}` +
-          `&days=15`,
+        bg_weather(latitude, longitude, is_located, location_key) {
+          return (
+            `/wtr-v3/weather/apart?latitude=${encodeURIComponent(latitude)}` +
+            `&longitude=${encodeURIComponent(longitude)}` +
+            `&isLocated=${encodeURIComponent(is_located)}` +
+            `&locationKey=${encodeURIComponent(location_key)}`
+          );
+        },
+        all_weather(latitude, longitude, is_located, location_key) {
+          return (
+            `/wtr-v3/weather/all?latitude=${encodeURIComponent(latitude)}` +
+            `&longitude=${encodeURIComponent(longitude)}` +
+            `&isLocated=${encodeURIComponent(is_located)}` +
+            `&locationKey=${encodeURIComponent(location_key)}` +
+            `&days=15`
+          );
+        },
       },
     };
     this.headers = {
@@ -120,10 +131,13 @@ class WeatherAPI {
       action_name: "get_geo",
       module_name: module_name,
       input_data: input_data,
-      validation_fn: ({ latitude, longitude }) => latitude && longitude,
+      validation_fn({ latitude, longitude }) {
+        return latitude && longitude;
+      },
       error_message: "Latitude dan longitude harus diisi.",
-      url_builder_fn: () =>
-        `${this.api.base}${this.api.endpoints.geo_city(latitude, longitude)}&appKey=${this.app_key}${this._context_params()}`,
+      url_builder_fn: function () {
+        return `${this.api.base}${this.api.endpoints.geo_city(latitude, longitude)}&appKey=${this.app_key}${this._context_params()}`;
+      }.bind(this),
     });
   }
   async search(name) {
@@ -135,10 +149,13 @@ class WeatherAPI {
       action_name: "search",
       module_name: module_name,
       input_data: input_data,
-      validation_fn: ({ name }) => name && name.trim() !== "",
+      validation_fn({ name }) {
+        return name && name.trim() !== "";
+      },
       error_message: "Nama kota harus diisi.",
-      url_builder_fn: () =>
-        `${this.api.base}${this.api.endpoints.search_city(name)}&appKey=${this.app_key}${this._context_params()}`,
+      url_builder_fn: function () {
+        return `${this.api.base}${this.api.endpoints.search_city(name)}&appKey=${this.app_key}${this._context_params()}`;
+      }.bind(this),
     });
   }
   async get_hot(locale = "en_US") {
@@ -150,10 +167,13 @@ class WeatherAPI {
       action_name: "get_hot",
       module_name: module_name,
       input_data: input_data,
-      validation_fn: ({ locale }) => locale && locale.trim() !== "",
+      validation_fn({ locale }) {
+        return locale && locale.trim() !== "";
+      },
       error_message: "Paramenter locale harus diisi.",
-      url_builder_fn: () =>
-        `${this.api.base}${this.api.endpoints.hot_cities(locale)}&appKey=${this.app_key}&sign=${this.sign}${this._context_params()}`,
+      url_builder_fn: function () {
+        return `${this.api.base}${this.api.endpoints.hot_cities(locale)}&appKey=${this.app_key}&sign=${this.sign}${this._context_params()}`;
+      }.bind(this),
     });
   }
   async translate_city(city_data, target_locale) {
@@ -166,11 +186,13 @@ class WeatherAPI {
       action_name: "translate_city",
       module_name: module_name,
       input_data: input_data,
-      validation_fn: ({ city_data, target_locale }) =>
-        city_data && city_data.latitude && city_data.longitude && city_data.name && target_locale,
+      validation_fn({ city_data, target_locale }) {
+        return city_data && city_data.latitude && city_data.longitude && city_data.name && target_locale;
+      },
       error_message: "Data kota dan target_locale harus lengkap.",
-      url_builder_fn: () =>
-        `${this.api.base}${this.api.endpoints.translate(city_data, target_locale)}&appKey=${this.app_key}&sign=${this.sign}${this._context_params()}`,
+      url_builder_fn: function () {
+        return `${this.api.base}${this.api.endpoints.translate(city_data, target_locale)}&appKey=${this.app_key}&sign=${this.sign}${this._context_params()}`;
+      }.bind(this),
     });
   }
   async get_bg(latitude, longitude, is_located = "true", location_key) {
@@ -185,10 +207,13 @@ class WeatherAPI {
       action_name: "get_bg",
       module_name: module_name,
       input_data: input_data,
-      validation_fn: ({ latitude, longitude, location_key }) => latitude && longitude && location_key,
+      validation_fn({ latitude, longitude, location_key }) {
+        return latitude && longitude && location_key;
+      },
       error_message: "Latitude, longitude, dan location_key wajib diisi.",
-      url_builder_fn: () =>
-        `${this.api.base}${this.api.endpoints.bg_weather(latitude, longitude, is_located, location_key)}&appKey=${this.app_key}&sign=${this.sign}${this._context_params()}`,
+      url_builder_fn: function () {
+        return `${this.api.base}${this.api.endpoints.bg_weather(latitude, longitude, is_located, location_key)}&appKey=${this.app_key}&sign=${this.sign}${this._context_params()}`;
+      }.bind(this),
     });
   }
   async get_all(latitude, longitude, is_located = "true", location_key) {
@@ -203,10 +228,13 @@ class WeatherAPI {
       action_name: "get_all",
       module_name: module_name,
       input_data: input_data,
-      validation_fn: ({ latitude, longitude, location_key }) => latitude && longitude && location_key,
+      validation_fn({ latitude, longitude, location_key }) {
+        return latitude && longitude && location_key;
+      },
       error_message: "Latitude, longitude, dan location_key wajib diisi.",
-      url_builder_fn: () =>
-        `${this.api.base}${this.api.endpoints.all_weather(latitude, longitude, is_located, location_key)}&appKey=${this.app_key}&sign=${this.sign}${this._context_params()}`,
+      url_builder_fn: function () {
+        return `${this.api.base}${this.api.endpoints.all_weather(latitude, longitude, is_located, location_key)}&appKey=${this.app_key}&sign=${this.sign}${this._context_params()}`;
+      }.bind(this),
     });
   }
 }

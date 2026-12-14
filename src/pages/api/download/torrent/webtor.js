@@ -12,7 +12,7 @@ function hasher(magnet) {
   }
   return null;
 }
-async function getWebtorCredentials() {
+async function getWebtorCrede() {
   try {
     const response = await axios.get("https://webtor.io");
     const src = response.data;
@@ -37,7 +37,7 @@ async function getWebtorCredentials() {
     return {};
   }
 }
-async function registerTorrent(hash, host, token, apikey) {
+async function regTorrent(hash, host, token, apikey) {
   const urlPull = `https://${host}/store/TorrentStore/Pull`;
   const urlTouch = `https://${host}/store/TorrentStore/Touch`;
   const headers = {
@@ -87,7 +87,7 @@ async function getStreamLinks(mainHost, apiUrl, hash, token, apikey) {
         if (embedResponse.status === 200) {
           const $ = cheerio.load(embedResponse.data);
           let foundLinks = false;
-          $("a").each((i, element) => {
+          $("a").each(function (i, element) {
             const href = $(element).attr("href");
             if (
               href &&
@@ -143,14 +143,14 @@ export default {
           error: "Magnet link tidak valid atau tidak dapat mengekstrak hash.",
         });
       }
-      const creds = await getWebtorCredentials();
+      const creds = await getWebtorCrede();
       if (!creds || !creds.token || !creds.api || !creds.apikey || !creds.mainHost) {
         return res.status(503).json({
           error: "Gagal mendapatkan kredensial dari webtor.io.",
         });
       }
       const { token, api, apikey, mainHost } = creds;
-      await registerTorrent(hash, mainHost, token, apikey);
+      await regTorrent(hash, mainHost, token, apikey);
       const streamLinks = await getStreamLinks(mainHost, api, hash, token, apikey);
       if (streamLinks && streamLinks.length > 0) {
         return res.status(200).json({

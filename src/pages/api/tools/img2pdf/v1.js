@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import * as cfg from "@/config/api";
 class Pdf24Converter {
   constructor() {
@@ -89,7 +89,9 @@ class Pdf24Converter {
           }
         );
         if (res.data.status === "done") return res.data.job;
-        await new Promise((resolve) => setTimeout(resolve, 1e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 1e3);
+        });
       }
     } catch (error) {
       throw new Error("Failed to get conversion result");

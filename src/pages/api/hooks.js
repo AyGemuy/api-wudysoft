@@ -16,17 +16,21 @@ import * as rl from "@/lib/rateLimit";
  */
 export const config = { api: { bodyParser: { sizeLimit: "20kb" } } };
 const MAX_HOOKS = 10;
-const isSlug = (s) => /^[a-z0-9]{8,24}$/.test(String(s || ""));
-const brief = (d) => ({
-  slug: d.slug,
-  name: d.name,
-  status: d.status,
-  responseBody: d.responseBody,
-  total: d.total,
-  createdAt: d.createdAt,
-  expiresAt: d.expiresAt,
-  count: d.requests?.length || 0,
-});
+function isSlug(s) {
+  return /^[a-z0-9]{8,24}$/.test(String(s || ""));
+}
+function brief(d) {
+  return {
+    slug: d.slug,
+    name: d.name,
+    status: d.status,
+    responseBody: d.responseBody,
+    total: d.total,
+    createdAt: d.createdAt,
+    expiresAt: d.expiresAt,
+    count: d.requests?.length || 0,
+  };
+}
 
 export default {
   name: "hooks",

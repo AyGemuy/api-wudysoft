@@ -100,13 +100,13 @@ class PhotoMagic {
       });
       const data = await res.json();
       const e = data.entries || {};
-      const parse = (str) => {
+      function parse(str) {
         try {
           return JSON.parse(str);
         } catch {
           return {};
         }
-      };
+      }
       const aiTools = parse(e.aiToolsAPIJson?.toString());
       const artGen = parse(e.artGenrationApisJson?.toString());
       this.config = {
@@ -149,17 +149,21 @@ class PhotoMagic {
     if (!this.configPromise) {
       console.log("\n[Log Proses] Config belum dimuat. Mencoba memuat...");
       this.configPromise = this.gConf()
-        .then((success) => {
-          this.configPromise = null;
-          if (!success) {
-            throw new Error("PhotoMagic Error: Gagal memuat atau mengkonfirmasi konfigurasi API.");
-          }
-          return;
-        })
-        .catch((error) => {
-          this.configPromise = null;
-          throw error;
-        });
+        .then(
+          function (success) {
+            this.configPromise = null;
+            if (!success) {
+              throw new Error("PhotoMagic Error: Gagal memuat atau mengkonfirmasi konfigurasi API.");
+            }
+            return;
+          }.bind(this)
+        )
+        .catch(
+          function (error) {
+            this.configPromise = null;
+            throw error;
+          }.bind(this)
+        );
     }
     await this.configPromise;
   }

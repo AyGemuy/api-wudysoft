@@ -14,7 +14,7 @@ class ArtimatorAI {
     });
     this.cookie = "";
   }
-  async getCSRFTokenAndCookie() {
+  async getCsrfTokenAndCk() {
     try {
       console.log("Mengambil CSRF Token dan Cookie...");
       const { data, headers } = await this.session.get(`${this.baseURL}/text-to-image`);
@@ -47,7 +47,7 @@ class ArtimatorAI {
   } = {}) {
     try {
       console.log(`Mengirim permintaan dengan prompt: "${prompt}", style: "${style}"`);
-      const csrfToken = await this.getCSRFTokenAndCookie();
+      const csrfToken = await this.getCsrfTokenAndCk();
       const payload = new URLSearchParams({
         authenticity_token: csrfToken,
         model: model,
@@ -73,13 +73,13 @@ class ArtimatorAI {
       const refreshUrl = $(".flex-1[data-controller='refresh']").attr("data-refresh-url-value");
       if (!refreshUrl) throw new Error("URL refresh tidak ditemukan!");
       console.log("Permintaan berhasil dikirim, menunggu hasil...");
-      return await this.pollUntilCompleted(refreshUrl);
+      return await this.pollUntilCompl(refreshUrl);
     } catch (error) {
       console.error("Gagal membuat gambar:", error.message);
       throw error;
     }
   }
-  async pollUntilCompleted(refreshUrl) {
+  async pollUntilCompl(refreshUrl) {
     try {
       const url = `${this.baseURL}${refreshUrl}`;
       let attempts = 0;
@@ -98,7 +98,9 @@ class ArtimatorAI {
         } catch (error) {
           console.error("Polling error:", error.message);
         }
-        await new Promise((res) => setTimeout(res, 1e3));
+        await new Promise(function (res) {
+          return setTimeout(res, 1e3);
+        });
         attempts++;
         console.log(`Polling ke-${attempts}...`);
       }
@@ -114,7 +116,7 @@ class ArtimatorAI {
       const { data } = await this.session.get(`${this.baseURL}/text-to-image`);
       const $ = cheerio.load(data);
       const styles = [];
-      $("[data-styles-target='dialog'] img").each((_, el) => {
+      $("[data-styles-target='dialog'] img").each(function (_, el) {
         const name = $(el).attr("data-styles-name-param");
         name &&
           styles.push({

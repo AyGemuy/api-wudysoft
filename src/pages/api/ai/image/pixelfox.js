@@ -136,7 +136,9 @@ class Pixelfox {
         this._log(`OTP Recieved: ${otp}`, "success");
         return otp;
       }
-      await new Promise((r) => setTimeout(r, 3e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 3e3);
+      });
     }
     throw new Error("OTP Timeout");
   }
@@ -184,7 +186,7 @@ class Pixelfox {
         filename: imgData.filename,
         contentType: imgData.contentType,
       });
-      Object.keys(rest).forEach((key) => {
+      Object.keys(rest).forEach(function (key) {
         form.append(key, rest[key]);
       });
       this._log(`Generating image with style: ${style}...`, "info");

@@ -27,7 +27,9 @@ class NanoBananaEditor {
       }),
     });
     if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
+      const err = await res.json().catch(function () {
+        return {};
+      });
       throw new Error(err.error?.message || "Auth failed");
     }
     const data = await res.json();
@@ -40,7 +42,7 @@ class NanoBananaEditor {
     this._tokenExpiry = now + expiresIn;
     return data.idToken;
   }
-  async processImageInput(imageInput) {
+  async procImgInput(imageInput) {
     if (typeof imageInput === "string") {
       if (imageInput.startsWith("http")) {
         const res = await fetch(imageInput);
@@ -58,7 +60,7 @@ class NanoBananaEditor {
     }
     throw new Error("Invalid image input");
   }
-  processImageOutput(imageData) {
+  procImgOut(imageData) {
     if (typeof imageData === "string") {
       if (imageData.startsWith("data:")) {
         const base64 = imageData.split(",")[1];
@@ -80,7 +82,7 @@ class NanoBananaEditor {
     if (isEdit) {
       const formData = new FormData();
       formData.append("prompt", prompt);
-      const imageBuffer = await this.processImageInput(imageUrl);
+      const imageBuffer = await this.procImgInput(imageUrl);
       formData.append("image", imageBuffer, {
         filename: "image.png",
         contentType: "image/png",
@@ -116,13 +118,15 @@ class NanoBananaEditor {
     }
     const res = await fetch(url, fetchOptions);
     if (!res.ok) {
-      const text = await res.text().catch(() => "");
+      const text = await res.text().catch(function () {
+        return "";
+      });
       throw new Error(`API Error: ${res.status} - ${text}`);
     }
     const result = await res.json();
     const rawImage = result.image || result.data?.image;
     if (!rawImage) throw new Error("No image data in response");
-    return this.processImageOutput(rawImage);
+    return this.procImgOut(rawImage);
   }
 }
 export default {

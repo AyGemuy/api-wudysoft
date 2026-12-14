@@ -525,15 +525,19 @@ class SnippetStudio {
     const accentColor = config.accentColor || theme.accent;
     const escapedCode = this.escapeHtml(config.code.trim());
     const lines = config.code.trim().split("\n");
-    const dimensions = this.calculateDimensions(lines, config);
-    const backgroundStyles = this.getBackgroundStyles(config, theme);
-    const windowStyles = this.getWindowStyles(config, theme);
+    const dimensions = this.calcDimensions(lines, config);
+    const backgroundStyles = this.getBgStyles(config, theme);
+    const windowStyles = this.getWinStyles(config, theme);
     const lineNumbers = config.showLineNumbers
-      ? lines.map((_, i) => `<span class="line-number">${i + 1}</span>`).join("")
+      ? lines
+          .map(function (_, i) {
+            return `<span class="line-number">${i + 1}</span>`;
+          })
+          .join("")
       : "";
     const shadowStyles = this.getShadowStyles(config);
     const borderStyles = this.getBorderStyles(config);
-    const copyButtonPosition = this.getCopyButtonPosition(config.copyButtonPosition);
+    const copyButtonPosition = this.getCopyButtonPos(config.copyButtonPosition);
     return this.generateHTML(
       config,
       theme,
@@ -1008,20 +1012,26 @@ class SnippetStudio {
       '"': "&quot;",
       "'": "&#039;",
     };
-    return text.replace(/[&<>"']/g, (m) => map[m]);
+    return text.replace(/[&<>"']/g, function (m) {
+      return map[m];
+    });
   }
-  calculateDimensions(lines, config) {
+  calcDimensions(lines, config) {
     let containerStyles = "";
     switch (config.autoSize) {
       case "fullscreen":
         containerStyles = `width: 100vw; height: 100vh;`;
         break;
       case "compact":
-        const maxLineLength = Math.max(...lines.map((line) => line.length));
+        const maxLineLength = Math.max(
+          ...lines.map(function (line) {
+            return line.length;
+          })
+        );
         const lineCount = lines.length;
         const charWidth = 9;
         const lineHeight = parseInt(config.fontSize) * config.lineHeight;
-        const parseSize = (size) => {
+        const parseSize = function (size) {
           if (typeof size === "number") return size;
           if (size === "100%") return 2400;
           return parseInt(size) || 300;
@@ -1046,7 +1056,7 @@ class SnippetStudio {
       container: containerStyles.trim(),
     };
   }
-  getBackgroundStyles(config, theme) {
+  getBgStyles(config, theme) {
     let bodyStyles = "";
     if (!config.showBackground || config.backgroundType === "none") {
       bodyStyles = "background: transparent;";
@@ -1072,7 +1082,7 @@ class SnippetStudio {
       body: bodyStyles.trim(),
     };
   }
-  getWindowStyles(config, theme) {
+  getWinStyles(config, theme) {
     let mainStyles = "";
     const windowBg = config.backgroundColor || theme.window;
     const opacity = config.glassmorphism ? config.windowOpacity : 1;
@@ -1117,7 +1127,7 @@ class SnippetStudio {
     }
     return `border: ${config.borderWidth} ${config.borderStyle} ${config.borderColor};`;
   }
-  getCopyButtonPosition(position) {
+  getCopyButtonPos(position) {
     switch (position) {
       case "top-right":
         return "top: 20px; right: 20px;";

@@ -36,7 +36,9 @@ class InstaWs {
   sign(data, ts) {
     const str = Object.keys(data)
       .sort()
-      .map((k) => `${k}=${JSON.stringify(data[k])}`)
+      .map(function (k) {
+        return `${k}=${JSON.stringify(data[k])}`;
+      })
       .join("&");
     const payload = `${str}&ts=${ts}`;
     return crypto.createHmac("sha256", Buffer.from(SIGN_KEY)).update(new TextEncoder().encode(payload)).digest("hex");
@@ -89,56 +91,64 @@ class InstaWs {
     }
   }
   async ws(jobId) {
-    return new Promise((resolve, reject) => {
-      this.log("Menghubungkan WebSocket...");
-      const ws = new WebSocket(WS_URL, {
-        headers: {
-          Origin: BASE_URL,
-          "User-Agent": this.client.defaults.headers["user-agent"],
-        },
-      });
-      let pingInterval;
-      ws.on("open", () => {
-        this.log("WS Terbuka, menunggu handshake...");
-      });
-      ws.on("message", (raw) => {
-        const msg = raw.toString();
-        if (msg.startsWith("0")) {
-          const data = JSON.parse(msg.slice(1));
-          this.log(`WS Handshake OK. Ping Interval: ${data.pingInterval}`);
-          ws.send("40");
-          pingInterval = setInterval(() => {
-            if (ws.readyState === WebSocket.OPEN) ws.send("3");
-          }, data.pingInterval || 25e3);
-        } else if (msg.startsWith("40")) {
-          this.log("WS Connected (40). Mengirim Join Job...");
-          ws.send(`42["join-job","${jobId}"]`);
-        } else if (msg.startsWith("42")) {
-          try {
-            const [event, payload] = JSON.parse(msg.slice(2));
-            if (event === "job:analyzing:global" || event === "job:status") {
-              const progress = payload?.progress || 0;
-              const status = payload?.status || "processing";
-              this.log(`Status: ${status} (${progress}%)`);
+    return new Promise(
+      function (resolve, reject) {
+        this.log("Menghubungkan WebSocket...");
+        const ws = new WebSocket(WS_URL, {
+          headers: {
+            Origin: BASE_URL,
+            "User-Agent": this.client.defaults.headers["user-agent"],
+          },
+        });
+        let pingInterval;
+        ws.on(
+          "open",
+          function () {
+            this.log("WS Terbuka, menunggu handshake...");
+          }.bind(this)
+        );
+        ws.on(
+          "message",
+          function (raw) {
+            const msg = raw.toString();
+            if (msg.startsWith("0")) {
+              const data = JSON.parse(msg.slice(1));
+              this.log(`WS Handshake OK. Ping Interval: ${data.pingInterval}`);
+              ws.send("40");
+              pingInterval = setInterval(function () {
+                if (ws.readyState === WebSocket.OPEN) ws.send("3");
+              }, data.pingInterval || 25e3);
+            } else if (msg.startsWith("40")) {
+              this.log("WS Connected (40). Mengirim Join Job...");
+              ws.send(`42["join-job","${jobId}"]`);
+            } else if (msg.startsWith("42")) {
+              try {
+                const [event, payload] = JSON.parse(msg.slice(2));
+                if (event === "job:analyzing:global" || event === "job:status") {
+                  const progress = payload?.progress || 0;
+                  const status = payload?.status || "processing";
+                  this.log(`Status: ${status} (${progress}%)`);
+                }
+                if (event === "job:completed:global") {
+                  this.log("Job Selesai!");
+                  ws.send(`42["leave-job","${jobId}"]`);
+                  ws.close();
+                  clearInterval(pingInterval);
+                  resolve(payload?.result);
+                }
+              } catch (e) {}
             }
-            if (event === "job:completed:global") {
-              this.log("Job Selesai!");
-              ws.send(`42["leave-job","${jobId}"]`);
-              ws.close();
-              clearInterval(pingInterval);
-              resolve(payload?.result);
-            }
-          } catch (e) {}
-        }
-      });
-      ws.on("error", (e) => {
-        clearInterval(pingInterval);
-        reject(e);
-      });
-      ws.on("close", () => {
-        clearInterval(pingInterval);
-      });
-    });
+          }.bind(this)
+        );
+        ws.on("error", function (e) {
+          clearInterval(pingInterval);
+          reject(e);
+        });
+        ws.on("close", function () {
+          clearInterval(pingInterval);
+        });
+      }.bind(this)
+    );
   }
   async download({ url, ...rest }) {
     const start = Date.now();

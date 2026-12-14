@@ -40,7 +40,9 @@ class WisprFlow {
   }
   async slp(ms = 1e3) {
     try {
-      return await new Promise((resolve) => setTimeout(resolve, ms));
+      return await new Promise(function (resolve) {
+        return setTimeout(resolve, ms);
+      });
     } catch {
       return null;
     }

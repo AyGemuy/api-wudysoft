@@ -33,7 +33,9 @@ class ClientService {
         const msg = err?.error || err?.message || "Unknown error";
         console.log(`[ERR] ${msg}`);
         if (i === max - 1) throw new Error(`Max retries reached: ${msg}`);
-        await new Promise((resolve) => setTimeout(resolve, wait));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, wait);
+        });
       }
     }
   }

@@ -93,14 +93,18 @@ class MagicLightAPI {
         ...SpoofHead(),
       },
     });
-    this.api.interceptors.request.use((config) => {
-      if (this.token) config.headers.authorization = `Bearer ${this.token}`;
-      return config;
-    });
-    this.serverApi.interceptors.request.use((config) => {
-      if (this.token) config.headers.authorization = `Bearer ${this.token}`;
-      return config;
-    });
+    this.api.interceptors.request.use(
+      function (config) {
+        if (this.token) config.headers.authorization = `Bearer ${this.token}`;
+        return config;
+      }.bind(this)
+    );
+    this.serverApi.interceptors.request.use(
+      function (config) {
+        if (this.token) config.headers.authorization = `Bearer ${this.token}`;
+        return config;
+      }.bind(this)
+    );
   }
   randString(length) {
     const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
@@ -132,7 +136,9 @@ class MagicLightAPI {
           if (otp) return otp;
         }
         console.log(`[⌛] Waiting for OTP (${i + 1}/${maxAttempts})...`);
-        await new Promise((resolve) => setTimeout(resolve, 3e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 3e3);
+        });
       } catch (error) {
         console.error(`Error checking email: ${error.message}`);
       }
@@ -551,8 +557,12 @@ class MagicLightAPI {
       console.log("Proses: Mengambil daftar semua kunci sesi MAGICLIGHT AI...");
       const allPastes = await this.wudysoft.listPastes();
       return allPastes
-        .filter((paste) => paste.title && paste.title.startsWith("magiclight-session-"))
-        .map((paste) => paste.key);
+        .filter(function (paste) {
+          return paste.title && paste.title.startsWith("magiclight-session-");
+        })
+        .map(function (paste) {
+          return paste.key;
+        });
     } catch (error) {
       console.error("Gagal mengambil daftar kunci:", error.message);
       throw error;

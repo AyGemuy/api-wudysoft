@@ -37,7 +37,7 @@ class CookpadScraper {
       recipeDetails.author_avatar = authorLink.find("picture img").attr("src") || "N/A";
       recipeDetails.author_location = authorLink.find(".location .mise-icon-text").text().trim() || "N/A";
       const ingredientsList = [];
-      $("#ingredients .ingredient-list ol li").each((_, element) => {
+      $("#ingredients .ingredient-list ol li").each(function (_, element) {
         const ingredientText = $(element).text().trim();
         if (ingredientText) {
           ingredientsList.push(ingredientText);
@@ -45,7 +45,7 @@ class CookpadScraper {
       });
       recipeDetails.ingredients = ingredientsList.length > 0 ? ingredientsList.join(" • ") : "N/A";
       const stepsList = [];
-      $("#steps ol.list-none li.step").each((_, element) => {
+      $("#steps ol.list-none li.step").each(function (_, element) {
         const stepNumber = $(element).find(".flex-shrink-0 > div").text().trim();
         const stepText = $(element).find('div[dir="auto"] p').text().trim();
         if (stepText) {
@@ -78,7 +78,7 @@ class CookpadScraper {
         total = searchResultsContainer.find('li[id^="recipe_"]').length;
       }
       const initialRecipes = [];
-      searchResultsContainer.find('li[id^="recipe_"]').each((index, element) => {
+      searchResultsContainer.find('li[id^="recipe_"]').each(function (index, element) {
         if (initialRecipes.length >= limit) {
           return false;
         }
@@ -103,8 +103,12 @@ class CookpadScraper {
             if (ingredientsText) {
               ingredientsArray = ingredientsText
                 .split("•")
-                .map((ing) => ing.trim())
-                .filter((ing) => ing);
+                .map(function (ing) {
+                  return ing.trim();
+                })
+                .filter(function (ing) {
+                  return ing;
+                });
             } else {
               ingredientsArray = ["N/A"];
             }
@@ -117,8 +121,12 @@ class CookpadScraper {
           if (ingredientsText) {
             ingredientsArray = ingredientsText
               .split("•")
-              .map((ing) => ing.trim())
-              .filter((ing) => ing);
+              .map(function (ing) {
+                return ing.trim();
+              })
+              .filter(function (ing) {
+                return ing;
+              });
           } else {
             ingredientsArray = ["N/A"];
           }

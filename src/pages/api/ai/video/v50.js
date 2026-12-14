@@ -139,11 +139,15 @@ class AIFusionV2 {
           }
         }
         attempts++;
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       } catch (error) {
         console.error(`[POLL ERR] Error during polling iteration: ${error.message}`);
         attempts++;
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       }
     }
     return {

@@ -25,11 +25,11 @@ class OrkutApi {
     hex = ("000" + hex.toString(16).toUpperCase()).slice(-4);
     return hex;
   }
-  _generateTransactionId() {
+  _genTxId() {
     const randomPart = Math.random().toString(36).substring(2, 10).toUpperCase();
     return "QR-" + randomPart;
   }
-  _generateExpirationTime() {
+  _genExpirationTime() {
     const expirationTime = new Date();
     expirationTime.setMinutes(expirationTime.getMinutes() + 5);
     return expirationTime;
@@ -45,9 +45,9 @@ class OrkutApi {
       const rawQRString = step2[0] + uang + step2[1] + this._convertCRC16(step2[0] + uang + step2[1]);
       const qrDataUri = await QRCode.toDataURL(rawQRString);
       return {
-        transactionId: this._generateTransactionId(),
+        transactionId: this._genTxId(),
         amount: amount,
-        expirationTime: this._generateExpirationTime(),
+        expirationTime: this._genExpirationTime(),
         qrImageUrl: qrDataUri,
       };
     } catch (error) {

@@ -15,10 +15,14 @@ class PentestFinder {
       },
     });
     this.axiosInstance.interceptors.response.use(
-      (response) => {
+      function (response) {
         const setCookieHeader = response.headers["set-cookie"];
         if (setCookieHeader) {
-          const cookies = setCookieHeader.map((c) => c.split(";")[0]).join("; ");
+          const cookies = setCookieHeader
+            .map(function (c) {
+              return c.split(";")[0];
+            })
+            .join("; ");
           if (!this.currentCookies) {
             this.currentCookies = cookies;
             console.log("[LOG] Initial cookies obtained:", cookies);
@@ -29,21 +33,21 @@ class PentestFinder {
           this.axiosInstance.defaults.headers.common["cookie"] = this.currentCookies;
         }
         return response;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         console.error("[ERROR] Interceptor Response Error:", error.message);
         return Promise.reject(error);
       }
     );
     this.axiosInstance.interceptors.request.use(
-      (config) => {
+      function (config) {
         if (this.currentCookies) {
           config.headers["cookie"] = this.currentCookies;
           console.log(`[LOG] Attaching cookies to request for ${config.url}`);
         }
         return config;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         console.error("[ERROR] Interceptor Request Error:", error.message);
         return Promise.reject(error);
       }
@@ -135,7 +139,9 @@ class PentestFinder {
         break;
       }
       console.log("[LOG] Scan not complete, waiting 5 seconds before next check...");
-      await new Promise((r) => setTimeout(r, 5e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 5e3);
+      });
     }
     if (attempts >= maxAttempts) {
       console.warn(

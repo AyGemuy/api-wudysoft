@@ -1,7 +1,7 @@
 import axios from "axios";
 import https from "https";
 import crypto from "crypto";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 import { URL } from "url";
 import SpoofHead from "@/lib/spoof-head";
 class YouTubeDownloader {
@@ -18,7 +18,7 @@ class YouTubeDownloader {
       timeout: 45e3,
     });
     this.axiosInstance.interceptors.request.use(
-      (config) => {
+      function (config) {
         let currentBaseURL = "";
         for (const key in this.baseURLs) {
           if (config.url.startsWith(this.baseURLs[key])) {
@@ -36,24 +36,28 @@ class YouTubeDownloader {
           config.headers["cookie"] = this.sessionCookies[domain];
         }
         return config;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         return Promise.reject(error);
       }
     );
     this.axiosInstance.interceptors.response.use(
-      (response) => {
+      function (response) {
         const setCookieHeaders = response.headers["set-cookie"];
         if (setCookieHeaders) {
           const domain = new URL(response.config.url).hostname;
-          const newCookies = setCookieHeaders.map((s) => s.split(";")[0]).join("; ");
+          const newCookies = setCookieHeaders
+            .map(function (s) {
+              return s.split(";")[0];
+            })
+            .join("; ");
           if (newCookies) {
             this.sessionCookies[domain] = newCookies;
           }
         }
         return response;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         return Promise.reject(error);
       }
     );
@@ -149,7 +153,9 @@ class YouTubeDownloader {
           error = e;
           console.log(`YouTube MP3: Attempt ${attempts} failed for ${url}: ${e.message}`);
           if (attempts < maxAttempts) {
-            await new Promise((resolve) => setTimeout(resolve, 2e3));
+            await new Promise(function (resolve) {
+              return setTimeout(resolve, 2e3);
+            });
           }
         }
       }
@@ -261,7 +267,9 @@ class YouTubeDownloader {
             },
           };
         }
-        await new Promise((resolve) => setTimeout(resolve, pollingDelayMs));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, pollingDelayMs);
+        });
         try {
           const response = await this.axiosInstance.get(progress_url, {
             timeout: 15e3,

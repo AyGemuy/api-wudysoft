@@ -18,7 +18,11 @@ class Debrid {
   }
   setup(providerIndex) {
     if (providerIndex < 1 || providerIndex > this.providers.length) {
-      const providerList = this.providers.map((p, i) => `${i + 1}. ${p}`).join("\n");
+      const providerList = this.providers
+        .map(function (p, i) {
+          return `${i + 1}. ${p}`;
+        })
+        .join("\n");
       throw new Error(`Provider harus 1-${this.providers.length}:\n${providerList}`);
     }
     const index = providerIndex - 1;
@@ -122,7 +126,7 @@ class Debrid {
         const errorMsg = data[`code_${response.error_code}`] || `Error code: ${response.error_code}`;
         console.error("API Error:", errorMsg);
         if (response.error_code === 3) {
-          return await this.alternativeDownload(url, data);
+          return await this.alternativeDl(url, data);
         }
         throw new Error(errorMsg);
       }
@@ -153,7 +157,9 @@ class Debrid {
       console.log("Requesting final download...");
       const dlRes = await this.client.post(`${this.provider}/dl?id=${dlId}`, dlForm.toString(), {
         maxRedirects: 0,
-        validateStatus: (status) => status < 400,
+        validateStatus(status) {
+          return status < 400;
+        },
         headers: {
           "content-type": "application/x-www-form-urlencoded",
           referer: `${this.provider}/`,
@@ -192,7 +198,7 @@ class Debrid {
       throw error;
     }
   }
-  async alternativeDownload(url, data) {
+  async alternativeDl(url, data) {
     console.log("Trying alternative download method...");
     try {
       const apiUrl = `${this.provider}/api?token=${data.token || "__"}`;

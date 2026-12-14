@@ -50,7 +50,7 @@ class PixsterAI {
     }
     return result;
   }
-  getCommonHeaders() {
+  getCommonHdrs() {
     return {
       "User-Agent": "Dalvik/2.1.0 (Linux; U; Android 15; RMX3890 Build/AQ3A.240812.002)",
       Accept: "application/json",
@@ -94,7 +94,7 @@ class PixsterAI {
   async authenticate() {
     if (this.session.idToken) return this.session.idToken;
     console.log("[Auth] Starting authentication process...");
-    const headers = this.getCommonHeaders();
+    const headers = this.getCommonHdrs();
     const fakeFid = this._generateFid();
     try {
       console.log(`[Auth] Generated FID: ${fakeFid}`);
@@ -134,17 +134,19 @@ class PixsterAI {
   }
   async run({ mode, prompt, image, ...rest }) {
     console.log(`\n[PixsterAI] Request received. Mode: ${mode}`);
-    const errorResponse = (msg) => ({
-      status: false,
-      message: msg,
-      available_modes: this.CONSTANTS.AVAILABLE_MODES,
-      available_models: this.CONSTANTS.AVAILABLE_MODELS,
-      guide: {
-        chat: "Requires 'prompt' (Optional: 'model')",
-        vision: "Requires 'prompt' and 'image' (Optional: 'model')",
-        generate: "Requires 'prompt'",
-      },
-    });
+    const errorResponse = function (msg) {
+      return {
+        status: false,
+        message: msg,
+        available_modes: this.CONSTANTS.AVAILABLE_MODES,
+        available_models: this.CONSTANTS.AVAILABLE_MODELS,
+        guide: {
+          chat: "Requires 'prompt' (Optional: 'model')",
+          vision: "Requires 'prompt' and 'image' (Optional: 'model')",
+          generate: "Requires 'prompt'",
+        },
+      };
+    }.bind(this);
     if (!mode || !this.CONSTANTS.AVAILABLE_MODES.includes(mode)) {
       console.warn(`[Validation] Invalid mode: ${mode}`);
       return errorResponse(`Invalid mode '${mode}'. Allowed: ${this.CONSTANTS.AVAILABLE_MODES.join(", ")}`);
@@ -154,7 +156,7 @@ class PixsterAI {
     if (mode === "generate" && !prompt) return errorResponse("Missing 'prompt' for generate.");
     try {
       const token = await this.authenticate();
-      const headers = this.getCommonHeaders();
+      const headers = this.getCommonHdrs();
       headers["Authorization"] = `Bearer ${token}`;
       let url, payloadObj, finalPayload;
       let isMultipart = false;

@@ -1,7 +1,7 @@
 import axios from "axios";
 import WebSocket from "ws";
 import crypto from "crypto";
-import { FormData, File } from "@/utils/form";
+import { FormData, File } from "@/utils/helper/formdata";
 import * as cfg from "@/config/api";
 class AlleAI {
   constructor() {
@@ -17,30 +17,34 @@ class AlleAI {
       this.cookies = {};
       this.client = axios.create();
       this.client.interceptors.request.use(
-        (config) => {
+        function (config) {
           try {
             const cookieStr = Object.entries(this.cookies)
-              .map(([k, v]) => `${k}=${v}`)
+              .map(function ([k, v]) {
+                return `${k}=${v}`;
+              })
               .join("; ");
             if (cookieStr) {
               config.headers["Cookie"] = cookieStr;
             }
           } catch (_) {}
           return config;
-        },
-        (error) => Promise.reject(error)
+        }.bind(this),
+        function (error) {
+          return Promise.reject(error);
+        }
       );
       this.client.interceptors.response.use(
-        (response) => {
+        function (response) {
           this._cookies(response.headers?.["set-cookie"]);
           return response;
-        },
-        (error) => {
+        }.bind(this),
+        function (error) {
           if (error.response?.headers?.["set-cookie"]) {
             this._cookies(error.response.headers["set-cookie"]);
           }
           return Promise.reject(error);
-        }
+        }.bind(this)
       );
       this.baseHeaders = {
         accept: "application/json",
@@ -67,7 +71,9 @@ class AlleAI {
     } catch (_) {}
   }
   _sleep(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
   _pass() {
     try {
@@ -93,14 +99,16 @@ class AlleAI {
     try {
       if (!setCookieHeaders) return;
       const headers = Array.isArray(setCookieHeaders) ? setCookieHeaders : [setCookieHeaders];
-      headers.forEach((cookieStr) => {
-        const parts = cookieStr.split(";")[0].split("=");
-        if (parts.length >= 2) {
-          const key = parts[0].trim();
-          const val = parts.slice(1).join("=").trim();
-          this.cookies[key] = val;
-        }
-      });
+      headers.forEach(
+        function (cookieStr) {
+          const parts = cookieStr.split(";")[0].split("=");
+          if (parts.length >= 2) {
+            const key = parts[0].trim();
+            const val = parts.slice(1).join("=").trim();
+            this.cookies[key] = val;
+          }
+        }.bind(this)
+      );
     } catch (_) {}
   }
   async _req(method, url, data = null, token = null, fullUrl = null) {
@@ -423,22 +431,36 @@ class AlleAI {
       const modelsRes = await this._models();
       if (!modelsRes.status) return modelsRes;
       const mList = Array.isArray(modelsRes?.result) ? modelsRes.result : [];
-      const uids = mList.map((m) => m?.model_uid).filter(Boolean);
+      const uids = mList
+        .map(function (m) {
+          return m?.model_uid;
+        })
+        .filter(Boolean);
       let targets = [];
       if (Array.isArray(model)) {
-        targets = model.filter((m) => uids.includes(m));
+        targets = model.filter(function (m) {
+          return uids.includes(m);
+        });
       } else if (typeof model === "string" && model.trim() !== "") {
         targets = model
           .split(",")
-          .map((m) => m.trim())
-          .filter((m) => uids.includes(m));
+          .map(function (m) {
+            return m.trim();
+          })
+          .filter(function (m) {
+            return uids.includes(m);
+          });
       }
       if (targets.length < 2) {
         const fallbackDefaults = ["gemini-3-5-flash", "gemini-2-5-flash", "gpt-4o", "claude-3-5-sonnet"];
-        const availableDefaults = fallbackDefaults.filter((d) => uids.includes(d) && !targets.includes(d));
+        const availableDefaults = fallbackDefaults.filter(function (d) {
+          return uids.includes(d) && !targets.includes(d);
+        });
         targets = [...targets, ...availableDefaults].slice(0, 2);
         if (targets.length < 2) {
-          const remaining = uids.filter((u) => !targets.includes(u));
+          const remaining = uids.filter(function (u) {
+            return !targets.includes(u);
+          });
           targets = [...targets, ...remaining].slice(0, 2);
         }
       }
@@ -527,86 +549,99 @@ class AlleAI {
       const channelName = `private-App.Models.User.${this.uid}`;
       const wsUrl = `wss://api.alle-ai.com/app/pb1ry0ntlug7dm2fga0s?protocol=7&client=js&version=8.4.0&flash=false`;
       const ws = new WebSocket(wsUrl);
-      const streamPromise = new Promise((resolveStream) => {
-        try {
-          const chunks = [];
-          ws.on("open", () => {
-            if (this.debug) this._log("Raw WebSocket Connected. Waiting handshake...");
-          });
-          ws.on("message", async (dataStr) => {
-            try {
-              const msg = JSON.parse(dataStr.toString());
-              if (msg.event === "pusher:connection_established") {
-                const connData = JSON.parse(msg.data);
-                const socketId = connData.socket_id;
-                this._log(`WS Handshake Berhasil. Socket ID: ${socketId}`);
-                const authRes = await this._req(
-                  "post",
-                  null,
-                  {
-                    socket_id: socketId,
-                    channel_name: channelName,
-                  },
-                  null,
-                  "https://api.alle-ai.com/broadcasting/auth"
-                );
-                if (authRes.error || !authRes.auth) {
-                  this._log(`Gagal auth Channel WS: ${authRes.message}`);
-                  ws.close();
-                  resolveStream(chunks);
-                  return;
-                }
-                ws.send(
-                  JSON.stringify({
-                    event: "pusher:subscribe",
-                    data: {
-                      auth: authRes.auth,
-                      channel: channelName,
-                    },
-                  })
-                );
-              }
-              if (msg.event === "chat.chunk") {
-                const chunkData = typeof msg.data === "string" ? JSON.parse(msg.data) : msg.data;
-                if (chunkData.prompt_id == promptId || !chunkData.prompt_id) {
-                  chunks.push(chunkData);
-                  if (typeof onChunk === "function") onChunk(chunkData);
-                }
-              }
-              if (msg.event === "chat.stream.complete") {
-                const chunkData = typeof msg.data === "string" ? JSON.parse(msg.data) : msg.data;
-                if (chunkData.prompt_id == promptId || !chunkData.prompt_id) {
-                  chunks.push(chunkData);
-                  const completedCount = chunks.filter((c) => c?.event === "complete" || c?.full_response).length;
-                  if (completedCount >= targets.length) {
-                    this._log("Seluruh model selesai me-stream respon.");
-                    ws.close();
-                    resolveStream(chunks);
+      const streamPromise = new Promise(
+        function (resolveStream) {
+          try {
+            const chunks = [];
+            ws.on(
+              "open",
+              function () {
+                if (this.debug) this._log("Raw WebSocket Connected. Waiting handshake...");
+              }.bind(this)
+            );
+            ws.on(
+              "message",
+              async function (dataStr) {
+                try {
+                  const msg = JSON.parse(dataStr.toString());
+                  if (msg.event === "pusher:connection_established") {
+                    const connData = JSON.parse(msg.data);
+                    const socketId = connData.socket_id;
+                    this._log(`WS Handshake Berhasil. Socket ID: ${socketId}`);
+                    const authRes = await this._req(
+                      "post",
+                      null,
+                      {
+                        socket_id: socketId,
+                        channel_name: channelName,
+                      },
+                      null,
+                      "https://api.alle-ai.com/broadcasting/auth"
+                    );
+                    if (authRes.error || !authRes.auth) {
+                      this._log(`Gagal auth Channel WS: ${authRes.message}`);
+                      ws.close();
+                      resolveStream(chunks);
+                      return;
+                    }
+                    ws.send(
+                      JSON.stringify({
+                        event: "pusher:subscribe",
+                        data: {
+                          auth: authRes.auth,
+                          channel: channelName,
+                        },
+                      })
+                    );
                   }
+                  if (msg.event === "chat.chunk") {
+                    const chunkData = typeof msg.data === "string" ? JSON.parse(msg.data) : msg.data;
+                    if (chunkData.prompt_id == promptId || !chunkData.prompt_id) {
+                      chunks.push(chunkData);
+                      if (typeof onChunk === "function") onChunk(chunkData);
+                    }
+                  }
+                  if (msg.event === "chat.stream.complete") {
+                    const chunkData = typeof msg.data === "string" ? JSON.parse(msg.data) : msg.data;
+                    if (chunkData.prompt_id == promptId || !chunkData.prompt_id) {
+                      chunks.push(chunkData);
+                      const completedCount = chunks.filter(function (c) {
+                        return c?.event === "complete" || c?.full_response;
+                      }).length;
+                      if (completedCount >= targets.length) {
+                        this._log("Seluruh model selesai me-stream respon.");
+                        ws.close();
+                        resolveStream(chunks);
+                      }
+                    }
+                  }
+                } catch (e) {
+                  if (this.debug) this._log(`WS Error parse: ${e.message}`);
                 }
+              }.bind(this)
+            );
+            ws.on(
+              "error",
+              function (err) {
+                this._log(`WS Connection error: ${err.message}`);
+                ws.close();
+                resolveStream(chunks);
+              }.bind(this)
+            );
+            ws.on("close", function () {
+              resolveStream(chunks);
+            });
+            setTimeout(function () {
+              if (ws.readyState === WebSocket.OPEN) {
+                ws.close();
               }
-            } catch (e) {
-              if (this.debug) this._log(`WS Error parse: ${e.message}`);
-            }
-          });
-          ws.on("error", (err) => {
-            this._log(`WS Connection error: ${err.message}`);
-            ws.close();
-            resolveStream(chunks);
-          });
-          ws.on("close", () => {
-            resolveStream(chunks);
-          });
-          setTimeout(() => {
-            if (ws.readyState === WebSocket.OPEN) {
-              ws.close();
-            }
-            resolveStream(chunks);
-          }, 3e4);
-        } catch (_) {
-          resolveStream([]);
-        }
-      });
+              resolveStream(chunks);
+            }, 3e4);
+          } catch (_) {
+            resolveStream([]);
+          }
+        }.bind(this)
+      );
       this._log(`Memicu AI response untuk model: ${targets.join(", ")}...`);
       const aiResponses = [];
       for (const target of targets) {
@@ -621,7 +656,9 @@ class AlleAI {
         aiResponses.push(res);
       }
       if (web_search && promptId && session) {
-        const validResp = aiResponses.find((r) => r && !r.error && (r?.data?.id || r?.id));
+        const validResp = aiResponses.find(function (r) {
+          return r && !r.error && (r?.data?.id || r?.id);
+        });
         const respId = validResp?.data?.id || validResp?.id;
         if (respId) {
           try {
@@ -636,7 +673,9 @@ class AlleAI {
       const wsChunks = await streamPromise;
       const modelOutputs = {};
       for (const target of targets) {
-        const modelChunks = wsChunks.filter((c) => c?.model_uid === target || c?.model === target);
+        const modelChunks = wsChunks.filter(function (c) {
+          return c?.model_uid === target || c?.model === target;
+        });
         let raw = "";
         for (const c of modelChunks) {
           if (c && typeof c === "object" && c.full_response) {
@@ -645,12 +684,16 @@ class AlleAI {
           }
         }
         if (!raw && modelChunks.length > 0) {
-          raw = modelChunks.map((c) => c?.chunk || c?.text || c?.content || c?.delta || "").join("");
+          raw = modelChunks
+            .map(function (c) {
+              return c?.chunk || c?.text || c?.content || c?.delta || "";
+            })
+            .join("");
         }
         if (!raw) {
-          const matchResp = aiResponses.find(
-            (r) => r && !r.error && ((r?.data?.model_uid || r?.model_uid) === target || r?.model === target)
-          );
+          const matchResp = aiResponses.find(function (r) {
+            return r && !r.error && ((r?.data?.model_uid || r?.model_uid) === target || r?.model === target);
+          });
           raw = matchResp?.response || matchResp?.full_response || matchResp?.data?.response || "";
         }
         const think = raw.match(/<think>([\s\S]*?)<\/think>/);

@@ -46,10 +46,12 @@ class TTSave {
       stats: this.extractStats($),
       songTitle: $(".flex.flex-row.items-center.justify-center.gap-1.mt-5 span.text-gray-500").text().trim(),
       slides: $('a[type="slide"]')
-        .map((i, el) => ({
-          number: i + 1,
-          url: $(el).attr("href"),
-        }))
+        .map(function (i, el) {
+          return {
+            number: i + 1,
+            url: $(el).attr("href"),
+          };
+        })
         .get(),
     };
   }
@@ -60,7 +62,7 @@ class TTSave {
       comments: "",
       shares: "",
     };
-    $(".flex.flex-row.items-center.justify-center").each((_, el) => {
+    $(".flex.flex-row.items-center.justify-center").each(function (_, el) {
       const value = $(el).find("span.text-gray-500").text().trim();
       const svgPath = $(el).find("svg path").attr("d");
       if (!svgPath) return;

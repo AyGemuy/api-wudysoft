@@ -70,7 +70,9 @@ class SongGPT {
       for (let i = 0; i < 4; i++) pass += all[Math.floor(Math.random() * all.length)];
       pass = pass
         .split("")
-        .sort(() => Math.random() - 0.5)
+        .sort(function () {
+          return Math.random() - 0.5;
+        })
         .join("");
       return {
         name: name,
@@ -289,7 +291,7 @@ class SongGPT {
       const code = $("h2").text().trim().toLowerCase();
       if (code && code.length === 6) return code;
       let divCode = null;
-      $("div").each((_, el) => {
+      $("div").each(function (_, el) {
         const txt = $(el).text().trim().toLowerCase();
         if (txt.length === 6 && /^[a-f0-9]{6}$/.test(txt)) divCode = txt;
       });
@@ -306,7 +308,11 @@ class SongGPT {
           ...rest,
         });
         if (code) return code;
-        await new Promise((r) => setTimeout(r, this.cfg.poll.delay));
+        await new Promise(
+          function (r) {
+            return setTimeout(r, this.cfg.poll.delay);
+          }.bind(this)
+        );
       }
       return null;
     } catch (e) {
@@ -701,7 +707,9 @@ class SongGPT {
             return loginRes.access_token;
           }
         }
-        await new Promise((r) => setTimeout(r, 2e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 2e3);
+        });
       }
       return null;
     } catch (e) {
@@ -749,7 +757,9 @@ class SongGPT {
         },
         responseType: "text",
       });
-      const lines = data.split("\n").filter((l) => l.startsWith("data:"));
+      const lines = data.split("\n").filter(function (l) {
+        return l.startsWith("data:");
+      });
       const last = lines[lines.length - 1]?.replace("data:", "").trim();
       const json = last ? JSON.parse(last) : {};
       return {
@@ -2454,8 +2464,10 @@ export default {
       });
     }
     const api = new SongGPT();
-    const requireParams = (requiredList) => {
-      const missing = requiredList.filter((k) => params[k] === undefined || params[k] === null || params[k] === "");
+    function requireParams(requiredList) {
+      const missing = requiredList.filter(function (k) {
+        return params[k] === undefined || params[k] === null || params[k] === "";
+      });
       if (missing.length > 0) {
         res.status(400).json({
           status: false,
@@ -2464,7 +2476,7 @@ export default {
         return false;
       }
       return true;
-    };
+    }
     try {
       let result;
       switch (action) {

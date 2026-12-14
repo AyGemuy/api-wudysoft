@@ -25,21 +25,21 @@ class AlgoliaDoc {
   }
   init() {
     this.client.interceptors.request.use(
-      (config) => {
+      function (config) {
         console.log(`[REQ] -> ${config?.method?.toUpperCase()} ${config?.url}`);
         return config;
       },
-      (error) => {
+      function (error) {
         console.log(`[REQ_ERR] -> ${error?.message}`);
         return Promise.reject(error);
       }
     );
     this.client.interceptors.response.use(
-      (response) => {
+      function (response) {
         console.log(`[RES] -> Status: ${response?.status}`);
         return response;
       },
-      (error) => {
+      function (error) {
         console.log(`[RES_ERR] -> Status: ${error?.response?.status || "NO_RES"} - ${error?.message}`);
         return Promise.reject(error);
       }
@@ -64,7 +64,11 @@ class AlgoliaDoc {
       return val;
     }
     if (Array.isArray(val)) {
-      return val.map((item) => this.dpPrs(item));
+      return val.map(
+        function (item) {
+          return this.dpPrs(item);
+        }.bind(this)
+      );
     }
     if (val && typeof val === "object") {
       const res = {};

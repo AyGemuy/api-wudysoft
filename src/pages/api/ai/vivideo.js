@@ -1,6 +1,6 @@
 import axios from "axios";
 import * as cfg from "@/config/api";
-import { wait } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 const FB_KEY = "AIzaSyD-G_qE6gjWRepHkaHWzb_uULrBDEYLvpk";
 const MAIL = `https://${cfg.DOMAIN_URL}/api/mails/v27`;
 const API = "https://api.vivideo.ai";
@@ -16,7 +16,9 @@ const H_API = {
   origin: "https://app.vivideo.ai",
   referer: "https://app.vivideo.ai/",
 };
-const log = (...a) => console.log("[vivideo]", ...a);
+function log(...a) {
+  return console.log("[vivideo]", ...a);
+}
 
 async function b64(input) {
   try {
@@ -68,7 +70,7 @@ async function pollMail(email, token, iv = 3e3, max = 30) {
     } catch (e) {
       log("   poll mail error:", e.message, "— retrying...");
     }
-    await wait(iv);
+    await sleep(iv);
   }
   throw new Error("pollMail timeout — no message received");
 }
@@ -208,10 +210,18 @@ class Vivideo {
       if (image) {
         const imgs = Array.isArray(image) ? image : [image];
         log(`🖼️  generate: processing ${imgs.length} image(s)...`);
-        const ids = await Promise.all(imgs.map((img) => this.upImg(img)));
-        files = ids.map((id) => ({
-          asset_id: id,
-        }));
+        const ids = await Promise.all(
+          imgs.map(
+            function (img) {
+              return this.upImg(img);
+            }.bind(this)
+          )
+        );
+        files = ids.map(function (id) {
+          return {
+            asset_id: id,
+          };
+        });
         log(`   ${files.length} asset(s) ready ✓`);
       }
       const orderType = files.length ? "image_to_video" : "text_to_video";

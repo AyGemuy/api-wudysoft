@@ -19,13 +19,15 @@ class MovieSearch {
       const response = await this.client.get(url);
       const $ = cheerio.load(response.data);
       return $(".timeline-post")
-        .map((i, el) => ({
-          date: $(el).find(".timeline-date").text().trim() || "No date",
-          title: $(el).find(".post-box-title a").text().trim() || "No title",
-          link: $(el).find(".post-box-title a").attr("href") || "#",
-          description: $(el).find(".entry p").text().trim() || "No description",
-          image: $(el).find(".post-thumbnail img").attr("src") || "No image",
-        }))
+        .map(function (i, el) {
+          return {
+            date: $(el).find(".timeline-date").text().trim() || "No date",
+            title: $(el).find(".post-box-title a").text().trim() || "No title",
+            link: $(el).find(".post-box-title a").attr("href") || "#",
+            description: $(el).find(".entry p").text().trim() || "No description",
+            image: $(el).find(".post-thumbnail img").attr("src") || "No image",
+          };
+        })
         .get();
     } catch (error) {
       console.error("Error during search:", error);
@@ -42,7 +44,9 @@ class MovieSearch {
         date: $(".tie-date").first().text().trim() || "No date",
         categories:
           $(".post-cats a")
-            .map((i, el) => $(el).text().trim())
+            .map(function (i, el) {
+              return $(el).text().trim();
+            })
             .get() || [],
         comments: $(".post-comments a").text().trim() || "No comments",
         imdbLink: $(".imdbwp__link").attr("href") || "#",
@@ -53,10 +57,12 @@ class MovieSearch {
         fileDetails: $(".entry code").html() || "No file details",
         download:
           $(".post-tabs-ver .box.download a")
-            .map((i, el) => ({
-              link: $(el).attr("href") || "#",
-              label: $(el).text().trim() || "No label",
-            }))
+            .map(function (i, el) {
+              return {
+                link: $(el).attr("href") || "#",
+                label: $(el).text().trim() || "No label",
+              };
+            })
             .get() || [],
       };
     } catch (error) {

@@ -1,5 +1,5 @@
 import axios from "axios";
-import { Blob, FormData } from "@/utils/form";
+import { Blob, FormData } from "@/utils/helper/formdata";
 import { randomUUID as uuidv4 } from "node:crypto";
 import crypto from "crypto";
 class ImageAPI {
@@ -54,13 +54,13 @@ class ImageAPI {
           ...this.headers,
         },
       });
-      return this.handleUploadResponse(response.data, e_id);
+      return this.handleUplResp(response.data, e_id);
     } catch (error) {
       console.error("Error uploading image:", error);
       throw error;
     }
   }
-  handleUploadResponse(responseData, e_id) {
+  handleUplResp(responseData, e_id) {
     if (responseData.status === "200") {
       return {
         message: responseData.message,
@@ -94,13 +94,13 @@ class ImageAPI {
           ...this.headers,
         },
       });
-      return this.handleSRResponse(response.data);
+      return this.handleSrResp(response.data);
     } catch (error) {
       console.error("Error sending data:", error);
       throw error;
     }
   }
-  handleSRResponse(responseData) {
+  handleSrResp(responseData) {
     if (responseData.status === "200") {
       return {
         key: responseData.key,
@@ -143,7 +143,9 @@ class ImageAPI {
     };
   }
   sleep(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
 }
 export default {

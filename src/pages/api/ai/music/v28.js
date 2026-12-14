@@ -63,50 +63,52 @@ class AceStep {
     }
   }
   async status({ task_id, ...rest }) {
-    return new Promise((resolve, reject) => {
-      try {
-        const url = `${this.base}/gradio_api/queue/data?session_hash=${task_id}`;
-        console.log(`[status] connecting: ${url}`);
-        const es = new EventSource(url);
-        let result = null;
-        es.on("message", (e) => {
-          try {
-            const d = JSON.parse(e?.data || "{}");
-            console.log(`[status] msg: ${d?.msg}`);
-            if (d?.msg === "process_completed") {
-              result = d?.output || d;
-              console.log(`[status] completed: ${result}`);
-              es.close();
-              resolve(result);
-            } else if (d?.msg === "process_starts") {
-              console.log(`[status] processing, eta: ${d?.eta}s`);
-            } else if (d?.msg === "estimation") {
-              console.log(`[status] queue: ${d?.rank}/${d?.queue_size}, eta: ${d?.rank_eta}s`);
+    return new Promise(
+      function (resolve, reject) {
+        try {
+          const url = `${this.base}/gradio_api/queue/data?session_hash=${task_id}`;
+          console.log(`[status] connecting: ${url}`);
+          const es = new EventSource(url);
+          let result = null;
+          es.on("message", function (e) {
+            try {
+              const d = JSON.parse(e?.data || "{}");
+              console.log(`[status] msg: ${d?.msg}`);
+              if (d?.msg === "process_completed") {
+                result = d?.output || d;
+                console.log(`[status] completed: ${result}`);
+                es.close();
+                resolve(result);
+              } else if (d?.msg === "process_starts") {
+                console.log(`[status] processing, eta: ${d?.eta}s`);
+              } else if (d?.msg === "estimation") {
+                console.log(`[status] queue: ${d?.rank}/${d?.queue_size}, eta: ${d?.rank_eta}s`);
+              }
+            } catch (err) {
+              console.error(`[status] parse error:`, err?.message || err);
             }
-          } catch (err) {
-            console.error(`[status] parse error:`, err?.message || err);
-          }
-        });
-        es.on("error", (err) => {
-          console.error(`[status] stream error:`, err?.message || err);
-          es.close();
-          reject(err);
-        });
-        setTimeout(
-          () => {
-            if (!result) {
-              console.log(`[status] timeout`);
-              es.close();
-              reject(new Error("timeout"));
-            }
-          },
-          (rest.timeout || 300) * 1e3
-        );
-      } catch (e) {
-        console.error(`[status] error:`, e?.message || e);
-        reject(e);
-      }
-    });
+          });
+          es.on("error", function (err) {
+            console.error(`[status] stream error:`, err?.message || err);
+            es.close();
+            reject(err);
+          });
+          setTimeout(
+            function () {
+              if (!result) {
+                console.log(`[status] timeout`);
+                es.close();
+                reject(new Error("timeout"));
+              }
+            },
+            (rest.timeout || 300) * 1e3
+          );
+        } catch (e) {
+          console.error(`[status] error:`, e?.message || e);
+          reject(e);
+        }
+      }.bind(this)
+    );
   }
 }
 export default {

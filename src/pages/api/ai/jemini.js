@@ -24,11 +24,18 @@ class JeminiChat {
   }
   _toSnakeCase(obj) {
     if (typeof obj !== "object" || obj === null) return obj;
-    if (Array.isArray(obj)) return obj.map((item) => this._toSnakeCase(item));
+    if (Array.isArray(obj))
+      return obj.map(
+        function (item) {
+          return this._toSnakeCase(item);
+        }.bind(this)
+      );
     const newObj = {};
     for (const camel in obj) {
       if (Object.hasOwnProperty.call(obj, camel)) {
-        const snake = camel.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
+        const snake = camel.replace(/[A-Z]/g, function (letter) {
+          return `_${letter.toLowerCase()}`;
+        });
         newObj[snake] = this._toSnakeCase(obj[camel]);
       }
     }
@@ -98,7 +105,9 @@ class JeminiChat {
     }
   }
   parseSSER(rawText) {
-    const lines = rawText.split("\n").filter((line) => line.trim() !== "");
+    const lines = rawText.split("\n").filter(function (line) {
+      return line.trim() !== "";
+    });
     const events = [];
     for (const line of lines) {
       if (line.startsWith("data:")) {
@@ -128,7 +137,9 @@ class JeminiChat {
         headers: this.headers,
         data: data,
         responseType: isSser ? "text" : "json",
-        validateStatus: () => true,
+        validateStatus() {
+          return true;
+        },
       });
       const status = response.status || 500;
       let responseData;
@@ -222,16 +233,20 @@ class JeminiChat {
     const payload = {
       model: modelToUse,
       id: this.id,
-      messages: [...currentMessages, newUserMessage].map((m) => ({
-        parts: m.parts.map((p) => ({
-          type: p.type,
-          text: p.text || undefined,
-          url: p.url || undefined,
-          mediaType: p.mediaType || undefined,
-        })),
-        id: m.id,
-        role: m.role,
-      })),
+      messages: [...currentMessages, newUserMessage].map(function (m) {
+        return {
+          parts: m.parts.map(function (p) {
+            return {
+              type: p.type,
+              text: p.text || undefined,
+              url: p.url || undefined,
+              mediaType: p.mediaType || undefined,
+            };
+          }),
+          id: m.id,
+          role: m.role,
+        };
+      }),
       trigger: "submit-message",
       ...rest,
     };
@@ -265,7 +280,9 @@ class JeminiChat {
           status: status,
         });
       }
-      const textPart = assistantMessage.parts?.find((p) => p.type === "text");
+      const textPart = assistantMessage.parts?.find(function (p) {
+        return p.type === "text";
+      });
       const text = textPart?.text || "";
       const finalAssistantMessage = {
         ...assistantMessage,
@@ -300,11 +317,18 @@ class JeminiChat {
     const payload = {
       messages: messages
         .slice(-2)
-        .filter((m) => m.role === "user" || m.role === "assistant")
-        .map((m) => ({
-          role: m.role,
-          content: m.parts?.find((p) => p.type === "text")?.text || "",
-        })),
+        .filter(function (m) {
+          return m.role === "user" || m.role === "assistant";
+        })
+        .map(function (m) {
+          return {
+            role: m.role,
+            content:
+              m.parts?.find(function (p) {
+                return p.type === "text";
+              })?.text || "",
+          };
+        }),
     };
     if (payload.messages[payload.messages.length - 1]?.role === "user") {
       payload.messages.push({

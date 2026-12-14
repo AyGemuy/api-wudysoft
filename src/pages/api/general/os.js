@@ -1,23 +1,27 @@
 import os from "os";
 
 function toSnakeCase(str) {
-  return str.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
+  return str.replace(/[A-Z]/g, function (letter) {
+    return `_${letter.toLowerCase()}`;
+  });
 }
 
-function formatToSnakeCase(obj) {
+function fmtToSnakeCase(obj) {
   if (typeof obj !== "object" || obj === null) return obj;
   if (Array.isArray(obj)) {
-    return obj.map((item) => formatToSnakeCase(item));
+    return obj.map(function (item) {
+      return fmtToSnakeCase(item);
+    });
   }
   const result = {};
   for (const [key, value] of Object.entries(obj)) {
     const snakeKey = toSnakeCase(key);
     if (typeof value === "object" && value !== null && !Array.isArray(value)) {
-      result[snakeKey] = formatToSnakeCase(value);
+      result[snakeKey] = fmtToSnakeCase(value);
     } else if (Array.isArray(value)) {
-      result[snakeKey] = value.map((item) =>
-        typeof item === "object" && item !== null ? formatToSnakeCase(item) : item
-      );
+      result[snakeKey] = value.map(function (item) {
+        return typeof item === "object" && item !== null ? fmtToSnakeCase(item) : item;
+      });
     } else {
       result[snakeKey] = value;
     }
@@ -72,23 +76,29 @@ function getSystemInfo() {
       machine: os.machine?.() || "N/A",
     },
     cpu: {
-      cpus: os.cpus().map((cpu, index) => ({
-        id: index,
-        model: cpu.model.trim(),
-        speed: cpu.speed,
-        times: {
-          user: cpu.times.user,
-          nice: cpu.times.nice,
-          sys: cpu.times.sys,
-          idle: cpu.times.idle,
-          irq: cpu.times.irq || 0,
-        },
-        usage: (((cpu.times.user + cpu.times.sys) / (cpu.times.user + cpu.times.sys + cpu.times.idle)) * 100).toFixed(
-          2
-        ),
-      })),
+      cpus: os.cpus().map(function (cpu, index) {
+        return {
+          id: index,
+          model: cpu.model.trim(),
+          speed: cpu.speed,
+          times: {
+            user: cpu.times.user,
+            nice: cpu.times.nice,
+            sys: cpu.times.sys,
+            idle: cpu.times.idle,
+            irq: cpu.times.irq || 0,
+          },
+          usage: (((cpu.times.user + cpu.times.sys) / (cpu.times.user + cpu.times.sys + cpu.times.idle)) * 100).toFixed(
+            2
+          ),
+        };
+      }),
       total_cores: os.cpus().length,
-      avg_speed: (os.cpus().reduce((sum, cpu) => sum + cpu.speed, 0) / os.cpus().length).toFixed(2),
+      avg_speed: (
+        os.cpus().reduce(function (sum, cpu) {
+          return sum + cpu.speed;
+        }, 0) / os.cpus().length
+      ).toFixed(2),
     },
     memory: {
       total_memory: totalMemory,
@@ -102,16 +112,18 @@ function getSystemInfo() {
       },
     },
     network: {
-      network_interfaces: Object.entries(os.networkInterfaces()).reduce((acc, [name, interfaces]) => {
-        acc[name] = interfaces.map((intf) => ({
-          address: intf.address,
-          netmask: intf.netmask,
-          family: intf.family,
-          mac: intf.mac,
-          internal: intf.internal,
-          cidr: intf.cidr || null,
-          scopeid: intf.scopeid || null,
-        }));
+      network_interfaces: Object.entries(os.networkInterfaces()).reduce(function (acc, [name, interfaces]) {
+        acc[name] = interfaces.map(function (intf) {
+          return {
+            address: intf.address,
+            netmask: intf.netmask,
+            family: intf.family,
+            mac: intf.mac,
+            internal: intf.internal,
+            cidr: intf.cidr || null,
+            scopeid: intf.scopeid || null,
+          };
+        });
         return acc;
       }, {}),
       total_interfaces: Object.keys(os.networkInterfaces()).length,
@@ -134,11 +146,11 @@ function getSystemInfo() {
       },
     },
     constants: {
-      signals: Object.entries(os.constants.signals).reduce((acc, [key, value]) => {
+      signals: Object.entries(os.constants.signals).reduce(function (acc, [key, value]) {
         acc[key] = value;
         return acc;
       }, {}),
-      priority: Object.entries(os.constants.priority).reduce((acc, [key, value]) => {
+      priority: Object.entries(os.constants.priority).reduce(function (acc, [key, value]) {
         acc[key] = value;
         return acc;
       }, {}),
@@ -159,8 +171,18 @@ function getSystemInfo() {
       },
       cpu: {
         total_cores: os.cpus().length,
-        avg_speed_mhz: (os.cpus().reduce((sum, cpu) => sum + cpu.speed, 0) / os.cpus().length).toFixed(2),
-        avg_speed_ghz: (os.cpus().reduce((sum, cpu) => sum + cpu.speed, 0) / os.cpus().length / 1e3).toFixed(2),
+        avg_speed_mhz: (
+          os.cpus().reduce(function (sum, cpu) {
+            return sum + cpu.speed;
+          }, 0) / os.cpus().length
+        ).toFixed(2),
+        avg_speed_ghz: (
+          os.cpus().reduce(function (sum, cpu) {
+            return sum + cpu.speed;
+          }, 0) /
+          os.cpus().length /
+          1e3
+        ).toFixed(2),
       },
       uptime: formatUptime(uptime),
     },
@@ -189,7 +211,7 @@ export default {
   async execute({ req, res }) {
     try {
       const systemInfo = getSystemInfo();
-      const formattedInfo = formatToSnakeCase(systemInfo);
+      const formattedInfo = fmtToSnakeCase(systemInfo);
       const response = {
         success: true,
         timestamp: new Date().toISOString(),
@@ -201,7 +223,7 @@ export default {
           method: "GET",
           node_version: process.version,
           platform: process.platform,
-          memory_usage: formatToSnakeCase(process.memoryUsage()),
+          memory_usage: fmtToSnakeCase(process.memoryUsage()),
           uptime: process.uptime(),
         },
       };

@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import SpoofHead from "@/lib/spoof-head";
 class AmiaiGenerator {
   constructor() {
@@ -30,7 +30,7 @@ class AmiaiGenerator {
       "Reimagine this image in Studio Ghibli style, preserving the composition and adding magical lighting, soft colors, and painterly textures for a whimsical look.",
     ];
   }
-  getRandomPrompt() {
+  getRndPrompt() {
     const randomIndex = Math.floor(Math.random() * this.prompts.length);
     return this.prompts[randomIndex];
   }
@@ -139,14 +139,16 @@ class AmiaiGenerator {
           return resultUrl;
         }
         console.log("[POLL] Waiting for result...");
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       }
     } catch (err) {
       console.error("[POLL] Error:", err.message);
       throw err;
     }
   }
-  async generate({ imageUrl, style = this.getRandomPrompt(), width, height, tools = "image-to-image", ...opt }) {
+  async generate({ imageUrl, style = this.getRndPrompt(), width, height, tools = "image-to-image", ...opt }) {
     try {
       console.log("[FLOW] Processing image...");
       const uploadedUrl = await this.uploadImage(imageUrl);

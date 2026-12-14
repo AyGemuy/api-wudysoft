@@ -539,7 +539,9 @@ class Generator {
         };
       const styleId = style_idx ? String(style_idx) : "87";
       const fidelityVal = fidelity_weight || "0.5";
-      let matchedStyle = this.styles.find((s) => s.id === styleId);
+      let matchedStyle = this.styles.find(function (s) {
+        return s.id === styleId;
+      });
       if (!matchedStyle) {
         matchedStyle = {
           name: rest.style_name || `Style Custom (${styleId})`,
@@ -581,7 +583,7 @@ class Generator {
       }
       if (Object.keys(rest).length > 0) {
         console.log("[Proses] Override payload:", rest);
-        Object.entries(rest).forEach(([k, v]) => {
+        Object.entries(rest).forEach(function ([k, v]) {
           if (k !== "style_name") form.append(k, String(v));
         });
       }

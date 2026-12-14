@@ -16106,7 +16106,9 @@ class VoiceChanger {
       const availableVoices = listData?.voice?.list || [];
       const fallbackVoice = availableVoices?.[0]?.uuid || "38a0b764";
       const activeVoice = voice ? voice : fallbackVoice;
-      const targetVoice = availableVoices.find((v) => v?.uuid === activeVoice || v?.name === activeVoice);
+      const targetVoice = availableVoices.find(function (v) {
+        return v?.uuid === activeVoice || v?.name === activeVoice;
+      });
       if (!targetVoice) {
         throw new Error(`Validasi Gagal: Suara "${activeVoice}" tidak valid atau tidak terdaftar.`);
       }

@@ -26,28 +26,36 @@ class FeelBetter {
       },
     });
     this.client.interceptors.request.use(
-      (config) => {
+      function (config) {
         const cookieStr = Object.entries(this.cookies)
-          .map(([k, v]) => `${k}=${v}`)
+          .map(function ([k, v]) {
+            return `${k}=${v}`;
+          })
           .join("; ");
         if (cookieStr) config.headers["Cookie"] = cookieStr;
         return config;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
     this.client.interceptors.response.use(
-      (res) => {
+      function (res) {
         const sc = res.headers["set-cookie"];
         if (sc) {
-          sc.forEach((cookie) => {
-            const [pair] = cookie.split(";");
-            const [k, v] = pair.split("=");
-            if (k && v) this.cookies[k.trim()] = v.trim();
-          });
+          sc.forEach(
+            function (cookie) {
+              const [pair] = cookie.split(";");
+              const [k, v] = pair.split("=");
+              if (k && v) this.cookies[k.trim()] = v.trim();
+            }.bind(this)
+          );
         }
         return res;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
   }
   _mem() {
@@ -58,7 +66,9 @@ class FeelBetter {
   }
   _fd(obj) {
     const fd = new FormData();
-    Object.entries(obj || {}).forEach(([k, v]) => fd.append(k, v));
+    Object.entries(obj || {}).forEach(function ([k, v]) {
+      return fd.append(k, v);
+    });
     return fd;
   }
   _cook(k, v) {

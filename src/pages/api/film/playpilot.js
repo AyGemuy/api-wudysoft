@@ -9,7 +9,9 @@ class PlayPilotApi {
     this.isAuthenticating = false;
     this.axios = axios.create({
       timeout: 12e4,
-      validateStatus: (status) => status < 500,
+      validateStatus(status) {
+        return status < 500;
+      },
     });
     this.baseUrl = "https://atlas.playpilot.tech/api/v1";
     this.headers = {
@@ -46,7 +48,7 @@ class PlayPilotApi {
       throw error;
     }
   }
-  _generateRandomCredentials() {
+  _genRndCredentials() {
     const randomString = crypto.randomBytes(8).toString("hex");
     const domains = ["gmail.com", "yahoo.com", "outlook.com", "protonmail.com"];
     const domain = domains[Math.floor(Math.random() * domains.length)];
@@ -66,7 +68,9 @@ class PlayPilotApi {
       this._log("info", "Authentication in progress, waiting...");
       for (let i = 0; i < 20; i++) {
         if (!this.isAuthenticating && this.token) break;
-        await new Promise((resolve) => setTimeout(resolve, 500));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 500);
+        });
       }
       if (this.token)
         return {
@@ -78,7 +82,7 @@ class PlayPilotApi {
     this.isAuthenticating = true;
     try {
       this._log("auth", "Starting authentication...");
-      const creds = credentials || this._generateRandomCredentials();
+      const creds = credentials || this._genRndCredentials();
       const data = {
         email: creds.email,
         password: creds.password,
@@ -218,7 +222,7 @@ class PlayPilotApi {
     if (category) params.category = category;
     if (ordering) params.ordering = ordering;
     if (providers.length > 0) {
-      providers.forEach((provider, index) => {
+      providers.forEach(function (provider, index) {
         params[`providers[${index}]`] = provider;
       });
     }
@@ -247,7 +251,7 @@ class PlayPilotApi {
       region: region,
       limit: limit,
     };
-    scopes.forEach((scope, index) => {
+    scopes.forEach(function (scope, index) {
       params[`scopes[${index}]`] = scope;
     });
     return await this._get("/notification/filter/", params, true, token);

@@ -66,7 +66,7 @@ class AI {
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
     };
   }
-  useadrenaline = async (q) => {
+  useadrenaline = async function (q) {
     try {
       const data = {
         title: q,
@@ -90,7 +90,9 @@ class AI {
         dataHasil = answersResponseData?.[0]?.content;
         if (jobStatus === "IN_PROGRESS") {
           console.log("Job is still in progress...");
-          await new Promise((resolve) => setTimeout(resolve, 1e3));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, 1e3);
+          });
         }
       }
       return dataHasil;
@@ -98,8 +100,8 @@ class AI {
       console.error("Error fetching useadrenaline data:", error);
       throw error;
     }
-  };
-  LetmeGpt = async (query) => {
+  }.bind(this);
+  LetmeGpt = async function (query) {
     const encodedQuery = encodeURIComponent(query);
     const url = `https://letmegpt.com/search?q=${encodedQuery}`;
     try {
@@ -111,13 +113,15 @@ class AI {
       throw error;
     }
   };
-  generateRandomID = (length) => {
+  genRndId = function (length) {
     const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-    return Array.from({ length }, () => characters[Math.floor(Math.random() * characters.length)]).join("");
+    return Array.from({ length }, function () {
+      return characters[Math.floor(Math.random() * characters.length)];
+    }).join("");
   };
-  leptonAi = async (query) => {
+  leptonAi = async function (query) {
     try {
-      const rid = this.generateRandomID(10);
+      const rid = this.genRndId(10);
       const postData = {
         query: query,
         rid: rid,
@@ -135,8 +139,8 @@ class AI {
       console.error("Error fetching leptonAi response:", error);
       throw new Error("Error fetching LLM response: " + error.message);
     }
-  };
-  Simsimi = async (text) => {
+  }.bind(this);
+  Simsimi = async function (text) {
     const url = "https://simsimi.vn/web/simtalk";
     try {
       const response = await axios.post(url, `text=${encodeURIComponent(text)}&lc=id`, {
@@ -147,8 +151,8 @@ class AI {
       console.error("Error asking SimSimi:", error);
       throw error;
     }
-  };
-  GoodyAI = async (q) => {
+  }.bind(this);
+  GoodyAI = async function (q) {
     try {
       const params = {
         message: q,
@@ -158,9 +162,9 @@ class AI {
         headers: this.headersGoody,
         responseType: "stream",
       });
-      return new Promise((resolve, reject) => {
+      return new Promise(function (resolve, reject) {
         let fullText = "";
-        response.data.on("data", (chunk) => {
+        response.data.on("data", function (chunk) {
           const lines = chunk.toString().split("\n");
           for (let line of lines) {
             if (line.startsWith('data: {"content":')) {
@@ -173,10 +177,10 @@ class AI {
             }
           }
         });
-        response.data.on("end", () => {
+        response.data.on("end", function () {
           resolve(fullText);
         });
-        response.data.on("error", (err) => {
+        response.data.on("error", function (err) {
           reject(err);
         });
       });
@@ -184,8 +188,8 @@ class AI {
       console.error("Error asking GoodyAI:", error);
       throw error;
     }
-  };
-  CgtAi = async (text) => {
+  }.bind(this);
+  CgtAi = async function (text) {
     try {
       const conversation_uuid = uuid();
       const requestData = {
@@ -211,7 +215,7 @@ class AI {
       throw new Error("Terjadi kesalahan:", error);
     }
   };
-  thinkany = async (prompt) => {
+  thinkany = async function (prompt) {
     try {
       const response = await axios.post(
         "https://thinkany.ai/api/chat",
@@ -235,7 +239,7 @@ class AI {
       throw error;
     }
   };
-  degreeguru = async (message) => {
+  degreeguru = async function (message) {
     try {
       const response = await fetch("https://degreeguru.vercel.app/api/guru", {
         method: "POST",
@@ -261,7 +265,7 @@ class AI {
       throw error;
     }
   };
-  ragbot = async (message) => {
+  ragbot = async function (message) {
     try {
       const response = await fetch("https://ragbot-starter.vercel.app/api/chat", {
         method: "POST",
@@ -290,7 +294,7 @@ class AI {
       throw error;
     }
   };
-  stoicai = async (query) => {
+  stoicai = async function (query) {
     try {
       const response = await fetch("https://app.stoiccord.com/api/completion", {
         method: "POST",
@@ -316,7 +320,7 @@ class AI {
       throw error;
     }
   };
-  stoicgpt = async (query) => {
+  stoicgpt = async function (query) {
     try {
       const response = await fetch("https://app.stoiccord.com/api/chat", {
         method: "POST",
@@ -342,7 +346,7 @@ class AI {
       throw error;
     }
   };
-  alicia = async (q) => {
+  alicia = async function (q) {
     try {
       const response = await axios.get(
         "https://yw85opafq6.execute-api.us-east-1.amazonaws.com/default/boss_mode_15aug",
@@ -359,7 +363,7 @@ class AI {
       console.error(error);
     }
   };
-  aichat = async (q, model) => {
+  aichat = async function (q, model) {
     try {
       const ai = new Aichat();
       const result = await ai.createAsync(
@@ -376,7 +380,7 @@ class AI {
       console.error(error);
     }
   };
-  cairo = async (q) => {
+  cairo = async function (q) {
     try {
       const response = await fetch("https://cairo-chatbot.vercel.app/api/chat", {
         method: "POST",
@@ -407,10 +411,10 @@ class AI {
       console.error("Fetch error:", error);
     }
   };
-  omniplexAi = async (
+  omniplexAi = async function (
     prompt,
     system = "You are an Ai Assistant that is designated to help users with their problems"
-  ) => {
+  ) {
     try {
       const BASE_URL = "https://omniplex.ai/api";
       const headers = {
@@ -441,29 +445,37 @@ class AI {
         method: "POST",
         headers: headers,
         body: JSON.stringify(chatJSON.messages),
-      }).then((res) => res.json());
-      const chat = async () => {
+      }).then(function (res) {
+        return res.json();
+      });
+      async function chat() {
         try {
           const response = await fetch(`${BASE_URL}/chat`, {
             method: "POST",
             headers: headers,
             body: JSON.stringify(chatJSON),
-          }).then((res) => res.text());
+          }).then(function (res) {
+            return res.text();
+          });
           return response ? [true, response] : [false, "Failed to get result"];
         } catch (error) {
           return [false, error];
         }
-      };
-      const searchMode = async () => {
+      }
+      async function searchMode() {
         try {
           const searchResponse = await fetch(
             `${BASE_URL}/search?${new URLSearchParams({
               q: `search ${prompt}`,
               limit: 5,
             })}`
-          ).then((res) => res.json());
+          ).then(function (res) {
+            return res.json();
+          });
           if (searchResponse.message !== "Success") return [false, "Failed to search"];
-          const urls = searchResponse.data.webPages.value.map((v) => v.url);
+          const urls = searchResponse.data.webPages.value.map(function (v) {
+            return v.url;
+          });
           const scrapedData = await fetch(
             `${BASE_URL}/scrape?${new URLSearchParams({
               urls: urls.join(","),
@@ -472,19 +484,23 @@ class AI {
               method: "POST",
               headers: headers,
             }
-          ).then((res) => res.text());
+          ).then(function (res) {
+            return res.text();
+          });
           chatJSON.messages[1].content = `${scrapedData}\n\nQuestion : ${prompt}`;
           chatJSON.messages[0].content = `Generate a comprehensive and informative answer (but no more than 256 words in 2 paragraphs) for a given question solely based on the provided web Search Results (URL and Summary). You must only use information from the provided search results. Use an unbiased and journalistic tone. Use this current date and time: ${new Date().toUTCString()}. Combine search results together into a coherent answer. Do not repeat text. Only cite the most relevant results that answer the question accurately. If different results refer to different entities with the same name, write separate answers for each entity. You have the ability to search and will be given websites and the scraped data from them and you will have to make up an answer with that only. ${system}`;
           const chatResponse = await fetch(`${BASE_URL}/chat`, {
             method: "POST",
             headers: headers,
             body: JSON.stringify(chatJSON),
-          }).then((res) => res.text());
+          }).then(function (res) {
+            return res.text();
+          });
           return [true, chatResponse, searchResponse.data];
         } catch (error) {
           return [false, error];
         }
-      };
+      }
       const result = mode === "search" ? await searchMode() : await chat();
       if (!result[0]) throw new Error(`Mode failed with error: \n${result[1]}`);
       return {

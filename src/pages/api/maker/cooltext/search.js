@@ -27,7 +27,9 @@ export default {
           };
         })
         .get()
-        .filter((result) => result.link.startsWith("https://cooltext.com/Logo-"));
+        .filter(function (result) {
+          return result.link.startsWith("https://cooltext.com/Logo-");
+        });
       return res.status(200).json(results);
     } catch (error) {
       res.status(500).json({

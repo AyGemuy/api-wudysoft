@@ -128,7 +128,7 @@ class Mi9Downloader {
   _validate(input, allowedList, defaultValue) {
     return allowedList.includes(input) ? input : defaultValue;
   }
-  _extractPackageId(str) {
+  _extractPkgId(str) {
     if (!str) return null;
     const regex = /id=([a-zA-Z0-9_.]+)/;
     const match = str.match(regex);
@@ -139,7 +139,9 @@ class Mi9Downloader {
       ...this.headers,
       ...headers,
     })
-      .map(([key, value]) => `-H '${key}: ${value}'`)
+      .map(function ([key, value]) {
+        return `-H '${key}: ${value}'`;
+      })
       .join(" ");
     let command = `curl -s -X ${method} "${url}" ${headerArgs}`;
     if (method === "POST" && body) {
@@ -194,7 +196,7 @@ class Mi9Downloader {
     return lastEvent;
   }
   async getDetail(input) {
-    const pkg = this._extractPackageId(input);
+    const pkg = this._extractPkgId(input);
     if (!pkg) {
       this._log("Invalid package ID or URL", "ERROR");
       return null;
@@ -216,14 +218,14 @@ class Mi9Downloader {
       let totalReviews =
         $(".EHUI5b").first().text().trim() || $(".g1rdde:contains('ulasan')").first().text().trim() || "0";
       let installs = "Tidak diketahui";
-      $(".wVqUob").each((i, el) => {
+      $(".wVqUob").each(function (i, el) {
         if ($(el).find(".g1rdde").text().trim() === "Download") {
           installs = $(el).find(".ClM7O").text().trim();
           return false;
         }
       });
       const breakdown = {};
-      $(".JzwBgb").each((i, el) => {
+      $(".JzwBgb").each(function (i, el) {
         const star = $(el).find(".Qjdn7d").text().trim();
         const countMatch = $(el)
           .attr("aria-label")
@@ -232,7 +234,7 @@ class Mi9Downloader {
         if (star) breakdown[`star_${star}`] = count;
       });
       let category = "";
-      $(".Uc6QCc .VfPpkd-vQzf8d").each((i, el) => {
+      $(".Uc6QCc .VfPpkd-vQzf8d").each(function (i, el) {
         const txt = $(el).text().trim();
         if (txt && !txt.includes("#") && !txt.includes("gratis")) category = txt;
       });
@@ -243,7 +245,7 @@ class Mi9Downloader {
       const updatedOn = $(".xg1aie").first().text().trim() || "Tidak tersedia";
       const description = $(".bARER").first().text().trim() || "Tidak ada deskripsi";
       let whatsNew = "";
-      $("section").each((i, sec) => {
+      $("section").each(function (i, sec) {
         if ($(sec).find("h2.XfZNbf:contains('Yang baru')").length) {
           whatsNew =
             $(sec).find("[itemprop='description']").first().text().trim() ||
@@ -253,19 +255,19 @@ class Mi9Downloader {
       });
       if (!whatsNew) whatsNew = $(".reAt0").first().text().trim() || "Tidak ada informasi perubahan.";
       const screenshots = [];
-      $(".Atcj9b img").each((i, img) => {
+      $(".Atcj9b img").each(function (i, img) {
         let src = $(img).attr("srcset")?.split(" ")[0] || $(img).attr("src");
         if (src && !src.includes("data:image")) screenshots.push(src);
       });
       const latestReviews = [];
       $(".EGFGHd")
         .slice(0, 5)
-        .each((i, rev) => {
+        .each(function (i, rev) {
           const $rev = $(rev);
           const userName = $rev.find(".X5PpBb").first().text().trim() || "Anonim";
           const userPic = $rev.find(".gSGphe img").first().attr("src") || null;
           let stars = 0;
-          $rev.find(".iXRFPc .F7XJmb").each((j, starEl) => {
+          $rev.find(".iXRFPc .F7XJmb").each(function (j, starEl) {
             if ($(starEl).find(".Z1Dz7b").length) stars++;
           });
           const date = $rev.find(".bp9Aid").first().text().trim() || "Tanggal tidak diketahui";
@@ -293,7 +295,7 @@ class Mi9Downloader {
       let offeredBy = devName;
       const $dialog = $(".G1zzid");
       if ($dialog.length) {
-        $dialog.find(".sMUprd").each((i, item) => {
+        $dialog.find(".sMUprd").each(function (i, item) {
           const label = $(item).find(".q078ud").text().trim();
           const value = $(item).find(".reAt0").text().trim();
           switch (label) {
@@ -376,7 +378,7 @@ class Mi9Downloader {
     }
   }
   async download({ query, device = "phone", arch = "arm64-v8a", sdk = "default", lang = "en" }) {
-    const pkg = this._extractPackageId(query);
+    const pkg = this._extractPkgId(query);
     if (!pkg) {
       return {
         error: true,
@@ -461,13 +463,13 @@ class Mi9Downloader {
       android: "Tidak diketahui",
       files: [],
     };
-    $("ul.apk_ad_info li").each((i, el) => {
+    $("ul.apk_ad_info li").each(function (i, el) {
       const text = $(el).text();
       if (text.includes("Developer:")) result.developer = text.replace("Developer:", "").trim();
       if (text.includes("Update:")) result.update = text.replace("Update:", "").trim();
       if (text.includes("Android")) result.android = $(el).find("strong").text().trim();
     });
-    $(".apk_files_item").each((i, el) => {
+    $(".apk_files_item").each(function (i, el) {
       const fileName = $(el).find("span.der_name").text().trim();
       const fileSize = $(el).find("span.der_size").text().trim();
       const downloadUrl = $(el).find("a").attr("href");

@@ -34,7 +34,11 @@ class NanoBanana {
         ver: chromeVer.toString(),
       },
     ];
-    const secChUa = brands.map((b) => `"${b.brand}";v="${b.ver}"`).join(", ");
+    const secChUa = brands
+      .map(function (b) {
+        return `"${b.brand}";v="${b.ver}"`;
+      })
+      .join(", ");
     return {
       accept: "*/*",
       "accept-language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
@@ -59,7 +63,9 @@ class NanoBanana {
     console.log(`[${time}] [${type}] ${msg}`);
   }
   async sleep(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   async req(url, method = "GET", data = null, customHeaders = {}) {
     try {
@@ -105,7 +111,9 @@ class NanoBanana {
         await this.sleep(3e3);
         const res = await axios.get(`${this.mailURL}?action=messages&email_id=${mailId}&uuid=${uuid}`);
         const messages = res?.data?.messages || [];
-        const targetMessage = messages.find((m) => m.htmlBody && m.htmlBody.includes("verify-email"));
+        const targetMessage = messages.find(function (m) {
+          return m.htmlBody && m.htmlBody.includes("verify-email");
+        });
         if (targetMessage) {
           this.log("Email verifikasi ditemukan, membaca isi...");
           const $ = cheerio.load(targetMessage.htmlBody);
@@ -135,7 +143,7 @@ class NanoBanana {
       name: email,
     });
   }
-  async activateSession(link) {
+  async activateSess(link) {
     this.log("Mengklik link verifikasi...");
     await this.req(link, "GET", null, {
       "sec-fetch-dest": "document",
@@ -219,7 +227,7 @@ class NanoBanana {
         const mail = await this.createMail();
         await this.register(mail.email);
         const link = await this.getVerifyLink(mail.email_id, mail.uuid);
-        await this.activateSession(link);
+        await this.activateSess(link);
         userInfo = await this.getUserInfo();
       }
       const credits = userInfo?.data?.credits?.remainingCredits ?? 0;

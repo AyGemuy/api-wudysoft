@@ -27,21 +27,21 @@ class PixarAIClient {
   }
   initInterceptors() {
     this.axiosInstance.interceptors.request.use(
-      (config) => {
+      function (config) {
         console.log("✉️ Permintaan terkirim:", config.method.toUpperCase(), config.url, config.data || "");
         return config;
       },
-      (error) => {
+      function (error) {
         console.error("❌ Kesalahan permintaan:", error);
         return Promise.reject(error);
       }
     );
     this.axiosInstance.interceptors.response.use(
-      (response) => {
+      function (response) {
         console.log("✅ Tanggapan diterima:", response.config.url, response.status, response.data);
         return response;
       },
-      (error) => {
+      function (error) {
         console.error(
           "⛔ Kesalahan tanggapan:",
           error.config.url,
@@ -89,7 +89,9 @@ class PixarAIClient {
       } catch (error) {
         console.warn(`Kesalahan saat polling pesan (akan mencoba lagi): ${error.message}`);
       }
-      await new Promise((resolve) => setTimeout(resolve, interval));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, interval);
+      });
     }
     throw new Error("Waktu habis menunggu pesan OTP.");
   }

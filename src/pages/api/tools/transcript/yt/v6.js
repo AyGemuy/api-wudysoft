@@ -23,12 +23,18 @@ class Anthiago {
       title: data.title,
       url: data.urlBase,
       subtitles: (data.subtitles || [])
-        .filter((s) => s.f && typeof s.t === "number")
-        .map((s) => ({
-          time: this.formatTs(s.t),
-          seconds: s.t,
-          text: s.f.trim(),
-        })),
+        .filter(function (s) {
+          return s.f && typeof s.t === "number";
+        })
+        .map(
+          function (s) {
+            return {
+              time: this.formatTs(s.t),
+              seconds: s.t,
+              text: s.f.trim(),
+            };
+          }.bind(this)
+        ),
     };
   }
   async transcript({ url, lang = "id", status = false }) {

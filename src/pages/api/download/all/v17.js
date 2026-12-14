@@ -27,31 +27,39 @@ class AllInOneDownloader {
         "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
       "x-requested-with": "XMLHttpRequest",
     };
-    this.axiosInstance.interceptors.request.use((config) => {
-      const cookies = this.getCookies();
-      if (cookies) {
-        config.headers.Cookie = cookies;
-      }
-      return config;
-    });
-    this.axiosInstance.interceptors.response.use((response) => {
-      this.setCookies(response.headers["set-cookie"]);
-      return response;
-    });
+    this.axiosInstance.interceptors.request.use(
+      function (config) {
+        const cookies = this.getCookies();
+        if (cookies) {
+          config.headers.Cookie = cookies;
+        }
+        return config;
+      }.bind(this)
+    );
+    this.axiosInstance.interceptors.response.use(
+      function (response) {
+        this.setCookies(response.headers["set-cookie"]);
+        return response;
+      }.bind(this)
+    );
   }
   getCookies() {
     return Object.entries(this.cookies)
-      .map(([key, value]) => `${key}=${value}`)
+      .map(function ([key, value]) {
+        return `${key}=${value}`;
+      })
       .join("; ");
   }
   setCookies(cookiesArray) {
     if (cookiesArray) {
-      cookiesArray.forEach((cookie) => {
-        const parts = cookie.split(";")[0].split("=");
-        if (parts.length === 2) {
-          this.cookies[parts[0]] = parts[1];
-        }
-      });
+      cookiesArray.forEach(
+        function (cookie) {
+          const parts = cookie.split(";")[0].split("=");
+          if (parts.length === 2) {
+            this.cookies[parts[0]] = parts[1];
+          }
+        }.bind(this)
+      );
     }
   }
   async download({ url: urlToDownload }) {

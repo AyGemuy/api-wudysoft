@@ -8,10 +8,12 @@ const config = {
     AUDIO: "/api/gemini-audio",
     VIDEO: "/api/gemini-video",
   },
-  headers: () => ({
-    "Content-Type": "application/json",
-    "X-API-Key": config.API_KEY,
-  }),
+  headers() {
+    return {
+      "Content-Type": "application/json",
+      "X-API-Key": config.API_KEY,
+    };
+  },
 };
 class AxiosClient {
   async generate({ mode = "IMAGE", prompt, messages, ...rest }) {

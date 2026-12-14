@@ -120,15 +120,19 @@ class OnlineConverter {
       const data = {};
       $("select")
         .get()
-        .forEach((el) => {
+        .forEach(function (el) {
           const id = $(el).attr("id") || "";
           if (id.endsWith("-converter")) {
             const key = id.replace("-converter", "");
             data[key] = $(el)
               .find("option")
-              .map((_, opt) => $(opt).attr("value") || "")
+              .map(function (_, opt) {
+                return $(opt).attr("value") || "";
+              })
               .get()
-              .filter((val) => val !== "");
+              .filter(function (val) {
+                return val !== "";
+              });
           }
         });
       return {
@@ -151,13 +155,15 @@ class OnlineConverter {
       const res = await this.client.get(`/${tgt}`);
       const $ = cheerio.load(res.data || "");
       const list = $("#format option")
-        .map((_, el) => {
+        .map(function (_, el) {
           const val = $(el).attr("value") || "";
           const parts = val.split("-to-");
           return parts.length === 2 && parts[1] === tgt ? parts[0] : "";
         })
         .get()
-        .filter((val) => val !== "");
+        .filter(function (val) {
+          return val !== "";
+        });
       return {
         success: true,
         data: [...new Set(list)],
@@ -285,7 +291,9 @@ class OnlineConverter {
         console.log(
           `[Proses] Polling ${count}: Status server -> ${pollRes.data || "Menunggu"}. Mencoba kembali dalam 3 detik...`
         );
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       }
       return {
         success: false,
@@ -382,7 +390,7 @@ class OnlineConverter {
       form.append("from", parseRes.data.from || src);
       form.append("to", parseRes.data.to || tgt);
       form.append("source", "online");
-      Object.entries(rest || {}).forEach(([k, v]) => {
+      Object.entries(rest || {}).forEach(function ([k, v]) {
         form.append(k, v);
       });
       console.log(`[Proses] Mengunggah file ke endpoint: ${uploadUrl}`);

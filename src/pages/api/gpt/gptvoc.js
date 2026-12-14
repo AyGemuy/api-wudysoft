@@ -35,8 +35,10 @@ class GptvocChat {
       );
       const parsedData = response.data
         .split("\n")
-        .filter((line) => line.startsWith("data:"))
-        .map((line) => {
+        .filter(function (line) {
+          return line.startsWith("data:");
+        })
+        .map(function (line) {
           try {
             const parsedLine = JSON.parse(line.slice(6));
             return parsedLine?.data?.is_end ? parsedLine?.data?.content : null;
@@ -45,7 +47,9 @@ class GptvocChat {
             return null;
           }
         })
-        .filter((content) => content !== null)
+        .filter(function (content) {
+          return content !== null;
+        })
         .join("");
       return parsedData || null;
     } catch (error) {

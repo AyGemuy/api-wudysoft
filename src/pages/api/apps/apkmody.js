@@ -15,7 +15,7 @@ class ApkMody {
       const $ = cheerio.load(html);
       return $("article.flex-item")
         .get()
-        .map((el) => {
+        .map(function (el) {
           const app_link = $(el).find("a.app.clickable");
           const sub_text_el = app_link.find(".app-sub-text").clone();
           const genre = sub_text_el.find(".app-genre").text()?.trim().replace(/•\s*/, "") ?? "N/A";
@@ -42,17 +42,22 @@ class ApkMody {
       const { data: html } = await axios.get(proxy_url);
       const $ = cheerio.load(html);
       const details = {};
-      $("#app-info table tbody tr").each((em, el) => {
+      $("#app-info table tbody tr").each(function (em, el) {
         const key = $(el).find("th").text()?.trim();
         let value = $(el).find("td").text()?.trim();
         if (key === "Google Play ID") value = $(el).find("td a").attr("href") ?? value;
         else if (key === "Category") value = $(el).find("td a").text()?.trim() ?? value;
         else if (key === "MOD Features") value = $(el).find("td a").text()?.trim() ?? value;
         else if (key === "Updated On") value = $(el).find("td time").attr("datetime") ?? value;
-        if (key) details[key.toLowerCase().replace(/\s(.)/g, (m, g) => g.toUpperCase())] = value;
+        if (key)
+          details[
+            key.toLowerCase().replace(/\s(.)/g, function (m, g) {
+              return g.toUpperCase();
+            })
+          ] = value;
       });
       const meta_tags = {};
-      $("head meta").each((em, el) => {
+      $("head meta").each(function (em, el) {
         const key = $(el).attr("name") || $(el).attr("property");
         if (key) {
           meta_tags[key.replace(/:/g, "_")] = $(el).attr("content");
@@ -61,18 +66,24 @@ class ApkMody {
       const description =
         $(".entry-block.entry-content p")
           .get()
-          .map((el) => $(el).text().trim())
+          .map(function (el) {
+            return $(el).text().trim();
+          })
           .join("\n\n") ?? "N/A";
       const downloads = $(".download-list a")
         .get()
-        .map((el) => ({
-          name: $(el).find(".download-item-name .color__blue").text()?.trim() ?? "N/A",
-          url: $(el).attr("href") ?? "N/A",
-          tags: $(el)
-            .find(".download-item-name .app-tag")
-            .get()
-            .map((tag_el) => $(tag_el).text().trim()),
-        }));
+        .map(function (el) {
+          return {
+            name: $(el).find(".download-item-name .color__blue").text()?.trim() ?? "N/A",
+            url: $(el).attr("href") ?? "N/A",
+            tags: $(el)
+              .find(".download-item-name .app-tag")
+              .get()
+              .map(function (tag_el) {
+                return $(tag_el).text().trim();
+              }),
+          };
+        });
       const author_block = $(".entry-author");
       const author = {
         name: author_block.find("strong").text()?.trim() ?? "N/A",
@@ -98,7 +109,7 @@ class ApkMody {
       const { data: html } = await axios.get(proxy_url);
       const $ = cheerio.load(html);
       const meta_tags = {};
-      $("head meta").each((em, el) => {
+      $("head meta").each(function (em, el) {
         const key = $(el).attr("name") || $(el).attr("property");
         if (key) {
           meta_tags[key.replace(/:/g, "_")] = $(el).attr("content");

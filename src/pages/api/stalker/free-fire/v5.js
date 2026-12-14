@@ -26,33 +26,41 @@ class FreeFireMania {
           "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
       },
     });
-    this.client.interceptors.request.use((config) => {
-      try {
-        const cookieStr = Array.from(this.cookies.entries())
-          .map(([k, v]) => `${k}=${v}`)
-          .join("; ");
-        config.headers = config?.headers || {};
-        if (cookieStr) config.headers["cookie"] = cookieStr;
-      } catch (err) {
-        console.log("[Warn Req Interceptor]:", err?.message || err);
-      }
-      return config;
-    });
-    this.client.interceptors.response.use((res) => {
-      try {
-        const rawCookies = res?.headers?.["set-cookie"] || [];
-        rawCookies.forEach((c) => {
-          const [pair] = (c || "").split(";");
-          const [key, ...val] = (pair || "").split("=");
-          if (key?.trim() && val?.length) {
-            this.cookies.set(key.trim(), val.join("=").trim());
-          }
-        });
-      } catch (err) {
-        console.log("[Warn Res Interceptor]:", err?.message || err);
-      }
-      return res;
-    });
+    this.client.interceptors.request.use(
+      function (config) {
+        try {
+          const cookieStr = Array.from(this.cookies.entries())
+            .map(function ([k, v]) {
+              return `${k}=${v}`;
+            })
+            .join("; ");
+          config.headers = config?.headers || {};
+          if (cookieStr) config.headers["cookie"] = cookieStr;
+        } catch (err) {
+          console.log("[Warn Req Interceptor]:", err?.message || err);
+        }
+        return config;
+      }.bind(this)
+    );
+    this.client.interceptors.response.use(
+      function (res) {
+        try {
+          const rawCookies = res?.headers?.["set-cookie"] || [];
+          rawCookies.forEach(
+            function (c) {
+              const [pair] = (c || "").split(";");
+              const [key, ...val] = (pair || "").split("=");
+              if (key?.trim() && val?.length) {
+                this.cookies.set(key.trim(), val.join("=").trim());
+              }
+            }.bind(this)
+          );
+        } catch (err) {
+          console.log("[Warn Res Interceptor]:", err?.message || err);
+        }
+        return res;
+      }.bind(this)
+    );
   }
   _toSnake(str) {
     try {
@@ -96,7 +104,11 @@ class FreeFireMania {
   _fmt(data) {
     try {
       if (Array.isArray(data)) {
-        return data.map((item) => this._fmt(item));
+        return data.map(
+          function (item) {
+            return this._fmt(item);
+          }.bind(this)
+        );
       }
       if (data !== null && typeof data === "object") {
         const result = {};
@@ -128,56 +140,68 @@ class FreeFireMania {
       const isNoGuild = /(?:No guild|Sem guilda)/i.test(guildText);
       const basicInfo = {};
       $(".perfil-api-grid > div")
-        .map((_, el) => {
-          const rawKey = $(el).find("strong").clone().children().remove().end().text();
-          const rawVal = $(el).find("span").clone().children(".perfil-verified-inline").remove().end().text();
-          return {
-            key: this._toSnake(this._clean(rawKey)),
-            val: this._clean(rawVal),
-          };
-        })
+        .map(
+          function (_, el) {
+            const rawKey = $(el).find("strong").clone().children().remove().end().text();
+            const rawVal = $(el).find("span").clone().children(".perfil-verified-inline").remove().end().text();
+            return {
+              key: this._toSnake(this._clean(rawKey)),
+              val: this._clean(rawVal),
+            };
+          }.bind(this)
+        )
         .get()
-        .forEach(({ key, val }) => {
+        .forEach(function ({ key, val }) {
           if (key) basicInfo[key] = val;
         });
       const ranks = {};
       $(".perfil-patente-wrap .perfil-patente-card")
-        .map((_, el) => ({
-          mode: this._toSnake($(el).find(".perfil-patente-mode").text().trim()),
-          info: {
-            name: $(el).find(".perfil-patente-name").text().trim() || null,
-            points: $(el).find(".perfil-patente-pts").text().trim() || null,
-            next_tier_info: $(el).find(".perfil-patente-faltam").text().trim() || null,
-            stars: $(el).find(".perfil-patente-stars em").text().trim() || null,
-            image: this._parse($(el).find(".perfil-patente-img").attr("src")),
-          },
-        }))
+        .map(
+          function (_, el) {
+            return {
+              mode: this._toSnake($(el).find(".perfil-patente-mode").text().trim()),
+              info: {
+                name: $(el).find(".perfil-patente-name").text().trim() || null,
+                points: $(el).find(".perfil-patente-pts").text().trim() || null,
+                next_tier_info: $(el).find(".perfil-patente-faltam").text().trim() || null,
+                stars: $(el).find(".perfil-patente-stars em").text().trim() || null,
+                image: this._parse($(el).find(".perfil-patente-img").attr("src")),
+              },
+            };
+          }.bind(this)
+        )
         .get()
-        .forEach(({ mode, info }) => {
+        .forEach(function ({ mode, info }) {
           if (mode) ranks[mode] = info;
         });
       const statistics = {};
       $(".perfil-stats-wrap .perfil-stats-card")
-        .map((_, el) => {
-          const mode = this._toSnake($(el).find(".perfil-stats-mode").text().trim());
-          const stats = {};
-          $(el)
-            .find(".perfil-stats-grid .perfil-stats-item")
-            .map((_, item) => ({
-              label: this._toSnake($(item).find(".perfil-stats-label").text().trim()),
-              val: $(item).find(".perfil-stats-value").text().trim(),
-            }))
-            .get()
-            .forEach(({ label, val }) => {
-              if (label) stats[label] = val;
-            });
-          return {
-            mode: mode,
-            stats: stats,
-          };
-        })
+        .map(
+          function (_, el) {
+            const mode = this._toSnake($(el).find(".perfil-stats-mode").text().trim());
+            const stats = {};
+            $(el)
+              .find(".perfil-stats-grid .perfil-stats-item")
+              .map(
+                function (_, item) {
+                  return {
+                    label: this._toSnake($(item).find(".perfil-stats-label").text().trim()),
+                    val: $(item).find(".perfil-stats-value").text().trim(),
+                  };
+                }.bind(this)
+              )
+              .get()
+              .forEach(function ({ label, val }) {
+                if (label) stats[label] = val;
+              });
+            return {
+              mode: mode,
+              stats: stats,
+            };
+          }.bind(this)
+        )
         .get()
-        .forEach(({ mode, stats }) => {
+        .forEach(function ({ mode, stats }) {
           if (mode) statistics[mode] = stats;
         });
       const rawUid = $(".perfil-api-id").text().trim();
@@ -197,7 +221,9 @@ class FreeFireMania {
         account_age: $(".alert.alert-warning p").text().trim() || null,
         summary: $("p.lead").text().trim() || null,
         chips: $(".perfil-chips .perfil-chip")
-          .map((_, el) => $(el).text().trim())
+          .map(function (_, el) {
+            return $(el).text().trim();
+          })
           .get()
           .filter(Boolean),
         basic_info: basicInfo,
@@ -208,60 +234,86 @@ class FreeFireMania {
           members: guildMems,
         },
         skins: $("#skinContent .skin-card, #skinContent a.skin-card, .skin-preview-items a")
-          .map((_, el) => ({
-            name:
-              $(el).attr("title")?.trim() ||
-              $(el).find("small").text().trim() ||
-              $(el).find("img").attr("alt")?.trim() ||
-              null,
-            image: this._parse($(el).find("img").attr("src")),
-            url: this._parse($(el).attr("href")),
-          }))
+          .map(
+            function (_, el) {
+              return {
+                name:
+                  $(el).attr("title")?.trim() ||
+                  $(el).find("small").text().trim() ||
+                  $(el).find("img").attr("alt")?.trim() ||
+                  null,
+                image: this._parse($(el).find("img").attr("src")),
+                url: this._parse($(el).attr("href")),
+              };
+            }.bind(this)
+          )
           .get()
-          .filter((item) => item.name || item.image),
+          .filter(function (item) {
+            return item.name || item.image;
+          }),
         ranks: ranks,
         loadout: $(
           ".perfil-equip-wrap .perfil-equip-card, .perfil-equip-wrap a.perfil-equip-card, .perfil-equip-wrap div.perfil-equip-card"
         )
-          .map((_, el) => ({
-            slot: $(el).find(".perfil-equip-slot").text().trim() || null,
-            name: $(el).find(".perfil-equip-name").text().trim() || null,
-            sub: $(el).find(".perfil-equip-sub").text().trim() || null,
-            image: this._parse($(el).find(".perfil-equip-img").attr("src")),
-            url: this._parse($(el).attr("href")),
-          }))
+          .map(
+            function (_, el) {
+              return {
+                slot: $(el).find(".perfil-equip-slot").text().trim() || null,
+                name: $(el).find(".perfil-equip-name").text().trim() || null,
+                sub: $(el).find(".perfil-equip-sub").text().trim() || null,
+                image: this._parse($(el).find(".perfil-equip-img").attr("src")),
+                url: this._parse($(el).attr("href")),
+              };
+            }.bind(this)
+          )
           .get()
-          .filter((item) => item.slot || item.name),
+          .filter(function (item) {
+            return item.slot || item.name;
+          }),
         passes_info: {
           season_tag: $(".perfil-pass-head .perfil-pass-tag")
-            .map((_, el) => $(el).text().trim())
+            .map(function (_, el) {
+              return $(el).text().trim();
+            })
             .get()
             .filter(Boolean),
           badges: $(".perfil-pass-grid .perfil-pass-badge")
-            .map((_, el) => ({
-              title: $(el).attr("title")?.trim() || null,
-              count: $(el).find("span").text().trim() || "",
-              image: this._parse($(el).find("img").attr("src")),
-              is_owned: !$(el).hasClass("not-owned"),
-              is_current_pass: $(el).hasClass("is-pass"),
-            }))
+            .map(
+              function (_, el) {
+                return {
+                  title: $(el).attr("title")?.trim() || null,
+                  count: $(el).find("span").text().trim() || "",
+                  image: this._parse($(el).find("img").attr("src")),
+                  is_owned: !$(el).hasClass("not-owned"),
+                  is_current_pass: $(el).hasClass("is-pass"),
+                };
+              }.bind(this)
+            )
             .get()
-            .filter((item) => item.title || item.count || item.image),
+            .filter(function (item) {
+              return item.title || item.count || item.image;
+            }),
         },
         wishlist: $(".perfil-wishlist-grid .perfil-wishlist-card")
-          .map((_, el) => ({
-            name: $(el).find("span").text().trim() || $(el).attr("title")?.trim() || null,
-            since:
-              $(el)
-                .find(".perfil-wishlist-since")
-                .text()
-                .replace(/^(?:Wished since|Desejado desde)\s*/i, "")
-                .trim() || null,
-            image: this._parse($(el).find("img").attr("src")),
-            url: this._parse($(el).attr("href")),
-          }))
+          .map(
+            function (_, el) {
+              return {
+                name: $(el).find("span").text().trim() || $(el).attr("title")?.trim() || null,
+                since:
+                  $(el)
+                    .find(".perfil-wishlist-since")
+                    .text()
+                    .replace(/^(?:Wished since|Desejado desde)\s*/i, "")
+                    .trim() || null,
+                image: this._parse($(el).find("img").attr("src")),
+                url: this._parse($(el).attr("href")),
+              };
+            }.bind(this)
+          )
           .get()
-          .filter((item) => item.name || item.image),
+          .filter(function (item) {
+            return item.name || item.image;
+          }),
         statistics: statistics,
         form_token: $("#ffToken").val() || $("#ffToken").attr("value") || null,
       };

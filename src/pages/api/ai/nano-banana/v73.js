@@ -104,10 +104,12 @@ class NanoBanana {
         },
       });
       inst.interceptors.request.use(
-        (cfg) => {
+        function (cfg) {
           try {
             const cookieStr = Object.entries(this.jar || {})
-              .map(([k, v]) => `${k}=${v}`)
+              .map(function ([k, v]) {
+                return `${k}=${v}`;
+              })
               .join("; ");
             if (cookieStr) cfg.headers["cookie"] = cookieStr;
             return cfg;
@@ -115,11 +117,13 @@ class NanoBanana {
             console.log(`[NanoBanana Cookie Req Error] ${e?.message || e}`);
             return cfg;
           }
-        },
-        (err) => Promise.reject(err)
+        }.bind(this),
+        function (err) {
+          return Promise.reject(err);
+        }
       );
       inst.interceptors.response.use(
-        (res) => {
+        function (res) {
           try {
             const sc = res?.headers?.["set-cookie"] || [];
             const arr = Array.isArray(sc) ? sc : [sc];
@@ -134,8 +138,10 @@ class NanoBanana {
             console.log(`[NanoBanana Cookie Res Error] ${e?.message || e}`);
             return res;
           }
-        },
-        (err) => Promise.reject(err)
+        }.bind(this),
+        function (err) {
+          return Promise.reject(err);
+        }
       );
       return inst;
     } catch (e) {
@@ -147,7 +153,9 @@ class NanoBanana {
   }
   _slp(ms) {
     try {
-      return new Promise((r) => setTimeout(r, ms || 3e3));
+      return new Promise(function (r) {
+        return setTimeout(r, ms || 3e3);
+      });
     } catch (e) {
       console.log(`[NanoBanana Sleep Error] ${e?.message || e}`);
       return Promise.resolve();
@@ -573,7 +581,10 @@ class NanoBanana {
         result: {
           task_id: taskId,
           prediction_id: predictionId,
-          result_urls: output?.map((r) => r?.url || r) || [],
+          result_urls:
+            output?.map(function (r) {
+              return r?.url || r;
+            }) || [],
         },
         state: this._enc(),
       };

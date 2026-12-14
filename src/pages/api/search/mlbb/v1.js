@@ -37,10 +37,12 @@ class SainsTekno {
       const body = $(".post-body-artikel");
       const title = $("h1.post-title").text().trim();
       const breadcrumbs = $('.breadcrumbs span[itemprop="name"]')
-        .map((_, el) => $(el).text().trim())
+        .map(function (_, el) {
+          return $(el).text().trim();
+        })
         .get();
       const build_variants = [];
-      body.find("h3").each((_, el) => {
+      body.find("h3").each(function (_, el) {
         const text = $(el).text();
         if (/build/i.test(text)) {
           const table = $(el).nextAll("table").first();
@@ -54,17 +56,21 @@ class SainsTekno {
         }
       });
       const item_details = [];
-      body.find("h4").each((_, el) => {
+      body.find("h4").each(function (_, el) {
         const name = $(el).text().trim();
         if (/^\d+\./.test(name)) {
           const wrapper = $(el).nextAll("div, ul").first();
           const stats = wrapper
             .find("li")
-            .map((_, li) => $(li).text().trim())
+            .map(function (_, li) {
+              return $(li).text().trim();
+            })
             .get();
           const passive = wrapper
             .find("div, p")
-            .filter((_, d) => $(d).text().includes("Pasif Unik"))
+            .filter(function (_, d) {
+              return $(d).text().includes("Pasif Unik");
+            })
             .text()
             .trim();
           item_details.push({
@@ -74,30 +80,38 @@ class SainsTekno {
           });
         }
       });
-      const emblemH3 = body.find("h3").filter((_, el) => /emblem/i.test($(el).text()));
+      const emblemH3 = body.find("h3").filter(function (_, el) {
+        return /emblem/i.test($(el).text());
+      });
       const emblem = {
         title: emblemH3.text().trim(),
         tiers: emblemH3
           .nextAll("ul")
           .first()
           .find("li")
-          .map((_, li) => $(li).text().trim())
+          .map(function (_, li) {
+            return $(li).text().trim();
+          })
           .get(),
       };
-      const spellH3 = body.find("h3").filter((_, el) => /spell/i.test($(el).text()));
+      const spellH3 = body.find("h3").filter(function (_, el) {
+        return /spell/i.test($(el).text());
+      });
       let spellContent = "";
       const spellNext = spellH3.nextAll("ul, div, p").first();
       if (spellNext.is("ul")) {
         spellContent = spellNext
           .find("li")
-          .map((_, li) => $(li).text().trim())
+          .map(function (_, li) {
+            return $(li).text().trim();
+          })
           .get()
           .join("\n");
       } else {
         spellContent = spellNext.text().trim();
       }
       const skills = [];
-      body.find("h4").each((_, el) => {
+      body.find("h4").each(function (_, el) {
         const sName = $(el).text().trim();
         if (/pasif|skill|ultimate/i.test(sName)) {
           let sDesc = "";

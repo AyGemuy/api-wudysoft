@@ -318,33 +318,37 @@ class AIVocalTTS {
     });
 
     this.client.interceptors.request.use(
-      (req) => {
+      function (req) {
         console.log(`[PROSES] HTTP Request: ${req?.method?.toUpperCase()} ${req?.url}`);
         const ck = Object.entries(this.jar)
-          .map(([k, v]) => `${k}=${v}`)
+          .map(function ([k, v]) {
+            return `${k}=${v}`;
+          })
           .join("; ");
         if (ck) req.headers["Cookie"] = ck;
         return req;
-      },
-      (err) => {
+      }.bind(this),
+      function (err) {
         console.log(`[ERROR] Request Interceptor: ${err?.message}`);
         return Promise.reject(err);
       }
     );
 
     this.client.interceptors.response.use(
-      (res) => {
+      function (res) {
         console.log(`[PROSES] HTTP Response: ${res?.status} dari ${res?.config?.url}`);
         const raw = res.headers?.["set-cookie"] || [];
-        (Array.isArray(raw) ? raw : [raw]).forEach((c) => {
-          if (!c) return;
-          const [pair] = c.split(";");
-          const [k, ...v] = pair.split("=");
-          if (k?.trim()) this.jar[k.trim()] = v.join("=").trim();
-        });
+        (Array.isArray(raw) ? raw : [raw]).forEach(
+          function (c) {
+            if (!c) return;
+            const [pair] = c.split(";");
+            const [k, ...v] = pair.split("=");
+            if (k?.trim()) this.jar[k.trim()] = v.join("=").trim();
+          }.bind(this)
+        );
         return res;
-      },
-      (err) => {
+      }.bind(this),
+      function (err) {
         console.log(`[ERROR] Response Interceptor: ${err?.response?.status || err?.message}`);
         return Promise.reject(err);
       }
@@ -376,7 +380,9 @@ class AIVocalTTS {
   }
 
   sleep(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
 
   fmt_title() {
@@ -394,13 +400,23 @@ class AIVocalTTS {
 
       let voices = this.voices_catalog;
       if (target_lang) {
-        voices = voices.filter((v) => v.lang.toLowerCase() === target_lang);
+        voices = voices.filter(function (v) {
+          return v.lang.toLowerCase() === target_lang;
+        });
       }
       if (target_gender) {
-        voices = voices.filter((v) => v.gender.toLowerCase() === target_gender);
+        voices = voices.filter(function (v) {
+          return v.gender.toLowerCase() === target_gender;
+        });
       }
 
-      const languages = [...new Set(this.voices_catalog.map((v) => v.lang))].sort();
+      const languages = [
+        ...new Set(
+          this.voices_catalog.map(function (v) {
+            return v.lang;
+          })
+        ),
+      ].sort();
 
       return {
         status: true,
@@ -465,12 +481,14 @@ class AIVocalTTS {
       const voice_input = this.val_str(voice, "voice", false) || "af_kore";
       const emotion_input = this.val_str(emotion, "emotion", false).toLowerCase() || "calm";
 
-      const matched_voice = this.voices_catalog.find(
-        (v) => v.id.toLowerCase() === voice_input.toLowerCase() || v.name.toLowerCase() === voice_input.toLowerCase()
-      );
+      const matched_voice = this.voices_catalog.find(function (v) {
+        return v.id.toLowerCase() === voice_input.toLowerCase() || v.name.toLowerCase() === voice_input.toLowerCase();
+      });
       const selected_voice = matched_voice || this.voices_catalog[4];
 
-      const valid_emotion = this.emotions.some((e) => e.value === emotion_input);
+      const valid_emotion = this.emotions.some(function (e) {
+        return e.value === emotion_input;
+      });
       const chosen_emotion = valid_emotion ? emotion_input : "calm";
 
       console.log(

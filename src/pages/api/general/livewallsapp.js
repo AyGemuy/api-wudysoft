@@ -59,10 +59,14 @@ class Wallpapers {
       }
       console.log("🧼 Cleaning up data and removing duplicates...");
       const seen = new Set();
-      let list = raw.filter((i) => !seen.has(i.url) && seen.add(i.url));
+      let list = raw.filter(function (i) {
+        return !seen.has(i.url) && seen.add(i.url);
+      });
       if (random) {
         console.log("🎲 Randomizing result list...");
-        list = list.sort(() => Math.random() - 0.5);
+        list = list.sort(function () {
+          return Math.random() - 0.5;
+        });
       }
       if (limit && typeof limit === "number") {
         console.log(`✂️ Limiting output to ${limit} items.`);

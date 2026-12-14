@@ -85,24 +85,26 @@ class Tiktok {
     if (videos.length === 0) throw new Error("No results found.");
     return {
       status: true,
-      data: videos.map((item) => ({
-        id: item.video_id,
-        title: item.title,
-        cover: item.cover,
-        media: {
-          type: "video",
-          duration: item.duration,
-          nowatermark: item.play,
-          watermark: item.wmplay,
-        },
-        creation: item.create_time,
-        views_count: item.play_count,
-        like_count: item.digg_count,
-        comment_count: item.comment_count,
-        share_count: item.share_count,
-        author: item.author,
-        music: item.music_info,
-      })),
+      data: videos.map(function (item) {
+        return {
+          id: item.video_id,
+          title: item.title,
+          cover: item.cover,
+          media: {
+            type: "video",
+            duration: item.duration,
+            nowatermark: item.play,
+            watermark: item.wmplay,
+          },
+          creation: item.create_time,
+          views_count: item.play_count,
+          like_count: item.digg_count,
+          comment_count: item.comment_count,
+          share_count: item.share_count,
+          author: item.author,
+          music: item.music_info,
+        };
+      }),
     };
   }
   async trending(region) {
@@ -122,29 +124,33 @@ class Tiktok {
     const data = response.data.data;
     return {
       status: true,
-      data: data.map((item) => ({
-        id: item.video_id,
-        title: item.title,
-        cover: this.baseUrl + item.cover,
-        media: {
-          type: "video",
-          duration: item.duration,
-          nowatermark: this.baseUrl + item.play,
-          watermark: item.wmplay,
-        },
-        creation: item.create_time,
-        views_count: item.play_count,
-        like_count: item.digg_count,
-        comment_count: item.comment_count,
-        share_count: item.share_count,
-        author: {
-          id: item.author.id,
-          unique_id: item.author.unique_id,
-          nickname: item.author.nickname,
-          avatar: this.baseUrl + item.author.avatar,
-        },
-        music: item.music_info,
-      })),
+      data: data.map(
+        function (item) {
+          return {
+            id: item.video_id,
+            title: item.title,
+            cover: this.baseUrl + item.cover,
+            media: {
+              type: "video",
+              duration: item.duration,
+              nowatermark: this.baseUrl + item.play,
+              watermark: item.wmplay,
+            },
+            creation: item.create_time,
+            views_count: item.play_count,
+            like_count: item.digg_count,
+            comment_count: item.comment_count,
+            share_count: item.share_count,
+            author: {
+              id: item.author.id,
+              unique_id: item.author.unique_id,
+              nickname: item.author.nickname,
+              avatar: this.baseUrl + item.author.avatar,
+            },
+            music: item.music_info,
+          };
+        }.bind(this)
+      ),
     };
   }
 }

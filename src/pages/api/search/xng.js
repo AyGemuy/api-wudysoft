@@ -32,7 +32,9 @@ class SearxNG {
           format: "json",
         },
       });
-      const results = response.data.results.map((result) => `${result.title} - ${result.url}`);
+      const results = response.data.results.map(function (result) {
+        return `${result.title} - ${result.url}`;
+      });
       return results;
     } catch {
       this.searxngEndpoint = "https://search.us.projectsegfau.lt/search";

@@ -35,12 +35,16 @@ class ImageGenerator {
           referer: `${this.baseUrlFlux}/`,
         },
       });
-      const dropdownComponent = response.data.components.find((comp) => comp.id === 7);
+      const dropdownComponent = response.data.components.find(function (comp) {
+        return comp.id === 7;
+      });
       if (!dropdownComponent || !dropdownComponent.props.choices) {
         console.warn("Gagal menemukan daftar server dari config API, menggunakan fallback.");
         return this.validServers;
       }
-      this.validServers = dropdownComponent.props.choices.map((choice) => choice[1]);
+      this.validServers = dropdownComponent.props.choices.map(function (choice) {
+        return choice[1];
+      });
       console.log("Daftar server dari API:", this.validServers);
       return this.validServers;
     } catch (error) {
@@ -48,7 +52,7 @@ class ImageGenerator {
       return this.validServers;
     }
   }
-  createSessionHash() {
+  createSessHash() {
     const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
     let result = "";
     for (let i = 0; i < 11; i++) {
@@ -58,7 +62,7 @@ class ImageGenerator {
   }
   async process(baseUrl, headers, data) {
     console.log("Memulai proses join...");
-    const sessionHash = this.createSessionHash();
+    const sessionHash = this.createSessHash();
     data.session_hash = sessionHash;
     try {
       const response = await axios.post(`${baseUrl}/gradio_api/queue/join`, data, {
@@ -69,10 +73,10 @@ class ImageGenerator {
         throw new Error("Gagal mendapatkan event_id dari respons API.");
       }
       console.log(`Proses join berhasil dengan event_id: ${eventId}`);
-      return new Promise((resolve, reject) => {
+      return new Promise(function (resolve, reject) {
         const eventSourceUrl = `${baseUrl}/gradio_api/queue/data?session_hash=${sessionHash}`;
         const eventSource = new EventSource(eventSourceUrl);
-        eventSource.onmessage = (event) => {
+        eventSource.onmessage = function (event) {
           const eventData = JSON.parse(event.data);
           const msg = eventData.msg || "status_update";
           console.log(`Menerima stream: ${msg}`);
@@ -83,7 +87,7 @@ class ImageGenerator {
             resolve(eventData.output);
           }
         };
-        eventSource.onerror = (error) => {
+        eventSource.onerror = function (error) {
           console.error("Terjadi error pada EventSource:", error);
           eventSource.close();
           reject(new Error("Koneksi stream gagal atau terputus."));

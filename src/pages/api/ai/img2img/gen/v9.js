@@ -22,7 +22,7 @@ class AIGenerator {
     };
     this.token = null;
   }
-  _generateRandomString(length) {
+  _genRndStr(length) {
     const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
     let result = "";
     for (let i = 0; i < length; i++) {
@@ -31,14 +31,14 @@ class AIGenerator {
     return result;
   }
   _createLoginData() {
-    const randomId = this._generateRandomString(21);
+    const randomId = this._genRndStr(21);
     return {
       ...this.config.defaultLoginPayload,
       googleAccountId: `10${randomId}`,
-      email: `user.${this._generateRandomString(5)}@example.com`,
-      displayName: `User ${this._generateRandomString(5)}`,
-      deviceId: `device_${this._generateRandomString(16)}`,
-      deviceModel: `SDK_${this._generateRandomString(4)}`,
+      email: `user.${this._genRndStr(5)}@example.com`,
+      displayName: `User ${this._genRndStr(5)}`,
+      deviceId: `device_${this._genRndStr(16)}`,
+      deviceModel: `SDK_${this._genRndStr(4)}`,
     };
   }
   _buildHeaders() {
@@ -132,7 +132,9 @@ class AIGenerator {
           error.response ? error.response.data : error.message
         );
       }
-      await new Promise((resolve) => setTimeout(resolve, 3e3));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, 3e3);
+      });
     }
   }
   async generate({ prompt = PROMPT.text, imageUrl, ...rest }) {

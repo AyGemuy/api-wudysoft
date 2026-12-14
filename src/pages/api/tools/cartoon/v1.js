@@ -1,40 +1,43 @@
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import crypto from "crypto";
 import https from "https";
 const httpsAgent = new https.Agent({
   keepAlive: true,
 });
-const withSomeProcessing = (funcResult) => {
+function withSomeProc(funcResult) {
   const secretKey = "hUuPd20171206LuOnD";
   return crypto
     .createHash("md5")
     .update(funcResult + secretKey)
     .digest("hex");
-};
-const createIterator = (obj) => {
+}
+function createIterator(obj) {
   const keys = Object.keys(obj).sort();
   let index = 0;
   return {
-    s: () => {
+    s() {
       index = 0;
     },
-    n: () =>
-      index < keys.length
+    n() {
+      return index < keys.length
         ? {
             value: keys[index++],
             done: false,
           }
         : {
             done: true,
-          },
-    e: (error) => {
+          };
+    },
+    e(error) {
       console.error("Error in iteration:", error);
     },
-    f: () => {},
+    f() {},
   };
-};
-const getObjectType = (obj) => typeof obj;
+}
+function getObjectType(obj) {
+  return typeof obj;
+}
 class AxiosClient {
   constructor() {
     this.instance = axios.create({
@@ -71,7 +74,7 @@ class AxiosClient {
       throw error;
     }
   }
-  _generateDataSign(params) {
+  _genDataSign(params) {
     let queryString = "";
     const keyIterator = createIterator(params);
     let iteratorResult;
@@ -95,7 +98,7 @@ class AxiosClient {
     } finally {
       keyIterator.f();
     }
-    return withSomeProcessing(queryString);
+    return withSomeProc(queryString);
   }
   async uploadImage(imageData, utcTime) {
     try {
@@ -133,7 +136,7 @@ class AxiosClient {
           productinfo: "6E7383DFC29B0D7749BDAD6DA27CC6E262285EDF8D010A0BF3FC5E3F707B9255",
           timestamp: utcTime.utctime.toString(),
         };
-        form.append("datasign", this._generateDataSign(dataSignParams));
+        form.append("datasign", this._genDataSign(dataSignParams));
         const uploadHeaders = {
           ...this.headers,
           "content-type": `multipart/form-data; boundary=${form._boundary}`,
@@ -252,7 +255,11 @@ class AxiosClient {
               } else {
                 console.log("Menunggu completetime...");
               }
-              await new Promise((resolve) => setTimeout(resolve, this.pollingInterval));
+              await new Promise(
+                function (resolve) {
+                  return setTimeout(resolve, this.pollingInterval);
+                }.bind(this)
+              );
             }
           } else {
             throw new Error("Gagal mendapatkan taskId dari respons receivecmd.");

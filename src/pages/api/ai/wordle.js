@@ -1,9 +1,11 @@
 import crypto from "crypto";
-const generateRandomIP = () => {
-  const octet = () => Math.floor(Math.random() * 256);
+function genRndIp() {
+  function octet() {
+    return Math.floor(Math.random() * 256);
+  }
   return `${octet()}.${octet()}.${octet()}.${octet()}`;
-};
-const generateRandomUserAgent = () => {
+}
+function genRndUsrAgent() {
   const androidVersions = [
     "4.0.3",
     "4.1.1",
@@ -25,7 +27,7 @@ const generateRandomUserAgent = () => {
   const selectedBuild = buildVersions[Math.floor(Math.random() * buildVersions.length)];
   const chromeVersion = `Chrome/${Math.floor(Math.random() * 80) + 1}.${Math.floor(Math.random() * 999) + 1}.${Math.floor(Math.random() * 9999) + 1}`;
   return `Mozilla/5.0 (Linux; Android ${androidVersions[Math.floor(Math.random() * androidVersions.length)]}; ${selectedModel} Build/${selectedBuild}) AppleWebKit/537.36 (KHTML, like Gecko) ${chromeVersion} Mobile Safari/537.36 WhatsApp/1.${Math.floor(Math.random() * 9) + 1}.${Math.floor(Math.random() * 9) + 1}`;
-};
+}
 export default {
   name: "wordle",
   aliases: [],
@@ -68,8 +70,8 @@ export default {
           Pragma: "no-cache",
           "Content-Type": "application/json",
           Connection: "keep-alive",
-          "User-Agent": generateRandomUserAgent(),
-          "X-Forwarded-For": generateRandomIP(),
+          "User-Agent": genRndUsrAgent(),
+          "X-Forwarded-For": genRndIp(),
         },
         body: JSON.stringify(data),
       });

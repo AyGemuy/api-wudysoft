@@ -26,33 +26,39 @@ class SoundCloudDownloader {
       },
     });
     this.client.interceptors.response.use(
-      (response) => {
-        this.interceptSetCookie(response);
+      function (response) {
+        this.interceptSetCk(response);
         return response;
-      },
-      (error) => {
-        if (error.response) this.interceptSetCookie(error.response);
+      }.bind(this),
+      function (error) {
+        if (error.response) this.interceptSetCk(error.response);
         return Promise.reject(error);
-      }
+      }.bind(this)
     );
-    this.client.interceptors.request.use((config) => {
-      config.headers.Cookie = this.buildCookieString();
-      return config;
-    });
+    this.client.interceptors.request.use(
+      function (config) {
+        config.headers.Cookie = this.buildCkStr();
+        return config;
+      }.bind(this)
+    );
   }
-  interceptSetCookie(response) {
+  interceptSetCk(response) {
     const setCookieHeader = response.headers["set-cookie"];
     if (setCookieHeader) {
-      setCookieHeader.forEach((cookie) => {
-        const [nameValue] = cookie.split(";");
-        const [name, value] = nameValue.split("=");
-        if (name && value) this.cookies[name.trim()] = decodeURIComponent(value.trim());
-      });
+      setCookieHeader.forEach(
+        function (cookie) {
+          const [nameValue] = cookie.split(";");
+          const [name, value] = nameValue.split("=");
+          if (name && value) this.cookies[name.trim()] = decodeURIComponent(value.trim());
+        }.bind(this)
+      );
     }
   }
-  buildCookieString() {
+  buildCkStr() {
     return Object.entries(this.cookies)
-      .map(([name, value]) => `${name}=${encodeURIComponent(value)}`)
+      .map(function ([name, value]) {
+        return `${name}=${encodeURIComponent(value)}`;
+      })
       .join("; ");
   }
   async getTokenFromHomePage() {
@@ -71,7 +77,7 @@ class SoundCloudDownloader {
       throw error;
     }
   }
-  async downloadSoundCloud(soundcloudUrl) {
+  async dlSoundCloud(soundcloudUrl) {
     try {
       if (!this.token) await this.getTokenFromHomePage();
       const formData = new URLSearchParams({
@@ -85,13 +91,13 @@ class SoundCloudDownloader {
           Referer: `${this.baseUrl}/`,
         },
       });
-      return this.parseDownloadResult(response.data);
+      return this.prsDlRslt(response.data);
     } catch (error) {
       console.error("Error saat download:", error.message);
       throw error;
     }
   }
-  parseDownloadResult(htmlData) {
+  prsDlRslt(htmlData) {
     const $ = cheerio.load(htmlData);
     const result = {};
     const mainContent = $("main .container");
@@ -124,7 +130,7 @@ class SoundCloudDownloader {
     }
     try {
       console.log(`Memulai download dari: ${url}`);
-      const result = await this.downloadSoundCloud(url);
+      const result = await this.dlSoundCloud(url);
       if (result.success) {
         console.log("Download berhasil!");
         console.log(`Judul: ${result.title}`);

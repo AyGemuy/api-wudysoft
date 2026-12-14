@@ -2,7 +2,7 @@ import axios from "axios";
 import FormData from "form-data";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 class WudysoftAPI {
   constructor() {
@@ -177,7 +177,7 @@ class ZovizAPI {
       throw new Error(`Gagal memuat token: ${e.message}`);
     }
   }
-  async _performRegistration() {
+  async _performReg() {
     console.log("\n====== MEMULAI PROSES REGISTRASI ZOVIZ ======");
     const email = await this.wudysoft.createEmail();
     if (!email) throw new Error("Gagal membuat email sementara.");
@@ -263,7 +263,7 @@ class ZovizAPI {
   async register() {
     try {
       console.log("Proses: Mendaftarkan token baru...");
-      const tokenData = await this._performRegistration();
+      const tokenData = await this._performReg();
       const dataToSave = JSON.stringify({
         token: tokenData.token,
         email: tokenData.email,
@@ -464,8 +464,12 @@ class ZovizAPI {
       console.log("Proses: Mengambil daftar semua kunci token...");
       const allPastes = await this.wudysoft.listPastes();
       return allPastes
-        .filter((paste) => paste.title && paste.title.startsWith("zoviz-token-"))
-        .map((paste) => paste.key);
+        .filter(function (paste) {
+          return paste.title && paste.title.startsWith("zoviz-token-");
+        })
+        .map(function (paste) {
+          return paste.key;
+        });
     } catch (error) {
       console.error("Gagal mengambil daftar kunci:", error.message);
       throw error;

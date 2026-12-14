@@ -30,7 +30,7 @@ class GoogleDriveDownloader {
       return {
         error: true,
         message: error?.message || "Terjadi kesalahan",
-        fallback: await this.fallbackDownload(url),
+        fallback: await this.fallbackDl(url),
       };
     }
   }
@@ -91,7 +91,7 @@ class GoogleDriveDownloader {
       return null;
     }
   }
-  async fallbackDownload(url) {
+  async fallbackDl(url) {
     console.log("Mencoba fallback...");
     try {
       const id = url.match(/\/d\/([^\/]+)/)?.[1] || url.match(/id=([^&]+)/)?.[1];

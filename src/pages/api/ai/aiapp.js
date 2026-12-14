@@ -196,7 +196,9 @@ class AiAppAI {
         {
           length: n,
         },
-        () => Math.floor(Math.random() * 16).toString(16)
+        function () {
+          return Math.floor(Math.random() * 16).toString(16);
+        }
       ).join("");
     } catch (e) {
       console.error("[Helper] hex generation failed:", e.message);
@@ -210,7 +212,9 @@ class AiAppAI {
         {
           length: n,
         },
-        () => c[Math.floor(Math.random() * c.length)]
+        function () {
+          return c[Math.floor(Math.random() * c.length)];
+        }
       ).join("");
     } catch (e) {
       console.error("[Helper] alnum generation failed:", e.message);
@@ -392,24 +396,26 @@ class AiAppAI {
         user_agent:
           "Mozilla/5.0 (Linux; Android 15; RMX3890 Build/AQ3A.240812.002; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/148.0.7778.215 Mobile Safari/537.36",
       };
-      const hdr = (pid, ct = "application/vnd.api+json") => ({
-        "User-Agent": "Dalvik/2.1.0 (Linux; U; Android 15; RMX3890 Build/AQ3A.240812.002)",
-        Connection: "Keep-Alive",
-        "Accept-Encoding": "gzip",
-        "Content-Type": ct,
-        "adapty-sdk-profile-id": pid,
-        "adapty-sdk-platform": "Android",
-        "adapty-sdk-version": "3.11.1",
-        "adapty-sdk-session": sessionId,
-        "adapty-sdk-device-id": this.aDeviceId,
-        "adapty-sdk-observer-mode-enabled": "false",
-        "adapty-sdk-android-billing-new": "true",
-        "adapty-sdk-store": "play_store",
-        Authorization: `Api-Key ${this.A_KEY}`,
-        "adapty-app-version": "9.9.9.9.9.9",
-        "adapty-sdk-crossplatform-name": "react-native",
-        "adapty-sdk-crossplatform-version": "3.11.3",
-      });
+      const hdr = function (pid, ct = "application/vnd.api+json") {
+        return {
+          "User-Agent": "Dalvik/2.1.0 (Linux; U; Android 15; RMX3890 Build/AQ3A.240812.002)",
+          Connection: "Keep-Alive",
+          "Accept-Encoding": "gzip",
+          "Content-Type": ct,
+          "adapty-sdk-profile-id": pid,
+          "adapty-sdk-platform": "Android",
+          "adapty-sdk-version": "3.11.1",
+          "adapty-sdk-session": sessionId,
+          "adapty-sdk-device-id": this.aDeviceId,
+          "adapty-sdk-observer-mode-enabled": "false",
+          "adapty-sdk-android-billing-new": "true",
+          "adapty-sdk-store": "play_store",
+          Authorization: `Api-Key ${this.A_KEY}`,
+          "adapty-app-version": "9.9.9.9.9.9",
+          "adapty-sdk-crossplatform-name": "react-native",
+          "adapty-sdk-crossplatform-version": "3.11.3",
+        };
+      }.bind(this);
       const url = `${this.A_PROFILES}${profileId}/`;
       console.log("[Adapty] Step 1/4: Creating anonymous profile...");
       await axios.post(

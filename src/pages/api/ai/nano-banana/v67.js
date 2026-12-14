@@ -49,7 +49,9 @@ class NanoBanana {
       console.log(`[wait] start — task_id: ${taskId}, ms: ${ms}, max: ${max}`);
       for (let i = 0; i < max; i++) {
         console.log(`[wait] waiting ${ms}ms...`);
-        await new Promise((r) => setTimeout(r, ms));
+        await new Promise(function (r) {
+          return setTimeout(r, ms);
+        });
         console.log(`[wait] attempt ${i + 1}/${max} — GET /images/edits/${taskId}`);
         let data;
         try {

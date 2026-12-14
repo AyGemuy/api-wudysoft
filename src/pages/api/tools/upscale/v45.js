@@ -20,7 +20,9 @@ class Swiftspeed {
   async _slp(ms) {
     try {
       console.log(`[Jeda] Menunggu proses selama ${ms} ms...`);
-      return new Promise((resolve) => setTimeout(resolve, ms));
+      return new Promise(function (resolve) {
+        return setTimeout(resolve, ms);
+      });
     } catch (error) {
       console.log("[Jeda] Terjadi kesalahan pada jeda waktu:", error?.message || error);
     }
@@ -141,16 +143,18 @@ class Swiftspeed {
           },
         };
       }
-      const formattedResults = resultsData.map((item) => ({
-        token: item?.token || "",
-        filename: item?.filename || "",
-        original_size: item?.original_size || 0,
-        processed_size: item?.processed_size || 0,
-        preview_url: item?.preview_url ? `https://swiftspeed.app/build${item.preview_url}` : "",
-        download_url: item?.download_url ? `https://swiftspeed.app/build${item.download_url}` : "",
-        engine: item?.engine || "",
-        engine_label: item?.engine_label || "",
-      }));
+      const formattedResults = resultsData.map(function (item) {
+        return {
+          token: item?.token || "",
+          filename: item?.filename || "",
+          original_size: item?.original_size || 0,
+          processed_size: item?.processed_size || 0,
+          preview_url: item?.preview_url ? `https://swiftspeed.app/build${item.preview_url}` : "",
+          download_url: item?.download_url ? `https://swiftspeed.app/build${item.download_url}` : "",
+          engine: item?.engine || "",
+          engine_label: item?.engine_label || "",
+        };
+      });
       return {
         status: "success",
         result: {

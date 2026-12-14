@@ -74,10 +74,12 @@ class EarkickClient {
         contentType: "audio/wav",
       });
       const serializedMessages = JSON.stringify(
-        messages.map((m) => ({
-          role: m.role,
-          content: m.content,
-        }))
+        messages.map(function (m) {
+          return {
+            role: m.role,
+            content: m.content,
+          };
+        })
       );
       formData.append("messages", serializedMessages);
       console.log("Uploading audio to Earkick...");
@@ -127,10 +129,12 @@ class EarkickClient {
     const url = "/audio/audio_generate";
     const formData = new FormData();
     const serializedMessages = JSON.stringify(
-      payloadMessages.map((m) => ({
-        role: m.role,
-        content: m.content,
-      }))
+      payloadMessages.map(function (m) {
+        return {
+          role: m.role,
+          content: m.content,
+        };
+      })
     );
     formData.append("app_id", this._appId);
     formData.append("language", language || "id");

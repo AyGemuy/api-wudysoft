@@ -42,7 +42,7 @@ class AiHorde {
       return null;
     }
   }
-  async pollGenerationStatus(id, isText = false) {
+  async pollGenerStatus(id, isText = false) {
     const startTime = Date.now();
     const timeout = 12e4;
     while (Date.now() - startTime < timeout) {
@@ -54,7 +54,9 @@ class AiHorde {
         if (checkData?.finished || checkData?.done) {
           return await this.request(statusEndpoint);
         }
-        await new Promise((resolve) => setTimeout(resolve, isText ? 1e3 : 5e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, isText ? 1e3 : 5e3);
+        });
       } catch (error) {
         console.error("Error while polling generation status:", error);
         return null;
@@ -86,7 +88,7 @@ class AiHorde {
         console.error("Failed to get a generation ID for the image.");
         return null;
       }
-      return await this.pollGenerationStatus(generationId, false);
+      return await this.pollGenerStatus(generationId, false);
     } catch (error) {
       console.error("An error occurred in image():", error);
       return null;
@@ -113,7 +115,7 @@ class AiHorde {
         console.error("Failed to get a generation ID for the chat.");
         return null;
       }
-      return await this.pollGenerationStatus(generationId, true);
+      return await this.pollGenerStatus(generationId, true);
     } catch (error) {
       console.error("An error occurred in chat():", error);
       return null;

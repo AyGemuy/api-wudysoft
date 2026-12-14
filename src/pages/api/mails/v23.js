@@ -111,37 +111,41 @@ class TempamailAPI {
   }
   parseMessagesData(data) {
     if (!data.messages || !Array.isArray(data.messages)) return [];
-    return data.messages.map((msg) => {
-      let fromParsed = {
-        name: "",
-        address: "",
-      };
-      try {
-        fromParsed = typeof msg.from === "string" ? JSON.parse(msg.from) : msg.from;
-      } catch (e) {
-        console.warn("Failed to parse from field:", msg.from);
-      }
-      return {
-        id: msg.id,
-        email_id: msg.email_id,
-        from: fromParsed,
-        subject: msg.subject || "",
-        body: msg.body || "",
-        htmlBody: this.extractHtmlBody(msg.body),
-        textBody: this.extractTextBody(msg.body),
-        createdAt: msg.created_at,
-        timestamp: new Date(msg.created_at).getTime(),
-      };
-    });
+    return data.messages.map(
+      function (msg) {
+        let fromParsed = {
+          name: "",
+          address: "",
+        };
+        try {
+          fromParsed = typeof msg.from === "string" ? JSON.parse(msg.from) : msg.from;
+        } catch (e) {
+          console.warn("Failed to parse from field:", msg.from);
+        }
+        return {
+          id: msg.id,
+          email_id: msg.email_id,
+          from: fromParsed,
+          subject: msg.subject || "",
+          body: msg.body || "",
+          htmlBody: this.extractHtmlBody(msg.body),
+          textBody: this.extractTextBody(msg.body),
+          createdAt: msg.created_at,
+          timestamp: new Date(msg.created_at).getTime(),
+        };
+      }.bind(this)
+    );
   }
   parseDomainsData(data) {
     if (!data.domains || !Array.isArray(data.domains)) return [];
-    return data.domains.map((domain) => ({
-      id: domain.id,
-      name: domain.name,
-      type: domain.type,
-      isActive: domain.type === 0,
-    }));
+    return data.domains.map(function (domain) {
+      return {
+        id: domain.id,
+        name: domain.name,
+        type: domain.type,
+        isActive: domain.type === 0,
+      };
+    });
   }
   extractHtmlBody(body) {
     if (!body) return "";

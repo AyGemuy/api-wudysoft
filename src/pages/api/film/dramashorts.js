@@ -6,7 +6,9 @@ class DramaShortsApi {
     this.isAuthenticating = false;
     this.axios = axios.create({
       timeout: 3e4,
-      validateStatus: (s) => s < 500,
+      validateStatus(s) {
+        return s < 500;
+      },
     });
     this.cfg = {
       base: "https://api.dramashorts.io/v1",
@@ -72,7 +74,9 @@ class DramaShortsApi {
       this._log("info", "Authentication in progress, waiting...");
       for (let i = 0; i < 20; i++) {
         if (!this.isAuthenticating && this.token) break;
-        await new Promise((resolve) => setTimeout(resolve, 500));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 500);
+        });
       }
       if (this.token)
         return {

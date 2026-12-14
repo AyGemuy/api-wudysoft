@@ -73,7 +73,9 @@ class DeepAI {
       return this._err("INVALID_MODE", `unknown mode "${mode}"`, {
         available: modes,
       });
-    const missing = this.rules[mode].filter((f) => !opts[f]);
+    const missing = this.rules[mode].filter(function (f) {
+      return !opts[f];
+    });
     if (missing.length)
       return this._err("MISSING_FIELDS", "required fields missing", {
         missing: missing,

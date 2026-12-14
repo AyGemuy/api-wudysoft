@@ -340,7 +340,7 @@ const trueCallerModels = [
   ],
   device = trueCallerModels[Math.floor(Math.random() * trueCallerModels.length)];
 
-function generateRandomString(length) {
+function genRndStr(length) {
   let result = "";
   const characters = "abcdefghijklmnopqrstuvwxyz0123456789";
   for (let i = 0; i < length; i++) result += characters.charAt(Math.floor(36 * Math.random()));
@@ -370,7 +370,7 @@ async function TrueLogin(phoneNumber) {
           store: "GOOGLE_PLAY",
         },
         device: {
-          deviceId: generateRandomString(16),
+          deviceId: genRndStr(16),
           language: "en",
           manufacturer: device.manufacturer,
           model: device.model,
@@ -459,17 +459,19 @@ async function TrueSearch(token, number) {
       },
     })
     .then(
-      (response) => {
+      function (response) {
         const obj = {
             status: !0,
           },
           res = response.data;
         return ((obj.result = res), obj);
       },
-      (error) => ({
-        status: !1,
-        message: error.response.statusText,
-      })
+      function (error) {
+        return {
+          status: !1,
+          message: error.response.statusText,
+        };
+      }
     );
 }
 async function TrueSearchBulk(token, number) {
@@ -502,17 +504,19 @@ async function TrueSearchBulk(token, number) {
       },
     })
     .then(
-      (response) => {
+      function (response) {
         const obj = {
             status: !0,
           },
           res = response.data;
         return ((obj.result = res), obj);
       },
-      (error) => ({
-        status: !1,
-        message: error.response.statusText,
-      })
+      function (error) {
+        return {
+          status: !1,
+          message: error.response.statusText,
+        };
+      }
     );
 }
 export default {

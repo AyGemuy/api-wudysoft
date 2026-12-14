@@ -30,25 +30,33 @@ class VideoDownloader {
         /^(.+\.)?googlevideo\.com$/,
         /^(.+\.)?google\.com$/,
       ];
-      return validHostnames.some((regex) => regex.test(parsedUrl.hostname.toLowerCase()));
+      return validHostnames.some(function (regex) {
+        return regex.test(parsedUrl.hostname.toLowerCase());
+      });
     } catch {
       return false;
     }
   }
   xorEncode(str) {
     return Array.from(str)
-      .map((char) => String.fromCharCode(char.charCodeAt(0) ^ 1))
+      .map(function (char) {
+        return String.fromCharCode(char.charCodeAt(0) ^ 1);
+      })
       .join("");
   }
-  generateRandomHash() {
+  genRndHash() {
     const arr = new Uint8Array(16);
     crypto.getRandomValues(arr);
-    return Array.from(arr, (byte) => byte.toString(16).padStart(2, "0")).join("");
+    return Array.from(arr, function (byte) {
+      return byte.toString(16).padStart(2, "0");
+    }).join("");
   }
   encodeUrl(url, separator = ",") {
     return url
       .split("")
-      .map((char) => char.charCodeAt(0))
+      .map(function (char) {
+        return char.charCodeAt(0);
+      })
       .reverse()
       .join(separator);
   }
@@ -57,7 +65,7 @@ class VideoDownloader {
   }
   async checkStatus(id) {
     try {
-      const url = `${this.apiEndpoint}/${this.generateRandomHash()}/status/${this.encodeUrl(id)}/${this.generateRandomHash()}/`;
+      const url = `${this.apiEndpoint}/${this.genRndHash()}/status/${this.encodeUrl(id)}/${this.genRndHash()}/`;
       const { data } = await axios.post(url, {
         data: id,
       });
@@ -69,7 +77,7 @@ class VideoDownloader {
   }
   async initiateDownload(url, format, mp3Quality, mp4Quality) {
     try {
-      const apiUrl = `${this.apiEndpoint}/${this.generateRandomHash()}/init/${this.encodeUrl(url)}/${this.generateRandomHash()}/`;
+      const apiUrl = `${this.apiEndpoint}/${this.genRndHash()}/init/${this.encodeUrl(url)}/${this.genRndHash()}/`;
       const { data } = await axios.post(apiUrl, {
         data: this.xorEncode(url),
         format: format,
@@ -87,11 +95,13 @@ class VideoDownloader {
     while (true) {
       const status = await this.checkStatus(id);
       if (status?.s === "C") return status;
-      await new Promise((resolve) => setTimeout(resolve, 2e3));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, 2e3);
+      });
     }
   }
-  async getDownloadLink(id) {
-    return `${this.apiEndpoint}/${this.generateRandomHash()}/download/${this.encodeFinalUrl(id)}/${this.generateRandomHash()}/`;
+  async getDlLink(id) {
+    return `${this.apiEndpoint}/${this.genRndHash()}/download/${this.encodeFinalUrl(id)}/${this.genRndHash()}/`;
   }
   async getVideoInfo(uniqueId) {
     try {
@@ -113,7 +123,7 @@ class VideoDownloader {
     return {
       id: status.i,
       title: status.t,
-      url: await this.getDownloadLink(status.i),
+      url: await this.getDlLink(status.i),
       ...videoInfo,
     };
   }

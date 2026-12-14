@@ -88,7 +88,9 @@ class VisWorld {
       console.log("[REG] Waiting for verification code...");
       let code = null;
       for (let i = 0; i < 60; i++) {
-        await new Promise((resolve) => setTimeout(resolve, 3e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 3e3);
+        });
         try {
           const msgRes = await axios.get(`https://${cfg.DOMAIN_URL}/api/mails/v9?action=message&email=${email}`);
           const content = msgRes.data?.data?.[0]?.text_content ?? "";
@@ -139,20 +141,20 @@ class VisWorld {
   async req(method, url, data = null, config = {}) {
     try {
       await this.ensureAuth();
-      const makeReq = async () => {
+      const makeReq = async function () {
         if (method === "get") return this.api.get(url, config);
         if (method === "post") return this.api.post(url, data, config);
-      };
+      }.bind(this);
       const response = await makeReq();
       return response;
     } catch (error) {
       if (error.response?.status === 401) {
         this.isAuth = false;
         await this.ensureAuth();
-        const makeReq = async () => {
+        const makeReq = async function () {
           if (method === "get") return this.api.get(url, config);
           if (method === "post") return this.api.post(url, data, config);
-        };
+        }.bind(this);
         return await makeReq();
       }
       throw error;
@@ -173,7 +175,9 @@ class VisWorld {
       console.log(`[POLL] Starting for task: ${taskId}`);
       let attempt = 1;
       while (true) {
-        await new Promise((resolve) => setTimeout(resolve, 3e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 3e3);
+        });
         const statusRes = await this.getStatus(taskId);
         if (!statusRes.success) {
           if (statusRes.errorCode === 801) {
@@ -235,7 +239,7 @@ class VisWorld {
       const form = new FormData();
       form.append("prompt", prompt);
       form.append("duration", options.duration || "5");
-      Object.entries(options).forEach(([key, value]) => {
+      Object.entries(options).forEach(function ([key, value]) {
         if (key !== "duration") {
           form.append(key, value.toString());
         }

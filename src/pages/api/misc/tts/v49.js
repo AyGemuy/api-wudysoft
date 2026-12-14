@@ -25,11 +25,13 @@ class RekamTTS {
       },
     });
     this.client.interceptors.response.use(
-      (res) => {
+      function (res) {
         try {
           const sc = res.headers["set-cookie"];
           if (sc) {
-            const incoming = sc.map((c) => c.split(";")[0]);
+            const incoming = sc.map(function (c) {
+              return c.split(";")[0];
+            });
             const current = this.cookies ? this.cookies.split("; ") : [];
             const merged = [...new Set([...current, ...incoming])];
             this.cookies = merged.join("; ");
@@ -39,11 +41,13 @@ class RekamTTS {
           this._log(`Failed parsing cookies: ${err?.message}`);
         }
         return res;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
     this.client.interceptors.request.use(
-      (conf) => {
+      function (conf) {
         try {
           if (this.cookies) {
             conf.headers["cookie"] = this.cookies;
@@ -52,8 +56,10 @@ class RekamTTS {
           this._log(`Failed injecting cookies: ${err?.message}`);
         }
         return conf;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
   }
   _log(msg) {

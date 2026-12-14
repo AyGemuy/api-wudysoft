@@ -63,7 +63,9 @@ export default {
       });
       const responseData2 = response2.data;
       const lines = responseData2.trim().split("\n");
-      const endIndex = lines.findIndex((line) => line.includes('"type":"end"'));
+      const endIndex = lines.findIndex(function (line) {
+        return line.includes('"type":"end"');
+      });
       const reply = endIndex !== -1 ? JSON.parse(JSON.parse(lines[endIndex].slice(6)).data).reply : null;
       if (!reply) {
         throw new Error("Failed to parse reply from PinoyGpt");

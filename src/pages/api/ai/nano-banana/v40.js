@@ -58,7 +58,9 @@ class AiNanaBanana {
     try {
       console.log("🔍 Polling OTP...");
       for (let i = 0; i < max; i++) {
-        await new Promise((r) => setTimeout(r, delay));
+        await new Promise(function (r) {
+          return setTimeout(r, delay);
+        });
         const { data } = await this.ax.get(`${this.mailBase}?action=message&email=${this.email}`);
         const msg = data?.data?.[0]?.text_content;
         if (msg) {
@@ -208,7 +210,9 @@ class AiNanaBanana {
     try {
       console.log("⏳ Polling result...");
       for (let i = 0; i < max; i++) {
-        await new Promise((r) => setTimeout(r, delay));
+        await new Promise(function (r) {
+          return setTimeout(r, delay);
+        });
         const info = await this.check(id);
         console.log(`🔄 Status: ${info?.genStatus} (${i + 1}/${max})`);
         if (info?.genStatus === 1) {

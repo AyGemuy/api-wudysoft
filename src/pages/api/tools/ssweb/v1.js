@@ -9,7 +9,7 @@ class PlaywrightService {
         "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36",
     };
   }
-  getViewportSettings(type) {
+  getViewpSetti(type) {
     const viewports = {
       android: {
         width: 412,
@@ -33,7 +33,7 @@ class PlaywrightService {
     return viewports[type] || viewports.pc;
   }
   async runCode({ url, viewport = "pc", fullPage = true, headless = true }) {
-    const { width, height, userAgent } = this.getViewportSettings(viewport);
+    const { width, height, userAgent } = this.getViewpSetti(viewport);
     const data = {
       code: `const { chromium } = require('playwright');
       (async () => {

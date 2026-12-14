@@ -116,16 +116,18 @@ class OjekEngine {
     const curIdx = Math.min(coords.length - 1, Math.floor((prog / 100) * (coords.length - 1)));
     const driver = coords[curIdx] || pStart;
     const remaining = coords.slice(curIdx);
-    const sample = (arr) => {
+    function sample(arr) {
       if (arr.length <= 30) return arr;
       let step = Math.ceil(arr.length / 30),
         res = [];
       for (let i = 0; i < arr.length; i += step) res.push(arr[i]);
       if (res[res.length - 1] !== arr[arr.length - 1]) res.push(arr[arr.length - 1]);
       return res;
-    };
+    }
     const bluePoints = sample(remaining)
-      .map((c) => `${c.lon},${c.lat}`)
+      .map(function (c) {
+        return `${c.lon},${c.lat}`;
+      })
       .join(",");
     const plBlue = bluePoints ? `&pl=c:0066FF,w:6,${bluePoints}` : "";
     const pts = `${pStart.lon},${pStart.lat},pm2rdm~${pEnd.lon},${pEnd.lat},pm2blm~${driver.lon},${driver.lat},pm2gnm`;
@@ -148,7 +150,9 @@ class OjekEngine {
     };
   }
   drvInfo(state) {
-    const badge = this.badges.reduce((a, b) => (state.total_trips >= b.t ? b : a), this.badges[0]);
+    const badge = this.badges.reduce(function (a, b) {
+      return state.total_trips >= b.t ? b : a;
+    }, this.badges[0]);
     return {
       id: state.user_id,
       lvl: state.level,
@@ -273,7 +277,9 @@ class OjekEngine {
         s.level = Math.floor(s.xp / 200) + 1;
         s.total_trips++;
         s.active_trip = null;
-        const fmtRp = (v) => `Rp ${v.toLocaleString()}`;
+        function fmtRp(v) {
+          return `Rp ${v.toLocaleString()}`;
+        }
         return {
           s: "selesai",
           uid: s.user_id,
@@ -312,9 +318,13 @@ class OjekEngine {
           "User-Agent": "OjekEngine",
         },
       });
-      const locs = geoRes.data.filter((l) => l.lat && l.lon);
+      const locs = geoRes.data.filter(function (l) {
+        return l.lat && l.lon;
+      });
       if (locs.length < 2) throw new Error("Lokasi tidak cukup");
-      const shuffled = locs.sort(() => 0.5 - Math.random());
+      const shuffled = locs.sort(function () {
+        return 0.5 - Math.random();
+      });
       const pStart = {
         lat: parseFloat(shuffled[0].lat),
         lon: parseFloat(shuffled[0].lon),

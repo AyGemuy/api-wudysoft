@@ -120,7 +120,7 @@ class MuApi {
       const html = await response.text();
       const $ = cheerio.load(html);
       const tools = [];
-      $('div.grid > a[href^="/playground/"]').each((i, el) => {
+      $('div.grid > a[href^="/playground/"]').each(function (i, el) {
         const urlPath = $(el).attr("href");
         const name = urlPath?.split("/").pop() || "unknown-tool";
         const type = $(el).find(".absolute.top-2.right-2").text().trim() || "Unknown";

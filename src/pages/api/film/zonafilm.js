@@ -12,12 +12,12 @@ class Zonafilm {
       const description = $(".entry-content.entry-content-single p").first().text().trim();
       const synopsis = $(".entry-content.entry-content-single p").eq(1).text().trim();
       const downloadLinks = [];
-      $(".well p").each((_, el) => {
+      $(".well p").each(function (_, el) {
         const resolution = $(el).find("b").text().replace(":", "").trim();
         const links = [];
         $(el)
           .find("a")
-          .each((_, link) => {
+          .each(function (_, link) {
             links.push({
               text: $(link).text(),
               url: $(link).attr("href"),
@@ -29,12 +29,14 @@ class Zonafilm {
         });
       });
       const episodes = [];
-      $("div[style*='text-align: center; background: white;']").each((_, el) => {
+      $("div[style*='text-align: center; background: white;']").each(function (_, el) {
         const episodeBlock = $(el);
-        episodeBlock.find("p").each((_, p) => {
+        episodeBlock.find("p").each(function (_, p) {
           const episodeTitle = $(p).find("strong").text().trim();
           if (episodeTitle.toLowerCase().includes("episode")) {
-            let episodeData = episodes.find((ep) => ep.episode === episodeTitle);
+            let episodeData = episodes.find(function (ep) {
+              return ep.episode === episodeTitle;
+            });
             if (!episodeData) {
               episodeData = {
                 episode: episodeTitle,
@@ -47,7 +49,7 @@ class Zonafilm {
               const resolution = currentP.find("strong").text().trim();
               if (resolution.match(/^\d{3,4}p$/)) {
                 const links = [];
-                currentP.find("a").each((_, link) => {
+                currentP.find("a").each(function (_, link) {
                   links.push({
                     text: $(link).text().trim(),
                     url: $(link).attr("href"),
@@ -64,7 +66,7 @@ class Zonafilm {
         });
       });
       const details = {};
-      $(".content-moviedata .gmr-moviedata").each((_, el) => {
+      $(".content-moviedata .gmr-moviedata").each(function (_, el) {
         const key = $(el).find("strong").text().replace(":", "").trim();
         const value = $(el).text().replace(`${key}:`, "").trim();
         details[key.toLowerCase()] = value;
@@ -95,7 +97,7 @@ class Zonafilm {
       const response = await axios.get("https://zonafilm.fit/?s=" + kata);
       const $ = cheerio.load(response.data);
       const results = [];
-      $("article.item").each((index, element) => {
+      $("article.item").each(function (index, element) {
         const title = $(element).find(".entry-title a").text();
         const url = $(element).find(".entry-title a").attr("href");
         const image = $(element).find(".content-thumbnail img").attr("src");
@@ -103,11 +105,15 @@ class Zonafilm {
         const duration = $(element).find(".gmr-duration-item").text().trim();
         const categories = $(element)
           .find(".gmr-movie-on a")
-          .map((i, el) => $(el).text())
+          .map(function (i, el) {
+            return $(el).text();
+          })
           .get();
         const country = $(element)
           .find('.gmr-movie-on span[itemprop="contentLocation"] a')
-          .map((i, el) => $(el).text())
+          .map(function (i, el) {
+            return $(el).text();
+          })
           .get();
         const dateCreated = $(element).find('time[itemprop="dateCreated"]').attr("datetime");
         results.push({

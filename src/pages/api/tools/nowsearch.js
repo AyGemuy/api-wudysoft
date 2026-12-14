@@ -52,10 +52,14 @@ class NowSearch {
           console.log(`[Process] Task finalized with status: ${st}`);
           return res?.data || {};
         }
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       } catch (err) {
         console.log("[Error] Polling fetch error:", err?.message || err);
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       }
     }
     return {

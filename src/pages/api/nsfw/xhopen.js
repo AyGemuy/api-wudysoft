@@ -39,7 +39,7 @@ class Xhopen {
     }
     return slug || "";
   }
-  _formatDuration(seconds) {
+  _fmtDur(seconds) {
     if (!seconds || isNaN(seconds)) return "00:00";
     const sec = parseInt(seconds, 10);
     const hrs = Math.floor(sec / 3600);
@@ -57,7 +57,7 @@ class Xhopen {
     if (num >= 1e3) return (num / 1e3).toFixed(1).replace(/\.0$/, "") + "K";
     return num.toLocaleString();
   }
-  _extractInitialsJson(htmlString) {
+  _extractInitiJson(htmlString) {
     if (!htmlString) return null;
     try {
       const match = htmlString.match(/window\.initials\s*=\s*(\{.+?\});\s*(?:<\/script>|\n)/s);
@@ -71,7 +71,7 @@ class Xhopen {
   }
   _extractMetaTags($) {
     const meta = {};
-    $("meta").each((i, el) => {
+    $("meta").each(function (i, el) {
       const name = $(el).attr("name") || $(el).attr("property") || "";
       const content = $(el).attr("content") || "";
       if (name && content) {
@@ -108,7 +108,7 @@ class Xhopen {
       const response = await axios(config);
       const html = response.data;
       const $ = cheerio.load(html);
-      const jsonInitials = this._extractInitialsJson(html);
+      const jsonInitials = this._extractInitiJson(html);
       return {
         $: $,
         html: html,
@@ -119,7 +119,7 @@ class Xhopen {
       throw new Error(`Failed to fetch ${url}: ${error.message}`);
     }
   }
-  _parseVideoJson(item) {
+  _prsVidJson(item) {
     if (!item || (!item.pageURL && !item.url)) return null;
     const pageUrl = item.pageURL || item.url || "";
     return {
@@ -134,7 +134,7 @@ class Xhopen {
         mp4: item.trailerFallbackUrl || "",
       },
       sprite: item.spriteURL || "",
-      duration: this._formatDuration(item.duration),
+      duration: this._fmtDur(item.duration),
       duration_raw: item.duration || 0,
       quality: item.isUHD ? "4K" : item.isHD ? "HD" : "SD",
       views: this._formatViews(item.views),
@@ -149,7 +149,7 @@ class Xhopen {
       },
     };
   }
-  _parseVideoHtml($, el) {
+  _prsVidHtml($, el) {
     const $el = $(el);
     if ($el.hasClass("thumb-list-mobile-item--widget") || $el.find(".nme-RDcam-thumb").length) {
       return null;
@@ -204,10 +204,20 @@ class Xhopen {
       const jsonList =
         jsonInitials?.layoutPage?.videoListProps?.videoThumbProps || jsonInitials?.videoListProps?.videoThumbProps;
       if (Array.isArray(jsonList) && jsonList.length > 0) {
-        items = jsonList.map((item) => this._parseVideoJson(item)).filter(Boolean);
+        items = jsonList
+          .map(
+            function (item) {
+              return this._prsVidJson(item);
+            }.bind(this)
+          )
+          .filter(Boolean);
       } else {
         items = $("li.thumb-list-mobile-item--type-video")
-          .map((i, el) => this._parseVideoHtml($, el))
+          .map(
+            function (i, el) {
+              return this._prsVidHtml($, el);
+            }.bind(this)
+          )
           .get()
           .filter(Boolean);
       }
@@ -253,10 +263,20 @@ class Xhopen {
         jsonInitials?.searchPage?.videoListProps?.videoThumbProps ||
         jsonInitials?.layoutPage?.videoListProps?.videoThumbProps;
       if (Array.isArray(jsonList) && jsonList.length > 0) {
-        items = jsonList.map((item) => this._parseVideoJson(item)).filter(Boolean);
+        items = jsonList
+          .map(
+            function (item) {
+              return this._prsVidJson(item);
+            }.bind(this)
+          )
+          .filter(Boolean);
       } else {
         items = $("li.thumb-list-mobile-item--type-video")
-          .map((i, el) => this._parseVideoHtml($, el))
+          .map(
+            function (i, el) {
+              return this._prsVidHtml($, el);
+            }.bind(this)
+          )
           .get()
           .filter(Boolean);
       }
@@ -277,8 +297,12 @@ class Xhopen {
         pagination.find(".page-limit-button--right a").text().trim() ||
         current;
       const suggestions =
-        jsonInitials?.filterSearchSuggestions?.filterSuggestionsProps?.suggestions?.map((s) => s.text) ||
-        jsonInitials?.entity?.searchSuggestions?.map((s) => s.text) ||
+        jsonInitials?.filterSearchSuggestions?.filterSuggestionsProps?.suggestions?.map(function (s) {
+          return s.text;
+        }) ||
+        jsonInitials?.entity?.searchSuggestions?.map(function (s) {
+          return s.text;
+        }) ||
         [];
       const suggestionCreators =
         jsonInitials?.filterSearchSuggestions?.searchSuggestionsProps?.creators ||
@@ -333,7 +357,7 @@ class Xhopen {
           : $(".xplayer-views-info").first().text().trim();
       const viewsRaw = entity.views || videoInfo.views || 0;
       const durationSec = entity.duration || videoInfo.duration || videoModel.duration || 0;
-      const duration = this._formatDuration(durationSec);
+      const duration = this._fmtDur(durationSec);
       const dateAgo = entity.dateAgo || $("time.date-ago").text().trim() || "";
       const commentsCount =
         entity.commentsCount || parseInt($('[data-testid="video-controls-comments-counter"]').text().trim()) || 0;
@@ -361,37 +385,55 @@ class Xhopen {
           channelObj.siteLogoURL || videoInfo.landingThumbUrl || $(".subscribe-block__thumb img").attr("src") || "",
         type: channelObj.channelName ? "channel" : "creator",
       };
-      const pornstars = (entity.pornstarModels || []).map((p) => ({
-        id: p.id,
-        name: p.name,
-        gender: p.gender,
-        avatar: p.thumb?.avatar1
-          ? `https://ic-tt-nss.xhcdn.com/000/${String(p.id).padStart(6, "0").slice(0, 3)}/${String(p.id).padStart(6, "0").slice(3)}/avatar1.${p.thumb.avatar1}`
-          : "",
-        url: `${this.baseUrl}/pornstars/${p.inurl || p.slug}`,
-      }));
+      const pornstars = (entity.pornstarModels || []).map(
+        function (p) {
+          return {
+            id: p.id,
+            name: p.name,
+            gender: p.gender,
+            avatar: p.thumb?.avatar1
+              ? `https://ic-tt-nss.xhcdn.com/000/${String(p.id).padStart(6, "0").slice(0, 3)}/${String(p.id).padStart(6, "0").slice(3)}/avatar1.${p.thumb.avatar1}`
+              : "",
+            url: `${this.baseUrl}/pornstars/${p.inurl || p.slug}`,
+          };
+        }.bind(this)
+      );
       const tagsList = jsonInitials?.videoTagsComponent?.tags || [];
-      const tags = tagsList.map((t) => ({
-        id: t.id,
-        name: t.name || t.nameEn,
-        slug: t.slug,
-        url: t.url,
-        type: t.isPornstar ? "pornstar" : t.isChannel ? "channel" : t.isCategory ? "category" : "tag",
-      }));
-      const subtitles = (jsonInitials?.xplayerPluginSettings?.subtitles?.tracks || []).map((s) => ({
-        label: s.label,
-        lang: s.lang,
-        src: s.urls?.vtt || "",
-        is_original: !!s.isOriginal,
-      }));
+      const tags = tagsList.map(function (t) {
+        return {
+          id: t.id,
+          name: t.name || t.nameEn,
+          slug: t.slug,
+          url: t.url,
+          type: t.isPornstar ? "pornstar" : t.isChannel ? "channel" : t.isCategory ? "category" : "tag",
+        };
+      });
+      const subtitles = (jsonInitials?.xplayerPluginSettings?.subtitles?.tracks || []).map(function (s) {
+        return {
+          label: s.label,
+          lang: s.lang,
+          src: s.urls?.vtt || "",
+          is_original: !!s.isOriginal,
+        };
+      });
       const capturedFrames = entity.capturedFrames || [];
       let related = [];
       const jsonRelated = jsonInitials?.xplayerPluginSettings?.relatedVideos;
       if (Array.isArray(jsonRelated) && jsonRelated.length > 0) {
-        related = jsonRelated.map((item) => this._parseVideoJson(item)).filter(Boolean);
+        related = jsonRelated
+          .map(
+            function (item) {
+              return this._prsVidJson(item);
+            }.bind(this)
+          )
+          .filter(Boolean);
       } else {
         related = $('.video_block[data-ecommerce-list-name="related"] li.thumb-list-mobile-item--type-video')
-          .map((i, el) => this._parseVideoHtml($, el))
+          .map(
+            function (i, el) {
+              return this._prsVidHtml($, el);
+            }.bind(this)
+          )
           .get()
           .filter(Boolean);
       }

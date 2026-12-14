@@ -28,35 +28,37 @@ class ZonaKomik {
       });
       const $ = cheerio.load(data);
       const mangas = [];
-      $("div.bsx").each((_, el) => {
-        const $el = $(el);
-        const link = $el.find("a").attr("href") || "";
-        const idMatch = link.match(/id=(\d+)/);
-        const mangaID = idMatch ? idMatch[1] : "";
-        const title = $el.find("div.tt").text().trim() || "Untitled";
-        const coverImage = $el.find("img").attr("src") || "";
-        const chapterText = $el.find("div.epxs").text().trim();
-        const chapterMatch = chapterText.match(/Chapter\s+([\d.]+)/i);
-        const latestChapterNumber = chapterMatch ? parseFloat(chapterMatch[1]) : 0;
-        const type = $el.find("span.type").text().trim() || "";
-        if (mangaID) {
-          mangas.push({
-            id: mangaID,
-            source: this.source,
-            title: title,
-            type: type,
-            latestChapterNumber: latestChapterNumber,
-            latestChapterTitle: chapterText,
-            coverImages: [
-              {
-                index: 1,
-                imageUrls: [coverImage],
-              },
-            ],
-            chapters: [],
-          });
-        }
-      });
+      $("div.bsx").each(
+        function (_, el) {
+          const $el = $(el);
+          const link = $el.find("a").attr("href") || "";
+          const idMatch = link.match(/id=(\d+)/);
+          const mangaID = idMatch ? idMatch[1] : "";
+          const title = $el.find("div.tt").text().trim() || "Untitled";
+          const coverImage = $el.find("img").attr("src") || "";
+          const chapterText = $el.find("div.epxs").text().trim();
+          const chapterMatch = chapterText.match(/Chapter\s+([\d.]+)/i);
+          const latestChapterNumber = chapterMatch ? parseFloat(chapterMatch[1]) : 0;
+          const type = $el.find("span.type").text().trim() || "";
+          if (mangaID) {
+            mangas.push({
+              id: mangaID,
+              source: this.source,
+              title: title,
+              type: type,
+              latestChapterNumber: latestChapterNumber,
+              latestChapterTitle: chapterText,
+              coverImages: [
+                {
+                  index: 1,
+                  imageUrls: [coverImage],
+                },
+              ],
+              chapters: [],
+            });
+          }
+        }.bind(this)
+      );
       console.log(`Fetched ${mangas.length} mangas from home`);
       return mangas;
     } catch (err) {
@@ -77,35 +79,37 @@ class ZonaKomik {
       });
       const $ = cheerio.load(data);
       const mangas = [];
-      $("div.bsx").each((_, el) => {
-        const $el = $(el);
-        const link = $el.find("a").attr("href") || "";
-        const idMatch = link.match(/id=(\d+)/);
-        const mangaID = idMatch ? idMatch[1] : "";
-        const title = $el.find("div.tt").text().trim() || "Untitled";
-        const coverImage = $el.find("img").attr("src") || "";
-        const chapterText = $el.find("div.epxs").text().trim();
-        const chapterMatch = chapterText.match(/Chapter\s+([\d.]+)/i);
-        const latestChapterNumber = chapterMatch ? parseFloat(chapterMatch[1]) : 0;
-        const type = $el.find("span.type").text().trim() || "";
-        if (mangaID) {
-          mangas.push({
-            id: mangaID,
-            source: this.source,
-            title: title,
-            type: type,
-            latestChapterNumber: latestChapterNumber,
-            latestChapterTitle: chapterText,
-            coverImages: [
-              {
-                index: 1,
-                imageUrls: [coverImage],
-              },
-            ],
-            chapters: [],
-          });
-        }
-      });
+      $("div.bsx").each(
+        function (_, el) {
+          const $el = $(el);
+          const link = $el.find("a").attr("href") || "";
+          const idMatch = link.match(/id=(\d+)/);
+          const mangaID = idMatch ? idMatch[1] : "";
+          const title = $el.find("div.tt").text().trim() || "Untitled";
+          const coverImage = $el.find("img").attr("src") || "";
+          const chapterText = $el.find("div.epxs").text().trim();
+          const chapterMatch = chapterText.match(/Chapter\s+([\d.]+)/i);
+          const latestChapterNumber = chapterMatch ? parseFloat(chapterMatch[1]) : 0;
+          const type = $el.find("span.type").text().trim() || "";
+          if (mangaID) {
+            mangas.push({
+              id: mangaID,
+              source: this.source,
+              title: title,
+              type: type,
+              latestChapterNumber: latestChapterNumber,
+              latestChapterTitle: chapterText,
+              coverImages: [
+                {
+                  index: 1,
+                  imageUrls: [coverImage],
+                },
+              ],
+              chapters: [],
+            });
+          }
+        }.bind(this)
+      );
       console.log(`Found ${mangas.length} mangas for search: ${query}`);
       return mangas;
     } catch (err) {
@@ -141,29 +145,33 @@ class ZonaKomik {
         ],
         chapters: [],
       };
-      $("div.wd-full span.mgen a").each((_, el) => {
+      $("div.wd-full span.mgen a").each(function (_, el) {
         const genre = $(el).text().trim();
         if (genre) manga.genres.push(genre);
       });
       manga.type = $("span.type").text().trim() || "";
-      $("div.eph-num a").each((_, el) => {
-        const $chapter = $(el);
-        const chapterLink = $chapter.attr("href") || "";
-        const chIdMatch = chapterLink.match(/id=(\d+)/);
-        const chapterID = chIdMatch ? chIdMatch[1] : "";
-        const chapterTitle = $chapter.find("span.chapternum").text().trim() || "";
-        const chapterNumMatch = chapterTitle.match(/Chapter\s+([\d.]+)/i);
-        const chapterNumber = chapterNumMatch ? parseFloat(chapterNumMatch[1]) : 0;
-        if (chapterID) {
-          manga.chapters.push({
-            id: chapterID,
-            source: this.source,
-            title: chapterTitle,
-            number: chapterNumber,
-          });
-        }
+      $("div.eph-num a").each(
+        function (_, el) {
+          const $chapter = $(el);
+          const chapterLink = $chapter.attr("href") || "";
+          const chIdMatch = chapterLink.match(/id=(\d+)/);
+          const chapterID = chIdMatch ? chIdMatch[1] : "";
+          const chapterTitle = $chapter.find("span.chapternum").text().trim() || "";
+          const chapterNumMatch = chapterTitle.match(/Chapter\s+([\d.]+)/i);
+          const chapterNumber = chapterNumMatch ? parseFloat(chapterNumMatch[1]) : 0;
+          if (chapterID) {
+            manga.chapters.push({
+              id: chapterID,
+              source: this.source,
+              title: chapterTitle,
+              number: chapterNumber,
+            });
+          }
+        }.bind(this)
+      );
+      manga.chapters.sort(function (a, b) {
+        return b.number - a.number;
       });
-      manga.chapters.sort((a, b) => b.number - a.number);
       manga.latestChapterId = manga.chapters[0]?.id || "";
       manga.latestChapterNumber = manga.chapters[0]?.number || 0;
       manga.latestChapterTitle = manga.chapters[0]?.title || "";
@@ -211,7 +219,7 @@ class ZonaKomik {
       };
       const chNumMatch = chapter.title.match(/Chapter\s+([\d.]+)/i);
       chapter.number = chNumMatch ? parseFloat(chNumMatch[1]) : 0;
-      $("#readerarea img").each((index, el) => {
+      $("#readerarea img").each(function (index, el) {
         const src = $(el).attr("src") || "";
         if (src) {
           chapter.chapterImages.push({

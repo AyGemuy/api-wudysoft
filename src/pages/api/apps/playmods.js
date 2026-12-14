@@ -6,7 +6,7 @@ async function searchApp(query) {
     const html = await response.text();
     const $ = cheerio.load(html);
     const dataArray = [];
-    $("a.beautify.ajax-a-1").each((index, element) => {
+    $("a.beautify.ajax-a-1").each(function (index, element) {
       const $element = $(element);
       const data = {
         link: "https://m.playmods.net" + $element.attr("href"),
@@ -38,7 +38,9 @@ async function getApp(url) {
       link: $("a.a_download").attr("href"),
       detail: $(".game-describe-gs").text().trim(),
       screenshots: $(".swiper-slide img")
-        .map((index, element) => $(element).attr("data-src"))
+        .map(function (index, element) {
+          return $(element).attr("data-src");
+        })
         .get(),
       describe: $(".datail-describe-pre div").text().trim(),
     };

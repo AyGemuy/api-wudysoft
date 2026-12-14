@@ -162,43 +162,46 @@ class AzhanVideo {
       throw new Error("task_id (session_hash) diperlukan untuk memeriksa status.");
     }
     console.log(`Memantau status untuk task_id: ${task_id}...`);
-    return new Promise((resolve, reject) => {
-      const eventSourceUrl = `${this.axios.defaults.baseURL}queue/data?session_hash=${task_id}`;
-      const eventSource = new EventSource(eventSourceUrl, {
-        headers: this.axios.defaults.headers,
-      });
-      eventSource.onmessage = (event) => {
-        try {
-          const data = JSON.parse(event.data);
-          if (data.msg === "process_starts") {
-            console.log(`[${task_id}] Proses dimulai... ETA: ${data.eta}`);
-          } else if (data.msg === "progress") {
-            const step = data.progress_data && data.progress_data[0];
-            if (step) console.log(`[${task_id}] Progress: ${step.desc || ""} - ${step.index || 0}/${step.length || 0}`);
-          } else if (data.msg === "process_completed") {
-            console.log(`[${task_id}] Proses Selesai!`);
-            eventSource.close();
-            resolve(data.output);
-          } else if (data.msg === "close_stream") {
-            console.log(`[${task_id}] Stream ditutup oleh server.`);
-            eventSource.close();
-          } else if (data.msg === "log") {
-            console.log(`[${task_id}] Log: ${data.log}`);
+    return new Promise(
+      function (resolve, reject) {
+        const eventSourceUrl = `${this.axios.defaults.baseURL}queue/data?session_hash=${task_id}`;
+        const eventSource = new EventSource(eventSourceUrl, {
+          headers: this.axios.defaults.headers,
+        });
+        eventSource.onmessage = function (event) {
+          try {
+            const data = JSON.parse(event.data);
+            if (data.msg === "process_starts") {
+              console.log(`[${task_id}] Proses dimulai... ETA: ${data.eta}`);
+            } else if (data.msg === "progress") {
+              const step = data.progress_data && data.progress_data[0];
+              if (step)
+                console.log(`[${task_id}] Progress: ${step.desc || ""} - ${step.index || 0}/${step.length || 0}`);
+            } else if (data.msg === "process_completed") {
+              console.log(`[${task_id}] Proses Selesai!`);
+              eventSource.close();
+              resolve(data.output);
+            } else if (data.msg === "close_stream") {
+              console.log(`[${task_id}] Stream ditutup oleh server.`);
+              eventSource.close();
+            } else if (data.msg === "log") {
+              console.log(`[${task_id}] Log: ${data.log}`);
+            }
+          } catch (error) {
+            if (event.data) {
+              console.error(`[${task_id}] Gagal mem-parsing data event:`, error);
+              eventSource.close();
+              reject(error);
+            }
           }
-        } catch (error) {
-          if (event.data) {
-            console.error(`[${task_id}] Gagal mem-parsing data event:`, error);
-            eventSource.close();
-            reject(error);
-          }
-        }
-      };
-      eventSource.onerror = (error) => {
-        console.error(`[${task_id}] Terjadi kesalahan pada EventSource (mungkin reconnecting).`);
-        eventSource.close();
-        reject(error);
-      };
-    });
+        };
+        eventSource.onerror = function (error) {
+          console.error(`[${task_id}] Terjadi kesalahan pada EventSource (mungkin reconnecting).`);
+          eventSource.close();
+          reject(error);
+        };
+      }.bind(this)
+    );
   }
 }
 export default {

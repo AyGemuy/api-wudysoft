@@ -204,7 +204,9 @@ class AIVoiceClient {
   }
   async slp(ms = 1e3) {
     try {
-      return await new Promise((resolve) => setTimeout(resolve, ms));
+      return await new Promise(function (resolve) {
+        return setTimeout(resolve, ms);
+      });
     } catch {
       return null;
     }
@@ -213,10 +215,12 @@ class AIVoiceClient {
     try {
       return RAW_VOICES.trim()
         .split("\n")
-        .map((line) => {
+        .map(function (line) {
           const [speaker, country, gender, language, language_code, tts_type, tags_str = ""] = line
             .split("|")
-            .map((s) => s.trim());
+            .map(function (s) {
+              return s.trim();
+            });
           const v = {
             speaker: speaker,
             country: country,
@@ -339,7 +343,7 @@ class AIVoiceClient {
     try {
       const urls = [];
       const seen = new Set();
-      const walk = (v) => {
+      function walk(v) {
         if (!v) return;
         if (typeof v === "string") {
           if (/^https?:\/\//i.test(v.trim()) && !seen.has(v)) {
@@ -353,7 +357,7 @@ class AIVoiceClient {
           return;
         }
         if (typeof v === "object") Object.values(v).forEach(walk);
-      };
+      }
       walk(obj);
       return urls;
     } catch {
@@ -402,25 +406,33 @@ class AIVoiceClient {
       let list = [...this.voices_db];
       if (rest?.language || rest?.lang) {
         const lang = String(rest.language || rest.lang).toLowerCase();
-        list = list.filter(
-          (v) => v?.language?.toLowerCase().includes(lang) || v?.language_code?.toLowerCase().includes(lang)
-        );
+        list = list.filter(function (v) {
+          return v?.language?.toLowerCase().includes(lang) || v?.language_code?.toLowerCase().includes(lang);
+        });
       }
       if (rest?.country) {
         const c = String(rest.country).toLowerCase();
-        list = list.filter((v) => v?.country?.toLowerCase().includes(c));
+        list = list.filter(function (v) {
+          return v?.country?.toLowerCase().includes(c);
+        });
       }
       if (rest?.gender) {
         const g = String(rest.gender).toLowerCase();
-        list = list.filter((v) => v?.gender?.toLowerCase() === g);
+        list = list.filter(function (v) {
+          return v?.gender?.toLowerCase() === g;
+        });
       }
       if (rest?.tts_type || rest?.type) {
         const t = String(rest.tts_type || rest.type).toLowerCase();
-        list = list.filter((v) => v?.tts_type?.toLowerCase() === t);
+        list = list.filter(function (v) {
+          return v?.tts_type?.toLowerCase() === t;
+        });
       }
       if (rest?.search || rest?.q || rest?.speaker) {
         const q = String(rest.search || rest.q || rest.speaker).toLowerCase();
-        list = list.filter((v) => v?.speaker?.toLowerCase().includes(q));
+        list = list.filter(function (v) {
+          return v?.speaker?.toLowerCase().includes(q);
+        });
       }
       this.log(`✓ Data voice berhasil dimuat (${list.length} suara ditemukan)`);
       return {
@@ -495,7 +507,9 @@ class AIVoiceClient {
               headers: this.hdr(s?.id_token),
               timeout: 3e4,
             })
-            .catch(() => null);
+            .catch(function () {
+              return null;
+            });
           start_res = retry?.data;
         } else {
           this.log("Request start TTS ditolak:", err_post?.response?.data || err_post?.message);

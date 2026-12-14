@@ -50,20 +50,31 @@ class FlowGPT {
         headers: this.getHeaders(),
       });
       const filtered = (data || [])
-        .filter((c) => c?.id && c?.title && c?.description)
-        .filter((c) => c?.live !== false && c?.accessibility !== false)
-        .map((c) => ({
-          id: c.id,
-          title: c.title,
-          desc: c.description,
-          image: c.thumbnailURL || c.coverURL,
-          uses: c.conversationCount || c.uses || 0,
-          saves: c.saves || 0,
-          nsfw: c.nsfw || false,
-          tags: c.Tag?.map((t) => t.name) || [],
-          author: c.User?.name || "Unknown",
-        }))
-        .sort((a, b) => (b.uses || 0) - (a.uses || 0));
+        .filter(function (c) {
+          return c?.id && c?.title && c?.description;
+        })
+        .filter(function (c) {
+          return c?.live !== false && c?.accessibility !== false;
+        })
+        .map(function (c) {
+          return {
+            id: c.id,
+            title: c.title,
+            desc: c.description,
+            image: c.thumbnailURL || c.coverURL,
+            uses: c.conversationCount || c.uses || 0,
+            saves: c.saves || 0,
+            nsfw: c.nsfw || false,
+            tags:
+              c.Tag?.map(function (t) {
+                return t.name;
+              }) || [],
+            author: c.User?.name || "Unknown",
+          };
+        })
+        .sort(function (a, b) {
+          return (b.uses || 0) - (a.uses || 0);
+        });
       console.log(`[Search] Found: ${data?.length || 0}, Filtered: ${filtered.length}`);
       return {
         result: filtered,
@@ -83,55 +94,63 @@ class FlowGPT {
     }
   }
   async connect() {
-    return new Promise((resolve, reject) => {
-      try {
-        console.log("[WS] Connecting...");
-        this.ws = new WebSocket(this.wsUrl);
-        this.responseReceived = false;
-        this.ws.on("open", () => {
-          console.log("[WS] Connected");
-        });
-        this.ws.on("message", (msg) => {
-          const str = msg.toString();
-          if (str.startsWith("0{")) {
-            const auth = `40${JSON.stringify({
-              "x-flow-device-id": this.deviceId,
-              "x-flow-platform-os": "web",
-            })}`;
-            this.ws.send(auth);
-            console.log("[WS] Auth sent");
-          } else if (str.startsWith("40{")) {
-            const sid = JSON.parse(str.substring(2))?.sid || "unknown";
-            console.log(`[WS] Authenticated: ${sid}`);
-            resolve(true);
-          } else if (str.startsWith("42[")) {
-            try {
-              const [evt, d] = JSON.parse(str.substring(2));
-              this.handleEvent(evt, d);
-            } catch (e) {
-              console.error(`[WS] Parse error: ${e.message}`);
-            }
-          } else if (str === "2") {
-            this.ws.send("3");
-          }
-        });
-        this.ws.on("error", (e) => {
-          console.error(`[WS] Error: ${e.message}`);
+    return new Promise(
+      function (resolve, reject) {
+        try {
+          console.log("[WS] Connecting...");
+          this.ws = new WebSocket(this.wsUrl);
+          this.responseReceived = false;
+          this.ws.on("open", function () {
+            console.log("[WS] Connected");
+          });
+          this.ws.on(
+            "message",
+            function (msg) {
+              const str = msg.toString();
+              if (str.startsWith("0{")) {
+                const auth = `40${JSON.stringify({
+                  "x-flow-device-id": this.deviceId,
+                  "x-flow-platform-os": "web",
+                })}`;
+                this.ws.send(auth);
+                console.log("[WS] Auth sent");
+              } else if (str.startsWith("40{")) {
+                const sid = JSON.parse(str.substring(2))?.sid || "unknown";
+                console.log(`[WS] Authenticated: ${sid}`);
+                resolve(true);
+              } else if (str.startsWith("42[")) {
+                try {
+                  const [evt, d] = JSON.parse(str.substring(2));
+                  this.handleEvent(evt, d);
+                } catch (e) {
+                  console.error(`[WS] Parse error: ${e.message}`);
+                }
+              } else if (str === "2") {
+                this.ws.send("3");
+              }
+            }.bind(this)
+          );
+          this.ws.on("error", function (e) {
+            console.error(`[WS] Error: ${e.message}`);
+            reject(e);
+          });
+          this.ws.on("close", function () {
+            console.log("[WS] Closed");
+          });
+          setTimeout(
+            function () {
+              if (this.ws?.readyState !== WebSocket.OPEN) {
+                reject(new Error("Connection timeout"));
+              }
+            }.bind(this),
+            1e4
+          );
+        } catch (e) {
+          console.error(`[WS] Connect error: ${e.message}`);
           reject(e);
-        });
-        this.ws.on("close", () => {
-          console.log("[WS] Closed");
-        });
-        setTimeout(() => {
-          if (this.ws?.readyState !== WebSocket.OPEN) {
-            reject(new Error("Connection timeout"));
-          }
-        }, 1e4);
-      } catch (e) {
-        console.error(`[WS] Connect error: ${e.message}`);
-        reject(e);
-      }
-    });
+        }
+      }.bind(this)
+    );
   }
   handleEvent(evt, data) {
     if (evt === "typing") {
@@ -139,7 +158,12 @@ class FlowGPT {
       console.log(`[WS] Typing ${status}`);
       if (status === "stopped" && this.responseReceived) {
         console.log("[WS] Typing stopped, closing connection...");
-        setTimeout(() => this.close(), 100);
+        setTimeout(
+          function () {
+            return this.close();
+          }.bind(this),
+          100
+        );
       }
     } else if (evt === "chat") {
       console.log(`[WS] Message received`);
@@ -231,10 +255,12 @@ class FlowGPT {
         time: new Date().toISOString(),
       };
       this.messages.push(userMsg);
-      const history = this.messages.map((m) => ({
-        role: m.role,
-        content: m.content,
-      }));
+      const history = this.messages.map(function (m) {
+        return {
+          role: m.role,
+          content: m.content,
+        };
+      });
       const payload = {
         model: rest.model || this.currentChar?.model || "EMOCHI_VANILLA",
         question: prompt || "",
@@ -266,28 +292,33 @@ class FlowGPT {
         },
       });
       console.log("[Chat] Waiting response...");
-      return new Promise((resolve) => {
-        this.callbacks.set(this.convId, (aiRes) => {
-          const assistMsg = {
-            role: "assistant",
-            content: aiRes?.content || "",
-            id: aiRes?.id || assistId,
-            time: aiRes?.time || new Date().toISOString(),
-          };
-          this.messages.push(assistMsg);
-          console.log(`[Chat] Response received, total: ${this.messages.length}`);
-          resolve({
-            result: {
-              user: userMsg,
-              assistant: assistMsg,
-              messages: [...this.messages],
-            },
-            convId: this.convId,
-            totalMessages: this.messages.length,
-            success: true,
-          });
-        });
-      });
+      return new Promise(
+        function (resolve) {
+          this.callbacks.set(
+            this.convId,
+            function (aiRes) {
+              const assistMsg = {
+                role: "assistant",
+                content: aiRes?.content || "",
+                id: aiRes?.id || assistId,
+                time: aiRes?.time || new Date().toISOString(),
+              };
+              this.messages.push(assistMsg);
+              console.log(`[Chat] Response received, total: ${this.messages.length}`);
+              resolve({
+                result: {
+                  user: userMsg,
+                  assistant: assistMsg,
+                  messages: [...this.messages],
+                },
+                convId: this.convId,
+                totalMessages: this.messages.length,
+                success: true,
+              });
+            }.bind(this)
+          );
+        }.bind(this)
+      );
     } catch (e) {
       console.error(`[Chat] Error: ${e.message}`);
       this.close();

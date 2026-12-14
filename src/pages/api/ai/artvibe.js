@@ -607,59 +607,61 @@ class ArtVibeAPI {
     console.log("[POLL] Polling stream...");
     let buf = "";
     let lastProg = 0;
-    return new Promise((resolve, reject) => {
-      const timeout = setTimeout(() => {
-        reject(new Error("Stream timeout after 6 minutes"));
-      }, this.timeout);
-      stream.on("data", (chunk) => {
-        try {
-          buf += chunk.toString();
-          const lines = buf.split("\n");
-          buf = lines.pop() || "";
-          for (const line of lines) {
-            if (!line.trim() || !line.startsWith("{")) continue;
-            try {
-              const data = JSON.parse(line);
-              if (data?.progress && data.progress !== lastProg) {
-                console.log(`[POLL] ${(data.progress * 100).toFixed(1)}% - ${data?.title || "Processing..."}`);
-                lastProg = data.progress;
+    return new Promise(
+      function (resolve, reject) {
+        const timeout = setTimeout(function () {
+          reject(new Error("Stream timeout after 6 minutes"));
+        }, this.timeout);
+        stream.on("data", function (chunk) {
+          try {
+            buf += chunk.toString();
+            const lines = buf.split("\n");
+            buf = lines.pop() || "";
+            for (const line of lines) {
+              if (!line.trim() || !line.startsWith("{")) continue;
+              try {
+                const data = JSON.parse(line);
+                if (data?.progress && data.progress !== lastProg) {
+                  console.log(`[POLL] ${(data.progress * 100).toFixed(1)}% - ${data?.title || "Processing..."}`);
+                  lastProg = data.progress;
+                }
+                if (data?.type === "result" && data?.message) {
+                  console.log("[POLL] Result received");
+                  clearTimeout(timeout);
+                  const imgBuf = Buffer.from(data.message, "base64");
+                  resolve({
+                    buffer: imgBuf,
+                    length: imgBuf.length,
+                    base64: data.message,
+                    time: data?.time,
+                    cache: data?.cache,
+                    suggestion: data?.suggestion,
+                  });
+                }
+                if (data?.status === "error") {
+                  clearTimeout(timeout);
+                  reject(new Error(data?.message || "Stream error"));
+                }
+              } catch (parseErr) {
+                console.error("[POLL] Parse error:", parseErr?.message);
               }
-              if (data?.type === "result" && data?.message) {
-                console.log("[POLL] Result received");
-                clearTimeout(timeout);
-                const imgBuf = Buffer.from(data.message, "base64");
-                resolve({
-                  buffer: imgBuf,
-                  length: imgBuf.length,
-                  base64: data.message,
-                  time: data?.time,
-                  cache: data?.cache,
-                  suggestion: data?.suggestion,
-                });
-              }
-              if (data?.status === "error") {
-                clearTimeout(timeout);
-                reject(new Error(data?.message || "Stream error"));
-              }
-            } catch (parseErr) {
-              console.error("[POLL] Parse error:", parseErr?.message);
             }
+          } catch (err) {
+            console.error("[POLL] Chunk error:", err?.message);
           }
-        } catch (err) {
-          console.error("[POLL] Chunk error:", err?.message);
-        }
-      });
-      stream.on("end", () => {
-        clearTimeout(timeout);
-        console.log("[POLL] Stream ended");
-        reject(new Error("Stream ended without result"));
-      });
-      stream.on("error", (err) => {
-        clearTimeout(timeout);
-        console.error("[POLL] Stream error:", err?.message || err);
-        reject(err);
-      });
-    });
+        });
+        stream.on("end", function () {
+          clearTimeout(timeout);
+          console.log("[POLL] Stream ended");
+          reject(new Error("Stream ended without result"));
+        });
+        stream.on("error", function (err) {
+          clearTimeout(timeout);
+          console.error("[POLL] Stream error:", err?.message || err);
+          reject(err);
+        });
+      }.bind(this)
+    );
   }
 }
 export default {

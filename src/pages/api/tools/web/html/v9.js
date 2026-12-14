@@ -12,17 +12,19 @@ class Web2Zip {
       Referer: "https://web2zip.com/",
     };
   }
-  generateTemplate(length = 10) {
+  genTpl(length = 10) {
     const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     return Array.from(
       {
         length: length,
       },
-      () => characters[Math.floor(Math.random() * characters.length)]
+      function () {
+        return characters[Math.floor(Math.random() * characters.length)];
+      }
     ).join("");
   }
   async download({ url, file = "index" }) {
-    const template = this.generateTemplate();
+    const template = this.genTpl();
     const data = new URLSearchParams({
       url: url,
       file: file,

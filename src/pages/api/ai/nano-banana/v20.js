@@ -21,7 +21,10 @@ class NanoImg {
       if (imageUrl) {
         console.log("Mode: Image to Image");
         const uploadedUrls = await this.uploadImages(imageUrl);
-        imageUrls = uploadedUrls?.map((img) => img.publicUrl) || [];
+        imageUrls =
+          uploadedUrls?.map(function (img) {
+            return img.publicUrl;
+          }) || [];
       } else {
         console.log("Mode: Text to Image");
       }

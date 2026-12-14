@@ -29,34 +29,42 @@ class ImagesArtClient {
       },
     });
     this.client.interceptors.request.use(
-      (config) => {
+      function (config) {
         const cookieStr = Object.entries(this.cookies)
-          .map(([k, v]) => `${k}=${v}`)
+          .map(function ([k, v]) {
+            return `${k}=${v}`;
+          })
           .join("; ");
         if (cookieStr) {
           config.headers["Cookie"] = cookieStr;
         }
         return config;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
     this.client.interceptors.response.use(
-      (res) => {
+      function (res) {
         const setCookies = res.headers["set-cookie"];
         if (setCookies) {
-          setCookies.forEach((cookie) => {
-            const part = cookie.split(";")[0];
-            const index = part.indexOf("=");
-            if (index !== -1) {
-              const key = part.substring(0, index).trim();
-              const val = part.substring(index + 1).trim();
-              this.cookies[key] = val;
-            }
-          });
+          setCookies.forEach(
+            function (cookie) {
+              const part = cookie.split(";")[0];
+              const index = part.indexOf("=");
+              if (index !== -1) {
+                const key = part.substring(0, index).trim();
+                const val = part.substring(index + 1).trim();
+                this.cookies[key] = val;
+              }
+            }.bind(this)
+          );
         }
         return res;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
   }
   rnd(len) {
@@ -79,7 +87,9 @@ class ImagesArtClient {
     try {
       console.log(`[Proses] Memantau inbox verifikasi untuk: ${email}...`);
       for (let i = 0; i < 30; i++) {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         const res = await axios.get(`https://${cfg.DOMAIN_URL}/api/mails/v9?action=message&email=${email}`);
         const data = res?.data?.data || [];
         for (const item of data) {

@@ -8,32 +8,40 @@ class Html5ToVideo {
     this.cli = axios.create({
       baseURL: "https://html5animationtogif.com",
     });
-    this.cli.interceptors.request.use((cfg) => {
-      try {
-        const cStr = Object.entries(this.jar)
-          .map(([k, v]) => `${k}=${v}`)
-          .join("; ");
-        if (cStr) cfg.headers.Cookie = cStr;
-        return cfg;
-      } catch (err) {
-        return cfg;
-      }
-    });
-    this.cli.interceptors.response.use((res) => {
-      try {
-        const raw = res.headers?.["set-cookie"];
-        if (raw) {
-          (Array.isArray(raw) ? raw : [raw]).forEach((c) => {
-            const [pair] = (c || "").split(";");
-            const [k, ...v] = (pair || "").split("=");
-            if (k) this.jar[k.trim()] = v.join("=").trim();
-          });
+    this.cli.interceptors.request.use(
+      function (cfg) {
+        try {
+          const cStr = Object.entries(this.jar)
+            .map(function ([k, v]) {
+              return `${k}=${v}`;
+            })
+            .join("; ");
+          if (cStr) cfg.headers.Cookie = cStr;
+          return cfg;
+        } catch (err) {
+          return cfg;
         }
-        return res;
-      } catch (err) {
-        return res;
-      }
-    });
+      }.bind(this)
+    );
+    this.cli.interceptors.response.use(
+      function (res) {
+        try {
+          const raw = res.headers?.["set-cookie"];
+          if (raw) {
+            (Array.isArray(raw) ? raw : [raw]).forEach(
+              function (c) {
+                const [pair] = (c || "").split(";");
+                const [k, ...v] = (pair || "").split("=");
+                if (k) this.jar[k.trim()] = v.join("=").trim();
+              }.bind(this)
+            );
+          }
+          return res;
+        } catch (err) {
+          return res;
+        }
+      }.bind(this)
+    );
     this.jar["EmailId"] = this.email;
     this.jar["batch"] = "N";
     this.jar["purchaseoption"] = "0";
@@ -41,7 +49,9 @@ class Html5ToVideo {
   }
   async sleep(ms = 3e3) {
     try {
-      return await new Promise((r) => setTimeout(r, ms));
+      return await new Promise(function (r) {
+        return setTimeout(r, ms);
+      });
     } catch (err) {
       console.error("[ERROR:sleep]", err?.message || err);
     }
@@ -156,7 +166,7 @@ class Html5ToVideo {
       };
       finalPayload.tokenid = finalPayload.tokenid || tok;
       finalPayload.duration = finalPayload.duration || dur;
-      Object.entries(finalPayload).forEach(([k, v]) => {
+      Object.entries(finalPayload).forEach(function ([k, v]) {
         if (v !== undefined && v !== null) {
           fd.append(k, String(v));
         }

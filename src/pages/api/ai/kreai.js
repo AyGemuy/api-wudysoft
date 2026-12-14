@@ -13,25 +13,31 @@ class KreaiClient {
         list: "/kreaiand/image/task/commonTaskList",
         cancel: "/kreaiand/image/task/cancel",
         del: "/kreaiand/image/task/del",
-        tid: (d) => d?.gptTaskId || d?.id,
+        tid(d) {
+          return d?.gptTaskId || d?.id;
+        },
         ok: this.LIST_OK,
         fail: this.LIST_FAIL,
-        res: (d) => d?.finalUrl || d?.gptResult || d?.result || null,
-        build: ({ title, type, images, prompt, params, aspectRatio, rewardNonce }) => ({
-          title: title || "AI Generate",
-          type: type ?? 78,
-          images: images?.length ? images : undefined,
-          params: {
-            prompt: prompt || "",
-            ...(aspectRatio
-              ? {
-                  aspectRatio: aspectRatio,
-                }
-              : {}),
-            ...(params || {}),
-          },
-          rewardNonce: rewardNonce || undefined,
-        }),
+        res(d) {
+          return d?.finalUrl || d?.gptResult || d?.result || null;
+        },
+        build({ title, type, images, prompt, params, aspectRatio, rewardNonce }) {
+          return {
+            title: title || "AI Generate",
+            type: type ?? 78,
+            images: images?.length ? images : undefined,
+            params: {
+              prompt: prompt || "",
+              ...(aspectRatio
+                ? {
+                    aspectRatio: aspectRatio,
+                  }
+                : {}),
+              ...(params || {}),
+            },
+            rewardNonce: rewardNonce || undefined,
+          };
+        },
       },
       luma: {
         sub: "/kreaiand/video/ai/submit",
@@ -40,17 +46,23 @@ class KreaiClient {
         list: "/kreaiand/video/gen/commonTaskList",
         cancel: "/kreaiand/video/ai/cancel",
         del: "/kreaiand/video/ai/del",
-        tid: (d) => d?.generateId || d?.id,
+        tid(d) {
+          return d?.generateId || d?.id;
+        },
         ok: this.LIST_OK,
         fail: this.LIST_FAIL,
-        res: (d) => d?.finalUrl || d?.result || null,
-        build: ({ prompt, source, sourceInfo, title, rewardNonce }) => ({
-          prompt: prompt || "",
-          source: source || undefined,
-          sourceInfo: sourceInfo || undefined,
-          title: title || "Luma Video",
-          rewardNonce: rewardNonce || undefined,
-        }),
+        res(d) {
+          return d?.finalUrl || d?.result || null;
+        },
+        build({ prompt, source, sourceInfo, title, rewardNonce }) {
+          return {
+            prompt: prompt || "",
+            source: source || undefined,
+            sourceInfo: sourceInfo || undefined,
+            title: title || "Luma Video",
+            rewardNonce: rewardNonce || undefined,
+          };
+        },
       },
       pika: {
         sub: "/kreaiand/video/gen/submit",
@@ -58,19 +70,25 @@ class KreaiClient {
         list: "/kreaiand/video/gen/commonTaskList",
         cancel: "/kreaiand/video/gen/cancelTask",
         del: "/kreaiand/video/gen/delTask",
-        tid: (d) => d?.generateId || d?.id,
+        tid(d) {
+          return d?.generateId || d?.id;
+        },
         ok: this.LIST_OK,
         fail: this.LIST_FAIL,
-        res: (d) => d?.finalUrl || d?.result || null,
-        build: ({ prompt, pikaEffect, source, sourceInfo, type, title, rewardNonce }) => ({
-          promptText: prompt || "",
-          pikaEffect: pikaEffect || undefined,
-          source: source || undefined,
-          sourceInfo: sourceInfo || undefined,
-          type: type || undefined,
-          title: title || "Pika Video",
-          rewardNonce: rewardNonce || undefined,
-        }),
+        res(d) {
+          return d?.finalUrl || d?.result || null;
+        },
+        build({ prompt, pikaEffect, source, sourceInfo, type, title, rewardNonce }) {
+          return {
+            promptText: prompt || "",
+            pikaEffect: pikaEffect || undefined,
+            source: source || undefined,
+            sourceInfo: sourceInfo || undefined,
+            type: type || undefined,
+            title: title || "Pika Video",
+            rewardNonce: rewardNonce || undefined,
+          };
+        },
       },
     };
     this.token = "";
@@ -139,10 +157,12 @@ class KreaiClient {
           accesstoken: "",
         },
       });
-      instance.interceptors.request.use((cfg) => {
-        cfg.headers.accesstoken = this.token || "";
-        return cfg;
-      });
+      instance.interceptors.request.use(
+        function (cfg) {
+          cfg.headers.accesstoken = this.token || "";
+          return cfg;
+        }.bind(this)
+      );
       return instance;
     } catch (e) {
       console.error("[makeHttp]", e.message);
@@ -371,7 +391,13 @@ class KreaiClient {
         all.push(...batch);
         console.log("[listAll] fetched:", all.length);
         if (batch.length < size) break;
-        const ids = batch.map((t) => this.toLong(t?.id)).filter(Boolean);
+        const ids = batch
+          .map(
+            function (t) {
+              return this.toLong(t?.id);
+            }.bind(this)
+          )
+          .filter(Boolean);
         maxId = ids.length ? Math.min(...ids) : null;
         if (!maxId) break;
       }
@@ -392,7 +418,11 @@ class KreaiClient {
       } catch (e) {
         throw new Error("first page fetch failed: " + e.message);
       }
-      const found = first.find((t) => this.toLong(t?.id) === target);
+      const found = first.find(
+        function (t) {
+          return this.toLong(t?.id) === target;
+        }.bind(this)
+      );
       if (found) return found;
       console.log("[findTask] not in first page, scanning all...");
       let all;
@@ -401,7 +431,13 @@ class KreaiClient {
       } catch (e) {
         throw new Error("full scan failed: " + e.message);
       }
-      return all.find((t) => this.toLong(t?.id) === target) || null;
+      return (
+        all.find(
+          function (t) {
+            return this.toLong(t?.id) === target;
+          }.bind(this)
+        ) || null
+      );
     } catch (e) {
       console.error("[findTask]", e.message);
       throw new Error("[findTask] " + e.message);

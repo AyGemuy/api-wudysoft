@@ -1,5 +1,5 @@
 import axios from "axios";
-import { Blob, FormData } from "@/utils/form";
+import { Blob, FormData } from "@/utils/helper/formdata";
 class LinangData {
   constructor(params = {}) {
     this.cookieJar = new Map();
@@ -24,54 +24,58 @@ class LinangData {
       baseURL: params.baseURL || "https://linangdata.com",
     });
     this.client.interceptors.request.use(
-      (config) => {
+      function (config) {
         if (this.cookieJar.size > 0) {
           const cookieString = Array.from(this.cookieJar.values()).join("; ");
           config.headers.Cookie = cookieString;
         }
         return config;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         console.error("[REQUEST INTERCEPTOR ERROR]", error);
         return Promise.reject(error);
       }
     );
     this.client.interceptors.response.use(
-      (response) => {
+      function (response) {
         const setCookieHeader = response.headers["set-cookie"];
         if (setCookieHeader) {
-          setCookieHeader.forEach((cookieString) => {
-            const [nameValuePair] = cookieString.split(";")[0].split("=");
-            const name = nameValuePair.trim();
-            const value = cookieString
-              .split(";")[0]
-              .substring(name.length + 1)
-              .trim();
-            if (name) {
-              this.cookieJar.set(name, `${name}=${value}`);
-            }
-          });
+          setCookieHeader.forEach(
+            function (cookieString) {
+              const [nameValuePair] = cookieString.split(";")[0].split("=");
+              const name = nameValuePair.trim();
+              const value = cookieString
+                .split(";")[0]
+                .substring(name.length + 1)
+                .trim();
+              if (name) {
+                this.cookieJar.set(name, `${name}=${value}`);
+              }
+            }.bind(this)
+          );
         }
         return response;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         console.error("[RESPONSE INTERCEPTOR ERROR]", error.message);
         if (error.response && error.response.headers && error.response.headers["set-cookie"]) {
           const setCookieHeader = error.response.headers["set-cookie"];
-          setCookieHeader.forEach((cookieString) => {
-            const [nameValuePair] = cookieString.split(";")[0].split("=");
-            const name = nameValuePair.trim();
-            const value = cookieString
-              .split(";")[0]
-              .substring(name.length + 1)
-              .trim();
-            if (name) {
-              this.cookieJar.set(name, `${name}=${value}`);
-            }
-          });
+          setCookieHeader.forEach(
+            function (cookieString) {
+              const [nameValuePair] = cookieString.split(";")[0].split("=");
+              const name = nameValuePair.trim();
+              const value = cookieString
+                .split(";")[0]
+                .substring(name.length + 1)
+                .trim();
+              if (name) {
+                this.cookieJar.set(name, `${name}=${value}`);
+              }
+            }.bind(this)
+          );
         }
         return Promise.reject(error);
-      }
+      }.bind(this)
     );
   }
   async setFormData(formData = {}) {
@@ -176,8 +180,10 @@ class LinangData {
       const result =
         response.data
           .split("\n")
-          .filter((v) => v.startsWith("{"))
-          .map((v) => {
+          .filter(function (v) {
+            return v.startsWith("{");
+          })
+          .map(function (v) {
             try {
               const parsed = JSON.parse(v);
               return parsed?.message?.content || "";

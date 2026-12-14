@@ -10,14 +10,16 @@ class VideoDownloader {
       Referer: this.referer,
     };
   }
-  async getServerListAndFreeService() {
+  async getSrvListAndFreeSvc() {
     try {
       const { data } = await axios.get(this.referer, {
         headers: this.headers,
       });
       const $ = cheerio.load(data);
       const scriptContent = $("script")
-        .map((_, el) => $(el).html())
+        .map(function (_, el) {
+          return $(el).html();
+        })
         .get()
         .join("\n");
       let serverList = scriptContent.includes("var serverlist = [")
@@ -25,11 +27,17 @@ class VideoDownloader {
             .split("var serverlist = [")[1]
             .split("];")[0]
             .split(",")
-            .map((s) => s.replace(/['"\s]/g, "").trim())
-            .filter((s) => s)
+            .map(function (s) {
+              return s.replace(/['"\s]/g, "").trim();
+            })
+            .filter(function (s) {
+              return s;
+            })
         : [];
       const selectServers = $("#server option[value]")
-        .map((_, el) => $(el).attr("value"))
+        .map(function (_, el) {
+          return $(el).attr("value");
+        })
         .get();
       serverList = [...new Set([...serverList, ...selectServers])].filter(Boolean);
       let freeService = scriptContent.includes("var freeservice=")
@@ -49,8 +57,15 @@ class VideoDownloader {
       return null;
     }
   }
-  decryptFreeservice(encoded) {
-    return Buffer.from([...encoded].filter((_, i) => i % 3 === 1).join(""), "base64").toString("utf-8");
+  decFreeservice(encoded) {
+    return Buffer.from(
+      [...encoded]
+        .filter(function (_, i) {
+          return i % 3 === 1;
+        })
+        .join(""),
+      "base64"
+    ).toString("utf-8");
   }
   async fetchVideo(videoUrl, host, freeservice) {
     try {
@@ -59,7 +74,7 @@ class VideoDownloader {
         params: {
           cached: "",
           lang: "ch",
-          hash: this.decryptFreeservice(freeservice),
+          hash: this.decFreeservice(freeservice),
           video: videoUrl,
         },
       });
@@ -69,7 +84,7 @@ class VideoDownloader {
     }
   }
   async getVideo(videoUrl, serverIndex = "all") {
-    const { serverList, freeService } = (await this.getServerListAndFreeService()) || {};
+    const { serverList, freeService } = (await this.getSrvListAndFreeSvc()) || {};
     if (!serverList?.length) return null;
     let selectedServers =
       serverIndex === "all"

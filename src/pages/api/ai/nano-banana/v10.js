@@ -27,22 +27,28 @@ class CakuAI {
         ...SpoofHead(),
       },
     });
-    this.api.interceptors.request.use((config) => {
-      if (this.cookies.length > 0) {
-        config.headers["cookie"] = this.cookies.join("; ");
-      }
-      return config;
-    });
+    this.api.interceptors.request.use(
+      function (config) {
+        if (this.cookies.length > 0) {
+          config.headers["cookie"] = this.cookies.join("; ");
+        }
+        return config;
+      }.bind(this)
+    );
     this.api.interceptors.response.use(
-      (response) => {
+      function (response) {
         const setCookie = response.headers["set-cookie"];
         if (setCookie) {
-          const newCookies = setCookie.map((c) => c.split(";")[0]);
+          const newCookies = setCookie.map(function (c) {
+            return c.split(";")[0];
+          });
           this.cookies = [...new Set([...this.cookies, ...newCookies])];
         }
         return response;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
   }
   async toBuf(source) {
@@ -76,7 +82,9 @@ class CakuAI {
     }
   }
   async wait(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   async poll(taskId) {
     let attempts = 0;

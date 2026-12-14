@@ -21,7 +21,7 @@ class HypicAPI {
         "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
     };
   }
-  async uploadToTmpFiles(buffer) {
+  async uplToTmpFiles(buffer) {
     try {
       const form = new FormData();
       form.append("file", buffer, {
@@ -62,7 +62,7 @@ class HypicAPI {
         params: params,
         responseType: "arraybuffer",
       });
-      const uploadUrl = await this.uploadToTmpFiles(response.data);
+      const uploadUrl = await this.uplToTmpFiles(response.data);
       return {
         success: true,
         url: uploadUrl,

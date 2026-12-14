@@ -1,6 +1,6 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 import https from "https";
 class TextEffect {
   constructor() {

@@ -126,7 +126,9 @@ class RiafyEnhancer {
           },
           maxContentLength: Infinity,
           maxBodyLength: Infinity,
-          validateStatus: (status) => status < 500,
+          validateStatus(status) {
+            return status < 500;
+          },
         });
         if (response.status === 200) {
           const dataStr = JSON.stringify(response.data);

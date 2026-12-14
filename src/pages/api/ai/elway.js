@@ -75,8 +75,10 @@ class ElwayBridge {
       });
       const resultText = data
         .split("\n")
-        .filter((line) => line.startsWith("data:"))
-        .map((line) => {
+        .filter(function (line) {
+          return line.startsWith("data:");
+        })
+        .map(function (line) {
           const jsonStr = line.slice(5).trim();
           if (!jsonStr || jsonStr === "[DONE]") return "";
           try {

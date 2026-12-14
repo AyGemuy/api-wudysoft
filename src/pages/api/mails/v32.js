@@ -91,7 +91,9 @@ class TenMinuteMail {
       if (email) {
         console.log(`Fetch: ${email}`);
         const { list = [] } = await this.list();
-        const msg = list.find((m) => m?.id === email);
+        const msg = list.find(function (m) {
+          return m?.id === email;
+        });
         if (!msg) {
           console.log("Not found");
           return {
@@ -115,7 +117,7 @@ class TenMinuteMail {
           state: Buffer.from(JSON.stringify(this.state)).toString("base64"),
         };
       }
-      const matches = list.filter((msg) => {
+      const matches = list.filter(function (msg) {
         const okFrom = !from || msg?.sender?.toLowerCase()?.includes(from?.toLowerCase());
         const okSubject = !subject || msg?.subject?.toLowerCase()?.includes(subject?.toLowerCase());
         return okFrom && okSubject;

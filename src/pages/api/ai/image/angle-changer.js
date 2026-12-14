@@ -112,7 +112,9 @@ class AngleChanger {
       let resultUrl = null;
       console.log("[AngleChanger] Memulai polling status...");
       for (let i = 0; i < maxAttempts; i++) {
-        await new Promise((r) => setTimeout(r, delayMs));
+        await new Promise(function (r) {
+          return setTimeout(r, delayMs);
+        });
         const checkUrl = `https://anglechanger.ai/api/check-status.php?request_id=${request_id}&image_id=${image_id}`;
         const statusRes = await this.req("get", checkUrl);
         const status = statusRes?.data?.status;

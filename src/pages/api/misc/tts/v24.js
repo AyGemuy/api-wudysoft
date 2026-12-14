@@ -7,11 +7,11 @@ class JoyPixClient {
     this.tempMailAPI = `https://${cfg.DOMAIN_URL}/api/mails/v9`;
     this.email = null;
     this.password = null;
-    this.sessionId = this.generateSessionId();
+    this.sessionId = this.genSessId();
     this.token = null;
     this.language = "en";
   }
-  generateSessionId() {
+  genSessId() {
     return "_" + Math.random().toString(36).slice(2, 11);
   }
   buildHeaders() {
@@ -48,7 +48,7 @@ class JoyPixClient {
       throw error;
     }
   }
-  async sendVerificationCode() {
+  async sendVerifCode() {
     try {
       if (!this.email) await this.createEmail();
       const response = await axios.post(
@@ -66,7 +66,7 @@ class JoyPixClient {
       throw error;
     }
   }
-  async pollVerificationCode(maxAttempts = 60, interval = 3e3) {
+  async pollVerifCode(maxAttempts = 60, interval = 3e3) {
     try {
       for (let i = 1; i <= maxAttempts; i++) {
         try {
@@ -81,9 +81,13 @@ class JoyPixClient {
               return codeMatch[0];
             }
           }
-          await new Promise((r) => setTimeout(r, interval));
+          await new Promise(function (r) {
+            return setTimeout(r, interval);
+          });
         } catch (err) {
-          await new Promise((r) => setTimeout(r, interval));
+          await new Promise(function (r) {
+            return setTimeout(r, interval);
+          });
         }
       }
       throw new Error("Verification code not found");
@@ -95,8 +99,8 @@ class JoyPixClient {
     try {
       if (!this.email) await this.createEmail();
       this.password = password || `Pass${Math.floor(Math.random() * 1e4)}${Math.floor(Math.random() * 1e4)}`;
-      await this.sendVerificationCode();
-      const verificationCode = await this.pollVerificationCode();
+      await this.sendVerifCode();
+      const verificationCode = await this.pollVerifCode();
       const response = await axios.post(
         `${this.baseURL}/v1/user/register`,
         {

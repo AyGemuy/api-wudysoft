@@ -29,7 +29,7 @@ class LucaBestUpscaling {
     try {
       if (Buffer.isBuffer(imageInput)) {
         buffer = imageInput;
-        mime = this.detectMimeFromBuffer(buffer) || "image/png";
+        mime = this.detectMimeFromBuf(buffer) || "image/png";
         filename = `upload.${mime.split("/")[1] || "png"}`;
       } else if (typeof imageInput === "string") {
         if (imageInput.startsWith("http")) {
@@ -51,7 +51,7 @@ class LucaBestUpscaling {
         } else if (/^[A-Za-z0-9+/=]+$/.test(imageInput.trim()) && imageInput.length > 50) {
           console.log(`[UPSCALING] Processing raw base64 string`);
           buffer = Buffer.from(imageInput.trim(), "base64");
-          mime = this.detectMimeFromBuffer(buffer) || "image/png";
+          mime = this.detectMimeFromBuf(buffer) || "image/png";
           filename = `upload.${mime.split("/")[1] || "png"}`;
         } else {
           throw new Error("imageUrl must be a valid URL, data URL, or base64 string");
@@ -71,7 +71,7 @@ class LucaBestUpscaling {
         },
       });
       console.log(`[UPSCALING] Uploaded: ${res.data[0]}`);
-      await this.waitUploadProgress();
+      await this.waitUplProgress();
       return {
         path: res.data[0],
         mime: mime,
@@ -81,7 +81,7 @@ class LucaBestUpscaling {
       throw err;
     }
   }
-  detectMimeFromBuffer(buffer) {
+  detectMimeFromBuf(buffer) {
     const header = buffer.slice(0, 4).toString("hex").toLowerCase();
     if (header.startsWith("ffd8ffe")) return "image/jpeg";
     if (header.startsWith("89504e47")) return "image/png";
@@ -89,25 +89,27 @@ class LucaBestUpscaling {
     if (header.startsWith("52494646")) return "image/webp";
     return null;
   }
-  waitUploadProgress() {
-    return new Promise((resolve, reject) => {
-      const es = new EventSource(`${this.baseURL}/upload_progress?upload_id=${this.uploadId}`, {
-        headers: this.headers,
-      });
-      es.onmessage = (e) => {
-        if (e.data && e.data !== "[DONE]") {
-          const data = JSON.parse(e.data);
-          if (data.msg === "done") {
-            es.close();
-            resolve();
+  waitUplProgress() {
+    return new Promise(
+      function (resolve, reject) {
+        const es = new EventSource(`${this.baseURL}/upload_progress?upload_id=${this.uploadId}`, {
+          headers: this.headers,
+        });
+        es.onmessage = function (e) {
+          if (e.data && e.data !== "[DONE]") {
+            const data = JSON.parse(e.data);
+            if (data.msg === "done") {
+              es.close();
+              resolve();
+            }
           }
-        }
-      };
-      es.onerror = (err) => {
-        es.close();
-        reject(err);
-      };
-    });
+        };
+        es.onerror = function (err) {
+          es.close();
+          reject(err);
+        };
+      }.bind(this)
+    );
   }
   async generate({ imageUrl, model }) {
     if (!imageUrl) throw new Error("imageUrl is required");
@@ -136,37 +138,39 @@ class LucaBestUpscaling {
     return await this.autoPoll();
   }
   autoPoll() {
-    return new Promise((resolve, reject) => {
-      console.log("[UPSCALING] Polling result...");
-      const es = new EventSource(`${this.baseURL}/queue/data?session_hash=${this.sessionHash}`, {
-        headers: this.headers,
-      });
-      es.onmessage = (e) => {
-        if (!e.data || e.data === "[DONE]") return;
-        let data;
-        try {
-          data = JSON.parse(e.data);
-        } catch {
-          return;
-        }
-        console.log(`[UPSCALING] ${data.msg}`);
-        if (data.msg === "process_completed" && data.output) {
+    return new Promise(
+      function (resolve, reject) {
+        console.log("[UPSCALING] Polling result...");
+        const es = new EventSource(`${this.baseURL}/queue/data?session_hash=${this.sessionHash}`, {
+          headers: this.headers,
+        });
+        es.onmessage = function (e) {
+          if (!e.data || e.data === "[DONE]") return;
+          let data;
+          try {
+            data = JSON.parse(e.data);
+          } catch {
+            return;
+          }
+          console.log(`[UPSCALING] ${data.msg}`);
+          if (data.msg === "process_completed" && data.output) {
+            es.close();
+            resolve(data.output);
+          } else if (data.msg === "process_failed") {
+            es.close();
+            reject(new Error("Upscaling process failed on the server."));
+          }
+        };
+        es.onerror = function () {
           es.close();
-          resolve(data.output);
-        } else if (data.msg === "process_failed") {
+          reject(new Error("Polling failed or connection lost"));
+        };
+        setTimeout(function () {
           es.close();
-          reject(new Error("Upscaling process failed on the server."));
-        }
-      };
-      es.onerror = () => {
-        es.close();
-        reject(new Error("Polling failed or connection lost"));
-      };
-      setTimeout(() => {
-        es.close();
-        reject(new Error("Upscaling process timeout (90s)"));
-      }, 9e4);
-    });
+          reject(new Error("Upscaling process timeout (90s)"));
+        }, 9e4);
+      }.bind(this)
+    );
   }
 }
 export default {

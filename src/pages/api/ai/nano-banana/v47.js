@@ -137,7 +137,9 @@ class NanoBanana {
     console.log(`[${new Date().toLocaleTimeString()}] [${type}] ${msg}`);
   }
   async sleep(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
   generatePKCE() {
     const verifier = crypto.randomBytes(32).toString("base64url");

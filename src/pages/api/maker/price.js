@@ -1,20 +1,18 @@
-import { runPlaywrightCode } from "@/utils/http";
+import { runPw } from "@/utils/helper/browser";
 
 function escapeHTML(str) {
-  return str.replace(
-    /[&<>"']/g,
-    (char) =>
-      ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;",
-      })[char]
-  );
+  return str.replace(/[&<>"']/g, function (char) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;",
+    }[char];
+  });
 }
 
-const priceMaker = async (a, b, c, d) => {
+async function priceMaker(a, b, c, d) {
   const desc = escapeHTML(text);
   const code = `const { chromium } = require('playwright');
 
@@ -160,9 +158,9 @@ async function price(a, b, c, d) {
 }
 
 price('${a}', '${b}', '${c}', '${d}').then(a => console.log(a));`;
-  const { output } = await runPlaywrightCode(code.trim());
+  const { output } = await runPw(code.trim());
   return output;
-};
+}
 export default {
   name: "price",
   aliases: [],

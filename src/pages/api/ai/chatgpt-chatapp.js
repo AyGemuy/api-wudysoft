@@ -90,13 +90,13 @@ class ChatAPI {
           referer: this.siteURL,
         },
       });
-      return res.headers["content-type"]?.includes("text/event-stream") ? this.parseChatResponse(res.data) : res.data;
+      return res.headers["content-type"]?.includes("text/event-stream") ? this.prsChatResp(res.data) : res.data;
     } catch (error) {
       console.error("Send message failed:", error.message);
       throw error;
     }
   }
-  parseChatResponse(responseData) {
+  prsChatResp(responseData) {
     return responseData
       .split("\n")
       .filter(function (line) {
@@ -170,7 +170,7 @@ class ChatAPI {
           referer: this.siteURL,
         },
       });
-      return res.headers["content-type"]?.includes("text/event-stream") ? this.parseChatResponse(res.data) : res.data;
+      return res.headers["content-type"]?.includes("text/event-stream") ? this.prsChatResp(res.data) : res.data;
     } catch (error) {
       console.error("Chat method failed:", error.message);
       throw error;

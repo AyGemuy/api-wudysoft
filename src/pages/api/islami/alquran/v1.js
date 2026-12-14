@@ -43,11 +43,13 @@ export default {
         return res.status(200).json(ayahData);
       } else if (surah) {
         const surahData = await getSurahData(surah, edition);
-        const additionalData = surahData.data.ayahs.map((ayah) => ({
-          ayahNumber: ayah.numberInSurah,
-          imageUrl: getImageUrl(surah, ayah.numberInSurah),
-          audioUrl: getAudioUrl(edition, ayah.number),
-        }));
+        const additionalData = surahData.data.ayahs.map(function (ayah) {
+          return {
+            ayahNumber: ayah.numberInSurah,
+            imageUrl: getImageUrl(surah, ayah.numberInSurah),
+            audioUrl: getAudioUrl(edition, ayah.number),
+          };
+        });
         return res.status(200).json({
           ...surahData,
           additionalData: additionalData,

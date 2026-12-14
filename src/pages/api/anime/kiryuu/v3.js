@@ -28,7 +28,7 @@ class KiryuuScraper {
   }
   getMetaTags($) {
     const meta = {};
-    $("meta").each((_, el) => {
+    $("meta").each(function (_, el) {
       const name = $(el).attr("name") || $(el).attr("property") || $(el).attr("itemprop");
       const content = $(el).attr("content");
       if (name && content) {
@@ -68,18 +68,20 @@ class KiryuuScraper {
       if (res.headers["set-cookie"]) {
         const cookie_map = new Map();
         if (this.cookies) {
-          this.cookies.split(";").forEach((c) => {
+          this.cookies.split(";").forEach(function (c) {
             const [k, v] = c.split("=");
             if (k && v) cookie_map.set(k.trim(), v.trim());
           });
         }
-        res.headers["set-cookie"].forEach((c) => {
+        res.headers["set-cookie"].forEach(function (c) {
           const pair = c.split(";")[0];
           const [k, v] = pair.split("=");
           if (k && v) cookie_map.set(k.trim(), v.trim());
         });
         this.cookies = Array.from(cookie_map.entries())
-          .map(([k, v]) => `${k}=${v}`)
+          .map(function ([k, v]) {
+            return `${k}=${v}`;
+          })
           .join("; ");
       }
       return res.data;
@@ -107,228 +109,268 @@ class KiryuuScraper {
       const html = await this.req(this.baseUrl, rest);
       const $ = cheerio.load(html);
       const slider = $(".hero-slider .swiper-slide")
-        .map((_, el) => {
-          const a = $(el).find("a.swiper-slide-transform");
-          const url = a.attr("href") || "";
-          const slug = this.getSlug(url);
-          const title = a.find("h2").text().trim() || "";
-          const cover = a.find("img").attr("src") || "";
-          const type = $(el).find(".bg-gray-800").text().trim() || "";
-          const hot_badge =
-            a
-              .find(".w-max")
-              .text()
-              .replace(/[\r\n\t]+/g, " ")
-              .trim() || "";
-          const genres = a
-            .find("span.text-xs")
-            .map((_, gen) => $(gen).text().trim())
-            .get();
-          return {
-            title: title || null,
-            url: url,
-            slug: slug,
-            cover: cover || null,
-            type: type || null,
-            hot_badge: hot_badge || null,
-            genres: genres.length ? genres : null,
-          };
-        })
+        .map(
+          function (_, el) {
+            const a = $(el).find("a.swiper-slide-transform");
+            const url = a.attr("href") || "";
+            const slug = this.getSlug(url);
+            const title = a.find("h2").text().trim() || "";
+            const cover = a.find("img").attr("src") || "";
+            const type = $(el).find(".bg-gray-800").text().trim() || "";
+            const hot_badge =
+              a
+                .find(".w-max")
+                .text()
+                .replace(/[\r\n\t]+/g, " ")
+                .trim() || "";
+            const genres = a
+              .find("span.text-xs")
+              .map(function (_, gen) {
+                return $(gen).text().trim();
+              })
+              .get();
+            return {
+              title: title || null,
+              url: url,
+              slug: slug,
+              cover: cover || null,
+              type: type || null,
+              hot_badge: hot_badge || null,
+              genres: genres.length ? genres : null,
+            };
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.url);
+        .filter(function (item) {
+          return item.url;
+        });
       const announcements = $(".announcement-slider .swiper-slide")
-        .map((_, el) => {
-          const a = $(el).find("a");
-          const url = a.attr("href") || "";
-          const slug = this.getSlug(url);
-          const cover = a.find("img").attr("src") || "";
-          const title =
-            a
-              .find(".text-white")
-              .text()
-              .replace(/[\r\n\t]+/g, " ")
-              .trim() || "";
-          const date = a.find(".text-gray-400").text().trim() || "";
-          return {
-            title: title,
-            url: url,
-            slug: slug,
-            cover: cover,
-            date: date,
-          };
-        })
+        .map(
+          function (_, el) {
+            const a = $(el).find("a");
+            const url = a.attr("href") || "";
+            const slug = this.getSlug(url);
+            const cover = a.find("img").attr("src") || "";
+            const title =
+              a
+                .find(".text-white")
+                .text()
+                .replace(/[\r\n\t]+/g, " ")
+                .trim() || "";
+            const date = a.find(".text-gray-400").text().trim() || "";
+            return {
+              title: title,
+              url: url,
+              slug: slug,
+              cover: cover,
+              date: date,
+            };
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.url);
+        .filter(function (item) {
+          return item.url;
+        });
       const popular_today = $(".trending-slider .swiper-slide")
-        .map((_, el) => {
-          const a = $(el).find("a");
-          const url = a.attr("href") || "";
-          const slug = this.getSlug(url);
-          const cover = a.find(".cover-image").attr("src") || "";
-          const title = a.find("h4").text().trim() || "";
-          const type = a.find("img[alt]").first().attr("alt") || "";
-          const rating = a.find(".text-sm p").text().trim() || "";
-          return {
-            title: title,
-            url: url,
-            slug: slug,
-            cover: cover,
-            type: type,
-            rating: rating,
-          };
-        })
+        .map(
+          function (_, el) {
+            const a = $(el).find("a");
+            const url = a.attr("href") || "";
+            const slug = this.getSlug(url);
+            const cover = a.find(".cover-image").attr("src") || "";
+            const title = a.find("h4").text().trim() || "";
+            const type = a.find("img[alt]").first().attr("alt") || "";
+            const rating = a.find(".text-sm p").text().trim() || "";
+            return {
+              title: title,
+              url: url,
+              slug: slug,
+              cover: cover,
+              type: type,
+              rating: rating,
+            };
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.url);
+        .filter(function (item) {
+          return item.url;
+        });
       const project_updates = $("#project-list > div")
-        .map((_, el) => {
-          const visible_card = $(el).find(".group-data-\\[direction\\=horizontal\\]\\:hidden");
-          const horizontal_card = $(el).find(".group-data-\\[direction\\=horizontal\\]\\:block");
-          const url = visible_card.find("a").attr("href") || horizontal_card.find("a").attr("href") || "";
-          const slug = this.getSlug(url);
-          const title =
-            visible_card.find("h1").text().trim() || horizontal_card.find("a.font-medium").text().trim() || "";
-          const cover =
-            visible_card.find("img.wp-post-image").attr("src") || horizontal_card.find("img").attr("src") || "";
-          const rating = visible_card.find(".numscore").text().trim() || null;
-          const status = visible_card.find(".numscore").parent().next().text().trim() || null;
-          const type = visible_card.find("span.absolute img").attr("alt") || null;
-          const chapters = $(el)
-            .find("a.link-self, a.link-first-div")
-            .map((_, ch) => {
-              const chapter_url = $(ch).attr("href") || "";
-              const chapter_slug = this.getSlug(chapter_url);
-              const chapter_title = $(ch).find("p, .inline-block").first().text().trim() || "";
-              const uploaded_at = $(ch).find("time").text().trim() || "";
-              return {
-                chapter_title: chapter_title,
-                chapter_url: chapter_url,
-                chapter_slug: chapter_slug,
-                uploaded_at: uploaded_at,
-              };
-            })
-            .get();
-          return {
-            title: title,
-            url: url,
-            slug: slug,
-            cover: cover,
-            rating: rating,
-            status: status,
-            type: type,
-            chapters: chapters,
-          };
-        })
+        .map(
+          function (_, el) {
+            const visible_card = $(el).find(".group-data-\\[direction\\=horizontal\\]\\:hidden");
+            const horizontal_card = $(el).find(".group-data-\\[direction\\=horizontal\\]\\:block");
+            const url = visible_card.find("a").attr("href") || horizontal_card.find("a").attr("href") || "";
+            const slug = this.getSlug(url);
+            const title =
+              visible_card.find("h1").text().trim() || horizontal_card.find("a.font-medium").text().trim() || "";
+            const cover =
+              visible_card.find("img.wp-post-image").attr("src") || horizontal_card.find("img").attr("src") || "";
+            const rating = visible_card.find(".numscore").text().trim() || null;
+            const status = visible_card.find(".numscore").parent().next().text().trim() || null;
+            const type = visible_card.find("span.absolute img").attr("alt") || null;
+            const chapters = $(el)
+              .find("a.link-self, a.link-first-div")
+              .map(
+                function (_, ch) {
+                  const chapter_url = $(ch).attr("href") || "";
+                  const chapter_slug = this.getSlug(chapter_url);
+                  const chapter_title = $(ch).find("p, .inline-block").first().text().trim() || "";
+                  const uploaded_at = $(ch).find("time").text().trim() || "";
+                  return {
+                    chapter_title: chapter_title,
+                    chapter_url: chapter_url,
+                    chapter_slug: chapter_slug,
+                    uploaded_at: uploaded_at,
+                  };
+                }.bind(this)
+              )
+              .get();
+            return {
+              title: title,
+              url: url,
+              slug: slug,
+              cover: cover,
+              rating: rating,
+              status: status,
+              type: type,
+              chapters: chapters,
+            };
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.title && item.url);
+        .filter(function (item) {
+          return item.title && item.url;
+        });
       const latest_updates = $("#latest-list > div")
-        .map((_, el) => {
-          const visible_card = $(el).find(".group-data-\\[direction\\=horizontal\\]\\:hidden");
-          const horizontal_card = $(el).find(".group-data-\\[direction\\=horizontal\\]\\:block");
-          const url = visible_card.find("a").attr("href") || horizontal_card.find("a").attr("href") || "";
-          const slug = this.getSlug(url);
-          const title =
-            visible_card.find("h1").text().trim() || horizontal_card.find("a.font-medium").text().trim() || "";
-          const cover =
-            visible_card.find("img.wp-post-image").attr("src") || horizontal_card.find("img").attr("src") || "";
-          const rating = visible_card.find(".numscore").text().trim() || null;
-          const status = visible_card.find(".numscore").parent().next().text().trim() || null;
-          const type = visible_card.find("span.absolute img").attr("alt") || null;
-          const chapters = $(el)
-            .find("a.link-self, a.link-first-div")
-            .map((_, ch) => {
-              const chapter_url = $(ch).attr("href") || "";
-              const chapter_slug = this.getSlug(chapter_url);
-              const chapter_title = $(ch).find("p, .inline-block").first().text().trim() || "";
-              const uploaded_at = $(ch).find("time").text().trim() || "";
-              return {
-                chapter_title: chapter_title,
-                chapter_url: chapter_url,
-                chapter_slug: chapter_slug,
-                uploaded_at: uploaded_at,
-              };
-            })
-            .get();
-          return {
-            title: title,
-            url: url,
-            slug: slug,
-            cover: cover,
-            rating: rating,
-            status: status,
-            type: type,
-            chapters: chapters,
-          };
-        })
+        .map(
+          function (_, el) {
+            const visible_card = $(el).find(".group-data-\\[direction\\=horizontal\\]\\:hidden");
+            const horizontal_card = $(el).find(".group-data-\\[direction\\=horizontal\\]\\:block");
+            const url = visible_card.find("a").attr("href") || horizontal_card.find("a").attr("href") || "";
+            const slug = this.getSlug(url);
+            const title =
+              visible_card.find("h1").text().trim() || horizontal_card.find("a.font-medium").text().trim() || "";
+            const cover =
+              visible_card.find("img.wp-post-image").attr("src") || horizontal_card.find("img").attr("src") || "";
+            const rating = visible_card.find(".numscore").text().trim() || null;
+            const status = visible_card.find(".numscore").parent().next().text().trim() || null;
+            const type = visible_card.find("span.absolute img").attr("alt") || null;
+            const chapters = $(el)
+              .find("a.link-self, a.link-first-div")
+              .map(
+                function (_, ch) {
+                  const chapter_url = $(ch).attr("href") || "";
+                  const chapter_slug = this.getSlug(chapter_url);
+                  const chapter_title = $(ch).find("p, .inline-block").first().text().trim() || "";
+                  const uploaded_at = $(ch).find("time").text().trim() || "";
+                  return {
+                    chapter_title: chapter_title,
+                    chapter_url: chapter_url,
+                    chapter_slug: chapter_slug,
+                    uploaded_at: uploaded_at,
+                  };
+                }.bind(this)
+              )
+              .get();
+            return {
+              title: title,
+              url: url,
+              slug: slug,
+              cover: cover,
+              rating: rating,
+              status: status,
+              type: type,
+              chapters: chapters,
+            };
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.title && item.url);
+        .filter(function (item) {
+          return item.title && item.url;
+        });
       const latest_novel_updates = $("#latest-novel-list .grid, #latest-novel-list > div")
-        .map((_, el) => {
-          const url = $(el).find("a").first().attr("href") || "";
-          const slug = this.getSlug(url);
-          const cover = $(el).find("img").attr("src") || "";
-          const title = $(el).find("a[title]").first().text().trim() || "";
-          const chapter_title = $(el).find('a[href*="/chapter-"]').text().trim() || "";
-          const chapter_url = $(el).find('a[href*="/chapter-"]').attr("href") || "";
-          const chapter_slug = this.getSlug(chapter_url);
-          const publisher = $(el).find(".text-text span").text().trim() || "";
-          const uploaded_at = $(el).find(".text-gray-400 span").text().trim() || "";
-          return {
-            title: title,
-            url: url,
-            slug: slug,
-            cover: cover,
-            chapter_title: chapter_title,
-            chapter_url: chapter_url,
-            chapter_slug: chapter_slug,
-            publisher: publisher,
-            uploaded_at: uploaded_at,
-          };
-        })
+        .map(
+          function (_, el) {
+            const url = $(el).find("a").first().attr("href") || "";
+            const slug = this.getSlug(url);
+            const cover = $(el).find("img").attr("src") || "";
+            const title = $(el).find("a[title]").first().text().trim() || "";
+            const chapter_title = $(el).find('a[href*="/chapter-"]').text().trim() || "";
+            const chapter_url = $(el).find('a[href*="/chapter-"]').attr("href") || "";
+            const chapter_slug = this.getSlug(chapter_url);
+            const publisher = $(el).find(".text-text span").text().trim() || "";
+            const uploaded_at = $(el).find(".text-gray-400 span").text().trim() || "";
+            return {
+              title: title,
+              url: url,
+              slug: slug,
+              cover: cover,
+              chapter_title: chapter_title,
+              chapter_url: chapter_url,
+              chapter_slug: chapter_slug,
+              publisher: publisher,
+              uploaded_at: uploaded_at,
+            };
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.title);
+        .filter(function (item) {
+          return item.title;
+        });
       const popular_serials = $('ul[data-trending-chart="daily"] li')
-        .map((_, el) => {
-          const a = $(el).find("a");
-          const url = a.attr("href") || "";
-          const slug = this.getSlug(url);
-          const cover = a.find("img").attr("src") || "";
-          const rank =
-            a.find("span[data-medal]").attr("data-medal") ||
-            a.find("span.rounded-xl").text().replace("#", "").trim() ||
-            "";
-          const title = a.find("h3").text().trim() || "";
-          return {
-            rank: rank,
-            title: title,
-            url: url,
-            slug: slug,
-            cover: cover,
-          };
-        })
+        .map(
+          function (_, el) {
+            const a = $(el).find("a");
+            const url = a.attr("href") || "";
+            const slug = this.getSlug(url);
+            const cover = a.find("img").attr("src") || "";
+            const rank =
+              a.find("span[data-medal]").attr("data-medal") ||
+              a.find("span.rounded-xl").text().replace("#", "").trim() ||
+              "";
+            const title = a.find("h3").text().trim() || "";
+            return {
+              rank: rank,
+              title: title,
+              url: url,
+              slug: slug,
+              cover: cover,
+            };
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.url);
+        .filter(function (item) {
+          return item.url;
+        });
       const top_series = $(".mx-0.py-3 a.group")
-        .map((_, el) => {
-          const url = $(el).attr("href") || "";
-          const slug = this.getSlug(url);
-          const cover = $(el).find("img").attr("src") || "";
-          const rank = $(el).find(".index-name").text().trim() || "";
-          const title = $(el).find(".font-bold").text().trim() || "";
-          const genres = $(el)
-            .find("span")
-            .map((_, gen) => $(gen).text().trim())
-            .get();
-          return {
-            rank: rank,
-            title: title,
-            url: url,
-            slug: slug,
-            cover: cover,
-            genres: genres,
-          };
-        })
+        .map(
+          function (_, el) {
+            const url = $(el).attr("href") || "";
+            const slug = this.getSlug(url);
+            const cover = $(el).find("img").attr("src") || "";
+            const rank = $(el).find(".index-name").text().trim() || "";
+            const title = $(el).find(".font-bold").text().trim() || "";
+            const genres = $(el)
+              .find("span")
+              .map(function (_, gen) {
+                return $(gen).text().trim();
+              })
+              .get();
+            return {
+              rank: rank,
+              title: title,
+              url: url,
+              slug: slug,
+              cover: cover,
+              genres: genres,
+            };
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.url);
+        .filter(function (item) {
+          return item.url;
+        });
       return {
         status: true,
         result: {
@@ -367,25 +409,29 @@ class KiryuuScraper {
       });
       const $ = cheerio.load(ajax_html);
       const results = $("#searchResults a, a")
-        .map((_, el) => {
-          const url = $(el).attr("href") || "";
-          if (url.includes("/advanced-search/")) {
-            return null;
-          }
-          const slug = this.getSlug(url);
-          const cover = $(el).find("img").attr("src") || "";
-          const title = $(el).find("h3").text().trim() || "";
-          const synopsis = $(el).find("p").text().trim() || "";
-          return {
-            title: title,
-            url: url,
-            slug: slug,
-            cover: cover || null,
-            synopsis: synopsis || null,
-          };
-        })
+        .map(
+          function (_, el) {
+            const url = $(el).attr("href") || "";
+            if (url.includes("/advanced-search/")) {
+              return null;
+            }
+            const slug = this.getSlug(url);
+            const cover = $(el).find("img").attr("src") || "";
+            const title = $(el).find("h3").text().trim() || "";
+            const synopsis = $(el).find("p").text().trim() || "";
+            return {
+              title: title,
+              url: url,
+              slug: slug,
+              cover: cover || null,
+              synopsis: synopsis || null,
+            };
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item !== null && item.title && item.url);
+        .filter(function (item) {
+          return item !== null && item.title && item.url;
+        });
       return {
         status: true,
         result: {
@@ -408,7 +454,7 @@ class KiryuuScraper {
       const $ = cheerio.load(html);
       const meta = this.getMetaTags($);
       let ld_json = null;
-      $('script[type="application/ld+json"]').each((_, el) => {
+      $('script[type="application/ld+json"]').each(function (_, el) {
         try {
           const parsed = JSON.parse($(el).html() || "{}");
           if (parsed && Object.keys(parsed).length) ld_json = parsed;
@@ -426,7 +472,7 @@ class KiryuuScraper {
       let synopsis = null;
       $(
         '[itemprop="description"], .entry-content[itemprop="description"], .summary__content, .description-summary'
-      ).each((_, el) => {
+      ).each(function (_, el) {
         const text = $(el).text().trim();
         if (!synopsis || text.length > synopsis.length) {
           synopsis = text;
@@ -461,7 +507,7 @@ class KiryuuScraper {
       const metadata_list = $(
         ".space-y-2 .flex, .post-content_item, table tr, .manga-info tr, .manga-info li, .info-cast tr"
       )
-        .map((_, el) => {
+        .map(function (_, el) {
           const heading = $(el)
             .find("h4 span, .summary-heading, td, th, span")
             .first()
@@ -476,7 +522,7 @@ class KiryuuScraper {
           };
         })
         .get();
-      metadata_list.forEach((item) => {
+      metadata_list.forEach(function (item) {
         if (item.heading && item.content) {
           const clean_key = item.heading.replace(/[\s\-]+/g, "_").replace(/[^a-z0-9_]/g, "");
           if (clean_key) {
@@ -489,7 +535,9 @@ class KiryuuScraper {
         }
       });
       const genres = $('a[itemprop="genre"], .genre-info a, .genres-content a, a[href*="/genre/"]')
-        .map((_, el) => $(el).text().trim())
+        .map(function (_, el) {
+          return $(el).text().trim();
+        })
         .get();
       const unique_genres = [...new Set(genres)].filter(Boolean);
       let final_chapters = [];
@@ -499,12 +547,16 @@ class KiryuuScraper {
           const ajax_chapters_url = `${this.baseUrl}/wp-admin/admin-ajax.php?action=get_chapters&manga_id=${manga_id}&chapter_id=${chapter_id || ""}`;
           const response_chapters = await this.req(ajax_chapters_url, rest);
           if (response_chapters && response_chapters.success && Array.isArray(response_chapters.data)) {
-            final_chapters = response_chapters.data.map((ch) => ({
-              chapter_title: ch.title || null,
-              chapter_url: ch.url || null,
-              chapter_slug: this.getSlug(ch.url),
-              is_current: ch.current || false,
-            }));
+            final_chapters = response_chapters.data.map(
+              function (ch) {
+                return {
+                  chapter_title: ch.title || null,
+                  chapter_url: ch.url || null,
+                  chapter_slug: this.getSlug(ch.url),
+                  is_current: ch.current || false,
+                };
+              }.bind(this)
+            );
           }
         } catch (ajax_error) {
           console.warn(`[Warning] AJAX Chapter gagal, fallback ke scraping HTML: ${ajax_error.message}`);
@@ -512,23 +564,25 @@ class KiryuuScraper {
       }
       if (final_chapters.length === 0) {
         final_chapters = $("#chapter-list [data-chapter-number], #chapterlist li, .cl li, .chapter-list li")
-          .map((_, el) => {
-            const a = $(el).find("a");
-            const ch_url = a.attr("href") || "";
-            const ch_title = $(el).attr("data-chapter-number")
-              ? `Chapter ${$(el).attr("data-chapter-number")}`
-              : a.find(".chapternum, .chapter-title, p, span").first().text().trim() || a.text().trim();
-            const ch_date = $(el).find(".chapterdate, .chapter-date, time").first().text().trim() || "";
-            if (ch_url) {
-              return {
-                chapter_title: ch_title || null,
-                chapter_url: ch_url,
-                chapter_slug: this.getSlug(ch_url),
-                uploaded_at: ch_date || null,
-              };
-            }
-            return null;
-          })
+          .map(
+            function (_, el) {
+              const a = $(el).find("a");
+              const ch_url = a.attr("href") || "";
+              const ch_title = $(el).attr("data-chapter-number")
+                ? `Chapter ${$(el).attr("data-chapter-number")}`
+                : a.find(".chapternum, .chapter-title, p, span").first().text().trim() || a.text().trim();
+              const ch_date = $(el).find(".chapterdate, .chapter-date, time").first().text().trim() || "";
+              if (ch_url) {
+                return {
+                  chapter_title: ch_title || null,
+                  chapter_url: ch_url,
+                  chapter_slug: this.getSlug(ch_url),
+                  uploaded_at: ch_date || null,
+                };
+              }
+              return null;
+            }.bind(this)
+          )
           .get()
           .filter(Boolean);
       }
@@ -541,7 +595,7 @@ class KiryuuScraper {
           const comments_html = await this.req(ajax_comments_url, rest);
           const $comments = cheerio.load(comments_html);
           comments = $comments(".comment-item, .comment, li.comment")
-            .map((_, el) => {
+            .map(function (_, el) {
               const author_name =
                 $comments(el).find(".comment-author, .fn, .author-name").first().text().trim() || null;
               const content =
@@ -554,7 +608,9 @@ class KiryuuScraper {
               };
             })
             .get()
-            .filter((c) => c.author || c.content);
+            .filter(function (c) {
+              return c.author || c.content;
+            });
         } catch (comment_error) {
           console.warn(`[Warning] AJAX Komentar gagal diambil: ${comment_error.message}`);
         }
@@ -596,7 +652,7 @@ class KiryuuScraper {
       const html = await this.req(target_url, rest);
       const $ = cheerio.load(html);
       const meta = this.getMetaTags($);
-      const cleanNavigationUrl = (element) => {
+      function cleanNavigUrl(element) {
         if (!element || element.length === 0) return null;
         if (element.hasClass("pointer-events-none") || element.hasClass("opacity-50") || element.attr("disabled")) {
           return null;
@@ -606,9 +662,9 @@ class KiryuuScraper {
           return null;
         }
         return href;
-      };
+      }
       const images = $("section[data-image-data] img, #readerarea img, .reader-area img, .entry-content img")
-        .map((_, el) => {
+        .map(function (_, el) {
           const src = $(el).attr("src") || $(el).attr("data-src") || "";
           if (src && !src.includes("apps.png") && !src.includes("Kiryuu.IO.jpeg")) {
             return src.trim();
@@ -620,7 +676,7 @@ class KiryuuScraper {
       const final_images = images.length
         ? images
         : $("img")
-            .map((_, el) => {
+            .map(function (_, el) {
               const src = $(el).attr("src") || $(el).attr("data-src") || "";
               const data_no = $(el).attr("data-no");
               if (src && (data_no || src.includes("/uploads/"))) {
@@ -637,8 +693,8 @@ class KiryuuScraper {
             })
             .get()
             .filter(Boolean);
-      const prev_chapter_url = cleanNavigationUrl($('a[aria-label="Prev"]').first());
-      const next_chapter_url = cleanNavigationUrl($('a[aria-label="Next"]').first());
+      const prev_chapter_url = cleanNavigUrl($('a[aria-label="Prev"]').first());
+      const next_chapter_url = cleanNavigUrl($('a[aria-label="Next"]').first());
       return {
         status: true,
         result: {

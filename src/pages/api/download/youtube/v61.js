@@ -14,17 +14,19 @@ class YtDownloader {
       },
       timeout: 1e4,
     });
-    this.api.interceptors.request.use((config) => {
-      config.headers.referer = this.base;
-      console.log(`[📤 REQUEST] ${config.method?.toUpperCase()} ${config.url}`);
-      return config;
-    });
+    this.api.interceptors.request.use(
+      function (config) {
+        config.headers.referer = this.base;
+        console.log(`[📤 REQUEST] ${config.method?.toUpperCase()} ${config.url}`);
+        return config;
+      }.bind(this)
+    );
     this.api.interceptors.response.use(
-      (response) => {
+      function (response) {
         console.log(`[📥 RESPONSE] Status: ${response.status}`);
         return response;
       },
-      (error) => {
+      function (error) {
         console.error(`[❌ RESPONSE ERROR] ${error.message}`);
         return Promise.reject(error);
       }
@@ -50,20 +52,26 @@ class YtDownloader {
       {
         length: len,
       },
-      () => chars[Math.floor(Math.random() * chars.length)]
+      function () {
+        return chars[Math.floor(Math.random() * chars.length)];
+      }
     ).join("");
   }
-  encodeCharCodes(txt) {
+  encCharCodes(txt) {
     return txt
       .split("")
-      .map((c) => c.charCodeAt())
+      .map(function (c) {
+        return c.charCodeAt();
+      })
       .reverse()
       .join();
   }
   xorEncode(txt) {
     return txt
       .split("")
-      .map((c) => String.fromCharCode(c.charCodeAt() ^ 1))
+      .map(function (c) {
+        return String.fromCharCode(c.charCodeAt() ^ 1);
+      })
       .join("");
   }
   async download({ url, format = "mp3" }) {
@@ -74,7 +82,7 @@ class YtDownloader {
       mp4: 1,
     }[format];
     if (formatCode === undefined) throw new Error('Format hanya "mp3" atau "mp4"');
-    const encUrl = this.encodeCharCodes(url);
+    const encUrl = this.encCharCodes(url);
     const encPayload = this.xorEncode(url);
     const h1 = this.randomHex(32),
       h2 = this.randomHex(32);
@@ -118,7 +126,7 @@ class YtDownloader {
       if (res.data.le) throw new Error("Video terlalu panjang");
       if (res.data.s !== "C") throw new Error("⏳ Belum selesai diproses");
       console.log("✅ [STATUS] Konversi selesai!");
-      return this.buildDownloadLink({
+      return this.buildDlLink({
         ...res.data,
         format: data.format,
       });
@@ -127,7 +135,7 @@ class YtDownloader {
       throw err;
     }
   }
-  buildDownloadLink(data) {
+  buildDlLink(data) {
     const h1 = this.randomHex(32),
       h2 = this.randomHex(32);
     const encId = this.xorEncode(data.i);

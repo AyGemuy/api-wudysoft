@@ -51,7 +51,7 @@ class SoundfyClient {
       let headers = {};
       if (is_form) {
         const form = new FormData();
-        Object.entries(data || {}).forEach(([k, v]) => {
+        Object.entries(data || {}).forEach(function ([k, v]) {
           if (v !== undefined && v !== null) form.append(k, v);
         });
         body = form;

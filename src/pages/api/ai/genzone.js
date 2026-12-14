@@ -29,7 +29,7 @@ class GenZoneAPI {
     return decryptedJson.text;
   }
   _genId() {
-    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
       const r = (Math.random() * 16) | 0;
       const v = c === "x" ? r : (r & 3) | 8;
       return v.toString(16);
@@ -118,7 +118,9 @@ class GenZoneAPI {
             }
           }
           console.log(`⏳ Try ${i + 1}: No OTP, retrying...`);
-          await new Promise((r) => setTimeout(r, delay));
+          await new Promise(function (r) {
+            return setTimeout(r, delay);
+          });
         } catch (err) {
           console.error(`⚠️ OTP check error (${i + 1}):`, err.message);
         }
@@ -300,7 +302,9 @@ class GenZoneAPI {
           if (resource.status === 3) {
             throw new Error("Resource processing failed");
           }
-          await new Promise((r) => setTimeout(r, delay));
+          await new Promise(function (r) {
+            return setTimeout(r, delay);
+          });
         } catch (err) {
           console.error(`⚠️ Resource check error (${i + 1}):`, err.message);
         }

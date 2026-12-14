@@ -28,15 +28,15 @@ class HtmlValidator {
       const response = await axios.get(validateUrl, {
         headers: this.headers,
       });
-      return this.extractSourceCode(response.data);
+      return this.extractSrcCode(response.data);
     } catch (error) {
       return error.response?.data || error.message;
     }
   }
-  extractSourceCode(html) {
+  extractSrcCode(html) {
     const $ = cheerio.load(html);
     const sourceCode = [];
-    $("ol.source li code:not(.lf)").each((_, el) => {
+    $("ol.source li code:not(.lf)").each(function (_, el) {
       sourceCode.push($(el).text());
     });
     return sourceCode.length ? sourceCode.join("\n") : html;

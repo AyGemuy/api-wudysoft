@@ -30,17 +30,24 @@ class KordixClient {
   _toSnake(obj) {
     try {
       if (Array.isArray(obj)) {
-        return obj.map((v) => this._toSnake(v));
+        return obj.map(
+          function (v) {
+            return this._toSnake(v);
+          }.bind(this)
+        );
       }
       if (obj !== null && obj !== undefined && obj.constructor === Object) {
-        return Object.keys(obj).reduce((acc, key) => {
-          const snakeKey = key
-            .replace(/([A-Z])/g, "_$1")
-            .toLowerCase()
-            .replace(/^_/, "");
-          acc[snakeKey] = this._toSnake(obj[key]);
-          return acc;
-        }, {});
+        return Object.keys(obj).reduce(
+          function (acc, key) {
+            const snakeKey = key
+              .replace(/([A-Z])/g, "_$1")
+              .toLowerCase()
+              .replace(/^_/, "");
+            acc[snakeKey] = this._toSnake(obj[key]);
+            return acc;
+          }.bind(this),
+          {}
+        );
       }
       return obj;
     } catch (err) {
@@ -160,7 +167,9 @@ class KordixClient {
         } catch (pollErr) {
           this._log(`Polling #${i + 1} error (skip, lanjut coba lagi):`, pollErr.message);
         }
-        await new Promise((resolve) => setTimeout(resolve, interval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, interval);
+        });
       }
       return null;
     } catch (err) {
@@ -261,11 +270,15 @@ class KordixClient {
           timeout: 1e4,
         }
       );
-      const items = (res.data?.items || []).map((item) => ({
-        ...item,
-        audioPath: item.audioPath?.startsWith("http") ? item.audioPath : `${this.base}${item.audioPath}`,
-        image: item.image?.startsWith("http") ? item.image : `${this.base}${item.image}`,
-      }));
+      const items = (res.data?.items || []).map(
+        function (item) {
+          return {
+            ...item,
+            audioPath: item.audioPath?.startsWith("http") ? item.audioPath : `${this.base}${item.audioPath}`,
+            image: item.image?.startsWith("http") ? item.image : `${this.base}${item.image}`,
+          };
+        }.bind(this)
+      );
       return {
         status: "success",
         result: this._toSnake({

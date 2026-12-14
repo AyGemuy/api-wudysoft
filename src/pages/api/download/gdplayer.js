@@ -48,24 +48,28 @@ class GdPlayerDownloader {
     this.secretKey = "F1r3b4Ll_GDP~5H";
     this.cookies = {};
   }
-  interceptCookies(response) {
+  interceptCks(response) {
     try {
       if (response.headers && response.headers["set-cookie"]) {
         const cookieHeaders = response.headers["set-cookie"];
-        cookieHeaders.forEach((cookie) => {
-          const cookieParts = cookie.split(";")[0].split("=");
-          if (cookieParts.length === 2) {
-            this.cookies[cookieParts[0]] = cookieParts[1];
-          }
-        });
+        cookieHeaders.forEach(
+          function (cookie) {
+            const cookieParts = cookie.split(";")[0].split("=");
+            if (cookieParts.length === 2) {
+              this.cookies[cookieParts[0]] = cookieParts[1];
+            }
+          }.bind(this)
+        );
       }
     } catch (error) {
       console.error("Error intercepting cookies:", error.message);
     }
   }
-  getCookieString() {
+  getCkStr() {
     return Object.entries(this.cookies)
-      .map(([key, value]) => `${key}=${value}`)
+      .map(function ([key, value]) {
+        return `${key}=${value}`;
+      })
       .join("; ");
   }
   decrypt(encryptedData) {
@@ -113,11 +117,11 @@ class GdPlayerDownloader {
         headers: this.headers,
         timeout: 1e4,
       });
-      this.interceptCookies(response);
+      this.interceptCks(response);
       const html = response.data;
       const $ = cheerio.load(html);
       let scriptContent = "";
-      $("script").each((i, el) => {
+      $("script").each(function (i, el) {
         const script = $(el).html();
         if (script && script.includes("window.kaken")) {
           scriptContent = script;
@@ -136,11 +140,11 @@ class GdPlayerDownloader {
       const configResponse = await axios.get(configUrl, {
         headers: {
           ...this.headers,
-          Cookie: this.getCookieString(),
+          Cookie: this.getCkStr(),
         },
         timeout: 1e4,
       });
-      this.interceptCookies(configResponse);
+      this.interceptCks(configResponse);
       const encryptedConfig = configResponse.data;
       const config = JSON.parse(this.decrypt(encryptedConfig));
       console.log("config:", config);
@@ -152,7 +156,7 @@ class GdPlayerDownloader {
       const apiHeaders = {
         ...this.headers,
         "Content-Type": "text/plain",
-        Cookie: this.getCookieString(),
+        Cookie: this.getCkStr(),
         "X-Requested-With": "XMLHttpRequest",
       };
       console.log("Mengirim payload:", kaken);
@@ -160,7 +164,7 @@ class GdPlayerDownloader {
         headers: apiHeaders,
         timeout: 15e3,
       });
-      this.interceptCookies(finalResponse);
+      this.interceptCks(finalResponse);
       const finalData = finalResponse.data;
       console.log("Response dari API:", finalData);
       if (finalData) {

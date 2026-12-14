@@ -74,9 +74,13 @@ class LightPdf {
     const contentType = headers["Content-Type"] || "";
     const contentMd5 = "";
     const ossHeaders = Object.keys(headers)
-      .filter((k) => k.startsWith("x-oss-"))
+      .filter(function (k) {
+        return k.startsWith("x-oss-");
+      })
       .sort()
-      .map((k) => `${k.toLowerCase()}:${headers[k]}`)
+      .map(function (k) {
+        return `${k.toLowerCase()}:${headers[k]}`;
+      })
       .join("\n");
     const resource = `/${bucket}/${objectKey}`;
     const stringToSign = `${method}\n${contentMd5}\n${contentType}\n${date}\n${ossHeaders}\n${resource}`;
@@ -232,7 +236,9 @@ class LightPdf {
       } else if (state < 0) {
         throw new Error(`Task Failed (State: ${state})`);
       }
-      await new Promise((r) => setTimeout(r, 3e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 3e3);
+      });
     }
     throw new Error("Polling Timeout");
   }

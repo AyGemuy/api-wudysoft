@@ -33,7 +33,7 @@ class VidsSave {
       headers: this.baseHeaders,
     });
     this.cli.interceptors.request.use(
-      (cfg) => {
+      function (cfg) {
         try {
           const base = (cfg?.baseURL || "").replace(/\/+$/, "");
           const endpoint = (cfg?.url || "").replace(/^\/+/, "");
@@ -41,7 +41,7 @@ class VidsSave {
         } catch (_) {}
         return cfg;
       },
-      (err) => {
+      function (err) {
         try {
           console.log(`[REQ-ERR] > ${err?.message || "Request Failed"}`);
         } catch (_) {}
@@ -49,13 +49,13 @@ class VidsSave {
       }
     );
     this.cli.interceptors.response.use(
-      (res) => {
+      function (res) {
         try {
           console.log(`[RES] < ${res?.status || 200} ${res?.config?.url}`);
         } catch (_) {}
         return res;
       },
-      (err) => {
+      function (err) {
         try {
           console.log(`[RES-ERR] < ${err?.response?.status || 500} - ${err?.message || "Response Error"}`);
         } catch (_) {}
@@ -171,7 +171,9 @@ class VidsSave {
       const redirectPath = `/media/download_redirect?request=${encodeURIComponent(requestContent)}`;
       const res = await this.cli.get(redirectPath, {
         maxRedirects: 0,
-        validateStatus: (status) => status >= 200 && status < 400,
+        validateStatus(status) {
+          return status >= 200 && status < 400;
+        },
       });
       const location = res?.headers?.location || res?.headers?.Location;
       if (location) {
@@ -187,7 +189,7 @@ class VidsSave {
       return null;
     }
   }
-  async resolveTaskDownload(requestContent = "") {
+  async resolveTaskDl(requestContent = "") {
     try {
       if (!requestContent) return null;
       console.log("[PROCESS] Requesting media task...");
@@ -244,21 +246,51 @@ class VidsSave {
       if (!mainData) {
         return this.wrap(false, null, "Failed to extract media data from VidsSave");
       }
-      const videoGroup = mainData?.media?.find((m) => m?.type === "video");
-      const audioGroup = mainData?.media?.find((m) => m?.type === "audio");
-      let videoList = videoGroup?.resources || mainData?.resources?.filter((r) => r?.type === "video") || [];
-      let audioList = audioGroup?.resources || mainData?.resources?.filter((r) => r?.type === "audio") || [];
+      const videoGroup = mainData?.media?.find(function (m) {
+        return m?.type === "video";
+      });
+      const audioGroup = mainData?.media?.find(function (m) {
+        return m?.type === "audio";
+      });
+      let videoList =
+        videoGroup?.resources ||
+        mainData?.resources?.filter(function (r) {
+          return r?.type === "video";
+        }) ||
+        [];
+      let audioList =
+        audioGroup?.resources ||
+        mainData?.resources?.filter(function (r) {
+          return r?.type === "audio";
+        }) ||
+        [];
       if (cacheData?.media) {
-        const cVideo = cacheData.media.find((m) => m?.type === "video")?.resources || [];
-        const cAudio = cacheData.media.find((m) => m?.type === "audio")?.resources || [];
-        cVideo.forEach((v) => {
+        const cVideo =
+          cacheData.media.find(function (m) {
+            return m?.type === "video";
+          })?.resources || [];
+        const cAudio =
+          cacheData.media.find(function (m) {
+            return m?.type === "audio";
+          })?.resources || [];
+        cVideo.forEach(function (v) {
           if (v?.download_url) {
-            videoList = [v, ...videoList.filter((item) => item.quality !== v.quality)];
+            videoList = [
+              v,
+              ...videoList.filter(function (item) {
+                return item.quality !== v.quality;
+              }),
+            ];
           }
         });
-        cAudio.forEach((a) => {
+        cAudio.forEach(function (a) {
           if (a?.download_url) {
-            audioList = [a, ...audioList.filter((item) => item.quality !== a.quality)];
+            audioList = [
+              a,
+              ...audioList.filter(function (item) {
+                return item.quality !== a.quality;
+              }),
+            ];
           }
         });
       }
@@ -266,14 +298,24 @@ class VidsSave {
       let pickedStream = null;
       if (params.fmt === "mp4") {
         pickedStream =
-          videoList.find((v) => v?.quality?.toUpperCase() === params.qual.toUpperCase()) ||
-          videoList.find((v) => v?.quality?.toUpperCase() === "720P") ||
-          videoList.find((v) => v?.quality?.toUpperCase() === "360P") ||
+          videoList.find(function (v) {
+            return v?.quality?.toUpperCase() === params.qual.toUpperCase();
+          }) ||
+          videoList.find(function (v) {
+            return v?.quality?.toUpperCase() === "720P";
+          }) ||
+          videoList.find(function (v) {
+            return v?.quality?.toUpperCase() === "360P";
+          }) ||
           videoList[0];
       } else {
         pickedStream =
-          audioList.find((a) => a?.quality?.toUpperCase() === params.qual.toUpperCase()) ||
-          audioList.find((a) => a?.quality?.toUpperCase() === "128KBPS") ||
+          audioList.find(function (a) {
+            return a?.quality?.toUpperCase() === params.qual.toUpperCase();
+          }) ||
+          audioList.find(function (a) {
+            return a?.quality?.toUpperCase() === "128KBPS";
+          }) ||
           audioList[0];
       }
       let finalDownloadUrl = pickedStream?.download_url || "";
@@ -284,7 +326,7 @@ class VidsSave {
         }
       }
       if (!finalDownloadUrl && pickedStream?.resource_content) {
-        const taskUrl = await this.resolveTaskDownload(pickedStream.resource_content);
+        const taskUrl = await this.resolveTaskDl(pickedStream.resource_content);
         if (taskUrl) {
           finalDownloadUrl = taskUrl;
         }
@@ -306,24 +348,32 @@ class VidsSave {
           directStream: pickedStream?.download_url || null,
           downloadMode: pickedStream?.download_mode || "direct",
         },
-        availableVideos: videoList.map((v) => ({
-          quality: v?.quality,
-          format: v?.format,
-          filesize: v?.size,
-          downloadUrl:
-            v?.download_url ||
-            `${this.apiBase}/media/download_redirect?request=${encodeURIComponent(v?.resource_content || "")}`,
-          resourceContent: v?.resource_content || null,
-        })),
-        availableAudios: audioList.map((a) => ({
-          quality: a?.quality,
-          format: a?.format,
-          filesize: a?.size,
-          downloadUrl:
-            a?.download_url ||
-            `${this.apiBase}/media/download_redirect?request=${encodeURIComponent(a?.resource_content || "")}`,
-          resourceContent: a?.resource_content || null,
-        })),
+        availableVideos: videoList.map(
+          function (v) {
+            return {
+              quality: v?.quality,
+              format: v?.format,
+              filesize: v?.size,
+              downloadUrl:
+                v?.download_url ||
+                `${this.apiBase}/media/download_redirect?request=${encodeURIComponent(v?.resource_content || "")}`,
+              resourceContent: v?.resource_content || null,
+            };
+          }.bind(this)
+        ),
+        availableAudios: audioList.map(
+          function (a) {
+            return {
+              quality: a?.quality,
+              format: a?.format,
+              filesize: a?.size,
+              downloadUrl:
+                a?.download_url ||
+                `${this.apiBase}/media/download_redirect?request=${encodeURIComponent(a?.resource_content || "")}`,
+              resourceContent: a?.resource_content || null,
+            };
+          }.bind(this)
+        ),
       });
     } catch (err) {
       console.log(`[ERROR] Download process failed: ${err?.message || "Unknown error"}`);

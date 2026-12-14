@@ -97,14 +97,23 @@ class LyricAPI {
     return {
       type: data.type || 1,
       lines: data.lines
-        .map((line) => {
-          const text = line.words && line.words.length > 0 ? line.words.map((w) => w.string).join("") : "";
+        .map(function (line) {
+          const text =
+            line.words && line.words.length > 0
+              ? line.words
+                  .map(function (w) {
+                    return w.string;
+                  })
+                  .join("")
+              : "";
           return {
             text: text,
             words: line.words,
           };
         })
-        .filter((line) => line.text),
+        .filter(function (line) {
+          return line.text;
+        }),
     };
   }
   async phrases({ artistId, topicId }) {

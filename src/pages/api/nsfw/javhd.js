@@ -16,7 +16,7 @@ class Downloader {
       });
       const $ = cheerio.load(html);
       return $("div.thumb-wrapper")
-        .map((_, el) => {
+        .map(function (_, el) {
           const titleElement = $(el).find(".thumb__title");
           const linkElement = $(el).find(".thumb__link");
           const thumbnailElement = $(el).find(".thumb__img");

@@ -24,14 +24,18 @@ class OneTranscribe {
     });
     this._token = null;
     this._tokenExp = 0;
-    this.ax.interceptors.request.use(async (config) => {
-      await this.ensureToken();
-      if (this._token) config.headers.authorization = this._token;
-      return config;
-    });
+    this.ax.interceptors.request.use(
+      async function (config) {
+        await this.ensureToken();
+        if (this._token) config.headers.authorization = this._token;
+        return config;
+      }.bind(this)
+    );
     this.ax.interceptors.response.use(
-      (r) => r,
-      async (err) => {
+      function (r) {
+        return r;
+      },
+      async function (err) {
         if (err.response?.status === 401 || err.response?.status === 403) {
           console.log("Token expired → refresh...");
           this._token = null;
@@ -43,7 +47,7 @@ class OneTranscribe {
           }
         }
         return Promise.reject(err);
-      }
+      }.bind(this)
     );
   }
   async ensureToken() {
@@ -110,7 +114,7 @@ class OneTranscribe {
       return null;
     }
   }
-  async uploadToPresigned(uploadUrl, audio) {
+  async uplToPresigned(uploadUrl, audio) {
     try {
       let buffer;
       if (typeof audio === "string" && audio.startsWith("http")) {
@@ -195,12 +199,14 @@ class OneTranscribe {
       console.log("Mulai transkripsi...");
       const uploadData = await this.getUploadData(fileName);
       if (!uploadData?.uploadUrl) throw new Error("Gagal dapatkan presigned URL");
-      await this.uploadToPresigned(uploadData.uploadUrl, audio);
+      await this.uplToPresigned(uploadData.uploadUrl, audio);
       const downloadUrl = uploadData.downloadUrl || uploadData.uploadUrl.split("?")[0];
       const taskId = await this.submitTask(fileName, language, downloadUrl);
       console.log(`Polling status untuk task: ${taskId}`);
       for (let i = 0; i < maxPoll; i++) {
-        await new Promise((r) => setTimeout(r, delay));
+        await new Promise(function (r) {
+          return setTimeout(r, delay);
+        });
         const status = await this.getStatus(taskId);
         if (!status) {
           console.log(`Polling ${i + 1}/${maxPoll} → belum ada data`);

@@ -23,8 +23,14 @@ class Perplexity {
         finance: finance,
       };
       const activeSources = Object.keys(sourceFlags)
-        .filter((key) => sourceFlags[key] === true)
-        .map((key) => this.sourceMapping[key])
+        .filter(function (key) {
+          return sourceFlags[key] === true;
+        })
+        .map(
+          function (key) {
+            return this.sourceMapping[key];
+          }.bind(this)
+        )
         .filter(Boolean);
       const frontend = uuidv4();
       const { data } = await axios.post(
@@ -103,17 +109,30 @@ class Perplexity {
       );
       const result = data
         .split("\n")
-        .filter((line) => line && line.startsWith("data:"))
-        .map((line) => JSON.parse(line.substring(6)))
-        .find((line) => line.final_sse_message);
+        .filter(function (line) {
+          return line && line.startsWith("data:");
+        })
+        .map(function (line) {
+          return JSON.parse(line.substring(6));
+        })
+        .find(function (line) {
+          return line.final_sse_message;
+        });
       const info = JSON.parse(result.text);
       return {
         id: result.uuid,
         query: result.query_str,
         related_queries: result.related_queries,
         response: {
-          answer: JSON.parse(info.find((line) => line.step_type === "FINAL")?.content?.answer)?.answer,
-          search_results: info.find((line) => line.step_type === "SEARCH_RESULTS")?.content?.web_results || [],
+          answer: JSON.parse(
+            info.find(function (line) {
+              return line.step_type === "FINAL";
+            })?.content?.answer
+          )?.answer,
+          search_results:
+            info.find(function (line) {
+              return line.step_type === "SEARCH_RESULTS";
+            })?.content?.web_results || [],
         },
       };
     } catch (error) {

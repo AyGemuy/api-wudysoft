@@ -40,7 +40,11 @@ class SoundCloud {
         },
       });
       const raw = res.headers["set-cookie"] ?? [];
-      this.cookies = raw.map((c) => c.split(";")[0]).join("; ");
+      this.cookies = raw
+        .map(function (c) {
+          return c.split(";")[0];
+        })
+        .join("; ");
       console.log("[init] ✓ cookies captured:", this.cookies.slice(0, 60) + "…");
     } catch (err) {
       const detail = err.response ? `HTTP ${err.response.status}: ${JSON.stringify(err.response.data)}` : err.message;
@@ -106,7 +110,11 @@ class SoundCloud {
         url: meta.url ?? url,
         quality: q,
         is_playlist: isPlaylist ? "1" : "0",
-        ...Object.fromEntries(Object.entries(rest).map(([k, v]) => [k, String(v)])),
+        ...Object.fromEntries(
+          Object.entries(rest).map(function ([k, v]) {
+            return [k, String(v)];
+          })
+        ),
       });
       const res = await this.http.post(PHP, fd, {
         headers: this._hdr(fd),
@@ -128,10 +136,12 @@ class SoundCloud {
         filename: filename,
         format: d.format ?? "mp3",
         files:
-          d.files?.map((f) => ({
-            ...f,
-            file_url: `${BASE}/${f.file_url}`,
-          })) ?? null,
+          d.files?.map(function (f) {
+            return {
+              ...f,
+              file_url: `${BASE}/${f.file_url}`,
+            };
+          }) ?? null,
       };
     } catch (err) {
       console.error("[download] ✗ FAILED:", err.message);

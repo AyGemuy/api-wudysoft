@@ -69,9 +69,13 @@ class DolphinAI {
   async chat({ prompt, messages, model, template, ...rest }) {
     console.log("[LOG] Init chat process...");
     try {
-      const isModelValid = this.cfg.models.some((m) => m.id === model);
+      const isModelValid = this.cfg.models.some(function (m) {
+        return m.id === model;
+      });
       const useModel = isModelValid ? model : this.cfg.defaults.model;
-      const isTempValid = this.cfg.templates.some((t) => t.name === template);
+      const isTempValid = this.cfg.templates.some(function (t) {
+        return t.name === template;
+      });
       const useTemp = isTempValid ? template : this.cfg.defaults.template;
       const hist = messages && Array.isArray(messages) ? messages : this.msgs;
       if (prompt)

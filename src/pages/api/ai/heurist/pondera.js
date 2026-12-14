@@ -1,14 +1,16 @@
 import axios from "axios";
-const parseResponse = (response) => {
+function parseResponse(response) {
   const lines = response.split("\n");
-  const dataLines = lines.filter((line) => line.startsWith("data:"));
+  const dataLines = lines.filter(function (line) {
+    return line.startsWith("data:");
+  });
   if (dataLines.length > 0) {
     let content = "";
-    dataLines.forEach((line) => {
+    dataLines.forEach(function (line) {
       const jsonString = line.slice(5).trim();
       try {
         const parsedData = JSON.parse(jsonString);
-        parsedData.choices.forEach((choice) => {
+        parsedData.choices.forEach(function (choice) {
           if (choice.delta && choice.delta.content) {
             content += choice.delta.content;
           }
@@ -20,7 +22,7 @@ const parseResponse = (response) => {
     return content;
   }
   return null;
-};
+}
 class HeuristAi {
   constructor() {
     this.baseUrl = "https://pondera.heurist.ai/api/chat";

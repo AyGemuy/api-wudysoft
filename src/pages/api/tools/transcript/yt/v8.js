@@ -26,14 +26,14 @@ class YouTubeTranscript {
     console.log(`ID video yang berhasil di-parsing: ${id}`);
     return id;
   }
-  async _fetchAndParseSubtitles(subtitleUrl) {
+  async _fetchAndPrsSubti(subtitleUrl) {
     if (!subtitleUrl) return [];
     console.log(`Mengambil data subtitle dari URL...`);
     try {
       const { data: xmlData } = await axios.get(subtitleUrl);
       const parsedXml = await this.xmlParser.parseStringPromise(xmlData);
       const lines = parsedXml?.transcript?.text || [];
-      return lines.map((line) => {
+      return lines.map(function (line) {
         const textContent = (line._ || "").replace(/\n/g, " ").trim();
         return {
           text: textContent,
@@ -59,17 +59,21 @@ class YouTubeTranscript {
       thumbnail: info?.thumbnail?.pop()?.url || null,
     };
     const subtitleUrl = rawResult.subtitles?.subtitles?.[0]?.url;
-    const transcript = await this._fetchAndParseSubtitles(subtitleUrl);
+    const transcript = await this._fetchAndPrsSubti(subtitleUrl);
     const relatedVideos = (rawResult.related_videos?.related_videos?.data || [])
-      .map((video) => ({
-        id: video.videoId,
-        title: video.title,
-        channel: video.channelTitle,
-        published: video.publishedTimeText,
-        viewCount: video.viewCountText,
-        thumbnail: video.thumbnail?.pop()?.url || null,
-      }))
-      .filter((v) => v.id);
+      .map(function (video) {
+        return {
+          id: video.videoId,
+          title: video.title,
+          channel: video.channelTitle,
+          published: video.publishedTimeText,
+          viewCount: video.viewCountText,
+          thumbnail: video.thumbnail?.pop()?.url || null,
+        };
+      })
+      .filter(function (v) {
+        return v.id;
+      });
     return {
       videoDetails: videoDetails,
       transcript: transcript,

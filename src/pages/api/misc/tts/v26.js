@@ -28,24 +28,32 @@ class AnyVoiceLab {
       },
     });
     this.api.interceptors.response.use(
-      (response) => {
+      function (response) {
         const setCookieHeader = response.headers["set-cookie"];
         if (setCookieHeader) {
-          this.cookies = setCookieHeader.map((cookie) => cookie.split(";")[0]).join("; ");
+          this.cookies = setCookieHeader
+            .map(function (cookie) {
+              return cookie.split(";")[0];
+            })
+            .join("; ");
           console.log(`[Interceptor] Cookie diperbarui: ${this.cookies}`);
         }
         return response;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
     this.api.interceptors.request.use(
-      (config) => {
+      function (config) {
         if (this.cookies) {
           config.headers["Cookie"] = this.cookies;
         }
         return config;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
     console.log("AnyVoiceLab client initialized.");
   }

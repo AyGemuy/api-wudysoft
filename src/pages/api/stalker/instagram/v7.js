@@ -46,19 +46,21 @@ class InstagramAnalyzer {
     data.uploads = stats.eq(1).find(".report-header-number").text().trim();
     data.engagement = stats.eq(2).find(".report-header-number").text().trim();
     const [engagementRate, averageLikes, averageComments] = $(".report-content-number")
-      .map((_, el) => $(el).text().trim())
+      .map(function (_, el) {
+        return $(el).text().trim();
+      })
       .get();
     data.engagementRate = engagementRate;
     data.averageLikes = averageLikes;
     data.averageComments = averageComments;
-    data.futureProjections = this.getFutureProjections($);
-    data.engagementRates = this.getEngagementRates($);
+    data.futureProjections = this.getFutureProje($);
+    data.engagementRates = this.getEngagRates($);
     data.mediaStats = this.getMediaStats($);
     return data;
   }
-  getFutureProjections($) {
+  getFutureProje($) {
     return $("table tbody tr")
-      .map((_, el) => {
+      .map(function (_, el) {
         const cells = $(el).find("td");
         return cells.length
           ? {
@@ -70,11 +72,13 @@ class InstagramAnalyzer {
           : null;
       })
       .get()
-      .filter((v) => v.timeUntil);
+      .filter(function (v) {
+        return v.timeUntil;
+      });
   }
-  getEngagementRates($) {
+  getEngagRates($) {
     return $(".margin-bottom-6 table tbody tr")
-      .map((_, el) => {
+      .map(function (_, el) {
         const cells = $(el).find("td");
         return cells.length
           ? {
@@ -85,11 +89,13 @@ class InstagramAnalyzer {
           : null;
       })
       .get()
-      .filter((v) => v.followers);
+      .filter(function (v) {
+        return v.followers;
+      });
   }
   getMediaStats($) {
     return $(".margin-bottom-6 table tbody tr")
-      .map((_, el) => {
+      .map(function (_, el) {
         const cells = $(el).find("td");
         return cells.length
           ? {
@@ -103,7 +109,9 @@ class InstagramAnalyzer {
           : null;
       })
       .get()
-      .filter((v) => v.link);
+      .filter(function (v) {
+        return v.link;
+      });
   }
 }
 export default {

@@ -62,7 +62,9 @@ class AltchaSolver {
         };
       }
       if (n % this.yieldEvery === 0 && n > 0) {
-        await new Promise((r) => setImmediate(r));
+        await new Promise(function (r) {
+          return setImmediate(r);
+        });
         if (Date.now() - started > this.timeoutMs) {
           throw new Error(`altcha timeout after ${this.timeoutMs}ms (at n=${n})`);
         }
@@ -138,12 +140,14 @@ class AmpxDownloader {
       this.http = axios.create({
         timeout: this.timeout,
         maxRedirects: 5,
-        validateStatus: () => true,
+        validateStatus() {
+          return true;
+        },
         proxy: false,
         headers: this._baseHeaders(),
       });
       this.http.interceptors.request.use(
-        (config) => {
+        function (config) {
           config.headers = config.headers || {};
           const ck = this._cookieHeader();
           if (ck) config.headers.cookie = ck;
@@ -160,11 +164,13 @@ class AmpxDownloader {
             } catch {}
           }
           return config;
-        },
-        (err) => Promise.reject(err)
+        }.bind(this),
+        function (err) {
+          return Promise.reject(err);
+        }
       );
       this.http.interceptors.response.use(
-        (res) => {
+        function (res) {
           const sc = res?.headers?.["set-cookie"];
           if (sc) {
             this._setCookies(sc);
@@ -175,13 +181,17 @@ class AmpxDownloader {
             }
           }
           return res;
-        },
-        (err) => Promise.reject(err)
+        }.bind(this),
+        function (err) {
+          return Promise.reject(err);
+        }
       );
       this.ytHttp = axios.create({
         timeout: 15e3,
         maxRedirects: 5,
-        validateStatus: () => true,
+        validateStatus() {
+          return true;
+        },
         proxy: false,
         headers: {
           "user-agent":
@@ -209,7 +219,9 @@ class AmpxDownloader {
     } catch {}
   }
   _sleep(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
   _setCookies(setCookie) {
     try {
@@ -348,12 +360,14 @@ class AmpxDownloader {
       return null;
     }
   }
-  _formatDuration(sec) {
+  _fmtDur(sec) {
     const n = Math.max(0, Math.floor(Number(sec) || 0));
     const h = Math.floor(n / 3600);
     const m = Math.floor((n % 3600) / 60);
     const s = n % 60;
-    const pad = (x) => String(x).padStart(2, "0");
+    function pad(x) {
+      return String(x).padStart(2, "0");
+    }
     return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
   }
   _formatCount(v) {
@@ -406,7 +420,9 @@ class AmpxDownloader {
       }
     } catch {}
     const thumbnailBest =
-      thumbs.slice().sort((a, b) => (b.width || 0) - (a.width || 0))[0]?.url ||
+      thumbs.slice().sort(function (a, b) {
+        return (b.width || 0) - (a.width || 0);
+      })[0]?.url ||
       oembed?.thumbnail_url ||
       `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
     const keywords = Array.isArray(details?.keywords) ? details.keywords.slice(0, 30) : [];
@@ -422,7 +438,7 @@ class AmpxDownloader {
         oembed?.author_url || (details?.channelId ? `https://www.youtube.com/channel/${details.channelId}` : ""),
       channel_id: details?.channelId || "",
       duration_seconds: lengthSec,
-      duration_text: lengthSec ? this._formatDuration(lengthSec) : "",
+      duration_text: lengthSec ? this._fmtDur(lengthSec) : "",
       is_live: !!details?.isLiveContent,
       views: views,
       views_text: views ? this._formatCount(views) : "",
@@ -510,7 +526,7 @@ class AmpxDownloader {
     if (VIDEO_FORMATS.has(f)) return "video";
     return "audio";
   }
-  _buildConvertForm({ url, format, quality, type, playlist, altcha, altcha_context }) {
+  _buildCvtForm({ url, format, quality, type, playlist, altcha, altcha_context }) {
     const resolvedType = type || this._detectType(format);
     const form = new FormData();
     form.append("url", String(url));
@@ -529,9 +545,9 @@ class AmpxDownloader {
     };
   }
   async _convert(args) {
-    const { form } = this._buildConvertForm(args);
-    const doPost = () =>
-      this._request("POST", "/convert", {
+    const { form } = this._buildCvtForm(args);
+    const doPost = function () {
+      return this._request("POST", "/convert", {
         data: form,
         headers: Object.assign(
           {
@@ -546,6 +562,7 @@ class AmpxDownloader {
         ),
         responseType: "text",
       });
+    }.bind(this);
     let res = await doPost();
     let data = this._json(res.data) || {};
     if (res.status === 419) {
@@ -589,7 +606,9 @@ class AmpxDownloader {
     try {
       const KEYS = ["jid", "job_id", "jobId", "id", "token", "session", "session_id"];
       if (!data || typeof data !== "object") return "";
-      const p = (o) => this._pick(o, KEYS);
+      const p = function (o) {
+        return this._pick(o, KEYS);
+      }.bind(this);
       return (
         p(data) ||
         p(data.data) ||
@@ -608,7 +627,9 @@ class AmpxDownloader {
   _extractWsToken(data) {
     try {
       if (!data || typeof data !== "object") return "";
-      const p = (o) => this._pick(o, ["ws_token"]);
+      const p = function (o) {
+        return this._pick(o, ["ws_token"]);
+      }.bind(this);
       return p(data) || p(data.data) || p(data.message) || p(data.result) || p(data.payload) || "";
     } catch {
       return "";
@@ -616,98 +637,110 @@ class AmpxDownloader {
   }
   async _waitForJob({ jid, wsToken, onProgress, maxWaitMs }) {
     const timeoutMs = maxWaitMs || this.maxWaitMs;
-    return new Promise((resolve, reject) => {
-      let settled = false;
-      let ws = null;
-      const finish = (err, ok) => {
-        if (settled) return;
-        settled = true;
-        try {
-          clearTimeout(timer);
-        } catch {}
-        try {
-          ws && ws.close(1e3, "done");
-        } catch {}
-        if (err) reject(err);
-        else resolve(ok);
-      };
-      const timer = setTimeout(() => finish(new Error(`ws timeout after ${timeoutMs}ms`)), timeoutMs);
-      try {
-        const wsUrl = this.base.replace(/^http/i, "ws") + "/ws";
-        this.log("ws.connect", wsUrl);
-        ws = new WebSocket(wsUrl, "json", {
-          headers: {
-            origin: this.base,
-            "user-agent": this.userAgent,
-            cookie: this._cookieHeader(),
-            pragma: "no-cache",
-            "cache-control": "no-cache",
-          },
-        });
-      } catch (e) {
-        return finish(e);
-      }
-      ws.on("open", () => {
-        try {
-          this.log("ws.open → subscribe", {
-            jid: jid,
-          });
-          ws.send(
-            JSON.stringify({
-              jid: jid,
-              token: wsToken,
-            })
-          );
-        } catch (e) {
-          finish(e);
-        }
-      });
-      ws.on("message", (buf) => {
-        let msg = {};
-        try {
-          msg = JSON.parse(buf.toString("utf8"));
-        } catch {
-          return;
-        }
-        const event = String(msg.event || msg.action || msg.status || "").toLowerCase();
-        if (event) this.log("ws.event", event, msg.progress ?? msg.state ?? "");
-        if (typeof onProgress === "function") {
+    return new Promise(
+      function (resolve, reject) {
+        let settled = false;
+        let ws = null;
+        function finish(err, ok) {
+          if (settled) return;
+          settled = true;
           try {
-            onProgress({
-              event: event,
-              ...msg,
-            });
+            clearTimeout(timer);
           } catch {}
+          try {
+            ws && ws.close(1e3, "done");
+          } catch {}
+          if (err) reject(err);
+          else resolve(ok);
         }
-        if (event === "file" && msg.done === true) {
-          return finish(null, {
-            done: true,
-            title: msg.title || "",
-            file: msg.file || "",
-            worker: msg.worker || "",
-            download_url: msg.download_url || "",
-            raw: msg,
+        const timer = setTimeout(function () {
+          return finish(new Error(`ws timeout after ${timeoutMs}ms`));
+        }, timeoutMs);
+        try {
+          const wsUrl = this.base.replace(/^http/i, "ws") + "/ws";
+          this.log("ws.connect", wsUrl);
+          ws = new WebSocket(wsUrl, "json", {
+            headers: {
+              origin: this.base,
+              "user-agent": this.userAgent,
+              cookie: this._cookieHeader(),
+              pragma: "no-cache",
+              "cache-control": "no-cache",
+            },
           });
+        } catch (e) {
+          return finish(e);
         }
-        if (msg.download_url && (msg.done === true || event === "done")) {
-          return finish(null, {
-            done: true,
-            title: msg.title || "",
-            file: msg.file || "",
-            worker: msg.worker || "",
-            download_url: msg.download_url,
-            raw: msg,
-          });
-        }
-        if (event === "error" || event === "failed" || event === "cancel") {
-          return finish(new Error(`job ${event}: ${JSON.stringify(msg)}`));
-        }
-      });
-      ws.on("error", (err) => finish(err));
-      ws.on("close", (code, reason) => {
-        if (!settled) finish(new Error(`ws closed: ${code || ""} ${reason ? reason.toString() : ""}`));
-      });
-    });
+        ws.on(
+          "open",
+          function () {
+            try {
+              this.log("ws.open → subscribe", {
+                jid: jid,
+              });
+              ws.send(
+                JSON.stringify({
+                  jid: jid,
+                  token: wsToken,
+                })
+              );
+            } catch (e) {
+              finish(e);
+            }
+          }.bind(this)
+        );
+        ws.on(
+          "message",
+          function (buf) {
+            let msg = {};
+            try {
+              msg = JSON.parse(buf.toString("utf8"));
+            } catch {
+              return;
+            }
+            const event = String(msg.event || msg.action || msg.status || "").toLowerCase();
+            if (event) this.log("ws.event", event, msg.progress ?? msg.state ?? "");
+            if (typeof onProgress === "function") {
+              try {
+                onProgress({
+                  event: event,
+                  ...msg,
+                });
+              } catch {}
+            }
+            if (event === "file" && msg.done === true) {
+              return finish(null, {
+                done: true,
+                title: msg.title || "",
+                file: msg.file || "",
+                worker: msg.worker || "",
+                download_url: msg.download_url || "",
+                raw: msg,
+              });
+            }
+            if (msg.download_url && (msg.done === true || event === "done")) {
+              return finish(null, {
+                done: true,
+                title: msg.title || "",
+                file: msg.file || "",
+                worker: msg.worker || "",
+                download_url: msg.download_url,
+                raw: msg,
+              });
+            }
+            if (event === "error" || event === "failed" || event === "cancel") {
+              return finish(new Error(`job ${event}: ${JSON.stringify(msg)}`));
+            }
+          }.bind(this)
+        );
+        ws.on("error", function (err) {
+          return finish(err);
+        });
+        ws.on("close", function (code, reason) {
+          if (!settled) finish(new Error(`ws closed: ${code || ""} ${reason ? reason.toString() : ""}`));
+        });
+      }.bind(this)
+    );
   }
   async _statusPoll(jid) {
     try {
@@ -869,10 +902,12 @@ class AmpxDownloader {
         playlist: playlist,
       });
       const metaPromise = includeInfo
-        ? this._resolveYoutube(url).catch((e) => {
-            this.dlog("download.meta.error", e?.message || e);
-            return null;
-          })
+        ? this._resolveYoutube(url).catch(
+            function (e) {
+              this.dlog("download.meta.error", e?.message || e);
+              return null;
+            }.bind(this)
+          )
         : Promise.resolve(null);
       await this._bootstrap();
       const context = "POST:/convert";

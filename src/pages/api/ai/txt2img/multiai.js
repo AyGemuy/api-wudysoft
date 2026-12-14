@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
 import * as cheerio from "cheerio";
@@ -14,7 +14,11 @@ class ModelClient {
       const $ = cheerio.load(data);
       const results = [];
       const links = $(".explore-item__img a")
-        .map((_, el) => new URL($(el).attr("href"), this.baseUrl).href)
+        .map(
+          function (_, el) {
+            return new URL($(el).attr("href"), this.baseUrl).href;
+          }.bind(this)
+        )
         .get();
       console.log(`[LOG] Found ${links.length} model links.`);
       for (const link of links) {
@@ -119,7 +123,9 @@ class MultiAI {
       while (true) {
         attempt++;
         console.log(`🔄 Polling attempt #${attempt} - Checking status for ID: ${id}`);
-        await new Promise((res) => setTimeout(res, 3e3));
+        await new Promise(function (res) {
+          return setTimeout(res, 3e3);
+        });
         const payload = new URLSearchParams({
           id: id,
           model: model,

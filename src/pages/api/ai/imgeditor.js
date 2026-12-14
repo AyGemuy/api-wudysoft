@@ -70,7 +70,9 @@ class ImgEditor {
         console.log("status:", data.status, data.progress || 0, "%");
         if (data.status === "completed") return data;
         if (data.status === "failed") throw new Error("failed");
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         i++;
       }
       throw new Error("timeout");

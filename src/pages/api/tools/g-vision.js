@@ -55,9 +55,11 @@ class GoogleVisionAPI {
     }
     const request = {
       image: imageData,
-      features: normalizedFeatures.map((type) => ({
-        type: type,
-      })),
+      features: normalizedFeatures.map(function (type) {
+        return {
+          type: type,
+        };
+      }),
       ...rest,
     };
     if (imageContext) {

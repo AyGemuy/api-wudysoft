@@ -53,7 +53,9 @@ class BeetlyBypasser {
   }
 
   sleep(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
 
   parseAttrs(source) {
@@ -151,7 +153,9 @@ class BeetlyBypasser {
 
   async fetchWithTimeout(url, options = {}) {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), this.requestTimeoutMs);
+    const timeout = setTimeout(function () {
+      return controller.abort();
+    }, this.requestTimeoutMs);
 
     try {
       return await fetch(url, {

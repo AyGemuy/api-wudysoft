@@ -75,7 +75,11 @@ class ToMoviee {
       }
     }
     if (Array.isArray(d)) {
-      return d.map((item) => this.parseJson(item));
+      return d.map(
+        function (item) {
+          return this.parseJson(item);
+        }.bind(this)
+      );
     }
     if (d && typeof d === "object") {
       const obj = {};
@@ -558,9 +562,11 @@ class ToMoviee {
         prompt: prompt,
         chat_session_id: rest.sessionId || `${Date.now()}`,
         page_code: rest.pageCode || "tomoviee_refer_image_to_image",
-        refer_files: fileIds.map((id) => ({
-          file_id: id,
-        })),
+        refer_files: fileIds.map(function (id) {
+          return {
+            file_id: id,
+          };
+        }),
       },
     };
     const endpoint = endpoints[mode];
@@ -580,37 +586,42 @@ class ToMoviee {
           responseType: "stream",
         });
         console.log("[GENERATE] Streaming chat...");
-        return new Promise((resolve, reject) => {
-          let fullText = "";
-          let chunks = 0;
-          let lastData = null;
-          data.on("data", (chunk) => {
-            const parsed = this.parseStream(chunk);
-            fullText += parsed.result;
-            chunks += parsed.chunks;
-            if (parsed.raw) lastData = parsed.raw;
-          });
-          data.on("end", () => {
-            console.log("[GENERATE] Chat complete");
-            resolve({
-              success: true,
-              result: fullText,
-              chunks: chunks,
-              code: lastData?.code ?? 0,
-              msg: lastData?.msg ?? "",
-              data: lastData,
-              token: tkn,
+        return new Promise(
+          function (resolve, reject) {
+            let fullText = "";
+            let chunks = 0;
+            let lastData = null;
+            data.on(
+              "data",
+              function (chunk) {
+                const parsed = this.parseStream(chunk);
+                fullText += parsed.result;
+                chunks += parsed.chunks;
+                if (parsed.raw) lastData = parsed.raw;
+              }.bind(this)
+            );
+            data.on("end", function () {
+              console.log("[GENERATE] Chat complete");
+              resolve({
+                success: true,
+                result: fullText,
+                chunks: chunks,
+                code: lastData?.code ?? 0,
+                msg: lastData?.msg ?? "",
+                data: lastData,
+                token: tkn,
+              });
             });
-          });
-          data.on("error", (err) => {
-            console.error("[GENERATE] Stream error:", err.message);
-            reject({
-              success: false,
-              error: "Stream error",
-              details: err.message,
+            data.on("error", function (err) {
+              console.error("[GENERATE] Stream error:", err.message);
+              reject({
+                success: false,
+                error: "Stream error",
+                details: err.message,
+              });
             });
-          });
-        });
+          }.bind(this)
+        );
       }
       const { data } = await axios.post(`${this.baseUrl}/${endpoint}`, body, {
         headers: {
@@ -760,7 +771,9 @@ class ToMoviee {
     const lines = chunk
       .toString()
       .split("\n")
-      .filter((l) => l.trim());
+      .filter(function (l) {
+        return l.trim();
+      });
     const results = [];
     let lastParsed = null;
     for (const line of lines) {

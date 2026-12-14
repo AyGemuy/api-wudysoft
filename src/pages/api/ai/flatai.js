@@ -111,18 +111,20 @@ class FlatAIClient {
     const sc = headers["set-cookie"];
     if (!sc) return state.cookie || "";
     const current = state.cookie
-      ? state.cookie.split(";").reduce((acc, c) => {
+      ? state.cookie.split(";").reduce(function (acc, c) {
           const [k, v] = c.split("=");
           if (k && v) acc[k.trim()] = v.trim();
           return acc;
         }, {})
       : {};
-    sc.forEach((cookieStr) => {
+    sc.forEach(function (cookieStr) {
       const parts = cookieStr.split(";")[0].split("=");
       if (parts[0] && parts[1]) current[parts[0].trim()] = parts[1].trim();
     });
     return Object.entries(current)
-      .map(([k, v]) => `${k}=${v}`)
+      .map(function ([k, v]) {
+        return `${k}=${v}`;
+      })
       .join("; ");
   }
   async ini(cookieHeader = "", mode = "chat") {
@@ -177,7 +179,7 @@ class FlatAIClient {
         };
       }
       let paramError = null;
-      cfg.required.forEach((param) => {
+      cfg.required.forEach(function (param) {
         if (!options[param] && param === "prompt" && !messages) {
           paramError = `Parameter [${param}] wajib diisi untuk mode [${mode.toUpperCase()}]`;
         }
@@ -244,44 +246,49 @@ class FlatAIClient {
           });
           activeState.cookie = this._updCookie(response.headers, activeState);
           let fullText = "";
-          return new Promise((resolve) => {
-            response.data.on("data", (chunk) => {
-              const lines = chunk.toString().split("\n");
-              for (let line of lines) {
-                line = line.trim();
-                if (!line || !line.startsWith("data: ")) continue;
-                const rawData = line.slice(6).trim();
-                if (rawData === "[DONE]") continue;
-                try {
-                  const json = JSON.parse(rawData);
-                  const delta = json?.choices?.[0]?.delta?.content || "";
-                  fullText += delta;
-                } catch (e) {}
-              }
-            });
-            response.data.on("end", () => {
-              console.log("[LOG] Aliran data stream selesai.");
-              const cleanText = fullText.split("<memory>")[0].trim();
-              finalMessages.push({
-                role: "assistant",
-                content: cleanText,
+          return new Promise(
+            function (resolve) {
+              response.data.on("data", function (chunk) {
+                const lines = chunk.toString().split("\n");
+                for (let line of lines) {
+                  line = line.trim();
+                  if (!line || !line.startsWith("data: ")) continue;
+                  const rawData = line.slice(6).trim();
+                  if (rawData === "[DONE]") continue;
+                  try {
+                    const json = JSON.parse(rawData);
+                    const delta = json?.choices?.[0]?.delta?.content || "";
+                    fullText += delta;
+                  } catch (e) {}
+                }
               });
-              resolve({
-                status: 200,
-                result: cleanText,
-                state: this.enc(activeState),
-                messages: finalMessages,
+              response.data.on(
+                "end",
+                function () {
+                  console.log("[LOG] Aliran data stream selesai.");
+                  const cleanText = fullText.split("<memory>")[0].trim();
+                  finalMessages.push({
+                    role: "assistant",
+                    content: cleanText,
+                  });
+                  resolve({
+                    status: 200,
+                    result: cleanText,
+                    state: this.enc(activeState),
+                    messages: finalMessages,
+                  });
+                }.bind(this)
+              );
+              response.data.on("error", function (err) {
+                console.error("[ERR] Kendala pada aliran data stream:", err.message);
+                resolve({
+                  status: 500,
+                  success: false,
+                  error: err.message,
+                });
               });
-            });
-            response.data.on("error", (err) => {
-              console.error("[ERR] Kendala pada aliran data stream:", err.message);
-              resolve({
-                status: 500,
-                success: false,
-                error: err.message,
-              });
-            });
-          });
+            }.bind(this)
+          );
           break;
         }
         case "image": {
@@ -338,7 +345,9 @@ class FlatAIClient {
               let pollResult = null;
               while (!completed) {
                 console.log("[LOG] Menunggu 2.5 detik sebelum melakukan polling...");
-                await new Promise((r) => setTimeout(r, 2500));
+                await new Promise(function (r) {
+                  return setTimeout(r, 2500);
+                });
                 const pollPayload = new URLSearchParams({
                   action: "ai_poll_generation_status",
                   nonce: activeState.nonce,

@@ -24,7 +24,9 @@ class WinkEnhancer {
         baseURL: this.BASE_URL,
         jar: this.jar,
         withCredentials: true,
-        validateStatus: () => true,
+        validateStatus() {
+          return true;
+        },
         headers: {
           accept: "*/*",
           origin: this.BASE_URL,
@@ -42,7 +44,9 @@ class WinkEnhancer {
     );
   }
   _sleep(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   _detectMime(buffer) {
     const uint8 = new Uint8Array(buffer);
@@ -132,7 +136,9 @@ class WinkEnhancer {
           "sec-ch-ua-mobile": "?1",
           "sec-ch-ua-platform": '"Android"',
         },
-        validateStatus: () => true,
+        validateStatus() {
+          return true;
+        },
       });
       if (res.status >= 400 || !Array.isArray(res.data) || !res.data[0]?.qiniu) {
         throw new Error(`upload policy gagal: ${JSON.stringify(res.data)}`);
@@ -164,7 +170,9 @@ class WinkEnhancer {
         }),
         maxBodyLength: Infinity,
         maxContentLength: Infinity,
-        validateStatus: () => true,
+        validateStatus() {
+          return true;
+        },
       });
       if (res.status >= 400) {
         throw new Error(

@@ -98,8 +98,16 @@ class FluxGenerator {
         ...rest,
       });
       const uploads = await this.uploadAll(images);
-      const successResults = uploads.filter((u) => u.ok).map((u) => u.result);
-      const failed = uploads.filter((u) => !u.ok);
+      const successResults = uploads
+        .filter(function (u) {
+          return u.ok;
+        })
+        .map(function (u) {
+          return u.result;
+        });
+      const failed = uploads.filter(function (u) {
+        return !u.ok;
+      });
       return {
         result: successResults,
         generated: images.length,

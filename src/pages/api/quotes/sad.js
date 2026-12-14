@@ -7,7 +7,7 @@ async function katasad() {
     return [];
   }
 }
-async function getRandomSadQuote() {
+async function getRndSadQuote() {
   try {
     const quotes = await katasad();
     if (quotes.length > 0) {
@@ -30,7 +30,7 @@ export default {
   path: "/api/quotes/sad",
   async execute({ req, res }) {
     try {
-      const randomQuote = await getRandomSadQuote();
+      const randomQuote = await getRndSadQuote();
       return res.status(200).json({
         quote: randomQuote,
       });

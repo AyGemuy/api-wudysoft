@@ -24,18 +24,24 @@ class RunnerAI {
       headers: this.buildHeaders(),
     });
     this.axiosInstance.interceptors.response.use(
-      (response) => response,
-      (error) => Promise.reject(error)
+      function (response) {
+        return response;
+      },
+      function (error) {
+        return Promise.reject(error);
+      }
     );
     this.runnerAxios.interceptors.request.use(
-      (config) => {
+      function (config) {
         config.headers = {
           ...config.headers,
           ...this.buildHeaders(),
         };
         return config;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
   }
   buildHeaders() {
@@ -108,7 +114,9 @@ class RunnerAI {
       } catch (err) {
         console.warn("Failed to retrieve email, retrying:", err.message);
       }
-      await new Promise((r) => setTimeout(r, interval));
+      await new Promise(function (r) {
+        return setTimeout(r, interval);
+      });
     }
     throw new Error("Timeout: Verification link not found.");
   }
@@ -117,7 +125,9 @@ class RunnerAI {
       console.log("Following verification link...");
       const res = await axios.get(link, {
         maxRedirects: 0,
-        validateStatus: (s) => s >= 200 && s < 400,
+        validateStatus(s) {
+          return s >= 200 && s < 400;
+        },
       });
       if (res.headers.location) {
         console.log("Redirected to:", res.headers.location);
@@ -195,9 +205,9 @@ class RunnerAI {
         const chatData = res.data?.chat;
         const msgs = res.data?.messages;
         if (msgs?.length > 0) {
-          const assistantMsg = msgs.find(
-            (m) => m.type === "assistant" && m.content && m.content.length > 0 && m.timestamp
-          );
+          const assistantMsg = msgs.find(function (m) {
+            return m.type === "assistant" && m.content && m.content.length > 0 && m.timestamp;
+          });
           if (assistantMsg) {
             console.log("Assistant chat response received and complete.");
             console.log(`  Chat updated_at: ${chatData?.updated_at}`);
@@ -215,7 +225,9 @@ class RunnerAI {
       } catch (err) {
         console.warn("Failed to retrieve chat details during polling, retrying:", err.message);
       }
-      await new Promise((r) => setTimeout(r, interval));
+      await new Promise(function (r) {
+        return setTimeout(r, interval);
+      });
     }
     throw new Error("Timeout: Assistant chat response not completed.");
   }

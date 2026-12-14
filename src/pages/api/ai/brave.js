@@ -21,18 +21,28 @@ class BraveSearchAPI {
       },
     });
     this.api.interceptors.response.use(
-      (r) => (r.headers["set-cookie"] && this.updC(r.headers["set-cookie"]), r),
-      (e) => Promise.reject(e)
+      function (r) {
+        return (r.headers["set-cookie"] && this.updC(r.headers["set-cookie"]), r);
+      }.bind(this),
+      function (e) {
+        return Promise.reject(e);
+      }
     );
     this.api.interceptors.request.use(
-      (c) => (
-        this.cookies.size > 0 &&
-          (c.headers["Cookie"] = Array.from(this.cookies.entries())
-            .map(([k, v]) => `${k}=${v}`)
-            .join("; ")),
-        c
-      ),
-      (e) => Promise.reject(e)
+      function (c) {
+        return (
+          this.cookies.size > 0 &&
+            (c.headers["Cookie"] = Array.from(this.cookies.entries())
+              .map(function ([k, v]) {
+                return `${k}=${v}`;
+              })
+              .join("; ")),
+          c
+        );
+      }.bind(this),
+      function (e) {
+        return Promise.reject(e);
+      }
     );
   }
   _parse(raw) {
@@ -41,7 +51,7 @@ class BraveSearchAPI {
     const lines = raw.split("\n");
     let buffer = [];
     let inMultiLineString = false;
-    lines.forEach((line) => {
+    lines.forEach(function (line) {
       const trimL = line.trim();
       if (!trimL && inMultiLineString) {
         buffer.push("");
@@ -112,10 +122,12 @@ class BraveSearchAPI {
   }
   updC(hdrs) {
     try {
-      hdrs.forEach((cookie) => {
-        const match = cookie.match(/^([^=]+)=([^;]+)/);
-        if (match) this.cookies.set(match[1].trim(), match[2].trim());
-      });
+      hdrs.forEach(
+        function (cookie) {
+          const match = cookie.match(/^([^=]+)=([^;]+)/);
+          if (match) this.cookies.set(match[1].trim(), match[2].trim());
+        }.bind(this)
+      );
       console.log("[BRAVE] Cookies updated.");
     } catch (e) {
       console.error("[BRAVE] Error updating cookies:", e.message);

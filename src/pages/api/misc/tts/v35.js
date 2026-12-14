@@ -1474,7 +1474,7 @@ class LoveVoiceClient {
     const inputLower = voiceInput.toLowerCase().trim();
     for (const [locale, voiceList] of Object.entries(voices)) {
       if (Array.isArray(voiceList)) {
-        const found = voiceList.find((v) => {
+        const found = voiceList.find(function (v) {
           if (v.value && v.value.toLowerCase() === inputLower) return true;
           if (v.text && v.text.toLowerCase() === inputLower) return true;
           return false;

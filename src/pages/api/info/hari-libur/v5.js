@@ -6,7 +6,7 @@ async function Calendar(year = new Date().getFullYear()) {
     const { data } = await axios.get(url);
     const $ = cheerio.load(data);
     const liburan = [];
-    $("table tbody tr").each((_, el) => {
+    $("table tbody tr").each(function (_, el) {
       const namaLiburanId = $(el).find("td span.detail-black").text().trim().split("\n")[0].slice(1, -1);
       const namaLiburanEn = $(el).find("td").eq(2).text().trim().split("\n")[0];
       liburan.push({

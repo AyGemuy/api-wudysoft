@@ -21,7 +21,9 @@ class PhotunaAI {
   }
   async slp(ms = 3e3) {
     try {
-      return await new Promise((r) => setTimeout(r, ms));
+      return await new Promise(function (r) {
+        return setTimeout(r, ms);
+      });
     } catch (err) {
       console.error("[Photuna] Sleep error:", err?.message || err);
       return null;
@@ -52,16 +54,24 @@ class PhotunaAI {
   toSnake(data) {
     try {
       if (!data || typeof data !== "object") return data;
-      if (Array.isArray(data)) return data.map((v) => this.toSnake(v));
-      return Object.entries(data).reduce((acc, [k, v]) => {
-        const key = k.replace(/([A-Z])/g, "_$1").toLowerCase();
-        let val = this.toSnake(v);
-        if (key === "output_url" && typeof val === "string") {
-          val = this.fixUrl(val);
-        }
-        acc[key] = val;
-        return acc;
-      }, {});
+      if (Array.isArray(data))
+        return data.map(
+          function (v) {
+            return this.toSnake(v);
+          }.bind(this)
+        );
+      return Object.entries(data).reduce(
+        function (acc, [k, v]) {
+          const key = k.replace(/([A-Z])/g, "_$1").toLowerCase();
+          let val = this.toSnake(v);
+          if (key === "output_url" && typeof val === "string") {
+            val = this.fixUrl(val);
+          }
+          acc[key] = val;
+          return acc;
+        }.bind(this),
+        {}
+      );
     } catch (err) {
       console.error("[Photuna] Parsing to snake_case error:", err?.message || err);
       return data;

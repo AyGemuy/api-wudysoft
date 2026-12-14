@@ -19,7 +19,9 @@ class PixocialClient {
   }
 
   slp(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
 
   sign(ts, nonce, key = this.key, secret = this.secret) {
@@ -30,7 +32,12 @@ class PixocialClient {
 
   getHeaders(key = this.key, secret = this.secret) {
     const ts = Math.floor(Date.now() / 1000);
-    const nonce = Array.from({ length: 8 }, () => this.chars[Math.floor(Math.random() * this.chars.length)]).join("");
+    const nonce = Array.from(
+      { length: 8 },
+      function () {
+        return this.chars[Math.floor(Math.random() * this.chars.length)];
+      }.bind(this)
+    ).join("");
 
     return {
       "User-Agent": "Mozilla/5.0",

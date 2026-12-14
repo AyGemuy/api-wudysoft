@@ -22,26 +22,34 @@ class RedNote {
   fmt(str) {
     try {
       const lines = str?.split("\n") || [];
-      const jsonLine = lines.filter((l) => l.startsWith("1:")).map((l) => l.slice(2))[0];
+      const jsonLine = lines
+        .filter(function (l) {
+          return l.startsWith("1:");
+        })
+        .map(function (l) {
+          return l.slice(2);
+        })[0];
       const valid = jsonLine?.includes("{") ? jsonLine : "{}";
       let data = JSON.parse(valid);
       if (data.medias && Array.isArray(data.medias)) {
-        data.medias = data.medias.map((item) => {
-          let direct = "";
-          if (item.url && item.url.includes("url=")) {
-            const encoded = item.url.split("url=")[1]?.split("&")[0];
-            try {
-              direct = Buffer.from(encoded, "base64").toString("utf-8");
-            } catch (e) {
-              direct = "Failed to decode";
+        data.medias = data.medias.map(
+          function (item) {
+            let direct = "";
+            if (item.url && item.url.includes("url=")) {
+              const encoded = item.url.split("url=")[1]?.split("&")[0];
+              try {
+                direct = Buffer.from(encoded, "base64").toString("utf-8");
+              } catch (e) {
+                direct = "Failed to decode";
+              }
             }
-          }
-          return {
-            ...item,
-            url: item.url.startsWith("http") ? item.url : `${this.api.replace(/\/$/, "")}${item.url}`,
-            direct: direct,
-          };
-        });
+            return {
+              ...item,
+              url: item.url.startsWith("http") ? item.url : `${this.api.replace(/\/$/, "")}${item.url}`,
+              direct: direct,
+            };
+          }.bind(this)
+        );
       }
       return data;
     } catch (e) {

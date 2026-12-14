@@ -45,65 +45,68 @@ class BestHdWallpaper {
   parseList(_) {
     try {
       return _(".grid-item")
-        .map((i, el) => {
-          const item = _(el);
-          const link = item.find("a").first();
-          const sources = item.find("picture source");
-          const img = item.find("picture img");
-          const info = item.find(".info");
-          const cat = info.find("a");
-          const btn = info.find("button");
-          const titleP = info.find("p");
-          const rawUrl = link.attr("href") || titleP.attr("data-href") || btn.attr("data-href") || "";
-          const url = this.fixUrl(rawUrl);
-          const slug = this.getSlug(rawUrl);
-          const altText = img.attr("alt") || "";
-          const titleText =
-            btn.attr("data-title") ||
-            titleP.text().trim() ||
-            altText.replace(/\s+(download|wallpaper)$/i, "").trim() ||
-            "Untitled";
-          const fullTitle =
-            titleP.attr("title") ||
-            link.attr("title") ||
-            (altText.toLowerCase().includes("wallpaper") ? altText : null) ||
-            null;
-          const qualityMatch = (fullTitle || altText || titleText || "").match(/\b(8K|6K|5K|4K|2K|FHD|HD|UHD)\b/i);
-          const quality = qualityMatch ? qualityMatch[1].toUpperCase() : null;
-          const idMatch = url ? url.match(/-(\d+)\.html/) : null;
-          const id = btn.attr("data-id") || (idMatch ? idMatch[1] : null);
-          const catHref = cat.attr("href") || "";
-          const catIdMatch = catHref.match(/-ct_[^-]+-(\d+)/i) || catHref.match(/-(\d+)$/);
-          const thumbSmall = sources.filter('[media*="992px"]').attr("srcset") || sources.first().attr("srcset") || "";
-          const thumbMedium = sources.filter('[media*="768px"]').attr("srcset") || "";
-          const thumbLarge = img.attr("src") || "";
-          return {
-            id: id || null,
-            title: titleText,
-            full_title: fullTitle || (quality ? `${titleText} ${quality} wallpaper` : titleText),
-            quality: quality || null,
-            slug: slug || "",
-            url: url || "",
-            thumbnail: thumbLarge || thumbSmall || "",
-            thumbnails: {
-              small: thumbSmall || null,
-              medium: thumbMedium || null,
-              large: thumbLarge || null,
-            },
-            dimensions: {
-              width: Number(img.attr("width")) || null,
-              height: Number(img.attr("height")) || null,
-            },
-            alt: altText || null,
-            category: {
-              id: catIdMatch ? catIdMatch[1] : null,
-              name: cat.text().trim() || null,
-              slug: this.getSlug(catHref),
-              url: this.fixUrl(catHref),
-            },
-            is_premium: item.hasClass("premium") || btn.hasClass("btn-download-premium"),
-          };
-        })
+        .map(
+          function (i, el) {
+            const item = _(el);
+            const link = item.find("a").first();
+            const sources = item.find("picture source");
+            const img = item.find("picture img");
+            const info = item.find(".info");
+            const cat = info.find("a");
+            const btn = info.find("button");
+            const titleP = info.find("p");
+            const rawUrl = link.attr("href") || titleP.attr("data-href") || btn.attr("data-href") || "";
+            const url = this.fixUrl(rawUrl);
+            const slug = this.getSlug(rawUrl);
+            const altText = img.attr("alt") || "";
+            const titleText =
+              btn.attr("data-title") ||
+              titleP.text().trim() ||
+              altText.replace(/\s+(download|wallpaper)$/i, "").trim() ||
+              "Untitled";
+            const fullTitle =
+              titleP.attr("title") ||
+              link.attr("title") ||
+              (altText.toLowerCase().includes("wallpaper") ? altText : null) ||
+              null;
+            const qualityMatch = (fullTitle || altText || titleText || "").match(/\b(8K|6K|5K|4K|2K|FHD|HD|UHD)\b/i);
+            const quality = qualityMatch ? qualityMatch[1].toUpperCase() : null;
+            const idMatch = url ? url.match(/-(\d+)\.html/) : null;
+            const id = btn.attr("data-id") || (idMatch ? idMatch[1] : null);
+            const catHref = cat.attr("href") || "";
+            const catIdMatch = catHref.match(/-ct_[^-]+-(\d+)/i) || catHref.match(/-(\d+)$/);
+            const thumbSmall =
+              sources.filter('[media*="992px"]').attr("srcset") || sources.first().attr("srcset") || "";
+            const thumbMedium = sources.filter('[media*="768px"]').attr("srcset") || "";
+            const thumbLarge = img.attr("src") || "";
+            return {
+              id: id || null,
+              title: titleText,
+              full_title: fullTitle || (quality ? `${titleText} ${quality} wallpaper` : titleText),
+              quality: quality || null,
+              slug: slug || "",
+              url: url || "",
+              thumbnail: thumbLarge || thumbSmall || "",
+              thumbnails: {
+                small: thumbSmall || null,
+                medium: thumbMedium || null,
+                large: thumbLarge || null,
+              },
+              dimensions: {
+                width: Number(img.attr("width")) || null,
+                height: Number(img.attr("height")) || null,
+              },
+              alt: altText || null,
+              category: {
+                id: catIdMatch ? catIdMatch[1] : null,
+                name: cat.text().trim() || null,
+                slug: this.getSlug(catHref),
+                url: this.fixUrl(catHref),
+              },
+              is_premium: item.hasClass("premium") || btn.hasClass("btn-download-premium"),
+            };
+          }.bind(this)
+        )
         .get();
     } catch (err) {
       console.error(`[BHDW] Error parsing wallpaper list: ${err?.message || err}`);
@@ -206,21 +209,29 @@ class BestHdWallpaper {
       const viewsMatch = statsText.match(/(\d+[\d,]*)\s+Views/i);
       const dateMatch = statsText.match(/Date of upload\s*:\s*([^<\n]+)/i);
       const breadcrumbs = _(".breadcrumb a")
-        .map((i, el) => ({
-          name: _(el).text().trim(),
-          slug: this.getSlug(_(el).attr("href") || ""),
-          url: this.fixUrl(_(el).attr("href") || ""),
-        }))
+        .map(
+          function (i, el) {
+            return {
+              name: _(el).text().trim(),
+              slug: this.getSlug(_(el).attr("href") || ""),
+              url: this.fixUrl(_(el).attr("href") || ""),
+            };
+          }.bind(this)
+        )
         .get();
       const tags = _(".tags a")
-        .map((i, el) => ({
-          name: _(el).text().trim(),
-          slug: this.getSlug(_(el).attr("href") || ""),
-          url: this.fixUrl(_(el).attr("href") || ""),
-        }))
+        .map(
+          function (i, el) {
+            return {
+              name: _(el).text().trim(),
+              slug: this.getSlug(_(el).attr("href") || ""),
+              url: this.fixUrl(_(el).attr("href") || ""),
+            };
+          }.bind(this)
+        )
         .get();
       const resolutions = _("#WallpaperSizes a.resolution-btn")
-        .map((i, el) => {
+        .map(function (i, el) {
           const btn = _(el);
           const downloadUrl = btn.attr("href") || "";
           return {

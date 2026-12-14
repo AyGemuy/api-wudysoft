@@ -394,10 +394,14 @@ class Video3AI {
       await this.ensureToken();
       const rewards = ["app_install", "instagram_follow", "tiktok_follow", "notifications"];
       await this.dailyClaim();
-      await new Promise((d) => setTimeout(d, 1e3));
+      await new Promise(function (d) {
+        return setTimeout(d, 1e3);
+      });
       for (const r of rewards) {
         await this.rewardClaim(r);
-        await new Promise((d) => setTimeout(d, 1e3));
+        await new Promise(function (d) {
+          return setTimeout(d, 1e3);
+        });
       }
       const balance = await this.coin();
       console.log(`✓ Total saldo: ${balance?.coinBalance || 0} koin`);
@@ -415,10 +419,14 @@ class Video3AI {
     };
   }
   templates() {
-    return Object.keys(this.cfg.templates).map((k) => ({
-      id: k,
-      ...this.cfg.templates[k],
-    }));
+    return Object.keys(this.cfg.templates).map(
+      function (k) {
+        return {
+          id: k,
+          ...this.cfg.templates[k],
+        };
+      }.bind(this)
+    );
   }
   async upload(img) {
     try {

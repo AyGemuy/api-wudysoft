@@ -10,7 +10,9 @@ class TgDownloaderNet {
       axios.create({
         baseURL: BASE,
         timeout: 3e4,
-        validateStatus: (s) => s < 500,
+        validateStatus(s) {
+          return s < 500;
+        },
         jar: this.jar,
         withCredentials: true,
       })
@@ -56,7 +58,14 @@ class TgDownloaderNet {
         }),
       });
       const cookies = await this.jar.getCookies(BASE);
-      console.log("[init] cookies:", cookies.map((c) => `${c.key}=${c.value.slice(0, 16)}...`).join(", ") || "(none)");
+      console.log(
+        "[init] cookies:",
+        cookies
+          .map(function (c) {
+            return `${c.key}=${c.value.slice(0, 16)}...`;
+          })
+          .join(", ") || "(none)"
+      );
       this.ready = true;
     } catch (err) {
       console.error("[init] error:", err?.message);

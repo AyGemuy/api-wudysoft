@@ -12,13 +12,15 @@ class UsagiPoiScraper {
       const response = await axios.get(api_url);
       const $ = cheerio.load(response.data);
       return $(".listupd article.bsz")
-        .map((_i, el) => {
+        .map(function (_i, el) {
           const link_el = $(el).find(".bsx a");
           const title = link_el.attr("title") || "No Title";
           const item_url = link_el.attr("href") || "#";
           const image = link_el.find(".limit img").attr("src") || "no_image.jpg";
           const info_text = link_el.find(".tt span").text().trim();
-          const [type = "Unknown", status = "Unknown", year = "N/A"] = info_text.split(" · ").map((s) => s.trim());
+          const [type = "Unknown", status = "Unknown", year = "N/A"] = info_text.split(" · ").map(function (s) {
+            return s.trim();
+          });
           return {
             title: title,
             url: item_url,
@@ -43,13 +45,15 @@ class UsagiPoiScraper {
       const description = $(".entry-content.serial-info p").text().trim() || "No description available.";
       const image = $(".entry-content.serial-info img").attr("src") || "no_image.jpg";
       const details = {};
-      $("table tbody tr").each((_i, el) => {
+      $("table tbody tr").each(function (_i, el) {
         const key = $(el).find("th").text().replace(":", "").trim().toLowerCase().replace(/\s/g, "_");
         let value;
         if (key === "genre") {
           value = $(el)
             .find("td.tags a")
-            .map((_j, em) => $(em).text().trim())
+            .map(function (_j, em) {
+              return $(em).text().trim();
+            })
             .get();
         } else {
           value = $(el).find("td").text().trim();
@@ -57,10 +61,12 @@ class UsagiPoiScraper {
         details[key] = value || "N/A";
       });
       const episodes = $("#epall + ul.daftar li a.othereps")
-        .map((_i, el) => ({
-          title: $(el).text().trim() || "No Title",
-          url: $(el).attr("href") || "#",
-        }))
+        .map(function (_i, el) {
+          return {
+            title: $(el).text().trim() || "No Title",
+            url: $(el).attr("href") || "#",
+          };
+        })
         .get();
       return {
         title: title,
@@ -88,7 +94,7 @@ class UsagiPoiScraper {
       const $ = cheerio.load(response.data);
       const player_iframe_src = $("#pembed iframe").attr("src") || "no_player.html";
       const download_links = $(".mirror option")
-        .map((_i, el) => {
+        .map(function (_i, el) {
           const player = $(el).text().trim() || "Unknown Player";
           const embed_code_base64 = $(el).attr("data-em");
           if (embed_code_base64) {
@@ -100,7 +106,9 @@ class UsagiPoiScraper {
           return null;
         })
         .get()
-        .filter((link) => link !== null);
+        .filter(function (link) {
+          return link !== null;
+        });
       return {
         player_iframe_src: player_iframe_src,
         download_links:

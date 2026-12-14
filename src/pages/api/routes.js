@@ -13,7 +13,7 @@ export default {
     try {
       const paths = oa.getSpec().paths || {};
       const routes = Object.entries(paths)
-        .map(([routePath, ops]) => {
+        .map(function ([routePath, ops]) {
           const segs = routePath
             .replace(/^\/api\/?/, "")
             .split("/")
@@ -26,15 +26,19 @@ export default {
           const firstOp = ops?.get || ops?.post || Object.values(ops || {})[0];
           const params =
             Array.isArray(firstOp?.parameters) && firstOp.parameters.length
-              ? firstOp.parameters.map((p) => ({
-                  name: p.name,
-                  in: p.in || "query",
-                  required: Boolean(p.required),
-                }))
+              ? firstOp.parameters.map(function (p) {
+                  return {
+                    name: p.name,
+                    in: p.in || "query",
+                    required: Boolean(p.required),
+                  };
+                })
               : [{ name: "prompt", in: "query", required: false }];
           return { path: routePath, name, params };
         })
-        .sort((a, b) => a.path.localeCompare(b.path));
+        .sort(function (a, b) {
+          return a.path.localeCompare(b.path);
+        });
 
       return res.status(200).json(routes);
     } catch (error) {

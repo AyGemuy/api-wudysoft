@@ -999,7 +999,7 @@ const memeList = [
   "Zuckerberg",
   "Zura-Janai-Katsura-Da",
 ];
-const generateMeme = async (id, top, bottom) => {
+async function generateMeme(id, top, bottom) {
   if (!memeList.includes(id)) {
     throw new Error("ID meme tidak valid.");
   }
@@ -1011,7 +1011,7 @@ const generateMeme = async (id, top, bottom) => {
   } catch (error) {
     throw new Error("Gagal mengambil meme.");
   }
-};
+}
 export default {
   name: "apimeme",
   aliases: [],

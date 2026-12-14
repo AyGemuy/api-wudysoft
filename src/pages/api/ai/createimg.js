@@ -160,7 +160,9 @@ class CreateImg {
       let attempts = 0;
       const maxAttempts = 60;
       while (pending > 0 && attempts < maxAttempts) {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         attempts++;
         const queueParams = new URLSearchParams({
           id: id,

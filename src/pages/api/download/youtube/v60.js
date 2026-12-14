@@ -39,7 +39,7 @@ class Ytmp3Converter {
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36 Edg/138.0.0.0",
     };
   }
-  getRandomString(name) {
+  getRndStr(name) {
     return name?.trim()?.length ? name : parseInt(Math.random().toString().substring(2)).toString(36).substring(4);
   }
   tryEval(description, input) {
@@ -92,7 +92,9 @@ class Ytmp3Converter {
       let data;
       const r = await fetch(url, options);
       if (!r.ok) {
-        const errorText = await r.text().catch(() => "(response was empty)");
+        const errorText = await r.text().catch(function () {
+          return "(response was empty)";
+        });
         console.error(`[ERROR] HTTP error for ${description}: ${r.status} ${r.statusText}\n${errorText}`);
         throw new Error(`${r.status} ${r.statusText}\n${errorText}`);
       }
@@ -378,7 +380,7 @@ class Ytmp3Converter {
         throw new Error(`Invalid format: ${format}. Valid formats are ${validFormat.join(", ")}`);
       }
       const youtubeId = this.extractYotubeId(url);
-      const identifier = this.getRandomString(userIdentifier);
+      const identifier = this.getRndStr(userIdentifier);
       console.log(`[LOG] [NEW TASK] ${identifier}`);
       const taskData = {
         youtubeId: youtubeId,

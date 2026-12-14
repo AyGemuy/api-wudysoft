@@ -76,7 +76,11 @@ class AnichinScraper {
       const title = this.cl(link.text()) || this.cl(link.attr("title")) || this.cl(img.attr("title")) || null;
       const genres = $el
         .find('.leftseries span a[rel="tag"]')
-        .map((__, g) => this.cl($(g).text()))
+        .map(
+          function (__, g) {
+            return this.cl($(g).text());
+          }.bind(this)
+        )
         .get();
       const ratingText = this.cl($el.find(".numscore").text());
       return {
@@ -102,52 +106,80 @@ class AnichinScraper {
       const $ = cheerio.load(data);
       console.log("[Anichin] Melakukan parsing komponen beranda...");
       const popular_today = $(".bixbox:has(.releases.hothome) .excstf article.bs")
-        .map((idx, el) => this.pc(idx, el, $))
+        .map(
+          function (idx, el) {
+            return this.pc(idx, el, $);
+          }.bind(this)
+        )
         .get();
       const latest_releases = $(".bixbox:has(.releases.latesthome) .excstf article.bs")
-        .map((idx, el) => this.pc(idx, el, $))
+        .map(
+          function (idx, el) {
+            return this.pc(idx, el, $);
+          }.bind(this)
+        )
         .get();
       const recommendations = {};
-      $(".series-gen .tab-pane").each((_, pane) => {
-        try {
-          const $pane = $(pane);
-          const tabId = $pane.attr("id") || "";
-          const tabTitle = this.cl($(`.series-gen .nav-tabs li a[href="#${tabId}"]`).text())
-            .toLowerCase()
-            .replace(/\s+/g, "_");
-          const key = tabTitle || tabId;
-          if (key) {
-            recommendations[key] = $pane
-              .find("article.bs")
-              .map((idx, el) => this.pc(idx, el, $))
-              .get();
-          }
-        } catch {}
-      });
-      const ongoing_series = $("#sidebar .ongoingseries ul li")
-        .map((_, el) => {
+      $(".series-gen .tab-pane").each(
+        function (_, pane) {
           try {
-            const a = $(el).find("a");
-            return {
-              title: this.cl(a.find(".l").text()),
-              url: this.th(a.attr("href") || ""),
-              episode: this.cl(a.find(".r").text()),
-            };
-          } catch {
-            return null;
-          }
-        })
+            const $pane = $(pane);
+            const tabId = $pane.attr("id") || "";
+            const tabTitle = this.cl($(`.series-gen .nav-tabs li a[href="#${tabId}"]`).text())
+              .toLowerCase()
+              .replace(/\s+/g, "_");
+            const key = tabTitle || tabId;
+            if (key) {
+              recommendations[key] = $pane
+                .find("article.bs")
+                .map(
+                  function (idx, el) {
+                    return this.pc(idx, el, $);
+                  }.bind(this)
+                )
+                .get();
+            }
+          } catch {}
+        }.bind(this)
+      );
+      const ongoing_series = $("#sidebar .ongoingseries ul li")
+        .map(
+          function (_, el) {
+            try {
+              const a = $(el).find("a");
+              return {
+                title: this.cl(a.find(".l").text()),
+                url: this.th(a.attr("href") || ""),
+                episode: this.cl(a.find(".r").text()),
+              };
+            } catch {
+              return null;
+            }
+          }.bind(this)
+        )
         .get()
         .filter(Boolean);
       const popular_rankings = {
         weekly: $("#sidebar .wpop-weekly ul li")
-          .map((idx, el) => this.ps(idx, el, $))
+          .map(
+            function (idx, el) {
+              return this.ps(idx, el, $);
+            }.bind(this)
+          )
           .get(),
         monthly: $("#sidebar .wpop-monthly ul li")
-          .map((idx, el) => this.ps(idx, el, $))
+          .map(
+            function (idx, el) {
+              return this.ps(idx, el, $);
+            }.bind(this)
+          )
           .get(),
         all_time: $("#sidebar .wpop-alltime ul li")
-          .map((idx, el) => this.ps(idx, el, $))
+          .map(
+            function (idx, el) {
+              return this.ps(idx, el, $);
+            }.bind(this)
+          )
           .get(),
       };
       console.log("[Anichin] Ekstraksi data beranda berhasil.");
@@ -189,7 +221,11 @@ class AnichinScraper {
       const $ = cheerio.load(data);
       console.log("[Anichin] Parsing hasil pencarian...");
       const items = $(".postbody .listupd article.bs")
-        .map((idx, el) => this.pc(idx, el, $))
+        .map(
+          function (idx, el) {
+            return this.pc(idx, el, $);
+          }.bind(this)
+        )
         .get();
       const paginationEl = $(".pagination");
       const lastPageText = paginationEl.find(".page-numbers:not(.next):not(.prev)").last().text();
@@ -234,69 +270,93 @@ class AnichinScraper {
       const ratingText = this.cl($(".rating strong").text()).replace(/Rating\s*/i, "");
       const rating = ratingText ? parseFloat(ratingText) : null;
       const details = {};
-      $(".spe span").each((_, el) => {
-        try {
-          const raw = $(el).text();
-          const [k, ...v] = raw.split(":");
-          if (k && v?.length) {
-            const key = this.cl(k).toLowerCase().replace(/\s+/g, "_");
-            details[key] = this.cl(v.join(":"));
-          }
-        } catch {}
-      });
+      $(".spe span").each(
+        function (_, el) {
+          try {
+            const raw = $(el).text();
+            const [k, ...v] = raw.split(":");
+            if (k && v?.length) {
+              const key = this.cl(k).toLowerCase().replace(/\s+/g, "_");
+              details[key] = this.cl(v.join(":"));
+            }
+          } catch {}
+        }.bind(this)
+      );
       const genres = $(".genxed a")
-        .map((_, el) => this.cl($(el).text()))
+        .map(
+          function (_, el) {
+            return this.cl($(el).text());
+          }.bind(this)
+        )
         .get();
       const tags = $(".bottom.tags a")
-        .map((_, el) => this.cl($(el).text()))
+        .map(
+          function (_, el) {
+            return this.cl($(el).text());
+          }.bind(this)
+        )
         .get();
       const episodes = $(".eplister ul li")
-        .map((_, el) => {
-          try {
-            const $li = $(el);
-            const a = $li.find("a");
-            return {
-              episode_number: this.cl($li.find(".epl-num").text()) || null,
-              title: this.cl($li.find(".epl-title").text()) || null,
-              url: this.th(a.attr("href") || ""),
-              sub_status: this.cl($li.find(".epl-sub").text()) || null,
-              release_date: this.cl($li.find(".epl-date").text()) || null,
-            };
-          } catch {
-            return null;
-          }
-        })
+        .map(
+          function (_, el) {
+            try {
+              const $li = $(el);
+              const a = $li.find("a");
+              return {
+                episode_number: this.cl($li.find(".epl-num").text()) || null,
+                title: this.cl($li.find(".epl-title").text()) || null,
+                url: this.th(a.attr("href") || ""),
+                sub_status: this.cl($li.find(".epl-sub").text()) || null,
+                release_date: this.cl($li.find(".epl-date").text()) || null,
+              };
+            } catch {
+              return null;
+            }
+          }.bind(this)
+        )
         .get()
         .filter(Boolean);
       const batch_downloads = [];
-      $(".soraddlx").each((_, el) => {
-        try {
-          const $batch = $(el);
-          const batch_title = this.cl($batch.find(".sorattlx").text()) || null;
-          const links = [];
-          $batch.find(".soraurlx").each((__, sub) => {
-            const $sub = $(sub);
-            const resolution = this.cl($sub.find("strong").text()) || null;
-            const servers = $sub
-              .find("a")
-              .map((___, a) => ({
-                server: this.cl($(a).text()),
-                url: $(a).attr("href") || "",
-              }))
-              .get();
-            links.push({
-              resolution: resolution,
-              servers: servers,
+      $(".soraddlx").each(
+        function (_, el) {
+          try {
+            const $batch = $(el);
+            const batch_title = this.cl($batch.find(".sorattlx").text()) || null;
+            const links = [];
+            $batch.find(".soraurlx").each(
+              function (__, sub) {
+                const $sub = $(sub);
+                const resolution = this.cl($sub.find("strong").text()) || null;
+                const servers = $sub
+                  .find("a")
+                  .map(
+                    function (___, a) {
+                      return {
+                        server: this.cl($(a).text()),
+                        url: $(a).attr("href") || "",
+                      };
+                    }.bind(this)
+                  )
+                  .get();
+                links.push({
+                  resolution: resolution,
+                  servers: servers,
+                });
+              }.bind(this)
+            );
+            batch_downloads.push({
+              batch_title: batch_title,
+              downloads: links,
             });
-          });
-          batch_downloads.push({
-            batch_title: batch_title,
-            downloads: links,
-          });
-        } catch {}
-      });
+          } catch {}
+        }.bind(this)
+      );
       const recommended_series = $('.bixbox:has(.releases:contains("Recommended Series")) article.bs')
-        .map((idx, el) => this.pc(idx, el, $))
+        .map(
+          function (idx, el) {
+            return this.pc(idx, el, $);
+          }.bind(this)
+        )
         .get();
       console.log(`[Anichin] Sukses mengambil detail series: ${title}`);
       return {
@@ -340,64 +400,74 @@ class AnichinScraper {
       const title = this.cl($("h1.entry-title").text()) || null;
       const default_embed = $("#pembed iframe").attr("src") || null;
       const stream_servers = [];
-      $("select.mirror option").each((_, el) => {
-        try {
-          const $opt = $(el);
-          const name = this.cl($opt.text());
-          const val = $opt.attr("value") || "";
-          if (val && name && !name.toLowerCase().includes("select video server")) {
-            let embed_url = val;
-            try {
-              const decoded = Buffer.from(val, "base64").toString("utf-8");
-              const $frame = cheerio.load(decoded);
-              embed_url = $frame("iframe").attr("src") || decoded;
-            } catch {}
-            stream_servers.push({
-              server_name: name,
-              embed_url: embed_url,
-            });
-          }
-        } catch {}
-      });
+      $("select.mirror option").each(
+        function (_, el) {
+          try {
+            const $opt = $(el);
+            const name = this.cl($opt.text());
+            const val = $opt.attr("value") || "";
+            if (val && name && !name.toLowerCase().includes("select video server")) {
+              let embed_url = val;
+              try {
+                const decoded = Buffer.from(val, "base64").toString("utf-8");
+                const $frame = cheerio.load(decoded);
+                embed_url = $frame("iframe").attr("src") || decoded;
+              } catch {}
+              stream_servers.push({
+                server_name: name,
+                embed_url: embed_url,
+              });
+            }
+          } catch {}
+        }.bind(this)
+      );
       const downloads = [];
-      $(".soraddlx .soraurlx").each((_, el) => {
-        try {
-          const $dl = $(el);
-          const resolution = this.cl($dl.find("strong").text()) || null;
-          const servers = $dl
-            .find("a")
-            .map((__, a) => ({
-              server: this.cl($(a).text()),
-              url: $(a).attr("href") || "",
-            }))
-            .get();
-          downloads.push({
-            resolution: resolution,
-            servers: servers,
-          });
-        } catch {}
-      });
+      $(".soraddlx .soraurlx").each(
+        function (_, el) {
+          try {
+            const $dl = $(el);
+            const resolution = this.cl($dl.find("strong").text()) || null;
+            const servers = $dl
+              .find("a")
+              .map(
+                function (__, a) {
+                  return {
+                    server: this.cl($(a).text()),
+                    url: $(a).attr("href") || "",
+                  };
+                }.bind(this)
+              )
+              .get();
+            downloads.push({
+              resolution: resolution,
+              servers: servers,
+            });
+          } catch {}
+        }.bind(this)
+      );
       const navigation = {
         prev: $('.naveps .nvs a[rel="prev"]').attr("href") || null,
         all_episodes: $(".naveps .nvsc a").attr("href") || null,
         next: $('.naveps .nvs a[rel="next"]').attr("href") || null,
       };
       const sidebar_episodes = $("#singlepisode .episodelist ul li")
-        .map((_, el) => {
-          try {
-            const $el = $(el);
-            const a = $el.find("a");
-            return {
-              id: $el.attr("data-id") || null,
-              title: this.cl($el.find(".playinfo h3").text()),
-              url: this.th(a.attr("href") || ""),
-              thumbnail: this.th($el.find("img").attr("src") || ""),
-              release_info: this.cl($el.find(".playinfo span").text()),
-            };
-          } catch {
-            return null;
-          }
-        })
+        .map(
+          function (_, el) {
+            try {
+              const $el = $(el);
+              const a = $el.find("a");
+              return {
+                id: $el.attr("data-id") || null,
+                title: this.cl($el.find(".playinfo h3").text()),
+                url: this.th(a.attr("href") || ""),
+                thumbnail: this.th($el.find("img").attr("src") || ""),
+                release_info: this.cl($el.find(".playinfo span").text()),
+              };
+            } catch {
+              return null;
+            }
+          }.bind(this)
+        )
         .get()
         .filter(Boolean);
       console.log(`[Anichin] Sukses mengekstrak data episode: ${title}`);

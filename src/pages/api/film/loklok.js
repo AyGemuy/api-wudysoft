@@ -25,40 +25,42 @@ class KlikXXIScraper {
     });
     const $ = cheerio.load(response.data);
     const results = [];
-    $("#gmr-main-load .item-infinite").each((index, element) => {
-      const item = $(element);
-      const title = item.find(".entry-title a").text().trim();
-      const url = item.find(".entry-title a").attr("href");
-      const thumbnail = item.find("img").attr("data-lazy-src") || item.find("img").attr("src");
-      const rating = item.find(".gmr-rating-item").text().trim();
-      const duration = item.find(".gmr-duration-item").text().trim();
-      const quality = item.find(".gmr-quality-item").text().trim();
-      const categories = [];
-      const countries = [];
-      item.find(".gmr-movie-on a").each((i, el) => {
-        const href = $(el).attr("href");
-        const text = $(el).text().trim();
-        if (href && href.includes("/country/")) {
-          countries.push(text);
-        } else if (href && href.includes("/category/")) {
-          categories.push(text);
-        }
-      });
-      const trailerBtn = item.find(".gmr-trailer-popup");
-      const trailerUrl = trailerBtn.length ? trailerBtn.attr("href") : null;
-      results.push({
-        title: title,
-        url: url,
-        thumbnail: thumbnail ? this.baseURL + thumbnail : null,
-        rating: rating.replace("icon_star", "").trim(),
-        duration: duration,
-        quality: quality,
-        categories: categories,
-        countries: countries,
-        trailerUrl: trailerUrl,
-        year: this.extractYear(title),
-      });
-    });
+    $("#gmr-main-load .item-infinite").each(
+      function (index, element) {
+        const item = $(element);
+        const title = item.find(".entry-title a").text().trim();
+        const url = item.find(".entry-title a").attr("href");
+        const thumbnail = item.find("img").attr("data-lazy-src") || item.find("img").attr("src");
+        const rating = item.find(".gmr-rating-item").text().trim();
+        const duration = item.find(".gmr-duration-item").text().trim();
+        const quality = item.find(".gmr-quality-item").text().trim();
+        const categories = [];
+        const countries = [];
+        item.find(".gmr-movie-on a").each(function (i, el) {
+          const href = $(el).attr("href");
+          const text = $(el).text().trim();
+          if (href && href.includes("/country/")) {
+            countries.push(text);
+          } else if (href && href.includes("/category/")) {
+            categories.push(text);
+          }
+        });
+        const trailerBtn = item.find(".gmr-trailer-popup");
+        const trailerUrl = trailerBtn.length ? trailerBtn.attr("href") : null;
+        results.push({
+          title: title,
+          url: url,
+          thumbnail: thumbnail ? this.baseURL + thumbnail : null,
+          rating: rating.replace("icon_star", "").trim(),
+          duration: duration,
+          quality: quality,
+          categories: categories,
+          countries: countries,
+          trailerUrl: trailerUrl,
+          year: this.extractYear(title),
+        });
+      }.bind(this)
+    );
     return {
       success: true,
       query: query,
@@ -86,7 +88,7 @@ class KlikXXIScraper {
       relatedMovies: [],
       servers: [],
     };
-    $(".gmr-moviedata").each((i, el) => {
+    $(".gmr-moviedata").each(function (i, el) {
       const $el = $(el);
       const label = $el.find("strong").text().replace(":", "").trim().toLowerCase();
       switch (label) {
@@ -99,7 +101,9 @@ class KlikXXIScraper {
         case "genre":
           detail.metadata.genres = $el
             .find('a[rel="category tag"]')
-            .map((i, el) => $(el).text().trim())
+            .map(function (i, el) {
+              return $(el).text().trim();
+            })
             .get();
           break;
         case "quality":
@@ -114,7 +118,9 @@ class KlikXXIScraper {
         case "country":
           detail.metadata.countries = $el
             .find('a[rel="tag"]')
-            .map((i, el) => $(el).text().trim())
+            .map(function (i, el) {
+              return $(el).text().trim();
+            })
             .get();
           break;
         case "release":
@@ -129,7 +135,9 @@ class KlikXXIScraper {
             .text()
             .trim()
             .split(",")
-            .map((lang) => lang.trim());
+            .map(function (lang) {
+              return lang.trim();
+            });
           break;
         case "budget":
           detail.metadata.budget = $el.clone().children().remove().end().text().trim();
@@ -143,7 +151,9 @@ class KlikXXIScraper {
         case "cast":
           detail.metadata.cast = $el
             .find('span[itemprop="name"] a')
-            .map((i, el) => $(el).text().trim())
+            .map(function (i, el) {
+              return $(el).text().trim();
+            })
             .get();
           break;
         case "posted on":
@@ -154,39 +164,47 @@ class KlikXXIScraper {
           break;
       }
     });
-    $(".gmr-download-list li").each((i, el) => {
-      const $el = $(el);
-      const link = $el.find("a.button");
-      if (link.length) {
-        detail.downloadLinks.push({
-          title: link.text().trim(),
-          url: link.attr("href"),
-          quality: this.extractQualityFromText(link.text()),
-        });
-      }
-    });
-    $(".gmr-grid.idmuvi-core .item").each((i, el) => {
-      const $el = $(el);
-      const related = {
-        title: $el.find(".entry-title a").text().trim(),
-        url: $el.find(".entry-title a").attr("href"),
-        thumbnail: $el.find("img").attr("data-lazy-src") || $el.find("img").attr("src"),
-        rating: $el.find(".gmr-rating-item").text().replace("icon_star", "").trim(),
-        duration: $el.find(".gmr-duration-item").text().replace("svg", "").trim(),
-        quality: $el.find(".gmr-quality-item a").text().trim(),
-        genres: $el
-          .find('.gmr-movie-on a[rel="category tag"]')
-          .map((i, el) => $(el).text().trim())
-          .get(),
-        countries: $el
-          .find('.gmr-movie-on a[rel="tag"]')
-          .map((i, el) => $(el).text().trim())
-          .get(),
-        year: this.extractYear($el.find(".entry-title a").text().trim()),
-      };
-      detail.relatedMovies.push(related);
-    });
-    $(".muvipro-player-tabs li a").each((i, el) => {
+    $(".gmr-download-list li").each(
+      function (i, el) {
+        const $el = $(el);
+        const link = $el.find("a.button");
+        if (link.length) {
+          detail.downloadLinks.push({
+            title: link.text().trim(),
+            url: link.attr("href"),
+            quality: this.extractQualityFromText(link.text()),
+          });
+        }
+      }.bind(this)
+    );
+    $(".gmr-grid.idmuvi-core .item").each(
+      function (i, el) {
+        const $el = $(el);
+        const related = {
+          title: $el.find(".entry-title a").text().trim(),
+          url: $el.find(".entry-title a").attr("href"),
+          thumbnail: $el.find("img").attr("data-lazy-src") || $el.find("img").attr("src"),
+          rating: $el.find(".gmr-rating-item").text().replace("icon_star", "").trim(),
+          duration: $el.find(".gmr-duration-item").text().replace("svg", "").trim(),
+          quality: $el.find(".gmr-quality-item a").text().trim(),
+          genres: $el
+            .find('.gmr-movie-on a[rel="category tag"]')
+            .map(function (i, el) {
+              return $(el).text().trim();
+            })
+            .get(),
+          countries: $el
+            .find('.gmr-movie-on a[rel="tag"]')
+            .map(function (i, el) {
+              return $(el).text().trim();
+            })
+            .get(),
+          year: this.extractYear($el.find(".entry-title a").text().trim()),
+        };
+        detail.relatedMovies.push(related);
+      }.bind(this)
+    );
+    $(".muvipro-player-tabs li a").each(function (i, el) {
       const $el = $(el);
       detail.servers.push({
         name: $el.text().trim(),
@@ -199,7 +217,9 @@ class KlikXXIScraper {
       detail.trailerUrl = trailerBtn.attr("href");
     }
     detail.tags = $('.tags-links-content a[rel="tag"]')
-      .map((i, el) => $(el).text().trim())
+      .map(function (i, el) {
+        return $(el).text().trim();
+      })
       .get();
     return {
       success: true,

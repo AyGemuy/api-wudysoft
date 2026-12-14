@@ -20,17 +20,19 @@ class XGroovy {
       return {
         result:
           $("#list_videos_custom_videos_search_result_items .item")
-            .map((_, el) => ({
-              id: $(el).data("video-id") || "Unknown",
-              title: $(el).find("strong.title").text().trim() || "No Title",
-              url: $(el).find("a.popito").attr("href") || "No URL",
-              thumb: $(el).find(".img img.thumb").attr("src") || "No Thumbnail",
-              preview: $(el).find(".img img.thumb").data("preview") || "No Preview",
-              views: $(el).data("views") || "0",
-              rating: `${$(el).data("rating") || "0"}%`,
-              duration: $(el).find(".wrap .duration").text().trim() || "Unknown",
-              quality: $(el).find(".item-quality span.is-hd").text().trim() || "Unknown",
-            }))
+            .map(function (_, el) {
+              return {
+                id: $(el).data("video-id") || "Unknown",
+                title: $(el).find("strong.title").text().trim() || "No Title",
+                url: $(el).find("a.popito").attr("href") || "No URL",
+                thumb: $(el).find(".img img.thumb").attr("src") || "No Thumbnail",
+                preview: $(el).find(".img img.thumb").data("preview") || "No Preview",
+                views: $(el).data("views") || "0",
+                rating: `${$(el).data("rating") || "0"}%`,
+                duration: $(el).find(".wrap .duration").text().trim() || "Unknown",
+                quality: $(el).find(".item-quality span.is-hd").text().trim() || "Unknown",
+              };
+            })
             .get() || "No results found",
       };
     } catch {
@@ -55,13 +57,17 @@ class XGroovy {
           fps: $(".badge.fps").text().trim() || "Unknown",
           views: $(".badge.views").text().trim() || "0",
           tags: $(".meta-data .default-list li a")
-            .map((_, el) => $(el).text().trim())
+            .map(function (_, el) {
+              return $(el).text().trim();
+            })
             .get(),
           videoLinks: $("#main_video source")
-            .map((_, el) => ({
-              resolution: $(el).attr("title"),
-              src: $(el).attr("src"),
-            }))
+            .map(function (_, el) {
+              return {
+                resolution: $(el).attr("title"),
+                src: $(el).attr("src"),
+              };
+            })
             .get(),
         },
       };
@@ -77,15 +83,19 @@ class XGroovy {
       const $ = cheerio.load(data);
       return {
         result: $(".box .list-albums .item")
-          .map((_, el) => ({
-            id: $(el).data("album-id"),
-            title: $(el).find(".title").text().trim() || "No Title",
-            link: $(el).find("a").attr("href"),
-            imageUrls: $(el)
-              .find(".swiper-slide img")
-              .map((_, img) => $(img).attr("src"))
-              .get(),
-          }))
+          .map(function (_, el) {
+            return {
+              id: $(el).data("album-id"),
+              title: $(el).find(".title").text().trim() || "No Title",
+              link: $(el).find("a").attr("href"),
+              imageUrls: $(el)
+                .find(".swiper-slide img")
+                .map(function (_, img) {
+                  return $(img).attr("src");
+                })
+                .get(),
+            };
+          })
           .get(),
       };
     } catch {
@@ -101,18 +111,22 @@ class XGroovy {
       return {
         result:
           $("#list_albums_custom_albums_items .item")
-            .map((_, el) => ({
-              albumId: $(el).data("album-id") || "Unknown",
-              title: $(el).find("strong.title").text().trim() || "No Title",
-              url: $(el).find("a").attr("href") || "No URL",
-              thumb: $(el).find(".img img.thumb").attr("src") || "No Thumbnail",
-              tags: $(el)
-                .find(".added_to a")
-                .map((_, tag) => $(tag).text().trim())
-                .get(),
-              likes: $(el).find(".ajax-comment-rate .badget").text().trim() || "0",
-              comments: $(el).find('.tool-item.tippy[data-tip="Comments"] .badget').text().trim() || "0",
-            }))
+            .map(function (_, el) {
+              return {
+                albumId: $(el).data("album-id") || "Unknown",
+                title: $(el).find("strong.title").text().trim() || "No Title",
+                url: $(el).find("a").attr("href") || "No URL",
+                thumb: $(el).find(".img img.thumb").attr("src") || "No Thumbnail",
+                tags: $(el)
+                  .find(".added_to a")
+                  .map(function (_, tag) {
+                    return $(tag).text().trim();
+                  })
+                  .get(),
+                likes: $(el).find(".ajax-comment-rate .badget").text().trim() || "0",
+                comments: $(el).find('.tool-item.tippy[data-tip="Comments"] .badget').text().trim() || "0",
+              };
+            })
             .get() || "No albums found",
       };
     } catch {
@@ -137,10 +151,18 @@ export default {
     const xGroovy = new XGroovy();
     if (method === "GET") {
       const actions = {
-        search: () => xGroovy.search(searchQuery),
-        detail: () => xGroovy.detail(url),
-        photoai: () => xGroovy.photoai(),
-        photo: () => xGroovy.photo(),
+        search() {
+          return xGroovy.search(searchQuery);
+        },
+        detail() {
+          return xGroovy.detail(url);
+        },
+        photoai() {
+          return xGroovy.photoai();
+        },
+        photo() {
+          return xGroovy.photo();
+        },
       };
       const actionResult = actions[action]
         ? await actions[action]()

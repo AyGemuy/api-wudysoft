@@ -1,5 +1,5 @@
 import axios from "axios";
-const uploadImageFromUrl = async (imageUrl) => {
+async function uplImgFromUrl(imageUrl) {
   try {
     console.log(`📤 Mengunggah gambar dari URL: ${imageUrl}`);
     const response = await axios.get(imageUrl, {
@@ -13,8 +13,8 @@ const uploadImageFromUrl = async (imageUrl) => {
     console.error(`❌ Gagal mengunggah gambar dari URL: ${imageUrl}`, error);
     return null;
   }
-};
-const generateBabyTask = async (fatherImageUrl, motherImageUrl, gender = "girl") => {
+}
+async function genBabyTask(fatherImageUrl, motherImageUrl, gender = "girl") {
   console.log(`🎨 Memulai proses pembuatan gambar bayi dengan gender: ${gender}`);
   if (gender !== "girl" && gender !== "boy") {
     throw new Error('⛔ Gender hanya boleh "girl" atau "boy"!');
@@ -27,8 +27,8 @@ const generateBabyTask = async (fatherImageUrl, motherImageUrl, gender = "girl")
     "user-agent": "Postify/1.0.0",
   };
   try {
-    const fatherImageData = await uploadImageFromUrl(fatherImageUrl);
-    const motherImageData = await uploadImageFromUrl(motherImageUrl);
+    const fatherImageData = await uplImgFromUrl(fatherImageUrl);
+    const motherImageData = await uplImgFromUrl(motherImageUrl);
     if (!fatherImageData || !motherImageData) {
       throw new Error("❌ Salah satu gambar gagal diunggah, proses pembuatan bayi dibatalkan.");
     }
@@ -52,8 +52,8 @@ const generateBabyTask = async (fatherImageUrl, motherImageUrl, gender = "girl")
     console.error("❌ Terjadi kesalahan saat memulai proses pembuatan bayi:", error);
     throw error;
   }
-};
-const getBabyTaskResult = async (taskId) => {
+}
+async function getBabyTaskResult(taskId) {
   const apiUrl = "https://ai-baby-generator.net/api/ai.getTask?batch=1";
   const requestHeaders = {
     "content-type": "application/json",
@@ -80,7 +80,7 @@ const getBabyTaskResult = async (taskId) => {
     console.error(`❌ Terjadi kesalahan saat memeriksa Task ID: ${taskId}`, error);
     throw error;
   }
-};
+}
 export default {
   name: "aibaby",
   aliases: [],
@@ -100,11 +100,13 @@ export default {
     }
     try {
       console.log("🚀 Memulai proses pembuatan gambar bayi...");
-      const taskId = await generateBabyTask(fatherImageUrl, motherImageUrl, gender);
+      const taskId = await genBabyTask(fatherImageUrl, motherImageUrl, gender);
       let taskResult;
       do {
         console.log("⏳ Menunggu hasil dari server...");
-        await new Promise((resolve) => setTimeout(resolve, 5e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 5e3);
+        });
         taskResult = await getBabyTaskResult(taskId);
       } while (taskResult.status !== "SUCCEED");
       console.log("✅ Gambar bayi berhasil dibuat!");

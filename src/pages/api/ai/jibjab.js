@@ -63,13 +63,15 @@ class JibJab {
         }
       );
       const hits = res.data.results[0]?.hits || [];
-      const result = hits.map((h) => ({
-        name: h.name,
-        slug: h.slug,
-        desc: h.description,
-        thumb: h.coverImage || h.ghostThumbnail,
-        premium: h.premium || false,
-      }));
+      const result = hits.map(function (h) {
+        return {
+          name: h.name,
+          slug: h.slug,
+          desc: h.description,
+          thumb: h.coverImage || h.ghostThumbnail,
+          premium: h.premium || false,
+        };
+      });
       return {
         success: true,
         result: result,
@@ -121,14 +123,20 @@ class JibJab {
         }
       );
       const options = (cfRes.data.included || [])
-        .filter((i) => i.type === "morphablePacks")
-        .map((i) => ({
-          id: i.id,
-          skintone: i.attributes.skintone,
-        }));
+        .filter(function (i) {
+          return i.type === "morphablePacks";
+        })
+        .map(function (i) {
+          return {
+            id: i.id,
+            skintone: i.attributes.skintone,
+          };
+        });
       if (!options.length) throw new Error("Template tidak memiliki variasi skintone.");
       const targetSkin = skin.toLowerCase();
-      let selected = options.find((o) => o.skintone.toLowerCase() === targetSkin);
+      let selected = options.find(function (o) {
+        return o.skintone.toLowerCase() === targetSkin;
+      });
       if (!selected) {
         this.log(`Peringatan: Skin "${skin}" tidak ditemukan. Menggunakan: "${options[0].skintone}"`);
         selected = options[0];
@@ -141,7 +149,9 @@ class JibJab {
       const s3 = pre.data;
       const buffer = await this.solve(imageUrl);
       const form = new FormData();
-      Object.keys(s3).forEach((k) => k !== "endpoint" && form.append(k, s3[k]));
+      Object.keys(s3).forEach(function (k) {
+        return k !== "endpoint" && form.append(k, s3[k]);
+      });
       form.append("file", buffer, {
         filename: "blob",
         contentType: "image/jpeg",
@@ -206,7 +216,9 @@ class JibJab {
       );
       let status = "";
       while (status !== "preview") {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         const check = await this.client.get(`${this.base}/v1/morphed_packs/${packId}/status`, {
           headers: commonHeaders,
         });
@@ -220,12 +232,20 @@ class JibJab {
       });
       return {
         success: true,
-        result: (final.data.included || []).filter((i) => i.attributes?.url).map((i) => i.attributes.url),
+        result: (final.data.included || [])
+          .filter(function (i) {
+            return i.attributes?.url;
+          })
+          .map(function (i) {
+            return i.attributes.url;
+          }),
         token: auth,
         info: {
           slug: finalSlug,
           skin: selected.skintone.toLowerCase(),
-          options: options.map((i) => i.skintone.toLowerCase()),
+          options: options.map(function (i) {
+            return i.skintone.toLowerCase();
+          }),
         },
       };
     } catch (e) {

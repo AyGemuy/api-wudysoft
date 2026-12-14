@@ -80,7 +80,9 @@ class NanoBanana {
     try {
       console.log(`[EMAIL] Memantau inbox masuk untuk: ${email}...`);
       for (let i = 0; i < 30; i++) {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         const r = await this.http.get(`https://${cfg.DOMAIN_URL}/api/mails/v9?action=message&email=${email}`);
         const text = r.data?.data?.[0]?.text_content || "";
         const match = text.match(/https:\/\/nanabananapro\.com\/api\/auth\/verify-email\?token=[^\s]+/);
@@ -95,10 +97,12 @@ class NanoBanana {
       return null;
     }
   }
-  async _getUserIdFromCookie() {
+  async _getUsrIdFromCk() {
     try {
       const cookies = await this.jar.getCookies(this.base);
-      const dataCookie = cookies.find((c) => c.key.includes("session_data"));
+      const dataCookie = cookies.find(function (c) {
+        return c.key.includes("session_data");
+      });
       if (!dataCookie) return null;
       const decoded = Buffer.from(decodeURIComponent(dataCookie.value), "base64").toString("utf8");
       const parsed = JSON.parse(decoded);
@@ -193,9 +197,11 @@ class NanoBanana {
       await this.http.get(link, {
         headers: this.hdrs,
         maxRedirects: 5,
-        validateStatus: (status) => status >= 200 && status < 400,
+        validateStatus(status) {
+          return status >= 200 && status < 400;
+        },
       });
-      let userId = await this._getUserIdFromCookie();
+      let userId = await this._getUsrIdFromCk();
       if (!userId) {
         console.log("[AUTH] Sesi belum stabil. Memicu fallback re-login...");
         await this.http.post(
@@ -213,7 +219,7 @@ class NanoBanana {
             },
           }
         );
-        userId = await this._getUserIdFromCookie();
+        userId = await this._getUsrIdFromCk();
       }
       if (!userId) throw new Error("Gagal mendapatkan User ID dari session data.");
       await this._identifyUser(userId);
@@ -291,7 +297,9 @@ class NanoBanana {
       console.log(`[POLL] Memulai monitoring pemrosesan untuk Request ID: ${reqId}`);
       while (cycle < maxCycles) {
         cycle++;
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         const check = await this.http.get(`${this.base}/api/ai/image/result?requestId=${reqId}`, {
           headers: {
             ...this.hdrs,

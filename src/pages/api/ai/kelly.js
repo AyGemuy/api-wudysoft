@@ -1,6 +1,6 @@
 import axios from "axios";
 import FormData from "form-data";
-const toBuffer = async (image) => {
+async function toBuffer(image) {
   if (Buffer.isBuffer(image)) return image;
   if (typeof image === "string") {
     if (image.startsWith("http")) {
@@ -12,7 +12,7 @@ const toBuffer = async (image) => {
     return Buffer.from(image, "base64");
   }
   throw new Error("Tipe input gambar tidak valid. Gunakan URL, Base64, atau Buffer.");
-};
+}
 class KellyAPI {
   constructor() {
     this.baseUrls = ["https://kellyapi.koyeb.app", "https://kelly.ps.ai"];
@@ -27,183 +27,221 @@ class KellyAPI {
         endpoint: "/chat/completions",
         method: "POST",
         requestType: "json",
-        dataBuilder: (p) => ({
-          model: p.model || "meta-llama/llama-3.1-8b-instruct:free",
-          messages: p.messages || [
-            {
-              role: "user",
-              content: "Hello",
-            },
-          ],
-          max_tokens: p.max_tokens ?? 1024,
-          temperature: p.temperature ?? 0.7,
-        }),
+        dataBuilder(p) {
+          return {
+            model: p.model || "meta-llama/llama-3.1-8b-instruct:free",
+            messages: p.messages || [
+              {
+                role: "user",
+                content: "Hello",
+              },
+            ],
+            max_tokens: p.max_tokens ?? 1024,
+            temperature: p.temperature ?? 0.7,
+          };
+        },
       },
       generate: {
         endpoint: "/image/generate",
         method: "POST",
         requestType: "json",
-        dataBuilder: (p) => ({
-          prompt: p.prompt,
-          negative_prompt:
-            p.negative_prompt ||
-            "canvas frame, cartoon, 3d, ((disfigured)), ((bad art)), ((deformed)),((extra limbs)),((close up)),((b&w)), weird colors, blurry, (((duplicate))), ((morbid)), ((mutilated)), [out of frame], extra fingers, mutated hands, ((poorly drawn hands)), ((poorly drawn face)), (((mutation))), (((deformed))), ((ugly)), blurry, ((bad anatomy)), (((bad proportions))), ((extra limbs)), cloned face, (((disfigured))), out of frame, ugly, extra limbs, (bad anatomy), gross proportions, (malformed limbs), ((missing arms)), ((missing legs)), (((extra arms))), (((extra legs))), mutated hands, (fused fingers), (too many fingers), (((long neck))), Photoshop, video game, ugly, tiling, poorly drawn hands, poorly drawn feet, poorly drawn face, out of frame, mutation, mutated, extra limbs, extra legs, extra arms, disfigured, deformed, cross-eye, body out of frame, blurry, bad art, bad anatomy, nsfw",
-          mode: p.mode || "Quality",
-          width: p.width ?? 1024,
-          height: p.height ?? 1024,
-          batch_size: p.batch_size ?? 1,
-          style: p.style || "",
-        }),
+        dataBuilder(p) {
+          return {
+            prompt: p.prompt,
+            negative_prompt:
+              p.negative_prompt ||
+              "canvas frame, cartoon, 3d, ((disfigured)), ((bad art)), ((deformed)),((extra limbs)),((close up)),((b&w)), weird colors, blurry, (((duplicate))), ((morbid)), ((mutilated)), [out of frame], extra fingers, mutated hands, ((poorly drawn hands)), ((poorly drawn face)), (((mutation))), (((deformed))), ((ugly)), blurry, ((bad anatomy)), (((bad proportions))), ((extra limbs)), cloned face, (((disfigured))), out of frame, ugly, extra limbs, (bad anatomy), gross proportions, (malformed limbs), ((missing arms)), ((missing legs)), (((extra arms))), (((extra legs))), mutated hands, (fused fingers), (too many fingers), (((long neck))), Photoshop, video game, ugly, tiling, poorly drawn hands, poorly drawn feet, poorly drawn face, out of frame, mutation, mutated, extra limbs, extra legs, extra arms, disfigured, deformed, cross-eye, body out of frame, blurry, bad art, bad anatomy, nsfw",
+            mode: p.mode || "Quality",
+            width: p.width ?? 1024,
+            height: p.height ?? 1024,
+            batch_size: p.batch_size ?? 1,
+            style: p.style || "",
+          };
+        },
       },
       description: {
         endpoint: "/image/description",
         method: "POST",
         requestType: "form",
-        dataBuilder: (p) => ({
-          file: p.file,
-          prompt: p.prompt || "describe this image",
-        }),
+        dataBuilder(p) {
+          return {
+            file: p.file,
+            prompt: p.prompt || "describe this image",
+          };
+        },
       },
       removebg: {
         endpoint: "/image/removebg",
         method: "POST",
         requestType: "form",
-        dataBuilder: (p) => ({
-          file: p.file,
-        }),
+        dataBuilder(p) {
+          return {
+            file: p.file,
+          };
+        },
       },
       upscale: {
         endpoint: "/image/upscale",
         method: "POST",
         requestType: "form",
-        dataBuilder: (p) => ({
-          file: p.file,
-        }),
+        dataBuilder(p) {
+          return {
+            file: p.file,
+          };
+        },
       },
       headshot: {
         endpoint: "/image/headshot",
         method: "POST",
         requestType: "form",
-        dataBuilder: (p) => ({
-          file: p.file,
-          style: p.style || "Professional",
-          style_id: p.style_id,
-        }),
+        dataBuilder(p) {
+          return {
+            file: p.file,
+            style: p.style || "Professional",
+            style_id: p.style_id,
+          };
+        },
       },
       filter: {
         endpoint: "/image/filter",
         method: "POST",
         requestType: "form",
-        dataBuilder: (p) => ({
-          file: p.file,
-          style: p.style || "Ghibli",
-          style_id: p.style_id,
-        }),
+        dataBuilder(p) {
+          return {
+            file: p.file,
+            style: p.style || "Ghibli",
+            style_id: p.style_id,
+          };
+        },
       },
       clotheschange: {
         endpoint: "/image/clotheschange",
         method: "POST",
         requestType: "form",
-        dataBuilder: (p) => ({
-          file: p.file,
-          style: p.style || "Partywear",
-          style_id: p.style_id,
-        }),
+        dataBuilder(p) {
+          return {
+            file: p.file,
+            style: p.style || "Partywear",
+            style_id: p.style_id,
+          };
+        },
       },
       imgchat: {
         endpoint: "/image/chatgpt",
         method: "POST",
         requestType: "form",
-        dataBuilder: (p) => ({
-          file: p.file,
-          prompt: p.prompt || "ghiblify me",
-          aspect_ratio: p.aspect_ratio || "2:3",
-        }),
+        dataBuilder(p) {
+          return {
+            file: p.file,
+            prompt: p.prompt || "ghiblify me",
+            aspect_ratio: p.aspect_ratio || "2:3",
+          };
+        },
       },
       colorizer: {
         endpoint: "/image/colorizer",
         method: "POST",
         requestType: "form",
-        dataBuilder: (p) => ({
-          file: p.file,
-        }),
+        dataBuilder(p) {
+          return {
+            file: p.file,
+          };
+        },
       },
       faceswap: {
         endpoint: "/image/faceswap",
         method: "POST",
         requestType: "form",
-        dataBuilder: (p) => ({
-          source_image: p.source,
-          face_image: p.face,
-        }),
+        dataBuilder(p) {
+          return {
+            source_image: p.source,
+            face_image: p.face,
+          };
+        },
       },
       hairstyle: {
         endpoint: "/image/hairstyle",
         method: "POST",
         requestType: "form",
-        dataBuilder: (p) => ({
-          file: p.file,
-          prompt: p.prompt || "cyan, long hair",
-        }),
+        dataBuilder(p) {
+          return {
+            file: p.file,
+            prompt: p.prompt || "cyan, long hair",
+          };
+        },
       },
       animeart: {
         endpoint: "/image/animeart",
         method: "POST",
         requestType: "form",
-        dataBuilder: (p) => ({
-          file: p.file,
-        }),
+        dataBuilder(p) {
+          return {
+            file: p.file,
+          };
+        },
       },
       aibaby: {
         endpoint: "/image/aibaby",
         method: "POST",
         requestType: "form",
-        dataBuilder: (p) => ({
-          father_image: p.father,
-          mother_image: p.mother,
-          baby_gender: p.gender || "boy",
-        }),
+        dataBuilder(p) {
+          return {
+            father_image: p.father,
+            mother_image: p.mother,
+            baby_gender: p.gender || "boy",
+          };
+        },
       },
       "remove-watermark": {
         endpoint: "/image/remove-watermark",
         method: "POST",
         requestType: "form",
-        dataBuilder: (p) => ({
-          file: p.file,
-          type: p.type || "logo",
-        }),
+        dataBuilder(p) {
+          return {
+            file: p.file,
+            type: p.type || "logo",
+          };
+        },
       },
       sketch: {
         endpoint: "/image/sketch",
         method: "POST",
         requestType: "form",
-        dataBuilder: (p) => ({
-          file: p.file,
-        }),
+        dataBuilder(p) {
+          return {
+            file: p.file,
+          };
+        },
       },
       enhance: {
         endpoint: "/image/enhance",
         method: "POST",
         requestType: "form",
-        dataBuilder: (p) => ({
-          file: p.file,
-        }),
+        dataBuilder(p) {
+          return {
+            file: p.file,
+          };
+        },
       },
       notes: {
         endpoint: "/write/notes",
         method: "POST",
         requestType: "json",
-        dataBuilder: (p) => ({
-          text: p.text || "Hello World",
-        }),
+        dataBuilder(p) {
+          return {
+            text: p.text || "Hello World",
+          };
+        },
       },
       code: {
         endpoint: "/write/code",
         method: "POST",
         requestType: "json",
-        dataBuilder: (p) => ({
-          code: p.code || "Hello World",
-        }),
+        dataBuilder(p) {
+          return {
+            code: p.code || "Hello World",
+          };
+        },
       },
     };
   }

@@ -9,7 +9,9 @@ class SunoAPI {
   randomCryptoIP() {
     const bytes = crypto.randomBytes(4);
     return Array.from(bytes)
-      .map((b) => b % 256)
+      .map(function (b) {
+        return b % 256;
+      })
       .join(".");
   }
   randomID(length = 16) {
@@ -56,7 +58,11 @@ class SunoAPI {
       const startTime = Date.now();
       while (Date.now() - startTime < this.timeout) {
         console.log(`Polling status for Task ID: ${taskId}...`);
-        await new Promise((resolve) => setTimeout(resolve, this.interval));
+        await new Promise(
+          function (resolve) {
+            return setTimeout(resolve, this.interval);
+          }.bind(this)
+        );
         const statusResponse = await axios.post(
           `${this.baseURL}/check-status`,
           {
@@ -68,7 +74,11 @@ class SunoAPI {
           }
         );
         console.log(`Status: ${statusResponse.data.status}`);
-        if (statusResponse.data.results?.every((res) => res.audio_url && res.image_url && res.lyrics)) {
+        if (
+          statusResponse.data.results?.every(function (res) {
+            return res.audio_url && res.image_url && res.lyrics;
+          })
+        ) {
           console.log("Generation complete. Results found.");
           return statusResponse.data;
         }

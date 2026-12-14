@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 import { randomBytes } from "crypto";
 import SpoofHead from "@/lib/spoof-head";
 class ImageProcessor {
@@ -139,7 +139,9 @@ class ImageProcessor {
     }
   }
   delay(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
 }
 export default {

@@ -25,10 +25,12 @@ class ThinkAny {
         httpsAgent: this.httpsAgent,
       });
       if (res.headers["set-cookie"])
-        res.headers["set-cookie"].forEach((c) => {
-          const [n, v] = c.split(";")[0].split("=");
-          this.cookies[n] = v;
-        });
+        res.headers["set-cookie"].forEach(
+          function (c) {
+            const [n, v] = c.split(";")[0].split("=");
+            this.cookies[n] = v;
+          }.bind(this)
+        );
       if (res.headers["next-router-state-tree"]) this.nextTree = res.headers["next-router-state-tree"];
       return res.data;
     } catch (e) {
@@ -93,7 +95,11 @@ class ThinkAny {
           origin: "https://thinkany.ai",
           referer: `https://thinkany.ai/search?q=${encodeURIComponent(prompt)}&mode=${mode}&model=${model}&source=all`,
           cookie: Object.keys(this.cookies)
-            .map((k) => `${k}=${this.cookies[k]}`)
+            .map(
+              function (k) {
+                return `${k}=${this.cookies[k]}`;
+              }.bind(this)
+            )
             .join("; "),
           "next-router-state-tree": this.nextTree,
         },

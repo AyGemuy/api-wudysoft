@@ -6,7 +6,7 @@ import FormData from "form-data";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
 import PROMPT from "@/config/ai-prompt";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 function sha256(buffer) {
   return createHash("sha256").update(buffer).digest();
@@ -168,7 +168,7 @@ class DittinAIAPI {
       throw new Error(`Gagal memuat sesi: ${e.message}`);
     }
   }
-  async _ensureValidSession({ key }) {
+  async _ensureValidSess({ key }) {
     let sessionData;
     let currentKey = key;
     if (key) {
@@ -298,8 +298,12 @@ class DittinAIAPI {
       console.log("Proses: Mengambil daftar semua kunci sesi...");
       const allPastes = await this.wudysoft.listPastes();
       return allPastes
-        .filter((paste) => paste.title && paste.title.startsWith("dittinai-session-"))
-        .map((paste) => paste.key);
+        .filter(function (paste) {
+          return paste.title && paste.title.startsWith("dittinai-session-");
+        })
+        .map(function (paste) {
+          return paste.key;
+        });
     } catch (error) {
       console.error("Gagal mengambil daftar kunci:", error.message);
       throw error;
@@ -322,7 +326,7 @@ class DittinAIAPI {
   }
   async user_info({ key }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log("Proses: Mendapatkan info user...");
@@ -352,7 +356,7 @@ class DittinAIAPI {
   }) {
     if (!this.config.models[model]) throw new Error(`Model "${model}" tidak valid.`);
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Generate image dengan model ${model}...`);
@@ -381,7 +385,7 @@ class DittinAIAPI {
   }
   async status({ key, taskId }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Mengecek status untuk taskId ${taskId}...`);
@@ -405,7 +409,7 @@ class DittinAIAPI {
   }
   async search({ key, keyword = "", category = "new", gender = "all", currentPage = 1, pageSize = 48, locale = "en" }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Mencari chatbot dengan keyword "${keyword}"...`);
@@ -434,7 +438,7 @@ class DittinAIAPI {
   }
   async start_chat({ key, chatbotId, locale = "en" }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Mendapatkan chatbot dengan ID ${chatbotId}...`);
@@ -468,7 +472,7 @@ class DittinAIAPI {
   }
   async send_message({ key, chatListId, message }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Mengirim pesan ke chatListId ${chatListId}...`);
@@ -501,7 +505,7 @@ class DittinAIAPI {
     isAutoEnhancePrompts = true,
   }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Generate image untuk chatListId ${chatListId}...`);
@@ -552,7 +556,7 @@ class DittinAIAPI {
       throw error;
     }
   }
-  async _processImageInput(imageInput) {
+  async _procImgInput(imageInput) {
     try {
       if (Buffer.isBuffer(imageInput)) {
         console.log("Proses: Input adalah Buffer");
@@ -582,11 +586,11 @@ class DittinAIAPI {
   }
   async video_gen({ key, imageUrl, prompt = "Dancing", resolution = "480p" }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log("Proses: Generate video...");
-      const imageBuffer = await this._processImageInput(imageUrl);
+      const imageBuffer = await this._procImgInput(imageUrl);
       const uploadedUrl = await this._uploadImage(imageBuffer);
       const payload = {
         action: "generateAnimateImage",

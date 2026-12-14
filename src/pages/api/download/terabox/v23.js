@@ -21,21 +21,21 @@ class TeraboxDownloader {
   }
   init() {
     this.client.interceptors.request.use(
-      (cfg) => {
+      function (cfg) {
         console.log(`[REQ] ${cfg?.method?.toUpperCase() || "POST"} -> ${cfg?.url || ""}`);
         return cfg;
       },
-      (err) => {
+      function (err) {
         console.log(`[REQ ERR] ${err?.message || "Request error"}`);
         return Promise.reject(err);
       }
     );
     this.client.interceptors.response.use(
-      (res) => {
+      function (res) {
         console.log(`[RES] Status: ${res?.status || 200}`);
         return res;
       },
-      (err) => {
+      function (err) {
         console.log(`[RES ERR] ${err?.message || "Response error"}`);
         return Promise.reject(err);
       }
@@ -43,14 +43,21 @@ class TeraboxDownloader {
   }
   snk(data) {
     if (Array.isArray(data)) {
-      return data.map((item) => this.snk(item));
+      return data.map(
+        function (item) {
+          return this.snk(item);
+        }.bind(this)
+      );
     }
     if (data && typeof data === "object") {
-      return Object.keys(data).reduce((acc, key) => {
-        const snakeKey = key.replace(/([A-Z])/g, "_$1").toLowerCase();
-        acc[snakeKey] = this.snk(data[key]);
-        return acc;
-      }, {});
+      return Object.keys(data).reduce(
+        function (acc, key) {
+          const snakeKey = key.replace(/([A-Z])/g, "_$1").toLowerCase();
+          acc[snakeKey] = this.snk(data[key]);
+          return acc;
+        }.bind(this),
+        {}
+      );
     }
     if (typeof data === "string") {
       return data.startsWith("/") ? `${this.base}${data}` : data;

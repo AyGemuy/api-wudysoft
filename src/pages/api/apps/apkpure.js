@@ -17,7 +17,9 @@ class APKPure {
     this.html_proxy_base = `https://${cfg.DOMAIN_URL}/api/tools/web/html/v6?url=`;
     this.axiosInstance = axios.create({
       timeout: this.timeout,
-      validateStatus: () => true,
+      validateStatus() {
+        return true;
+      },
     });
   }
   _md5({ str }) {
@@ -161,19 +163,26 @@ class APKPure {
   }
   _toSnakeCase(obj) {
     if (Array.isArray(obj)) {
-      return obj.map((v) => this._toSnakeCase(v));
+      return obj.map(
+        function (v) {
+          return this._toSnakeCase(v);
+        }.bind(this)
+      );
     } else if (obj !== null && obj !== undefined && obj.constructor === Object) {
-      return Object.keys(obj).reduce((result, key) => {
-        const snakeKey = key.replace(/([a-z])([A-Z])/g, "$1_$2").toLowerCase();
-        result[snakeKey] = this._toSnakeCase(obj[key]);
-        return result;
-      }, {});
+      return Object.keys(obj).reduce(
+        function (result, key) {
+          const snakeKey = key.replace(/([a-z])([A-Z])/g, "$1_$2").toLowerCase();
+          result[snakeKey] = this._toSnakeCase(obj[key]);
+          return result;
+        }.bind(this),
+        {}
+      );
     }
     return obj;
   }
   extractMeta($) {
     const meta = {};
-    $("meta").each((_, el) => {
+    $("meta").each(function (_, el) {
       const name = $(el).attr("name") || $(el).attr("property");
       if (name) {
         meta[name] = $(el).attr("content");
@@ -257,22 +266,24 @@ class APKPure {
         if (htmlData) {
           const $ = cheerio.load(htmlData);
           const htmlResults = $("#search-app-list .search-res li")
-            .map((_, el) => {
-              const link = $(el).find("a.dd").attr("href") || "";
-              const pkgMatch = link.match(/\/([^/]+)$/);
-              const rawItem = {
-                title: $(el).find(".p1").text().trim(),
-                developer: $(el).find(".p2").text().trim(),
-                rating: $(el).find(".star").text().trim(),
-                link: link,
-                thumb_url: $(el).find("img").attr("src"),
-                package_name: pkgMatch ? pkgMatch[1] : "",
-              };
-              return {
-                source_name: this.name,
-                ...this._toSnakeCase(rawItem),
-              };
-            })
+            .map(
+              function (_, el) {
+                const link = $(el).find("a.dd").attr("href") || "";
+                const pkgMatch = link.match(/\/([^/]+)$/);
+                const rawItem = {
+                  title: $(el).find(".p1").text().trim(),
+                  developer: $(el).find(".p2").text().trim(),
+                  rating: $(el).find(".star").text().trim(),
+                  link: link,
+                  thumb_url: $(el).find("img").attr("src"),
+                  package_name: pkgMatch ? pkgMatch[1] : "",
+                };
+                return {
+                  source_name: this.name,
+                  ...this._toSnakeCase(rawItem),
+                };
+              }.bind(this)
+            )
             .get();
           console.log(`[SUCCESS] Fallback fungsional via proxy wudysoft, ditemukan ${htmlResults.length} data.`);
           return {
@@ -338,29 +349,31 @@ class APKPure {
         if (!data) break;
         const $ = cheerio.load(data);
         const pageApps = $("a[href]")
-          .map((_, el) => {
-            const href = ($(el).attr("href") ?? "").replace(/^\/+|\/+$/g, "");
-            const parts = href.split("/");
-            if (parts.length >= 2 && parts.at(-1).includes(".")) {
-              const pkg = parts.at(-1);
-              if (seen.has(pkg)) return null;
-              seen.add(pkg);
-              const nameEl = $(el).find(".p1, .app-title, span").first();
-              const name = (nameEl.length ? nameEl.text() : $(el).text()).trim();
-              if (name && pkg) {
-                const rawItem = {
-                  package_name: pkg,
-                  title: name,
-                  version_name: "",
-                };
-                return {
-                  source_name: this.name,
-                  ...this._toSnakeCase(rawItem),
-                };
+          .map(
+            function (_, el) {
+              const href = ($(el).attr("href") ?? "").replace(/^\/+|\/+$/g, "");
+              const parts = href.split("/");
+              if (parts.length >= 2 && parts.at(-1).includes(".")) {
+                const pkg = parts.at(-1);
+                if (seen.has(pkg)) return null;
+                seen.add(pkg);
+                const nameEl = $(el).find(".p1, .app-title, span").first();
+                const name = (nameEl.length ? nameEl.text() : $(el).text()).trim();
+                if (name && pkg) {
+                  const rawItem = {
+                    package_name: pkg,
+                    title: name,
+                    version_name: "",
+                  };
+                  return {
+                    source_name: this.name,
+                    ...this._toSnakeCase(rawItem),
+                  };
+                }
               }
-            }
-            return null;
-          })
+              return null;
+            }.bind(this)
+          )
           .get()
           .filter(Boolean);
         if (pageApps.length === 0) break;
@@ -408,7 +421,7 @@ class APKPure {
       const meta = this.extractMeta($);
       const seen = new Set();
       const variants = [];
-      $(".ver-wrap li").each((_, el) => {
+      $(".ver-wrap li").each(function (_, el) {
         const $el = $(el);
         const versionLinkEl = $el.find(".ver-item-n");
         if (!versionLinkEl.length) return;

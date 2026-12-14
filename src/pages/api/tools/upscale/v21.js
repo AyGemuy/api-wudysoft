@@ -100,7 +100,7 @@ class ImageSuperRes {
       if (buffer.length === 0) {
         throw new Error("Empty image data");
       }
-      const fileExt = this.getImageExtension(imageData);
+      const fileExt = this.getImgExt(imageData);
       const fileName = `${signData.dir}/upscale/${this.generateUUID()}.${fileExt}`;
       const formData = new FormData();
       formData.append("key", fileName);
@@ -266,7 +266,7 @@ class ImageSuperRes {
         fullResponse: pollResult.fullResult,
         timestamp: new Date().toISOString(),
         metadata: {
-          imageType: this.getImageExtension(imageUrl),
+          imageType: this.getImgExt(imageUrl),
           processingTime: Date.now() - (rest.startTime || Date.now()),
         },
       };
@@ -283,7 +283,7 @@ class ImageSuperRes {
       };
     }
   }
-  getImageExtension(imageData) {
+  getImgExt(imageData) {
     if (!imageData) return "jpg";
     if (typeof imageData === "string") {
       if (imageData.startsWith("data:")) {
@@ -305,7 +305,9 @@ class ImageSuperRes {
     });
   }
   delay(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
 }
 export default {

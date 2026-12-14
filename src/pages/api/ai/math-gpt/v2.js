@@ -151,7 +151,7 @@ class MathGPT {
       throw error;
     }
   }
-  async _structuredCompletion({ prompt, artifactType, ...rest }) {
+  async _strucCompl({ prompt, artifactType, ...rest }) {
     try {
       const data = {
         model: "hacking is a serious crime",
@@ -192,7 +192,7 @@ class MathGPT {
   }
   async graph({ prompt, ...rest }) {
     console.log(`Proses: Membuat grafik dengan prompt: "${prompt}"`);
-    return this._structuredCompletion({
+    return this._strucCompl({
       prompt: prompt,
       artifactType: "graph",
       ...rest,
@@ -200,7 +200,7 @@ class MathGPT {
   }
   async practice({ prompt, ...rest }) {
     console.log(`Proses: Membuat tes latihan dengan prompt: "${prompt}"`);
-    return this._structuredCompletion({
+    return this._strucCompl({
       prompt: prompt,
       artifactType: "practice_test",
       ...rest,
@@ -208,7 +208,7 @@ class MathGPT {
   }
   async study({ prompt, ...rest }) {
     console.log(`Proses: Membuat panduan belajar dengan prompt: "${prompt}"`);
-    return this._structuredCompletion({
+    return this._strucCompl({
       prompt: prompt,
       artifactType: "study_guide",
       ...rest,

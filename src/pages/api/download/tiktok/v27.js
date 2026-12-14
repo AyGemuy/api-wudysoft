@@ -11,24 +11,32 @@ class Snaptik {
       timeout: 6e4,
     });
     this.client.interceptors.request.use(
-      (config) => {
+      function (config) {
         if (this.cookies) {
           config.headers["cookie"] = this.cookies;
         }
         return config;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
     this.client.interceptors.response.use(
-      (response) => {
+      function (response) {
         const rawCookies = response.headers["set-cookie"];
         if (rawCookies?.length || 0 > 0) {
-          const parsed = rawCookies.map((c) => c.split(";")[0]).join("; ");
+          const parsed = rawCookies
+            .map(function (c) {
+              return c.split(";")[0];
+            })
+            .join("; ");
           this.cookies = this.cookies ? `${this.cookies}; ${parsed}` : parsed;
         }
         return response;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
   }
   async _req(cfg) {
@@ -56,7 +64,7 @@ class Snaptik {
       let files = [];
       if ($(".files-table tbody tr").length > 0) {
         files = $(".files-table tbody tr")
-          .map((em, el) => {
+          .map(function (em, el) {
             const row = $(el);
             const quality = row.find("td").eq(0).text().trim() || "Unknown";
             const type = row.find("td").eq(1).text().trim() || "mp4";
@@ -72,7 +80,7 @@ class Snaptik {
           .get();
       } else if ($(".card.icard").length > 0) {
         files = $(".card.icard")
-          .map((em, el) => {
+          .map(function (em, el) {
             const card = $(el);
             const img = card.find("img.list_media").attr("src") || "";
             const link = card.find("a.btn-dl").attr("href") || "";

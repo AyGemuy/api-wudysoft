@@ -28,46 +28,48 @@ class Bokeptod {
   }
   _mapCards($, selector) {
     return $(selector)
-      .map((i, el) => {
-        const item = $(el);
-        const postId = item.attr("data-post-id") || "";
-        const videoId = item.attr("data-video-id") || "";
-        const link = item.find("a").first();
-        const relativeUrl = link.attr("href") || "";
-        const url = relativeUrl.startsWith("http") ? relativeUrl : `${this.baseUrl}${relativeUrl}`;
-        const slug = this._getSlug(url);
-        const title = link.attr("title")?.trim() || item.find(".entry-header span").text()?.trim() || "";
-        const relativeThumb =
-          item.attr("data-main-thumb") ||
-          item.find("img.video-main-thumb").attr("src") ||
-          item.find("img.video-main-thumb").attr("data-src") ||
-          "";
-        const thumbnail = relativeThumb.startsWith("http") ? relativeThumb : `${this.baseUrl}${relativeThumb}`;
-        const views =
-          item
-            .find(".views")
-            .text()
-            ?.replace(/[\r\n\t]/g, "")
-            ?.trim() || "0";
-        const duration =
-          item
-            .find(".duration")
-            .text()
-            ?.replace(/[\r\n\t]/g, "")
-            ?.trim() || "";
-        const rating = item.find(".rating-bar span").text()?.trim() || "";
-        return {
-          post_id: postId,
-          video_id: videoId,
-          title: title,
-          slug: slug,
-          url: url,
-          thumbnail: thumbnail,
-          views_count: views,
-          duration: duration,
-          rating: rating,
-        };
-      })
+      .map(
+        function (i, el) {
+          const item = $(el);
+          const postId = item.attr("data-post-id") || "";
+          const videoId = item.attr("data-video-id") || "";
+          const link = item.find("a").first();
+          const relativeUrl = link.attr("href") || "";
+          const url = relativeUrl.startsWith("http") ? relativeUrl : `${this.baseUrl}${relativeUrl}`;
+          const slug = this._getSlug(url);
+          const title = link.attr("title")?.trim() || item.find(".entry-header span").text()?.trim() || "";
+          const relativeThumb =
+            item.attr("data-main-thumb") ||
+            item.find("img.video-main-thumb").attr("src") ||
+            item.find("img.video-main-thumb").attr("data-src") ||
+            "";
+          const thumbnail = relativeThumb.startsWith("http") ? relativeThumb : `${this.baseUrl}${relativeThumb}`;
+          const views =
+            item
+              .find(".views")
+              .text()
+              ?.replace(/[\r\n\t]/g, "")
+              ?.trim() || "0";
+          const duration =
+            item
+              .find(".duration")
+              .text()
+              ?.replace(/[\r\n\t]/g, "")
+              ?.trim() || "";
+          const rating = item.find(".rating-bar span").text()?.trim() || "";
+          return {
+            post_id: postId,
+            video_id: videoId,
+            title: title,
+            slug: slug,
+            url: url,
+            thumbnail: thumbnail,
+            views_count: views,
+            duration: duration,
+            rating: rating,
+          };
+        }.bind(this)
+      )
       .get();
   }
   async home({ page = 1, ...rest } = {}) {
@@ -177,7 +179,7 @@ class Bokeptod {
       const postId = $("article.post").attr("id")?.replace("post-", "") || $("article.post").attr("data-post-id") || "";
       const title = $(".entry-title").text()?.trim() || $('meta[itemprop="name"]').attr("content") || "";
       const meta = {};
-      [...$("head meta")].map((el) => {
+      [...$("head meta")].map(function (el) {
         const m = $(el);
         const name = m.attr("name") || m.attr("property") || m.attr("itemprop") || m.attr("charset") || "";
         const content = m.attr("content") || "";
@@ -209,20 +211,26 @@ class Bokeptod {
       const ratingPercentage =
         $(".percentage").first().text()?.trim() || $(".rating-result .percentage").text()?.trim() || "0%";
       const categoriesAndTags = $(".tags-list a")
-        .map((i, el) => {
-          const tagEl = $(el);
-          const href = tagEl.attr("href") || "";
-          const name = tagEl.text()?.trim() || "";
-          const slug = this._getSlug(href);
-          return {
-            name: name,
-            url: href,
-            slug: slug,
-          };
-        })
+        .map(
+          function (i, el) {
+            const tagEl = $(el);
+            const href = tagEl.attr("href") || "";
+            const name = tagEl.text()?.trim() || "";
+            const slug = this._getSlug(href);
+            return {
+              name: name,
+              url: href,
+              slug: slug,
+            };
+          }.bind(this)
+        )
         .get();
-      const categories = categoriesAndTags.filter((item) => item.url.includes("/category/"));
-      const tags = categoriesAndTags.filter((item) => !item.url.includes("/category/"));
+      const categories = categoriesAndTags.filter(function (item) {
+        return item.url.includes("/category/");
+      });
+      const tags = categoriesAndTags.filter(function (item) {
+        return !item.url.includes("/category/");
+      });
       const relatedPosts = this._mapCards($, ".under-video-block article.loop-video");
       const result = {
         post_id: postId,

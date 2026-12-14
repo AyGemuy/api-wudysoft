@@ -6,15 +6,19 @@ class WeebStickerDL {
     this.http = axios.create({
       baseURL: BASE,
       timeout: 3e4,
-      validateStatus: (s) => s < 500,
+      validateStatus(s) {
+        return s < 500;
+      },
     });
   }
   parse(data) {
     const { stickers = [], ...info } = data;
-    const result = stickers.map((url) => ({
-      file_url: url,
-      file_name: url.split("/").pop(),
-    }));
+    const result = stickers.map(function (url) {
+      return {
+        file_url: url,
+        file_name: url.split("/").pop(),
+      };
+    });
     return {
       result: result,
       ...info,

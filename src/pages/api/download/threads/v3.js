@@ -37,7 +37,7 @@ class Downloader {
   async download({ url, retryCount = 0 }) {
     try {
       console.log(`🔍 Memulai proses untuk: ${url} (percobaan ${retryCount + 1})`);
-      await this.initializeSession();
+      await this.initSess();
       console.log("🍪 Sesi dan cookie dari halaman utama telah diinisialisasi.");
       const formData = new URLSearchParams();
       formData.append("url", url);
@@ -54,7 +54,7 @@ class Downloader {
       if (!response.data) {
         throw new Error("Tidak ada data yang diterima dari Threadster");
       }
-      const result = this.parseThreadsterResponse(response.data);
+      const result = this.prsThreadsterResp(response.data);
       if (result.success) {
         console.log("✅ Berhasil mem-parsing data.");
         return result;
@@ -83,7 +83,7 @@ class Downloader {
       };
     }
   }
-  async initializeSession() {
+  async initSess() {
     try {
       await client.get(this.baseUrl + "/", {
         headers: this.headers,
@@ -93,7 +93,7 @@ class Downloader {
       throw new Error("Gagal menginisialisasi sesi dengan server.");
     }
   }
-  parseThreadsterResponse(html) {
+  prsThreadsterResp(html) {
     try {
       const $ = cheerio.load(html);
       const downloadSection = $(".download_result_section");
@@ -106,7 +106,7 @@ class Downloader {
       }
       const userInfo = this.extractUserInfo($);
       const caption = this.extractCaption($);
-      const downloads = this.extractDownloadLinks($);
+      const downloads = this.extractDlLinks($);
       const videoInfo = this.extractVideoInfo($, downloads);
       return {
         success: true,
@@ -139,9 +139,9 @@ class Downloader {
       length: captionText.length,
     };
   }
-  extractDownloadLinks($) {
+  extractDlLinks($) {
     const downloads = [];
-    $("table tbody tr").each((index, element) => {
+    $("table tbody tr").each(function (index, element) {
       if (index === 0) return;
       const $row = $(element);
       const resolution = $row.find("td:first-child").text().trim();
@@ -156,7 +156,10 @@ class Downloader {
     return downloads;
   }
   extractVideoInfo($, downloadLinks) {
-    const bestQuality = downloadLinks.find((dl) => dl.resolution === "Terbaik") || downloadLinks[0];
+    const bestQuality =
+      downloadLinks.find(function (dl) {
+        return dl.resolution === "Terbaik";
+      }) || downloadLinks[0];
     if (!bestQuality) return null;
     return {
       bestQuality: bestQuality.resolution,
@@ -173,7 +176,9 @@ class Downloader {
     );
   }
   delay(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
 }
 export default {

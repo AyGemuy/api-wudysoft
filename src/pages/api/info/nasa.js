@@ -30,11 +30,13 @@ class SpaceAPI {
       const nearEarthObjects = nearEarthObjectsResponse.data.near_earth_objects || {};
       const closestObjects = Object.values(nearEarthObjects)
         .flat()
-        .map((obj) => ({
-          name: obj.name || "N/A",
-          size: obj.estimated_diameter.kilometers || "N/A",
-          closeApproachDate: obj.close_approach_data[0]?.close_approach_date || "N/A",
-        }));
+        .map(function (obj) {
+          return {
+            name: obj.name || "N/A",
+            size: obj.estimated_diameter.kilometers || "N/A",
+            closeApproachDate: obj.close_approach_data[0]?.close_approach_date || "N/A",
+          };
+        });
       const marsRoverResponse = await axios.get(
         `https://api.nasa.gov/mars-photos/api/v1/rovers/curiosity/photos?sol=1000&api_key=${this.apiKey}`
       );

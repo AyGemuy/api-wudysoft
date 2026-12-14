@@ -1,6 +1,6 @@
 import axios from "axios";
 import CryptoJS from "crypto-js";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 class NoiseRemoval {
   constructor() {
     this.api = {
@@ -62,7 +62,7 @@ class NoiseRemoval {
       modes: ["pulse", "orbit"],
     };
   }
-  generateFingerprint() {
+  genFingerprint() {
     const randomBytes = CryptoJS.lib.WordArray.random(16);
     return CryptoJS.enc.Hex.stringify(randomBytes);
   }
@@ -83,7 +83,7 @@ class NoiseRemoval {
       slam_ltol: CryptoJS.enc.Hex.stringify(salt),
     };
   }
-  async getUnixTimestamp() {
+  async getUnixTs() {
     try {
       const response = await axios.get(`${this.api.base}${this.api.timestamp}`, {
         headers: this.headers,
@@ -202,9 +202,9 @@ class NoiseRemoval {
     const downloadedFile = await this.downloadFile(url);
     if (!downloadedFile.status) return downloadedFile;
     try {
-      const timestamp = await this.getUnixTimestamp();
+      const timestamp = await this.getUnixTs();
       if (!timestamp.status) return timestamp;
-      const fingerprint = this.generateFingerprint();
+      const fingerprint = this.genFingerprint();
       const encryptedTimestamp = this.encryptData(timestamp.result);
       const formData = new FormData();
       formData.append("media", downloadedFile.result, {

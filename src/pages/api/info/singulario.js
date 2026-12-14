@@ -25,14 +25,16 @@ class Singulario {
         headers: this.headers,
       });
       if (response.data && response.data.length > 0) {
-        return response.data.map((item) => ({
-          name: item.Name,
-          country: item.Country,
-          countryCode: item["Country Code"],
-          state: item.State,
-          latitude: item.Latitude,
-          longitude: item.Longitude,
-        }));
+        return response.data.map(function (item) {
+          return {
+            name: item.Name,
+            country: item.Country,
+            countryCode: item["Country Code"],
+            state: item.State,
+            latitude: item.Latitude,
+            longitude: item.Longitude,
+          };
+        });
       } else {
         console.error(`Data "${location}" kagak ada bree, cari yang lain ajaa.`);
         return [];

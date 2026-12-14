@@ -17,20 +17,23 @@ class Hat {
       throw error;
     }
   }
-  getSources = async (question) =>
-    await this.fetchData("getSources", {
+  getSources = async function (question) {
+    return await this.fetchData("getSources", {
       question: question,
     });
-  getSimilarQuestions = async (question) =>
-    await this.fetchData("getSimilarQuestions", {
+  }.bind(this);
+  getSimilarQuestions = async function (question) {
+    return await this.fetchData("getSimilarQuestions", {
       question: question,
     });
-  getAnswer = async (question, sources) =>
-    await this.fetchData("getAnswer", {
+  }.bind(this);
+  getAnswer = async function (question, sources) {
+    return await this.fetchData("getAnswer", {
       question: question,
       sources: sources,
     });
-  main = async (question) => {
+  }.bind(this);
+  main = async function (question) {
     try {
       const [sources, similarQuestions, answer] = await Promise.all([
         this.getSources(question),
@@ -39,7 +42,7 @@ class Hat {
       ]);
       const chatResult = answer
         .split("\n")
-        .map((line) => {
+        .map(function (line) {
           try {
             return JSON.parse(line.replace("data: ", "")).text;
           } catch {
@@ -55,7 +58,7 @@ class Hat {
     } catch (error) {
       throw error;
     }
-  };
+  }.bind(this);
 }
 export default {
   name: "ai-hat",

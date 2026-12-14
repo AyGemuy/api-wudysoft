@@ -3,7 +3,7 @@ import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 class WudysoftAPI {
   constructor() {
@@ -135,7 +135,7 @@ class DeepSongAPI {
   _random() {
     return Math.random().toString(36).substring(2, 12);
   }
-  async _getSessionFromKey(key) {
+  async _getSessFromKey(key) {
     console.log(`Proses: Memuat sesi dari kunci: ${key}`);
     const savedSession = await this.wudysoft.getPaste(key);
     if (!savedSession) throw new Error(`Sesi dengan kunci "${key}" tidak ditemukan.`);
@@ -149,7 +149,7 @@ class DeepSongAPI {
       throw new Error(`Gagal memuat sesi: ${e.message}`);
     }
   }
-  async _performRegistration() {
+  async _performReg() {
     console.log("\n====== MEMULAI PROSES REGISTRASI DEEPSONG ======");
     const email = await this.wudysoft.createEmail();
     if (!email) throw new Error("Gagal membuat email sementara.");
@@ -180,8 +180,12 @@ class DeepSongAPI {
     });
     console.log("Proses: Link verifikasi telah dikunjungi, mengekstrak cookie...");
     const cookies = await this.cookieJar.getCookies("https://deepsong.ai/");
-    const sessionTokenCookie = cookies.find((c) => c.key === "__Secure-better-auth.session_token");
-    const sessionDataCookie = cookies.find((c) => c.key === "__Secure-better-auth.session_data");
+    const sessionTokenCookie = cookies.find(function (c) {
+      return c.key === "__Secure-better-auth.session_token";
+    });
+    const sessionDataCookie = cookies.find(function (c) {
+      return c.key === "__Secure-better-auth.session_data";
+    });
     if (!sessionTokenCookie?.value || !sessionDataCookie?.value) {
       throw new Error("Gagal mengekstrak cookie sesi setelah verifikasi.");
     }
@@ -196,7 +200,7 @@ class DeepSongAPI {
   async register() {
     try {
       console.log("Proses: Mendaftarkan sesi baru untuk DeepSong...");
-      const sessionData = await this._performRegistration();
+      const sessionData = await this._performReg();
       const sessionToSave = JSON.stringify(sessionData);
       const sessionTitle = `deepsong-session-${this._random()}`;
       const newKey = await this.wudysoft.createPaste(sessionTitle, sessionToSave);
@@ -210,12 +214,12 @@ class DeepSongAPI {
       throw error;
     }
   }
-  async _ensureValidSession({ key }) {
+  async _ensureValidSess({ key }) {
     let sessionData;
     let currentKey = key;
     if (key) {
       try {
-        sessionData = await this._getSessionFromKey(key);
+        sessionData = await this._getSessFromKey(key);
       } catch (error) {
         console.warn(`[PERINGATAN] ${error.message}. Mendaftarkan sesi baru...`);
       }
@@ -226,7 +230,7 @@ class DeepSongAPI {
       if (!newSession?.key) throw new Error("Gagal mendaftarkan sesi baru.");
       console.log(`-> PENTING: Simpan kunci baru ini: ${newSession.key}`);
       currentKey = newSession.key;
-      sessionData = await this._getSessionFromKey(currentKey);
+      sessionData = await this._getSessFromKey(currentKey);
     }
     await this.cookieJar.setCookie(
       `__Secure-better-auth.session_token=${sessionData.session_token}`,
@@ -241,7 +245,7 @@ class DeepSongAPI {
       console.error("Sesi yang ada tidak valid. Mencoba mendaftar ulang...");
       const newSession = await this.register();
       currentKey = newSession.key;
-      sessionData = await this._getSessionFromKey(currentKey);
+      sessionData = await this._getSessFromKey(currentKey);
       await this.cookieJar.setCookie(
         `__Secure-better-auth.session_token=${sessionData.session_token}`,
         "https://deepsong.ai/"
@@ -266,7 +270,7 @@ class DeepSongAPI {
   }
   async credit({ key }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log("Proses: Mengecek informasi kredit...");
@@ -284,7 +288,7 @@ class DeepSongAPI {
   }
   async generate({ key, prompt, style, title, model = "V3_5", ...rest }) {
     try {
-      const { key: currentKey, session } = await this._ensureValidSession({
+      const { key: currentKey, session } = await this._ensureValidSess({
         key: key,
       });
       const userId = session.user.id;
@@ -315,7 +319,7 @@ class DeepSongAPI {
   }
   async status({ key, task_id }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Mengecek status untuk task_id ${task_id}...`);
@@ -336,8 +340,12 @@ class DeepSongAPI {
       console.log("Proses: Mengambil daftar semua kunci sesi DeepSong...");
       const allPastes = await this.wudysoft.listPastes();
       return allPastes
-        .filter((paste) => paste.title && paste.title.startsWith("deepsong-session-"))
-        .map((paste) => paste.key);
+        .filter(function (paste) {
+          return paste.title && paste.title.startsWith("deepsong-session-");
+        })
+        .map(function (paste) {
+          return paste.key;
+        });
     } catch (error) {
       console.error("Gagal mengambil daftar kunci:", error.message);
       throw error;

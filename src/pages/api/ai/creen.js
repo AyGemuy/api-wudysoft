@@ -15,7 +15,7 @@ class CreenAI {
     this.baseURL = this.defaults.baseURL;
     this.lang = this.defaults.language;
     this.ver = this.defaults.version;
-    this.on401 = () => {};
+    this.on401 = function () {};
     this.finger = crypto.randomBytes(16).toString("hex");
     this._store = {
       token: null,
@@ -30,14 +30,16 @@ class CreenAI {
     });
   }
   _sleep(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   async _ensure_token() {
     console.log("[ENSURE AUTH] Memeriksa ketersediaan token & profil...");
     try {
       if (this._store.token) return;
       if (this._ensuring) return this._ensuring;
-      this._ensuring = (async () => {
+      this._ensuring = async function () {
         try {
           console.log("[ENSURE AUTH] Jalur pipa sekuensial otomatis dimulai...");
           if (!this._store.uid || !this._store.key) {
@@ -51,7 +53,7 @@ class CreenAI {
         } finally {
           this._ensuring = null;
         }
-      })();
+      }.bind(this)();
       return this._ensuring;
     } catch (err) {
       console.error("[ENSURE AUTH TRAPPED]", err.message);
@@ -125,7 +127,9 @@ class CreenAI {
         requestData = {
           ...data,
         };
-        Object.keys(requestData).forEach((k) => requestData[k] === undefined && delete requestData[k]);
+        Object.keys(requestData).forEach(function (k) {
+          return requestData[k] === undefined && delete requestData[k];
+        });
       } else if (method.toLowerCase() === "post" && Object.keys(data).length === 0) {
         requestData = "";
         finalHeaders["content-length"] = "0";
@@ -133,7 +137,9 @@ class CreenAI {
       const cleanParams = {
         ...params,
       };
-      Object.keys(cleanParams).forEach((k) => cleanParams[k] === undefined && delete cleanParams[k]);
+      Object.keys(cleanParams).forEach(function (k) {
+        return cleanParams[k] === undefined && delete cleanParams[k];
+      });
       const res = await this.http.request({
         method: method,
         url: url,
@@ -459,7 +465,11 @@ class CreenAI {
           } else if (typeof task_id === "object") {
             const dataList = task_id.result?.result?.dataList || task_id.result?.dataList || task_id.result;
             if (Array.isArray(dataList)) {
-              ids = dataList.map((item) => item.jobId).filter(Boolean);
+              ids = dataList
+                .map(function (item) {
+                  return item.jobId;
+                })
+                .filter(Boolean);
             } else if (task_id.result?.jobId) {
               ids.push(task_id.result.jobId);
             } else if (typeof task_id.result === "string") {
@@ -476,7 +486,11 @@ class CreenAI {
           } else if (typeof task_id === "object") {
             const dataList = task_id.result?.result?.dataList || task_id.result?.dataList || task_id.result;
             if (Array.isArray(dataList)) {
-              ids = dataList.map((item) => item.id).filter(Boolean);
+              ids = dataList
+                .map(function (item) {
+                  return item.id;
+                })
+                .filter(Boolean);
             } else if (task_id.result?.id) {
               ids.push(task_id.result.id);
             } else if (typeof task_id.result === "string") {
@@ -528,14 +542,15 @@ class CreenAI {
             currentStatus.result?.result?.dataList || currentStatus.result?.dataList || currentStatus.result || [];
           const statusList = Array.isArray(records) ? records : [records];
           if (type.toLowerCase() === "video") {
-            isComplete = statusList.every(
-              (job) => String(job.status) === "2" || String(job.status) === "3" || job.videoUrl
-            );
+            isComplete = statusList.every(function (job) {
+              return String(job.status) === "2" || String(job.status) === "3" || job.videoUrl;
+            });
           } else {
-            isComplete = statusList.every(
-              (task) =>
+            isComplete = statusList.every(function (task) {
+              return (
                 String(task.status) === "2" || String(task.status) === "3" || (task.images && task.images.length > 0)
-            );
+              );
+            });
           }
           if (isComplete) {
             console.log(`[POLLING COMPLETE] Seluruh antrean tugas telah selesai diproses pada iterasi ke-${attempts}!`);

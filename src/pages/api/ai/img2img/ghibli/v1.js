@@ -64,7 +64,9 @@ class GhibliProcessor {
           throw new Error("Task gagal diproses");
         }
         console.log(`[Ghibli] Status saat ini: ${status}. Menunggu 5 detik...`);
-        await new Promise((resolve) => setTimeout(resolve, pollInterval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, pollInterval);
+        });
       }
       throw new Error("Timeout: Task tidak selesai dalam 1 jam");
     } catch (err) {

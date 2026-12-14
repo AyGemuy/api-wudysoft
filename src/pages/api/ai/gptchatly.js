@@ -36,10 +36,18 @@ class GeminiChatly {
   }
   calc(a, b, op) {
     const ops = {
-      "+": (x, y) => x + y,
-      "-": (x, y) => x - y,
-      "*": (x, y) => x * y,
-      "/": (x, y) => x / y,
+      "+"(x, y) {
+        return x + y;
+      },
+      "-"(x, y) {
+        return x - y;
+      },
+      "*"(x, y) {
+        return x * y;
+      },
+      "/"(x, y) {
+        return x / y;
+      },
     };
     return ops[op]?.(a, b) || 0;
   }
@@ -65,7 +73,9 @@ class GeminiChatly {
   }
   parse(stream) {
     try {
-      const lines = stream.split("\n").filter((l) => l.trim() && l.startsWith("data: "));
+      const lines = stream.split("\n").filter(function (l) {
+        return l.trim() && l.startsWith("data: ");
+      });
       const events = [];
       const r = {};
       for (const line of lines) {
@@ -125,7 +135,10 @@ class GeminiChatly {
         },
       });
       const cookies = await this.jar.getCookies(this.base);
-      this.csrf = cookies.find((c) => c.key === "csrf-token")?.value || randomUUID();
+      this.csrf =
+        cookies.find(function (c) {
+          return c.key === "csrf-token";
+        })?.value || randomUUID();
       console.log(`[CSRF] ${this.csrf.slice(0, 20)}...`);
       console.log("[CHALLENGE] Requesting...");
       const { data: ch } = await this.client.post(`${this.base}/api/auth/challenge`, null, {

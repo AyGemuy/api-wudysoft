@@ -29,7 +29,7 @@ class GhibliAI {
       "Reimagine this image in Studio Ghibli style, preserving the composition and adding magical lighting, soft colors, and painterly textures for a whimsical look.",
     ];
   }
-  getRandomPrompt() {
+  getRndPrompt() {
     const randomIndex = Math.floor(Math.random() * this.prompts.length);
     return this.prompts[randomIndex];
   }
@@ -43,7 +43,7 @@ class GhibliAI {
       ...extra,
     };
   }
-  async generate({ imageUrl, prompt = this.getRandomPrompt() }) {
+  async generate({ imageUrl, prompt = this.getRndPrompt() }) {
     const userId = this.randomID(8);
     const orderDetails = {
       imageUrl: imageUrl,
@@ -94,7 +94,9 @@ class GhibliAI {
           console.error(`[Poll] Gagal mendapatkan status order ${orderId}: ${statusResponse.data.message}`);
           throw new Error(`Gagal mendapatkan status order: ${statusResponse.data.message}`);
         }
-        await new Promise((resolve) => setTimeout(resolve, interval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, interval);
+        });
         retries++;
       } catch (error) {
         console.error(`[Poll] Terjadi kesalahan saat polling status order ${orderId}:`, error.message);

@@ -173,7 +173,7 @@ class ChatBoxAI {
       return {};
     }
   }
-  async getAvailableFilters() {
+  async getAvailFilters() {
     try {
       console.log("[Filters] Mengecek cache / request data available-filters...");
       const oneHour = 60 * 60 * 1e3;
@@ -376,7 +376,7 @@ class ChatBoxAI {
       }
       const selected = mode.toLowerCase();
       if (selected === "filters" || selected === "available_filters" || selected === "filter_list") {
-        const filters = await this.getAvailableFilters();
+        const filters = await this.getAvailFilters();
         return {
           status: true,
           result: {
@@ -519,14 +519,18 @@ class ChatBoxAI {
         throw new Error("Parameter 'filter' tidak boleh bernilai kosong.");
       }
       console.log(`[Auto-Validate] Menjalankan validasi otomatis untuk filter: "${rawInput}"...`);
-      const availableList = await this.getAvailableFilters();
+      const availableList = await this.getAvailFilters();
       const normalizedTarget = rawInput.toUpperCase().replace(/\s+/g, "_");
-      const matchedFilter = availableList.find((f) => {
+      const matchedFilter = availableList.find(function (f) {
         const cleanName = (f?.name || "").toUpperCase();
         return cleanName === normalizedTarget || cleanName.replace(/_/g, "") === normalizedTarget.replace(/_/g, "");
       });
       if (!matchedFilter) {
-        const validNames = availableList.map((f) => f.name).join(", ");
+        const validNames = availableList
+          .map(function (f) {
+            return f.name;
+          })
+          .join(", ");
         console.log(`[Auto-Validate Error] Filter '${rawInput}' tidak terdaftar.`);
         throw new Error(`Filter '${rawInput}' tidak valid. Pilihan filter resmi yang tersedia: ${validNames}`);
       }

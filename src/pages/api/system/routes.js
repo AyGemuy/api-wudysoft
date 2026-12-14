@@ -40,8 +40,16 @@ export default {
     try {
       const pagesDir = path.join(process.cwd(), "pages");
       const scanned = scanDirectory(pagesDir);
-      const uiPages = scanned.filter((r) => !r.startsWith("/api")).sort();
-      let apiEndpoints = scanned.filter((r) => r.startsWith("/api")).sort();
+      const uiPages = scanned
+        .filter(function (r) {
+          return !r.startsWith("/api");
+        })
+        .sort();
+      let apiEndpoints = scanned
+        .filter(function (r) {
+          return r.startsWith("/api");
+        })
+        .sort();
       if (!apiEndpoints.length && oa.getSpec().paths) {
         apiEndpoints = Object.keys(oa.getSpec().paths).sort();
       }

@@ -1,21 +1,21 @@
 import axios from "axios";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 import * as cheerio from "cheerio";
 class BeautyScore {
   async check(imgUrl) {
-    const input = (imageUrl) => {
+    function input(imageUrl) {
       if (!imageUrl) throw new Error("Waduh, URL image nya kagak ada ceunah 😏");
-    };
+    }
     try {
       input(imgUrl);
-      const tokens = async () => {
+      async function tokens() {
         const response = await axios.get("https://www.beautyscoretest.com/");
         const $ = cheerio.load(response.data);
         return {
           token: $('input[name="_token"]').val(),
           cookies: response.headers["set-cookie"],
         };
-      };
+      }
       const { token, cookies } = await tokens();
       const imageResponse = await axios.get(imgUrl, {
         responseType: "arraybuffer",

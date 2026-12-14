@@ -9,24 +9,30 @@ class MetroTV {
       const { data } = await axios.get(this.baseURL);
       const $ = cheerio.load(data);
       const hasil = [];
-      $(".main-news .big-news-carousel .news-item, .main-news .small-news .news-item").each((i, el) => {
-        const title = $(el).find("h1 a, h2 a").text().trim();
-        const url = $(el).find("h1 a, h2 a").attr("href");
-        const img = $(el).find("img").attr("src") || "";
-        const kategori = $(el).find(".news-category").text().trim();
-        if (title && url) {
-          const fullUrl = url.startsWith("http") ? url : this.baseURL + url;
-          hasil.push({
-            title: title,
-            url: fullUrl,
-            thumbnail: img.startsWith("http") ? img : this.baseURL + img,
-            kategori: kategori,
-          });
-        }
-      });
-      const detailPromises = hasil.slice(0, limit).map((item) => this.getDetail(item.url));
+      $(".main-news .big-news-carousel .news-item, .main-news .small-news .news-item").each(
+        function (i, el) {
+          const title = $(el).find("h1 a, h2 a").text().trim();
+          const url = $(el).find("h1 a, h2 a").attr("href");
+          const img = $(el).find("img").attr("src") || "";
+          const kategori = $(el).find(".news-category").text().trim();
+          if (title && url) {
+            const fullUrl = url.startsWith("http") ? url : this.baseURL + url;
+            hasil.push({
+              title: title,
+              url: fullUrl,
+              thumbnail: img.startsWith("http") ? img : this.baseURL + img,
+              kategori: kategori,
+            });
+          }
+        }.bind(this)
+      );
+      const detailPromises = hasil.slice(0, limit).map(
+        function (item) {
+          return this.getDetail(item.url);
+        }.bind(this)
+      );
       const details = await Promise.all(detailPromises);
-      details.forEach((detail, index) => {
+      details.forEach(function (detail, index) {
         hasil[index].detail = detail;
       });
       return hasil;
@@ -46,7 +52,7 @@ class MetroTV {
       const image = $('meta[property="og:image"]').attr("content") || "";
       const publishedAt = $('meta[name="content_PublishedDate"]').attr("content") || "";
       const content = [];
-      $("p").each((i, el) => {
+      $("p").each(function (i, el) {
         const text = $(el).text().trim();
         if (text) content.push(text);
       });

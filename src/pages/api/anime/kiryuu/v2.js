@@ -1,20 +1,24 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
 const BASE_URL = "https://kiryuu01.com/";
-const extractType = (classAttr) => (classAttr ? classAttr.replace(/type/gi, "").trim() : "Tidak Diketahui");
+function extractType(classAttr) {
+  return classAttr ? classAttr.replace(/type/gi, "").trim() : "Tidak Diketahui";
+}
 class MangaService {
   async Latest() {
     try {
       const { data } = await axios.get(BASE_URL);
       const $ = cheerio.load(data);
       return $(".listupd .bs")
-        .map((_, element) => ({
-          title: $(element).find(".bsx a").attr("title") || "Tidak Diketahui",
-          comicUrl: $(element).find(".bsx a").attr("href") || "#",
-          chapterText: $(element).find(".bigor .adds .epxs").text().trim() || "Tidak Ada Info",
-          thumbnail: $(element).find(".limit img").attr("src") || "Tidak Ada Gambar",
-          type: extractType($(element).find(".limit .type").attr("class")),
-        }))
+        .map(function (_, element) {
+          return {
+            title: $(element).find(".bsx a").attr("title") || "Tidak Diketahui",
+            comicUrl: $(element).find(".bsx a").attr("href") || "#",
+            chapterText: $(element).find(".bigor .adds .epxs").text().trim() || "Tidak Ada Info",
+            thumbnail: $(element).find(".limit img").attr("src") || "Tidak Ada Gambar",
+            type: extractType($(element).find(".limit .type").attr("class")),
+          };
+        })
         .get();
     } catch (error) {
       throw new Error(`Error fetching latest comics: ${error.message}`);
@@ -24,15 +28,18 @@ class MangaService {
     try {
       const { data } = await axios.get(url);
       const $ = cheerio.load(data);
-      const getDetail = (key) =>
-        $("table.infotable tr")
-          .map((_, el) =>
-            $(el).find("td").first().text().trim().toLowerCase() === key.toLowerCase()
-              ? $(el).find("td").eq(1).text().trim()
-              : ""
-          )
-          .get()
-          .shift() || "Tidak Ada Info";
+      function getDetail(key) {
+        return (
+          $("table.infotable tr")
+            .map(function (_, el) {
+              return $(el).find("td").first().text().trim().toLowerCase() === key.toLowerCase()
+                ? $(el).find("td").eq(1).text().trim()
+                : "";
+            })
+            .get()
+            .shift() || "Tidak Ada Info"
+        );
+      }
       return {
         title: $(".seriestuheader .entry-title").text().trim() || "Tidak Diketahui",
         altTitle: $(".seriestualt").text().trim() || "",
@@ -41,11 +48,11 @@ class MangaService {
         synopsis: $(".seriestuhead .entry-content.entry-content-single p").text().trim() || "Tidak Ada Sinopsis",
         latestChapter:
           $(".lastend .inepcx")
-            .map((_, el) =>
-              $(el).find("span").first().text().trim().toLowerCase().includes("terbaru")
+            .map(function (_, el) {
+              return $(el).find("span").first().text().trim().toLowerCase().includes("terbaru")
                 ? $(el).find(".epcur").text().trim()
-                : ""
-            )
+                : "";
+            })
             .get()
             .shift() || "Tidak Ada Info",
         status: getDetail("Status"),
@@ -59,16 +66,20 @@ class MangaService {
         updatedOn: getDetail("Updated On"),
         views: getDetail("Views"),
         genres: $('span:contains("Genres") a')
-          .map((_, el) => $(el).text().trim())
+          .map(function (_, el) {
+            return $(el).text().trim();
+          })
           .get(),
         chapters: await Promise.all(
           $("#chapterlist ul.clstyle li")
-            .map(async (_, li) => ({
-              chapNum: $(li).find(".eph-num .chapternum").text().trim() || "Chapter ?",
-              chapDate: $(li).find(".eph-num .chapterdate").text().trim() || "",
-              chapterUrl: $(li).find(".eph-num a").attr("href") || "#",
-              downloadUrl: $(li).find(".dt a.dload").attr("href") || "#",
-            }))
+            .map(async function (_, li) {
+              return {
+                chapNum: $(li).find(".eph-num .chapternum").text().trim() || "Chapter ?",
+                chapDate: $(li).find(".eph-num .chapterdate").text().trim() || "",
+                chapterUrl: $(li).find(".eph-num a").attr("href") || "#",
+                downloadUrl: $(li).find(".dt a.dload").attr("href") || "#",
+              };
+            })
             .get()
         ),
       };
@@ -81,13 +92,15 @@ class MangaService {
       const { data } = await axios.get(`${BASE_URL}?s=${encodeURIComponent(query)}`);
       const $ = cheerio.load(data);
       return $(".listupd .bs")
-        .map((_, element) => ({
-          title: $(element).find(".bsx a").attr("title") || "Tidak Diketahui",
-          link: $(element).find(".bsx a").attr("href") || "#",
-          chapter: $(element).find(".bigor .adds .epxs").text().trim() || "Tidak Ada Info",
-          thumbnail: $(element).find(".limit img").attr("src") || "Tidak Ada Gambar",
-          type: extractType($(element).find(".limit .type").attr("class")),
-        }))
+        .map(function (_, element) {
+          return {
+            title: $(element).find(".bsx a").attr("title") || "Tidak Diketahui",
+            link: $(element).find(".bsx a").attr("href") || "#",
+            chapter: $(element).find(".bigor .adds .epxs").text().trim() || "Tidak Ada Info",
+            thumbnail: $(element).find(".limit img").attr("src") || "Tidak Ada Gambar",
+            type: extractType($(element).find(".limit .type").attr("class")),
+          };
+        })
         .get();
     } catch (error) {
       throw new Error(`Error fetching search results: ${error.message}`);
@@ -98,13 +111,15 @@ class MangaService {
       const { data } = await axios.get(BASE_URL);
       const $ = cheerio.load(data);
       return $(".listupd.popularslider .bs")
-        .map((_, element) => ({
-          title: $(element).find(".bsx a").attr("title") || "Tidak Diketahui",
-          link: $(element).find(".bsx a").attr("href") || "#",
-          chapter: $(element).find(".bigor .adds .epxs").text().trim() || "Tidak Ada Info",
-          thumbnail: $(element).find(".limit img").attr("src") || "Tidak Ada Gambar",
-          type: extractType($(element).find(".limit .type").attr("class")),
-        }))
+        .map(function (_, element) {
+          return {
+            title: $(element).find(".bsx a").attr("title") || "Tidak Diketahui",
+            link: $(element).find(".bsx a").attr("href") || "#",
+            chapter: $(element).find(".bigor .adds .epxs").text().trim() || "Tidak Ada Info",
+            thumbnail: $(element).find(".limit img").attr("src") || "Tidak Ada Gambar",
+            type: extractType($(element).find(".limit .type").attr("class")),
+          };
+        })
         .get();
     } catch (error) {
       throw new Error(`Error fetching popular manga: ${error.message}`);
@@ -114,14 +129,18 @@ class MangaService {
     try {
       let res = await axios.get(url, {
         responseType: "arraybuffer",
-        validateStatus: (status) => status < 400,
+        validateStatus(status) {
+          return status < 400;
+        },
       });
       if (res.headers["content-type"]?.includes("text/html")) {
         const match = res.data.toString().match(/window\.location\.replace\(['"](.+?)['"]\)/);
         if (match?.[1])
           res = await axios.get(`https://dl.kiryuu.co${match[1]}`, {
             responseType: "arraybuffer",
-            validateStatus: (status) => status < 400,
+            validateStatus(status) {
+              return status < 400;
+            },
           });
       }
       const fileName = res.headers["content-disposition"]?.match(/filename="?(.+?)"?$/)?.[1] || "downloaded_file.zip";

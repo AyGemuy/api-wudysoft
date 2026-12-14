@@ -41,21 +41,26 @@ const IS_SERVERLESS = Boolean(
   process.env.FUNCTION_TARGET
 );
 
-const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
+function now() {
+  return typeof performance !== "undefined" ? performance.now() : Date.now();
+}
 
 function delayRace(promise, ms) {
   let t;
-  const timeout = new Promise((resolve) => {
+  const timeout = new Promise(function (resolve) {
     t = setTimeout(resolve, ms);
     if (t.unref) t.unref();
   });
-  return Promise.race([Promise.resolve(promise).catch(() => {}), timeout]).finally(() => clearTimeout(t));
+  return Promise.race([Promise.resolve(promise).catch(function () {}), timeout]).finally(function () {
+    return clearTimeout(t);
+  });
 }
 
-const byteLen = (chunk, encoding) =>
-  typeof chunk === "string"
+function byteLen(chunk, encoding) {
+  return typeof chunk === "string"
     ? Buffer.byteLength(chunk, Buffer.isEncoding(encoding) ? encoding : "utf8")
     : (chunk.byteLength ?? String(chunk).length);
+}
 
 function toBuf(chunk, encoding) {
   if (chunk == null || typeof chunk === "function") return null;
@@ -75,7 +80,10 @@ function redact(value, depth = 0) {
   if (typeof value === "string") return value.length > 500 ? `${value.slice(0, 500)}…` : value;
   if (typeof value !== "object") return value;
   if (depth > 4) return "[…]";
-  if (Array.isArray(value)) return value.slice(0, 20).map((v) => redact(v, depth + 1));
+  if (Array.isArray(value))
+    return value.slice(0, 20).map(function (v) {
+      return redact(v, depth + 1);
+    });
   const out = {};
   let n = 0;
   for (const [k, v] of Object.entries(value)) {
@@ -125,7 +133,7 @@ function preview(body, contentType, totalBytes = 0) {
   return s.slice(0, BODY_MAX);
 }
 
-const ipOf = (req) => {
+function ipOf(req) {
   const h = req?.headers || {};
   const raw =
     h["x-nf-client-connection-ip"] ||
@@ -139,14 +147,14 @@ const ipOf = (req) => {
   const ip = String(raw).split(",")[0].trim();
   if (!ip) return "127.0.0.1";
   return ip.startsWith("::ffff:") ? ip.slice(7) : ip;
-};
+}
 
 function queryOf(req, url) {
   const i = url.indexOf("?");
   if (i < 0) return {};
   const o = {};
   try {
-    new URLSearchParams(url.slice(i + 1)).forEach((v, k) => {
+    new URLSearchParams(url.slice(i + 1)).forEach(function (v, k) {
       o[k] = v;
     });
   } catch {
@@ -160,12 +168,17 @@ function start(req, res, { fromOuter = false } = {}) {
   if (req.__wudysoftLog) return req.__wudysoftLog;
   const url = String(req.url || "");
   const path = url.split("?")[0];
-  if (!path.startsWith("/api/") || IGNORE.some((r) => r.test(path))) {
+  if (
+    !path.startsWith("/api/") ||
+    IGNORE.some(function (r) {
+      return r.test(path);
+    })
+  ) {
     req.__wudysoftLog = { skip: true };
     return req.__wudysoftLog;
   }
   let doneFn;
-  const done = new Promise((r) => {
+  const done = new Promise(function (r) {
     doneFn = r;
   });
   const ctx = {
@@ -188,7 +201,7 @@ function start(req, res, { fromOuter = false } = {}) {
   };
   req.__wudysoftLog = ctx;
 
-  const capture = (chunk, encoding) => {
+  function capture(chunk, encoding) {
     if (chunk == null || typeof chunk === "function") return;
     if (ctx.got >= CHUNK_MAX) {
       ctx.size += byteLen(chunk, encoding);
@@ -200,7 +213,7 @@ function start(req, res, { fromOuter = false } = {}) {
     const part = b.subarray(0, CHUNK_MAX - ctx.got);
     ctx.outer.push(part);
     ctx.got += part.length;
-  };
+  }
   const w = res.write;
   const e = res.end;
   res.write = function (chunk, encoding, ...rest) {
@@ -211,8 +224,10 @@ function start(req, res, { fromOuter = false } = {}) {
     capture(chunk, encoding);
     return e.call(this, chunk, encoding, ...rest);
   };
-  res.once("finish", () => finish(req, res, ctx));
-  res.once("close", () => {
+  res.once("finish", function () {
+    return finish(req, res, ctx);
+  });
+  res.once("close", function () {
     if (!ctx.finished) finish(req, res, ctx);
   });
   return ctx;
@@ -220,7 +235,7 @@ function start(req, res, { fromOuter = false } = {}) {
 
 /** Lapisan dalam: menangkap body respons SEBELUM kompresi gzip dari server custom. */
 function captureInner(res, ctx) {
-  const take = (chunk, encoding) => {
+  function take(chunk, encoding) {
     if (chunk == null || typeof chunk === "function") return;
     ctx.hasPlain = true;
     if (ctx.plainGot >= CHUNK_MAX) {
@@ -233,7 +248,7 @@ function captureInner(res, ctx) {
     const part = b.subarray(0, CHUNK_MAX - ctx.plainGot);
     ctx.plain.push(part);
     ctx.plainGot += part.length;
-  };
+  }
   const w = res.write;
   const e = res.end;
   res.write = function (chunk, encoding, ...rest) {
@@ -263,7 +278,7 @@ function finish(req, res, ctx) {
     plain = ctx.plain,
     hasPlain = ctx.hasPlain;
   // Bagian mahal (redaksi, JSON.parse, header) dikerjakan SETELAH respons terkirim.
-  setImmediate(() => {
+  setImmediate(function () {
     let resBody = "";
     if (BINARY_CT.test(resCT)) resBody = preview(null, resCT, totalResBytes);
     else if (hasPlain) resBody = preview(Buffer.concat(plain), resCT, totalResBytes);
@@ -326,7 +341,7 @@ function record(ev) {
     if (S.timer.unref) S.timer.unref();
   }
   // Serverless: tulis segera (proses bisa dibekukan). Server panjang: tulis per batch (≥50 event atau tiap 2 dtk).
-  if (IS_SERVERLESS || S.queue.length >= 50) flush().catch(() => {});
+  if (IS_SERVERLESS || S.queue.length >= 50) flush().catch(function () {});
 }
 
 /* ---------------- persistensi (batch) ---------------- */
@@ -335,7 +350,7 @@ function flush() {
   if (flushing) return flushing;
   if (!S.queue.length) return Promise.resolve();
   if (Date.now() < (S.retryAt || 0)) return Promise.resolve();
-  flushing = (async () => {
+  flushing = (async function () {
     const batch = S.queue.splice(0, 200);
     try {
       await logs.addMany(batch);
@@ -350,7 +365,9 @@ function flush() {
   return flushing;
 }
 
-const pending = () => S.queue.slice();
+function pending() {
+  return S.queue.slice();
+}
 
 /* ---------------- API publik ---------------- */
 function wrap(handler) {
@@ -393,8 +410,16 @@ function wrap(handler) {
   return apiLogged;
 }
 
-const snap = (limit = 100) => S.ring.slice(-limit).reverse();
-const since = (seq) => S.ring.filter((e) => e.seq > seq).reverse();
+function snap(limit = 100) {
+  return S.ring.slice(-limit).reverse();
+}
+function since(seq) {
+  return S.ring
+    .filter(function (e) {
+      return e.seq > seq;
+    })
+    .reverse();
+}
 function counters() {
   const c = S.counters;
   return {

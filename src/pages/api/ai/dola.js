@@ -100,7 +100,9 @@ class DolaClient {
 
   async reqJson(url, opts = {}, timeout = this.REQUEST_TIMEOUT) {
     const ac = new AbortController();
-    const timer = setTimeout(() => ac.abort(), timeout);
+    const timer = setTimeout(function () {
+      return ac.abort();
+    }, timeout);
     try {
       const res = await axios({
         url,
@@ -108,8 +110,14 @@ class DolaClient {
         headers: opts.headers || {},
         data: opts.body,
         signal: ac.signal,
-        transformResponse: [(d) => d],
-        validateStatus: () => true,
+        transformResponse: [
+          function (d) {
+            return d;
+          },
+        ],
+        validateStatus() {
+          return true;
+        },
       });
       const raw = typeof res.data === "string" ? res.data : JSON.stringify(res.data || "");
       let data = null;
@@ -303,7 +311,7 @@ class DolaClient {
     return this.device;
   }
 
-  startNewConversation() {
+  startNewConve() {
     this.conversation = null;
   }
 
@@ -378,7 +386,9 @@ class DolaClient {
     const streamOut = Boolean(opts.stream);
     const timeout = Number(opts.timeout) || this.REQUEST_TIMEOUT;
     const ac = new AbortController();
-    const timer = setTimeout(() => ac.abort(), timeout);
+    const timer = setTimeout(function () {
+      return ac.abort();
+    }, timeout);
     const url = `${this.API_BASE}/im/sse/send/message?flow_im_arch=v2&${this.buildQuery(dev)}`;
 
     this.log("sendOnce", `Membuka stream /im/sse/send/message (conv=${convIdInput || "new"})...`);
@@ -389,7 +399,9 @@ class DolaClient {
         headers: this.buildHeaders(true),
         responseType: "stream",
         signal: ac.signal,
-        validateStatus: () => true,
+        validateStatus() {
+          return true;
+        },
       });
     } catch (err) {
       clearTimeout(timer);
@@ -417,13 +429,13 @@ class DolaClient {
     let nextSeq = null;
     const pending = new Map();
 
-    const writeOut = (val) => {
+    function writeOut(val) {
       if (!val) return;
       text += val;
       if (streamOut) process.stdout.write(val);
-    };
+    }
 
-    const flush = (all = false) => {
+    function flush(all = false) {
       if (nextSeq === null && pending.size) nextSeq = Math.min(...pending.keys());
       while (nextSeq !== null && pending.has(nextSeq)) {
         writeOut(pending.get(nextSeq));
@@ -431,62 +443,66 @@ class DolaClient {
         nextSeq += 1;
       }
       if (all && pending.size) {
-        for (const k of [...pending.keys()].sort((a, b) => a - b)) {
+        for (const k of [...pending.keys()].sort(function (a, b) {
+          return a - b;
+        })) {
           writeOut(pending.get(k));
         }
         pending.clear();
       }
-    };
+    }
 
-    const sse = this.createSseReader((ev, raw) => {
-      if (ev !== "json" || streamErr) return;
-      let msg;
-      try {
-        msg = JSON.parse(raw);
-      } catch {
-        return;
-      }
+    const sse = this.createSseReader(
+      function (ev, raw) {
+        if (ev !== "json" || streamErr) return;
+        let msg;
+        try {
+          msg = JSON.parse(raw);
+        } catch {
+          return;
+        }
 
-      const cmd = Number(msg.cmd);
-      if (cmd === 100) {
-        const a = msg.downlink_body?.send_message_ack_downlink_body;
-        if (a) {
-          ack = {
-            conversation_id: a.conversation_id || null,
-            message_id: a.message_id || null,
-            last_section_id: a.last_section_id || null,
-            message_index: a.message_index ?? null,
-            local_message_id: a.local_message_id || null,
-          };
-        }
-        if (msg.status_code && Number(msg.status_code) !== 0) {
-          streamErr = this.makeErr(msg.status_desc || `Dola error ${msg.status_code}`, msg.status_code, msg);
-        }
-      } else if (cmd === 200) {
-        const item = msg.downlink_body?.new_message_notify?.message;
-        if (item && Number(item.user_type) === 2 && Number(item.content_type) === 1) {
-          replyMsgId = item.message_id || replyMsgId;
-          writeOut(this.unwrapText(item.content));
-        }
-      } else if (cmd === 300) {
-        const chunk = msg.downlink_body?.fetch_chunk_message_downlink_body;
-        if (chunk) {
-          replyMsgId = chunk.message_id || replyMsgId;
-          const val = this.unwrapText(chunk.content);
-          const seq = Number(chunk.seq_no);
-          if (Number.isFinite(seq)) {
-            if (nextSeq !== null && seq < nextSeq) return;
-            pending.set(seq, val);
-            flush();
-          } else {
-            writeOut(val);
+        const cmd = Number(msg.cmd);
+        if (cmd === 100) {
+          const a = msg.downlink_body?.send_message_ack_downlink_body;
+          if (a) {
+            ack = {
+              conversation_id: a.conversation_id || null,
+              message_id: a.message_id || null,
+              last_section_id: a.last_section_id || null,
+              message_index: a.message_index ?? null,
+              local_message_id: a.local_message_id || null,
+            };
           }
+          if (msg.status_code && Number(msg.status_code) !== 0) {
+            streamErr = this.makeErr(msg.status_desc || `Dola error ${msg.status_code}`, msg.status_code, msg);
+          }
+        } else if (cmd === 200) {
+          const item = msg.downlink_body?.new_message_notify?.message;
+          if (item && Number(item.user_type) === 2 && Number(item.content_type) === 1) {
+            replyMsgId = item.message_id || replyMsgId;
+            writeOut(this.unwrapText(item.content));
+          }
+        } else if (cmd === 300) {
+          const chunk = msg.downlink_body?.fetch_chunk_message_downlink_body;
+          if (chunk) {
+            replyMsgId = chunk.message_id || replyMsgId;
+            const val = this.unwrapText(chunk.content);
+            const seq = Number(chunk.seq_no);
+            if (Number.isFinite(seq)) {
+              if (nextSeq !== null && seq < nextSeq) return;
+              pending.set(seq, val);
+              flush();
+            } else {
+              writeOut(val);
+            }
+          }
+        } else if (cmd === 50400) {
+          const end = msg.downlink_body?.reply_end_downlink_body;
+          if (end?.message_id) replyMsgId = end.message_id;
         }
-      } else if (cmd === 50400) {
-        const end = msg.downlink_body?.reply_end_downlink_body;
-        if (end?.message_id) replyMsgId = end.message_id;
-      }
-    });
+      }.bind(this)
+    );
 
     try {
       if (!res.data) throw this.makeErr("Empty response body");
@@ -621,7 +637,12 @@ class DolaClient {
     }
     if (this.VALID_MODES.indexOf(mode) === -1) {
       return this.errRes(
-        "Mode '" + mode + "' tidak valid. Mode yang tersedia: " + this.VALID_MODES.map((m) => "'" + m + "'").join(", "),
+        "Mode '" +
+          mode +
+          "' tidak valid. Mode yang tersedia: " +
+          this.VALID_MODES.map(function (m) {
+            return "'" + m + "'";
+          }).join(", "),
         stateSnapshot()
       );
     }
@@ -645,7 +666,7 @@ class DolaClient {
       const timeout = rest.timeout ? Number(rest.timeout) : this.REQUEST_TIMEOUT;
 
       if (newConv) {
-        this.startNewConversation();
+        this.startNewConve();
       } else if (rest.conv_id !== undefined && rest.conv_id !== "") {
         this.conversation = {
           ...(this.conversation || {}),

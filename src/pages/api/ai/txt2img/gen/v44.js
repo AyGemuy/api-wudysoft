@@ -39,9 +39,9 @@ class CineDiffusionGenerator {
           referer: `${this.baseUrlCine}/`,
         },
       });
-      const aspectRatioParam = response.data.named_endpoints["/infer"].parameters.find(
-        (param) => param.parameter_name === "aspect_ratio"
-      );
+      const aspectRatioParam = response.data.named_endpoints["/infer"].parameters.find(function (param) {
+        return param.parameter_name === "aspect_ratio";
+      });
       if (!aspectRatioParam || !aspectRatioParam.type.enum) {
         console.warn("Gagal menemukan daftar aspect ratio dari config API, menggunakan fallback.");
         return this.validAspectRatios;
@@ -54,7 +54,7 @@ class CineDiffusionGenerator {
       return this.validAspectRatios;
     }
   }
-  createSessionHash() {
+  createSessHash() {
     const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
     let result = "";
     for (let i = 0; i < 11; i++) {
@@ -64,7 +64,7 @@ class CineDiffusionGenerator {
   }
   async process(baseUrl, headers, data) {
     console.log("Memulai proses join...");
-    const sessionHash = this.createSessionHash();
+    const sessionHash = this.createSessHash();
     data.session_hash = sessionHash;
     try {
       const response = await axios.post(`${baseUrl}/gradio_api/queue/join`, data, {
@@ -75,10 +75,10 @@ class CineDiffusionGenerator {
         throw new Error("Gagal mendapatkan event_id dari respons API.");
       }
       console.log(`Proses join berhasil dengan event_id: ${eventId}`);
-      return new Promise((resolve, reject) => {
+      return new Promise(function (resolve, reject) {
         const eventSourceUrl = `${baseUrl}/gradio_api/queue/data?session_hash=${sessionHash}`;
         const eventSource = new EventSource(eventSourceUrl);
-        eventSource.onmessage = (event) => {
+        eventSource.onmessage = function (event) {
           const eventData = JSON.parse(event.data);
           const msg = eventData.msg || "status_update";
           console.log(`Menerima stream: ${msg}`);
@@ -89,7 +89,7 @@ class CineDiffusionGenerator {
             resolve(eventData.output);
           }
         };
-        eventSource.onerror = (error) => {
+        eventSource.onerror = function (error) {
           console.error("Terjadi error pada EventSource:", error);
           eventSource.close();
           reject(new Error("Koneksi stream gagal atau terputus."));

@@ -21,17 +21,21 @@ class SoundCloud {
     if (!html) return [];
     const $ = cheerio.load(html);
     return $(".Cell_Cell__1utfG")
-      .map((i, element) => {
-        const title = $(element).find(".Cell_CellLink__3yLVS").attr("aria-label") || "No Title";
-        return {
-          title: title,
-          artist: $(element).find(".Information_CellSubtitle__1mXGx").text().trim() || "Unknown Artist",
-          link: `${this.baseSoundCloudUrl}${$(element).find("a").attr("href")}`,
-          imageSrc: $(element).find("img").attr("src") || "",
-        };
-      })
+      .map(
+        function (i, element) {
+          const title = $(element).find(".Cell_CellLink__3yLVS").attr("aria-label") || "No Title";
+          return {
+            title: title,
+            artist: $(element).find(".Information_CellSubtitle__1mXGx").text().trim() || "Unknown Artist",
+            link: `${this.baseSoundCloudUrl}${$(element).find("a").attr("href")}`,
+            imageSrc: $(element).find("img").attr("src") || "",
+          };
+        }.bind(this)
+      )
       .get()
-      .filter((item) => item.title !== "No Title");
+      .filter(function (item) {
+        return item.title !== "No Title";
+      });
   }
   async detail(url) {
     const apiUrl = `${this.baseHtmlUrl}${encodeURIComponent(url)}`;
@@ -39,7 +43,7 @@ class SoundCloud {
     if (!html) return null;
     const $ = cheerio.load(html);
     const metadata = $(".Metadata_CellMetadataCollection__2YcjV .Metadata_CellLabeledMetadata__3s6Tb")
-      .map((i, el) => {
+      .map(function (i, el) {
         const label = $(el).find(".Metadata_MetadataLabel__3GU8Y").text().trim() || "No Data";
         return {
           label: label,
@@ -47,7 +51,7 @@ class SoundCloud {
       })
       .get();
     const engagementData = $(".EntityEngagements_EntityEngagementsDefault__tTv5y .Engagement_EngagementItem__DBRbj")
-      .map((i, el) => {
+      .map(function (i, el) {
         const label = $(el).attr("aria-label") || "No Label";
         const count = $(el).find(".Engagement_EngagementLabel__2PEJl").text().trim() || "0";
         return {

@@ -27,32 +27,40 @@ class BookWitchChat {
       baseURL: this.base,
       headers: this.std_headers,
     });
-    this.http.interceptors.request.use((cfg) => {
-      const cStr = Object.entries(this.jar)
-        .map(([k, v]) => `${k}=${v}`)
-        .join("; ");
-      if (cStr) {
-        cfg.headers = cfg.headers || {};
-        cfg.headers["Cookie"] = cStr;
-      }
-      return cfg;
-    });
-    this.http.interceptors.response.use((res) => {
-      const sc = res?.headers?.["set-cookie"] || [];
-      const list = Array.isArray(sc) ? sc : [sc];
-      list.forEach((c) => {
-        if (!c) return;
-        const [pair] = c.split(";");
-        const [k, ...v] = pair.split("=");
-        if (k) this.jar[k.trim()] = v.join("=").trim();
-      });
-      return res;
-    });
+    this.http.interceptors.request.use(
+      function (cfg) {
+        const cStr = Object.entries(this.jar)
+          .map(function ([k, v]) {
+            return `${k}=${v}`;
+          })
+          .join("; ");
+        if (cStr) {
+          cfg.headers = cfg.headers || {};
+          cfg.headers["Cookie"] = cStr;
+        }
+        return cfg;
+      }.bind(this)
+    );
+    this.http.interceptors.response.use(
+      function (res) {
+        const sc = res?.headers?.["set-cookie"] || [];
+        const list = Array.isArray(sc) ? sc : [sc];
+        list.forEach(
+          function (c) {
+            if (!c) return;
+            const [pair] = c.split(";");
+            const [k, ...v] = pair.split("=");
+            if (k) this.jar[k.trim()] = v.join("=").trim();
+          }.bind(this)
+        );
+        return res;
+      }.bind(this)
+    );
   }
   uuid() {
     return crypto.randomUUID
       ? crypto.randomUUID()
-      : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+      : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
           const r = (Math.random() * 16) | 0;
           return (c === "x" ? r : (r & 3) | 8).toString(16);
         });
@@ -92,7 +100,9 @@ class BookWitchChat {
       });
       const _ = cheerio.load(res?.data || "");
       const meta = _("meta")
-        .map((i, el) => _(el).attr("name") || _(el).attr("property"))
+        .map(function (i, el) {
+          return _(el).attr("name") || _(el).attr("property");
+        })
         .get();
       return meta;
     } catch (err) {
@@ -204,52 +214,57 @@ class BookWitchChat {
         },
         responseType: "stream",
       });
-      return await new Promise((resolve, reject) => {
-        let fullText = "";
-        const chunks = [];
-        res.data.on("data", (chunk) => {
-          const lines = chunk.toString().split("\n");
-          for (const line of lines) {
-            if (line.startsWith("data: ")) {
-              const rawData = line.slice(6).trim();
-              if (!rawData) continue;
-              try {
-                const parsed = JSON.parse(rawData);
-                chunks.push(parsed);
-                if (parsed?.chunk) {
-                  fullText += parsed.chunk;
-                }
-              } catch (_) {}
+      return await new Promise(
+        function (resolve, reject) {
+          let fullText = "";
+          const chunks = [];
+          res.data.on("data", function (chunk) {
+            const lines = chunk.toString().split("\n");
+            for (const line of lines) {
+              if (line.startsWith("data: ")) {
+                const rawData = line.slice(6).trim();
+                if (!rawData) continue;
+                try {
+                  const parsed = JSON.parse(rawData);
+                  chunks.push(parsed);
+                  if (parsed?.chunk) {
+                    fullText += parsed.chunk;
+                  }
+                } catch (_) {}
+              }
             }
-          }
-        });
-        res.data.on("end", () => {
-          console.log("[LOG] Stream selesai.");
-          const reply = fullText.trim();
-          this.history.push({
-            role: "user",
-            content: prompt,
           });
-          this.history.push({
-            role: "assistant",
-            content: reply,
+          res.data.on(
+            "end",
+            function () {
+              console.log("[LOG] Stream selesai.");
+              const reply = fullText.trim();
+              this.history.push({
+                role: "user",
+                content: prompt,
+              });
+              this.history.push({
+                role: "assistant",
+                content: reply,
+              });
+              resolve({
+                status: true,
+                result: {
+                  content: reply,
+                  chunks: chunks,
+                  state: this.enc(),
+                  messages_count: this.history.length,
+                  total_chunks: chunks.length,
+                },
+              });
+            }.bind(this)
+          );
+          res.data.on("error", function (err) {
+            console.log(`[ERR] Stream error: ${err?.message}`);
+            reject(err);
           });
-          resolve({
-            status: true,
-            result: {
-              content: reply,
-              chunks: chunks,
-              state: this.enc(),
-              messages_count: this.history.length,
-              total_chunks: chunks.length,
-            },
-          });
-        });
-        res.data.on("error", (err) => {
-          console.log(`[ERR] Stream error: ${err?.message}`);
-          reject(err);
-        });
-      });
+        }.bind(this)
+      );
     } catch (err) {
       console.log(`[ERR] Exception pada chat: ${err?.message}`);
       return {

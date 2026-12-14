@@ -47,7 +47,9 @@ class GhibliGPTAPI {
     }
     try {
       console.log("Memulai dekripsi token...");
-      const buf = (k) => Buffer.from(this.security[k], "base64");
+      const buf = function (k) {
+        return Buffer.from(this.security[k], "base64");
+      }.bind(this);
       const [key, iv, ciphertext] = ["keyBase64", "ivBase64", "ciphertextBase64"].map(buf);
       const decipher = createDecipheriv("aes-256-gcm", key, iv);
       decipher.setAuthTag(ciphertext.slice(-16));

@@ -18,7 +18,7 @@ class PixelChatApi {
         "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Mobile Safari/537.36",
       "x-app-id": "pixelchat",
       "x-country": "",
-      "x-guest-userid": this.generateRandomUserId(),
+      "x-guest-userid": this.genRndUsrId(),
       ...SpoofHead(),
     };
     this.axiosInstance = axios.create({
@@ -33,16 +33,16 @@ class PixelChatApi {
       leaderboardCollection: "creator_leaderboard",
     };
   }
-  generateRandomUserId() {
+  genRndUsrId() {
     return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
       const r = (Math.random() * 16) | 0;
       const v = c === "x" ? r : (r & 3) | 8;
       return v.toString(16);
     });
   }
-  async updateTypesenseConfig() {
+  async updateTypesConfig() {
     try {
-      const appInfo = await this.getApplicationInfo();
+      const appInfo = await this.getAppInfo();
       if (appInfo?.typesenseConfig) {
         this.typesenseConfig = {
           url: this.typesenseConfig.url,
@@ -67,7 +67,7 @@ class PixelChatApi {
     ...rest
   }) {
     try {
-      await this.updateTypesenseConfig();
+      await this.updateTypesConfig();
       console.log("Searching for characters with query:", query);
       const params = {
         searches: [
@@ -169,7 +169,7 @@ class PixelChatApi {
       throw error;
     }
   }
-  async getApplicationInfo({ app_id = "pixelchat", api_version = "v2", ...rest }) {
+  async getAppInfo({ app_id = "pixelchat", api_version = "v2", ...rest }) {
     try {
       console.log("Fetching application info for:", app_id);
       const response = await this.axiosInstance.get(`/${api_version}/applications/${app_id}`, {

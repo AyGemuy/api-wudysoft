@@ -80,22 +80,24 @@ class Upscaler {
       if (!queueResponse.data?.event_id) {
         throw new Error("Failed to join the queue.");
       }
-      return new Promise((resolve, reject) => {
-        const eventSource = new EventSource(`${this.queueDataEndpoint}?session_hash=${session}`);
-        eventSource.onmessage = ({ data }) => {
-          const parsed = JSON.parse(data);
-          if (parsed.msg === "process_completed") {
-            resolve(parsed.output?.data?.[0]);
+      return new Promise(
+        function (resolve, reject) {
+          const eventSource = new EventSource(`${this.queueDataEndpoint}?session_hash=${session}`);
+          eventSource.onmessage = function ({ data }) {
+            const parsed = JSON.parse(data);
+            if (parsed.msg === "process_completed") {
+              resolve(parsed.output?.data?.[0]);
+              eventSource.close();
+            } else if (parsed.msg === "close_stream") {
+              eventSource.close();
+            }
+          };
+          eventSource.onerror = function (err) {
+            reject(new Error(`Error processing image: ${err.message}`));
             eventSource.close();
-          } else if (parsed.msg === "close_stream") {
-            eventSource.close();
-          }
-        };
-        eventSource.onerror = (err) => {
-          reject(new Error(`Error processing image: ${err.message}`));
-          eventSource.close();
-        };
-      });
+          };
+        }.bind(this)
+      );
     } catch (error) {
       console.error("Upscale failed:", error.message);
       return null;

@@ -49,7 +49,9 @@ class FreeConvertJob {
       const response = await this.client.get(jobLink);
       console.log("Job status:", response.data.status);
       if (response.data.status === "completed") {
-        return response.data.tasks.find((task) => task.name === "export-url").result.url;
+        return response.data.tasks.find(function (task) {
+          return task.name === "export-url";
+        }).result.url;
       } else {
         return null;
       }
@@ -62,7 +64,9 @@ class FreeConvertJob {
     let status = "processing";
     let resultUrl = null;
     while (status !== "completed") {
-      await new Promise((resolve) => setTimeout(resolve, 3e3));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, 3e3);
+      });
       resultUrl = await this.checkJobStatus(jobLink);
       if (resultUrl) {
         status = "completed";

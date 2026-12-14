@@ -10,7 +10,7 @@ class FreeCustomEmail {
   async _initialize() {
     await this.init();
   }
-  _generateRandomEmail(domainIndex = 0) {
+  _genRndEmail(domainIndex = 0) {
     let selectedDomain = this.domains[domainIndex % this.domains.length];
     let chars = "abcdefghijklmnopqrstuvwxyz";
     let prefix = "";
@@ -49,7 +49,7 @@ class FreeCustomEmail {
         },
       });
       this.token = response.data.token;
-      this.mailboxName = this._generateRandomEmail().split("@")[0];
+      this.mailboxName = this._genRndEmail().split("@")[0];
       console.log("Token berhasil didapatkan:", this.token);
       console.log("Mailbox otomatis dibuat:", this.mailboxName);
       return {

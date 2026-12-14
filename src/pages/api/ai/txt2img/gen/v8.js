@@ -1,4 +1,4 @@
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 import axios from "axios";
 class GenerateImage {
   constructor() {

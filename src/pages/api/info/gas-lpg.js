@@ -26,9 +26,9 @@ class GasStation {
   async search(params) {
     const { latitude, longitude, provinsi, kabupaten, kecamatan, desa } = params;
     if (latitude && longitude) {
-      return this.searchByCoordinates(latitude, longitude);
+      return this.searchByCoord(latitude, longitude);
     } else if (provinsi && kabupaten && kecamatan && desa) {
-      return this.searchByLocation(provinsi, kabupaten, kecamatan, desa);
+      return this.searchByLoc(provinsi, kabupaten, kecamatan, desa);
     } else {
       return {
         success: false,
@@ -36,7 +36,7 @@ class GasStation {
       };
     }
   }
-  async searchByCoordinates(latitude, longitude) {
+  async searchByCoord(latitude, longitude) {
     try {
       const data = await this.get(`${this.api.base}/general/general/v1/merchants/near-location`, {
         latitude: latitude,
@@ -53,13 +53,17 @@ class GasStation {
         success: true,
         message: "Merchants found successfully.",
         type: "coordinates",
-        merchants: data.data.merchants.map((m) => ({
-          name: m.merchantName,
-          address: m.address,
-          latitude: m.location.latitude,
-          longitude: m.location.longitude,
-          maps: `${this.maps}/${latitude},${longitude}/${m.location.latitude},${m.location.longitude}`,
-        })),
+        merchants: data.data.merchants.map(
+          function (m) {
+            return {
+              name: m.merchantName,
+              address: m.address,
+              latitude: m.location.latitude,
+              longitude: m.location.longitude,
+              maps: `${this.maps}/${latitude},${longitude}/${m.location.latitude},${m.location.longitude}`,
+            };
+          }.bind(this)
+        ),
       };
     } catch (error) {
       return {
@@ -69,9 +73,13 @@ class GasStation {
       };
     }
   }
-  async searchByLocation(provinsi, kabupaten, kecamatan, desa) {
+  async searchByLoc(provinsi, kabupaten, kecamatan, desa) {
     try {
-      const find = (data, name) => data.find((item) => item.name.toLowerCase() === name.toLowerCase());
+      function find(data, name) {
+        return data.find(function (item) {
+          return item.name.toLowerCase() === name.toLowerCase();
+        });
+      }
       const provinces = await this.get(`${this.api.base}/authorized/general/v1/region/provinces`);
       const provincex = find(provinces.data, provinsi);
       if (!provincex)
@@ -113,13 +121,17 @@ class GasStation {
         success: true,
         message: "Merchants found successfully.",
         type: "location",
-        merchants: response.data.merchants.map((m) => ({
-          name: m.merchantName,
-          address: m.address,
-          latitude: m.location.latitude,
-          longitude: m.location.longitude,
-          maps: `${this.maps}/?api=1&destination=${m.location.latitude},${m.location.longitude}`,
-        })),
+        merchants: response.data.merchants.map(
+          function (m) {
+            return {
+              name: m.merchantName,
+              address: m.address,
+              latitude: m.location.latitude,
+              longitude: m.location.longitude,
+              maps: `${this.maps}/?api=1&destination=${m.location.latitude},${m.location.longitude}`,
+            };
+          }.bind(this)
+        ),
       };
     } catch (error) {
       return {

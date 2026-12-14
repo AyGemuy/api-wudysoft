@@ -138,7 +138,9 @@ class VDrawAI {
       let attempt = 0;
       while (attempt < 60) {
         attempt++;
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         console.log(`[POLL] Cek #${attempt}...`);
         const { data: result } = await this.client.post(`${this.base}/api/v1/r/image-editor/result`, {
           model: payload.model,
@@ -148,7 +150,11 @@ class VDrawAI {
         console.log(`[POLL] Status: ${status}`);
         if (status === "succeeded") {
           const output = result?.data?.output || [];
-          const urls = output.map((p) => `${this.base}${p}`);
+          const urls = output.map(
+            function (p) {
+              return `${this.base}${p}`;
+            }.bind(this)
+          );
           console.log(`[DONE] ${urls.length} gambar berhasil dibuat\n`);
           return {
             result: urls,

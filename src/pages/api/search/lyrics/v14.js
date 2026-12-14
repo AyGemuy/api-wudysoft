@@ -11,7 +11,9 @@ class MusixmatchClient {
   }
 
   slp(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
 
   b64e(obj) {
@@ -46,10 +48,12 @@ class MusixmatchClient {
 
   lines(raw) {
     try {
-      return JSON.parse(raw).map((x) => ({
-        time: x.time.total,
-        text: x.text,
-      }));
+      return JSON.parse(raw).map(function (x) {
+        return {
+          time: x.time.total,
+          text: x.text,
+        };
+      });
     } catch {
       return [];
     }
@@ -64,8 +68,14 @@ class MusixmatchClient {
 
   toLrc(list) {
     return list
-      .filter((l) => l.text && l.text.trim())
-      .map((l) => `[${this.stamp(l.time)}]${l.text}`)
+      .filter(function (l) {
+        return l.text && l.text.trim();
+      })
+      .map(
+        function (l) {
+          return `[${this.stamp(l.time)}]${l.text}`;
+        }.bind(this)
+      )
       .join("\n");
   }
 
@@ -154,7 +164,9 @@ class MusixmatchClient {
       track_id: id,
       subtitle_format: "mxm",
     });
-    return (body.subtitle_list || []).map((x) => x.subtitle);
+    return (body.subtitle_list || []).map(function (x) {
+      return x.subtitle;
+    });
   }
 
   async reg_dev({ state, force = false } = {}) {
@@ -222,13 +234,20 @@ class MusixmatchClient {
         quorum_factor: 1,
       });
 
-      const list = (body.track_list || []).map((x) => this.shape(x.track));
-      const out = list.filter((x) => !NOISE.test(x.title));
-      const ranked = out.length ? out : list;
-      ranked.sort(
-        (a, b) =>
-          b.rating - a.rating || b.favourites - a.favourites || String(a.released).localeCompare(String(b.released))
+      const list = (body.track_list || []).map(
+        function (x) {
+          return this.shape(x.track);
+        }.bind(this)
       );
+      const out = list.filter(function (x) {
+        return !NOISE.test(x.title);
+      });
+      const ranked = out.length ? out : list;
+      ranked.sort(function (a, b) {
+        return (
+          b.rating - a.rating || b.favourites - a.favourites || String(a.released).localeCompare(String(b.released))
+        );
+      });
 
       const prefOrig =
         preferOriginal === true || preferOriginal === "true" || prefer_original === true || prefer_original === "true";
@@ -239,11 +258,17 @@ class MusixmatchClient {
         const want = this.norm(track || searchQ);
         const base = ` ${want} `;
         const og = ranked
-          .filter((x) => x.title)
-          .filter((x) => ` ${this.norm(x.title)} `.startsWith(base))
-          .sort(
-            (a, b) => String(a.released).localeCompare(String(b.released)) || Number(b.hasSynced) - Number(a.hasSynced)
-          );
+          .filter(function (x) {
+            return x.title;
+          })
+          .filter(
+            function (x) {
+              return ` ${this.norm(x.title)} `.startsWith(base);
+            }.bind(this)
+          )
+          .sort(function (a, b) {
+            return String(a.released).localeCompare(String(b.released)) || Number(b.hasSynced) - Number(a.hasSynced);
+          });
         finalTracks = (og.length ? og : ranked).slice(0, maxLimit);
       }
 
@@ -348,15 +373,37 @@ class MusixmatchClient {
       const plain = calls["track.lyrics.get"]?.message?.body?.lyrics || {};
       const subs = calls["track.subtitles.get"]?.message?.body?.subtitle_list || [];
       let picked = subs[0]?.subtitle || null;
-      let langs = [...new Set(subs.map((x) => x.subtitle?.subtitle_language).filter(Boolean))];
+      let langs = [
+        ...new Set(
+          subs
+            .map(function (x) {
+              return x.subtitle?.subtitle_language;
+            })
+            .filter(Boolean)
+        ),
+      ];
 
       const targetLang = language || lang;
       if (targetLang) {
-        const all = await this.versions(c, t.track_id).catch(() => []);
-        langs = [...new Set(all.map((s) => s.subtitle_language).filter(Boolean))];
+        const all = await this.versions(c, t.track_id).catch(function () {
+          return [];
+        });
+        langs = [
+          ...new Set(
+            all
+              .map(function (s) {
+                return s.subtitle_language;
+              })
+              .filter(Boolean)
+          ),
+        ];
         picked =
-          all.find((s) => s.subtitle_language === targetLang && s.published_status === 1) ||
-          all.find((s) => s.subtitle_language === targetLang) ||
+          all.find(function (s) {
+            return s.subtitle_language === targetLang && s.published_status === 1;
+          }) ||
+          all.find(function (s) {
+            return s.subtitle_language === targetLang;
+          }) ||
           picked;
       }
 
@@ -364,8 +411,12 @@ class MusixmatchClient {
       const wantRich = richsync === true || richsync === "true";
       const rich = wantRich
         ? await this.requestCall(c, "track.richsync.get", { track_id: t.track_id })
-            .then((b) => b.richsync?.richsync_body || null)
-            .catch(() => null)
+            .then(function (b) {
+              return b.richsync?.richsync_body || null;
+            })
+            .catch(function () {
+              return null;
+            })
         : null;
 
       const b64 = this.b64e(c);

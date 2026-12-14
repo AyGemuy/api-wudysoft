@@ -41,7 +41,9 @@ class ImageDescriberNSFW {
   gck() {
     try {
       return Object.entries(this.cookies)
-        .map(([k, v]) => `${k}=${v}`)
+        .map(function ([k, v]) {
+          return `${k}=${v}`;
+        })
         .join("; ");
     } catch (err) {
       console.log(`[ERROR gck]: ${err?.message}`);
@@ -100,7 +102,9 @@ class ImageDescriberNSFW {
   }
   slp(ms = 1e3) {
     try {
-      return new Promise((res) => setTimeout(res, ms || 1e3));
+      return new Promise(function (res) {
+        return setTimeout(res, ms || 1e3);
+      });
     } catch (err) {
       console.log(`[ERROR slp]: ${err?.message}`);
       return Promise.resolve();
@@ -182,7 +186,9 @@ class ImageDescriberNSFW {
       });
       this.sck(res);
       const raw = typeof res?.data === "string" ? res.data : JSON.stringify(res?.data);
-      const targetLine = raw.split("\n").find((line) => line.includes("preSignedUrl") && line.includes("publicGetUrl"));
+      const targetLine = raw.split("\n").find(function (line) {
+        return line.includes("preSignedUrl") && line.includes("publicGetUrl");
+      });
       if (!targetLine) {
         throw new Error("Gagal mengekstrak respon JSON presigned URL.");
       }

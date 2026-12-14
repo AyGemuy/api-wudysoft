@@ -27,7 +27,15 @@ class Likee {
   snk(obj) {
     try {
       if (Array.isArray(obj)) {
-        const arr = obj.map((item) => this.snk(item)).filter((v) => v !== null && v !== undefined && v !== "");
+        const arr = obj
+          .map(
+            function (item) {
+              return this.snk(item);
+            }.bind(this)
+          )
+          .filter(function (v) {
+            return v !== null && v !== undefined && v !== "";
+          });
         return arr.length > 0 ? arr : null;
       }
       if (obj !== null && typeof obj === "object") {
@@ -71,7 +79,7 @@ class Likee {
     try {
       const _ = cheerio.load(html || "");
       const metas = _("meta")
-        .map((idx, el) => {
+        .map(function (idx, el) {
           const prop = _(el).attr("property") || _(el).attr("name") || _(el).attr("itemprop") || "";
           const cont = _(el).attr("content") || "";
           return prop.trim() && cont.trim()
@@ -82,12 +90,18 @@ class Likee {
         })
         .get()
         .filter(Boolean)
-        .reduce((acc, cur) => Object.assign(acc, cur), {});
+        .reduce(function (acc, cur) {
+          return Object.assign(acc, cur);
+        }, {});
       const canonicalUrl = _('link[rel="canonical"]').attr("href") || null;
       const scripts = _("script")
-        .map((idx, el) => _(el).html() || "")
+        .map(function (idx, el) {
+          return _(el).html() || "";
+        })
         .get();
-      const target = scripts.find((s) => s && s.includes("window.data ="));
+      const target = scripts.find(function (s) {
+        return s && s.includes("window.data =");
+      });
       let winData = null;
       if (target) {
         const match = target.match(/window\.data\s*=\s*(\{[\s\S]*?\});/);
@@ -179,18 +193,20 @@ class Likee {
         }
       }
       console.log("[download] Memformat data lengkap dan bersih...");
-      const mapItem = (item) => ({
-        post_id: item?.post_id || null,
-        title: item?.msg_text || null,
-        cover_url: item?.image ? item.image.replace(/_wmk_sdk=1/g, "") : null,
-        like_count: typeof item?.like_count === "number" ? item.like_count : parseInt(item?.like_count || "0", 10),
-        deeplink: item?.deeplink || null,
-        author: {
-          nickname: item?.nick_name || null,
-          avatar_url: item?.uid_avatar || null,
-          is_owner: item?.owner === 1,
-        },
-      });
+      function mapItem(item) {
+        return {
+          post_id: item?.post_id || null,
+          title: item?.msg_text || null,
+          cover_url: item?.image ? item.image.replace(/_wmk_sdk=1/g, "") : null,
+          like_count: typeof item?.like_count === "number" ? item.like_count : parseInt(item?.like_count || "0", 10),
+          deeplink: item?.deeplink || null,
+          author: {
+            nickname: item?.nick_name || null,
+            avatar_url: item?.uid_avatar || null,
+            is_owner: item?.owner === 1,
+          },
+        };
+      }
       const hotVideos = Array.isArray(recData?.hot) ? recData.hot.map(mapItem) : null;
       const recommendVideos = Array.isArray(recData?.recommend) ? recData.recommend.map(mapItem) : null;
       const durationSeconds = this.dur(winData?.ISO8601_duration || winData?.iso8601_duration);

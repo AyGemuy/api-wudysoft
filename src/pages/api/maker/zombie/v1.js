@@ -135,77 +135,82 @@ class ZombieGenerator {
     }
   }
   async process(id) {
-    return new Promise((resolve, reject) => {
-      try {
-        console.log("👂 Listening...");
-        this.eventSource = new EventSource(`${this.host}/gradio_api/queue/data?session_hash=${this.hash}`, {
-          headers: {
-            ...this.headers,
-            accept: "text/event-stream",
-            "content-type": "application/json",
-            "sec-fetch-storage-access": "none",
-          },
-        });
-        let started = false;
-        let timeoutId = null;
-        this.eventSource.onmessage = (e) => {
-          try {
-            const data = JSON.parse(e.data);
-            console.log("📨 Event:", data.msg);
-            switch (data.msg) {
-              case "estimation":
-                console.log(`⏳ Queue: ${data.rank}, ETA: ${data.rank_eta?.toFixed(1)}s`);
-                break;
-              case "process_starts":
-                started = true;
-                console.log(`🔄 Started, ETA: ${data.eta?.toFixed(1)}s`);
-                break;
-              case "process_completed":
-                console.log("✅ Done!");
-                const out = data.output?.data?.[0];
-                if (out?.url) {
+    return new Promise(
+      function (resolve, reject) {
+        try {
+          console.log("👂 Listening...");
+          this.eventSource = new EventSource(`${this.host}/gradio_api/queue/data?session_hash=${this.hash}`, {
+            headers: {
+              ...this.headers,
+              accept: "text/event-stream",
+              "content-type": "application/json",
+              "sec-fetch-storage-access": "none",
+            },
+          });
+          let started = false;
+          let timeoutId = null;
+          this.eventSource.onmessage = function (e) {
+            try {
+              const data = JSON.parse(e.data);
+              console.log("📨 Event:", data.msg);
+              switch (data.msg) {
+                case "estimation":
+                  console.log(`⏳ Queue: ${data.rank}, ETA: ${data.rank_eta?.toFixed(1)}s`);
+                  break;
+                case "process_starts":
+                  started = true;
+                  console.log(`🔄 Started, ETA: ${data.eta?.toFixed(1)}s`);
+                  break;
+                case "process_completed":
+                  console.log("✅ Done!");
+                  const out = data.output?.data?.[0];
+                  if (out?.url) {
+                    this.cleanup(timeoutId);
+                    resolve({
+                      success: true,
+                      imageUrl: out.url,
+                      path: out.path,
+                      filename: out.orig_name,
+                      mimeType: out.mime_type,
+                      duration: data.output?.duration,
+                      avgDuration: data.output?.average_duration,
+                    });
+                  } else {
+                    this.cleanup(timeoutId);
+                    reject(new Error("No output URL"));
+                  }
+                  break;
+                case "close_stream":
                   this.cleanup(timeoutId);
-                  resolve({
-                    success: true,
-                    imageUrl: out.url,
-                    path: out.path,
-                    filename: out.orig_name,
-                    mimeType: out.mime_type,
-                    duration: data.output?.duration,
-                    avgDuration: data.output?.average_duration,
-                  });
-                } else {
-                  this.cleanup(timeoutId);
-                  reject(new Error("No output URL"));
-                }
-                break;
-              case "close_stream":
-                this.cleanup(timeoutId);
-                if (!started) reject(new Error("Stream closed early"));
-                break;
-              default:
-                console.log("ℹ️ Unknown:", data.msg);
+                  if (!started) reject(new Error("Stream closed early"));
+                  break;
+                default:
+                  console.log("ℹ️ Unknown:", data.msg);
+              }
+            } catch (parseErr) {
+              console.error("❌ Parse error:", parseErr.message);
             }
-          } catch (parseErr) {
-            console.error("❌ Parse error:", parseErr.message);
-          }
-        };
-        this.eventSource.onerror = (err) => {
-          console.error("❌ ES error:", err);
-          this.cleanup(timeoutId);
-          reject(new Error("EventSource failed"));
-        };
-        timeoutId = setTimeout(() => {
-          if (this.eventSource && this.eventSource.readyState !== EventSource.CLOSED) {
+          }.bind(this);
+          this.eventSource.onerror = function (err) {
+            console.error("❌ ES error:", err);
             this.cleanup(timeoutId);
-            reject(new Error("Timeout (60s)"));
-          }
-        }, 6e4);
-      } catch (err) {
-        console.error("❌ ES setup error:", err.message);
-        reject(err);
-      }
-    });
+            reject(new Error("EventSource failed"));
+          }.bind(this);
+          timeoutId = setTimeout(
+            function () {
+              if (this.eventSource && this.eventSource.readyState !== EventSource.CLOSED) {
+                this.cleanup(timeoutId);
+                reject(new Error("Timeout (60s)"));
+              }
+            }.bind(this),
+            6e4
+          );
+        } catch (err) {
+          console.error("❌ ES setup error:", err.message);
+          reject(err);
+        }
+      }.bind(this)
+    );
   }
   cleanup(timeoutId) {
     if (timeoutId) {

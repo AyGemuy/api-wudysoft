@@ -98,11 +98,11 @@ const CUSTOM_WORD_MAP = {
 function replaceWordsIfNeeded(text) {
   return text
     .split(" ")
-    .map((token) =>
-      Object.prototype.hasOwnProperty.call(CUSTOM_WORD_MAP, token.toLowerCase())
+    .map(function (token) {
+      return Object.prototype.hasOwnProperty.call(CUSTOM_WORD_MAP, token.toLowerCase())
         ? CUSTOM_WORD_MAP[token.toLowerCase()]
-        : token
-    )
+        : token;
+    })
     .join(" ");
 }
 async function getAudioBuffer(voice, text) {

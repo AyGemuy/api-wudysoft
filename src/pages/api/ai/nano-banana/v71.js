@@ -266,7 +266,9 @@ class NanoBananaAI {
     ];
   }
   gen(prefix, names) {
-    return names.map((name) => `${prefix}${name}`);
+    return names.map(function (name) {
+      return `${prefix}${name}`;
+    });
   }
   auth() {
     const now = Math.floor(Date.now() / 1e3);
@@ -474,7 +476,9 @@ class NanoBananaAI {
       } catch (err) {
         console.log(`[Warning] Gagal mengambil status: ${err.message}`);
       }
-      await new Promise((r) => setTimeout(r, 3e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 3e3);
+      });
     }
     return {
       success: false,

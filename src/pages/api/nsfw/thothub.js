@@ -15,7 +15,7 @@ class ThothubScraper {
       });
       const $ = cheerio.load(response.data);
       const videos = $("#list_videos_videos_list_search_result_items .item:not(.private)")
-        .map((index, el) => {
+        .map(function (index, el) {
           if (limit && index >= limit) return null;
           const $el = $(el);
           return {
@@ -42,16 +42,18 @@ class ThothubScraper {
       });
       const $ = cheerio.load(response.data);
       const scriptContent = $("script")
-        .filter((i, el) => $(el).html().includes("kt_player('kt_player',"))
+        .filter(function (i, el) {
+          return $(el).html().includes("kt_player('kt_player',");
+        })
         .html();
       if (!scriptContent) {
         console.error("Tidak dapat menemukan script flashvars.");
         return null;
       }
-      const getFlashvar = (key) => {
+      function getFlashvar(key) {
         const match = scriptContent.match(new RegExp(`${key}:\\s*'([^']*)'`));
         return match ? match[1] : "N/A";
-      };
+      }
       const categoriesString = getFlashvar("video_categories");
       const tagsString = getFlashvar("video_tags");
       const videoSource = getFlashvar("video_url").replace(/^function\/0\//, "");
@@ -65,8 +67,18 @@ class ThothubScraper {
           $('.info-holder .item:contains("Description:") em').text().trim() ||
           $('meta[name="description"]').attr("content") ||
           "N/A",
-        categories: categoriesString === "N/A" ? [] : categoriesString.split(",").map((c) => c.trim()),
-        tags: tagsString === "N/A" ? [] : tagsString.split(",").map((t) => t.trim()),
+        categories:
+          categoriesString === "N/A"
+            ? []
+            : categoriesString.split(",").map(function (c) {
+                return c.trim();
+              }),
+        tags:
+          tagsString === "N/A"
+            ? []
+            : tagsString.split(",").map(function (t) {
+                return t.trim();
+              }),
       };
     } catch (error) {
       console.error("Error fetching video details:", error);

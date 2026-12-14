@@ -166,13 +166,13 @@ class AliceApi {
         headers: headers,
         body: body,
       });
-      const processedData = this.processChatResponse(responseData);
+      const processedData = this.procChatResp(responseData);
       return processedData;
     } catch (error) {
       throw error;
     }
   }
-  processChatResponse(responseString) {
+  procChatResp(responseString) {
     const lines = responseString.trim().split("\n");
     let result = {
       result: null,

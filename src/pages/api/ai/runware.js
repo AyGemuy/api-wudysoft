@@ -81,14 +81,22 @@ class RunWare {
     if (customKey && typeof customKey === "string" && customKey.trim()) {
       return [customKey.trim()];
     }
-    return this.keys.filter((k) => k && !invalidKeys.has(k));
+    return this.keys.filter(function (k) {
+      return k && !invalidKeys.has(k);
+    });
   }
   models({ type = "" } = {}) {
-    const list = Object.entries(MODELS).map(([key, val]) => ({
-      key: key,
-      ...val,
-    }));
-    return type ? list.filter((m) => m.type === type) : list;
+    const list = Object.entries(MODELS).map(function ([key, val]) {
+      return {
+        key: key,
+        ...val,
+      };
+    });
+    return type
+      ? list.filter(function (m) {
+          return m.type === type;
+        })
+      : list;
   }
   async generate({
     model = "flux-schnell",
@@ -202,7 +210,9 @@ class RunWare {
     if (custom) {
       activeKey = key.trim();
     } else {
-      const pool = this.keys.filter((k) => k && !invalidKeys.has(k));
+      const pool = this.keys.filter(function (k) {
+        return k && !invalidKeys.has(k);
+      });
       activeKey = pool[0] || null;
     }
     return {

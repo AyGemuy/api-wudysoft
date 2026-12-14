@@ -10,7 +10,9 @@ class NanoBanana {
       axios.create({
         jar: this.jar,
         maxRedirects: 5,
-        validateStatus: () => true,
+        validateStatus() {
+          return true;
+        },
       })
     );
     this.base = "https://banana-ai.me";
@@ -21,7 +23,9 @@ class NanoBanana {
   parseTaskLine(raw) {
     try {
       const lines = raw.split("\n");
-      const dataLine = lines.find((line) => line.includes('"data"') && line.includes('"task"'));
+      const dataLine = lines.find(function (line) {
+        return line.includes('"data"') && line.includes('"task"');
+      });
       if (!dataLine) {
         return null;
       }
@@ -61,7 +65,9 @@ class NanoBanana {
       } catch (e) {
         console.log(`[!] OTP check ${i + 1} failed: ${e.message}`);
       }
-      await new Promise((r) => setTimeout(r, delay));
+      await new Promise(function (r) {
+        return setTimeout(r, delay);
+      });
     }
     throw new Error("OTP timeout");
   }
@@ -114,7 +120,10 @@ class NanoBanana {
         },
       });
       const cookies = await this.jar.getCookies(this.base);
-      this.session = cookies.find((c) => c.key === "__Secure-better-auth.session_token")?.value || null;
+      this.session =
+        cookies.find(function (c) {
+          return c.key === "__Secure-better-auth.session_token";
+        })?.value || null;
       console.log(`[✓] Session initialized: ${this.session ? "OK" : "MISSING"}`);
       return this.session;
     } catch (e) {
@@ -225,7 +234,9 @@ class NanoBanana {
         const json = this.parseTaskLine(raw);
         if (!json) {
           console.log(`[!] Poll ${i + 1}: Data not found, retrying...`);
-          await new Promise((r) => setTimeout(r, delay));
+          await new Promise(function (r) {
+            return setTimeout(r, delay);
+          });
           continue;
         }
         console.log(json);
@@ -244,7 +255,9 @@ class NanoBanana {
       } catch (e) {
         console.log(`[!] Poll ${i + 1} error: ${e.message}`);
       }
-      await new Promise((r) => setTimeout(r, delay));
+      await new Promise(function (r) {
+        return setTimeout(r, delay);
+      });
     }
     throw new Error("Polling timeout");
   }

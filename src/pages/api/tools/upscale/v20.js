@@ -35,20 +35,22 @@ class Flatai {
       );
       const $ = cheerio.load(response.data);
       let found = false;
-      $("script#jquery-core-js-extra").each((i, elem) => {
-        const scriptContent = $(elem).html();
-        if (scriptContent?.includes("var my_ajax_object")) {
-          const jsonDataString = scriptContent.match(/var my_ajax_object = (.*?);/s);
-          if (jsonDataString?.[1]) {
-            const data = JSON.parse(jsonDataString[1]);
-            this.config = data;
-            this.isInitialized = true;
-            found = true;
-            console.log(`Proses: Inisialisasi berhasil. Konfigurasi telah dimuat.`);
-            return false;
+      $("script#jquery-core-js-extra").each(
+        function (i, elem) {
+          const scriptContent = $(elem).html();
+          if (scriptContent?.includes("var my_ajax_object")) {
+            const jsonDataString = scriptContent.match(/var my_ajax_object = (.*?);/s);
+            if (jsonDataString?.[1]) {
+              const data = JSON.parse(jsonDataString[1]);
+              this.config = data;
+              this.isInitialized = true;
+              found = true;
+              console.log(`Proses: Inisialisasi berhasil. Konfigurasi telah dimuat.`);
+              return false;
+            }
           }
-        }
-      });
+        }.bind(this)
+      );
       if (!found) {
         throw new Error("Variabel my_ajax_object tidak ditemukan di script manapun.");
       }

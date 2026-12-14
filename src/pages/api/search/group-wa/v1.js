@@ -18,18 +18,28 @@ class GroupScraper {
     const $ = await this.fetchPage(`${this.baseUrl}https://wagroupjoin.com/?s=${encodeURIComponent(query)}`);
     if (!$) return [];
     const results = $("#archive-container .entry")
-      .map((_, el) => ({
-        title: $(el).find(".entry-title a").text() || "No Title",
-        url: $(el).find(".entry-title a").attr("href") || "#",
-      }))
+      .map(function (_, el) {
+        return {
+          title: $(el).find(".entry-title a").text() || "No Title",
+          url: $(el).find(".entry-title a").attr("href") || "#",
+        };
+      })
       .get()
       .slice(0, limit);
     try {
-      const infoResults = await Promise.all(results.map((result) => this.info(result.url)));
-      return results.map((result, index) => ({
-        ...result,
-        ...infoResults[index],
-      }));
+      const infoResults = await Promise.all(
+        results.map(
+          function (result) {
+            return this.info(result.url);
+          }.bind(this)
+        )
+      );
+      return results.map(function (result, index) {
+        return {
+          ...result,
+          ...infoResults[index],
+        };
+      });
     } catch (error) {
       console.error("Error during info fetching:", error.message);
       return results;
@@ -42,10 +52,12 @@ class GroupScraper {
       const title = $(".entry-title").text() || "No Title";
       const whatsapp = $(".wp-block-kadence-advancedbtn a").attr("href") || "#";
       const group = $(".wp-block-table tbody tr")
-        .map((_, el) => ({
-          title: $(el).find("td").eq(0).text().trim() || "No Group Name",
-          url: $(el).find("td").eq(1).find("a").attr("href") || "#",
-        }))
+        .map(function (_, el) {
+          return {
+            title: $(el).find("td").eq(0).text().trim() || "No Group Name",
+            url: $(el).find("td").eq(1).find("a").attr("href") || "#",
+          };
+        })
         .get();
       return {
         title: title,

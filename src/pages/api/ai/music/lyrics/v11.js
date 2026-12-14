@@ -83,7 +83,9 @@ class MusicMintLyricsGenerator {
         if (result?.status === 4) {
           throw new Error(result.fail_reason || "Generation failed");
         }
-        await new Promise((resolve) => setTimeout(resolve, interval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, interval);
+        });
       } catch (error) {
         if (attempt === maxRetries) {
           throw error;

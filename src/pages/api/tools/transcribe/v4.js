@@ -202,7 +202,9 @@ class UniscribeClient {
         });
         console.log("poll", res.data?.status ?? "??");
         if (res.data?.status === "completed") return res.data;
-        await new Promise((r) => setTimeout(r, interval));
+        await new Promise(function (r) {
+          return setTimeout(r, interval);
+        });
       }
       throw new Error("poll timeout");
     } catch (e) {

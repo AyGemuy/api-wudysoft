@@ -53,7 +53,7 @@ class KangenJav {
   }
   _extractMetaTags($) {
     const meta = {};
-    $("meta").each((i, el) => {
+    $("meta").each(function (i, el) {
       const name = $(el).attr("name") || $(el).attr("property") || "";
       const content = $(el).attr("content") || "";
       if (name && content) {
@@ -94,7 +94,7 @@ class KangenJav {
       throw new Error(`Failed to fetch ${url}: ${error.message}`);
     }
   }
-  _parseVideoItem($, el) {
+  _prsVidItem($, el) {
     const $el = $(el);
     const link = $el.find("a.tip").attr("href") || $el.find("a").attr("href") || "";
     const title = $el.find(".entry-title").text().trim() || $el.find("h2.entry-title").text().trim() || "";
@@ -111,7 +111,9 @@ class KangenJav {
     const type = $el.find(".type").text().trim() || "JAV";
     const genres = $el
       .find(".g a")
-      .map((i, a) => $(a).text().trim())
+      .map(function (i, a) {
+        return $(a).text().trim();
+      })
       .get()
       .filter(Boolean);
     const country = $el.find(".c a").text().trim() || "";
@@ -142,9 +144,15 @@ class KangenJav {
       const url = page === 1 ? "/" : `/page/${page}/`;
       const $ = await this.req(url);
       const items = $("article.box")
-        .map((i, el) => this._parseVideoItem($, el))
+        .map(
+          function (i, el) {
+            return this._prsVidItem($, el);
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.url);
+        .filter(function (item) {
+          return item.url;
+        });
       const pagination = $(".pagination");
       const current = pagination.find(".current").text().trim() || "1";
       const totalPages = pagination.find("a").last().attr("href")?.split("/page/")?.[1]?.split("/")?.[0] || current;
@@ -175,9 +183,15 @@ class KangenJav {
       const url = page === 1 ? "/popular/" : `/popular/page/${page}/`;
       const $ = await this.req(url);
       const items = $("article.box")
-        .map((i, el) => this._parseVideoItem($, el))
+        .map(
+          function (i, el) {
+            return this._prsVidItem($, el);
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.url);
+        .filter(function (item) {
+          return item.url;
+        });
       const pagination = $(".pagination");
       const result = {
         page: page,
@@ -216,9 +230,15 @@ class KangenJav {
         };
       }
       const items = $("article.box")
-        .map((i, el) => this._parseVideoItem($, el))
+        .map(
+          function (i, el) {
+            return this._prsVidItem($, el);
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.url);
+        .filter(function (item) {
+          return item.url;
+        });
       const pagination = $(".pagination");
       const result = {
         keyword: keyword,
@@ -257,25 +277,35 @@ class KangenJav {
       const synopsis = $(".entry-content p").first().text().trim() || "";
       const slug = this._extractSlug(fullUrl);
       const metadata = {};
-      $(".data li").each((i, el) => {
+      $(".data li").each(function (i, el) {
         const label = $(el).find("b").text().replace(":", "").trim().toLowerCase();
         const value = $(el).find(".colspan").text().trim() || $(el).clone().find("b").remove().end().text().trim();
         if (label && value) metadata[label] = value;
       });
       const genres = $('.entry-content .data a[rel="tag"]')
-        .map((i, a) => $(a).text().trim())
+        .map(function (i, a) {
+          return $(a).text().trim();
+        })
         .get()
         .filter(Boolean);
       const actors = $('.data a[href*="/actor/"]')
-        .map((i, a) => ({
-          name: $(a).text().trim(),
-          url: $(a).attr("href"),
-          slug: this._extractSlug($(a).attr("href")),
-        }))
+        .map(
+          function (i, a) {
+            return {
+              name: $(a).text().trim(),
+              url: $(a).attr("href"),
+              slug: this._extractSlug($(a).attr("href")),
+            };
+          }.bind(this)
+        )
         .get()
-        .filter((a) => a.name);
+        .filter(function (a) {
+          return a.name;
+        });
       const tags = $("#tags a")
-        .map((i, a) => $(a).text().trim())
+        .map(function (i, a) {
+          return $(a).text().trim();
+        })
         .get()
         .filter(Boolean);
       const ratingWidth =
@@ -297,13 +327,21 @@ class KangenJav {
         }
       }
       const gallery = $("#gallery .gallery_img a")
-        .map((i, a) => $(a).attr("href"))
+        .map(function (i, a) {
+          return $(a).attr("href");
+        })
         .get()
         .filter(Boolean);
       const related = $(".relat article.box")
-        .map((i, el) => this._parseVideoItem($, el))
+        .map(
+          function (i, el) {
+            return this._prsVidItem($, el);
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.url);
+        .filter(function (item) {
+          return item.url;
+        });
       const breadcrumb = $(".breadcrumb").text().trim() || "";
       const author = $(".mvinfo .author .fn").text().trim() || "";
       const updatedAt = $(".mvinfo .updated").attr("datetime") || $(".mvinfo .updated").text().trim() || "";
@@ -318,7 +356,13 @@ class KangenJav {
         metadata: {
           genre: metadata.genre || genres.join(", "),
           release: metadata.release || "",
-          stars: metadata.stars || actors.map((a) => a.name).join(", "),
+          stars:
+            metadata.stars ||
+            actors
+              .map(function (a) {
+                return a.name;
+              })
+              .join(", "),
           duration: metadata.duration || "",
           country: metadata.country || "",
           quality: metadata.quality || "HD",
@@ -358,19 +402,23 @@ class KangenJav {
       const url = page === 1 ? "/list-artis/" : `/list-artis/page/${page}/`;
       const $ = await this.req(url);
       const items = $(".taxindex li")
-        .map((i, el) => {
-          const name = $(el).find("a span").text().trim() || "";
-          const url = $(el).find("a").attr("href") || "";
-          const count = $(el).find("a i").text().trim() || "0";
-          return {
-            name: name,
-            url: url,
-            slug: this._extractSlug(url),
-            count: parseInt(count) || 0,
-          };
-        })
+        .map(
+          function (i, el) {
+            const name = $(el).find("a span").text().trim() || "";
+            const url = $(el).find("a").attr("href") || "";
+            const count = $(el).find("a i").text().trim() || "0";
+            return {
+              name: name,
+              url: url,
+              slug: this._extractSlug(url),
+              count: parseInt(count) || 0,
+            };
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.name);
+        .filter(function (item) {
+          return item.name;
+        });
       const pagination = $(".pagination");
       const result = {
         page: page,
@@ -403,9 +451,15 @@ class KangenJav {
       const description = $(".more .description").text().trim() || "";
       const slug = this._extractSlug(fullUrl);
       const items = $("article.box")
-        .map((i, el) => this._parseVideoItem($, el))
+        .map(
+          function (i, el) {
+            return this._prsVidItem($, el);
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.url);
+        .filter(function (item) {
+          return item.url;
+        });
       const pagination = $(".pagination");
       const result = {
         name: name,
@@ -438,19 +492,23 @@ class KangenJav {
     try {
       const $ = await this.req("/list-genre/");
       const items = $(".taxindex li")
-        .map((i, el) => {
-          const name = $(el).find("a span").text().trim() || "";
-          const url = $(el).find("a").attr("href") || "";
-          const count = $(el).find("a i").text().trim() || "0";
-          return {
-            name: name,
-            url: url,
-            slug: this._extractSlug(url),
-            count: parseInt(count) || 0,
-          };
-        })
+        .map(
+          function (i, el) {
+            const name = $(el).find("a span").text().trim() || "";
+            const url = $(el).find("a").attr("href") || "";
+            const count = $(el).find("a i").text().trim() || "0";
+            return {
+              name: name,
+              url: url,
+              slug: this._extractSlug(url),
+              count: parseInt(count) || 0,
+            };
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.name);
+        .filter(function (item) {
+          return item.name;
+        });
       console.log(`[LOG] GenreList: Found ${items.length} genres`);
       return items;
     } catch (error) {
@@ -462,19 +520,23 @@ class KangenJav {
     try {
       const $ = await this.req("/list-years/");
       const items = $(".taxindex li")
-        .map((i, el) => {
-          const name = $(el).find("a span").text().trim() || "";
-          const url = $(el).find("a").attr("href") || "";
-          const count = $(el).find("a i").text().trim() || "0";
-          return {
-            name: name,
-            url: url,
-            slug: this._extractSlug(url),
-            count: parseInt(count) || 0,
-          };
-        })
+        .map(
+          function (i, el) {
+            const name = $(el).find("a span").text().trim() || "";
+            const url = $(el).find("a").attr("href") || "";
+            const count = $(el).find("a i").text().trim() || "0";
+            return {
+              name: name,
+              url: url,
+              slug: this._extractSlug(url),
+              count: parseInt(count) || 0,
+            };
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.name);
+        .filter(function (item) {
+          return item.name;
+        });
       console.log(`[LOG] YearList: Found ${items.length} years`);
       return items;
     } catch (error) {
@@ -487,23 +549,29 @@ class KangenJav {
       const url = page === 1 ? "/list-jav-sub-indo/" : `/list-jav-sub-indo/page/${page}/`;
       const $ = await this.req(url);
       const navLetters = $(".nav_apb a")
-        .map((i, a) => $(a).text().trim())
+        .map(function (i, a) {
+          return $(a).text().trim();
+        })
         .get()
         .filter(Boolean);
       const items = $(".soralist .blc ul li")
-        .map((i, el) => {
-          const title = $(el).find("a").text().trim() || "";
-          const url = $(el).find("a").attr("href") || "";
-          const code = title.split(" ")[0] || "";
-          return {
-            code: code,
-            title: title,
-            url: url,
-            slug: this._extractSlug(url),
-          };
-        })
+        .map(
+          function (i, el) {
+            const title = $(el).find("a").text().trim() || "";
+            const url = $(el).find("a").attr("href") || "";
+            const code = title.split(" ")[0] || "";
+            return {
+              code: code,
+              title: title,
+              url: url,
+              slug: this._extractSlug(url),
+            };
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.title);
+        .filter(function (item) {
+          return item.title;
+        });
       const pagination = $(".pagination");
       const result = {
         page: page,

@@ -43,17 +43,27 @@ class TopggSearch {
     }
   }
   _toSnakeCase(obj) {
-    if (Array.isArray(obj)) return obj.map((item) => this._toSnakeCase(item));
+    if (Array.isArray(obj))
+      return obj.map(
+        function (item) {
+          return this._toSnakeCase(item);
+        }.bind(this)
+      );
     if (obj !== null && typeof obj === "object") {
-      return Object.keys(obj).reduce((acc, key) => {
-        const snakeKey = key.replace(/[A-Z]/g, (l) => `_${l.toLowerCase()}`);
-        acc[snakeKey] = this._toSnakeCase(obj[key]);
-        return acc;
-      }, {});
+      return Object.keys(obj).reduce(
+        function (acc, key) {
+          const snakeKey = key.replace(/[A-Z]/g, function (l) {
+            return `_${l.toLowerCase()}`;
+          });
+          acc[snakeKey] = this._toSnakeCase(obj[key]);
+          return acc;
+        }.bind(this),
+        {}
+      );
     }
     return obj;
   }
-  _validateParams({ type, platform }) {
+  _chkParams({ type, platform }) {
     const upperType = type?.toUpperCase();
     const upperPlatform = platform?.toUpperCase();
     if (upperType && !SUPPORTED_TYPES.includes(upperType)) {
@@ -68,7 +78,7 @@ class TopggSearch {
     };
   }
   async search({ query, limit = 5, review = false, limit_rev = 5, ...rest }) {
-    const { type, platform } = this._validateParams({
+    const { type, platform } = this._chkParams({
       type: rest.type,
       platform: rest.platform,
     });

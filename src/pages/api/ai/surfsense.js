@@ -102,51 +102,59 @@ class SurfClient {
       }
       let fullText = "";
       const totalChunks = [];
-      return new Promise((resolve) => {
-        response.data.on("data", (chunk) => {
-          const bufferStr = chunk.toString();
-          const lines = bufferStr.split("\n");
-          for (let line of lines) {
-            line = line.trim();
-            if (!line || line.slice(0, 6) !== "data: ") continue;
-            const rawData = line.slice(6).trim();
-            if (rawData === "[DONE]") continue;
-            try {
-              const json = JSON.parse(rawData);
-              totalChunks.push(json);
-              const textDelta = json?.type === "text-delta" ? json?.delta : "";
-              if (textDelta) {
-                fullText += textDelta;
-                process.stdout.write(textDelta);
-              }
-            } catch (e) {}
-          }
-        });
-        response.data.on("end", () => {
-          console.log("\n[LOG] Stream selesai.");
-          finalMessages.push({
-            role: "assistant",
-            content: fullText,
+      return new Promise(
+        function (resolve) {
+          response.data.on("data", function (chunk) {
+            const bufferStr = chunk.toString();
+            const lines = bufferStr.split("\n");
+            for (let line of lines) {
+              line = line.trim();
+              if (!line || line.slice(0, 6) !== "data: ") continue;
+              const rawData = line.slice(6).trim();
+              if (rawData === "[DONE]") continue;
+              try {
+                const json = JSON.parse(rawData);
+                totalChunks.push(json);
+                const textDelta = json?.type === "text-delta" ? json?.delta : "";
+                if (textDelta) {
+                  fullText += textDelta;
+                  process.stdout.write(textDelta);
+                }
+              } catch (e) {}
+            }
           });
-          resolve({
-            status: response?.status || 200,
-            result: fullText,
-            chunks: totalChunks,
-            state: this._enc(activeState),
-            messages: finalMessages,
-          });
-        });
-        response.data.on("error", (err) => {
-          resolve({
-            status: 500,
-            result: "",
-            chunks: totalChunks,
-            state: this._enc(activeState),
-            messages: finalMessages,
-            error: err?.message,
-          });
-        });
-      });
+          response.data.on(
+            "end",
+            function () {
+              console.log("\n[LOG] Stream selesai.");
+              finalMessages.push({
+                role: "assistant",
+                content: fullText,
+              });
+              resolve({
+                status: response?.status || 200,
+                result: fullText,
+                chunks: totalChunks,
+                state: this._enc(activeState),
+                messages: finalMessages,
+              });
+            }.bind(this)
+          );
+          response.data.on(
+            "error",
+            function (err) {
+              resolve({
+                status: 500,
+                result: "",
+                chunks: totalChunks,
+                state: this._enc(activeState),
+                messages: finalMessages,
+                error: err?.message,
+              });
+            }.bind(this)
+          );
+        }.bind(this)
+      );
     } catch (err) {
       console.error("[ERR] Terjadi kesalahan saat chat:", err?.response?.data || err?.message || err);
       return {

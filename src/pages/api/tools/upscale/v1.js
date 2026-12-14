@@ -1,5 +1,5 @@
 import axios from "axios";
-import { Blob, FormData } from "@/utils/form";
+import { Blob, FormData } from "@/utils/helper/formdata";
 import crypto from "crypto";
 import { randomUUID as uuidv4 } from "node:crypto";
 class AIUploader {
@@ -86,7 +86,9 @@ class AIUploader {
       } catch (error) {
         console.error(`Status check error (attempt ${i + 1}): ${error.message}`);
       }
-      await new Promise((resolve) => setTimeout(resolve, interval));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, interval);
+      });
     }
     throw new Error("Image processing timed out");
   }

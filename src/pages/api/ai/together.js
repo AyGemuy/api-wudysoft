@@ -13,43 +13,49 @@ class TogetherAPI {
         endpoint: "/chat/completions",
         method: "POST",
         requestType: "json",
-        dataBuilder: (p) => ({
-          model: p.model || "meta-llama/Meta-Llama-3-8B-Instruct-Reference",
-          messages: p.messages || [
-            {
-              role: "user",
-              content: "What are some fun things to do in New York?",
-            },
-          ],
-          max_tokens: p.max_tokens ?? 1024,
-          temperature: p.temperature ?? 0.7,
-          top_p: p.top_p ?? 0.7,
-          top_k: p.top_k ?? 50,
-          repetition_penalty: p.repetition_penalty ?? 1,
-          stream: p.stream ?? false,
-        }),
+        dataBuilder(p) {
+          return {
+            model: p.model || "meta-llama/Meta-Llama-3-8B-Instruct-Reference",
+            messages: p.messages || [
+              {
+                role: "user",
+                content: "What are some fun things to do in New York?",
+              },
+            ],
+            max_tokens: p.max_tokens ?? 1024,
+            temperature: p.temperature ?? 0.7,
+            top_p: p.top_p ?? 0.7,
+            top_k: p.top_k ?? 50,
+            repetition_penalty: p.repetition_penalty ?? 1,
+            stream: p.stream ?? false,
+          };
+        },
       },
       generateImage: {
         endpoint: "/images/generations",
         method: "POST",
         requestType: "json",
-        dataBuilder: (p) => ({
-          prompt: p.prompt,
-          model: p.model || "stabilityai/stable-diffusion-xl-base-1.0",
-          negative_prompt: p.negative_prompt,
-          width: p.width ?? 1024,
-          height: p.height ?? 1024,
-          n: p.n ?? 1,
-        }),
+        dataBuilder(p) {
+          return {
+            prompt: p.prompt,
+            model: p.model || "stabilityai/stable-diffusion-xl-base-1.0",
+            negative_prompt: p.negative_prompt,
+            width: p.width ?? 1024,
+            height: p.height ?? 1024,
+            n: p.n ?? 1,
+          };
+        },
       },
       embeddings: {
         endpoint: "/embeddings",
         method: "POST",
         requestType: "json",
-        dataBuilder: (p) => ({
-          input: p.input,
-          model: p.model || "togethercomputer/m2-bert-80M-8k-retrieval",
-        }),
+        dataBuilder(p) {
+          return {
+            input: p.input,
+            model: p.model || "togethercomputer/m2-bert-80M-8k-retrieval",
+          };
+        },
       },
     };
   }

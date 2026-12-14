@@ -12,7 +12,7 @@ class SongGen {
         "Content-Type": "application/json",
       },
     });
-    this.http.interceptors.request.use((cfg) => {
+    this.http.interceptors.request.use(function (cfg) {
       console.log(
         `[req] ${cfg.method.toUpperCase()} ${cfg.baseURL}/${cfg.url}`,
         JSON.stringify(cfg.params ?? cfg.data ?? "")
@@ -20,11 +20,11 @@ class SongGen {
       return cfg;
     });
     this.http.interceptors.response.use(
-      (res) => {
+      function (res) {
         console.log(`[res]`, JSON.stringify(res.data, null, 2));
         return res.data;
       },
-      (err) => {
+      function (err) {
         console.error(`[err]`, err?.message, JSON.stringify(err.response?.data, null, 2));
         return (
           err.response?.data || {

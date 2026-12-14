@@ -63,12 +63,16 @@ class MagicEraser {
     }
     if (style && style !== "") {
       const availableStyles = await this.getStyles();
-      const styleExists = availableStyles.some((s) => s.key === style);
+      const styleExists = availableStyles.some(function (s) {
+        return s.key === style;
+      });
       if (!styleExists) {
         errors.push({
           field: "style",
           message: `Style '${style}' tidak ditemukan`,
-          valid_options: availableStyles.slice(0, 5).map((s) => s.key),
+          valid_options: availableStyles.slice(0, 5).map(function (s) {
+            return s.key;
+          }),
         });
       }
     }

@@ -37,7 +37,7 @@ class SuperMeme {
       this.currentToken = null;
     }
   }
-  async createTemporaryEmail() {
+  async createTmpEmail() {
     try {
       const { data } = await this.api.get(`https://${cfg.DOMAIN_URL}/api/mails/v9`, {
         params: {
@@ -54,7 +54,9 @@ class SuperMeme {
   async getOtpFromInbox(email) {
     try {
       for (let i = 1; i <= 60; i++) {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         const { data } = await this.api.get(`https://${cfg.DOMAIN_URL}/api/mails/v9`, {
           params: {
             action: "message",
@@ -112,7 +114,7 @@ class SuperMeme {
       }
       if (!this.currentToken) {
         this.log("No token → auto login");
-        const email = await this.createTemporaryEmail();
+        const email = await this.createTmpEmail();
         await this.requestOtp(email);
         const otp = await this.getOtpFromInbox(email);
         await this.verifyOtp(email, otp);

@@ -42,7 +42,10 @@ class SchoolHubAI {
   parse(data) {
     try {
       console.log("[parse] Parsing...");
-      const lines = data?.split("\n")?.filter((l) => l) || [];
+      const lines =
+        data?.split("\n")?.filter(function (l) {
+          return l;
+        }) || [];
       const chunks = [];
       for (const line of lines) {
         const trimmed = line?.trim() || "";

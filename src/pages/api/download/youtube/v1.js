@@ -3,12 +3,12 @@ const formats = ["audio", "video"];
 const audioQuality = [320, 256, 192, 128, 64];
 const videoQuality = ["360p", "480p", "720p", "1080p"];
 const bigconv = {
-  getToken: async (url) => {
-    const extractVideoId = (url) => {
+  async getToken(url) {
+    function extractVideoId(url) {
       const regex = /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
       const match = url.match(regex);
       return match ? match[1] : null;
-    };
+    }
     const id = extractVideoId(url);
     if (!id) {
       throw new Error("ID videonya gk ketemu jir, pastikan link youtube yak");
@@ -41,13 +41,15 @@ const bigconv = {
     };
     return result;
   },
-  convert: async (url, format, quality) => {
+  async convert(url, format, quality) {
     const data = await bigconv.getToken(url);
     const formats = data.data.formats;
     let token;
     if (format === "audio") {
       const audioOptions = formats.audio.mp3;
-      const selectedAudio = audioOptions.find((option) => option.quality === quality);
+      const selectedAudio = audioOptions.find(function (option) {
+        return option.quality === quality;
+      });
       if (selectedAudio) {
         token = selectedAudio.token;
       } else {
@@ -55,7 +57,9 @@ const bigconv = {
       }
     } else if (format === "video") {
       const videoOptions = formats.video.mp4;
-      const selectedVideo = videoOptions.find((option) => option.quality === quality);
+      const selectedVideo = videoOptions.find(function (option) {
+        return option.quality === quality;
+      });
       if (selectedVideo) {
         token = selectedVideo.token;
       } else {
@@ -94,10 +98,10 @@ const bigconv = {
       authorization: data.authorization,
     };
   },
-  download: async (url, format, quality) => {
+  async download(url, format, quality) {
     const { jobId, cookie, authorization } = await bigconv.convert(url, format, quality);
-    return new Promise((resolve, reject) => {
-      const checkStatus = async () => {
+    return new Promise(function (resolve, reject) {
+      async function checkStatus() {
         const config = {
           method: "GET",
           url: `https://dd-n01.yt2api.com/api/v4/status/${jobId}`,
@@ -124,7 +128,7 @@ const bigconv = {
           clearInterval(interval);
           resolve(response.data);
         }
-      };
+      }
       const interval = setInterval(checkStatus, 5e3);
     });
   },

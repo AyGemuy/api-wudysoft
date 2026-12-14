@@ -6,7 +6,7 @@ async function Calendar() {
     const { data } = await axios.get(url);
     const $ = cheerio.load(data);
     const holidays = [];
-    $("table.table tbody tr").each((i, el) => {
+    $("table.table tbody tr").each(function (i, el) {
       const holiday = {
         index: $(el).find("td").eq(0).text().trim(),
         tanggal: $(el).find("td").eq(2).text().trim(),

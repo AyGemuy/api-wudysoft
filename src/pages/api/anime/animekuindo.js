@@ -42,25 +42,27 @@ class AnimeKuIndo {
   }
   parseGridItems($, selector) {
     const items = [];
-    $(selector).each((i, el) => {
-      try {
-        const $el = $(el);
-        const aTag = $el.find("a.tip");
-        const url = aTag.length ? aTag.attr("href") : $el.find("a").attr("href");
-        if (!url || url.includes("t.me")) return;
-        items.push({
-          title: this.cleanText($el.find(".tt h2, .tt").text()),
-          url: url,
-          thumb: $el.find("img").attr("src")?.split("?")[0],
-          status: this.cleanText($el.find(".status").text()) || "Unknown",
-          type: this.cleanText($el.find(".typez").text()) || "TV",
-          episode: this.cleanText($el.find(".bt .epx").text()) || "-",
-          sub_type: this.cleanText($el.find(".bt .sb").text()) || "Sub",
-        });
-      } catch (e) {
-        console.error(`[WARN] Failed parsing grid item index ${i}: ${e.message}`);
-      }
-    });
+    $(selector).each(
+      function (i, el) {
+        try {
+          const $el = $(el);
+          const aTag = $el.find("a.tip");
+          const url = aTag.length ? aTag.attr("href") : $el.find("a").attr("href");
+          if (!url || url.includes("t.me")) return;
+          items.push({
+            title: this.cleanText($el.find(".tt h2, .tt").text()),
+            url: url,
+            thumb: $el.find("img").attr("src")?.split("?")[0],
+            status: this.cleanText($el.find(".status").text()) || "Unknown",
+            type: this.cleanText($el.find(".typez").text()) || "TV",
+            episode: this.cleanText($el.find(".bt .epx").text()) || "-",
+            sub_type: this.cleanText($el.find(".bt .sb").text()) || "Sub",
+          });
+        } catch (e) {
+          console.error(`[WARN] Failed parsing grid item index ${i}: ${e.message}`);
+        }
+      }.bind(this)
+    );
     return items;
   }
   async home() {
@@ -75,53 +77,63 @@ class AnimeKuIndo {
         top_rating: [],
         blog: [],
       };
-      $(".popconslide article.bs").each((i, el) => {
-        const $el = $(el);
-        result.popular.push({
-          title: this.cleanText($el.find(".tt h2").text()),
-          url: $el.find("a").first().attr("href"),
-          thumb: $el.find("img").attr("src")?.split("?")[0],
-          episode: this.cleanText($el.find(".bt .epx").text()),
-          status: this.cleanText($el.find(".status").text()) || "Unknown",
-          type: this.cleanText($el.find(".typez").text()),
-        });
-      });
-      $(".listupd.normal article.bs.styleegg").each((i, el) => {
-        const $el = $(el);
-        result.latest.push({
-          title: this.cleanText($el.find(".egghead .eggtitle").text()),
-          url: $el.find("a").first().attr("href"),
-          thumb: $el.find("img").attr("src")?.split("?")[0],
-          episode: this.cleanText($el.find(".eggepisode").text()),
-          type: this.cleanText($el.find(".eggtype").text()),
-          is_hot: $el.find(".hotbadge").length > 0,
-        });
-      });
-      const $sections = $(".bixbox");
-      $sections.each((i, section) => {
-        const $section = $(section);
-        const heading = $section.find(".releases h3").text();
-        if (heading.includes("Top Rating")) {
-          $section.find(".listupd article.bs").each((j, article) => {
-            const $article = $(article);
-            result.top_rating.push({
-              title: this.cleanText($article.find(".tt h2").text()),
-              url: $article.find("a").first().attr("href"),
-              episode: this.cleanText($article.find(".bt .epx").text()),
-              thumb: $article.find("img").attr("src")?.split("?")[0],
-            });
+      $(".popconslide article.bs").each(
+        function (i, el) {
+          const $el = $(el);
+          result.popular.push({
+            title: this.cleanText($el.find(".tt h2").text()),
+            url: $el.find("a").first().attr("href"),
+            thumb: $el.find("img").attr("src")?.split("?")[0],
+            episode: this.cleanText($el.find(".bt .epx").text()),
+            status: this.cleanText($el.find(".status").text()) || "Unknown",
+            type: this.cleanText($el.find(".typez").text()),
           });
-        }
-      });
-      $(".bloglist article.blogbox").each((i, el) => {
-        const $el = $(el);
-        result.blog.push({
-          title: this.cleanText($el.find(".entry-title a").text()),
-          url: $el.find(".entry-title a").attr("href"),
-          date: this.cleanText($el.find(".entry-meta time").text()),
-          thumb: $el.find(".thumb img").attr("src"),
-        });
-      });
+        }.bind(this)
+      );
+      $(".listupd.normal article.bs.styleegg").each(
+        function (i, el) {
+          const $el = $(el);
+          result.latest.push({
+            title: this.cleanText($el.find(".egghead .eggtitle").text()),
+            url: $el.find("a").first().attr("href"),
+            thumb: $el.find("img").attr("src")?.split("?")[0],
+            episode: this.cleanText($el.find(".eggepisode").text()),
+            type: this.cleanText($el.find(".eggtype").text()),
+            is_hot: $el.find(".hotbadge").length > 0,
+          });
+        }.bind(this)
+      );
+      const $sections = $(".bixbox");
+      $sections.each(
+        function (i, section) {
+          const $section = $(section);
+          const heading = $section.find(".releases h3").text();
+          if (heading.includes("Top Rating")) {
+            $section.find(".listupd article.bs").each(
+              function (j, article) {
+                const $article = $(article);
+                result.top_rating.push({
+                  title: this.cleanText($article.find(".tt h2").text()),
+                  url: $article.find("a").first().attr("href"),
+                  episode: this.cleanText($article.find(".bt .epx").text()),
+                  thumb: $article.find("img").attr("src")?.split("?")[0],
+                });
+              }.bind(this)
+            );
+          }
+        }.bind(this)
+      );
+      $(".bloglist article.blogbox").each(
+        function (i, el) {
+          const $el = $(el);
+          result.blog.push({
+            title: this.cleanText($el.find(".entry-title a").text()),
+            url: $el.find(".entry-title a").attr("href"),
+            date: this.cleanText($el.find(".entry-meta time").text()),
+            thumb: $el.find(".thumb img").attr("src"),
+          });
+        }.bind(this)
+      );
       return {
         status: true,
         data: result,
@@ -212,7 +224,7 @@ class AnimeKuIndo {
       if (!html) throw new Error("Empty detail HTML");
       const $ = cheerio.load(html);
       const metaInfo = {};
-      $(".spe span").each((i, el) => {
+      $(".spe span").each(function (i, el) {
         const node = $(el);
         let key = node.find("b").text().replace(":", "").trim();
         node.find("b").remove();
@@ -220,7 +232,9 @@ class AnimeKuIndo {
         if (node.find("a").length > 0) {
           val = node
             .find("a")
-            .map((_, a) => $(a).text().trim())
+            .map(function (_, a) {
+              return $(a).text().trim();
+            })
             .get()
             .join(", ");
         }
@@ -230,16 +244,18 @@ class AnimeKuIndo {
         }
       });
       const episodes = [];
-      $(".eplister ul li").each((i, el) => {
-        try {
-          episodes.push({
-            episode: this.cleanText($(el).find(".epl-num").text()),
-            title: this.cleanText($(el).find(".epl-title").text()),
-            date: this.cleanText($(el).find(".epl-date").text()),
-            url: $(el).find("a").attr("href"),
-          });
-        } catch (e) {}
-      });
+      $(".eplister ul li").each(
+        function (i, el) {
+          try {
+            episodes.push({
+              episode: this.cleanText($(el).find(".epl-num").text()),
+              title: this.cleanText($(el).find(".epl-title").text()),
+              date: this.cleanText($(el).find(".epl-date").text()),
+              url: $(el).find("a").attr("href"),
+            });
+          } catch (e) {}
+        }.bind(this)
+      );
       let rating = null;
       const ratingText = $(".rating strong").text();
       if (ratingText) {
@@ -249,19 +265,21 @@ class AnimeKuIndo {
         rating = $(".rating .numscore").text().trim();
       }
       let season = null;
-      $(".spe span").each((i, el) => {
-        const $span = $(el);
-        const labelText = $span.find("b").text();
-        if (labelText && labelText.toLowerCase().includes("season")) {
-          $span.find("b").remove();
-          const seasonLink = $span.find("a");
-          if (seasonLink.length > 0) {
-            season = this.cleanText(seasonLink.text());
-          } else {
-            season = this.cleanText($span.text());
+      $(".spe span").each(
+        function (i, el) {
+          const $span = $(el);
+          const labelText = $span.find("b").text();
+          if (labelText && labelText.toLowerCase().includes("season")) {
+            $span.find("b").remove();
+            const seasonLink = $span.find("a");
+            if (seasonLink.length > 0) {
+              season = this.cleanText(seasonLink.text());
+            } else {
+              season = this.cleanText($span.text());
+            }
           }
-        }
-      });
+        }.bind(this)
+      );
       const result = {
         title: this.cleanText($(".infox h1.entry-title").text()),
         alt_title: this.cleanText($(".infox .alter").text()),
@@ -270,7 +288,9 @@ class AnimeKuIndo {
         season: season,
         synopsis: this.cleanText($('.entry-content[itemprop="description"]').text()),
         genres: $(".genxed a")
-          .map((_, el) => $(el).text().trim())
+          .map(function (_, el) {
+            return $(el).text().trim();
+          })
           .get(),
         info_metadata: metaInfo,
         episode_list: episodes,
@@ -297,27 +317,29 @@ class AnimeKuIndo {
       const targetUrls = new Set();
       const mainFrame = $("#pembed iframe").attr("src") || $("#embed_holder iframe").attr("src");
       if (mainFrame) targetUrls.add(mainFrame);
-      $("select.mirror option").each((i, el) => {
-        const $el = $(el);
-        const val = $el.val();
-        const label = this.cleanText($el.text());
-        if (val && !label.includes("Pilih")) {
-          let decodedUrl = val;
-          if (!val.startsWith("http") && val.length > 20) {
-            try {
-              const buffer = Buffer.from(val, "base64");
-              decodedUrl = buffer.toString("utf-8");
-              const matchSrc = decodedUrl.match(/src="([^"]+)"/);
-              if (matchSrc && matchSrc[1]) {
-                decodedUrl = matchSrc[1];
-              }
-            } catch (e) {}
+      $("select.mirror option").each(
+        function (i, el) {
+          const $el = $(el);
+          const val = $el.val();
+          const label = this.cleanText($el.text());
+          if (val && !label.includes("Pilih")) {
+            let decodedUrl = val;
+            if (!val.startsWith("http") && val.length > 20) {
+              try {
+                const buffer = Buffer.from(val, "base64");
+                decodedUrl = buffer.toString("utf-8");
+                const matchSrc = decodedUrl.match(/src="([^"]+)"/);
+                if (matchSrc && matchSrc[1]) {
+                  decodedUrl = matchSrc[1];
+                }
+              } catch (e) {}
+            }
+            if (decodedUrl.startsWith("http")) {
+              targetUrls.add(decodedUrl);
+            }
           }
-          if (decodedUrl.startsWith("http")) {
-            targetUrls.add(decodedUrl);
-          }
-        }
-      });
+        }.bind(this)
+      );
       const blogLinks = [];
       for (const u of targetUrls) {
         if (u.includes("blogger.com") || u.includes("video.g")) {
@@ -342,7 +364,11 @@ class AnimeKuIndo {
               const jsonConfig = JSON.parse(match[1]);
               const streams = jsonConfig.streams || [];
               for (const st of streams) {
-                if (!allStreams.find((s) => s.url === st.play_url)) {
+                if (
+                  !allStreams.find(function (s) {
+                    return s.url === st.play_url;
+                  })
+                ) {
                   let qName = `Unknown (ID:${st.format_id})`;
                   if (st.format_id == 18) qName = "360p (MP4)";
                   else if (st.format_id == 22) qName = "720p (MP4)";
@@ -361,7 +387,9 @@ class AnimeKuIndo {
           console.error(`[WARN] Failed processing ${blogUrl}: ${err.message}`);
         }
       }
-      allStreams.sort((a, b) => b.format_id - a.format_id);
+      allStreams.sort(function (a, b) {
+        return b.format_id - a.format_id;
+      });
       const mirrorsInfo = [];
       for (const u of targetUrls) {
         mirrorsInfo.push({
@@ -370,17 +398,19 @@ class AnimeKuIndo {
         });
       }
       const downloadLinks = [];
-      $(".entry-content p a").each((i, el) => {
-        const $el = $(el);
-        const href = $el.attr("href");
-        const text = this.cleanText($el.text());
-        if (href && !href.includes("facebook") && !href.includes("twitter") && !href.includes("whatsapp")) {
-          downloadLinks.push({
-            quality: text,
-            link: href,
-          });
-        }
-      });
+      $(".entry-content p a").each(
+        function (i, el) {
+          const $el = $(el);
+          const href = $el.attr("href");
+          const text = this.cleanText($el.text());
+          if (href && !href.includes("facebook") && !href.includes("twitter") && !href.includes("whatsapp")) {
+            downloadLinks.push({
+              quality: text,
+              link: href,
+            });
+          }
+        }.bind(this)
+      );
       return {
         status: true,
         data: {
@@ -509,32 +539,36 @@ class AnimeKuIndo {
       const scheduleData = [];
       const days = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
       const dayNames = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
-      days.forEach((day, index) => {
-        const dayClass = `.sch_${day}`;
-        const dayContainer = $(dayClass);
-        const dayItems = [];
-        dayContainer.find(".listupd .bs").each((i, el) => {
-          const $el = $(el);
-          const timeText = this.cleanText($el.find(".bt .epx").text());
-          const link = $el.find(".bsx a").attr("href");
-          if (link && !link.includes("t.me")) {
-            dayItems.push({
-              title: this.cleanText($el.find(".tt").text()),
-              url: link,
-              thumb: $el.find("img").attr("src")?.split("?")[0],
-              time_release: timeText,
-              episode: this.cleanText($el.find(".bt .sb").text()),
+      days.forEach(
+        function (day, index) {
+          const dayClass = `.sch_${day}`;
+          const dayContainer = $(dayClass);
+          const dayItems = [];
+          dayContainer.find(".listupd .bs").each(
+            function (i, el) {
+              const $el = $(el);
+              const timeText = this.cleanText($el.find(".bt .epx").text());
+              const link = $el.find(".bsx a").attr("href");
+              if (link && !link.includes("t.me")) {
+                dayItems.push({
+                  title: this.cleanText($el.find(".tt").text()),
+                  url: link,
+                  thumb: $el.find("img").attr("src")?.split("?")[0],
+                  time_release: timeText,
+                  episode: this.cleanText($el.find(".bt .sb").text()),
+                });
+              }
+            }.bind(this)
+          );
+          if (dayItems.length > 0) {
+            scheduleData.push({
+              day: dayNames[index],
+              key: day,
+              anime: dayItems,
             });
           }
-        });
-        if (dayItems.length > 0) {
-          scheduleData.push({
-            day: dayNames[index],
-            key: day,
-            anime: dayItems,
-          });
-        }
-      });
+        }.bind(this)
+      );
       return {
         status: true,
         data: scheduleData,

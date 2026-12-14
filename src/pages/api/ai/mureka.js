@@ -7,7 +7,9 @@ class MurekaClient {
   }
 
   slp(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
 
   b64e(obj) {
@@ -42,7 +44,12 @@ class MurekaClient {
 
   fixMedia(data) {
     if (!data || typeof data !== "object") return data;
-    if (Array.isArray(data)) return data.map((item) => this.fixMedia(item));
+    if (Array.isArray(data))
+      return data.map(
+        function (item) {
+          return this.fixMedia(item);
+        }.bind(this)
+      );
 
     const out = { ...data };
     for (const key of [
@@ -92,7 +99,7 @@ class MurekaClient {
     });
 
     return fetch(url, { ...options, headers, ...(hasBody ? { body } : {}) })
-      .then(async (res) => {
+      .then(async function (res) {
         const text = await res.text();
         try {
           return JSON.parse(text);
@@ -100,7 +107,9 @@ class MurekaClient {
           return { code: res.status, msg: text };
         }
       })
-      .catch((err) => ({ code: -1, msg: err?.message || "Request failed" }));
+      .catch(function (err) {
+        return { code: -1, msg: err?.message || "Request failed" };
+      });
   }
 
   isOk(res) {
@@ -415,7 +424,7 @@ class MurekaClient {
     }
   }
 
-  async waitForSongInternal(c, songId, maxWaitMs = 180000, intervalMs = 4000) {
+  async waitForSongInter(c, songId, maxWaitMs = 180000, intervalMs = 4000) {
     const start = Date.now();
     const maxMs = Number(maxWaitMs) > 0 ? Number(maxWaitMs) : 180000;
     const intMs = Number(intervalMs) > 0 ? Number(intervalMs) : 4000;
@@ -497,7 +506,7 @@ class MurekaClient {
         return this.wrapRes(c, genRes);
       }
 
-      const polled = await this.waitForSongInternal(
+      const polled = await this.waitForSongInter(
         c,
         songId,
         maxWaitMs || max_wait || 180000,
@@ -615,7 +624,7 @@ class MurekaClient {
           State: b64,
         };
       }
-      const res = await this.waitForSongInternal(
+      const res = await this.waitForSongInter(
         c,
         targetId,
         maxWaitMs || max_wait || 180000,

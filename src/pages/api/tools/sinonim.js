@@ -1,5 +1,5 @@
 import * as cheerio from "cheerio";
-async function getSynonymsAndAntonyms(searchTerm) {
+async function getSynonAndAnton(searchTerm) {
   try {
     const formData = new URLSearchParams({
       q: searchTerm,
@@ -17,18 +17,22 @@ async function getSynonymsAndAntonyms(searchTerm) {
     const synonyms = $(".thesaurus_group")
       .eq(0)
       .find(".word_thesaurus a")
-      .map((_, el) => ({
-        word: $(el).text(),
-        link: $(el).attr("href"),
-      }))
+      .map(function (_, el) {
+        return {
+          word: $(el).text(),
+          link: $(el).attr("href"),
+        };
+      })
       .get();
     const antonyms = $(".thesaurus_group")
       .eq(1)
       .find(".word_thesaurus a")
-      .map((_, el) => ({
-        word: $(el).text(),
-        link: $(el).attr("href"),
-      }))
+      .map(function (_, el) {
+        return {
+          word: $(el).text(),
+          link: $(el).attr("href"),
+        };
+      })
       .get();
     const imageLink = $("#visual_synonym_img").attr("src") || "Tidak ada";
     return {
@@ -43,7 +47,11 @@ async function getSynonymsAndAntonyms(searchTerm) {
 }
 
 function formatList(words) {
-  return words.map((word) => `- ${word.word}`).join("\n");
+  return words
+    .map(function (word) {
+      return `- ${word.word}`;
+    })
+    .join("\n");
 }
 export default {
   name: "sinonim",
@@ -59,7 +67,7 @@ export default {
       return res.status(400).json({
         message: "No text provided",
       });
-    const result = await getSynonymsAndAntonyms(text);
+    const result = await getSynonAndAnton(text);
     return res.status(200).json(typeof result === "object" ? result : result);
   },
 };

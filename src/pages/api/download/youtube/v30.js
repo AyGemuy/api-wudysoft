@@ -46,15 +46,15 @@ class Mp3Downloader {
           "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
       },
     });
-    return new Promise((resolve, reject) => {
+    return new Promise(function (resolve, reject) {
       let result = "";
-      ws.on("message", (data) => {
+      ws.on("message", function (data) {
         result += data.toString();
       });
-      ws.on("error", (err) => {
+      ws.on("error", function (err) {
         reject(new Error("WebSocket error: " + err.message));
       });
-      ws.on("close", () => {
+      ws.on("close", function () {
         try {
           const parsedData = JSON.parse(result);
           resolve(parsedData);
@@ -82,7 +82,9 @@ class Mp3Downloader {
       }
       while (wsData.type !== "finished") {
         console.log("Waiting for WebSocket to finish...");
-        await new Promise((resolve) => setTimeout(resolve, 1e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 1e3);
+        });
         wsData = await this.download(videoId, title, customParams);
       }
       const directLink = `${this.baseUrl}/dl-yt?file=${wsData.file}&title=${encodeURIComponent(wsData.downloadTitle)}`;

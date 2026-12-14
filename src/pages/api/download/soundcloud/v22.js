@@ -18,7 +18,7 @@ class SoundCloud {
         },
       });
       this.cl.interceptors.request.use(
-        (c) => {
+        function (c) {
           try {
             c.headers["cookie"] = this.ck || "";
             return c;
@@ -26,15 +26,21 @@ class SoundCloud {
             console.error("[ERR_REQ_INTERCEPT]", e?.message);
             return c;
           }
-        },
-        (e) => Promise.reject(e)
+        }.bind(this),
+        function (e) {
+          return Promise.reject(e);
+        }
       );
       this.cl.interceptors.response.use(
-        (r) => {
+        function (r) {
           try {
             const sc = r.headers?.["set-cookie"];
             if (sc) {
-              const p = sc.map((c) => c.split(";")[0]).join("; ");
+              const p = sc
+                .map(function (c) {
+                  return c.split(";")[0];
+                })
+                .join("; ");
               this.ck = this.ck ? `${this.ck}; ${p}` : p;
             }
             return r;
@@ -42,8 +48,10 @@ class SoundCloud {
             console.error("[ERR_RES_INTERCEPT]", e?.message);
             return r;
           }
-        },
-        (e) => Promise.reject(e)
+        }.bind(this),
+        function (e) {
+          return Promise.reject(e);
+        }
       );
     } catch (err) {
       console.error("[ERR_CONSTRUCTOR]", err?.message);
@@ -122,7 +130,7 @@ class SoundCloud {
       const $ = cheerio.load(r.data?.data || "");
       console.log("[PROSES] _track: Parsing data element (map, get, eq)...");
       const l = $(".soundcloudmate-right .abuttons a")
-        .map((i, el) => {
+        .map(function (i, el) {
           const item = $(el);
           return {
             text: item.find("span span").text()?.trim() || "Download",

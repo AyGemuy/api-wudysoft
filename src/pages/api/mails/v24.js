@@ -1,14 +1,15 @@
-const randomStr = (len = 12) =>
-  Math.random()
+function randomStr(len = 12) {
+  return Math.random()
     .toString(36)
     .substring(2, 2 + len);
+}
 class TempMailClient {
   constructor({ base = "https://api.internal.temp-mail.io/api/v3/" } = {}) {
     this.base = base.endsWith("/") ? base : base + "/";
   }
   async _call(method, path, body = null, query = {}) {
     const url = new URL(this.base + path);
-    Object.entries(query).forEach(([k, v]) => {
+    Object.entries(query).forEach(function ([k, v]) {
       if (v !== undefined && v !== null) url.searchParams.append(k, v);
     });
     const opts = {
@@ -46,7 +47,13 @@ class TempMailClient {
       try {
         const resp = await this.domains();
         if (Array.isArray(resp?.domains) && resp.domains.length > 0) {
-          availableDomains = resp.domains.map((d) => d.name).filter((n) => n && typeof n === "string");
+          availableDomains = resp.domains
+            .map(function (d) {
+              return d.name;
+            })
+            .filter(function (n) {
+              return n && typeof n === "string";
+            });
         }
       } catch (err) {
         console.warn("Failed to fetch domains, using fallback:", err.message);

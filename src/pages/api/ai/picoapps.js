@@ -22,7 +22,7 @@ class WSChat {
           "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
           Pragma: "no-cache",
           Connection: "Upgrade",
-          "Sec-WebSocket-Key": this.generateWebSocketKey(),
+          "Sec-WebSocket-Key": this.genWebSocketKey(),
           "User-Agent": this.options.userAgent,
           "Sec-WebSocket-Version": "13",
           "Sec-WebSocket-Extensions": "permessage-deflate; client_max_window_bits",
@@ -30,35 +30,40 @@ class WSChat {
       });
       let result = "";
       if (type === "chatbot") {
-        await new Promise((resolve) => {
-          ws.on("open", () => {
-            const message = {
-              chatId: this.generateUUID(),
-              appId: "send-manager",
-              systemPrompt:
-                "You are a kind and gentle mentor who helps users learn and understand the concepts of SEO with patience and encouragement.",
-              message: prompt,
-              ...rest,
-            };
-            ws.send(JSON.stringify(message));
-            resolve();
-          });
-        });
+        await new Promise(
+          function (resolve) {
+            ws.on(
+              "open",
+              function () {
+                const message = {
+                  chatId: this.generateUUID(),
+                  appId: "send-manager",
+                  systemPrompt:
+                    "You are a kind and gentle mentor who helps users learn and understand the concepts of SEO with patience and encouragement.",
+                  message: prompt,
+                  ...rest,
+                };
+                ws.send(JSON.stringify(message));
+                resolve();
+              }.bind(this)
+            );
+          }.bind(this)
+        );
       }
-      const response = await new Promise((resolve, reject) => {
-        ws.on("message", (data) => {
+      const response = await new Promise(function (resolve, reject) {
+        ws.on("message", function (data) {
           try {
             result += data.toString();
           } catch (err) {
             console.error("Error processing message:", err);
           }
         });
-        ws.on("close", () => {
+        ws.on("close", function () {
           resolve({
             result: result,
           });
         });
-        ws.on("error", (err) => {
+        ws.on("error", function (err) {
           console.error("WebSocket error:", err);
           reject(err);
         });
@@ -69,7 +74,7 @@ class WSChat {
       throw err;
     }
   }
-  generateWebSocketKey() {
+  genWebSocketKey() {
     const randomBytes = Buffer.alloc(16);
     for (let i = 0; i < 16; i++) {
       randomBytes[i] = Math.floor(Math.random() * 256);

@@ -29,7 +29,7 @@ class TWMate {
       const $ = cheerio.load(html);
       const thumbnail = $(".card-img-top.card_media").attr("src");
       const downloadLinks = [];
-      $(".btn-dl").each((_, el) => {
+      $(".btn-dl").each(function (_, el) {
         const link = $(el).attr("href");
         const text = $(el).text().replace("Unduh ", "").trim();
         if (link) {

@@ -7,135 +7,151 @@ class BratAPI {
         image: {
           endpoint: "/image",
           method: "GET",
-          defaults: () => ({
-            text: "",
-            background: "#ffffff",
-            color: "#000000",
-            emojiStyle: "apple",
-          }),
+          defaults() {
+            return {
+              text: "",
+              background: "#ffffff",
+              color: "#000000",
+              emojiStyle: "apple",
+            };
+          },
         },
         gif: {
           endpoint: "/gif",
           method: "GET",
-          defaults: () => ({
-            text: "",
-            background: "#ffffff",
-            color: "#000000",
-            emojiStyle: "apple",
-            delay: 500,
-            endDelay: 1e3,
-            width: 352,
-            height: 352,
-          }),
+          defaults() {
+            return {
+              text: "",
+              background: "#ffffff",
+              color: "#000000",
+              emojiStyle: "apple",
+              delay: 500,
+              endDelay: 1e3,
+              width: 352,
+              height: 352,
+            };
+          },
         },
         mp4: {
           endpoint: "/mp4",
           method: "GET",
-          defaults: () => ({
-            text: "",
-            background: "#ffffff",
-            color: "#000000",
-            emojiStyle: "apple",
-            delay: 500,
-            endDelay: 1e3,
-            width: 352,
-            height: 352,
-          }),
+          defaults() {
+            return {
+              text: "",
+              background: "#ffffff",
+              color: "#000000",
+              emojiStyle: "apple",
+              delay: 500,
+              endDelay: 1e3,
+              width: 352,
+              height: 352,
+            };
+          },
         },
         quoted: {
           endpoint: "/quoted",
           method: "POST",
-          defaults: () => ({
-            messages: [
-              {
-                from: {
-                  id: 1,
-                  first_name: "user",
-                  last_name: "",
-                  name: "",
-                  photo: {
-                    url: "",
+          defaults() {
+            return {
+              messages: [
+                {
+                  from: {
+                    id: 1,
+                    first_name: "user",
+                    last_name: "",
+                    name: "",
+                    photo: {
+                      url: "",
+                    },
                   },
-                },
-                text: "",
-                entities: [],
-                avatar: true,
-                media: {
-                  url: "",
-                },
-                mediaType: "",
-                replyMessage: {
-                  name: "",
                   text: "",
                   entities: [],
-                  chatId: 1,
+                  avatar: true,
+                  media: {
+                    url: "",
+                  },
+                  mediaType: "",
+                  replyMessage: {
+                    name: "",
+                    text: "",
+                    entities: [],
+                    chatId: 1,
+                  },
                 },
-              },
-            ],
-            backgroundColor: "#292232",
-            width: 512,
-            height: 512,
-            scale: 2,
-            type: "quote",
-            format: "png",
-            emojiStyle: "apple",
-          }),
+              ],
+              backgroundColor: "#292232",
+              width: 512,
+              height: 512,
+              scale: 2,
+              type: "quote",
+              format: "png",
+              emojiStyle: "apple",
+            };
+          },
         },
         iphoneQuoted: {
           endpoint: "/iphone-quoted",
           method: "GET",
-          defaults: () => ({
-            time: new Date().toLocaleTimeString("id-ID", {
-              hour: "2-digit",
-              minute: "2-digit",
-              hour12: false,
-            }),
-            messageText: "",
-            carrierName: "INDOSAT OORE...",
-            batteryPercentage: Math.floor(Math.random() * 30) + 70,
-            signalStrength: 4,
-            emojiStyle: "apple",
-          }),
+          defaults() {
+            return {
+              time: new Date().toLocaleTimeString("id-ID", {
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: false,
+              }),
+              messageText: "",
+              carrierName: "INDOSAT OORE...",
+              batteryPercentage: Math.floor(Math.random() * 30) + 70,
+              signalStrength: 4,
+              emojiStyle: "apple",
+            };
+          },
         },
         nulis: {
           endpoint: "/nulis",
           method: "GET",
-          defaults: () => ({
-            waktu: new Date().getFullYear().toString(),
-            hari: new Date()
-              .toLocaleDateString("id-ID", {
-                weekday: "long",
-              })
-              .toLowerCase(),
-            nama: "",
-            kelas: "xi",
-            text: "",
-            type: 1,
-          }),
+          defaults() {
+            return {
+              waktu: new Date().getFullYear().toString(),
+              hari: new Date()
+                .toLocaleDateString("id-ID", {
+                  weekday: "long",
+                })
+                .toLowerCase(),
+              nama: "",
+              kelas: "xi",
+              text: "",
+              type: 1,
+            };
+          },
         },
         meme: {
           endpoint: "/meme",
           method: "GET",
-          defaults: () => ({
-            topText: "",
-            bottomText: "",
-            fontFamily: "Impact",
-            textColor: "white",
-            strokeColor: "black",
-            backgroundImage: "",
-          }),
+          defaults() {
+            return {
+              topText: "",
+              bottomText: "",
+              fontFamily: "Impact",
+              textColor: "white",
+              strokeColor: "black",
+              backgroundImage: "",
+            };
+          },
         },
         memeText: {
           endpoint: "/meme/text",
           method: "GET",
-          defaults: () => ({
-            text: "",
-            width: 500,
-            height: 500,
-            fontFamily: "Impact",
-            textColor: "white",
-            strokeColor: "black",
-          }),
+          defaults() {
+            return {
+              text: "",
+              width: 500,
+              height: 500,
+              fontFamily: "Impact",
+              textColor: "white",
+              strokeColor: "black",
+            };
+          },
         },
       },
     };

@@ -79,21 +79,21 @@ class Picify {
       headers: this.HEADERS,
     });
     this.http.interceptors.request.use(
-      (cfg) => {
+      function (cfg) {
         console.log(`[req] ${cfg.method?.toUpperCase()} ${cfg.url}`);
         return cfg;
       },
-      (err) => {
+      function (err) {
         console.error("[req err]", err?.message);
         return Promise.reject(err);
       }
     );
     this.http.interceptors.response.use(
-      (r) => {
+      function (r) {
         console.log(`[res] ${r.status} ${r.config?.url}`);
         return r;
       },
-      (err) => {
+      function (err) {
         console.error("[res err]", err?.response?.status, err?.response?.data ?? err?.message);
         return Promise.reject(err);
       }
@@ -155,7 +155,9 @@ class Picify {
     }
   }
   chkInput(mode, input) {
-    const missing = (this.MODES[mode]?.required ?? []).filter((k) => input[k] == null || input[k] === "");
+    const missing = (this.MODES[mode]?.required ?? []).filter(function (k) {
+      return input[k] == null || input[k] === "";
+    });
     if (missing.length) {
       console.error(`[chk] missing fields for "${mode}":`, missing);
       throw Object.assign(new Error("missing fields"), {
@@ -281,7 +283,9 @@ class Picify {
     try {
       const deadline = Date.now() + timeout;
       while (Date.now() < deadline) {
-        await new Promise((r) => setTimeout(r, interval));
+        await new Promise(function (r) {
+          return setTimeout(r, interval);
+        });
         try {
           const { data } = await this.http.get(`${pollBase}${statusPath}${taskId}`, {
             headers: this.sign(),
@@ -343,15 +347,23 @@ class Picify {
         case "get_styles": {
           console.log("[gen] get_styles fetching ...");
           const r = await this.fetchJson(`${this.STUDIO_BASE}/data/tryon.json`);
-          const categories = (r ?? []).map((cat) => ({
-            cat_id: cat?.cat_id,
-            name: cat?.name,
-            items: (cat?.item ?? []).map((i) => ({
-              id: i?.id,
-              type: i?.type,
-              thumb: `${this.TRYON_CDN}${i?.thumb}`,
-            })),
-          }));
+          const categories = (r ?? []).map(
+            function (cat) {
+              return {
+                cat_id: cat?.cat_id,
+                name: cat?.name,
+                items: (cat?.item ?? []).map(
+                  function (i) {
+                    return {
+                      id: i?.id,
+                      type: i?.type,
+                      thumb: `${this.TRYON_CDN}${i?.thumb}`,
+                    };
+                  }.bind(this)
+                ),
+              };
+            }.bind(this)
+          );
           console.log(`[gen] get_styles cats=${categories.length}`);
           return {
             categories: categories,
@@ -360,11 +372,15 @@ class Picify {
         case "get_couples": {
           console.log("[gen] get_couples fetching ...");
           const r = await this.fetchJson(`${this.STUDIO_BASE}/data/couple.json`);
-          const items = (r ?? []).map((i) => ({
-            id: i?.id,
-            type: i?.type,
-            thumb: `${this.COUPLE_CDN}${i?.thumb}`,
-          }));
+          const items = (r ?? []).map(
+            function (i) {
+              return {
+                id: i?.id,
+                type: i?.type,
+                thumb: `${this.COUPLE_CDN}${i?.thumb}`,
+              };
+            }.bind(this)
+          );
           console.log(`[gen] get_couples items=${items.length}`);
           return {
             items: items,

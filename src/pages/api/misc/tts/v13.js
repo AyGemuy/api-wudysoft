@@ -17,7 +17,9 @@ class OpenAiFM {
   isValid(input, prompt) {
     if (!input?.trim()) return "Input tidak boleh kosong";
     const required = Object.keys(this.defaultPrompt);
-    const missing = required.filter((p) => !prompt?.[p]);
+    const missing = required.filter(function (p) {
+      return !prompt?.[p];
+    });
     return missing.length ? `Prompts ${missing.join(", ")} harus diisi` : null;
   }
   buildPrompt(customPrompt = {}) {
@@ -27,12 +29,16 @@ class OpenAiFM {
         ...customPrompt,
       };
       return Object.entries(final)
-        .map(([key, value]) => `${key}: ${value}`)
+        .map(function ([key, value]) {
+          return `${key}: ${value}`;
+        })
         .join("\n");
     } catch (err) {
       console.error("buildPrompt error:", err.message);
       return Object.entries(this.defaultPrompt)
-        .map(([k, v]) => `${k}: ${v}`)
+        .map(function ([k, v]) {
+          return `${k}: ${v}`;
+        })
         .join("\n");
     }
   }
@@ -49,7 +55,13 @@ class OpenAiFM {
           error: validationError,
         };
       }
-      if (!this.voices.map((v) => v.toLowerCase()).includes(voice.toLowerCase())) {
+      if (
+        !this.voices
+          .map(function (v) {
+            return v.toLowerCase();
+          })
+          .includes(voice.toLowerCase())
+      ) {
         console.warn(`[${genId}] Invalid voice: ${voice}`);
         return {
           success: false,

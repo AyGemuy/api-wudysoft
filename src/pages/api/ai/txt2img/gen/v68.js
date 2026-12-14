@@ -57,7 +57,10 @@ class Chirp {
           },
         }
       );
-      const imgs = data?.images?.map((i) => i?.url) || [];
+      const imgs =
+        data?.images?.map(function (i) {
+          return i?.url;
+        }) || [];
       console.log("[generate] ok | status:", data?.status, "| balance:", data?.new_balance, "| urls:", imgs);
       return {
         ...data,

@@ -43,13 +43,13 @@ class WsupAiClient {
       "sec-fetch-site": "cross-site",
       "user-agent":
         "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
-      "x-client-data": this._generateRandomClientData(),
+      "x-client-data": this._genRndClientData(),
       "x-client-version": "Chrome/JsCore/10.14.0/FirebaseCore-web",
-      "x-firebase-client": this._generateFirebaseClientHeader(),
+      "x-firebase-client": this._genFirebClientHdr(),
       "x-firebase-gmpid": this.appId,
     };
   }
-  _generateFirebaseClientHeader() {
+  _genFirebClientHdr() {
     const today = new Date();
     const year = today.getFullYear();
     const month = String(today.getMonth() + 1).padStart(2, "0");
@@ -67,15 +67,16 @@ class WsupAiClient {
     };
     return btoa(JSON.stringify(payload));
   }
-  _generateRandomClientData() {
+  _genRndClientData() {
     const randomBytes = Array.from(
       {
         length: 6,
       },
-      () =>
-        Math.floor(Math.random() * 256)
+      function () {
+        return Math.floor(Math.random() * 256)
           .toString(16)
-          .padStart(2, "0")
+          .padStart(2, "0");
+      }
     );
     return btoa(randomBytes.join("")).substring(0, 8);
   }
@@ -152,7 +153,7 @@ class WsupAiClient {
       throw error;
     }
   }
-  async _initializeReportPayload() {
+  async _initReportPld() {
     try {
       const userData = await this._getUserData();
       this.reportEventPayload.userId = userData.userId;
@@ -257,7 +258,7 @@ class WsupAiClient {
         content: content,
         characterId: charId,
         chatSessionId: chatId,
-        requestId: this.generateRequestId(),
+        requestId: this.genRqstId(),
         uaId: null,
         uaSessionId: this.uaSessionId,
         wsupUaId: this.uaId,
@@ -285,14 +286,16 @@ class WsupAiClient {
       throw e;
     }
   }
-  generateRequestId() {
-    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => ((Math.random() * 16) | 0).toString(16));
+  genRqstId() {
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+      return ((Math.random() * 16) | 0).toString(16);
+    });
   }
   async search({ query }) {
     try {
       if (!this.userId) {
         await this._signupAnonymous();
-        await this._initializeReportPayload();
+        await this._initReportPld();
       }
       const authToken = await this._getAuthToken();
       const headers = {
@@ -321,7 +324,7 @@ class WsupAiClient {
     try {
       if (!this.userId) {
         await this._signupAnonymous();
-        await this._initializeReportPayload();
+        await this._initReportPld();
       }
       const session = await this.createSession(char_id);
       const chatId = session.body.chatSessionId;

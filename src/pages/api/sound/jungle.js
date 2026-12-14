@@ -14,19 +14,21 @@ class AudioJungle {
       });
       const $ = cheerio.load(data);
       const sounds = [];
-      $("div.shared-item_cards-list-audio_card_component__root").each((_, el) => {
-        const src = $(el).find("source").attr("src");
-        if (!src) return;
-        const link = $(el).find("a.shared-item_cards-list-audio_card_component__itemLinkOverlay").attr("href");
-        sounds.push({
-          src: src,
-          id: $(el).data("item-id"),
-          name: $(el).data("impression-name"),
-          brand: $(el).data("impression-brand"),
-          price: $(el).data("price"),
-          link: link ? `${this.base}${link}` : null,
-        });
-      });
+      $("div.shared-item_cards-list-audio_card_component__root").each(
+        function (_, el) {
+          const src = $(el).find("source").attr("src");
+          if (!src) return;
+          const link = $(el).find("a.shared-item_cards-list-audio_card_component__itemLinkOverlay").attr("href");
+          sounds.push({
+            src: src,
+            id: $(el).data("item-id"),
+            name: $(el).data("impression-name"),
+            brand: $(el).data("impression-brand"),
+            price: $(el).data("price"),
+            link: link ? `${this.base}${link}` : null,
+          });
+        }.bind(this)
+      );
       if (!sounds.length)
         throw new Error(
           JSON.stringify({

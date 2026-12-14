@@ -5,7 +5,7 @@ import FormData from "form-data";
 import * as cheerio from "cheerio";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 class WudysoftAPI {
   constructor() {
@@ -165,7 +165,7 @@ class AicharalabAPI {
     );
     this.wudysoft = new WudysoftAPI();
   }
-  _generateRandomPassword() {
+  _genRndPwd() {
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%";
     let password = "";
     for (let i = 0; i < 12; i++) {
@@ -240,7 +240,7 @@ class AicharalabAPI {
       throw error;
     }
   }
-  async _performRegistration() {
+  async _performReg() {
     console.log("\n====== MEMULAI PROSES REGISTRASI AICHARALAB ======");
     const emailData = await this.wudysoft.createEmail();
     if (!emailData) throw new Error("Gagal membuat email sementara.");
@@ -249,7 +249,7 @@ class AicharalabAPI {
     const uuid = emailData.uuid;
     const email_id = emailData.email_id;
     console.log(`Proses: Email dibuat: ${email}`);
-    const password = this._generateRandomPassword();
+    const password = this._genRndPwd();
     console.log(`Proses: Password acak dibuat: ${password}`);
     console.log("Proses: Mengirim kode verifikasi...");
     const sendCodeResponse = await this.api.post(
@@ -287,7 +287,9 @@ class AicharalabAPI {
     );
     const cookies = this.cookieJar.getCookiesSync(this.config.baseURL);
     console.log(cookies);
-    const tokenCookie = cookies.find((c) => c.key === "access_token_cookie");
+    const tokenCookie = cookies.find(function (c) {
+      return c.key === "access_token_cookie";
+    });
     if (!tokenCookie) throw new Error("Token tidak ditemukan setelah registrasi");
     const token = tokenCookie.value;
     console.log("Proses: Melakukan check-in untuk kredit...");
@@ -338,7 +340,7 @@ class AicharalabAPI {
   async register() {
     try {
       console.log("Proses: Mendaftarkan sesi AICHARALAB baru...");
-      const sessionData = await this._performRegistration();
+      const sessionData = await this._performReg();
       const sessionToSave = JSON.stringify(sessionData);
       const sessionTitle = `aicharalab-session-${Date.now()}`;
       const newKey = await this.wudysoft.createPaste(sessionTitle, sessionToSave);
@@ -355,7 +357,7 @@ class AicharalabAPI {
       throw error;
     }
   }
-  async _ensureValidSession({ key }) {
+  async _ensureValidSess({ key }) {
     let sessionData;
     let currentKey = key;
     if (key) {
@@ -380,7 +382,7 @@ class AicharalabAPI {
   }
   async txt2img({ key, prompt, resolution = "1K", aspect_ratio = "9:16", model = "nano-banana-pro" }) {
     try {
-      const { key: currentKey, sessionData } = await this._ensureValidSession({
+      const { key: currentKey, sessionData } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Text to Image dengan prompt: ${prompt.substring(0, 50)}...`);
@@ -413,7 +415,7 @@ class AicharalabAPI {
   }
   async img2img({ key, prompt, image_url, resolution = "1K", aspect_ratio = "16:9", model = "nano-banana-pro" }) {
     try {
-      const { key: currentKey, sessionData } = await this._ensureValidSession({
+      const { key: currentKey, sessionData } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Image to Image dengan prompt: ${prompt.substring(0, 50)}...`);
@@ -462,7 +464,7 @@ class AicharalabAPI {
     model_name = "seedance_1.0_pro_fast",
   }) {
     try {
-      const { key: currentKey, sessionData } = await this._ensureValidSession({
+      const { key: currentKey, sessionData } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Text to Video dengan prompt: ${prompt.substring(0, 50)}...`);
@@ -507,7 +509,7 @@ class AicharalabAPI {
     model_name = "seedance_1.0_pro_fast",
   }) {
     try {
-      const { key: currentKey, sessionData } = await this._ensureValidSession({
+      const { key: currentKey, sessionData } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Image to Video dengan prompt: ${prompt.substring(0, 50)}...`);
@@ -559,7 +561,7 @@ class AicharalabAPI {
     model = "seedream_4",
   }) {
     try {
-      const { key: currentKey, sessionData } = await this._ensureValidSession({
+      const { key: currentKey, sessionData } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Character generation dengan prompt: ${prompt.substring(0, 50)}...`);
@@ -599,7 +601,7 @@ class AicharalabAPI {
   }
   async clothes({ key, prompt, image_url, t_id = 389 }) {
     try {
-      const { key: currentKey, sessionData } = await this._ensureValidSession({
+      const { key: currentKey, sessionData } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Clothes changer dengan prompt: ${prompt.substring(0, 50)}...`);
@@ -639,7 +641,7 @@ class AicharalabAPI {
   }
   async status({ key, task_id, task_type = "image", project_name = "aicharalab", template_name = null }) {
     try {
-      const { key: currentKey, sessionData } = await this._ensureValidSession({
+      const { key: currentKey, sessionData } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Mengecek status task ${task_id}...`);
@@ -672,7 +674,7 @@ class AicharalabAPI {
   }
   async credits({ key }) {
     try {
-      const { key: currentKey, sessionData } = await this._ensureValidSession({
+      const { key: currentKey, sessionData } = await this._ensureValidSess({
         key: key,
       });
       console.log("Proses: Mengambil detail kredit...");
@@ -696,8 +698,12 @@ class AicharalabAPI {
       console.log("Proses: Mengambil daftar semua kunci sesi AICHARALAB...");
       const allPastes = await this.wudysoft.listPastes();
       const keys = allPastes
-        .filter((paste) => paste.title && paste.title.startsWith("aicharalab-session-"))
-        .map((paste) => paste.key);
+        .filter(function (paste) {
+          return paste.title && paste.title.startsWith("aicharalab-session-");
+        })
+        .map(function (paste) {
+          return paste.key;
+        });
       return {
         keys: keys,
         type: "list_key",

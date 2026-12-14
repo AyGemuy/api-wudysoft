@@ -13,7 +13,7 @@ class FlagQuiz {
     if (!name) return "";
     return name
       .split("")
-      .map((char, index) => {
+      .map(function (char, index) {
         if (char === " ") return "  ";
         return index % 2 === 0 ? char : "_";
       })
@@ -37,7 +37,9 @@ class FlagQuiz {
       const country = data[Math.floor(Math.random() * data.length)];
       const currency_list = country.currencies
         ? Object.values(country.currencies)
-            .map((curr) => `${curr.name} (${curr.symbol || ""})`)
+            .map(function (curr) {
+              return `${curr.name} (${curr.symbol || ""})`;
+            })
             .join(", ")
         : "-";
       const language_list = country.languages ? Object.values(country.languages).join(", ") : "-";

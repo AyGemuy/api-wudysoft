@@ -37,7 +37,7 @@ class Julius {
       });
       const responses = response.data
         .split("\n")
-        .filter((line) => {
+        .filter(function (line) {
           try {
             const json = JSON.parse(line);
             return json.content && json.content;
@@ -45,7 +45,9 @@ class Julius {
             return false;
           }
         })
-        .map((line) => JSON.parse(line)?.content)
+        .map(function (line) {
+          return JSON.parse(line)?.content;
+        })
         .join("");
       return responses;
     } catch (error) {

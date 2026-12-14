@@ -4,7 +4,7 @@ import { wrapper } from "axios-cookiejar-support";
 import { randomBytes, createHash } from "crypto";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 class WudysoftAPI {
   constructor() {
@@ -184,13 +184,19 @@ class YollyAIAPI {
   _random() {
     return Math.random().toString(36).substring(2, 12);
   }
-  async _processImageInputForVideo(imageInput) {
+  async _procImgInputForVid(imageInput) {
     if (Array.isArray(imageInput)) {
-      return await Promise.all(imageInput.map((img) => this._processSingleImageForVideo(img)));
+      return await Promise.all(
+        imageInput.map(
+          function (img) {
+            return this._procSingleImgForVid(img);
+          }.bind(this)
+        )
+      );
     }
-    return [await this._processSingleImageForVideo(imageInput)];
+    return [await this._procSingleImgForVid(imageInput)];
   }
-  async _processSingleImageForVideo(imageInput) {
+  async _procSingleImgForVid(imageInput) {
     try {
       if (typeof imageInput === "string") {
         if (imageInput.startsWith("http")) {
@@ -216,25 +222,31 @@ class YollyAIAPI {
       throw error;
     }
   }
-  async _processImageInputForImage(imageInput) {
+  async _procImgInputForImg(imageInput) {
     if (Array.isArray(imageInput)) {
-      return await Promise.all(imageInput.map((img) => this._processSingleImageForImage(img)));
+      return await Promise.all(
+        imageInput.map(
+          function (img) {
+            return this._procSingleImgForImg(img);
+          }.bind(this)
+        )
+      );
     }
-    return [await this._processSingleImageForImage(imageInput)];
+    return [await this._procSingleImgForImg(imageInput)];
   }
-  async _processSingleImageForImage(imageInput) {
+  async _procSingleImgForImg(imageInput) {
     try {
       if (typeof imageInput === "string") {
         if (imageInput.startsWith("http")) {
           return imageInput;
         } else if (imageInput.startsWith("data:")) {
-          return await this._uploadBase64Image(imageInput);
+          return await this._uplBase64Img(imageInput);
         } else {
-          return await this._uploadBase64Image(`data:image/jpeg;base64,${imageInput}`);
+          return await this._uplBase64Img(`data:image/jpeg;base64,${imageInput}`);
         }
       } else if (Buffer.isBuffer(imageInput)) {
         const base64 = imageInput.toString("base64");
-        return await this._uploadBase64Image(`data:image/jpeg;base64,${base64}`);
+        return await this._uplBase64Img(`data:image/jpeg;base64,${base64}`);
       }
       throw new Error("Format gambar tidak didukung untuk image generation");
     } catch (error) {
@@ -242,7 +254,7 @@ class YollyAIAPI {
       throw error;
     }
   }
-  async _uploadBase64Image(base64Data) {
+  async _uplBase64Img(base64Data) {
     try {
       const matches = base64Data.match(/^data:([A-Za-z-+/]+);base64,(.+)$/);
       if (!matches || matches.length !== 3) {
@@ -286,7 +298,7 @@ class YollyAIAPI {
       throw new Error(`Gagal memuat sesi: ${e.message}`);
     }
   }
-  async _performRegistration() {
+  async _performReg() {
     console.log("\n====== MEMULAI PROSES REGISTRASI YOLLY AI ======");
     const email = await this.wudysoft.createEmail();
     if (!email) throw new Error("Gagal membuat email sementara.");
@@ -368,7 +380,9 @@ class YollyAIAPI {
       }
     );
     const cookies = await this.cookieJar.getCookies("https://www.yolly.ai");
-    const sessionCookie = cookies.find((cookie) => cookie.key === "__Secure-authjs.session-token");
+    const sessionCookie = cookies.find(function (cookie) {
+      return cookie.key === "__Secure-authjs.session-token";
+    });
     if (!sessionCookie?.value) {
       throw new Error("Gagal mendapatkan session token setelah login.");
     }
@@ -383,7 +397,7 @@ class YollyAIAPI {
   async register() {
     try {
       console.log("Proses: Mendaftarkan sesi Yolly AI baru...");
-      const sessionData = await this._performRegistration();
+      const sessionData = await this._performReg();
       const sessionToSave = JSON.stringify(sessionData);
       const sessionTitle = `yollyai-session-${this._random()}`;
       const newKey = await this.wudysoft.createPaste(sessionTitle, sessionToSave);
@@ -399,7 +413,7 @@ class YollyAIAPI {
       throw error;
     }
   }
-  async _ensureValidSession({ key }) {
+  async _ensureValidSess({ key }) {
     let sessionData;
     let currentKey = key;
     if (key) {
@@ -428,7 +442,7 @@ class YollyAIAPI {
   }
   async lyrics({ key, prompt }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Membuat lirik dengan prompt: ${prompt}`);
@@ -456,12 +470,12 @@ class YollyAIAPI {
     activeTab = "image",
   }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Membuat gambar dengan model ${model}...`);
       const processedReferenceImages =
-        referenceImages.length > 0 ? await this._processImageInputForImage(referenceImages) : [];
+        referenceImages.length > 0 ? await this._procImgInputForImg(referenceImages) : [];
       const payload = {
         model: model,
         prompt: prompt,
@@ -505,11 +519,11 @@ class YollyAIAPI {
     cfgScale = 0.5,
   }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Membuat video dengan model ${model}...`);
-      const processedImages = images.length > 0 ? await this._processImageInputForVideo(images) : [];
+      const processedImages = images.length > 0 ? await this._procImgInputForVid(images) : [];
       const payload = {
         model: model,
         prompt: prompt,
@@ -546,7 +560,7 @@ class YollyAIAPI {
   }
   async music({ key, prompt, customMode = false, instrumental = false, model = "V5", style = "", title = "" }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Membuat musik dengan model ${model}...`);
@@ -578,7 +592,7 @@ class YollyAIAPI {
   }
   async status({ key, taskId, type = "video" }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Mengecek status untuk taskId ${taskId} (type: ${type})...`);
@@ -616,8 +630,12 @@ class YollyAIAPI {
       console.log("Proses: Mengambil daftar semua kunci sesi Yolly AI...");
       const allPastes = await this.wudysoft.listPastes();
       return allPastes
-        .filter((paste) => paste.title && paste.title.startsWith("yollyai-session-"))
-        .map((paste) => paste.key);
+        .filter(function (paste) {
+          return paste.title && paste.title.startsWith("yollyai-session-");
+        })
+        .map(function (paste) {
+          return paste.key;
+        });
     } catch (error) {
       console.error("Gagal mengambil daftar kunci:", error.message);
       throw error;

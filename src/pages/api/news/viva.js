@@ -9,7 +9,7 @@ class VivaNews {
       const { data } = await axios.get(this.baseURL);
       const $ = cheerio.load(data);
       const hasil = [];
-      $(".article-list-row").each((i, el) => {
+      $(".article-list-row").each(function (i, el) {
         if (hasil.length >= limit) return false;
         const link = $(el).find("a.article-list-thumb-link").attr("href");
         const thumb = $(el).find("a.article-list-thumb-link img").attr("src") || "";
@@ -29,9 +29,13 @@ class VivaNews {
           });
         }
       });
-      const detailPromises = hasil.map((item) => this.getDetail(item.url));
+      const detailPromises = hasil.map(
+        function (item) {
+          return this.getDetail(item.url);
+        }.bind(this)
+      );
       const details = await Promise.all(detailPromises);
-      details.forEach((detail, index) => {
+      details.forEach(function (detail, index) {
         hasil[index].detail = detail;
       });
       return hasil;
@@ -51,7 +55,7 @@ class VivaNews {
       const image = $("meta[property='og:image']").attr("content") || "";
       const publishedAt = $(".date").text().trim() || "";
       const content = [];
-      $(".main-content-detail p").each((i, el) => {
+      $(".main-content-detail p").each(function (i, el) {
         const text = $(el).text().trim();
         if (text && !text.includes("Baca Juga")) content.push(text);
       });

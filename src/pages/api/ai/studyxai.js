@@ -8,7 +8,7 @@ class StudyXAI {
       "User-Agent": fakeUserAgent(),
     };
   }
-  generateRandomHeader() {
+  genRndHdr() {
     return crypto.randomBytes(4).join(".");
   }
   async getShortId(paramsText = "Hai", questionContent = "Hai", modelType = 14, type = 0, sourceType = 3) {
@@ -24,7 +24,7 @@ class StudyXAI {
     };
     const headers = {
       ...this.headers,
-      "X-Forwarded-For": this.generateRandomHeader(),
+      "X-Forwarded-For": this.genRndHdr(),
       Referer: "https://studyxai.vercel.app/",
     };
     try {
@@ -79,7 +79,7 @@ class StudyXAI {
     };
     const headers = {
       ...this.headers,
-      "X-Forwarded-For": this.generateRandomHeader(),
+      "X-Forwarded-For": this.genRndHdr(),
       Referer: "https://studyxai.vercel.app/",
     };
     try {
@@ -104,7 +104,7 @@ class StudyXAI {
     };
     const headers = {
       ...this.headers,
-      "X-Forwarded-For": this.generateRandomHeader(),
+      "X-Forwarded-For": this.genRndHdr(),
       Referer: "https://studyxai.vercel.app/",
     };
     try {

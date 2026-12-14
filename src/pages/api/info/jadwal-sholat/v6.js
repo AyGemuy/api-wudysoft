@@ -43,11 +43,15 @@ class PrayerTimeScraper {
       const data = response.data;
       if (data.error === "0" && data.data) {
         console.log(`✅ Ditemukan ${data.data.length} kota.`);
-        return data.data.map((item) => ({
-          id: item.id,
-          name: item.lokasi.replace(/KAB\. |KOTA | Regency| City/gi, "").trim(),
-          normalizedName: this.toSnakeCase(item.lokasi.replace(/KAB\. |KOTA | Regency| City/gi, "").trim()),
-        }));
+        return data.data.map(
+          function (item) {
+            return {
+              id: item.id,
+              name: item.lokasi.replace(/KAB\. |KOTA | Regency| City/gi, "").trim(),
+              normalizedName: this.toSnakeCase(item.lokasi.replace(/KAB\. |KOTA | Regency| City/gi, "").trim()),
+            };
+          }.bind(this)
+        );
       } else {
         console.error("❌ Gagal mendapatkan daftar kota:", data.message || "Unknown error");
         return [];
@@ -71,8 +75,12 @@ class PrayerTimeScraper {
       });
       const data = response.data;
       if (data.error === "0" && data.data) {
-        const city = data.data.find((item) =>
-          this.toSnakeCase(item.lokasi.replace(/KAB\. |KOTA | Regency| City/gi, "").trim()).includes(normalizedCityName)
+        const city = data.data.find(
+          function (item) {
+            return this.toSnakeCase(item.lokasi.replace(/KAB\. |KOTA | Regency| City/gi, "").trim()).includes(
+              normalizedCityName
+            );
+          }.bind(this)
         );
         if (city) {
           console.log(`✅ ID kota ditemukan: ${city.id} (${city.lokasi})`);
@@ -177,7 +185,7 @@ class PrayerTimeScraper {
       return null;
     }
   }
-  calculateNextPrayer(prayerTimes, currentTime, requestedDate) {
+  calcNextPrayer(prayerTimes, currentTime, requestedDate) {
     const now = new Date(currentTime);
     const dateParts = requestedDate.split("-");
     const targetDate = new Date(Date.UTC(dateParts[0], dateParts[1] - 1, dateParts[2], 0, 0, 0));
@@ -258,7 +266,7 @@ class PrayerTimeScraper {
     }
     return nextPrayer;
   }
-  validateAndFormatDate(date) {
+  chkAndFmtDate(date) {
     let targetDate;
     if (date && date.trim()) {
       const parsedDate = new Date(date);
@@ -303,7 +311,7 @@ class PrayerTimeScraper {
           suggestion: "Pilih kota dari daftar berikut atau periksa ejaan kota.",
         };
       }
-      const targetDate = this.validateAndFormatDate(date);
+      const targetDate = this.chkAndFmtDate(date);
       const now = new Date()
         .toLocaleString("en-US", {
           timeZone: "Asia/Jakarta",
@@ -340,7 +348,7 @@ class PrayerTimeScraper {
         };
       }
       const hijriDate = await this.getHijriDate();
-      const nextPrayer = this.calculateNextPrayer(prayerData.prayerTimes, now, targetDate);
+      const nextPrayer = this.calcNextPrayer(prayerData.prayerTimes, now, targetDate);
       return {
         success: true,
         location: {
@@ -395,7 +403,9 @@ class PrayerTimeScraper {
     };
   }
   delay(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
 }
 export default {

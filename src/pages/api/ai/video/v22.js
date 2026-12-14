@@ -5,7 +5,7 @@ import { CookieJar } from "tough-cookie";
 import FormData from "form-data";
 import SpoofHead from "@/lib/spoof-head";
 import * as cfg from "@/config/api";
-import { delay } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 const TEMP_MAIL_API = `https://${cfg.DOMAIN_URL}/api/mails/v13`;
 const BASE_URL = "https://nanobanana.org";
 
@@ -51,7 +51,9 @@ class NanoBananaSora2 {
     if (cookies.length === 0) {
       console.log("Tidak ada cookie yang tersimpan.");
     } else {
-      cookies.forEach((cookie) => console.log(cookie.toString()));
+      cookies.forEach(function (cookie) {
+        return console.log(cookie.toString());
+      });
     }
     console.log(`-------------------------------------------`);
   }
@@ -81,7 +83,7 @@ class NanoBananaSora2 {
           break;
         }
         process.stdout.write(`...`);
-        await delay(3e3);
+        await sleep(3e3);
       }
       if (!otp) throw new Error("Gagal mendapatkan OTP.");
       const params = new URLSearchParams({
@@ -100,7 +102,7 @@ class NanoBananaSora2 {
       console.log("✅ Verifikasi OTP berhasil.");
       await this._logCookies("Setelah Verifikasi OTP");
       await this._checkSession();
-      await this._triggerCreditAllocation();
+      await this._triggerCreditAlloc();
       await this._waitForCredits();
       await this._userInfo();
       this.isInitialized = true;
@@ -117,7 +119,7 @@ class NanoBananaSora2 {
     if (!res.data?.user) throw new Error("Sesi tidak aktif.");
     console.log("✅ Sesi aktif.");
   }
-  async _triggerCreditAllocation() {
+  async _triggerCreditAlloc() {
     console.log("⏳ Mengunjungi halaman Sora2 untuk alokasi kredit...");
     await this.client.get(`${BASE_URL}/sora2`, {
       headers: {
@@ -145,7 +147,7 @@ class NanoBananaSora2 {
         return;
       }
       process.stdout.write(`...`);
-      await delay(3e3);
+      await sleep(3e3);
     }
     throw new Error(
       "Gagal mendapatkan kredit setelah waktu yang lama. Akun baru mungkin tidak lagi mendapatkan kredit gratis."

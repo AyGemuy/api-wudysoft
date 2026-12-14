@@ -36,7 +36,7 @@ class Downloader {
       const taken_at = timeElement.attr("datetime");
       const short_code = url.split("/").filter(Boolean).pop();
       let fullCaption = "";
-      postContainer.find('div[class*="x1a6qonq"] > span').each((i, elem) => {
+      postContainer.find('div[class*="x1a6qonq"] > span').each(function (i, elem) {
         fullCaption += $(elem).text() + " ";
       });
       const attachments = [];
@@ -50,9 +50,14 @@ class Downloader {
         });
       }
       if (attachments.length === 0) {
-        $('div[class*="x1xmf6yo"] img').each((i, elem) => {
+        $('div[class*="x1xmf6yo"] img').each(function (i, elem) {
           const imgSrc = $(elem).attr("src");
-          if (imgSrc && !attachments.some((att) => att.url === imgSrc)) {
+          if (
+            imgSrc &&
+            !attachments.some(function (att) {
+              return att.url === imgSrc;
+            })
+          ) {
             attachments.push({
               type: "Photo",
               url: imgSrc,

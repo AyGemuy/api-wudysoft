@@ -86,7 +86,9 @@ export default {
           return res.status(200).json(data);
         case "check":
           const requiredParams = ["origin_id", "destination_id"];
-          const missingParams = requiredParams.filter((param) => !params[param]);
+          const missingParams = requiredParams.filter(function (param) {
+            return !params[param];
+          });
           if (missingParams.length) {
             return res.status(400).json({
               error: `Silakan masukkan ${missingParams.join(", ")}.`,

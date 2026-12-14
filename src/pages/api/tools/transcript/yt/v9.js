@@ -1,6 +1,6 @@
 import CryptoJS from "crypto-js";
 import https from "https";
-import { delay } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 class EaseusGen {
   constructor(timeoutMs = 6e4) {
@@ -18,8 +18,16 @@ class EaseusGen {
     const l = s + 3600;
     const f = `${s};${l}`;
     const keys = Array.from(paramsMap.keys()).sort();
-    const o = keys.map((k) => encodeURIComponent(k)).join(";");
-    const g = keys.map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(paramsMap.get(k))}`).join("&");
+    const o = keys
+      .map(function (k) {
+        return encodeURIComponent(k);
+      })
+      .join(";");
+    const g = keys
+      .map(function (k) {
+        return `${encodeURIComponent(k)}=${encodeURIComponent(paramsMap.get(k))}`;
+      })
+      .join("&");
     const y = CryptoJS.HmacSHA1(f, this.SECRET).toString(CryptoJS.enc.Hex);
     const v = method.toLowerCase();
     let path;
@@ -76,7 +84,9 @@ class EaseusGen {
     console.log(`\n[REQ] ${method.toUpperCase()} ${endpoint}`);
     console.log(
       `[PARAMS] ${Array.from(paramsMap.entries())
-        .map(([k, v]) => `${k}=${v}`)
+        .map(function ([k, v]) {
+          return `${k}=${v}`;
+        })
         .join(", ")}`
     );
     const res = await fetch(fullUrl, {
@@ -122,7 +132,7 @@ class EaseusGen {
       }
       if (i < max) {
         console.log(`[POLL] Waiting ${intv}ms...`);
-        await delay(intv);
+        await sleep(intv);
       }
     }
     throw new Error("Polling timeout");
@@ -191,7 +201,7 @@ class EaseusGen {
     const gen = await this._req("/generateTranscript", genParams);
     console.log("[STEP 2] Response:", JSON.stringify(gen, null, 2));
     console.log("[STEP 2] Waiting for summary processing...");
-    await delay(3e3);
+    await sleep(3e3);
     console.log("\n[STEP 3] Get summary project detail...");
     const detailParams = new Map([["summary_project_id", projectId.toString()]]);
     const result = await this._req("/getSummaryProjectDetail", detailParams);

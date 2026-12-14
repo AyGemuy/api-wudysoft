@@ -56,31 +56,33 @@ class AxiosClient {
   }
   setupInterceptors() {
     this.client.interceptors.request.use(
-      (config) => {
+      function (config) {
         this.log(`🚀 Request: ${config.method?.toUpperCase()} ${config.url}`);
         return config;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         this.log("❌ Request Error:", error.message);
         return Promise.reject(error);
-      }
+      }.bind(this)
     );
     this.client.interceptors.response.use(
-      (response) => {
+      function (response) {
         this.log(`✅ Response: ${response.status} ${response.config.url}`);
         this.extractCsrfToken(response);
         return response;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         this.log(`❌ Response Error: ${error.response?.status || "Network"} ${error.config?.url}`);
         return Promise.reject(error);
-      }
+      }.bind(this)
     );
   }
   extractCsrfToken(response) {
     try {
       const cookies = this.cookieJar.getCookiesSync("https://sisif.ai");
-      const csrfCookie = cookies.find((cookie) => cookie.key === "csrftoken" || cookie.key === "csrfmiddlewaretoken");
+      const csrfCookie = cookies.find(function (cookie) {
+        return cookie.key === "csrftoken" || cookie.key === "csrfmiddlewaretoken";
+      });
       if (csrfCookie) {
         this.csrfToken = csrfCookie.value;
         this.log("🔐 CSRF Token extracted:", this.csrfToken);
@@ -96,19 +98,19 @@ class AxiosClient {
       this.log("⚠️  Error extracting CSRF token:", error.message);
     }
   }
-  generateRandomEmail() {
-    const uuid = () => {
+  genRndEmail() {
+    function uuid() {
       return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
         const r = (Math.random() * 16) | 0;
         const v = c === "x" ? r : (r & 3) | 8;
         return v.toString(16);
       });
-    };
+    }
     const email = `${uuid()}@emailhook.site`;
     this.log("📧 Generated email:", email);
     return email;
   }
-  generateRandomPassword() {
+  genRndPwd() {
     const length = 10;
     const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     let password = "";
@@ -118,11 +120,11 @@ class AxiosClient {
     this.log("🔑 Generated password length:", password.length);
     return password;
   }
-  parseLibraryResponse(html) {
+  prsLibResp(html) {
     this.log("📝 Parsing library response...");
     const $ = cheerio.load(html);
     const videos = [];
-    $(".grid > div").each((index, element) => {
+    $(".grid > div").each(function (index, element) {
       const $video = $(element);
       const video = {};
       const statusElement = $video.find(".bg-yellow-100, .bg-black");
@@ -157,19 +159,25 @@ class AxiosClient {
     this.log(`📊 Parsed ${videos.length} videos`);
     return videos;
   }
-  async getCookiesAsString() {
+  async getCksAsStr() {
     try {
       const cookies = this.cookieJar.getCookiesSync("https://sisif.ai");
-      return cookies.map((cookie) => `${cookie.key}=${cookie.value}`).join("; ");
+      return cookies
+        .map(function (cookie) {
+          return `${cookie.key}=${cookie.value}`;
+        })
+        .join("; ");
     } catch (error) {
       this.log("⚠️  Error getting cookies:", error.message);
       return "";
     }
   }
-  async setCookiesFromString(cookieString) {
+  async setCksFromStr(cookieString) {
     try {
       if (cookieString) {
-        const cookies = cookieString.split(";").map((c) => c.trim());
+        const cookies = cookieString.split(";").map(function (c) {
+          return c.trim();
+        });
         for (const cookie of cookies) {
           await this.cookieJar.setCookie(cookie, "https://sisif.ai");
         }
@@ -188,8 +196,8 @@ class AxiosClient {
       this.log("🔄 Step 1: Getting signup page...");
       await this.client.get("/accounts/signup/");
       this.log("🔄 Step 2: Creating account...");
-      const email = this.generateRandomEmail();
-      const password = this.generateRandomPassword();
+      const email = this.genRndEmail();
+      const password = this.genRndPwd();
       const signupData = new URLSearchParams();
       signupData.append("csrfmiddlewaretoken", this.csrfToken);
       signupData.append("email", email);
@@ -221,8 +229,8 @@ class AxiosClient {
       });
       this.log("🔄 Step 6: Checking video creation result...");
       const libraryResponse = await this.client.get("/app/library/");
-      const videos = this.parseLibraryResponse(libraryResponse.data);
-      const cookieString = await this.getCookiesAsString();
+      const videos = this.prsLibResp(libraryResponse.data);
+      const cookieString = await this.getCksAsStr();
       const result = {
         status: libraryResponse.status,
         cookies: cookieString,
@@ -240,7 +248,7 @@ class AxiosClient {
       };
     } catch (error) {
       this.log("❌ Error in create method:", error.message);
-      const cookieString = await this.getCookiesAsString();
+      const cookieString = await this.getCksAsStr();
       throw {
         status: error.response?.status,
         message: error.message,
@@ -263,12 +271,12 @@ class AxiosClient {
       }
       if (cookies) {
         this.log("🍪 Setting cookies from parameter...");
-        await this.setCookiesFromString(cookies);
+        await this.setCksFromStr(cookies);
       }
       this.log("🔄 Fetching library page...");
       const response = await this.client.get("/app/library/");
-      const videos = this.parseLibraryResponse(response.data);
-      const cookieString = await this.getCookiesAsString();
+      const videos = this.prsLibResp(response.data);
+      const cookieString = await this.getCksAsStr();
       const result = {
         status: response.status,
         cookies: cookieString,
@@ -281,7 +289,7 @@ class AxiosClient {
       return result;
     } catch (error) {
       this.log("❌ Error in status method:", error.message);
-      const cookieString = await this.getCookiesAsString();
+      const cookieString = await this.getCksAsStr();
       throw {
         status: error.response?.status,
         message: error.message,

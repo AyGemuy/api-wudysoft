@@ -38,8 +38,10 @@ export default {
       const rawData = response.data;
       const messages = rawData
         .split("\n")
-        .filter((chunk) => chunk.trim().length > 0)
-        .map((chunk) => {
+        .filter(function (chunk) {
+          return chunk.trim().length > 0;
+        })
+        .map(function (chunk) {
           try {
             const parsed = JSON.parse(chunk);
             return parsed.data?.message || "";
@@ -47,7 +49,9 @@ export default {
             return "";
           }
         })
-        .filter((msg) => msg);
+        .filter(function (msg) {
+          return msg;
+        });
       return res.status(200).json({
         result: messages.join(""),
       });

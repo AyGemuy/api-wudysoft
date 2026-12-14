@@ -173,7 +173,9 @@ class VidGuru {
           throw new Error(result.message || "Task failed");
         }
         this.log(`Progress: ${task?.progress || 0}% - Waiting ${delay}ms`);
-        await new Promise((resolve) => setTimeout(resolve, delay));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, delay);
+        });
       } catch (error) {
         this.log("Poll error:", error.message);
         throw error;

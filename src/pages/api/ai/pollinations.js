@@ -228,12 +228,12 @@ class PolliNations {
       } else {
         return this.err("Media must be Buffer, base64, or URL.");
       }
-      return await this.uploadToFreeImage(buf);
+      return await this.uplToFreeImg(buf);
     } catch (error) {
       return this.err(`ResolveMedia Error: ${error.message}`);
     }
   }
-  async uploadToFreeImage(buffer) {
+  async uplToFreeImg(buffer) {
     console.log(`[FreeImage] Uploading (${buffer.length} bytes)...`);
     try {
       const key = this.nextFreeImageKey();

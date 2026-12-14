@@ -13,7 +13,7 @@ class SynkScraper {
       const { data } = await axios.get(url);
       const $ = cheerio.load(data);
       const results = [];
-      $(".search-results .package").each((_, element) => {
+      $(".search-results .package").each(function (_, element) {
         const packageName = $(element).find("h3").text().trim();
         const packageLink = $(element).find("a").attr("href");
         const rawVersionText = $(element).find(".package-history").text().trim();
@@ -67,7 +67,7 @@ class SynkScraper {
       };
       const allVersionsLink = $(".all-versions").attr("href");
       const versionData = [];
-      $(".vue--security-severity-table tr").each((_, element) => {
+      $(".vue--security-severity-table tr").each(function (_, element) {
         const version = $(element).find("td a").first().text().trim();
         const vulnerabilities = $(element).find("td").eq(4).find(".vue--severity__count span").text().trim();
         const licenseRisk = $(element).find("td").eq(5).find(".vue--severity__count span").text().trim();
@@ -78,7 +78,7 @@ class SynkScraper {
           medium: 0,
           low: 0,
         };
-        severityCounts.each((_, li) => {
+        severityCounts.each(function (_, li) {
           const severityLabel = $(li).find("abbr").attr("title");
           const count = $(li).find(".vue--severity__count span").text().trim();
           if (severityLabel.includes("Critical")) severityData.critical = count;

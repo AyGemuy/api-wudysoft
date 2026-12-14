@@ -42,12 +42,12 @@ class OneHitSniffer {
         headers: this.headers,
         responseType: "text",
       });
-      return this.extractPageSource(response.data);
+      return this.extractPageSrc(response.data);
     } catch (error) {
       return error.response?.data || error.message;
     }
   }
-  extractPageSource(html) {
+  extractPageSrc(html) {
     const $ = cheerio.load(html);
     return $("xmp").html() || html;
   }

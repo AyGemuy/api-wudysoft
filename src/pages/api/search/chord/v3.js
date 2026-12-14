@@ -21,10 +21,12 @@ class ChordIndonesia {
   _handle(response) {
     const setCookie = response.headers["set-cookie"];
     if (setCookie) {
-      setCookie.forEach((cookie) => {
-        const parts = cookie.split(";")[0];
-        this.cookie.push(parts);
-      });
+      setCookie.forEach(
+        function (cookie) {
+          const parts = cookie.split(";")[0];
+          this.cookie.push(parts);
+        }.bind(this)
+      );
     }
   }
   _cookie() {
@@ -106,13 +108,15 @@ class ChordIndonesia {
         throw new Error("Failed to parse JSON response from Google");
       }
       const items = json_data.results || [];
-      const results = items.map((item) => ({
-        title: item.titleNoFormatting || item.title?.text || "No Title",
-        url: item.unescapedUrl || item.url || "",
-        snippet: item.contentNoFormatting || item.content || "",
-        thumbnail_url: item.richSnippet?.cseImage?.[0]?.src || item.richSnippet?.metatags?.ogImage || null,
-        published_time: item.richSnippet?.metatags?.articlePublishedTime || null,
-      }));
+      const results = items.map(function (item) {
+        return {
+          title: item.titleNoFormatting || item.title?.text || "No Title",
+          url: item.unescapedUrl || item.url || "",
+          snippet: item.contentNoFormatting || item.content || "",
+          thumbnail_url: item.richSnippet?.cseImage?.[0]?.src || item.richSnippet?.metatags?.ogImage || null,
+          published_time: item.richSnippet?.metatags?.articlePublishedTime || null,
+        };
+      });
       console.log(`[LOG] ✅ Found ${results.length} results`);
       return {
         status: true,
@@ -146,9 +150,13 @@ class ChordIndonesia {
       const $ = cheerio.load(response.data);
       const title = $("h1.entry-title").text()?.trim() || "No Title";
       const breadcrumbs = $(".breadcrumb .breadcrumb-item")
-        .map((i, el) => $(el).text().trim())
+        .map(function (i, el) {
+          return $(el).text().trim();
+        })
         .get()
-        .filter((text) => text);
+        .filter(function (text) {
+          return text;
+        });
       const artist = breadcrumbs[1] || "Unknown";
       let published_date = null;
       published_date = $(".entry-date").first().text()?.trim();
@@ -178,14 +186,14 @@ class ChordIndonesia {
         yt_el.attr("data-lazy-src") ||
         (yt_id ? `https://img.youtube.com/vi/${yt_id}/maxresdefault.jpg` : null);
       const chords_used = [];
-      $(".tampil-chord-diagram .nama-chord > div:first-child").each((i, el) => {
+      $(".tampil-chord-diagram .nama-chord > div:first-child").each(function (i, el) {
         const chord_name = $(el).text()?.trim();
         if (chord_name && !chords_used.includes(chord_name)) {
           chords_used.push(chord_name);
         }
       });
       if (chords_used.length === 0) {
-        $("span.showTip[data-chord]").each((i, el) => {
+        $("span.showTip[data-chord]").each(function (i, el) {
           const chord_name = $(el).attr("data-chord")?.trim();
           if (chord_name && !chords_used.includes(chord_name)) {
             chords_used.push(chord_name);
@@ -193,9 +201,11 @@ class ChordIndonesia {
         });
       }
       if (chords_used.length === 0) {
-        $("span.showTip").each((i, el) => {
+        $("span.showTip").each(function (i, el) {
           const classes = $(el).attr("class")?.split(" ") || [];
-          const chordClass = classes.find((cls) => cls !== "showTip" && /^[A-G]/.test(cls));
+          const chordClass = classes.find(function (cls) {
+            return cls !== "showTip" && /^[A-G]/.test(cls);
+          });
           if (chordClass && !chords_used.includes(chordClass)) {
             chords_used.push(chordClass);
           }
@@ -206,15 +216,17 @@ class ChordIndonesia {
         const chordPattern = /\b([A-G](?:#|b)?(?:m|maj|min|aug|dim|sus)?[0-9]?(?:\/[A-G](?:#|b)?)?)\b/g;
         const matches = chordBodyText.match(chordPattern) || [];
         const falsePositives = ["Intro", "Chorus", "Outro", "Verse", "Bridge", "Capo", "Interlude"];
-        const validChords = matches.filter((chord) => /^[A-G]/.test(chord) && !falsePositives.includes(chord));
-        validChords.forEach((chord) => {
+        const validChords = matches.filter(function (chord) {
+          return /^[A-G]/.test(chord) && !falsePositives.includes(chord);
+        });
+        validChords.forEach(function (chord) {
           if (!chords_used.includes(chord)) {
             chords_used.push(chord);
           }
         });
       }
       const related_songs = [];
-      $(".widget_srp_widget .widget_links li a, .widget_links li a").each((i, el) => {
+      $(".widget_srp_widget .widget_links li a, .widget_links li a").each(function (i, el) {
         const title = $(el).text()?.trim();
         const url = $(el).attr("href");
         if (title && url) {
@@ -225,7 +237,7 @@ class ChordIndonesia {
         }
       });
       if (related_songs.length === 0) {
-        $(".related li a, .yarpp-related li a, .related-posts a").each((i, el) => {
+        $(".related li a, .yarpp-related li a, .related-posts a").each(function (i, el) {
           const title = $(el).text()?.trim();
           const url = $(el).attr("href");
           if (title && url) {
@@ -262,7 +274,9 @@ class ChordIndonesia {
         '[class*="ad-"]',
         '[id*="ad-"]',
       ];
-      junk_selectors.forEach((sel) => content_area.find(sel).remove());
+      junk_selectors.forEach(function (sel) {
+        return content_area.find(sel).remove();
+      });
       let chord_body = "";
       const preElement = content_area.find("pre");
       if (preElement.length > 0) {

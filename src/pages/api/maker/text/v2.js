@@ -76,13 +76,15 @@ class TextEffectGenerator {
         baseUrl = "https://textpro.me";
         const $ = cheerio.load(body);
         items = $(".row .col-md-4")
-          .map((_, el) => {
-            let href = $(el).find(".div-effect a").attr("href") || "";
-            return {
-              link: this.cleanUrl(href, baseUrl),
-              title: $(el).find(".title-effect-home").text().trim() || "Untitled",
-            };
-          })
+          .map(
+            function (_, el) {
+              let href = $(el).find(".div-effect a").attr("href") || "";
+              return {
+                link: this.cleanUrl(href, baseUrl),
+                title: $(el).find(".title-effect-home").text().trim() || "Untitled",
+              };
+            }.bind(this)
+          )
           .get();
         if (items.length === 0) {
           const jsonResponse = await axios.get(this.urlMap.textproJson, {
@@ -90,10 +92,12 @@ class TextEffectGenerator {
             timeout: 1e4,
           });
           const jsonBody = jsonResponse.data;
-          items = jsonBody.map((item) => ({
-            title: (item.title || "Untitled").trim(),
-            link: (item.url || "").trim(),
-          }));
+          items = jsonBody.map(function (item) {
+            return {
+              title: (item.title || "Untitled").trim(),
+              link: (item.url || "").trim(),
+            };
+          });
         }
       } else {
         const $ = cheerio.load(body);
@@ -101,30 +105,36 @@ class TextEffectGenerator {
           case "ephoto":
             baseUrl = "https://en.ephoto360.com";
             items = $(".row .col-md-4")
-              .map((_, el) => {
-                let href = $(el).find(".div-effect a").attr("href") || "";
-                return {
-                  link: this.cleanUrl(href, baseUrl),
-                  title: $(el).find(".title-effect-home").text().trim() || "Untitled",
-                };
-              })
+              .map(
+                function (_, el) {
+                  let href = $(el).find(".div-effect a").attr("href") || "";
+                  return {
+                    link: this.cleanUrl(href, baseUrl),
+                    title: $(el).find(".title-effect-home").text().trim() || "Untitled",
+                  };
+                }.bind(this)
+              )
               .get();
             break;
           case "photooxy":
             baseUrl = "https://photooxy.com";
             items = $(".row.col-sm-12")
-              .map((_, el) => {
-                let href = $(el).find(".title-effect-home a").attr("href") || "";
-                return {
-                  link: this.cleanUrl(href, baseUrl),
-                  title: $(el).find(".title-effect-home a").text().trim() || "Untitled",
-                };
-              })
+              .map(
+                function (_, el) {
+                  let href = $(el).find(".title-effect-home a").attr("href") || "";
+                  return {
+                    link: this.cleanUrl(href, baseUrl),
+                    title: $(el).find(".title-effect-home a").text().trim() || "Untitled",
+                  };
+                }.bind(this)
+              )
               .get();
             break;
         }
       }
-      return [...new Set(items.map(JSON.stringify))].map(JSON.parse).filter((item) => item.link && item.title);
+      return [...new Set(items.map(JSON.stringify))].map(JSON.parse).filter(function (item) {
+        return item.link && item.title;
+      });
     } catch (error) {
       console.error("Error fetching data:", error.message);
       throw new Error(`Failed to fetch data: ${error.message}`);
@@ -142,7 +152,13 @@ class TextEffectGenerator {
       }
       textArray = [text.trim()];
     } else if (Array.isArray(text)) {
-      textArray = text.map((t) => t.trim()).filter((t) => t);
+      textArray = text
+        .map(function (t) {
+          return t.trim();
+        })
+        .filter(function (t) {
+          return t;
+        });
       if (textArray.length === 0) {
         throw new Error("Text array cannot be empty or contain only empty strings");
       }
@@ -166,7 +182,7 @@ class TextEffectGenerator {
       const token = $("#token").val() || "";
       const submit = $("#submit").val() || "Create";
       const types = [];
-      $('input[name="radio0[radio]"]').each((i, elem) => {
+      $('input[name="radio0[radio]"]').each(function (i, elem) {
         types.push($(elem).attr("value") || "");
       });
       if (!server || !token) {
@@ -286,11 +302,23 @@ export default {
             if (typeof params.text === "string" && params.text.trim()) {
               textInput = [params.text.trim()];
             } else if (Array.isArray(params.text)) {
-              textInput = params.text.map((t) => t.trim()).filter((t) => t);
+              textInput = params.text
+                .map(function (t) {
+                  return t.trim();
+                })
+                .filter(function (t) {
+                  return t;
+                });
             }
           }
-          const textEntries = Object.fromEntries(Object.entries(params).filter(([k]) => k.startsWith("text")));
-          const textFromEntries = Object.values(textEntries).filter((t) => typeof t === "string" && t.trim());
+          const textEntries = Object.fromEntries(
+            Object.entries(params).filter(function ([k]) {
+              return k.startsWith("text");
+            })
+          );
+          const textFromEntries = Object.values(textEntries).filter(function (t) {
+            return typeof t === "string" && t.trim();
+          });
           textInput = textFromEntries.length > 0 ? textFromEntries : textInput;
           if (textInput.length === 0) {
             return res.status(400).json({

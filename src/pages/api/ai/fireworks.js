@@ -58,7 +58,9 @@ class Fireworks {
     const url = `${this.base}/${model}/get_result`;
     for (let i = 1; i <= 30; i++) {
       try {
-        await new Promise((r) => setTimeout(r, 2e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 2e3);
+        });
         const { data } = await axios.post(
           url,
           {
@@ -105,36 +107,40 @@ class Fireworks {
         ...options,
       };
       if (!isI2I) {
-        return await this._rk(async (key) => {
-          console.log("  [Req] Sending T2I Request...");
-          const response = await axios.post(`${this.base}/${selectedModel}/text_to_image`, payload, {
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${key}`,
-              Accept: "image/jpeg",
-            },
-            responseType: "arraybuffer",
-          });
-          console.log(`  [Res] Received ${response.data.length} bytes`);
-          console.log("[Fireworks] === Success ===\n");
-          return {
-            buffer: Buffer.from(response.data),
-            contentType: response.headers["content-type"] || "image/jpeg",
-          };
-        });
+        return await this._rk(
+          async function (key) {
+            console.log("  [Req] Sending T2I Request...");
+            const response = await axios.post(`${this.base}/${selectedModel}/text_to_image`, payload, {
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${key}`,
+                Accept: "image/jpeg",
+              },
+              responseType: "arraybuffer",
+            });
+            console.log(`  [Res] Received ${response.data.length} bytes`);
+            console.log("[Fireworks] === Success ===\n");
+            return {
+              buffer: Buffer.from(response.data),
+              contentType: response.headers["content-type"] || "image/jpeg",
+            };
+          }.bind(this)
+        );
       } else {
         let activeKey;
-        const initData = await this._rk(async (key) => {
-          console.log("  [Req] Sending I2I Request (Async)...");
-          activeKey = key;
-          const { data } = await axios.post(`${this.base}/${selectedModel}`, payload, {
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${key}`,
-            },
-          });
-          return data;
-        });
+        const initData = await this._rk(
+          async function (key) {
+            console.log("  [Req] Sending I2I Request (Async)...");
+            activeKey = key;
+            const { data } = await axios.post(`${this.base}/${selectedModel}`, payload, {
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${key}`,
+              },
+            });
+            return data;
+          }.bind(this)
+        );
         const taskId = initData.id || initData.request_id;
         console.log(`  [Req] Task ID Created: ${taskId}`);
         const resultJson = await this._rp(selectedModel, taskId, activeKey);

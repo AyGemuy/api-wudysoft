@@ -5,8 +5,8 @@ import { randomBytes, createHash } from "crypto";
 import FormData from "form-data";
 import * as cf from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
-import { sleep } from "@/utils/time";
-import { base64URLEncode } from "@/utils/hash";
+import { sleep } from "@/utils/helper/timer";
+import { b64url } from "@/utils/helper/hash";
 
 function sha256(buffer) {
   return createHash("sha256").update(buffer).digest();
@@ -200,8 +200,8 @@ class KaravideoAPI {
     this.wudysoft = new WudysoftAPI();
   }
   _generatePKCE() {
-    const verifier = base64URLEncode(randomBytes(32));
-    const challenge = base64URLEncode(sha256(verifier));
+    const verifier = b64url(randomBytes(32));
+    const challenge = b64url(sha256(verifier));
     return {
       verifier: verifier,
       challenge: challenge,
@@ -231,7 +231,7 @@ class KaravideoAPI {
       throw new Error(`Gagal memuat sesi: ${e.message}`);
     }
   }
-  async _performRegistration() {
+  async _performReg() {
     console.log("\n====== MEMULAI PROSES REGISTRASI KARAVIDEO ======");
     const email = await this.wudysoft.createEmail();
     if (!email) throw new Error("Gagal membuat email sementara.");
@@ -282,7 +282,9 @@ class KaravideoAPI {
     });
     console.log("\n====== EKSTRAKSI TOKEN ======");
     const karavideoCookies = await this.cookieJar.getCookies("https://karavideo.ai");
-    const authCookie = karavideoCookies.find((cookie) => cookie.key === "sb-api-auth-token");
+    const authCookie = karavideoCookies.find(function (cookie) {
+      return cookie.key === "sb-api-auth-token";
+    });
     if (!authCookie?.value) {
       throw new Error("Gagal mengekstrak cookie auth-token.");
     }
@@ -312,7 +314,7 @@ class KaravideoAPI {
       throw new Error("Gagal mem-parse cookie auth-token.");
     }
   }
-  async _ensureValidSession({ key }) {
+  async _ensureValidSess({ key }) {
     let sessionData;
     let currentKey = key;
     if (key) {
@@ -346,7 +348,7 @@ class KaravideoAPI {
   async register() {
     try {
       console.log("Proses: Mendaftarkan sesi baru...");
-      const sessionData = await this._performRegistration();
+      const sessionData = await this._performReg();
       const sessionToSave = JSON.stringify({
         access_token: sessionData.access_token,
         token_type: sessionData.token_type,
@@ -445,7 +447,7 @@ class KaravideoAPI {
     loop = false,
   }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Membuat video dari teks dengan model ${model}...`);
@@ -488,7 +490,7 @@ class KaravideoAPI {
     is_published = true,
   }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Membuat video dari gambar dengan model ${model}...`);
@@ -541,7 +543,7 @@ class KaravideoAPI {
     is_published = true,
   }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Membuat video dari template ${template}...`);
@@ -583,7 +585,7 @@ class KaravideoAPI {
   }
   async status({ key, task_id }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Mengecek status untuk task_id ${task_id}...`);
@@ -603,7 +605,7 @@ class KaravideoAPI {
   }
   async subscription({ key }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log("Proses: Mengambil info subscription...");
@@ -624,8 +626,12 @@ class KaravideoAPI {
       console.log("Proses: Mengambil daftar semua kunci sesi...");
       const allPastes = await this.wudysoft.listPastes();
       return allPastes
-        .filter((paste) => paste.title && paste.title.startsWith("karavideo-session-"))
-        .map((paste) => paste.key);
+        .filter(function (paste) {
+          return paste.title && paste.title.startsWith("karavideo-session-");
+        })
+        .map(function (paste) {
+          return paste.key;
+        });
     } catch (error) {
       console.error("Gagal mengambil daftar kunci:", error.message);
       throw error;

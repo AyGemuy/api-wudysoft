@@ -37,22 +37,24 @@ class MakeSongClient {
         },
       });
       this.api.interceptors.response.use(
-        (res) => {
+        function (res) {
           try {
             const sc = res.headers["set-cookie"];
             if (sc) {
-              sc.forEach((c) => {
-                const [pair] = c.split(";");
-                const [k, v] = pair.split("=");
-                if (k && v) this.jar[k.trim()] = v.trim();
-              });
+              sc.forEach(
+                function (c) {
+                  const [pair] = c.split(";");
+                  const [k, v] = pair.split("=");
+                  if (k && v) this.jar[k.trim()] = v.trim();
+                }.bind(this)
+              );
             }
           } catch (e) {
             console.log("[Error Interceptor Cookie]:", e.message);
           }
           return res;
-        },
-        async (err) => {
+        }.bind(this),
+        async function (err) {
           try {
             if (err.config && !err.config._retry && this.base.includes("shipnewoo.vercel.app")) {
               console.log(`[!] Mengalihkan ke fallback host: ${this.fallback}`);
@@ -65,7 +67,7 @@ class MakeSongClient {
             console.log("[Error Interceptor Fallback]:", e.message);
           }
           return Promise.reject(err);
-        }
+        }.bind(this)
       );
       console.log("[Init] Client berhasil diinisialisasi");
     } catch (e) {
@@ -76,7 +78,9 @@ class MakeSongClient {
     try {
       if (!this.jar["NEXT_LOCALE"]) this.jar["NEXT_LOCALE"] = "en";
       return Object.entries(this.jar)
-        .map(([k, v]) => `${k}=${v}`)
+        .map(function ([k, v]) {
+          return `${k}=${v}`;
+        })
         .join("; ");
     } catch (e) {
       console.log("[Error _getCook]:", e.message);
@@ -163,7 +167,9 @@ class MakeSongClient {
         const text = inbox.data?.data?.[0]?.text_content || "";
         code = (text.match(/\b\d{6}\b/) || [])[0];
         if (!code) {
-          await new Promise((r) => setTimeout(r, 3e3));
+          await new Promise(function (r) {
+            return setTimeout(r, 3e3);
+          });
         }
       }
       if (!code) throw new Error("OTP tidak ditemukan setelah batas waktu habis");

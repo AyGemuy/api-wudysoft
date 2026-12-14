@@ -9,7 +9,9 @@ export default {
   path: "/api/game/tebak-surah",
   async execute({ req, res }) {
     try {
-      const getRandomAyah = () => Math.floor(Math.random() * 6236) + 1;
+      function getRandomAyah() {
+        return Math.floor(Math.random() * 6236) + 1;
+      }
       const src = await fetch(`https://api.alquran.cloud/v1/ayah/${getRandomAyah()}/ar.alafasy`);
       const json = await src.json();
       if (json && json.data) {

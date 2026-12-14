@@ -26,7 +26,9 @@ class NanoBanana {
           "sec-ch-ua-platform": '"Android"',
         },
         maxRedirects: 5,
-        validateStatus: () => true,
+        validateStatus() {
+          return true;
+        },
       })
     );
     this.baseUrl = "https://nan0banana.com";
@@ -116,11 +118,17 @@ class NanoBanana {
   async getState() {
     try {
       const cookies = await this.jar.getCookies(this.baseUrl);
-      const authToken = cookies.find((c) => c.key === "sb-onuybjorbiqvsulwyuaj-auth-token");
+      const authToken = cookies.find(function (c) {
+        return c.key === "sb-onuybjorbiqvsulwyuaj-auth-token";
+      });
       if (authToken?.value) {
         return authToken.value;
       }
-      const cookieHeader = cookies.map((c) => `${c.key}=${c.value}`).join("; ");
+      const cookieHeader = cookies
+        .map(function (c) {
+          return `${c.key}=${c.value}`;
+        })
+        .join("; ");
       return cookieHeader ? Buffer.from(cookieHeader).toString("base64") : null;
     } catch (err) {
       return null;
@@ -136,7 +144,9 @@ class NanoBanana {
       if (!cookieStr.includes("=")) {
         cookieStr = Buffer.from(cookieStr, "base64").toString("utf-8");
       }
-      const cookies = cookieStr.split(";").map((c) => c.trim());
+      const cookies = cookieStr.split(";").map(function (c) {
+        return c.trim();
+      });
       for (const cookie of cookies) {
         if (cookie) {
           await this.jar.setCookie(cookie, this.baseUrl);
@@ -188,7 +198,9 @@ class NanoBanana {
         return credit;
       }
       process.stdout.write(".");
-      await new Promise((r) => setTimeout(r, interval));
+      await new Promise(function (r) {
+        return setTimeout(r, interval);
+      });
     }
     process.stdout.write("\n");
     console.log("⚠️ No credits found, continuing anyway");
@@ -275,7 +287,9 @@ class NanoBanana {
       let attempts = 0;
       process.stdout.write("⏳ Wait OTP");
       while (!token && attempts < 20) {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         token = await this.checkOtp(email);
         if (!token) process.stdout.write(".");
         attempts++;
@@ -364,7 +378,9 @@ class NanoBanana {
           throw new Error("Task failed");
         }
         process.stdout.write(".");
-        await new Promise((r) => setTimeout(r, interval));
+        await new Promise(function (r) {
+          return setTimeout(r, interval);
+        });
       } catch (err) {
         process.stdout.write("!");
       }

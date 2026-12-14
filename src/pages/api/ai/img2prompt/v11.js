@@ -50,12 +50,12 @@ class DescribePicture {
     console.log(`- Selected model: ${model}`);
     try {
       console.log("[2/6] Generating random IDs...");
-      const userId = this._generateRandomId("user");
-      const deviceId = this._generateRandomId("device");
+      const userId = this._genRndId("user");
+      const deviceId = this._genRndId("device");
       console.log(`- User ID: ${userId}`);
       console.log(`- Device ID: ${deviceId}`);
       console.log("[3/6] Getting signed upload URL...");
-      const filename = this._generateFilename(imageUrl);
+      const filename = this._genFname(imageUrl);
       const contentType = await this._detectContentType(imageUrl);
       console.log(`- Detected content type: ${contentType}`);
       console.log(`- Generated filename: ${filename}`);
@@ -63,7 +63,7 @@ class DescribePicture {
       console.log(`- Signed URL received`);
       console.log(`- File path: ${filePath}`);
       console.log("[4/6] Uploading image to storage...");
-      await this._uploadToStorage(signedUrl, imageUrl, contentType);
+      await this._uplToStore(signedUrl, imageUrl, contentType);
       console.log("- Image upload completed successfully");
       console.log("[5/6] Generating image description...");
       const requestData = {
@@ -75,7 +75,7 @@ class DescribePicture {
         model: model,
       };
       console.log("- Request data prepared:", JSON.stringify(requestData, null, 2));
-      const encryptedResponse = await this._generateEncryptedPrompt(requestData);
+      const encryptedResponse = await this._genEncryPrompt(requestData);
       console.log("[6/6] Encrypted response received successfully!");
       return this._parse({
         success: true,
@@ -121,7 +121,7 @@ class DescribePicture {
       throw new Error(`Signed URL request failed: ${error.message}`);
     }
   }
-  async _uploadToStorage(signedUrl, imageUrl, contentType) {
+  async _uplToStore(signedUrl, imageUrl, contentType) {
     try {
       console.log(`- Downloading image from ${imageUrl}`);
       const response = await axios.get(imageUrl, {
@@ -165,7 +165,11 @@ class DescribePicture {
     }
   }
   async _importKey(hexKey) {
-    const keyBuffer = new Uint8Array(hexKey.match(/.{1,2}/g).map((byte) => parseInt(byte, 16)));
+    const keyBuffer = new Uint8Array(
+      hexKey.match(/.{1,2}/g).map(function (byte) {
+        return parseInt(byte, 16);
+      })
+    );
     return await this.webcrypto.subtle.importKey(
       "raw",
       keyBuffer,
@@ -176,7 +180,7 @@ class DescribePicture {
       ["encrypt", "decrypt"]
     );
   }
-  async _generateEncryptedPrompt(requestData) {
+  async _genEncryPrompt(requestData) {
     try {
       console.log("- Encrypting request data...");
       const { encryptedData, iv } = await this._encryptData(JSON.stringify(requestData));
@@ -207,7 +211,7 @@ class DescribePicture {
       throw new Error(`Prompt generation failed: ${error.message}`);
     }
   }
-  _generateRandomId(prefix = "") {
+  _genRndId(prefix = "") {
     try {
       const randomBytes = crypto.randomBytes(4).toString("hex");
       return `${prefix}_${randomBytes}`;
@@ -216,7 +220,7 @@ class DescribePicture {
       return `${prefix}_${Math.random().toString(36).substring(2, 10)}`;
     }
   }
-  _generateFilename(imageUrl) {
+  _genFname(imageUrl) {
     try {
       const ext = imageUrl.split(".").pop()?.split("?")[0] || "webp";
       const randomBytes = crypto.randomBytes(2).toString("hex");

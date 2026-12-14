@@ -56,7 +56,9 @@ class PhotoCutAPI {
   }
   async waitForResult(assetId, maxRetries = 10, delay = 3e3) {
     for (let i = 0; i < maxRetries; i++) {
-      await new Promise((res) => setTimeout(res, delay));
+      await new Promise(function (res) {
+        return setTimeout(res, delay);
+      });
       try {
         const statusResponse = await axios.post(
           `${this.baseUrl}/checkStatus?sys=404`,

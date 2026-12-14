@@ -8,7 +8,11 @@ class CopyRocket {
     this.MAIL = `https://${cf.DOMAIN_URL}/api/mails/v9`;
     this.UA =
       "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36";
-    this.sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    this.sleep = function (ms) {
+      return new Promise(function (r) {
+        return setTimeout(r, ms);
+      });
+    };
     this.cookies = {};
     this.token = null;
     this.csrf = null;
@@ -18,19 +22,23 @@ class CopyRocket {
     this.mail = axios.create({
       baseURL: this.MAIL,
     });
-    this.http.interceptors.request.use((cfg) => {
-      const cookieStr = Object.entries(this.cookies)
-        .map(([k, v]) => `${k}=${v}`)
-        .join("; ");
-      if (cookieStr) cfg.headers["cookie"] = cookieStr;
-      cfg.headers["user-agent"] = this.UA;
-      cfg.headers["accept-language"] = "id-ID";
-      cfg.headers["sec-ch-ua-mobile"] = "?1";
-      if (this.token) cfg.headers["authorization"] = `Bearer ${this.token}`;
-      return cfg;
-    });
+    this.http.interceptors.request.use(
+      function (cfg) {
+        const cookieStr = Object.entries(this.cookies)
+          .map(function ([k, v]) {
+            return `${k}=${v}`;
+          })
+          .join("; ");
+        if (cookieStr) cfg.headers["cookie"] = cookieStr;
+        cfg.headers["user-agent"] = this.UA;
+        cfg.headers["accept-language"] = "id-ID";
+        cfg.headers["sec-ch-ua-mobile"] = "?1";
+        if (this.token) cfg.headers["authorization"] = `Bearer ${this.token}`;
+        return cfg;
+      }.bind(this)
+    );
     this.http.interceptors.response.use(
-      (res) => {
+      function (res) {
         const setCookie = res.headers["set-cookie"] || [];
         for (const c of setCookie) {
           const [pair] = c.split(";");
@@ -38,8 +46,10 @@ class CopyRocket {
           this.cookies[k.trim()] = v.join("=").trim();
         }
         return res;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
   }
   hdrs(extra = {}) {
@@ -235,10 +245,14 @@ class CopyRocket {
       const { data } = await this.http.get(`/api/image-generator/gallery?page=${page}&limit=${limit}`, {
         headers: this.hdrs(),
       });
-      return (data?.images || []).map((img) => ({
-        ...img,
-        url: img.url?.startsWith("http") ? img.url : `${this.BASE}${img.url}`,
-      }));
+      return (data?.images || []).map(
+        function (img) {
+          return {
+            ...img,
+            url: img.url?.startsWith("http") ? img.url : `${this.BASE}${img.url}`,
+          };
+        }.bind(this)
+      );
     } catch (err) {
       console.error("[gallery] error:", err.message);
       throw err;

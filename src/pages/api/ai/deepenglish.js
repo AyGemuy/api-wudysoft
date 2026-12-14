@@ -39,7 +39,7 @@ export default {
       projectName: "wordpress",
       temperature: 0.9,
     };
-    const getResponse = async () => {
+    async function getResponse() {
       try {
         const response = await axios.post(baseUrl, body, {
           headers: headers,
@@ -52,7 +52,7 @@ export default {
           message: "Error fetching data from AI.",
         };
       }
-    };
+    }
     let answer = "This Endpoint is Under Maintenance!";
     try {
       const response = await getResponse();

@@ -54,7 +54,7 @@ class DocsBotAI {
   validate(value, list, def) {
     return list?.includes?.(value) ? value : def || list?.[0];
   }
-  validateRequired(fields, data) {
+  chkRequired(fields, data) {
     const missing = [];
     for (const f of fields) {
       if (!data?.[f]) missing.push(f);
@@ -125,7 +125,7 @@ class DocsBotAI {
       if (m === "text") {
         console.log("📝 Processing text mode...");
         const input = prompt || rest?.input;
-        const check = this.validateRequired(["input"], {
+        const check = this.chkRequired(["input"], {
           input: input,
         });
         if (check.error) return check;
@@ -153,7 +153,7 @@ class DocsBotAI {
       if (m === "image") {
         console.log("🖼️ Processing image mode...");
         const imgInput = url || rest?.image || prompt;
-        const check = this.validateRequired(["image"], {
+        const check = this.chkRequired(["image"], {
           image: imgInput,
         });
         if (check.error) return check;
@@ -170,7 +170,7 @@ class DocsBotAI {
         }
         if (imgType === "prompt") {
           const inst = instructions || rest?.instructions;
-          const check2 = this.validateRequired(["instructions"], {
+          const check2 = this.chkRequired(["instructions"], {
             instructions: inst,
           });
           if (check2.error) return check2;
@@ -190,7 +190,7 @@ class DocsBotAI {
       if (m === "youtube" || m === "yt") {
         console.log("🎥 Processing YouTube mode...");
         const ytUrl = url || prompt || rest?.videoUrl || rest?.url;
-        const check = this.validateRequired(["videoUrl"], {
+        const check = this.chkRequired(["videoUrl"], {
           videoUrl: ytUrl,
         });
         if (check.error) return check;

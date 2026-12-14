@@ -37,7 +37,7 @@ class AIChat {
     let active = 0,
       lastCalled = 0,
       count = 0;
-    const next = () => {
+    function next() {
       if (!queue.length || active >= concurrency) return;
       const now = Date.now();
       const elapsed = now - lastCalled;
@@ -55,13 +55,13 @@ class AIChat {
       fn()
         .then(resolve)
         .catch(reject)
-        .finally(() => {
+        .finally(function () {
           active--;
           next();
         });
-    };
-    return (fn) =>
-      new Promise((resolve, reject) => {
+    }
+    return function (fn) {
+      return new Promise(function (resolve, reject) {
         queue.push({
           fn: fn,
           resolve: resolve,
@@ -69,6 +69,7 @@ class AIChat {
         });
         next();
       });
+    };
   }
   async genToken(secret) {
     try {
@@ -145,7 +146,7 @@ class AIChat {
       const vid = visitorId || this.genId(32);
       const sid = searchId || this.genId(16);
       const token = await this.genToken(vid);
-      const execute = async () => {
+      const execute = async function () {
         try {
           const res = await this.axios.post(
             `${this.BASE_URL}/api/aiquery`,
@@ -183,7 +184,7 @@ class AIChat {
           console.error("[execute] Error:", error);
           throw error;
         }
-      };
+      }.bind(this);
       return await this.limiter(execute);
     } catch (error) {
       console.error("[chat] Error:", error);

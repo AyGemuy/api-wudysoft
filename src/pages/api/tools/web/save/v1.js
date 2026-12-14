@@ -54,7 +54,9 @@ class Web2zipService {
             link: `${this.apiUrl}/api/downloadArchive/${md5}`,
           };
         }
-        await new Promise((resolve) => setTimeout(resolve, 6e4));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 6e4);
+        });
         attempts++;
       }
       throw new Error("Timeout: Max attempts reached without completion");

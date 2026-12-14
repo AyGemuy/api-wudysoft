@@ -44,7 +44,7 @@ async function downloadv1(url) {
   }
 }
 async function downloadv2(url) {
-  const randomUserAgent = () => {
+  function rndUsrAgent() {
     const versions = [
       "4.0.3",
       "4.1.1",
@@ -64,19 +64,22 @@ async function downloadv2(url) {
     const builds = ["RP1A.200720.011", "RP1A.210505.003", "RP1A.210812.016", "QKQ1.200114.002", "RQ2A.210505.003"];
     const chromeVersion = `Chrome/${Math.floor(Math.random() * 80) + 1}.${Math.floor(Math.random() * 999) + 1}.${Math.floor(Math.random() * 9999) + 1}`;
     return `Mozilla/5.0 (Linux; Android ${versions[Math.floor(Math.random() * versions.length)]}; ${devices[Math.floor(Math.random() * devices.length)]} Build/${builds[Math.floor(Math.random() * builds.length)]}) AppleWebKit/537.36 (KHTML, like Gecko) ${chromeVersion} Mobile Safari/537.36 WhatsApp/1.${Math.floor(Math.random() * 9) + 1}.${Math.floor(Math.random() * 9) + 1}`;
-  };
-  const randomIP = () =>
-    `${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}`;
-  const headersss = () => ({
-    "User-Agent": randomUserAgent(),
-    "X-Forwarded-For": randomIP(),
-  });
-  const extractLinks = (text) => {
+  }
+  function randomIP() {
+    return `${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}`;
+  }
+  function headersss() {
+    return {
+      "User-Agent": rndUsrAgent(),
+      "X-Forwarded-For": randomIP(),
+    };
+  }
+  function extractLinks(text) {
     const regex =
       /(https:\/\/www.capcut.com\/t\/[a-zA-Z0-9_-]+)|(https:\/\/www.capcut.com\/template-detail\/[a-zA-Z0-9_-]+)/g;
     const matches = text.match(regex);
     return matches ? matches[0] : null;
-  };
+  }
   const link = extractLinks(url);
   if (!link) {
     throw new Error("Link này không phải là link mẫu capcut, vui lòng thay bằng link mẫu capcut");
@@ -240,7 +243,7 @@ async function info(url) {
   }
 }
 async function post(url) {
-  const extractId = (url) => {
+  function extractId(url) {
     const regex = /^https:\/\/www\.capcut\.com\/profile\/([a-zA-Z0-9]+)(\?.*)?$/;
     const match = url.match(regex);
     if (match) {
@@ -248,7 +251,7 @@ async function post(url) {
     } else {
       return;
     }
-  };
+  }
   const id = extractId(url);
   const headers = {
     Accept: "application/json, text/plain, */*",
@@ -291,7 +294,7 @@ async function post(url) {
     });
     const medias = [];
     const data = response.data.data.templates;
-    data.map((item) => {
+    data.map(function (item) {
       const media = {
         id: item.web_id,
         title: item.title,

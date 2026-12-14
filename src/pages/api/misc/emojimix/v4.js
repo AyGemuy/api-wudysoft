@@ -46,7 +46,9 @@ class EmojiKitchen {
           const seg = new Intl.Segmenter("en", {
             granularity: "grapheme",
           });
-          list = Array.from(seg.segment(str), (s) => s.segment);
+          list = Array.from(seg.segment(str), function (s) {
+            return s.segment;
+          });
         } else {
           list = [...str];
         }

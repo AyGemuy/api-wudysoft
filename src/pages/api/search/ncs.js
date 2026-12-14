@@ -43,7 +43,9 @@ class NCSScraper {
         lastError = error;
         console.warn(`Request attempt ${attempt}/${retryAttempts} failed:`, error.message);
         if (attempt < retryAttempts) {
-          await new Promise((resolve) => setTimeout(resolve, retryDelay * attempt));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, retryDelay * attempt);
+          });
         }
       }
     }
@@ -55,22 +57,26 @@ class NCSScraper {
       console.log("Parsing genres and moods from website...");
       const { data } = await this._request(`${this.config.baseUrl}/music-search`);
       const $ = cheerio.load(data);
-      $("select[name='genre'] option").each((_, el) => {
-        const $el = $(el);
-        const value = $el.attr("value");
-        const name = $el.text().trim();
-        if (value && name && name !== "Search Genres") {
-          this.validGenres[value] = name;
-        }
-      });
-      $("select[name='mood'] option").each((_, el) => {
-        const $el = $(el);
-        const value = $el.attr("value");
-        const name = $el.text().trim();
-        if (value && name && name !== "Search Moods") {
-          this.validMoods[value] = name;
-        }
-      });
+      $("select[name='genre'] option").each(
+        function (_, el) {
+          const $el = $(el);
+          const value = $el.attr("value");
+          const name = $el.text().trim();
+          if (value && name && name !== "Search Genres") {
+            this.validGenres[value] = name;
+          }
+        }.bind(this)
+      );
+      $("select[name='mood'] option").each(
+        function (_, el) {
+          const $el = $(el);
+          const value = $el.attr("value");
+          const name = $el.text().trim();
+          if (value && name && name !== "Search Moods") {
+            this.validMoods[value] = name;
+          }
+        }.bind(this)
+      );
       this._initialized = true;
       console.log(
         `Parsed ${Object.keys(this.validGenres).length} genres and ${Object.keys(this.validMoods).length} moods`
@@ -82,17 +88,21 @@ class NCSScraper {
   }
   async getGenres() {
     await this._initialize();
-    return Object.entries(this.validGenres).map(([id, name]) => ({
-      id: id,
-      name: name,
-    }));
+    return Object.entries(this.validGenres).map(function ([id, name]) {
+      return {
+        id: id,
+        name: name,
+      };
+    });
   }
   async getMoods() {
     await this._initialize();
-    return Object.entries(this.validMoods).map(([id, name]) => ({
-      id: id,
-      name: name,
-    }));
+    return Object.entries(this.validMoods).map(function ([id, name]) {
+      return {
+        id: id,
+        name: name,
+      };
+    });
   }
   async validateParam(type, value) {
     await this._initialize();
@@ -103,34 +113,38 @@ class NCSScraper {
     const genres = [];
     const moods = [];
     try {
-      $("select[name='genre'] option").each((_, el) => {
-        const $el = $(el);
-        const value = $el.attr("value");
-        const name = $el.text().trim();
-        if (value && name && name !== "Search Genres") {
-          genres.push({
-            id: value,
-            name: name,
-          });
-          if (!this.validGenres[value]) {
-            this.validGenres[value] = name;
+      $("select[name='genre'] option").each(
+        function (_, el) {
+          const $el = $(el);
+          const value = $el.attr("value");
+          const name = $el.text().trim();
+          if (value && name && name !== "Search Genres") {
+            genres.push({
+              id: value,
+              name: name,
+            });
+            if (!this.validGenres[value]) {
+              this.validGenres[value] = name;
+            }
           }
-        }
-      });
-      $("select[name='mood'] option").each((_, el) => {
-        const $el = $(el);
-        const value = $el.attr("value");
-        const name = $el.text().trim();
-        if (value && name && name !== "Search Moods") {
-          moods.push({
-            id: value,
-            name: name,
-          });
-          if (!this.validMoods[value]) {
-            this.validMoods[value] = name;
+        }.bind(this)
+      );
+      $("select[name='mood'] option").each(
+        function (_, el) {
+          const $el = $(el);
+          const value = $el.attr("value");
+          const name = $el.text().trim();
+          if (value && name && name !== "Search Moods") {
+            moods.push({
+              id: value,
+              name: name,
+            });
+            if (!this.validMoods[value]) {
+              this.validMoods[value] = name;
+            }
           }
-        }
-      });
+        }.bind(this)
+      );
     } catch (error) {
       console.error("Error parsing genres/moods:", error.message);
     }
@@ -146,16 +160,20 @@ class NCSScraper {
       const $ = cheerio.load(data);
       const tracks = [];
       const { genres, moods } = this._parseGenresAndMoods($);
-      $("tbody tr[role='row']").each((_, el) => {
-        const $el = $(el);
-        const track = this._parseTrackRow($el, $);
-        if (track) tracks.push(track);
-      });
-      $(".featured-tracks .item").each((_, el) => {
-        const $el = $(el);
-        const track = this._parseGridTrack($el, $);
-        if (track) tracks.push(track);
-      });
+      $("tbody tr[role='row']").each(
+        function (_, el) {
+          const $el = $(el);
+          const track = this._parseTrackRow($el, $);
+          if (track) tracks.push(track);
+        }.bind(this)
+      );
+      $(".featured-tracks .item").each(
+        function (_, el) {
+          const $el = $(el);
+          const track = this._parseGridTrack($el, $);
+          if (track) tracks.push(track);
+        }.bind(this)
+      );
       const limitedTracks = limit && limit > 0 ? tracks.slice(0, limit) : tracks;
       console.log(`Fetched ${limitedTracks.length} tracks from home page${limit ? ` (limited to ${limit})` : ""}`);
       return {
@@ -209,11 +227,13 @@ class NCSScraper {
       const $ = cheerio.load(data);
       const tracks = [];
       const { genres: availableGenres, moods: availableMoods } = this._parseGenresAndMoods($);
-      $("table.tablesorter tbody tr").each((_, el) => {
-        const $row = $(el);
-        const track = this._parseSearchTrack($row, $);
-        if (track) tracks.push(track);
-      });
+      $("table.tablesorter tbody tr").each(
+        function (_, el) {
+          const $row = $(el);
+          const track = this._parseSearchTrack($row, $);
+          if (track) tracks.push(track);
+        }.bind(this)
+      );
       const limitedTracks = limit && limit > 0 ? tracks.slice(0, limit) : tracks;
       console.log(`Found ${limitedTracks.length} tracks${limit ? ` (limited to ${limit})` : ""}`);
       return {
@@ -273,7 +293,7 @@ class NCSScraper {
       const image = $row.find("td img[alt]").attr("src") || cover;
       const genres = [];
       const moods = [];
-      $row.find("td:nth-child(5) a.tag").each((_, tag) => {
+      $row.find("td:nth-child(5) a.tag").each(function (_, tag) {
         const $tag = $(tag);
         const text = $tag.text().trim();
         const href = $tag.attr("href") || "";
@@ -303,7 +323,9 @@ class NCSScraper {
         artist: artist,
         versions: versions
           .split(",")
-          .map((v) => v.trim())
+          .map(function (v) {
+            return v.trim();
+          })
           .filter(Boolean),
         genre: genreTrack,
         image: image,
@@ -438,16 +460,18 @@ class NCSScraper {
       const $ = cheerio.load(data);
       const title = $("h2").first().contents().first().text().trim();
       const artists = [];
-      $("h2 span a").each((_, el) => {
-        const artist = $(el).text().trim();
-        const artistUrl = $(el).attr("href");
-        if (artist) {
-          artists.push({
-            name: artist,
-            url: artistUrl ? `${this.config.baseUrl}${artistUrl}` : "",
-          });
-        }
-      });
+      $("h2 span a").each(
+        function (_, el) {
+          const artist = $(el).text().trim();
+          const artistUrl = $(el).attr("href");
+          if (artist) {
+            artists.push({
+              name: artist,
+              url: artistUrl ? `${this.config.baseUrl}${artistUrl}` : "",
+            });
+          }
+        }.bind(this)
+      );
       const trackId = $("#player").attr("data-tid") || "";
       const audioUrl = $("#player").attr("data-url") || "";
       let coverImage = "";
@@ -472,7 +496,7 @@ class NCSScraper {
           .trim() || "";
       const linkfireUrl = $("iframe[data-lnk-widget]").attr("src") || "";
       const tags = [];
-      $(".track-copy a.tag, .attribution a.tag").each((_, el) => {
+      $(".track-copy a.tag, .attribution a.tag").each(function (_, el) {
         const $tag = $(el);
         const tagUrl = $tag.attr("href") || "";
         const tagName = $tag.text().trim();
@@ -496,7 +520,9 @@ class NCSScraper {
           });
         }
       });
-      const genreTag = tags.find((t) => t.type === "genre");
+      const genreTag = tags.find(function (t) {
+        return t.type === "genre";
+      });
       const genre = genreTag ? genreTag.name : "";
       let releaseDate = "";
       const dateMatch = attribution.match(/(\d{1,2}\s+\w+\s+\d{4})/);
@@ -587,7 +613,9 @@ class NCSScraper {
           processed++;
         }
         if (delayMs > 0 && processed < searchResults.tracks.length) {
-          await new Promise((resolve) => setTimeout(resolve, delayMs));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, delayMs);
+          });
         }
       }
       console.log(`Complete scraping finished: ${results.length}/${searchResults.tracks.length} tracks processed`);
@@ -624,7 +652,7 @@ class NCSScraper {
           .attr("style")
           ?.match(/background-color:\s*(#?[\w]+)/)?.[1] || "";
       const moods = [];
-      $el.find(".tag[href*='mood=']").each((_, moodEl) => {
+      $el.find(".tag[href*='mood=']").each(function (_, moodEl) {
         const name = $(moodEl).text().trim();
         const color =
           $(moodEl)
@@ -652,7 +680,9 @@ class NCSScraper {
         releaseDate: releaseDate,
         versions: versions
           .split(",")
-          .map((v) => v.trim())
+          .map(function (v) {
+            return v.trim();
+          })
           .filter(Boolean),
         coverImage: coverImage,
         audioUrl: audioUrl,
@@ -689,7 +719,9 @@ class NCSScraper {
         releaseDate: releaseText,
         versions: versions
           .split(",")
-          .map((v) => v.trim())
+          .map(function (v) {
+            return v.trim();
+          })
           .filter(Boolean),
         coverImage: coverImage,
         audioUrl: audioUrl,

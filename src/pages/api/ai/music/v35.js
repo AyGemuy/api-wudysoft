@@ -18,7 +18,11 @@ class ApiMusicClient {
           duration: 5,
         },
       },
-      ...Object.fromEntries(Object.entries(cfg).filter(([key]) => key !== "token")),
+      ...Object.fromEntries(
+        Object.entries(cfg).filter(function ([key]) {
+          return key !== "token";
+        })
+      ),
     };
     console.log(`Initialized with ${this.token.length} tokens.`);
   }
@@ -42,7 +46,9 @@ class ApiMusicClient {
       const contentType = res.headers.get("content-type") || "";
       let data;
       if (contentType.includes("application/json")) {
-        data = await res.json().catch(() => res.text());
+        data = await res.json().catch(function () {
+          return res.text();
+        });
       } else {
         data = await res.text();
       }

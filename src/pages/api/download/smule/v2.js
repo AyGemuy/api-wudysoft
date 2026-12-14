@@ -28,21 +28,21 @@ class SmuleDownloader {
   }
   _setupInterceptors() {
     this.axiosInstance.interceptors.request.use(
-      (config) => {
+      function (config) {
         console.log(`[Request] ${config.method.toUpperCase()} ${config.url}`);
         return config;
       },
-      (error) => {
+      function (error) {
         console.error("[Request Error]", error);
         return Promise.reject(error);
       }
     );
     this.axiosInstance.interceptors.response.use(
-      (response) => {
+      function (response) {
         console.log(`[Response] ${response.status} ${response.config.url}`);
         return response;
       },
-      (error) => {
+      function (error) {
         console.error("[Response Error]", error.message);
         return Promise.reject(error);
       }
@@ -62,7 +62,7 @@ class SmuleDownloader {
       },
       downloads: [],
     };
-    resultSection.find("table tbody tr").each((i, el) => {
+    resultSection.find("table tbody tr").each(function (i, el) {
       const row = $(el);
       info.downloads.push({
         quality: row.find("td").eq(0).text().trim(),

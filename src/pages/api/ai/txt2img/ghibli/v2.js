@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import * as cfg from "@/config/api";
 class ImageUploader {
   constructor() {
@@ -61,14 +61,14 @@ class ImageUploader {
       if (!response.data || !response.data.images || !response.data.images[0].uint8ArrayData) {
         throw new Error("Invalid response data.");
       }
-      const imageBuffer = this.convertToBuffer(response.data.images[0].uint8ArrayData);
+      const imageBuffer = this.cvtToBuf(response.data.images[0].uint8ArrayData);
       const uploadResponse = await this.uploadImage(imageBuffer);
       return uploadResponse;
     } catch (error) {
       throw new Error("Error generating or uploading image: " + error.message);
     }
   }
-  convertToBuffer(uint8ArrayData) {
+  cvtToBuf(uint8ArrayData) {
     const byteArray = new Uint8Array(Object.values(uint8ArrayData));
     return Buffer.from(byteArray);
   }

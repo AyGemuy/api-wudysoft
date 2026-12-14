@@ -47,7 +47,11 @@ class DecopyOCRService {
       });
       const setCookieHeaders = response.headers["set-cookie"];
       if (setCookieHeaders) {
-        this.cookies = setCookieHeaders.map((cookieString) => cookieString.split(";")[0]).join("; ");
+        this.cookies = setCookieHeaders
+          .map(function (cookieString) {
+            return cookieString.split(";")[0];
+          })
+          .join("; ");
       }
       return this.cookies;
     } catch (error) {
@@ -68,7 +72,7 @@ class DecopyOCRService {
           ? await this.processBase64(input)
           : isUrl
             ? await this.processUrl(input)
-            : (() => {
+            : (function () {
                 throw new Error("Unsupported input type");
               })();
       const formData = new FormData();

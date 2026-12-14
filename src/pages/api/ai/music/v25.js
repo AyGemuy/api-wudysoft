@@ -45,7 +45,9 @@ class AISongCreator {
       const csrfToken = await this._getCsrfToken();
       const initialCookie = this.api.defaults.headers["cookie"]
         .split("; ")
-        .filter((c) => !c.startsWith("__Host-authjs.csrf-token"))
+        .filter(function (c) {
+          return !c.startsWith("__Host-authjs.csrf-token");
+        })
         .join("; ");
       this.api.defaults.headers["cookie"] = `${initialCookie}; __Host-authjs.csrf-token=${csrfToken}`;
       const payload = {

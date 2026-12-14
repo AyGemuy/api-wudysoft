@@ -160,7 +160,7 @@ class VoiceAI {
     try {
       const selectedVoice = voice ? voice : "Donald Trump";
       const form = new FormData();
-      Object.keys(rest || {}).forEach((key) => {
+      Object.keys(rest || {}).forEach(function (key) {
         form.append(key, rest[key]);
       });
       if (audio) {

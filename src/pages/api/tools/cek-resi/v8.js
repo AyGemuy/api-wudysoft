@@ -28,7 +28,9 @@ class CekPengirimanScraper {
   }
   _formatCookies() {
     return Object.entries(this.cookies)
-      .map(([key, value]) => `${key}=${value}`)
+      .map(function ([key, value]) {
+        return `${key}=${value}`;
+      })
       .join("; ");
   }
   async expedisiList() {
@@ -53,7 +55,7 @@ class CekPengirimanScraper {
     const expedisiList = [];
     const selectElement = $('select[name="kurir"]');
     if (selectElement.length) {
-      selectElement.find("option").each((i, option) => {
+      selectElement.find("option").each(function (i, option) {
         const value = $(option).attr("value");
         const text = $(option).text().trim();
         if (value && value !== "") {
@@ -98,7 +100,7 @@ class CekPengirimanScraper {
     }
     const ringkasanTable = $('h4:contains("Ringkasan")').next("table");
     if (ringkasanTable.length) {
-      ringkasanTable.find("tr").each((i, row) => {
+      ringkasanTable.find("tr").each(function (i, row) {
         const label = $(row).find("td:first-child").text().trim();
         const value = $(row).find("td:last-child").text().trim();
         if (label && value) {
@@ -111,7 +113,7 @@ class CekPengirimanScraper {
     }
     const historyTable = $('h4:contains("Riwayat Pengiriman")').next("table");
     if (historyTable.length) {
-      historyTable.find("tr").each((i, row) => {
+      historyTable.find("tr").each(function (i, row) {
         const text = $(row).find("td").text().trim();
         if (text) {
           const timestampMatch = text.match(/(\d{2}\/\d{2}\/\d{4})\s+\((\d{2}:\d{2})\)\s+-\s+(.*)/);

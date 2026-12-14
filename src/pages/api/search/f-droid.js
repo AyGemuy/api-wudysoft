@@ -168,13 +168,17 @@ class FDroid {
         }
       }
       const donations = $(".donate-options .package-link a")
-        .map((_, el) => ({
-          platform: $(el).text().trim() || null,
-          url: $(el).attr("href") || null,
-        }))
+        .map(function (_, el) {
+          return {
+            platform: $(el).text().trim() || null,
+            url: $(el).attr("href") || null,
+          };
+        })
         .get();
       const screenshots = $(".js_slide.screenshot img")
-        .map((_, el) => $(el).attr("src"))
+        .map(function (_, el) {
+          return $(el).attr("src");
+        })
         .get();
       const version_els = $(".package-version").toArray();
       const versions = [];
@@ -188,7 +192,7 @@ class FDroid {
         const src_txt = v.find(".package-version-source").text();
         const perms = v
           .find(".package-version-permissions-list .permission")
-          .map((__, p) => {
+          .map(function (__, p) {
             const $p = $(p);
             const extra = $p
               .clone()

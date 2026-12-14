@@ -25,33 +25,41 @@ class FreeFireJornal {
           "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
       },
     });
-    this.client.interceptors.request.use((config) => {
-      try {
-        const cookieStr = Array.from(this.cookies.entries())
-          .map(([k, v]) => `${k}=${v}`)
-          .join("; ");
-        config.headers = config?.headers || {};
-        if (cookieStr) config.headers["cookie"] = cookieStr;
-      } catch (err) {
-        console.log("[Warn Req Interceptor]:", err?.message || err);
-      }
-      return config;
-    });
-    this.client.interceptors.response.use((res) => {
-      try {
-        const rawCookies = res?.headers?.["set-cookie"] || [];
-        rawCookies.forEach((c) => {
-          const [pair] = (c || "").split(";");
-          const [key, ...val] = (pair || "").split("=");
-          if (key?.trim() && val?.length) {
-            this.cookies.set(key.trim(), val.join("=").trim());
-          }
-        });
-      } catch (err) {
-        console.log("[Warn Res Interceptor]:", err?.message || err);
-      }
-      return res;
-    });
+    this.client.interceptors.request.use(
+      function (config) {
+        try {
+          const cookieStr = Array.from(this.cookies.entries())
+            .map(function ([k, v]) {
+              return `${k}=${v}`;
+            })
+            .join("; ");
+          config.headers = config?.headers || {};
+          if (cookieStr) config.headers["cookie"] = cookieStr;
+        } catch (err) {
+          console.log("[Warn Req Interceptor]:", err?.message || err);
+        }
+        return config;
+      }.bind(this)
+    );
+    this.client.interceptors.response.use(
+      function (res) {
+        try {
+          const rawCookies = res?.headers?.["set-cookie"] || [];
+          rawCookies.forEach(
+            function (c) {
+              const [pair] = (c || "").split(";");
+              const [key, ...val] = (pair || "").split("=");
+              if (key?.trim() && val?.length) {
+                this.cookies.set(key.trim(), val.join("=").trim());
+              }
+            }.bind(this)
+          );
+        } catch (err) {
+          console.log("[Warn Res Interceptor]:", err?.message || err);
+        }
+        return res;
+      }.bind(this)
+    );
   }
   _toSnake(str) {
     try {
@@ -95,7 +103,11 @@ class FreeFireJornal {
   _fmt(data) {
     try {
       if (Array.isArray(data)) {
-        return data.map((item) => this._fmt(item));
+        return data.map(
+          function (item) {
+            return this._fmt(item);
+          }.bind(this)
+        );
       }
       if (data !== null && typeof data === "object") {
         const result = {};
@@ -112,185 +124,245 @@ class FreeFireJornal {
     }
   }
   _sleep(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   _parseHtml(html) {
     try {
       const $ = cheerio.load(html || "");
       const facts = {};
       $(".jgff-profile-facts > div")
-        .map((_, el) => ({
-          label: this._toSnake($(el).find("span").text().trim()),
-          val: $(el).find("strong").text().trim(),
-        }))
+        .map(
+          function (_, el) {
+            return {
+              label: this._toSnake($(el).find("span").text().trim()),
+              val: $(el).find("strong").text().trim(),
+            };
+          }.bind(this)
+        )
         .get()
-        .forEach(({ label, val }) => {
+        .forEach(function ({ label, val }) {
           if (label) facts[label] = val;
         });
       const overview = {};
       $(".jgff-overview-grid .jgff-overview-stat")
-        .map((_, el) => ({
-          label: this._toSnake($(el).find("span:not(.jgff-overview-icon)").text().trim()),
-          val: $(el).find("strong").text().trim(),
-        }))
+        .map(
+          function (_, el) {
+            return {
+              label: this._toSnake($(el).find("span:not(.jgff-overview-icon)").text().trim()),
+              val: $(el).find("strong").text().trim(),
+            };
+          }.bind(this)
+        )
         .get()
-        .forEach(({ label, val }) => {
+        .forEach(function ({ label, val }) {
           if (label) overview[label] = val;
         });
       const ranks = {};
       $(".jgff-ranks-grid .jgff-rank-card")
-        .map((_, el) => {
-          const modeClass = $(el).attr("class") || "";
-          const modeKey = modeClass.includes("jgff-rank-br")
-            ? "br_ranked"
-            : modeClass.includes("jgff-rank-cs")
-              ? "clash_squad"
-              : "general";
-          const details = {};
-          $(el)
-            .find("dl > div")
-            .map((_, item) => ({
-              k: this._toSnake($(item).find("dt").text().trim()),
-              v: $(item).find("dd").text().trim(),
-            }))
-            .get()
-            .forEach(({ k, v }) => {
-              if (k) details[k] = v;
-            });
-          return {
-            modeKey: modeKey,
-            data: {
-              medal_image: this._parse($(el).find(".jgff-rank-medal").attr("src")),
-              current_rank: $(el).find(".jgff-rank-heading strong").text().trim() || null,
-              ...details,
-            },
-          };
-        })
+        .map(
+          function (_, el) {
+            const modeClass = $(el).attr("class") || "";
+            const modeKey = modeClass.includes("jgff-rank-br")
+              ? "br_ranked"
+              : modeClass.includes("jgff-rank-cs")
+                ? "clash_squad"
+                : "general";
+            const details = {};
+            $(el)
+              .find("dl > div")
+              .map(
+                function (_, item) {
+                  return {
+                    k: this._toSnake($(item).find("dt").text().trim()),
+                    v: $(item).find("dd").text().trim(),
+                  };
+                }.bind(this)
+              )
+              .get()
+              .forEach(function ({ k, v }) {
+                if (k) details[k] = v;
+              });
+            return {
+              modeKey: modeKey,
+              data: {
+                medal_image: this._parse($(el).find(".jgff-rank-medal").attr("src")),
+                current_rank: $(el).find(".jgff-rank-heading strong").text().trim() || null,
+                ...details,
+              },
+            };
+          }.bind(this)
+        )
         .get()
-        .forEach(({ modeKey, data }) => {
+        .forEach(function ({ modeKey, data }) {
           if (modeKey) ranks[modeKey] = data;
         });
       const items = $(".jgff-items-grid .jgff-item-card")
-        .map((_, el) => ({
-          category: $(el).find(".jgff-item-category").text().trim() || null,
-          name: $(el).find("h3").text().trim() || null,
-          image: this._parse($(el).find("img").attr("src")),
-          url: this._parse($(el).find("a").attr("href")),
-          meta: $(el)
-            .find(".jgff-item-meta span")
-            .map((__, m) => $(m).text().trim())
-            .get(),
-        }))
+        .map(
+          function (_, el) {
+            return {
+              category: $(el).find(".jgff-item-category").text().trim() || null,
+              name: $(el).find("h3").text().trim() || null,
+              image: this._parse($(el).find("img").attr("src")),
+              url: this._parse($(el).find("a").attr("href")),
+              meta: $(el)
+                .find(".jgff-item-meta span")
+                .map(function (__, m) {
+                  return $(m).text().trim();
+                })
+                .get(),
+            };
+          }.bind(this)
+        )
         .get()
-        .filter((it) => it.name || it.image);
+        .filter(function (it) {
+          return it.name || it.image;
+        });
       const radarRaw = $("canvas.jgff-radar").attr("data-radar");
       const radarData = radarRaw ? this._parse(radarRaw) : null;
       const statistics = {};
       $(".jgff-mode-grid .jgff-mode-card")
-        .map((_, el) => {
-          const mode = this._toSnake($(el).find("header > span").text().trim());
-          const totalMatches = $(el).find("header > strong").text().trim();
-          const highlights = {};
-          $(el)
-            .find(".jgff-mode-highlights > div")
-            .map((_, h) => ({
-              k: this._toSnake($(h).find("span").text().trim()),
-              v: $(h).find("strong").text().trim(),
-              sub: $(h).find("small").text().trim() || null,
-            }))
-            .get()
-            .forEach(({ k, v, sub }) => {
-              if (k)
-                highlights[k] = {
-                  value: v,
-                  sub: sub,
-                };
-            });
-          const statList = {};
-          $(el)
-            .find("dl.jgff-stat-list > div")
-            .map((_, s) => ({
-              k: this._toSnake($(s).find("dt").text().trim()),
-              v: $(s).find("dd").text().trim(),
-            }))
-            .get()
-            .forEach(({ k, v }) => {
-              if (k) statList[k] = v;
-            });
-          return {
-            mode: mode,
-            data: {
-              total_matches: totalMatches,
-              highlights: highlights,
-              stats: statList,
-            },
-          };
-        })
+        .map(
+          function (_, el) {
+            const mode = this._toSnake($(el).find("header > span").text().trim());
+            const totalMatches = $(el).find("header > strong").text().trim();
+            const highlights = {};
+            $(el)
+              .find(".jgff-mode-highlights > div")
+              .map(
+                function (_, h) {
+                  return {
+                    k: this._toSnake($(h).find("span").text().trim()),
+                    v: $(h).find("strong").text().trim(),
+                    sub: $(h).find("small").text().trim() || null,
+                  };
+                }.bind(this)
+              )
+              .get()
+              .forEach(function ({ k, v, sub }) {
+                if (k)
+                  highlights[k] = {
+                    value: v,
+                    sub: sub,
+                  };
+              });
+            const statList = {};
+            $(el)
+              .find("dl.jgff-stat-list > div")
+              .map(
+                function (_, s) {
+                  return {
+                    k: this._toSnake($(s).find("dt").text().trim()),
+                    v: $(s).find("dd").text().trim(),
+                  };
+                }.bind(this)
+              )
+              .get()
+              .forEach(function ({ k, v }) {
+                if (k) statList[k] = v;
+              });
+            return {
+              mode: mode,
+              data: {
+                total_matches: totalMatches,
+                highlights: highlights,
+                stats: statList,
+              },
+            };
+          }.bind(this)
+        )
         .get()
-        .forEach(({ mode, data }) => {
+        .forEach(function ({ mode, data }) {
           if (mode) statistics[mode] = data;
         });
       const accountDetails = {};
       $(".jgff-account-details-grid .jgff-detail")
-        .map((_, el) => ({
-          k: this._toSnake($(el).find("span").text().trim()),
-          v: $(el).find("strong").text().trim(),
-        }))
+        .map(
+          function (_, el) {
+            return {
+              k: this._toSnake($(el).find("span").text().trim()),
+              v: $(el).find("strong").text().trim(),
+            };
+          }.bind(this)
+        )
         .get()
-        .forEach(({ k, v }) => {
+        .forEach(function ({ k, v }) {
           if (k) accountDetails[k] = v;
         });
       const socialDetails = {};
       $('.jgff-section[aria-labelledby="jgff-clan-title"] .jgff-detail')
-        .map((_, el) => ({
-          k: this._toSnake($(el).find("span").text().trim()),
-          v: $(el).find("strong").text().trim(),
-        }))
+        .map(
+          function (_, el) {
+            return {
+              k: this._toSnake($(el).find("span").text().trim()),
+              v: $(el).find("strong").text().trim(),
+            };
+          }.bind(this)
+        )
         .get()
-        .forEach(({ k, v }) => {
+        .forEach(function ({ k, v }) {
           if (k) socialDetails[k] = v;
         });
       const primeDetails = {};
       $(".jgff-prime-section .jgff-summary-card")
-        .map((_, el) => ({
-          k: this._toSnake($(el).find("span").text().trim()),
-          v: $(el).find("strong").text().trim(),
-        }))
+        .map(
+          function (_, el) {
+            return {
+              k: this._toSnake($(el).find("span").text().trim()),
+              v: $(el).find("strong").text().trim(),
+            };
+          }.bind(this)
+        )
         .get()
-        .forEach(({ k, v }) => {
+        .forEach(function ({ k, v }) {
           if (k) primeDetails[k] = v;
         });
       const extraIndicators = {};
       $('.jgff-section[aria-labelledby="jgff-extra-title"] .jgff-detail')
-        .map((_, el) => ({
-          k: this._toSnake($(el).find("span").text().trim()),
-          v: $(el).find("strong").text().trim(),
-        }))
+        .map(
+          function (_, el) {
+            return {
+              k: this._toSnake($(el).find("span").text().trim()),
+              v: $(el).find("strong").text().trim(),
+            };
+          }.bind(this)
+        )
         .get()
-        .forEach(({ k, v }) => {
+        .forEach(function ({ k, v }) {
           if (k) extraIndicators[k] = v;
         });
       const flags = $(".jgff-flags > span")
-        .map((_, el) => ({
-          status: $(el).text().trim(),
-          is_positive: $(el).hasClass("is-positive"),
-        }))
+        .map(function (_, el) {
+          return {
+            status: $(el).text().trim(),
+            is_positive: $(el).hasClass("is-positive"),
+          };
+        })
         .get();
       const relatedProfiles = $(".jgff-related-grid .jgff-related-card")
-        .map((_, el) => ({
-          name: $(el).find(".jgff-related-title-link").text().trim(),
-          avatar: this._parse($(el).find("img.jgff-related-avatar").attr("src")),
-          region: $(el).find(".jgff-related-region").text().trim(),
-          url: this._parse($(el).find(".jgff-related-title-link").attr("href")),
-          reasons: $(el)
-            .find(".jgff-related-reasons span")
-            .map((__, r) => $(r).text().trim())
-            .get(),
-          stats: $(el)
-            .find(".jgff-related-stats span")
-            .map((__, s) => $(s).text().trim())
-            .get(),
-        }))
+        .map(
+          function (_, el) {
+            return {
+              name: $(el).find(".jgff-related-title-link").text().trim(),
+              avatar: this._parse($(el).find("img.jgff-related-avatar").attr("src")),
+              region: $(el).find(".jgff-related-region").text().trim(),
+              url: this._parse($(el).find(".jgff-related-title-link").attr("href")),
+              reasons: $(el)
+                .find(".jgff-related-reasons span")
+                .map(function (__, r) {
+                  return $(r).text().trim();
+                })
+                .get(),
+              stats: $(el)
+                .find(".jgff-related-stats span")
+                .map(function (__, s) {
+                  return $(s).text().trim();
+                })
+                .get(),
+            };
+          }.bind(this)
+        )
         .get();
       return {
         nickname: $(".jgff-profile-identity h2").text().trim() || null,

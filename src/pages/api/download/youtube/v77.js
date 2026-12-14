@@ -39,7 +39,7 @@ class YtSave {
       headers: this.baseHeaders,
     });
     this.cli.interceptors.request.use(
-      (cfg) => {
+      function (cfg) {
         try {
           const base = (cfg?.baseURL || "").replace(/\/+$/, "");
           const endpoint = (cfg?.url || "").replace(/^\/+/, "");
@@ -47,7 +47,7 @@ class YtSave {
         } catch (_) {}
         return cfg;
       },
-      (err) => {
+      function (err) {
         try {
           console.log(`[REQ-ERR] > ${err?.message || "Request Failed"}`);
         } catch (_) {}
@@ -55,13 +55,13 @@ class YtSave {
       }
     );
     this.cli.interceptors.response.use(
-      (res) => {
+      function (res) {
         try {
           console.log(`[RES] < ${res?.status || 200} ${res?.config?.url}`);
         } catch (_) {}
         return res;
       },
-      (err) => {
+      function (err) {
         try {
           console.log(`[RES-ERR] < ${err?.response?.status || 500} - ${err?.message || "Response Error"}`);
         } catch (_) {}
@@ -87,7 +87,9 @@ class YtSave {
     }
   }
   delay(ms = 2500) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   nUrl(u = "") {
     try {
@@ -150,7 +152,11 @@ class YtSave {
         },
       });
       const setCookies = homeRes?.headers?.["set-cookie"] || [];
-      const cookieHeader = setCookies.map((c) => c.split(";")[0]).join("; ");
+      const cookieHeader = setCookies
+        .map(function (c) {
+          return c.split(";")[0];
+        })
+        .join("; ");
       const html = homeRes?.data || "";
       const $ = cheerio.load(html);
       let ch = $("script[data-ch]").attr("data-ch") || "";
@@ -217,7 +223,7 @@ class YtSave {
       return null;
     }
   }
-  async pollConvertMedia(mediaUrl, session = {}, maxAttempts = 30, intervalMs = 2500) {
+  async pollCvtMedia(mediaUrl, session = {}, maxAttempts = 30, intervalMs = 2500) {
     try {
       console.log(`[PROCESS] Starting conversion polling for: ${mediaUrl}`);
       for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -282,31 +288,42 @@ class YtSave {
       }
       const mediaItems = metadata.mediaItems || [];
       console.log(`[PROCESS] Successfully loaded: "${metadata?.title || "Unknown Title"}"`);
-      const videoItems = mediaItems.filter((m) => m?.type?.toLowerCase() === "video");
-      const audioItems = mediaItems.filter((m) => m?.type?.toLowerCase() === "audio");
+      const videoItems = mediaItems.filter(function (m) {
+        return m?.type?.toLowerCase() === "video";
+      });
+      const audioItems = mediaItems.filter(function (m) {
+        return m?.type?.toLowerCase() === "audio";
+      });
       let pickedItem = null;
       if (params.fmt === "mp4") {
         pickedItem =
-          videoItems.find((v) => v?.mediaUrl?.toLowerCase().endsWith(`/${params.qual}`)) ||
-          videoItems.find((v) => v?.mediaUrl?.toLowerCase().endsWith("/720p")) ||
-          videoItems.find((v) => v?.mediaUrl?.toLowerCase().endsWith("/360p")) ||
+          videoItems.find(function (v) {
+            return v?.mediaUrl?.toLowerCase().endsWith(`/${params.qual}`);
+          }) ||
+          videoItems.find(function (v) {
+            return v?.mediaUrl?.toLowerCase().endsWith("/720p");
+          }) ||
+          videoItems.find(function (v) {
+            return v?.mediaUrl?.toLowerCase().endsWith("/360p");
+          }) ||
           videoItems[0];
       } else {
         const isMp3 = params.fmt === "mp3";
         pickedItem =
-          audioItems.find(
-            (a) =>
+          audioItems.find(function (a) {
+            return (
               a?.mediaExtension?.toLowerCase() === params.fmt && a?.mediaUrl?.toLowerCase().endsWith(`/${params.qual}`)
-          ) ||
-          audioItems.find((a) =>
-            isMp3 ? a?.mediaExtension?.toLowerCase() === "mp3" : a?.mediaExtension?.toLowerCase() === "m4a"
-          ) ||
+            );
+          }) ||
+          audioItems.find(function (a) {
+            return isMp3 ? a?.mediaExtension?.toLowerCase() === "mp3" : a?.mediaExtension?.toLowerCase() === "m4a";
+          }) ||
           audioItems[0];
       }
       if (!pickedItem || !pickedItem.mediaUrl) {
         return this.wrap(false, null, "Target format or quality could not be selected");
       }
-      const finalResult = await this.pollConvertMedia(pickedItem.mediaUrl, session, maxAttempts, intervalMs);
+      const finalResult = await this.pollCvtMedia(pickedItem.mediaUrl, session, maxAttempts, intervalMs);
       if (!finalResult || !finalResult.fileUrl) {
         return this.wrap(false, null, "Failed to generate direct download link (polling timed out or failed)");
       }
@@ -326,19 +343,23 @@ class YtSave {
           downloadUrl: finalResult?.fileUrl || "",
           viewUrl: finalResult?.viewUrl || null,
         },
-        availableVideos: videoItems.map((v) => ({
-          quality: v?.mediaQuality,
-          resolution: v?.mediaRes,
-          format: v?.mediaExtension,
-          filesize: v?.mediaFileSize,
-          mediaUrl: v?.mediaUrl,
-        })),
-        availableAudios: audioItems.map((a) => ({
-          quality: a?.mediaQuality,
-          format: a?.mediaExtension,
-          filesize: a?.mediaFileSize,
-          mediaUrl: a?.mediaUrl,
-        })),
+        availableVideos: videoItems.map(function (v) {
+          return {
+            quality: v?.mediaQuality,
+            resolution: v?.mediaRes,
+            format: v?.mediaExtension,
+            filesize: v?.mediaFileSize,
+            mediaUrl: v?.mediaUrl,
+          };
+        }),
+        availableAudios: audioItems.map(function (a) {
+          return {
+            quality: a?.mediaQuality,
+            format: a?.mediaExtension,
+            filesize: a?.mediaFileSize,
+            mediaUrl: a?.mediaUrl,
+          };
+        }),
         captions: metadata?.captions || [],
       });
     } catch (err) {

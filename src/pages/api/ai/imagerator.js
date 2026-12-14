@@ -265,7 +265,9 @@ class TechinfortainmentAI {
       delete overrideParams.delayMs;
       console.log(`[LOG] Polling task result for request_id: ${requestId}`);
       for (let i = 1; i <= maxAttempts; i++) {
-        await new Promise((resolve) => setTimeout(resolve, delayMs));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, delayMs);
+        });
         console.log(`[LOG] Polling attempt ${i}/${maxAttempts}...`);
         const query = new URLSearchParams({
           request_id: requestId,
@@ -407,7 +409,7 @@ class TechinfortainmentAI {
         form.append("image", imageBuffer, {
           filename: filename,
         });
-        Object.entries(multipartPayload).forEach(([key, val]) => {
+        Object.entries(multipartPayload).forEach(function ([key, val]) {
           if (val !== undefined && val !== null) {
             form.append(key, String(val));
           }

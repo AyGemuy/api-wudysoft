@@ -3,7 +3,7 @@ class DeepSeekEmbed {
   constructor(baseUrl = "https://hub.malson.eu/api/products") {
     this.baseUrl = baseUrl;
   }
-  generateDeviceId() {
+  genDevId() {
     const randomPart = Math.random().toString(36).substring(2, 15);
     const timestampPart = Date.now().toString(36);
     return `device_${randomPart}${timestampPart}`;
@@ -41,7 +41,7 @@ class DeepSeekEmbed {
     history = [],
     personalize = "",
     thread_id = "0",
-    device_id = this.generateDeviceId(),
+    device_id = this.genDevId(),
     product = "deepseek_embed",
   }) {
     try {

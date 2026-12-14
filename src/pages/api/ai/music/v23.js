@@ -29,7 +29,7 @@ class AiMusicScraper {
     const stringToHash = `musicapp${timestamp}${userAgent}`;
     return crypto.createHash("md5").update(stringToHash).digest("hex").toLowerCase();
   }
-  _createDeviceId() {
+  _createDevId() {
     try {
       const uniqueData = [process.platform, process.arch, Date.now()].join("|");
       return crypto.createHash("sha1").update(uniqueData).digest("hex").toUpperCase();
@@ -43,7 +43,7 @@ class AiMusicScraper {
       ...this.baseHeaders,
       ts: `${timestamp}`,
       sign: this._createSign(timestamp),
-      deviceId: this._createDeviceId(),
+      deviceId: this._createDevId(),
       appVersion: this.appInfo.versionCode,
       pkgName: this.appInfo.packageName,
       app: "music",
@@ -129,7 +129,11 @@ class AiMusicScraper {
         throw new Error(data.message || `API returned non-200 status: ${data.code}`);
       }
       const songs = data?.data || [];
-      const isReady = songs.length > 0 && songs.every((s) => s?.audio_url);
+      const isReady =
+        songs.length > 0 &&
+        songs.every(function (s) {
+          return s?.audio_url;
+        });
       return {
         success: true,
         code: 200,

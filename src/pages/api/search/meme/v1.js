@@ -35,7 +35,7 @@ class KnowYourMeme {
         freshEntries: [],
         trendingImages: [],
       };
-      $(".top-cards .card, .top-cards .overlayed-card").each((i, el) => {
+      $(".top-cards .card, .top-cards .overlayed-card").each(function (i, el) {
         const card = $(el);
         result.todayInCulture.push({
           title: card.find(".title").text()?.trim() || "",
@@ -47,7 +47,7 @@ class KnowYourMeme {
           timestamp: card.find(".info span").text()?.trim() || "",
         });
       });
-      $(".top-meme-entries .simple-card").each((i, el) => {
+      $(".top-meme-entries .simple-card").each(function (i, el) {
         const card = $(el);
         result.topEntries.push({
           title: card.find(".title").text()?.trim() || "",
@@ -58,7 +58,7 @@ class KnowYourMeme {
           timestamp: card.find(".info span").text()?.trim() || "",
         });
       });
-      $(".fresh-entries .wide-card").each((i, el) => {
+      $(".fresh-entries .wide-card").each(function (i, el) {
         const card = $(el);
         result.freshEntries.push({
           title: card.find(".title").text()?.trim() || "",
@@ -69,7 +69,7 @@ class KnowYourMeme {
           timestamp: card.find(".info span").text()?.trim() || "",
         });
       });
-      $("#trending_photos .item").each((i, el) => {
+      $("#trending_photos .item").each(function (i, el) {
         const item = $(el);
         result.trendingImages.push({
           title: item.find("img").attr("alt") || "",
@@ -97,7 +97,7 @@ class KnowYourMeme {
         currentPage: page,
         entries: [],
       };
-      $(".gallery .item").each((i, el) => {
+      $(".gallery .item").each(function (i, el) {
         const item = $(el);
         result.entries.push({
           title: item.attr("data-title") || item.find(".title").text()?.trim() || "",
@@ -129,7 +129,7 @@ class KnowYourMeme {
         currentPage: page,
         photos: [],
       };
-      $(".gallery .item").each((i, el) => {
+      $(".gallery .item").each(function (i, el) {
         const item = $(el);
         result.photos.push({
           title: item.attr("data-title") || item.find(".title").text()?.trim() || "",
@@ -176,28 +176,32 @@ class KnowYourMeme {
         };
       }
       const results = $(".item.has-quick-info, a.item[data-title]")
-        .map((i, el) => {
-          if (i >= limit) return null;
-          const em = $(el);
-          const img = em.find("img").eq(0);
-          const title = em.attr("data-title") || em.find("h3").first().text()?.trim() || "";
-          const href = em.attr("href") || "";
-          const imgSrc = img.attr("data-src") || img.attr("src") || "";
-          return {
-            title: title,
-            link: href?.startsWith("http") ? href : `${this.baseUrl}${href}`,
-            image: imgSrc?.replace(/newsfeed|mobile/g, "original") || "",
-            alt: em.attr("alt") || img.attr("alt") || "",
-            author: em.attr("data-author") || img.attr("data-author") || "",
-            entryId: em.attr("data-data-entry-id") || em.attr("data-entry-id") || "",
-            entryName: em.attr("data-data-entry-name") || em.attr("data-entry-name") || "",
-            entryLink: em.attr("data-data-entry-link") || em.attr("data-entry-link") || "",
-            commentsLink: em.attr("data-comments-link") || "",
-            offset: em.attr("data-offset") || em.attr("data-data-offset") || "",
-          };
-        })
+        .map(
+          function (i, el) {
+            if (i >= limit) return null;
+            const em = $(el);
+            const img = em.find("img").eq(0);
+            const title = em.attr("data-title") || em.find("h3").first().text()?.trim() || "";
+            const href = em.attr("href") || "";
+            const imgSrc = img.attr("data-src") || img.attr("src") || "";
+            return {
+              title: title,
+              link: href?.startsWith("http") ? href : `${this.baseUrl}${href}`,
+              image: imgSrc?.replace(/newsfeed|mobile/g, "original") || "",
+              alt: em.attr("alt") || img.attr("alt") || "",
+              author: em.attr("data-author") || img.attr("data-author") || "",
+              entryId: em.attr("data-data-entry-id") || em.attr("data-entry-id") || "",
+              entryName: em.attr("data-data-entry-name") || em.attr("data-entry-name") || "",
+              entryLink: em.attr("data-data-entry-link") || em.attr("data-entry-link") || "",
+              commentsLink: em.attr("data-comments-link") || "",
+              offset: em.attr("data-offset") || em.attr("data-data-offset") || "",
+            };
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item && item.title);
+        .filter(function (item) {
+          return item && item.title;
+        });
       console.log(`✅ Found ${results.length} results`);
       if (detail && results.length > 0) {
         const detailed = [];
@@ -274,24 +278,30 @@ class KnowYourMeme {
       const addedText = headerInfo.match(/Added\s+(.+?)(?=\/|$)/)?.[1]?.trim() || "";
       const updatedText = headerInfo.match(/Updated\s+(.+?)$/)?.[1]?.trim() || "";
       const tags = $("#entry_tags a")
-        .map((i, el) => $(el).attr("data-tag"))
+        .map(function (i, el) {
+          return $(el).attr("data-tag");
+        })
         .get()
         .filter(Boolean);
       const about = $("#about + *").find("p").eq(0).text()?.trim() || $(".bodycopy p").eq(0).text()?.trim() || "";
       const origin_section =
         $("#origin + *")
           .find("p")
-          .map((i, el) => $(el).text()?.trim())
+          .map(function (i, el) {
+            return $(el).text()?.trim();
+          })
           .get()
           .join("\n") || "";
       const spread_section =
         $("#spread + *")
           .find("p")
-          .map((i, el) => $(el).text()?.trim())
+          .map(function (i, el) {
+            return $(el).text()?.trim();
+          })
           .get()
           .join("\n") || "";
       const images = $("#entry-top-images img, #recent-images img, .photo_box img")
-        .map((i, el) => {
+        .map(function (i, el) {
           const em = $(el);
           const img = em.attr("data-src") || em.attr("src") || "";
           const title = em.attr("title") || em.attr("alt") || "";
@@ -305,44 +315,48 @@ class KnowYourMeme {
         .get()
         .filter(Boolean);
       const videos = $("#recent-videos .video_box, #videos_list .video_box")
-        .map((i, el) => {
-          const em = $(el);
-          const link = em.find("a.video").attr("href") || "";
-          const thumb = em.find("img").attr("data-src") || em.find("img").attr("src") || "";
-          const title = em.find(".info strong").text()?.trim() || "";
-          const entry = em.find(".info em").text()?.trim() || "";
-          const uploader =
-            em
-              .find(".info")
-              .text()
-              ?.match(/by\s+(.+?)$/)?.[1]
-              ?.trim() || "";
-          return link
-            ? {
-                url: link.startsWith("http") ? link : `${this.baseUrl}${link}`,
-                thumbnail: thumb,
-                title: title,
-                entry: entry,
-                uploadedBy: uploader,
-              }
-            : null;
-        })
+        .map(
+          function (i, el) {
+            const em = $(el);
+            const link = em.find("a.video").attr("href") || "";
+            const thumb = em.find("img").attr("data-src") || em.find("img").attr("src") || "";
+            const title = em.find(".info strong").text()?.trim() || "";
+            const entry = em.find(".info em").text()?.trim() || "";
+            const uploader =
+              em
+                .find(".info")
+                .text()
+                ?.match(/by\s+(.+?)$/)?.[1]
+                ?.trim() || "";
+            return link
+              ? {
+                  url: link.startsWith("http") ? link : `${this.baseUrl}${link}`,
+                  thumbnail: thumb,
+                  title: title,
+                  entry: entry,
+                  uploadedBy: uploader,
+                }
+              : null;
+          }.bind(this)
+        )
         .get()
         .filter(Boolean);
       const relatedEntries = $("#related-entries .entry_list td, .related_memes td")
-        .map((i, el) => {
-          const em = $(el);
-          const link = em.find("a.photo").attr("href") || "";
-          const img = em.find("img").attr("data-src") || em.find("img").attr("src") || "";
-          const name = em.find("h2 a").text()?.trim() || "";
-          return link
-            ? {
-                name: name,
-                url: link.startsWith("http") ? link : `${this.baseUrl}${link}`,
-                image: img,
-              }
-            : null;
-        })
+        .map(
+          function (i, el) {
+            const em = $(el);
+            const link = em.find("a.photo").attr("href") || "";
+            const img = em.find("img").attr("data-src") || em.find("img").attr("src") || "";
+            const name = em.find("h2 a").text()?.trim() || "";
+            return link
+              ? {
+                  name: name,
+                  url: link.startsWith("http") ? link : `${this.baseUrl}${link}`,
+                  image: img,
+                }
+              : null;
+          }.bind(this)
+        )
         .get()
         .filter(Boolean);
       const parentEntry = $(".parent h5 a").eq(0).text()?.trim() || "";

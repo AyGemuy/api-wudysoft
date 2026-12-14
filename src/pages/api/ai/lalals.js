@@ -1,6 +1,6 @@
 import axios from "axios";
 import * as cfg from "@/config/api";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 class LalalsAPI {
   constructor() {
@@ -34,7 +34,7 @@ class LalalsAPI {
   async _performInit() {
     try {
       const email = await this._createTempEmail();
-      const password = this._generatePassword();
+      const password = this._genPwd();
       const signupResponse = await this.api.post("/auth/signup", {
         email: email,
         password: password,
@@ -72,7 +72,7 @@ class LalalsAPI {
     }
     await this.initializationPromise;
   }
-  _generatePassword() {
+  _genPwd() {
     return `Lalals${Math.random().toString(36).substring(2, 10)}`;
   }
   async _createTempEmail() {

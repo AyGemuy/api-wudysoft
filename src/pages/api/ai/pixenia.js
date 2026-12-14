@@ -92,7 +92,7 @@ class PhotoAI {
         filename: `face_0.${parsed.mime.split("/")[1] || "jpg"}`,
         contentType: parsed.mime,
       });
-      Object.entries(rest).forEach(([k, v]) => {
+      Object.entries(rest).forEach(function ([k, v]) {
         if (form.has(k)) form.delete(k);
         form.append(k, v);
       });

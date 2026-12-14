@@ -6,7 +6,7 @@ const lang = {
 };
 const proxyUrls = ["https://files.xianqiao.wang/"];
 const google = {
-  weather: async (query, language = "id", tempUnit = "C") => {
+  async weather(query, language = "id", tempUnit = "C") {
     const url = `https://www.google.com/search?hl=${language}&lr=lang_en&q=${lang[language].replace("{query}", query.replace(" ", "+"))}`;
     const headers = {
       "User-Agent": "Mozilla/5.0",
@@ -25,7 +25,11 @@ const google = {
       ];
       if (!temperature || !humidity || !wind || !condition || !location) {
         throw new Error(
-          `Missing data: ${["temperature", "humidity", "wind", "condition", "location"].filter((f) => !eval(f)).join(", ")}`
+          `Missing data: ${["temperature", "humidity", "wind", "condition", "location"]
+            .filter(function (f) {
+              return !eval(f);
+            })
+            .join(", ")}`
         );
       }
       const tempUnitSpan = $('div.vk_bk.wob-unit span[aria-disabled="true"]').text();

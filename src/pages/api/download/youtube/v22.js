@@ -75,7 +75,9 @@ class YouTubeDownloader {
         console.log(`Attempt ${attempt + 1}: Failed to fetch token`);
       }
       attempt++;
-      await new Promise((resolve) => setTimeout(resolve, delay));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, delay);
+      });
     }
     if (!token || !token.startsWith("ey")) throw new Error("Failed to fetch a valid token after multiple attempts.");
     return token;

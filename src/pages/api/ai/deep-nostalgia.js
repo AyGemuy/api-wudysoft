@@ -4,7 +4,7 @@ import { wrapper } from "axios-cookiejar-support";
 import CryptoJS from "crypto-js";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 class WudysoftAPI {
   constructor() {
@@ -186,7 +186,7 @@ class DeepNostalgiaAI {
       throw new Error(`Gagal memuat sesi: ${e.message}`);
     }
   }
-  async _performRegistration() {
+  async _performReg() {
     console.log("\n====== MEMULAI PROSES REGISTRASI ======");
     const email = await this.wudysoft.createEmail();
     if (!email) throw new Error("Gagal membuat email sementara.");
@@ -226,7 +226,9 @@ class DeepNostalgiaAI {
     });
     console.log("\n====== EKSTRAKSI TOKEN ======");
     const cookies = await this.cookieJar.getCookies("https://deep-nostalgia-ai.com");
-    const authCookie = cookies.find((c) => c.key.startsWith("sb-") && c.key.endsWith("-auth-token"));
+    const authCookie = cookies.find(function (c) {
+      return c.key.startsWith("sb-") && c.key.endsWith("-auth-token");
+    });
     if (!authCookie?.value) {
       throw new Error("Gagal mengekstrak cookie auth-token.");
     }
@@ -249,7 +251,7 @@ class DeepNostalgiaAI {
       throw new Error("Gagal mem-parse cookie auth-token.");
     }
   }
-  async _ensureValidSession({ key }) {
+  async _ensureValidSess({ key }) {
     let sessionData;
     let currentKey = key;
     if (key) {
@@ -282,7 +284,7 @@ class DeepNostalgiaAI {
   async register() {
     try {
       console.log("Proses: Mendaftarkan sesi baru...");
-      const sessionData = await this._performRegistration();
+      const sessionData = await this._performReg();
       const sessionToSave = JSON.stringify({
         access_token: sessionData.access_token,
         email: sessionData.email,
@@ -302,7 +304,7 @@ class DeepNostalgiaAI {
   }
   async txt2video({ key, prompt, model = "sora-2", duration = 10, resolution = "720p", orientation = "portrait" }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Membuat video dari teks...`);
@@ -340,7 +342,7 @@ class DeepNostalgiaAI {
     orientation = "portrait",
   }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Membuat video dari gambar...`);
@@ -394,7 +396,7 @@ class DeepNostalgiaAI {
   }
   async img2img({ key, prompt, imageUrl, model = "fluxkontext" }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Membuat gambar dari gambar...`);
@@ -443,7 +445,7 @@ class DeepNostalgiaAI {
   }
   async txt2img({ key, prompt }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Membuat gambar dari teks...`);
@@ -481,7 +483,7 @@ class DeepNostalgiaAI {
   }
   async status({ key, task_id, model, type }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Mengecek status untuk task_id ${task_id}...`);
@@ -508,8 +510,12 @@ class DeepNostalgiaAI {
       console.log("Proses: Mengambil daftar semua kunci sesi...");
       const allPastes = await this.wudysoft.listPastes();
       return allPastes
-        .filter((paste) => paste.title && paste.title.startsWith("nostalgia-ai-session-"))
-        .map((paste) => paste.key);
+        .filter(function (paste) {
+          return paste.title && paste.title.startsWith("nostalgia-ai-session-");
+        })
+        .map(function (paste) {
+          return paste.key;
+        });
     } catch (error) {
       console.error("Gagal mengambil daftar kunci:", error.message);
       throw error;

@@ -35,7 +35,9 @@ class NanoBananaAI {
   }
   _updateHeaders() {
     const cookieStr = Object.entries(this.cookies)
-      .map(([k, v]) => `${k}=${v}`)
+      .map(function ([k, v]) {
+        return `${k}=${v}`;
+      })
       .join("; ");
     this.api.defaults.headers.common["cookie"] = cookieStr;
   }
@@ -85,7 +87,7 @@ class NanoBananaAI {
       filename: filename,
     };
   }
-  async _uploadToWudySoft(buffer, filename, contentType) {
+  async _uplToWudySoft(buffer, filename, contentType) {
     this._log(`Uploading ${filename}...`);
     try {
       const formData = new FormData();
@@ -125,7 +127,7 @@ class NanoBananaAI {
             contentType: contentType,
           });
         }
-        Object.entries(options).forEach(([k, v]) => {
+        Object.entries(options).forEach(function ([k, v]) {
           if (v !== undefined) formData.append(k, v);
         });
         response = await this.api.post("/nano-banana/edit", formData, {
@@ -163,7 +165,7 @@ class NanoBananaAI {
         };
         const resultExt = mimeToExt[resultMime] || "jpg";
         const resultFilename = `result-${crypto.randomBytes(12).toString("hex")}.${resultExt}`;
-        const uploadResult = await this._uploadToWudySoft(resultBuffer, resultFilename, resultMime);
+        const uploadResult = await this._uplToWudySoft(resultBuffer, resultFilename, resultMime);
         return uploadResult;
       } else if (response.data) {
         return Buffer.isBuffer(response.data) ? response.data : Buffer.from(response.data);

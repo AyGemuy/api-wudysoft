@@ -12,10 +12,16 @@ class BankStalker {
   async checkBank(rekening, bankType) {
     if (!rekening) throw new Error("Mohon Masukkan Rekening Atau Nomor Bank");
     const listBank = await this.getList();
-    const bank = listBank.find((b) => b.bank_code === bankType);
+    const bank = listBank.find(function (b) {
+      return b.bank_code === bankType;
+    });
     if (!bank) {
       console.log(
-        `Bank Type tidak valid! Berikut daftar bank yang tersedia:\n${listBank.map((b) => `${b.bank_code} - ${b.name}`).join("\n")}`
+        `Bank Type tidak valid! Berikut daftar bank yang tersedia:\n${listBank
+          .map(function (b) {
+            return `${b.bank_code} - ${b.name}`;
+          })
+          .join("\n")}`
       );
       throw new Error("Invalid bank type");
     }

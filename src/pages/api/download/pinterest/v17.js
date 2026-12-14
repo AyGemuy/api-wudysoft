@@ -69,11 +69,19 @@ class PintDownloader {
   }
   cnv(obj) {
     if (!obj || typeof obj !== "object") return obj;
-    if (Array.isArray(obj)) return obj.map((i) => this.cnv(i));
-    return Object.keys(obj).reduce((acc, key) => {
-      acc[this.snk(key)] = this.cnv(obj[key]);
-      return acc;
-    }, {});
+    if (Array.isArray(obj))
+      return obj.map(
+        function (i) {
+          return this.cnv(i);
+        }.bind(this)
+      );
+    return Object.keys(obj).reduce(
+      function (acc, key) {
+        acc[this.snk(key)] = this.cnv(obj[key]);
+        return acc;
+      }.bind(this),
+      {}
+    );
   }
 }
 export default {

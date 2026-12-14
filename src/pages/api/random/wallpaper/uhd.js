@@ -7,20 +7,24 @@ class UhdPaper {
     );
     const $ = cheerio.load(data);
     return $(".blog-posts .post-outer-container")
-      .map((_, el) => ({
-        title: $(el).find(".snippet-title h2").text(),
-        link: $(el).find("a").attr("href"),
-      }))
+      .map(function (_, el) {
+        return {
+          title: $(el).find(".snippet-title h2").text(),
+          link: $(el).find("a").attr("href"),
+        };
+      })
       .get();
   }
   async download(url) {
     const { data } = await axios.get(url);
     const $ = cheerio.load(data);
     const links = $(".tabcontent a")
-      .map((_, el) => $(el).attr("href"))
+      .map(function (_, el) {
+        return $(el).attr("href");
+      })
       .get();
     return Promise.all(
-      links.map(async (link) => {
+      links.map(async function (link) {
         try {
           const { request, headers } = await axios.get(link, {
             maxRedirects: 10,
@@ -36,7 +40,9 @@ class UhdPaper {
           return null;
         }
       })
-    ).then((results) => results.filter(Boolean));
+    ).then(function (results) {
+      return results.filter(Boolean);
+    });
   }
 }
 export default {

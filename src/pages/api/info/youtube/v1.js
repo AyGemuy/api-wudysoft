@@ -82,14 +82,24 @@ class YouTube {
     return thumbs.at(-1)?.url || null;
   }
   parse_thumb(thumbs = []) {
-    return thumbs.map((t) => ({
-      url: t.url,
-      width: t.width || null,
-      height: t.height || null,
-    }));
+    return thumbs.map(function (t) {
+      return {
+        url: t.url,
+        width: t.width || null,
+        height: t.height || null,
+      };
+    });
   }
   parse_text(obj) {
-    return obj?.simpleText || obj?.runs?.map((r) => r.text).join("") || null;
+    return (
+      obj?.simpleText ||
+      obj?.runs
+        ?.map(function (r) {
+          return r.text;
+        })
+        .join("") ||
+      null
+    );
   }
   parse_search_item(item) {
     try {
@@ -115,8 +125,17 @@ class YouTube {
         duration: this.parse_text(r.lengthText),
         views: this.parse_text(r.shortViewCountText || r.viewCountText),
         published: r?.publishedTimeText?.simpleText || null,
-        description: r?.descriptionSnippet?.runs?.map((x) => x.text).join("") || null,
-        badges: (r.badges || []).map((b) => b?.metadataBadgeRenderer?.label).filter(Boolean),
+        description:
+          r?.descriptionSnippet?.runs
+            ?.map(function (x) {
+              return x.text;
+            })
+            .join("") || null,
+        badges: (r.badges || [])
+          .map(function (b) {
+            return b?.metadataBadgeRenderer?.label;
+          })
+          .filter(Boolean),
       };
     } catch (err) {
       this.log("error", "parse_search_item", err.message);
@@ -155,16 +174,40 @@ class YouTube {
   parse_formats(formats = [], adaptive = []) {
     try {
       this.log("log", "parse_formats", `muxed=${formats.length} adaptive=${adaptive.length}`);
-      const muxed = formats.map((f) => this.parse_fmt(f)).filter(Boolean);
+      const muxed = formats
+        .map(
+          function (f) {
+            return this.parse_fmt(f);
+          }.bind(this)
+        )
+        .filter(Boolean);
       const video = adaptive
-        .filter((f) => f.mimeType?.startsWith("video"))
-        .map((f) => this.parse_fmt(f))
+        .filter(function (f) {
+          return f.mimeType?.startsWith("video");
+        })
+        .map(
+          function (f) {
+            return this.parse_fmt(f);
+          }.bind(this)
+        )
         .filter(Boolean);
       const audio = adaptive
-        .filter((f) => f.mimeType?.startsWith("audio"))
-        .map((f) => this.parse_fmt(f))
+        .filter(function (f) {
+          return f.mimeType?.startsWith("audio");
+        })
+        .map(
+          function (f) {
+            return this.parse_fmt(f);
+          }.bind(this)
+        )
         .filter(Boolean);
-      const best_of = (arr) => [...arr].sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0))[0] || null;
+      function best_of(arr) {
+        return (
+          [...arr].sort(function (a, b) {
+            return (b.bitrate || 0) - (a.bitrate || 0);
+          })[0] || null
+        );
+      }
       return {
         muxed: muxed,
         video: video,
@@ -230,17 +273,21 @@ class YouTube {
       const langs = captions?.playerCaptionsTracklistRenderer?.translationLanguages || [];
       this.log("log", "parse_captions", `tracks=${tracks.length} translation_langs=${langs.length}`);
       return {
-        tracks: tracks.map((t) => ({
-          url: t.baseUrl,
-          lang: t.languageCode,
-          label: t.name?.runs?.[0]?.text || null,
-          kind: t.kind || null,
-          translatable: t.isTranslatable || false,
-        })),
-        translation_langs: langs.map((l) => ({
-          code: l.languageCode,
-          name: l.languageName?.runs?.[0]?.text || null,
-        })),
+        tracks: tracks.map(function (t) {
+          return {
+            url: t.baseUrl,
+            lang: t.languageCode,
+            label: t.name?.runs?.[0]?.text || null,
+            kind: t.kind || null,
+            translatable: t.isTranslatable || false,
+          };
+        }),
+        translation_langs: langs.map(function (l) {
+          return {
+            code: l.languageCode,
+            name: l.languageName?.runs?.[0]?.text || null,
+          };
+        }),
       };
     } catch (err) {
       this.log("error", "parse_captions", err.message);
@@ -319,8 +366,9 @@ class YouTube {
         }
       }
       const next_page =
-        contents.find((c) => c?.continuationItemRenderer)?.continuationItemRenderer?.continuationEndpoint
-          ?.continuationCommand?.token || null;
+        contents.find(function (c) {
+          return c?.continuationItemRenderer;
+        })?.continuationItemRenderer?.continuationEndpoint?.continuationCommand?.token || null;
       this.log("log", "search done", `items=${items.length}`);
       return {
         ok: true,

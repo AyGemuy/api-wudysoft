@@ -69,7 +69,7 @@ class Lucida {
       });
       const $ = cheerio.load(response.data);
       const results = [];
-      $(".search-result-track").each((_, element) => {
+      $(".search-result-track").each(function (_, element) {
         const title = $(element).find(".metadata h1").text()?.trim() || "Judul tidak diketahui";
         const artist = $(element).find(".metadata h2").text()?.trim() || "Artis tidak diketahui";
         const albumInfo =
@@ -122,7 +122,9 @@ class Lucida {
       console.log(`Status polling saat ini: ${status}`);
       if (status === "completed") return;
       if (status === "failed") throw new Error(message || "Proses unduhan gagal saat polling.");
-      await new Promise((resolve) => setTimeout(resolve, 2e3));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, 2e3);
+      });
     }
   }
   async download({ ids = "", host = "Quax" }) {
@@ -181,10 +183,12 @@ class Lucida {
           referer: "https://lucida.to/",
         },
         maxRedirects: 0,
-        validateStatus: (status) => status >= 200 && status < 400,
+        validateStatus(status) {
+          return status >= 200 && status < 400;
+        },
       });
       if (response.status === 302 && response.headers.location) {
-        return await this.fetchAndUploadMedia(response.headers.location, postData.token.primary, host);
+        return await this.fetchAndUplMedia(response.headers.location, postData.token.primary, host);
       }
       throw new Error("Tidak dapat menemukan URL redirect di header respons.");
     } catch (error) {
@@ -192,7 +196,7 @@ class Lucida {
       return null;
     }
   }
-  async fetchAndUploadMedia(initialDownloadLink, query, host) {
+  async fetchAndUplMedia(initialDownloadLink, query, host) {
     if (!initialDownloadLink) throw new Error("Link unduhan awal tidak boleh kosong.");
     try {
       console.log(`\nMengunduh media ke buffer...`);

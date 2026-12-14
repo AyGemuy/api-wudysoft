@@ -4,9 +4,11 @@ class YouTubeDownloader {
     console.log("YouTubeDownloader diinisialisasi.");
   }
   _sleep(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
-  _getBaseHeaders() {
+  _getBaseHdrs() {
     return {
       "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
       origin: this.baseUrl,
@@ -16,7 +18,7 @@ class YouTubeDownloader {
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36",
     };
   }
-  _validateFormat(userFormat) {
+  _chkFmt(userFormat) {
     console.log(`Memvalidasi format: ${userFormat}`);
     const validFormats = ["mp3", "360p", "720p", "1080p"];
     if (!validFormats.includes(userFormat)) {
@@ -27,7 +29,7 @@ class YouTubeDownloader {
   _handleFormat(userFormat, searchJson) {
     try {
       console.log("Menentukan format unduhan...");
-      this._validateFormat(userFormat);
+      this._chkFmt(userFormat);
       let resultKey;
       if (userFormat === "mp3") {
         resultKey = searchJson?.links?.mp3?.mp3128?.k;
@@ -36,16 +38,24 @@ class YouTubeDownloader {
       } else {
         const allFormats = Object.values(searchJson?.links?.mp4 || {});
         const availableQualities = allFormats
-          .map((v) => v.q)
-          .filter((q) => /\d+p/.test(q))
-          .sort((a, b) => parseInt(b) - parseInt(a));
+          .map(function (v) {
+            return v.q;
+          })
+          .filter(function (q) {
+            return /\d+p/.test(q);
+          })
+          .sort(function (a, b) {
+            return parseInt(b) - parseInt(a);
+          });
         let selectedQuality = userFormat;
         if (!availableQualities.includes(userFormat)) {
           selectedQuality = availableQualities[0];
           if (!selectedQuality) throw new Error("Tidak ada format video MP4 yang tersedia.");
           console.warn(`Format ${userFormat} tidak tersedia. Beralih ke kualitas terbaik yang ada: ${selectedQuality}`);
         }
-        const foundFormat = allFormats.find((v) => v.q === selectedQuality);
+        const foundFormat = allFormats.find(function (v) {
+          return v.q === selectedQuality;
+        });
         resultKey = foundFormat?.k;
         if (!resultKey) throw new Error(`Kunci untuk format ${selectedQuality} tidak ditemukan.`);
         console.log(`Format video ${selectedQuality} dipilih.`);
@@ -61,7 +71,7 @@ class YouTubeDownloader {
     const body = new URLSearchParams(payload).toString();
     const options = {
       method: "POST",
-      headers: this._getBaseHeaders(),
+      headers: this._getBaseHdrs(),
       body: body,
     };
     try {

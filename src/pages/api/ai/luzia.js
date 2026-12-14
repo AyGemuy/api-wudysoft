@@ -21,14 +21,18 @@ class LuziaClient {
       if (resp?.data) {
         let data = resp.data;
         if (typeof data?.pipe === "function" || typeof data?.on === "function") {
-          data = await new Promise((resolve) => {
+          data = await new Promise(function (resolve) {
             let body = "";
             data.setEncoding?.("utf-8");
-            data.on("data", (chunk) => {
+            data.on("data", function (chunk) {
               body += chunk;
             });
-            data.on("end", () => resolve(body));
-            data.on("error", () => resolve(null));
+            data.on("end", function () {
+              return resolve(body);
+            });
+            data.on("error", function () {
+              return resolve(null);
+            });
           });
         }
         if (Buffer.isBuffer(data)) {
@@ -108,7 +112,12 @@ class LuziaClient {
   }
   snk(val) {
     try {
-      if (Array.isArray(val)) return val.map((v) => this.snk(v));
+      if (Array.isArray(val))
+        return val.map(
+          function (v) {
+            return this.snk(v);
+          }.bind(this)
+        );
       if (val !== null && typeof val === "object") {
         const res = {};
         for (const [k, v] of Object.entries(val)) {
@@ -317,49 +326,58 @@ class LuziaClient {
   }
   async parseStream(stream, onChunk) {
     try {
-      return await new Promise((resolve, reject) => {
-        let buffer = "";
-        const res = {
-          deltas: [],
-          events: {},
-          enrichments: {},
-          raw_chunks: [],
-        };
-        stream.on("data", (chunk) => {
-          try {
-            buffer += chunk.toString("utf-8");
-            const lines = buffer.split("\n");
-            buffer = lines.pop() || "";
-            let curEvent = "message";
-            for (const line of lines) {
-              const trimmed = line.trim();
-              if (!trimmed) continue;
-              const colonIdx = trimmed.indexOf(":");
-              if (colonIdx === -1) continue;
-              const field = trimmed.slice(0, colonIdx).trim();
-              const value = trimmed.slice(colonIdx + 1).trim();
-              if (field === "event") {
-                curEvent = value;
-                continue;
+      return await new Promise(
+        function (resolve, reject) {
+          let buffer = "";
+          const res = {
+            deltas: [],
+            events: {},
+            enrichments: {},
+            raw_chunks: [],
+          };
+          stream.on(
+            "data",
+            function (chunk) {
+              try {
+                buffer += chunk.toString("utf-8");
+                const lines = buffer.split("\n");
+                buffer = lines.pop() || "";
+                let curEvent = "message";
+                for (const line of lines) {
+                  const trimmed = line.trim();
+                  if (!trimmed) continue;
+                  const colonIdx = trimmed.indexOf(":");
+                  if (colonIdx === -1) continue;
+                  const field = trimmed.slice(0, colonIdx).trim();
+                  const value = trimmed.slice(colonIdx + 1).trim();
+                  if (field === "event") {
+                    curEvent = value;
+                    continue;
+                  }
+                  if (field === "data") {
+                    const parsed = this.toJson(value) || value;
+                    res.raw_chunks.push({
+                      event: curEvent,
+                      data: parsed,
+                    });
+                    (res.events[curEvent] = res.events[curEvent] || []).push(parsed);
+                    parsed?.delta && (res.deltas.push(parsed.delta), onChunk?.(parsed.delta));
+                    parsed?.kind && (res.enrichments[parsed.kind] = parsed?.data || parsed);
+                  }
+                }
+              } catch (streamDataErr) {
+                console.log(`[Stream Parser] Data chunk error: ${streamDataErr?.message}`);
               }
-              if (field === "data") {
-                const parsed = this.toJson(value) || value;
-                res.raw_chunks.push({
-                  event: curEvent,
-                  data: parsed,
-                });
-                (res.events[curEvent] = res.events[curEvent] || []).push(parsed);
-                parsed?.delta && (res.deltas.push(parsed.delta), onChunk?.(parsed.delta));
-                parsed?.kind && (res.enrichments[parsed.kind] = parsed?.data || parsed);
-              }
-            }
-          } catch (streamDataErr) {
-            console.log(`[Stream Parser] Data chunk error: ${streamDataErr?.message}`);
-          }
-        });
-        stream.on("end", () => resolve(res));
-        stream.on("error", (err) => reject(err));
-      });
+            }.bind(this)
+          );
+          stream.on("end", function () {
+            return resolve(res);
+          });
+          stream.on("error", function (err) {
+            return reject(err);
+          });
+        }.bind(this)
+      );
     } catch (err) {
       console.log(`[Stream Parser] Parse error: ${err?.message}`);
       throw err;

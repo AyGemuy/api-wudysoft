@@ -22,13 +22,17 @@ class ImgCreatorAPI {
       {
         length: len,
       },
-      () => chars[Math.floor(Math.random() * chars.length)]
+      function () {
+        return chars[Math.floor(Math.random() * chars.length)];
+      }
     ).join("");
   }
   randomCryptoIP() {
     const bytes = crypto.randomBytes(4);
     return Array.from(bytes)
-      .map((b) => b % 256)
+      .map(function (b) {
+        return b % 256;
+      })
       .join(".");
   }
   randomID(length = 16) {
@@ -82,9 +86,11 @@ class ImgCreatorAPI {
       }
       const res = await fetch(url, options);
       if (!res.ok) {
-        const errorData = await res.json().catch(() => ({
-          message: res.statusText,
-        }));
+        const errorData = await res.json().catch(function () {
+          return {
+            message: res.statusText,
+          };
+        });
         throw new Error(`API Call Error: ${method} ${endpoint} - ${res.status} ${errorData.message}`);
       }
       return await res.json();
@@ -147,7 +153,9 @@ class ImgCreatorAPI {
         }
       } catch (e) {}
       console.log(`Code not found. Retrying... (${attempts + 1}/${maxAttempts})`);
-      await new Promise((r) => setTimeout(r, delay));
+      await new Promise(function (r) {
+        return setTimeout(r, delay);
+      });
     }
     console.warn("Failed to get verification code.");
     return null;
@@ -169,9 +177,11 @@ class ImgCreatorAPI {
         }),
       });
       if (!res.ok) {
-        const errorData = await res.json().catch(() => ({
-          message: res.statusText,
-        }));
+        const errorData = await res.json().catch(function () {
+          return {
+            message: res.statusText,
+          };
+        });
         throw new Error(`Account verification failed: ${errorData.message}`);
       }
       const data = await res.json();
@@ -245,7 +255,9 @@ class ImgCreatorAPI {
         }
       }
       if (category?.children) {
-        const styleSubCategory = category.children.find((child) => child.label?.toLowerCase() === "style");
+        const styleSubCategory = category.children.find(function (child) {
+          return child.label?.toLowerCase() === "style";
+        });
         if (styleSubCategory?.options) {
           for (const option of styleSubCategory.options) {
             if (option.label?.toLowerCase() === lowerName) {
@@ -314,7 +326,9 @@ class ImgCreatorAPI {
       } catch (err) {
         console.warn(`Polling error for Task ID: ${taskId}, Attempt: ${attempt}, Error: ${err.message}. Retrying...`);
       }
-      await new Promise((resolve) => setTimeout(resolve, interval));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, interval);
+      });
     }
     console.warn(`Polling for Task ID: ${taskId} timed out after ${timeout / 1e3} seconds.`);
     return taskResult;
@@ -362,7 +376,9 @@ class ImgCreatorAPI {
         availableCategories: availableCategories,
       };
     } else {
-      const categoryData = (await this.getCatList(styleType))?.find((cat) => cat.categoryId === categoryResult.id);
+      const categoryData = (await this.getCatList(styleType))?.find(function (cat) {
+        return cat.categoryId === categoryResult.id;
+      });
       console.log(`Using Category: ${categoryData?.label} (ID: ${categoryData?.categoryId})`);
       categoryId = categoryResult.id;
     }

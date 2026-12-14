@@ -41,13 +41,15 @@ class ApiService {
       return [];
     }
     const list = raw?.categories || [];
-    return list.map((item) => ({
-      id: item?.id || 0,
-      name: item?.name || "",
-      slug: item?.slug || "",
-      url: item?.url || "",
-      image: item?.image || "",
-    }));
+    return list.map(function (item) {
+      return {
+        id: item?.id || 0,
+        name: item?.name || "",
+        slug: item?.slug || "",
+        url: item?.url || "",
+        image: item?.image || "",
+      };
+    });
   }
   async vids({ slug, page = 1 }) {
     const categorySlug = slug;
@@ -65,7 +67,7 @@ class ApiService {
         videos: [],
         hasNext: false,
       };
-    const videos = (raw?.videos || []).map((v) => {
+    const videos = (raw?.videos || []).map(function (v) {
       const meta = v?.metadata || {};
       return {
         id: v?.id || 0,

@@ -94,7 +94,7 @@ class OkXxx {
       throw new Error(`Failed to fetch ${url}: ${error.message}`);
     }
   }
-  _parseVideoItem($, el) {
+  _prsVidItem($, el) {
     const $el = $(el);
     const linkEl = $el.find(".thumb-video a, a").first();
     const link = linkEl.attr("href") || "";
@@ -107,40 +107,54 @@ class OkXxx {
     const id = idMatch ? idMatch[1] : "";
     const duration = $el
       .find(".video-meta li")
-      .filter((i, e) => $(e).find(".fa-clock-o").length > 0)
+      .filter(function (i, e) {
+        return $(e).find(".fa-clock-o").length > 0;
+      })
       .find("span")
       .first()
       .text()
       .trim();
     const uploaded = $el
       .find(".video-meta li")
-      .filter((i, e) => $(e).find(".fa-calendar-o").length > 0)
+      .filter(function (i, e) {
+        return $(e).find(".fa-calendar-o").length > 0;
+      })
       .find("span")
       .first()
       .text()
       .trim();
     const views = $el
       .find(".video-meta li")
-      .filter((i, e) => $(e).find(".fa-eye").length > 0)
+      .filter(function (i, e) {
+        return $(e).find(".fa-eye").length > 0;
+      })
       .find("span")
       .first()
       .text()
       .trim();
     const channels = $el
       .find('.content_items a[href*="/sites/"]')
-      .map((i, a) => ({
-        name: $(a).text().trim(),
-        url: $(a).attr("href")?.startsWith("http") ? $(a).attr("href") : `${this.baseUrl}${$(a).attr("href")}`,
-        slug: this._extractSlug($(a).attr("href")),
-      }))
+      .map(
+        function (i, a) {
+          return {
+            name: $(a).text().trim(),
+            url: $(a).attr("href")?.startsWith("http") ? $(a).attr("href") : `${this.baseUrl}${$(a).attr("href")}`,
+            slug: this._extractSlug($(a).attr("href")),
+          };
+        }.bind(this)
+      )
       .get();
     const models = $el
       .find('.content_items a[href*="/models/"]')
-      .map((i, a) => ({
-        name: $(a).text().trim(),
-        url: $(a).attr("href")?.startsWith("http") ? $(a).attr("href") : `${this.baseUrl}${$(a).attr("href")}`,
-        slug: this._extractSlug($(a).attr("href")),
-      }))
+      .map(
+        function (i, a) {
+          return {
+            name: $(a).text().trim(),
+            url: $(a).attr("href")?.startsWith("http") ? $(a).attr("href") : `${this.baseUrl}${$(a).attr("href")}`,
+            slug: this._extractSlug($(a).attr("href")),
+          };
+        }.bind(this)
+      )
       .get();
     return {
       id: id,
@@ -168,7 +182,7 @@ class OkXxx {
     } else {
       const pageNumbers = pagination
         .find(".pages li a")
-        .map((i, el) => {
+        .map(function (i, el) {
           const num = parseInt($(el).text().trim());
           return isNaN(num) ? 0 : num;
         })
@@ -189,9 +203,15 @@ class OkXxx {
       const url = page === 1 ? "/" : `/${page}/`;
       const $ = await this.req(url);
       const items = $(".list_video_wrapper .thumb-bl-video")
-        .map((i, el) => this._parseVideoItem($, el))
+        .map(
+          function (i, el) {
+            return this._prsVidItem($, el);
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.url && item.id);
+        .filter(function (item) {
+          return item.url && item.id;
+        });
       return {
         page: page,
         items: items,
@@ -211,9 +231,15 @@ class OkXxx {
       const url = page === 1 ? "/popular/" : `/popular/${page}/`;
       const $ = await this.req(url);
       const items = $(".list_video_wrapper .thumb-bl-video")
-        .map((i, el) => this._parseVideoItem($, el))
+        .map(
+          function (i, el) {
+            return this._prsVidItem($, el);
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.url && item.id);
+        .filter(function (item) {
+          return item.url && item.id;
+        });
       return {
         page: page,
         items: items,
@@ -233,9 +259,15 @@ class OkXxx {
       const url = page === 1 ? "/trending/" : `/trending/${page}/`;
       const $ = await this.req(url);
       const items = $(".list_video_wrapper .thumb-bl-video")
-        .map((i, el) => this._parseVideoItem($, el))
+        .map(
+          function (i, el) {
+            return this._prsVidItem($, el);
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.url && item.id);
+        .filter(function (item) {
+          return item.url && item.id;
+        });
       return {
         page: page,
         items: items,
@@ -257,9 +289,15 @@ class OkXxx {
         page === 1 ? `/search/${encodeURIComponent(keyword)}/` : `/search/${encodeURIComponent(keyword)}/${page}/`;
       const $ = await this.req(url);
       const items = $(".list_video_wrapper .thumb-bl-video")
-        .map((i, el) => this._parseVideoItem($, el))
+        .map(
+          function (i, el) {
+            return this._prsVidItem($, el);
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.url && item.id);
+        .filter(function (item) {
+          return item.url && item.id;
+        });
       return {
         keyword: keyword,
         page: page,
@@ -304,10 +342,15 @@ class OkXxx {
         }
       }
       const sources = [];
-      $("#my-video source").each((i, el) => {
+      $("#my-video source").each(function (i, el) {
         const src = $(el).attr("src");
         const label = $(el).attr("label") || $(el).attr("title") || "Auto";
-        if (src && !sources.some((s) => s.url === src)) {
+        if (
+          src &&
+          !sources.some(function (s) {
+            return s.url === src;
+          })
+        ) {
           sources.push({
             label: label,
             url: src,
@@ -318,7 +361,9 @@ class OkXxx {
       const views =
         mainMeta
           .find("li")
-          .filter((i, e) => $(e).find(".fa-eye").length > 0)
+          .filter(function (i, e) {
+            return $(e).find(".fa-eye").length > 0;
+          })
           .find("span")
           .first()
           .text()
@@ -326,7 +371,9 @@ class OkXxx {
       const uploadDate =
         mainMeta
           .find("li")
-          .filter((i, e) => $(e).find(".fa-calendar-o").length > 0)
+          .filter(function (i, e) {
+            return $(e).find(".fa-calendar-o").length > 0;
+          })
           .find("span")
           .first()
           .text()
@@ -334,20 +381,32 @@ class OkXxx {
       const duration =
         mainMeta
           .find("li")
-          .filter((i, e) => $(e).find(".fa-clock-o").length > 0)
+          .filter(function (i, e) {
+            return $(e).find(".fa-clock-o").length > 0;
+          })
           .find("span")
           .first()
           .text()
           .trim() || "";
       const durationSeconds = parseInt($(".kt-player").attr("data-duration")) || 0;
       const channels = $('.video-info .video-link a[href*="/sites/"], .info-items a[href*="/sites/"]')
-        .map((i, a) => ({
-          name: $(a).text().trim(),
-          url: $(a).attr("href")?.startsWith("http") ? $(a).attr("href") : `${this.baseUrl}${$(a).attr("href")}`,
-          slug: this._extractSlug($(a).attr("href")),
-        }))
+        .map(
+          function (i, a) {
+            return {
+              name: $(a).text().trim(),
+              url: $(a).attr("href")?.startsWith("http") ? $(a).attr("href") : `${this.baseUrl}${$(a).attr("href")}`,
+              slug: this._extractSlug($(a).attr("href")),
+            };
+          }.bind(this)
+        )
         .get()
-        .filter((v, i, a) => a.findIndex((t) => t.name === v.name) === i && v.name);
+        .filter(function (v, i, a) {
+          return (
+            a.findIndex(function (t) {
+              return t.name === v.name;
+            }) === i && v.name
+          );
+        });
       const paysiteLink = $('.video-info a[href*="/paysite/"]').first();
       const paysite = paysiteLink.length
         ? {
@@ -359,23 +418,43 @@ class OkXxx {
           }
         : null;
       const models = $('.video-info a[href*="/models/"], .info-items a[href*="/models/"]')
-        .map((i, a) => ({
-          name: $(a).text().trim(),
-          url: $(a).attr("href")?.startsWith("http") ? $(a).attr("href") : `${this.baseUrl}${$(a).attr("href")}`,
-          slug: this._extractSlug($(a).attr("href")),
-        }))
+        .map(
+          function (i, a) {
+            return {
+              name: $(a).text().trim(),
+              url: $(a).attr("href")?.startsWith("http") ? $(a).attr("href") : `${this.baseUrl}${$(a).attr("href")}`,
+              slug: this._extractSlug($(a).attr("href")),
+            };
+          }.bind(this)
+        )
         .get()
-        .filter((v, i, a) => a.findIndex((t) => t.name === v.name) === i && v.name);
+        .filter(function (v, i, a) {
+          return (
+            a.findIndex(function (t) {
+              return t.name === v.name;
+            }) === i && v.name
+          );
+        });
       const tags = $('.video-tags a, .info-items a[href*="/tags/"]')
-        .map((i, a) => ({
-          name: $(a).text().replace(/^#/, "").trim(),
-          url: $(a).attr("href")?.startsWith("http") ? $(a).attr("href") : `${this.baseUrl}${$(a).attr("href")}`,
-          slug: this._extractSlug($(a).attr("href")),
-        }))
+        .map(
+          function (i, a) {
+            return {
+              name: $(a).text().replace(/^#/, "").trim(),
+              url: $(a).attr("href")?.startsWith("http") ? $(a).attr("href") : `${this.baseUrl}${$(a).attr("href")}`,
+              slug: this._extractSlug($(a).attr("href")),
+            };
+          }.bind(this)
+        )
         .get()
-        .filter((v, i, a) => a.findIndex((t) => t.name === v.name) === i && v.name);
+        .filter(function (v, i, a) {
+          return (
+            a.findIndex(function (t) {
+              return t.name === v.name;
+            }) === i && v.name
+          );
+        });
       let description = "";
-      $(".block-des .desc").each((i, el) => {
+      $(".block-des .desc").each(function (i, el) {
         const text = $(el).text().trim();
         if (text.startsWith("Description:")) {
           description = text.replace(/^Description:\s*/i, "").trim();
@@ -391,7 +470,7 @@ class OkXxx {
           : `${this.baseUrl}${galleryHref}`
         : null;
       const screenshots = $(".swiper_screens .swiper-slide a.js-skip-to")
-        .map((i, a) => {
+        .map(function (i, a) {
           const $a = $(a);
           return {
             time_second: parseFloat($a.attr("data-second")) || 0,
@@ -399,13 +478,21 @@ class OkXxx {
           };
         })
         .get()
-        .filter((s) => s.image && !s.image.includes("data:image"));
+        .filter(function (s) {
+          return s.image && !s.image.includes("data:image");
+        });
       const timelineMatch = scriptContent.match(/let\s+\$timeline_screen\s*=\s*["']([^"']+)["']/);
       const timelineIntervalMatch = scriptContent.match(/let\s+\$timeline_screen_interval\s*=\s*(\d+)/);
       const related = $("#custom_list_videos_custom_related_videos_items .thumb-bl-video")
-        .map((i, el) => this._parseVideoItem($, el))
+        .map(
+          function (i, el) {
+            return this._prsVidItem($, el);
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.url && item.id);
+        .filter(function (item) {
+          return item.url && item.id;
+        });
       return {
         id: slug.replace(/[^0-9]/g, ""),
         slug: slug,
@@ -442,22 +529,26 @@ class OkXxx {
       const url = page === 1 ? "/models/" : `/models/${page}/`;
       const $ = await this.req(url);
       const items = $(".thumb-bl")
-        .map((i, el) => {
-          const $el = $(el);
-          const link = $el.find("a").attr("href") || "";
-          const name = $el.find("p").text().trim() || $el.find("a").attr("title") || "";
-          const poster = $el.find("img").attr("data-original") || $el.find("img").attr("src") || "";
-          const total = $el.find(".thumb-total").text().trim();
-          return {
-            name: name,
-            url: link.startsWith("http") ? link : `${this.baseUrl}${link}`,
-            slug: this._extractSlug(link),
-            poster: poster,
-            total_videos: total,
-          };
-        })
+        .map(
+          function (i, el) {
+            const $el = $(el);
+            const link = $el.find("a").attr("href") || "";
+            const name = $el.find("p").text().trim() || $el.find("a").attr("title") || "";
+            const poster = $el.find("img").attr("data-original") || $el.find("img").attr("src") || "";
+            const total = $el.find(".thumb-total").text().trim();
+            return {
+              name: name,
+              url: link.startsWith("http") ? link : `${this.baseUrl}${link}`,
+              slug: this._extractSlug(link),
+              poster: poster,
+              total_videos: total,
+            };
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.name && item.url.includes("/models/"));
+        .filter(function (item) {
+          return item.name && item.url.includes("/models/");
+        });
       return {
         page: page,
         items: items,
@@ -484,9 +575,15 @@ class OkXxx {
           .replace(/videos/i, "")
           .trim() || this._extractSlug(targetUrl);
       const items = $(".list_video_wrapper .thumb-bl-video")
-        .map((i, el) => this._parseVideoItem($, el))
+        .map(
+          function (i, el) {
+            return this._prsVidItem($, el);
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.url && item.id);
+        .filter(function (item) {
+          return item.url && item.id;
+        });
       return {
         name: name,
         slug: this._extractSlug(targetUrl),
@@ -510,22 +607,26 @@ class OkXxx {
       const url = page === 1 ? "/channels/" : `/channels/${page}/`;
       const $ = await this.req(url);
       const items = $(".thumb-bl")
-        .map((i, el) => {
-          const $el = $(el);
-          const link = $el.find("a").attr("href") || "";
-          const name = $el.find("p").text().trim() || $el.find("a").attr("title") || "";
-          const poster = $el.find("img").attr("data-original") || $el.find("img").attr("src") || "";
-          const total = $el.find(".thumb-total").text().trim();
-          return {
-            name: name,
-            url: link.startsWith("http") ? link : `${this.baseUrl}${link}`,
-            slug: this._extractSlug(link),
-            poster: poster,
-            total_videos: total,
-          };
-        })
+        .map(
+          function (i, el) {
+            const $el = $(el);
+            const link = $el.find("a").attr("href") || "";
+            const name = $el.find("p").text().trim() || $el.find("a").attr("title") || "";
+            const poster = $el.find("img").attr("data-original") || $el.find("img").attr("src") || "";
+            const total = $el.find(".thumb-total").text().trim();
+            return {
+              name: name,
+              url: link.startsWith("http") ? link : `${this.baseUrl}${link}`,
+              slug: this._extractSlug(link),
+              poster: poster,
+              total_videos: total,
+            };
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.name && (item.url.includes("/sites/") || item.url.includes("/channels/")));
+        .filter(function (item) {
+          return item.name && (item.url.includes("/sites/") || item.url.includes("/channels/"));
+        });
       return {
         page: page,
         items: items,
@@ -552,9 +653,15 @@ class OkXxx {
           .replace(/videos/i, "")
           .trim() || this._extractSlug(targetUrl);
       const items = $(".list_video_wrapper .thumb-bl-video")
-        .map((i, el) => this._parseVideoItem($, el))
+        .map(
+          function (i, el) {
+            return this._prsVidItem($, el);
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.url && item.id);
+        .filter(function (item) {
+          return item.url && item.id;
+        });
       return {
         name: name,
         slug: this._extractSlug(targetUrl),
@@ -577,18 +684,22 @@ class OkXxx {
     try {
       const $ = await this.req("/tags/");
       const items = $(".tags-list a, .tag-list a, ul.tags li a, .items.tags .thumb-bl a")
-        .map((i, el) => {
-          const $el = $(el);
-          const name = $el.text().replace(/^#/, "").trim();
-          const url = $el.attr("href") || "";
-          return {
-            name: name,
-            url: url.startsWith("http") ? url : `${this.baseUrl}${url}`,
-            slug: this._extractSlug(url),
-          };
-        })
+        .map(
+          function (i, el) {
+            const $el = $(el);
+            const name = $el.text().replace(/^#/, "").trim();
+            const url = $el.attr("href") || "";
+            return {
+              name: name,
+              url: url.startsWith("http") ? url : `${this.baseUrl}${url}`,
+              slug: this._extractSlug(url),
+            };
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.name);
+        .filter(function (item) {
+          return item.name;
+        });
       return items;
     } catch (error) {
       console.error("[ERROR] TagList:", error.message);
@@ -607,9 +718,15 @@ class OkXxx {
           .replace(/videos/i, "")
           .trim() || this._extractSlug(targetUrl);
       const items = $(".list_video_wrapper .thumb-bl-video")
-        .map((i, el) => this._parseVideoItem($, el))
+        .map(
+          function (i, el) {
+            return this._prsVidItem($, el);
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.url && item.id);
+        .filter(function (item) {
+          return item.url && item.id;
+        });
       return {
         name: name,
         slug: this._extractSlug(targetUrl),

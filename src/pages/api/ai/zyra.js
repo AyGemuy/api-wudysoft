@@ -157,21 +157,26 @@ class ZyraAI {
       });
       let fullText = "";
       const chunks = [];
-      await new Promise((resolve, reject) => {
-        res.data.on("data", (chunk) => {
-          const lines = chunk.toString().split("\n");
-          for (const line of lines) {
-            const parsed = this.prs(line);
-            if (parsed) {
-              chunks.push(parsed);
-              const textPart = parsed?.candidates?.[0]?.content?.parts?.[0]?.text;
-              if (textPart) fullText += textPart;
-            }
-          }
-        });
-        res.data.on("end", resolve);
-        res.data.on("error", reject);
-      });
+      await new Promise(
+        function (resolve, reject) {
+          res.data.on(
+            "data",
+            function (chunk) {
+              const lines = chunk.toString().split("\n");
+              for (const line of lines) {
+                const parsed = this.prs(line);
+                if (parsed) {
+                  chunks.push(parsed);
+                  const textPart = parsed?.candidates?.[0]?.content?.parts?.[0]?.text;
+                  if (textPart) fullText += textPart;
+                }
+              }
+            }.bind(this)
+          );
+          res.data.on("end", resolve);
+          res.data.on("error", reject);
+        }.bind(this)
+      );
       console.log("[LOG] Stream finished successfully.");
       const updatedHistory = [
         ...contents,

@@ -15,7 +15,7 @@ class AniwatchScraper {
       });
       const $ = cheerio.load(data);
       const results = [];
-      $(".listupd article.bs").each((_, el) => {
+      $(".listupd article.bs").each(function (_, el) {
         const $el = $(el);
         const $link = $el.find("a[itemprop='url']");
         const title = $link.attr("title") || "";
@@ -66,7 +66,7 @@ class AniwatchScraper {
       const trailer = $("a.trailerbutton").attr("href") || "";
       const followed = $(".bmc").text().replace("Followed ", "").replace(" people", "").trim() || "0";
       const info = {};
-      $(".info-content .spe span").each((_, el) => {
+      $(".info-content .spe span").each(function (_, el) {
         const $el = $(el);
         const text = $el.text().trim();
         const match = text.match(/^([^:]+):\s*(.+)$/);
@@ -77,12 +77,12 @@ class AniwatchScraper {
         }
       });
       const genres = [];
-      $(".genxed a").each((_, el) => {
+      $(".genxed a").each(function (_, el) {
         genres.push($(el).text().trim());
       });
       const synopsis = $(".bixbox.synp .entry-content").text().trim() || "";
       const characters = [];
-      $(".cvlist .cvitem").each((_, el) => {
+      $(".cvlist .cvitem").each(function (_, el) {
         const $el = $(el);
         const charName = $el.find(".cvchar .charname").text().trim() || "";
         const charRole = $el.find(".cvchar .charrole").text().trim() || "";
@@ -104,7 +104,7 @@ class AniwatchScraper {
         });
       });
       const episodes = [];
-      $(".eplister ul li").each((_, el) => {
+      $(".eplister ul li").each(function (_, el) {
         const $el = $(el);
         const $link = $el.find("a");
         const epNum = $el.find(".epl-num").text().trim() || "";
@@ -171,7 +171,7 @@ class AniwatchScraper {
       const series = $(".item.meta .year a").text().trim() || "";
       const seriesUrl = $(".item.meta .year a").attr("href") || "";
       const servers = [];
-      $(".mirror option").each((_, el) => {
+      $(".mirror option").each(function (_, el) {
         const $el = $(el);
         const value = $el.attr("value") || "";
         const name = $el.text().trim() || "";
@@ -206,7 +206,7 @@ class AniwatchScraper {
         rating: $(".single-info .rating strong").text().replace("Rating ", "").trim() || "",
         genres: [],
       };
-      $(".single-info .genxed a").each((_, el) => {
+      $(".single-info .genxed a").each(function (_, el) {
         seriesInfo.genres.push($(el).text().trim());
       });
       console.log(`Fetched download data for ${title}`);

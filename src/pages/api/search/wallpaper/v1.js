@@ -36,10 +36,14 @@ class Minimal {
           SECURE_KEY: this.secureKey(),
         },
       });
-      return response.data.map((item) => ({
-        ...item,
-        images: this.baseIMG + item.wallpaper_image,
-      }));
+      return response.data.map(
+        function (item) {
+          return {
+            ...item,
+            images: this.baseIMG + item.wallpaper_image,
+          };
+        }.bind(this)
+      );
     } catch (error) {
       console.error(`Error searching for "${query}":`, error);
       throw error;

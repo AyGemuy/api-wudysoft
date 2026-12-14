@@ -4,56 +4,66 @@ import * as d from "../client.js";
 const MC =
   "id,name,avatar,username,message,media,reply_preview,user_id,timestamp,edited,is_deleted,likes,dislikes,reactions,reply_to";
 
-const msg = (r) => ({
-  _id: r.id,
-  name: r.name,
-  avatar: r.avatar,
-  username: r.username,
-  message: r.message,
-  media: d.pj(r.media, []),
-  replyPreview: d.pj(r.reply_preview, null),
-  userId: r.user_id,
-  timestamp: r.timestamp,
-  edited: r.edited ?? null,
-  isDeleted: !!r.is_deleted,
-  likes: d.pj(r.likes, []),
-  dislikes: d.pj(r.dislikes, []),
-  reactions: d.pj(r.reactions, []),
-  replyTo: r.reply_to ?? null,
-});
-
-const room = (r, messages = []) =>
-  r && {
+function msg(r) {
+  return {
     _id: r.id,
-    roomName: r.room_name,
-    messages,
-    isGroup: !!r.is_group,
-    createdBy: r.created_by,
+    name: r.name,
     avatar: r.avatar,
-    createdAt: d.dt(r.created_at),
-    updatedAt: d.dt(r.updated_at),
-    __v: 0,
+    username: r.username,
+    message: r.message,
+    media: d.pj(r.media, []),
+    replyPreview: d.pj(r.reply_preview, null),
+    userId: r.user_id,
+    timestamp: r.timestamp,
+    edited: r.edited ?? null,
+    isDeleted: !!r.is_deleted,
+    likes: d.pj(r.likes, []),
+    dislikes: d.pj(r.dislikes, []),
+    reactions: d.pj(r.reactions, []),
+    replyTo: r.reply_to ?? null,
   };
+}
 
-const head = (name) => d.one("SELECT * FROM rooms WHERE room_name = ?", [name]);
-const msgs = async (roomId) =>
-  (await d.all(`SELECT ${MC} FROM room_messages WHERE room_id = ? ORDER BY seq`, [roomId])).map(msg);
-const touch = (roomId) => d.exec("UPDATE rooms SET updated_at = ? WHERE id = ?", [d.now(), roomId]);
+function room(r, messages = []) {
+  return (
+    r && {
+      _id: r.id,
+      roomName: r.room_name,
+      messages,
+      isGroup: !!r.is_group,
+      createdBy: r.created_by,
+      avatar: r.avatar,
+      createdAt: d.dt(r.created_at),
+      updatedAt: d.dt(r.updated_at),
+      __v: 0,
+    }
+  );
+}
+
+function head(name) {
+  return d.one("SELECT * FROM wd_rooms WHERE room_name = ?", [name]);
+}
+async function msgs(roomId) {
+  return (await d.all(`SELECT ${MC} FROM wd_room_messages WHERE room_id = ? ORDER BY seq`, [roomId])).map(msg);
+}
+function touch(roomId) {
+  return d.exec("UPDATE wd_rooms SET updated_at = ? WHERE id = ?", [d.now(), roomId]);
+}
 
 /** Room lengkap dengan semua pesan, atau null. */
-const byName = async (name) => {
+async function byName(name) {
   const h = await head(name);
   return h && room(h, await msgs(h.id));
-};
+}
 
 /** Satu pesan (untuk balasan/kepemilikan) atau null. */
-const one = async (name, id) => {
+async function one(name, id) {
   const r = await d.one(
-    `SELECT ${MC.replace(/(^|,)/g, "$1m.")} FROM room_messages m JOIN rooms r ON r.id = m.room_id WHERE r.room_name = ? AND m.id = ?`,
+    `SELECT ${MC.replace(/(^|,)/g, "$1m.")} FROM wd_room_messages m JOIN wd_rooms r ON r.id = m.room_id WHERE r.room_name = ? AND m.id = ?`,
     [name, String(id)]
   );
   return r ? msg(r) : null;
-};
+}
 
 /** Ringkasan daftar grup + paginasi. sort: updated|created|oldest|name|total. */
 async function list({ q = "", sort = "updated", page = 1, limit = 12, paged = false }) {
@@ -67,28 +77,30 @@ async function list({ q = "", sort = "updated", page = 1, limit = 12, paged = fa
     }[sort] || "updated_at DESC";
   const W = q ? "WHERE r.room_name LIKE ? ESCAPE '\\' COLLATE NOCASE" : "";
   const a = q ? [`%${d.esc(q)}%`] : [];
-  const total = (await d.one(`SELECT COUNT(*) AS n FROM rooms r ${W}`, a)).n;
+  const total = (await d.one(`SELECT COUNT(*) AS n FROM wd_rooms r ${W}`, a)).n;
   const rows = !paged
     ? []
     : await d.all(
-        `SELECT r.*, (SELECT COUNT(*) FROM room_messages m WHERE m.room_id = r.id AND m.is_deleted = 0) AS total,
-            (SELECT name FROM room_messages m WHERE m.room_id = r.id ORDER BY seq LIMIT 1) AS first_author,
-            (SELECT MAX(timestamp) FROM room_messages m WHERE m.room_id = r.id) AS last_at
-     FROM rooms r ${W} ORDER BY ${order}, id LIMIT ? OFFSET ?`,
+        `SELECT r.*, (SELECT COUNT(*) FROM wd_room_messages m WHERE m.room_id = r.id AND m.is_deleted = 0) AS total,
+            (SELECT name FROM wd_room_messages m WHERE m.room_id = r.id ORDER BY seq LIMIT 1) AS first_author,
+            (SELECT MAX(timestamp) FROM wd_room_messages m WHERE m.room_id = r.id) AS last_at
+     FROM wd_rooms r ${W} ORDER BY ${order}, id LIMIT ? OFFSET ?`,
         [...a, limit, (page - 1) * limit]
       );
-  const items = rows.map((r) => ({
-    _id: r.id,
-    roomName: r.room_name,
-    isGroup: !!r.is_group,
-    createdAt: d.dt(r.created_at),
-    updatedAt: d.dt(r.updated_at),
-    createdBy: r.created_by || r.first_author || "",
-    avatar: r.avatar,
-    total: r.total,
-    firstAuthor: r.first_author ?? undefined,
-    lastAt: r.last_at ?? undefined,
-  }));
+  const items = rows.map(function (r) {
+    return {
+      _id: r.id,
+      roomName: r.room_name,
+      isGroup: !!r.is_group,
+      createdAt: d.dt(r.created_at),
+      updatedAt: d.dt(r.updated_at),
+      createdBy: r.created_by || r.first_author || "",
+      avatar: r.avatar,
+      total: r.total,
+      firstAuthor: r.first_author ?? undefined,
+      lastAt: r.last_at ?? undefined,
+    };
+  });
   return { items, total };
 }
 
@@ -98,7 +110,7 @@ async function send(name, m) {
   let h = await head(name);
   if (!h) {
     await d.exec(
-      "INSERT OR IGNORE INTO rooms (id,room_name,is_group,created_by,avatar,created_at,updated_at) VALUES (?,?,1,'','',?,?)",
+      "INSERT OR IGNORE INTO wd_rooms (id,room_name,is_group,created_by,avatar,created_at,updated_at) VALUES (?,?,1,'','',?,?)",
       [d.nid(), name, t, t]
     );
     h = await head(name);
@@ -106,8 +118,8 @@ async function send(name, m) {
   const id = d.nid();
   await d.tx([
     [
-      `INSERT INTO room_messages (id,room_id,seq,name,avatar,username,message,media,reply_preview,user_id,timestamp,edited,is_deleted,likes,dislikes,reactions,reply_to)
-      VALUES (?,?,(SELECT COALESCE(MAX(seq),0)+1 FROM room_messages WHERE room_id = ?),?,?,?,?,?,?,?,?,NULL,0,'[]','[]','[]',?)`,
+      `INSERT INTO wd_room_messages (id,room_id,seq,name,avatar,username,message,media,reply_preview,user_id,timestamp,edited,is_deleted,likes,dislikes,reactions,reply_to)
+      VALUES (?,?,(SELECT COALESCE(MAX(seq),0)+1 FROM wd_room_messages WHERE room_id = ?),?,?,?,?,?,?,?,?,NULL,0,'[]','[]','[]',?)`,
       [
         id,
         h.id,
@@ -123,7 +135,7 @@ async function send(name, m) {
         m.replyTo || null,
       ],
     ],
-    ["UPDATE rooms SET updated_at = ? WHERE id = ?", [t, h.id]],
+    ["UPDATE wd_rooms SET updated_at = ? WHERE id = ?", [t, h.id]],
   ]);
   return { room: await byName(name), sent: await one(name, id) };
 }
@@ -134,15 +146,29 @@ async function patch(name, id, set) {
   if (!h) return null;
   const cols = Object.keys(set);
   const r = await d.exec(
-    `UPDATE room_messages SET ${cols.map((c) => `${c} = ?`).join(", ")} WHERE room_id = ? AND id = ?`,
-    [...cols.map((c) => set[c]), h.id, String(id)]
+    `UPDATE wd_room_messages SET ${cols
+      .map(function (c) {
+        return `${c} = ?`;
+      })
+      .join(", ")} WHERE room_id = ? AND id = ?`,
+    [
+      ...cols.map(function (c) {
+        return set[c];
+      }),
+      h.id,
+      String(id),
+    ]
   );
   if (!r.changes) return null;
   await touch(h.id);
   return byName(name);
 }
-const edit = (name, id, text) => patch(name, id, { message: text, edited: d.now() });
-const hide = (name, id) => patch(name, id, { is_deleted: 1, message: "[Pesan ini telah dihapus]", media: "[]" });
+function edit(name, id, text) {
+  return patch(name, id, { message: text, edited: d.now() });
+}
+function hide(name, id) {
+  return patch(name, id, { is_deleted: 1, message: "[Pesan ini telah dihapus]", media: "[]" });
+}
 
 /** Toggle like/dislike (lawannya dilepas). field: "likes" | "dislikes". Mengembalikan room atau null. */
 async function vote(name, id, field, uid) {
@@ -150,8 +176,21 @@ async function vote(name, id, field, uid) {
   if (!m) return null;
   const other = field === "likes" ? "dislikes" : "likes";
   const has = m[field].includes(uid);
-  const set = { [field]: d.js(has ? m[field].filter((x) => x !== uid) : [...m[field], uid]) };
-  if (!has) set[other] = d.js(m[other].filter((x) => x !== uid));
+  const set = {
+    [field]: d.js(
+      has
+        ? m[field].filter(function (x) {
+            return x !== uid;
+          })
+        : [...m[field], uid]
+    ),
+  };
+  if (!has)
+    set[other] = d.js(
+      m[other].filter(function (x) {
+        return x !== uid;
+      })
+    );
   return patch(name, id, set);
 }
 
@@ -160,7 +199,7 @@ async function mk(name, { createdBy = "", avatar = "" }) {
   const t = d.now(),
     id = d.nid();
   await d.exec(
-    "INSERT INTO rooms (id,room_name,is_group,created_by,avatar,created_at,updated_at) VALUES (?,?,1,?,?,?,?)",
+    "INSERT INTO wd_rooms (id,room_name,is_group,created_by,avatar,created_at,updated_at) VALUES (?,?,1,?,?,?,?)",
     [id, name, createdBy, avatar, t, t]
   );
   return byName(name);
@@ -171,8 +210,8 @@ async function rm(name) {
   const r = await byName(name);
   if (!r) return null;
   await d.tx([
-    ["DELETE FROM room_messages WHERE room_id = ?", [r._id]],
-    ["DELETE FROM rooms WHERE id = ?", [r._id]],
+    ["DELETE FROM wd_room_messages WHERE room_id = ?", [r._id]],
+    ["DELETE FROM wd_rooms WHERE id = ?", [r._id]],
   ]);
   return r;
 }

@@ -20,13 +20,15 @@ class ApiClient {
     });
     this.token = null;
     this.loginProm = null;
-    this.ax.interceptors.request.use(async (c) => {
-      if (!c.headers.Authorization && !c.skipAuth) {
-        const t = await this.ensureAuth();
-        if (t) c.headers.Authorization = `Bearer ${t}`;
-      }
-      return c;
-    });
+    this.ax.interceptors.request.use(
+      async function (c) {
+        if (!c.headers.Authorization && !c.skipAuth) {
+          const t = await this.ensureAuth();
+          if (t) c.headers.Authorization = `Bearer ${t}`;
+        }
+        return c;
+      }.bind(this)
+    );
   }
   _ok(d) {
     return {
@@ -45,7 +47,7 @@ class ApiClient {
     if (this.token) return this.token;
     if (this.loginProm) return this.loginProm;
     console.log("[AUTH] Login guest...");
-    this.loginProm = (async () => {
+    this.loginProm = async function () {
       try {
         const { data } = await axios.post(
           "https://identitytoolkit.googleapis.com/v1/accounts:signUp",
@@ -70,7 +72,7 @@ class ApiClient {
       } finally {
         this.loginProm = null;
       }
-    })();
+    }.bind(this)();
     return this.loginProm;
   }
   async _enrich(items, fmt = "original") {
@@ -166,7 +168,9 @@ class ApiClient {
     if (!img_id || !img_type) return this._err("Missing params", "NO_PARAMS");
     if (!this.CFG.TYPES.includes(img_type)) {
       return this._err(
-        `Invalid img_type: "${img_type}". Must be: ${this.CFG.TYPES.map((t) => `"${t}"`).join(", ")}`,
+        `Invalid img_type: "${img_type}". Must be: ${this.CFG.TYPES.map(function (t) {
+          return `"${t}"`;
+        }).join(", ")}`,
         "BAD_TYPE"
       );
     }

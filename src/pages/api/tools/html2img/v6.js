@@ -104,7 +104,7 @@ class HtmlToImg {
     if (fileCount === 1) {
       return `${host}/${filename}${ext}`;
     }
-    return Array.from({ length: fileCount }, (_, i) => {
+    return Array.from({ length: fileCount }, function (_, i) {
       const fileNumber = String(i + 1).padStart(3, "0");
       return `${host}/${filename}-${fileNumber}${ext}`;
     });

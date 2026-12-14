@@ -169,18 +169,22 @@ class Mediafire {
       const curPath = path ? `${path}/${folderName}` : folderName;
       const rawFiles = await this._chunk(k, "files");
       const rawFolders = await this._chunk(k, "folders");
-      const files = rawFiles.map((f) => ({
-        key: f.quickkey,
-        name: f.filename,
-        size: this._byte(f.size),
-        raw_size: parseInt(f.size, 10),
-        extension: f.filename?.split(".").pop() || null,
-        mimetype: f.mimetype || null,
-        uploaded: f.created || null,
-        downloads: parseInt(f.downloads, 10) || 0,
-        url: f.links?.normal_download || `https://www.mediafire.com/file/${f.quickkey}`,
-        path: curPath,
-      }));
+      const files = rawFiles.map(
+        function (f) {
+          return {
+            key: f.quickkey,
+            name: f.filename,
+            size: this._byte(f.size),
+            raw_size: parseInt(f.size, 10),
+            extension: f.filename?.split(".").pop() || null,
+            mimetype: f.mimetype || null,
+            uploaded: f.created || null,
+            downloads: parseInt(f.downloads, 10) || 0,
+            url: f.links?.normal_download || `https://www.mediafire.com/file/${f.quickkey}`,
+            path: curPath,
+          };
+        }.bind(this)
+      );
       const subFolders = [];
       if (rec && rawFolders.length > 0) {
         for (const sub of rawFolders) {
@@ -197,7 +201,7 @@ class Mediafire {
           }
         }
       } else {
-        rawFolders.forEach((sub) => {
+        rawFolders.forEach(function (sub) {
           subFolders.push({
             type: "folder",
             key: sub.folderkey,

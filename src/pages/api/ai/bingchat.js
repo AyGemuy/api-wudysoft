@@ -19,19 +19,27 @@ async function Bubblegum(prompt, style = "Creative", invoice = 0) {
     const responses =
       jsonString
         .split("")
-        .map((s) => {
+        .map(function (s) {
           try {
             return JSON.parse(s);
           } catch {
             return null;
           }
         })
-        .filter((v) => v?.item) || [];
+        .filter(function (v) {
+          return v?.item;
+        }) || [];
     const json = responses[0];
     return (
-      json?.item.messages.filter((e) => e.messageType === "Chat").reverse()[0] ||
       json?.item.messages
-        .filter((e) => e.author === "bot" && e.adaptiveCards[0]?.body[0]?.type === "TextBlock")
+        .filter(function (e) {
+          return e.messageType === "Chat";
+        })
+        .reverse()[0] ||
+      json?.item.messages
+        .filter(function (e) {
+          return e.author === "bot" && e.adaptiveCards[0]?.body[0]?.type === "TextBlock";
+        })
         .reverse()[0]
     );
   } catch (error) {
@@ -56,10 +64,10 @@ export default {
       });
     const result = await Bubblegum(prompt, style, invoice);
     Promise.resolve(result)
-      .then(() => {
+      .then(function () {
         console.log("Query processing complete!");
       })
-      .catch((error) => {
+      .catch(function (error) {
         console.error("Error processing query:", error);
       });
     return res.status(200).json({

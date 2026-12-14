@@ -57,48 +57,54 @@ class ImageGenerator {
     };
     delete headers["content-type"];
     const pollingURL = `${this.baseURL}/record-detail?recordUuid=${recordUuid}`;
-    return new Promise(async (resolve, reject) => {
-      while (true) {
-        try {
-          const response = await axios.get(pollingURL, {
-            headers: headers,
-          });
-          const taskData = response.data;
-          if (taskData && taskData.code === 200 && taskData.data) {
-            const picState = taskData.data.picState;
-            console.log(`Status Task ID ${recordUuid}: ${picState}`);
-            if (picState === "success") {
-              try {
-                const parsedPicUrl = JSON.parse(taskData.data.picUrl);
-                const parsedPicParam = JSON.parse(taskData.data.picParam);
-                resolve({
-                  ...taskData.data,
-                  picUrl: parsedPicUrl,
-                  picParam: parsedPicParam,
-                });
-              } catch (error) {
-                console.error("Gagal memparse picUrl atau picParam:", error);
-                reject(new Error("Gagal memparse picUrl atau picParam"));
+    return new Promise(
+      async function (resolve, reject) {
+        while (true) {
+          try {
+            const response = await axios.get(pollingURL, {
+              headers: headers,
+            });
+            const taskData = response.data;
+            if (taskData && taskData.code === 200 && taskData.data) {
+              const picState = taskData.data.picState;
+              console.log(`Status Task ID ${recordUuid}: ${picState}`);
+              if (picState === "success") {
+                try {
+                  const parsedPicUrl = JSON.parse(taskData.data.picUrl);
+                  const parsedPicParam = JSON.parse(taskData.data.picParam);
+                  resolve({
+                    ...taskData.data,
+                    picUrl: parsedPicUrl,
+                    picParam: parsedPicParam,
+                  });
+                } catch (error) {
+                  console.error("Gagal memparse picUrl atau picParam:", error);
+                  reject(new Error("Gagal memparse picUrl atau picParam"));
+                }
+                break;
+              } else if (picState === "fail") {
+                console.error(`Task ID ${recordUuid} gagal:`, taskData);
+                reject(new Error(`Task ID ${recordUuid} gagal dengan pesan: ${taskData.msg}`));
+                break;
               }
-              break;
-            } else if (picState === "fail") {
-              console.error(`Task ID ${recordUuid} gagal:`, taskData);
-              reject(new Error(`Task ID ${recordUuid} gagal dengan pesan: ${taskData.msg}`));
+            } else if (taskData && taskData.code !== 200) {
+              console.error(`Polling gagal untuk Task ID ${recordUuid}:`, taskData);
+              reject(new Error(`Polling gagal dengan kode: ${taskData.code} dan pesan: ${taskData.msg}`));
               break;
             }
-          } else if (taskData && taskData.code !== 200) {
-            console.error(`Polling gagal untuk Task ID ${recordUuid}:`, taskData);
-            reject(new Error(`Polling gagal dengan kode: ${taskData.code} dan pesan: ${taskData.msg}`));
+            await new Promise(
+              function (resolve) {
+                return setTimeout(resolve, this.pollingInterval);
+              }.bind(this)
+            );
+          } catch (error) {
+            console.error(`Terjadi kesalahan saat polling Task ID ${recordUuid}:`, error);
+            reject(error);
             break;
           }
-          await new Promise((resolve) => setTimeout(resolve, this.pollingInterval));
-        } catch (error) {
-          console.error(`Terjadi kesalahan saat polling Task ID ${recordUuid}:`, error);
-          reject(error);
-          break;
         }
-      }
-    });
+      }.bind(this)
+    );
   }
 }
 export default {

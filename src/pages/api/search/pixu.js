@@ -147,7 +147,9 @@ class PixuAI {
     try {
       console.log("[POLL] Memulai polling task...");
       for (let i = 0; i < maxAttempts; i++) {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         console.log(`[POLL] Check update ${i + 1}/${maxAttempts} (TS: ${lastTs})...`);
         const formData = new URLSearchParams();
         formData.append("json_unstructured_data", "");
@@ -170,16 +172,18 @@ class PixuAI {
           if ($items.length > 0) {
             console.log(`[POLL] Ditemukan ${$items.length} item baru!`);
             const results = [];
-            $items.each((i, el) => {
-              const $img = $(el).find("img");
-              let imgSrc = $img.attr("src");
-              if (imgSrc) {
-                if (imgSrc.startsWith("/")) {
-                  imgSrc = `${this.baseUrl}${imgSrc}`;
+            $items.each(
+              function (i, el) {
+                const $img = $(el).find("img");
+                let imgSrc = $img.attr("src");
+                if (imgSrc) {
+                  if (imgSrc.startsWith("/")) {
+                    imgSrc = `${this.baseUrl}${imgSrc}`;
+                  }
+                  results.push(imgSrc);
                 }
-                results.push(imgSrc);
-              }
-            });
+              }.bind(this)
+            );
             if (results.length > 0) {
               console.log("[POLL] Task selesai, hasil ditemukan.");
               return results;
@@ -266,7 +270,7 @@ class PixuAI {
       const rawItems = rawString.split("},{");
       const results = [];
       for (let itemStr of rawItems) {
-        const getValue = (key) => {
+        function getValue(key) {
           const keyStr = `\\"${key}\\":\\"`;
           const keyPos = itemStr.indexOf(keyStr);
           if (keyPos === -1) return null;
@@ -274,8 +278,10 @@ class PixuAI {
           const valEnd = itemStr.indexOf(`\\"`, valStart);
           if (valEnd === -1) return null;
           return itemStr.substring(valStart, valEnd);
-        };
-        const cleanText = (str) => (str || "").split('\\"').join('"').split("\\/").join("/");
+        }
+        function cleanText(str) {
+          return (str || "").split('\\"').join('"').split("\\/").join("/");
+        }
         const id = getValue("sp_uid");
         if (id) {
           const prefix = id.substring(0, 2);

@@ -1,7 +1,7 @@
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 class TeraboxDownloader {
   constructor({ host: hostIndex = 1 }) {
     this.hosts = ["teradownloaderr.com", "teraboxlinkdownloader.com", "teraboxdownloaders.net"];

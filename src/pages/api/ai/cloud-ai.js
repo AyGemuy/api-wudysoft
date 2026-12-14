@@ -24,8 +24,12 @@ const MODES = {
 class ChatWS {
   constructor() {
     this.msgs = [];
-    this.log = (...a) => console.log("[ChatWS]", ...a);
-    this.err = (...a) => console.error("[ChatWS][ERR]", ...a);
+    this.log = function (...a) {
+      return console.log("[ChatWS]", ...a);
+    };
+    this.err = function (...a) {
+      return console.error("[ChatWS][ERR]", ...a);
+    };
   }
   uid() {
     return randomBytes(6).toString("hex");
@@ -35,8 +39,13 @@ class ChatWS {
   }
   sign(payload, secret) {
     try {
-      const b64 = (o) =>
-        Buffer.from(JSON.stringify(o)).toString("base64").replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+      function b64(o) {
+        return Buffer.from(JSON.stringify(o))
+          .toString("base64")
+          .replace(/=/g, "")
+          .replace(/\+/g, "-")
+          .replace(/\//g, "_");
+      }
       const h = b64({
         alg: "HS256",
         typ: "JWT",
@@ -58,7 +67,9 @@ class ChatWS {
     try {
       this.log(`mode="${mode}" dimulai`);
       if (!MODES[mode]) throw new Error(`Mode tidak valid: "${mode}". Tersedia: ${Object.keys(MODES).join(", ")}`);
-      const miss = MODES[mode].required.filter((k) => opts[k] == null);
+      const miss = MODES[mode].required.filter(function (k) {
+        return opts[k] == null;
+      });
       if (miss.length) throw new Error(`Mode "${mode}" membutuhkan field: ${miss.join(", ")}`);
       this.log(`menghubungkan ke ${MODES[mode].url}`);
       const ws = await this.conn(MODES[mode].url);
@@ -80,27 +91,32 @@ class ChatWS {
     }
   }
   async conn(url) {
-    return new Promise((resolve, reject) => {
-      try {
-        const ws = new WebSocket(url);
-        const timeout = setTimeout(() => {
-          ws.terminate();
-          reject(new Error("Koneksi timeout setelah 10 detik"));
-        }, 1e4);
-        ws.on("open", () => {
-          clearTimeout(timeout);
-          resolve(ws);
-        });
-        ws.on("error", (e) => {
-          clearTimeout(timeout);
-          this.err("WebSocket error:", e.message);
+    return new Promise(
+      function (resolve, reject) {
+        try {
+          const ws = new WebSocket(url);
+          const timeout = setTimeout(function () {
+            ws.terminate();
+            reject(new Error("Koneksi timeout setelah 10 detik"));
+          }, 1e4);
+          ws.on("open", function () {
+            clearTimeout(timeout);
+            resolve(ws);
+          });
+          ws.on(
+            "error",
+            function (e) {
+              clearTimeout(timeout);
+              this.err("WebSocket error:", e.message);
+              reject(e);
+            }.bind(this)
+          );
+        } catch (e) {
+          this.err("conn gagal:", e.message);
           reject(e);
-        });
-      } catch (e) {
-        this.err("conn gagal:", e.message);
-        reject(e);
-      }
-    });
+        }
+      }.bind(this)
+    );
   }
   async msg(ws, { prompt, messages, media, ...rest }) {
     try {
@@ -209,79 +225,93 @@ class ChatWS {
     }
   }
   send(ws, obj) {
-    return new Promise((resolve, reject) => {
-      try {
-        let text = "",
-          chunks = [];
-        const timeout = setTimeout(() => {
-          this.err("send timeout setelah 30 detik");
-          resolve({
-            result: null,
-            error: "Response timeout",
-          });
-        }, 3e4);
-        ws.on("message", (data) => {
-          try {
-            const json = JSON.parse(data.toString());
-            console.log(json);
-            const content = json?.message ?? json?.data ?? "";
-            if (content && content !== "End of stream") {
-              text += content;
-              chunks.push(content);
-              process.stdout.write(content);
-            }
-            if (json?.endOfStream || json?.error) {
+    return new Promise(
+      function (resolve, reject) {
+        try {
+          let text = "",
+            chunks = [];
+          const timeout = setTimeout(
+            function () {
+              this.err("send timeout setelah 30 detik");
+              resolve({
+                result: null,
+                error: "Response timeout",
+              });
+            }.bind(this),
+            3e4
+          );
+          ws.on(
+            "message",
+            function (data) {
+              try {
+                const json = JSON.parse(data.toString());
+                console.log(json);
+                const content = json?.message ?? json?.data ?? "";
+                if (content && content !== "End of stream") {
+                  text += content;
+                  chunks.push(content);
+                  process.stdout.write(content);
+                }
+                if (json?.endOfStream || json?.error) {
+                  clearTimeout(timeout);
+                  if (json?.endOfStream) process.stdout.write("\n");
+                  if (json?.error) {
+                    this.err("server error:", json.error);
+                    resolve({
+                      result: null,
+                      error: json.error,
+                      raw: json,
+                    });
+                  } else {
+                    this.log(`stream selesai: ${chunks.length} chunk, ${text.length} karakter`);
+                    resolve({
+                      result: text,
+                      chunks: chunks,
+                      messages: this.msgs,
+                      raw: json,
+                    });
+                  }
+                }
+              } catch (e) {
+                this.err("parse message gagal:", e.message, "| raw:", data.toString().slice(0, 100));
+              }
+            }.bind(this)
+          );
+          ws.on(
+            "error",
+            function (e) {
               clearTimeout(timeout);
-              if (json?.endOfStream) process.stdout.write("\n");
-              if (json?.error) {
-                this.err("server error:", json.error);
+              this.err("ws error saat send:", e.message);
+              reject(e);
+            }.bind(this)
+          );
+          ws.on(
+            "close",
+            function (code, reason) {
+              clearTimeout(timeout);
+              if (code !== 1e3 && text === "") {
+                this.err(`ws ditutup tiba-tiba: code=${code} reason=${reason}`);
                 resolve({
                   result: null,
-                  error: json.error,
-                  raw: json,
-                });
-              } else {
-                this.log(`stream selesai: ${chunks.length} chunk, ${text.length} karakter`);
-                resolve({
-                  result: text,
-                  chunks: chunks,
-                  messages: this.msgs,
-                  raw: json,
+                  error: `WebSocket closed: ${code}`,
                 });
               }
-            }
-          } catch (e) {
-            this.err("parse message gagal:", e.message, "| raw:", data.toString().slice(0, 100));
-          }
-        });
-        ws.on("error", (e) => {
-          clearTimeout(timeout);
-          this.err("ws error saat send:", e.message);
+            }.bind(this)
+          );
+          const token = this.sign(
+            {
+              data: JSON.stringify(obj),
+            },
+            JWT_TOKEN
+          );
+          ws.send(token);
+          this.log("token JWT dikirim");
+        } catch (e) {
+          this.err("send gagal:", e.message);
           reject(e);
-        });
-        ws.on("close", (code, reason) => {
-          clearTimeout(timeout);
-          if (code !== 1e3 && text === "") {
-            this.err(`ws ditutup tiba-tiba: code=${code} reason=${reason}`);
-            resolve({
-              result: null,
-              error: `WebSocket closed: ${code}`,
-            });
-          }
-        });
-        const token = this.sign(
-          {
-            data: JSON.stringify(obj),
-          },
-          JWT_TOKEN
-        );
-        ws.send(token);
-        this.log("token JWT dikirim");
-      } catch (e) {
-        this.err("send gagal:", e.message);
-        reject(e);
-      }
-    });
+        }
+      }.bind(this)
+    );
   }
   async media(input) {
     try {

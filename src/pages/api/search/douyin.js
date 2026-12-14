@@ -23,24 +23,32 @@ class DouyinSearch {
           "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
       },
     });
-    this.api.interceptors.response.use((res) => {
-      const setCookies = res.headers["set-cookie"];
-      if (setCookies) {
-        setCookies.forEach((c) => {
-          const [name, value] = c.split(";")[0].split("=");
-          if (name && value) this.cookies[name] = value;
-        });
-      }
-      return res;
-    });
-    this.api.interceptors.request.use((config) => {
-      if (Object.keys(this.cookies).length) {
-        config.headers["Cookie"] = Object.entries(this.cookies)
-          .map(([k, v]) => `${k}=${v}`)
-          .join("; ");
-      }
-      return config;
-    });
+    this.api.interceptors.response.use(
+      function (res) {
+        const setCookies = res.headers["set-cookie"];
+        if (setCookies) {
+          setCookies.forEach(
+            function (c) {
+              const [name, value] = c.split(";")[0].split("=");
+              if (name && value) this.cookies[name] = value;
+            }.bind(this)
+          );
+        }
+        return res;
+      }.bind(this)
+    );
+    this.api.interceptors.request.use(
+      function (config) {
+        if (Object.keys(this.cookies).length) {
+          config.headers["Cookie"] = Object.entries(this.cookies)
+            .map(function ([k, v]) {
+              return `${k}=${v}`;
+            })
+            .join("; ");
+        }
+        return config;
+      }.bind(this)
+    );
   }
   async init() {
     try {
@@ -54,17 +62,23 @@ class DouyinSearch {
     const regex = /let data = ({.*?});/gs;
     const matches = [...html.matchAll(regex)];
     return matches
-      .map((m) => {
+      .map(function (m) {
         try {
           return JSON.parse(m[1]);
         } catch {
           return null;
         }
       })
-      .filter((d) => d?.business_data);
+      .filter(function (d) {
+        return d?.business_data;
+      });
   }
   parseBizData(list) {
-    return list?.length > 0 ? list.map((item) => item.business_data) : [];
+    return list?.length > 0
+      ? list.map(function (item) {
+          return item.business_data;
+        })
+      : [];
   }
   mapArr(arr, cb) {
     const res = [];
@@ -89,7 +103,7 @@ class DouyinSearch {
       ...defaultOpts,
       ...opts,
     };
-    const deeplyParseJSON = (val) => {
+    const deeplyParseJSON = function (val) {
       if (this.isStr(val)) {
         let parsed = val;
         while (true) {
@@ -117,12 +131,14 @@ class DouyinSearch {
       } else if (typeof val === "object" && val !== null) {
         const parsedObj = {};
         const self = this;
-        this.each(val, (v, k) => (parsedObj[k] = deeplyParseJSON(v)));
+        this.each(val, function (v, k) {
+          return (parsedObj[k] = deeplyParseJSON(v));
+        });
         return parsedObj;
       }
       return val;
-    };
-    const isEmpty = (v) => {
+    }.bind(this);
+    const isEmpty = function (v) {
       if (this.isNull(v)) return true;
       if (this.isStr(v) && this.trimStr(v) === "") return true;
       if (o.zeroEmpty && this.isNum(v) && v === 0) return true;
@@ -140,26 +156,36 @@ class DouyinSearch {
         return true;
       if (typeof o.customEmpty === "function") return o.customEmpty(v);
       return false;
-    };
+    }.bind(this);
     if (isEmpty(obj)) return undefined;
     if (this.isArr(obj)) {
-      const cleanedArr = this.mapArr(obj, (item) => this.parseResult(item, o)).filter((val) => val !== undefined);
+      const cleanedArr = this.mapArr(
+        obj,
+        function (item) {
+          return this.parseResult(item, o);
+        }.bind(this)
+      ).filter(function (val) {
+        return val !== undefined;
+      });
       return cleanedArr.length > 0 || !o.rmEmptyArr ? cleanedArr : undefined;
     }
     if (typeof obj === "object" && obj !== null) {
       const cleanedObj = {};
       const self = this;
-      this.each(obj, (v, k) => {
-        if (o.ignoreKeys.includes(k)) {
-          cleanedObj[k] = v;
-          return;
-        }
-        let cleanedVal = this.parseResult(v, o);
-        cleanedVal = deeplyParseJSON(cleanedVal);
-        if (cleanedVal !== undefined) {
-          cleanedObj[k] = cleanedVal;
-        }
-      });
+      this.each(
+        obj,
+        function (v, k) {
+          if (o.ignoreKeys.includes(k)) {
+            cleanedObj[k] = v;
+            return;
+          }
+          let cleanedVal = this.parseResult(v, o);
+          cleanedVal = deeplyParseJSON(cleanedVal);
+          if (cleanedVal !== undefined) {
+            cleanedObj[k] = cleanedVal;
+          }
+        }.bind(this)
+      );
       return Object.keys(cleanedObj).length > 0 || !o.rmEmptyObj ? cleanedObj : undefined;
     }
     if (this.isStr(obj) && o.normWhitespace) {
@@ -168,13 +194,17 @@ class DouyinSearch {
     return obj;
   }
   filterData(arr) {
-    return arr.flatMap((innerArray, outerIndex) => {
+    return arr.flatMap(function (innerArray, outerIndex) {
       return innerArray
-        .filter((item) => item?.data?.aweme_info)
-        .map((item, innerIndex) => ({
-          index: outerIndex,
-          data: item.data,
-        }));
+        .filter(function (item) {
+          return item?.data?.aweme_info;
+        })
+        .map(function (item, innerIndex) {
+          return {
+            index: outerIndex,
+            data: item.data,
+          };
+        });
     });
   }
   each(obj, cb) {
@@ -232,9 +262,14 @@ class DouyinSearch {
         if (rawData.length > 0) {
           const parsedData = this.parseBizData(rawData);
           if (parsedData.length > 0) {
-            const cleanedData = this.mapArr(parsedData, (item) => this.parseResult(item)).filter(
-              (val) => val !== undefined
-            );
+            const cleanedData = this.mapArr(
+              parsedData,
+              function (item) {
+                return this.parseResult(item);
+              }.bind(this)
+            ).filter(function (val) {
+              return val !== undefined;
+            });
             const filteredResult = this.filterData(cleanedData);
             return filteredResult.length > 0 ? filteredResult : null;
           }
@@ -242,7 +277,9 @@ class DouyinSearch {
         }
         retries++;
         if (retries < maxRetries) {
-          await new Promise((resolve) => setTimeout(resolve, retryDelay));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, retryDelay);
+          });
         }
       }
       console.error("Max retries reached. Search failed.");

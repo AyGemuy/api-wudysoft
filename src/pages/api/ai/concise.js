@@ -16,7 +16,7 @@ class ConciseAI {
       },
     });
   }
-  generateSignature(inputString, key) {
+  genSig(inputString, key) {
     try {
       const hmac = crypto.createHmac("sha256", this.signatureSecret);
       hmac.update(key + inputString + "normal");
@@ -28,7 +28,7 @@ class ConciseAI {
   }
   formatMessages(messages) {
     return messages
-      .map((msg) => {
+      .map(function (msg) {
         const role = msg.role.toUpperCase();
         return `${role}: ${msg.content}`;
       })
@@ -50,7 +50,7 @@ class ConciseAI {
     }
     const messageToSend = this.formatMessages(finalMessagesArray);
     const user_id = uuidv4().replaceAll("-", "");
-    const signature = this.generateSignature(messageToSend, user_id);
+    const signature = this.genSig(messageToSend, user_id);
     const data = new URLSearchParams();
     data.append("question", messageToSend);
     data.append("conciseaiUserId", user_id);

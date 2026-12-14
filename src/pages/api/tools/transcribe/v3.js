@@ -7,7 +7,9 @@ class SpeechToText {
       base: "https://www.speech-to-text.cloud",
       endpoints: {
         upload: "/athanis/upload",
-        transcribe: (fid) => `/athanis/transcribe/${fid}/yyy`,
+        transcribe(fid) {
+          return `/athanis/transcribe/${fid}/yyy`;
+        },
       },
     };
     this.headers = {
@@ -43,7 +45,7 @@ class SpeechToText {
       throw new Error("Invalid base64 format");
     }
   }
-  async downloadFromUrl(url) {
+  async dlFromUrl(url) {
     try {
       const response = await axios.get(url, {
         responseType: "arraybuffer",
@@ -60,7 +62,7 @@ class SpeechToText {
       throw new Error(`Failed to download audio from URL: ${error.message}`);
     }
   }
-  getFileExtension(contentType) {
+  getFileExt(contentType) {
     const typeMap = {
       "audio/mpeg": "mp3",
       "audio/mp3": "mp3",
@@ -89,18 +91,18 @@ class SpeechToText {
       let finalFilename = filename;
       if (await this.isValidUrl(input)) {
         console.log("Downloading audio from URL...");
-        const downloadResult = await this.downloadFromUrl(input);
+        const downloadResult = await this.dlFromUrl(input);
         audioBuffer = downloadResult.buffer;
         finalContentType = downloadResult.contentType;
         if (!finalFilename) {
-          const extension = this.getFileExtension(finalContentType);
+          const extension = this.getFileExt(finalContentType);
           finalFilename = `audio.${extension}`;
         }
       } else if (await this.isBase64Audio(input)) {
         console.log("Converting base64 to audio buffer...");
         audioBuffer = await this.base64ToBuffer(input);
         if (!finalFilename) {
-          const extension = this.getFileExtension(finalContentType);
+          const extension = this.getFileExt(finalContentType);
           finalFilename = `audio.${extension}`;
         }
       } else {
@@ -177,8 +179,8 @@ class SpeechToText {
         responseType: "stream",
         timeout: 0,
       });
-      await new Promise((resolve, reject) => {
-        response.data.on("data", (chunk) => {
+      await new Promise(function (resolve, reject) {
+        response.data.on("data", function (chunk) {
           const lines = chunk.toString("utf8").split(/\r?\n/);
           for (const line of lines) {
             if (!line) continue;

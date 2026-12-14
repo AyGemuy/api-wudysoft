@@ -23,29 +23,31 @@ class EdytAI {
   async chat({ prompt }) {
     const query = encodeURIComponent(prompt);
     const url = `${this.baseURL}?query=${query}&data=null&pw=askldfnasldkfjlkajsdf`;
-    return new Promise((resolve, reject) => {
-      let output = "";
-      const es = new EventSource(url, {
-        headers: this.headers,
-      });
-      es.onmessage = (e) => {
-        try {
-          const d = JSON.parse(e.data);
-          if (d.type === "message" && d.output) output += d.output;
-          if (d.type === "simpleChat" && d.output?.includes("[[Done]]")) {
-            es.close();
-            resolve(output.trim());
+    return new Promise(
+      function (resolve, reject) {
+        let output = "";
+        const es = new EventSource(url, {
+          headers: this.headers,
+        });
+        es.onmessage = function (e) {
+          try {
+            const d = JSON.parse(e.data);
+            if (d.type === "message" && d.output) output += d.output;
+            if (d.type === "simpleChat" && d.output?.includes("[[Done]]")) {
+              es.close();
+              resolve(output.trim());
+            }
+          } catch (err) {
+            console.error("Parse error:", err);
           }
-        } catch (err) {
-          console.error("Parse error:", err);
-        }
-      };
-      es.onerror = (err) => {
-        es.close();
-        console.error("EventSource error:", err);
-        reject(err);
-      };
-    });
+        };
+        es.onerror = function (err) {
+          es.close();
+          console.error("EventSource error:", err);
+          reject(err);
+        };
+      }.bind(this)
+    );
   }
 }
 export default {

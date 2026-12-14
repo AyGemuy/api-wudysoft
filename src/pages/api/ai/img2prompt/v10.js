@@ -23,18 +23,18 @@ class ImageToPrompt {
   }
   async describeImage({ imageUrl }) {
     try {
-      const sessionHash = this._generateSessionId();
-      const uploadId = this._generateUploadId();
-      const { filePath, mimeType } = await this._uploadImageWithRetry(imageUrl, uploadId, 3);
-      const eventId = await this._joinProcessingQueue(filePath, sessionHash, mimeType);
-      const result = await this._streamResultsWithTimeout(eventId, sessionHash, 3e4);
+      const sessionHash = this._genSessId();
+      const uploadId = this._genUplId();
+      const { filePath, mimeType } = await this._uplImgWithRetry(imageUrl, uploadId, 3);
+      const eventId = await this._joinProcQueue(filePath, sessionHash, mimeType);
+      const result = await this._strmRsltsWithTimeout(eventId, sessionHash, 3e4);
       return result;
     } catch (error) {
       console.error("[ImageToPrompt] Processing failed:", error.message);
       throw this._formatError(error);
     }
   }
-  async _uploadImageWithRetry(imageUrl, uploadId, maxRetries = 3) {
+  async _uplImgWithRetry(imageUrl, uploadId, maxRetries = 3) {
     let lastError;
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
       try {
@@ -47,7 +47,7 @@ class ImageToPrompt {
         });
         const mimeType = response.headers["content-type"]?.split(";")[0] || this.defaultMimeType;
         const extension = mimeType.split("/")[1] || "jpeg";
-        const filename = this._extractFilename(imageUrl, extension);
+        const filename = this._extractFname(imageUrl, extension);
         const formData = new FormData();
         formData.append("files", Buffer.from(response.data), {
           filename: filename,
@@ -60,7 +60,7 @@ class ImageToPrompt {
           },
           timeout: 2e4,
         });
-        await this._monitorUploadProgress(uploadId);
+        await this._monitorUplProgr(uploadId);
         return {
           filePath: uploadResponse.data[0],
           mimeType: mimeType,
@@ -68,46 +68,50 @@ class ImageToPrompt {
       } catch (error) {
         lastError = error;
         if (attempt < maxRetries) {
-          await new Promise((resolve) => setTimeout(resolve, 1e3 * attempt));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, 1e3 * attempt);
+          });
         }
       }
     }
     throw new Error(`Upload failed after ${maxRetries} attempts: ${lastError?.message}`);
   }
-  async _monitorUploadProgress(uploadId) {
-    return new Promise((resolve, reject) => {
-      const es = new EventSource(`${this.baseUrl}/upload_progress?upload_id=${uploadId}`, {
-        headers: {
-          ...this.headers,
-          accept: "text/event-stream",
-        },
-      });
-      const timeout = setTimeout(() => {
-        es.close();
-        reject(new Error("Upload progress monitoring timeout"));
-      }, 3e4);
-      es.onmessage = (event) => {
-        try {
-          const data = JSON.parse(event.data);
-          if (data.msg === "done") {
+  async _monitorUplProgr(uploadId) {
+    return new Promise(
+      function (resolve, reject) {
+        const es = new EventSource(`${this.baseUrl}/upload_progress?upload_id=${uploadId}`, {
+          headers: {
+            ...this.headers,
+            accept: "text/event-stream",
+          },
+        });
+        const timeout = setTimeout(function () {
+          es.close();
+          reject(new Error("Upload progress monitoring timeout"));
+        }, 3e4);
+        es.onmessage = function (event) {
+          try {
+            const data = JSON.parse(event.data);
+            if (data.msg === "done") {
+              clearTimeout(timeout);
+              es.close();
+              resolve();
+            }
+          } catch (error) {
             clearTimeout(timeout);
             es.close();
-            resolve();
+            reject(error);
           }
-        } catch (error) {
+        };
+        es.onerror = function (error) {
           clearTimeout(timeout);
           es.close();
-          reject(error);
-        }
-      };
-      es.onerror = (error) => {
-        clearTimeout(timeout);
-        es.close();
-        reject(new Error("Upload progress error"));
-      };
-    });
+          reject(new Error("Upload progress error"));
+        };
+      }.bind(this)
+    );
   }
-  async _joinProcessingQueue(filePath, sessionHash, mimeType) {
+  async _joinProcQueue(filePath, sessionHash, mimeType) {
     try {
       const response = await axios.post(
         `${this.baseUrl}/queue/join`,
@@ -116,7 +120,7 @@ class ImageToPrompt {
             {
               path: filePath,
               url: `${this.baseUrl}/file=${filePath}`,
-              orig_name: this._extractFilename(filePath),
+              orig_name: this._extractFname(filePath),
               size: 0,
               mime_type: mimeType,
               meta: {
@@ -141,44 +145,46 @@ class ImageToPrompt {
       throw new Error(`Failed to join processing queue: ${error.message}`);
     }
   }
-  async _streamResultsWithTimeout(eventId, sessionHash, timeoutMs) {
-    return new Promise((resolve, reject) => {
-      const timeout = setTimeout(() => {
-        es.close();
-        reject(new Error("Processing timeout"));
-      }, timeoutMs);
-      const es = new EventSource(`${this.baseUrl}/queue/data?session_hash=${sessionHash}`, {
-        headers: {
-          ...this.headers,
-          accept: "text/event-stream",
-        },
-      });
-      es.onmessage = (event) => {
-        try {
-          const data = JSON.parse(event.data);
-          if (data.msg === "process_completed") {
+  async _strmRsltsWithTimeout(eventId, sessionHash, timeoutMs) {
+    return new Promise(
+      function (resolve, reject) {
+        const timeout = setTimeout(function () {
+          es.close();
+          reject(new Error("Processing timeout"));
+        }, timeoutMs);
+        const es = new EventSource(`${this.baseUrl}/queue/data?session_hash=${sessionHash}`, {
+          headers: {
+            ...this.headers,
+            accept: "text/event-stream",
+          },
+        });
+        es.onmessage = function (event) {
+          try {
+            const data = JSON.parse(event.data);
+            if (data.msg === "process_completed") {
+              clearTimeout(timeout);
+              es.close();
+              if (data.success) {
+                resolve(data.output);
+              } else {
+                reject(new Error(data.error || "Processing failed"));
+              }
+            }
+          } catch (error) {
             clearTimeout(timeout);
             es.close();
-            if (data.success) {
-              resolve(data.output);
-            } else {
-              reject(new Error(data.error || "Processing failed"));
-            }
+            reject(error);
           }
-        } catch (error) {
+        };
+        es.onerror = function (error) {
           clearTimeout(timeout);
           es.close();
-          reject(error);
-        }
-      };
-      es.onerror = (error) => {
-        clearTimeout(timeout);
-        es.close();
-        reject(new Error("Result streaming error"));
-      };
-    });
+          reject(new Error("Result streaming error"));
+        };
+      }.bind(this)
+    );
   }
-  _extractFilename(url, fallbackExtension = "webp") {
+  _extractFname(url, fallbackExtension = "webp") {
     try {
       const pathname = new URL(url).pathname;
       return pathname.split("/").pop() || `image.${fallbackExtension}`;
@@ -186,10 +192,10 @@ class ImageToPrompt {
       return `image.${fallbackExtension}`;
     }
   }
-  _generateSessionId() {
+  _genSessId() {
     return Math.random().toString(36).substring(2, 15);
   }
-  _generateUploadId() {
+  _genUplId() {
     return Math.random().toString(36).substring(2, 10);
   }
   _formatError(error) {

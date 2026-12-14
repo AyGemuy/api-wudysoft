@@ -1,12 +1,14 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
-const listsurah = async () => {
+const listsurah = async function () {
     try {
       const { data } = await axios.get("https://litequran.net/"),
         $ = cheerio.load(data);
       return {
         listsurah: $("main > ol.list > li > a")
-          .map((_, element) => $(element).text())
+          .map(function (_, element) {
+            return $(element).text();
+          })
           .get(),
       };
     } catch (error) {
@@ -18,17 +20,19 @@ const listsurah = async () => {
       );
     }
   },
-  surah = async (surahName) => {
+  surah = async function (surahName) {
     try {
       surahName = surahName.toLowerCase().replace(/\s/g, "-");
       const { data } = await axios.get(`https://litequran.net/${surahName}`),
         $ = cheerio.load(data);
       return $("main > article > ol.surah > li")
-        .map((_, element) => ({
-          arab: $(element).find("p.arabic").text() || "",
-          latin: $(element).find("p.translate").text() || "",
-          translate: $(element).find("p.meaning").text() || "",
-        }))
+        .map(function (_, element) {
+          return {
+            arab: $(element).find("p.arabic").text() || "",
+            latin: $(element).find("p.translate").text() || "",
+            translate: $(element).find("p.meaning").text() || "",
+          };
+        })
         .get();
     } catch (error) {
       return (
@@ -39,14 +43,14 @@ const listsurah = async () => {
       );
     }
   },
-  tafsirsurah = async (surahName) => {
+  tafsirsurah = async function (surahName) {
     try {
       surahName = surahName.toLowerCase().replace(/\s/g, "-");
       const { data } = await axios.get(`https://tafsirq.com/topik/${surahName}`),
         $ = cheerio.load(data);
       return {
         tafsirList: $("div.panel.panel-default")
-          .map((_, element) => {
+          .map(function (_, element) {
             const heading = $(element).find("div.panel-heading.panel-choco > div.row > div.col-md-12"),
               body = $(element).find("div.panel-body.excerpt");
             return {

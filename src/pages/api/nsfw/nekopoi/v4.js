@@ -50,7 +50,7 @@ class NontonHentai {
       const result = {
         latest_episodes: [],
       };
-      $(".listupd .bs").each((i, el) => {
+      $(".listupd .bs").each(function (i, el) {
         const link = $(el).find(".bsx a").first();
         const url = link.attr("href") || null;
         const title = link.find(".tt h2").text()?.trim() || link.find(".tt").text()?.trim() || "Unknown";
@@ -85,7 +85,7 @@ class NontonHentai {
         page === 1 ? `/?s=${encodeURIComponent(keyword)}` : `/page/${page}/?s=${encodeURIComponent(keyword)}`;
       const $ = await this.req(searchUrl);
       const results = [];
-      $(".listupd .bs").each((i, el) => {
+      $(".listupd .bs").each(function (i, el) {
         const link = $(el).find(".bsx a").first();
         const url = link.attr("href") || null;
         const title = link.find(".tt h2").text()?.trim() || link.find(".tt").text()?.trim() || "Unknown";
@@ -123,7 +123,7 @@ class NontonHentai {
       const rating = $(".animefull .rating strong").text()?.trim() || null;
       const altTitle = $(".animefull .ninfo .alter").text()?.trim() || null;
       const info = {};
-      $(".animefull .infox .spe span").each((i, el) => {
+      $(".animefull .infox .spe span").each(function (i, el) {
         const text = $(el).text()?.trim() || "";
         const parts = text.split(":");
         if (parts.length >= 2) {
@@ -133,16 +133,16 @@ class NontonHentai {
         }
       });
       const genres = [];
-      $(".animefull .infox .genxed a").each((i, el) => {
+      $(".animefull .infox .genxed a").each(function (i, el) {
         genres.push($(el).text()?.trim());
       });
       let synopsis = "";
-      $(".synp .entry-content p").each((i, el) => {
+      $(".synp .entry-content p").each(function (i, el) {
         synopsis += $(el).text()?.trim() + "\n";
       });
       synopsis = synopsis.trim();
       const episodes = [];
-      $(".eplister ul li").each((i, el) => {
+      $(".eplister ul li").each(function (i, el) {
         const a = $(el).find("a");
         const epUrl = a.attr("href") || null;
         const epNum = $(el).find(".epl-num").text()?.trim() || null;
@@ -196,7 +196,7 @@ class NontonHentai {
         toc: $(".naveps .nvs a[href*='/series/']").attr("href") || null,
       };
       const episodeList = [];
-      $("#mobilepisode .episodelist ul li").each((i, el) => {
+      $("#mobilepisode .episodelist ul li").each(function (i, el) {
         const a = $(el).find("a");
         const epUrl = a.attr("href") || null;
         const epTitle = a.find(".playinfo h3").text()?.trim() || null;
@@ -238,7 +238,7 @@ class NontonHentai {
       const selector = mapRange[range] || ".wpop-weekly";
       const container = $(`#wpop-items ${selector}`);
       const items = [];
-      container.find("ul li").each((i, el) => {
+      container.find("ul li").each(function (i, el) {
         const rank = $(el).find(".ctr").text()?.trim() || null;
         const link = $(el).find(".imgseries a").first();
         const url = link.attr("href") || null;
@@ -247,7 +247,7 @@ class NontonHentai {
         const genres = [];
         $(el)
           .find(".leftseries span a")
-          .each((j, a) => {
+          .each(function (j, a) {
             genres.push($(a).text()?.trim());
           });
         const rating = $(el).find(".numscore").text()?.trim() || null;
@@ -277,10 +277,12 @@ class NontonHentai {
     try {
       const $ = await this.req("/genre/");
       const genres = [];
-      $(".achlist li a").each((i, el) => {
+      $(".achlist li a").each(function (i, el) {
         const name = $(el)
           .contents()
-          .filter((_, t) => t.type === "text")
+          .filter(function (_, t) {
+            return t.type === "text";
+          })
           .text()
           ?.trim();
         const count = $(el).find("span").text()?.trim() || "0";
@@ -305,7 +307,7 @@ class NontonHentai {
       const url = page === 1 ? "/hentai-sub-indo/" : `/hentai-sub-indo/page/${page}/`;
       const $ = await this.req(url);
       const series = [];
-      $(".listupd .bs").each((i, el) => {
+      $(".listupd .bs").each(function (i, el) {
         const link = $(el).find(".bsx a").first();
         const url = link.attr("href") || null;
         const title = link.find(".tt h2").text()?.trim() || link.find(".tt").text()?.trim() || "Unknown";

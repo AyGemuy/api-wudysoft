@@ -34,10 +34,10 @@ export default {
       }
       const data = await response.json();
       Promise.resolve(data)
-        .then(() => {
+        .then(function () {
           console.log("Query processing complete!");
         })
-        .catch((error) => {
+        .catch(function (error) {
           console.error("Error processing query:", error);
         });
       return res.status(200).json(data);

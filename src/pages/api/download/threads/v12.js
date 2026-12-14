@@ -29,7 +29,7 @@ class Downloader {
         "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
     };
   }
-  async initializeSession() {
+  async initSess() {
     try {
       console.log("🔍 Menginisialisasi sesi dan mengambil cookie...");
       await this.client.get(this.baseUrl, {
@@ -42,7 +42,7 @@ class Downloader {
       return false;
     }
   }
-  _parseHtmlResponse(html) {
+  _prsHtmlResp(html) {
     try {
       const $ = cheerio.load(html);
       const userSection = $('section[data-id="__0"]');
@@ -55,7 +55,7 @@ class Downloader {
       const media = [];
       $('section[data-id^="__"]')
         .slice(1)
-        .each((i, el) => {
+        .each(function (i, el) {
           const mediaSection = $(el);
           const thumbnail = mediaSection.find("img").attr("src");
           const downloadUrl = mediaSection.find("a.download_link").attr("href");
@@ -99,7 +99,7 @@ class Downloader {
     }
   }
   async download({ url: threadsUrl }) {
-    const sessionReady = await this.initializeSession();
+    const sessionReady = await this.initSess();
     if (!sessionReady) {
       return {
         success: false,
@@ -121,7 +121,7 @@ class Downloader {
         throw new Error("Respons dari server kosong.");
       }
       console.log("✅ Respons HTML diterima, memulai parsing...");
-      return this._parseHtmlResponse(response.data);
+      return this._prsHtmlResp(response.data);
     } catch (error) {
       console.error("💥 Terjadi kesalahan pada proses download:", error.message);
       if (error.response) {

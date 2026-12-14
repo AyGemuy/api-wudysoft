@@ -24,53 +24,61 @@ class EpsilonAIClient {
   }
   setupInterceptors() {
     this.axiosInstance.interceptors.request.use(
-      (config) => {
+      function (config) {
         config.headers = {
           ...this.defaultHeaders,
           ...config.headers,
         };
         if (Object.keys(this.cookies).length > 0) {
           const cookieString = Object.entries(this.cookies)
-            .map(([key, value]) => `${key}=${value}`)
+            .map(function ([key, value]) {
+              return `${key}=${value}`;
+            })
             .join("; ");
           config.headers["cookie"] = cookieString;
         }
         return config;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
     this.axiosInstance.interceptors.response.use(
-      (response) => {
+      function (response) {
         const setCookieHeader = response.headers["set-cookie"];
         if (setCookieHeader) {
-          setCookieHeader.forEach((cookie) => {
-            const [cookiePair] = cookie.split(";");
-            const [name, value] = cookiePair.split("=");
-            if (name && value) {
-              this.cookies[name.trim()] = value.trim();
-            }
-          });
+          setCookieHeader.forEach(
+            function (cookie) {
+              const [cookiePair] = cookie.split(";");
+              const [name, value] = cookiePair.split("=");
+              if (name && value) {
+                this.cookies[name.trim()] = value.trim();
+              }
+            }.bind(this)
+          );
         }
         return response;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
   }
-  generateThreadId() {
+  genThreadId() {
     return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
       const r = (Math.random() * 16) | 0;
       const v = c == "x" ? r : (r & 3) | 8;
       return v.toString(16);
     });
   }
-  generateQueryId() {
+  genQryId() {
     return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
       const r = (Math.random() * 16) | 0;
       const v = c == "x" ? r : (r & 3) | 8;
       return v.toString(16);
     });
   }
-  async initializeSession() {
+  async initSess() {
     try {
       const response = await this.axiosInstance.get("/?via=topaitools", {
         headers: {
@@ -82,7 +90,7 @@ class EpsilonAIClient {
           "upgrade-insecure-requests": "1",
         },
       });
-      this.threadId = this.generateThreadId();
+      this.threadId = this.genThreadId();
       return true;
     } catch (error) {
       console.error("Failed to initialize session:", error.message);
@@ -128,7 +136,7 @@ class EpsilonAIClient {
       throw error;
     }
   }
-  async extractUserQuery(query, previousQueries = []) {
+  async extractUsrQry(query, previousQueries = []) {
     try {
       const response = await this.axiosInstance.get("/api/query/user-query-extraction", {
         params: {
@@ -150,7 +158,7 @@ class EpsilonAIClient {
       throw error;
     }
   }
-  async getFollowUpQuestions(query) {
+  async getFollowUpQuest(query) {
     try {
       const response = await this.axiosInstance.get("/api/query/follow-up-questions", {
         params: {
@@ -170,7 +178,7 @@ class EpsilonAIClient {
       throw error;
     }
   }
-  parseStreamingResponse(text, isComplete = false) {
+  prsStreamingResp(text, isComplete = false) {
     const SOURCE_DOCUMENTS_START = "##SOURCE_DOCUMENTS_START##";
     const SOURCE_DOCUMENTS_END = "##SOURCE_DOCUMENTS_END##";
     const startIndex = text.indexOf(SOURCE_DOCUMENTS_START);
@@ -205,16 +213,22 @@ class EpsilonAIClient {
       },
     } = options;
     try {
-      this.queryId = this.generateQueryId();
+      this.queryId = this.genQryId();
       const abstractsToQuery = papersData.papers
-        ? papersData.papers.slice(0, 8).map((paper) => ({
-            title: paper.title,
-            abstract: paper.abstract,
-            corpusId: paper.corpusId,
-            originalUrl: paper.url,
-          }))
+        ? papersData.papers.slice(0, 8).map(function (paper) {
+            return {
+              title: paper.title,
+              abstract: paper.abstract,
+              corpusId: paper.corpusId,
+              originalUrl: paper.url,
+            };
+          })
         : [];
-      const corpusIdsToQuery = papersData.papers ? papersData.papers.map((p) => p.corpusId) : [];
+      const corpusIdsToQuery = papersData.papers
+        ? papersData.papers.map(function (p) {
+            return p.corpusId;
+          })
+        : [];
       const promptExperimentId = email && email.length !== 0 ? (email.charAt(0).toLowerCase() > "n" ? 1 : 0) : 1;
       const requestData = {
         query: `What is a ${query}?`,
@@ -249,13 +263,13 @@ class EpsilonAIClient {
           "sec-fetch-dest": "empty",
           "sec-fetch-mode": "cors",
           "sec-fetch-site": "same-origin",
-          cookie: this.getCookieString(),
+          cookie: this.getCkStr(),
           ...this.defaultHeaders,
         },
         responseType: "text",
       });
       const fullText = response.data;
-      const finalResult = this.parseStreamingResponse(fullText, true);
+      const finalResult = this.prsStreamingResp(fullText, true);
       return {
         ...finalResult,
         terminated: false,
@@ -266,12 +280,14 @@ class EpsilonAIClient {
       throw error;
     }
   }
-  setStreamingProgressCallback(callback) {
+  setStreaProgrCb(callback) {
     this.onStreamingProgress = callback;
   }
-  getCookieString() {
+  getCkStr() {
     return Object.entries(this.cookies)
-      .map(([key, value]) => `${key}=${value}`)
+      .map(function ([key, value]) {
+        return `${key}=${value}`;
+      })
       .join("; ");
   }
   async chat(options = {}) {
@@ -282,14 +298,14 @@ class EpsilonAIClient {
     try {
       if (!this.threadId) {
         console.log("Initializing session...");
-        await this.initializeSession();
+        await this.initSess();
       }
       console.log("Extracting user query...");
-      const queryExtraction = await this.extractUserQuery(query);
+      const queryExtraction = await this.extractUsrQry(query);
       console.log("Searching for papers...");
       const papersData = await this.searchPapers(query, rest);
       console.log("Getting follow-up questions...");
-      const followUpQuestions = await this.getFollowUpQuestions(query);
+      const followUpQuestions = await this.getFollowUpQuest(query);
       console.log("Executing streaming query...");
       const streamingResponse = await this.streamingQuery(query, papersData, rest);
       return {

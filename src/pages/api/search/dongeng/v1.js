@@ -6,7 +6,7 @@ async function searchDongeng(q) {
     const body = await response.text();
     const $ = cheerio.load(body);
     const results = [];
-    $("article").each((index, element) => {
+    $("article").each(function (index, element) {
       const article = $(element);
       const result = {
         entryTitle: article.find(".entry-title a").text().trim(),

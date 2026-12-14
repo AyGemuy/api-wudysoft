@@ -10,22 +10,22 @@ class BagoodexAPI {
       Origin: "https://bagoodex.io",
       Priority: "u=1, i",
       Referer: "https://bagoodex.io/",
-      "User-Agent": this.getRandomUserAgent(),
+      "User-Agent": this.getRndUsrAgent(),
       "X-Device-Language": "en",
       "X-Device-Platform": "web",
       "X-Device-Version": "1.0.42",
-      "X-Forwarded-For": this.generateRandomIP(),
-      "X-Real-IP": this.generateRandomIP(),
+      "X-Forwarded-For": this.genRndIp(),
+      "X-Real-IP": this.genRndIp(),
       "X-Requested-With": "XMLHttpRequest",
     };
   }
   generateUUID() {
     return uuidv4();
   }
-  generateRandomIP() {
+  genRndIp() {
     return `${Math.floor(Math.random() * 255) + 1}.${Math.floor(Math.random() * 255) + 1}.${Math.floor(Math.random() * 255) + 1}.${Math.floor(Math.random() * 255) + 1}`;
   }
-  getRandomUserAgent() {
+  getRndUsrAgent() {
     const userAgents = [
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.36",
       "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_3) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.88 Safari/537.36",
@@ -34,11 +34,13 @@ class BagoodexAPI {
     ];
     return userAgents[Math.floor(Math.random() * userAgents.length)];
   }
-  parseChatResponse(response) {
+  prsChatResp(response) {
     return response
       .split("\n")
-      .filter((chunk) => chunk.startsWith("data:") && chunk !== "data: [DONE]")
-      .map((chunk) => {
+      .filter(function (chunk) {
+        return chunk.startsWith("data:") && chunk !== "data: [DONE]";
+      })
+      .map(function (chunk) {
         try {
           const { choices } = JSON.parse(chunk.slice(5).trim());
           return choices?.[0]?.delta?.content || "";
@@ -117,7 +119,7 @@ class BagoodexAPI {
       return {
         status: true,
         code: 200,
-        data: this.parseChatResponse(response.data),
+        data: this.prsChatResp(response.data),
       };
     } catch (error) {
       return {

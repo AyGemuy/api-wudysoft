@@ -86,58 +86,67 @@ class BlackInkGenerator {
       if (!creationId) {
         throw new Error("Gagal membuat permintaan pembuatan gambar.");
       }
-      return new Promise((resolve, reject) => {
-        const ws = new WebSocket(`wss://sb.blackink.ai/realtime/v1/websocket?apikey=${this.apiKey}&vsn=1.0.0`);
-        ws.on("open", () => {
-          console.log("Koneksi WebSocket terbuka.");
-          const joinPayload = {
-            topic: `realtime:public:creations:id=eq.${creationId}`,
-            event: "phx_join",
-            payload: {
-              config: {
-                broadcast: {
-                  ack: false,
-                  self: false,
-                },
-                presence: {
-                  key: "",
-                  enabled: false,
-                },
-                postgres_changes: [
-                  {
-                    event: "UPDATE",
-                    schema: "public",
-                    table: "creations",
-                    filter: `id=eq.${creationId}`,
+      return new Promise(
+        function (resolve, reject) {
+          const ws = new WebSocket(`wss://sb.blackink.ai/realtime/v1/websocket?apikey=${this.apiKey}&vsn=1.0.0`);
+          ws.on("open", function () {
+            console.log("Koneksi WebSocket terbuka.");
+            const joinPayload = {
+              topic: `realtime:public:creations:id=eq.${creationId}`,
+              event: "phx_join",
+              payload: {
+                config: {
+                  broadcast: {
+                    ack: false,
+                    self: false,
                   },
-                ],
-                private: false,
+                  presence: {
+                    key: "",
+                    enabled: false,
+                  },
+                  postgres_changes: [
+                    {
+                      event: "UPDATE",
+                      schema: "public",
+                      table: "creations",
+                      filter: `id=eq.${creationId}`,
+                    },
+                  ],
+                  private: false,
+                },
               },
-            },
-            ref: "1",
-            join_ref: "1",
-          };
-          ws.send(JSON.stringify(joinPayload));
-        });
-        ws.on("message", (data) => {
-          const message = JSON.parse(data);
-          if (message.event === "postgres_changes" && message.payload?.data?.record?.status === "SUCCESS") {
-            const imagePaths = message.payload.data.record.imagePaths ?? [];
-            const result = imagePaths.map((path) => `${this.baseUrl}${path}`);
-            ws.close();
-            resolve({
-              result: result,
-            });
-          }
-        });
-        ws.on("error", (error) => {
-          console.error("Error WebSocket:", error);
-          reject(error);
-        });
-        ws.on("close", () => {
-          console.log("Koneksi WebSocket ditutup.");
-        });
-      });
+              ref: "1",
+              join_ref: "1",
+            };
+            ws.send(JSON.stringify(joinPayload));
+          });
+          ws.on(
+            "message",
+            function (data) {
+              const message = JSON.parse(data);
+              if (message.event === "postgres_changes" && message.payload?.data?.record?.status === "SUCCESS") {
+                const imagePaths = message.payload.data.record.imagePaths ?? [];
+                const result = imagePaths.map(
+                  function (path) {
+                    return `${this.baseUrl}${path}`;
+                  }.bind(this)
+                );
+                ws.close();
+                resolve({
+                  result: result,
+                });
+              }
+            }.bind(this)
+          );
+          ws.on("error", function (error) {
+            console.error("Error WebSocket:", error);
+            reject(error);
+          });
+          ws.on("close", function () {
+            console.log("Koneksi WebSocket ditutup.");
+          });
+        }.bind(this)
+      );
     } catch (error) {
       console.error("Terjadi kesalahan:", error.response?.data || error.message);
       throw error;

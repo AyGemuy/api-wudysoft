@@ -33,7 +33,9 @@ class FreefyAPI {
   async updateHeaders() {
     try {
       const cookies = await cookieJar.getCookies(this.baseURL);
-      const xsrfCookie = cookies.find((cookie) => cookie.key === "XSRF-TOKEN");
+      const xsrfCookie = cookies.find(function (cookie) {
+        return cookie.key === "XSRF-TOKEN";
+      });
       if (xsrfCookie) {
         this.xsrfToken = decodeURIComponent(xsrfCookie.value);
         this.headers["x-xsrf-token"] = this.xsrfToken;
@@ -92,26 +94,32 @@ class FreefyAPI {
         throw new Error("Invalid response format");
       }
       const tracks = response.results.tracks.data
-        .filter((track) => track.name && track.artists && track.artists.length > 0)
-        .map((track) => ({
-          id: track.id,
-          name: track.name,
-          duration: track.duration,
-          plays: track.plays,
-          album: track.album
-            ? {
-                id: track.album.id,
-                name: track.album.name,
-                image: track.album.image,
-                release_date: track.album.release_date,
-              }
-            : null,
-          artists: track.artists.map((artist) => ({
-            id: artist.id,
-            name: artist.name,
-            image_small: artist.image_small,
-          })),
-        }))
+        .filter(function (track) {
+          return track.name && track.artists && track.artists.length > 0;
+        })
+        .map(function (track) {
+          return {
+            id: track.id,
+            name: track.name,
+            duration: track.duration,
+            plays: track.plays,
+            album: track.album
+              ? {
+                  id: track.album.id,
+                  name: track.album.name,
+                  image: track.album.image,
+                  release_date: track.album.release_date,
+                }
+              : null,
+            artists: track.artists.map(function (artist) {
+              return {
+                id: artist.id,
+                name: artist.name,
+                image_small: artist.image_small,
+              };
+            }),
+          };
+        })
         .slice(0, limit);
       return {
         query: response.query,

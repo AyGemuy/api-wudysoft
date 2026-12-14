@@ -75,7 +75,9 @@ class FaceSwapClient {
       const start = Date.now();
       while (true) {
         if (Date.now() - start > 6e4) throw new Error("Timeout: Task took too long.");
-        await new Promise((res) => setTimeout(res, 5e3));
+        await new Promise(function (res) {
+          return setTimeout(res, 5e3);
+        });
         console.log("Polling task status...");
         const pollRes = await fetch("https://aifaceswap.io/api/check_status", {
           method: "POST",

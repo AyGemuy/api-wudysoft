@@ -1,7 +1,7 @@
 import WebSocket from "ws";
 import crypto from "crypto";
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import https from "https";
 import SpoofHead from "@/lib/spoof-head";
 class AyeSoulChat {
@@ -115,56 +115,72 @@ class AyeSoulChat {
         },
       ];
     }
-    return new Promise((resolve, reject) => {
-      const ws = new WebSocket(this.url, {
-        headers: this.headers,
-      });
-      ws.on("open", () => {
-        ws.send(
-          JSON.stringify({
-            input: JSON.stringify(payload),
-          })
+    return new Promise(
+      function (resolve, reject) {
+        const ws = new WebSocket(this.url, {
+          headers: this.headers,
+        });
+        ws.on("open", function () {
+          ws.send(
+            JSON.stringify({
+              input: JSON.stringify(payload),
+            })
+          );
+        });
+        const tempResults = {};
+        ws.on(
+          "message",
+          function (data) {
+            let res = JSON.parse(data.toString());
+            let key = this.mapStatus(res.status);
+            if (key) {
+              tempResults[key] = tempResults[key] || [];
+              tempResults[key].push(typeof res.message === "object" ? JSON.stringify(res.message) : res.message);
+            }
+            if (res.status === "SOUL XOver") {
+              this.results = Object.fromEntries(
+                Object.entries(tempResults)
+                  .map(function ([key, messages]) {
+                    return [key, messages.join("")];
+                  })
+                  .filter(function ([, value]) {
+                    return value.trim() !== "";
+                  })
+              );
+              for (let k in this.results) {
+                try {
+                  this.results[k] = JSON.parse(this.results[k]);
+                } catch {}
+              }
+              ws.close();
+            }
+          }.bind(this)
         );
-      });
-      const tempResults = {};
-      ws.on("message", (data) => {
-        let res = JSON.parse(data.toString());
-        let key = this.mapStatus(res.status);
-        if (key) {
-          tempResults[key] = tempResults[key] || [];
-          tempResults[key].push(typeof res.message === "object" ? JSON.stringify(res.message) : res.message);
-        }
-        if (res.status === "SOUL XOver") {
-          this.results = Object.fromEntries(
-            Object.entries(tempResults)
-              .map(([key, messages]) => [key, messages.join("")])
-              .filter(([, value]) => value.trim() !== "")
-          );
-          for (let k in this.results) {
-            try {
-              this.results[k] = JSON.parse(this.results[k]);
-            } catch {}
-          }
-          ws.close();
-        }
-      });
-      ws.on("close", () => {
-        if (Object.keys(this.results).length === 0) {
-          this.results = Object.fromEntries(
-            Object.entries(tempResults)
-              .map(([key, messages]) => [key, messages.join("")])
-              .filter(([, value]) => value.trim() !== "")
-          );
-          for (let k in this.results) {
-            try {
-              this.results[k] = JSON.parse(this.results[k]);
-            } catch {}
-          }
-        }
-        resolve(this.results);
-      });
-      ws.on("error", reject);
-    });
+        ws.on(
+          "close",
+          function () {
+            if (Object.keys(this.results).length === 0) {
+              this.results = Object.fromEntries(
+                Object.entries(tempResults)
+                  .map(function ([key, messages]) {
+                    return [key, messages.join("")];
+                  })
+                  .filter(function ([, value]) {
+                    return value.trim() !== "";
+                  })
+              );
+              for (let k in this.results) {
+                try {
+                  this.results[k] = JSON.parse(this.results[k]);
+                } catch {}
+              }
+            }
+            resolve(this.results);
+          }.bind(this)
+        );
+        ws.on("error", reject);
+      }.bind(this)
+    );
   }
   genId(length = 21) {
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_";
@@ -172,7 +188,9 @@ class AyeSoulChat {
       {
         length: length,
       },
-      () => chars[Math.floor(Math.random() * chars.length)]
+      function () {
+        return chars[Math.floor(Math.random() * chars.length)];
+      }
     ).join("");
   }
   mapStatus(status) {
@@ -198,7 +216,9 @@ class AyeSoulChat {
       {
         length: 4,
       },
-      () => Math.floor(Math.random() * 256)
+      function () {
+        return Math.floor(Math.random() * 256);
+      }
     ).join(".");
   }
 }

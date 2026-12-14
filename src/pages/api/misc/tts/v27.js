@@ -77,47 +77,49 @@ class MoeTTS {
   }
   _listen() {
     console.log("Proses: Mendengarkan hasil dari stream (via EventSource)...");
-    return new Promise((resolve, reject) => {
-      const streamUrl = `${this.api.defaults.baseURL}/queue/data?session_hash=${this.session_hash}`;
-      const eventSourceInitDict = {
-        headers: this.api.defaults.headers,
-      };
-      const es = new EventSource(streamUrl, eventSourceInitDict);
-      const timeout = setTimeout(() => {
-        es.close();
-        reject(new Error("Timeout: Tidak ada hasil setelah 60 detik."));
-      }, 6e4);
-      es.onopen = () => {
-        console.log("[EventSource] Koneksi stream terbuka.");
-      };
-      es.onerror = (err) => {
-        clearTimeout(timeout);
-        es.close();
-        reject(new Error(`[EventSource] Terjadi error pada koneksi: ${err.message || "Error tidak diketahui"}`));
-      };
-      es.onmessage = (event) => {
-        try {
-          const data = JSON.parse(event.data);
-          if (data.msg === "process_completed") {
-            const output = data?.output;
-            if (output) {
-              console.log("Proses: Selesai. Output data ditemukan.");
-              clearTimeout(timeout);
-              es.close();
-              resolve(output);
-            } else {
-              reject(new Error("Proses selesai namun tidak ada objek output."));
+    return new Promise(
+      function (resolve, reject) {
+        const streamUrl = `${this.api.defaults.baseURL}/queue/data?session_hash=${this.session_hash}`;
+        const eventSourceInitDict = {
+          headers: this.api.defaults.headers,
+        };
+        const es = new EventSource(streamUrl, eventSourceInitDict);
+        const timeout = setTimeout(function () {
+          es.close();
+          reject(new Error("Timeout: Tidak ada hasil setelah 60 detik."));
+        }, 6e4);
+        es.onopen = function () {
+          console.log("[EventSource] Koneksi stream terbuka.");
+        };
+        es.onerror = function (err) {
+          clearTimeout(timeout);
+          es.close();
+          reject(new Error(`[EventSource] Terjadi error pada koneksi: ${err.message || "Error tidak diketahui"}`));
+        };
+        es.onmessage = function (event) {
+          try {
+            const data = JSON.parse(event.data);
+            if (data.msg === "process_completed") {
+              const output = data?.output;
+              if (output) {
+                console.log("Proses: Selesai. Output data ditemukan.");
+                clearTimeout(timeout);
+                es.close();
+                resolve(output);
+              } else {
+                reject(new Error("Proses selesai namun tidak ada objek output."));
+                clearTimeout(timeout);
+                es.close();
+              }
+            } else if (data.msg === "close_stream") {
+              console.log("[EventSource] Stream ditutup oleh server.");
               clearTimeout(timeout);
               es.close();
             }
-          } else if (data.msg === "close_stream") {
-            console.log("[EventSource] Stream ditutup oleh server.");
-            clearTimeout(timeout);
-            es.close();
-          }
-        } catch (e) {}
-      };
-    });
+          } catch (e) {}
+        };
+      }.bind(this)
+    );
   }
   async generate({
     text = "こんにちは。",

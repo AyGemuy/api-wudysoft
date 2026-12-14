@@ -1,14 +1,14 @@
 import * as cfg from "@/config/api";
 import * as cheerio from "cheerio";
 const proxyUrl = `https://${cfg.DOMAIN_URL}/api/tools/web/html/v1?url=`;
-const fetchHtml = async (url) => {
+async function fetchHtml(url) {
   const response = await fetch(proxyUrl + encodeURIComponent(url));
   return response.text();
-};
-const parseSearchResults = (html) => {
+}
+function prsSearchRslts(html) {
   const $ = cheerio.load(html);
   const results = [];
-  $('ul[data-meta="search-results-list"] li').each((_, el) => {
+  $('ul[data-meta="search-results-list"] li').each(function (_, el) {
     const $el = $(el);
     results.push({
       title: $el.find('h2[data-meta="program-name"]').text().trim(),
@@ -19,14 +19,16 @@ const parseSearchResults = (html) => {
     });
   });
   return results;
-};
-const parseHippoPage = (html) => {
+}
+function parseHippoPage(html) {
   const $ = cheerio.load(html);
   const breadcrumbs = $('li[property="itemListElement"] a')
-    .map((_, el) => ({
-      name: $(el).find('span[property="name"]').text().trim(),
-      link: $(el).attr("href"),
-    }))
+    .map(function (_, el) {
+      return {
+        name: $(el).find('span[property="name"]').text().trim(),
+        link: $(el).attr("href"),
+      };
+    })
     .get();
   return {
     breadcrumbs: breadcrumbs,
@@ -37,28 +39,30 @@ const parseHippoPage = (html) => {
       download: $('a[data-meta="download-again-internal"]').attr("href"),
     },
     relatedPrograms: $('ul[data-meta="section-related-software"] li a')
-      .map((_, el) => ({
-        name: $(el).attr("title"),
-        link: $(el).attr("href"),
-        icon: $(el).find("img").attr("src"),
-      }))
+      .map(function (_, el) {
+        return {
+          name: $(el).attr("title"),
+          link: $(el).attr("href"),
+          icon: $(el).find("img").attr("src"),
+        };
+      })
       .get(),
   };
-};
-const searchHippo = async (app_name) => {
+}
+async function searchHippo(app_name) {
   try {
-    return parseSearchResults(await fetchHtml(`https://filehippo.com/search/?q=${encodeURIComponent(app_name)}`));
+    return prsSearchRslts(await fetchHtml(`https://filehippo.com/search/?q=${encodeURIComponent(app_name)}`));
   } catch (error) {
     throw new Error("Gagal mencari aplikasi");
   }
-};
-const getHippo = async (url) => {
+}
+async function getHippo(url) {
   try {
     return parseHippoPage(await fetchHtml(url));
   } catch (error) {
     throw new Error("Gagal mencari aplikasi");
   }
-};
+}
 export default {
   name: "filehippo",
   aliases: [],

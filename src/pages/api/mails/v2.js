@@ -46,13 +46,15 @@ class Dropmail {
         message: paginatedMails.length > 0 ? "Emails retrieved successfully." : "No emails found.",
         totalEmails: mails.length,
         currentPage: page,
-        emails: paginatedMails.map((email) => ({
-          subject: email.headerSubject || "No Subject",
-          from: email.fromAddr,
-          to: email.toAddr,
-          text: email.text || "No Content",
-          downloadUrl: email.downloadUrl,
-        })),
+        emails: paginatedMails.map(function (email) {
+          return {
+            subject: email.headerSubject || "No Subject",
+            from: email.fromAddr,
+            to: email.toAddr,
+            text: email.text || "No Content",
+            downloadUrl: email.downloadUrl,
+          };
+        }),
       };
     } catch (error) {
       return {

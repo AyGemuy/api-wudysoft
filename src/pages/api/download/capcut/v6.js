@@ -62,7 +62,9 @@ class PostSyncer {
     const meta = $('meta[name="csrf-token"]').attr("content");
     this.csrfToken = meta || null;
     const cookies = await this.jar.getCookies(this.base);
-    const xsrf = cookies.find((c) => c.key === "XSRF-TOKEN");
+    const xsrf = cookies.find(function (c) {
+      return c.key === "XSRF-TOKEN";
+    });
     this.xsrfToken = xsrf ? xsrf.value : null;
     this.log("Info", `Meta-CSRF: ${this.csrfToken ? "OK" : "MISSING"}`);
     this.log("Info", `Cookie-XSRF: ${this.xsrfToken ? "OK" : "MISSING"}`);

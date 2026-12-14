@@ -33,26 +33,34 @@ class CapcutMagicImageGenerator {
     this.cookie = null;
     this.axiosInstance = axios.create();
     this.axiosInstance.interceptors.response.use(
-      (response) => {
+      function (response) {
         if (response.headers["set-cookie"]) {
-          const newCookies = response.headers["set-cookie"].map((c) => c.split(";")[0]).join("; ");
+          const newCookies = response.headers["set-cookie"]
+            .map(function (c) {
+              return c.split(";")[0];
+            })
+            .join("; ");
           if (this.cookie !== newCookies) {
             this.cookie = newCookies;
             this.debug("Intercepted/Updated Cookie", this.cookie);
           }
         }
         return response;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         if (error.response && error.response.headers && error.response.headers["set-cookie"]) {
-          const newCookies = error.response.headers["set-cookie"].map((c) => c.split(";")[0]).join("; ");
+          const newCookies = error.response.headers["set-cookie"]
+            .map(function (c) {
+              return c.split(";")[0];
+            })
+            .join("; ");
           if (this.cookie !== newCookies) {
             this.cookie = newCookies;
             this.debug("Intercepted/Updated Cookie from error response", this.cookie);
           }
         }
         return Promise.reject(error);
-      }
+      }.bind(this)
     );
   }
   log(text) {
@@ -76,7 +84,9 @@ class CapcutMagicImageGenerator {
   randomCryptoIP() {
     const bytes = crypto.randomBytes(4);
     return Array.from(bytes)
-      .map((b) => b % 256)
+      .map(function (b) {
+        return b % 256;
+      })
       .join(".");
   }
   randomID(length = 16) {
@@ -119,7 +129,9 @@ class CapcutMagicImageGenerator {
           method: method,
           url: url,
           ...config,
-          validateStatus: (status) => status >= 200 && status < 400,
+          validateStatus(status) {
+            return status >= 200 && status < 400;
+          },
         });
         this.debug(`Response SUCCESS (Attempt ${attempt}) ${method.toUpperCase()} ${url}`, {
           status: response.status,
@@ -178,7 +190,9 @@ class CapcutMagicImageGenerator {
           genericError.details = responseData;
           throw genericError;
         }
-        await new Promise((resolve) => setTimeout(resolve, retryDelay));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, retryDelay);
+        });
       }
     }
     throw new Error(
@@ -187,10 +201,16 @@ class CapcutMagicImageGenerator {
   }
   _generateSign({ url, pf, appvr, tdid }) {
     const currentTimestamp = Math.floor(Date.now() / 1e3);
-    const sliceLastChars = (input, length = 7) => input.slice(-length);
-    const hashMD5 = (input) => crypto.createHash("md5").update(input).digest("hex");
-    const createSignature = (...args) => hashMD5(args.join("|")).toLowerCase();
-    const baseString = createSignature(
+    function sliceLastChars(input, length = 7) {
+      return input.slice(-length);
+    }
+    function hashMD5(input) {
+      return crypto.createHash("md5").update(input).digest("hex");
+    }
+    function createSig(...args) {
+      return hashMD5(args.join("|")).toLowerCase();
+    }
+    const baseString = createSig(
       this.config.SIGN_SALT_1,
       sliceLastChars(url),
       pf,
@@ -204,7 +224,7 @@ class CapcutMagicImageGenerator {
       "device-time": currentTimestamp,
     };
   }
-  _generateHeaders(url, payload) {
+  _genHdrs(url, payload) {
     const signParams = {
       url: url,
       pf: this.config.PF,
@@ -264,7 +284,7 @@ class CapcutMagicImageGenerator {
     const SYSTEM_BUSY_RETRY_DELAY_MS = REQUEST_RETRY_DELAY_MS + 500;
     for (let attempt = 1; attempt <= MAX_SYSTEM_BUSY_RETRIES; attempt++) {
       this.log(`Attempt ${attempt}/${MAX_SYSTEM_BUSY_RETRIES} to create ${operationName} task...`);
-      const headers = this._generateHeaders(createUrl, payload);
+      const headers = this._genHdrs(createUrl, payload);
       const createResponse = await this._request("post", createUrl, {
         headers: headers,
         data: payload,
@@ -296,7 +316,9 @@ class CapcutMagicImageGenerator {
             `Failed to create ${operationName} task after ${MAX_SYSTEM_BUSY_RETRIES} attempts. Last API error: system busy. Log ID: ${createResponse.log_id || "N/A"}`
           );
         }
-        await new Promise((resolve) => setTimeout(resolve, SYSTEM_BUSY_RETRY_DELAY_MS));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, SYSTEM_BUSY_RETRY_DELAY_MS);
+        });
       } else {
         const apiErrorMessage = `API Error: ${createResponse.errmsg || JSON.stringify(createResponse)}`;
         console.error(
@@ -328,7 +350,7 @@ class CapcutMagicImageGenerator {
     while (attempts < maxAttempts) {
       attempts++;
       this.log(`Polling ${operationName} task ${taskId} status (Attempt ${attempts}/${maxAttempts})...`);
-      const headers = this._generateHeaders(queryUrl, queryPayload);
+      const headers = this._genHdrs(queryUrl, queryPayload);
       try {
         const queryResponse = await this._request(
           "post",
@@ -384,7 +406,9 @@ class CapcutMagicImageGenerator {
         );
         if (error.details) this.debug("Polling error details", error.details);
       }
-      await new Promise((resolve) => setTimeout(resolve, delay));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, delay);
+      });
     }
     this.log(`${operationName} task ${taskId} timed out after ${maxAttempts} attempts.`);
     throw new Error(`Timeout waiting for ${operationName} task ${taskId} result.`);
@@ -429,10 +453,20 @@ class CapcutMagicImageGenerator {
         console.error("Image generation result was not in the expected array format.", result);
         throw new Error("Failed to parse image generation results from the service.");
       }
-      const imageUrls = result.map((detail) => detail?.image?.url).filter((url) => url);
+      const imageUrls = result
+        .map(function (detail) {
+          return detail?.image?.url;
+        })
+        .filter(function (url) {
+          return url;
+        });
       if (imageUrls.length === 0) {
         console.warn("Image generation task completed but no image URLs were found in the result.", result);
-        const errorMessages = result.map((detail) => detail?.extra?.error_msg || detail?.error_msg).filter(Boolean);
+        const errorMessages = result
+          .map(function (detail) {
+            return detail?.extra?.error_msg || detail?.error_msg;
+          })
+          .filter(Boolean);
         if (errorMessages.length > 0) {
           throw new Error(
             `Operation completed, but no images were generated. API reported: ${errorMessages.join(", ")}`

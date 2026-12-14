@@ -70,7 +70,9 @@ class TiktokTrans {
     const form = new FormData();
     form.append("action", action);
     form.append("nonce", this.nonce);
-    Object.entries(data).forEach(([k, v]) => form.append(k, v));
+    Object.entries(data).forEach(function ([k, v]) {
+      return form.append(k, v);
+    });
     this.headers["content-type"] = form.getHeaders()["content-type"];
     try {
       const res = await axios.post(this.baseUrl, form, {
@@ -107,7 +109,9 @@ class TiktokTrans {
         attempts = 0,
         maxAttempts = Math.ceil(timeout / pollMs);
       do {
-        await new Promise((r) => setTimeout(r, pollMs));
+        await new Promise(function (r) {
+          return setTimeout(r, pollMs);
+        });
         statusRes = await this.poll(transcribeId);
         attempts++;
         this.log(`Poll ${attempts}/${maxAttempts}: ${statusRes?.data?.status || "unknown"}`);

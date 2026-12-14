@@ -3,7 +3,9 @@ import axios from "axios";
 import FormData from "form-data";
 class AIEmoji {
   constructor() {
-    const randHex = (len) => crypto.randomBytes(len).toString("hex");
+    function randHex(len) {
+      return crypto.randomBytes(len).toString("hex");
+    }
     const devId = randHex(8);
     const rcId = `$RCAnonymousID:${randHex(16)}`;
     const userId = crypto.randomUUID();

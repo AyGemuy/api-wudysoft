@@ -113,10 +113,12 @@ r/myG9S+9cR5huTuFQIDAQAB
       {
         length: length,
       },
-      () => Math.floor(Math.random() * 16).toString(16)
+      function () {
+        return Math.floor(Math.random() * 16).toString(16);
+      }
     ).join("");
   }
-  _getBaseHeaders() {
+  _getBaseHdrs() {
     return {
       accept: "application/json, text/plain, */*",
       "accept-language": "id-ID",
@@ -133,16 +135,18 @@ r/myG9S+9cR5huTuFQIDAQAB
       "theme-version": this.themeVersion,
     };
   }
-  _generateRandomString(length) {
+  _genRndStr(length) {
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     return Array.from(crypto.randomBytes(length))
-      .map((b) => chars[b % chars.length])
+      .map(function (b) {
+        return chars[b % chars.length];
+      })
       .join("");
   }
   _generateNonce() {
     return uuidv4();
   }
-  _aesEncryptWithCryptoJS(data, key, iv) {
+  _aesEncWithCryptoJs(data, key, iv) {
     const keyParsed = CryptoJS.enc.Utf8.parse(key);
     const ivParsed = CryptoJS.enc.Utf8.parse(iv);
     const dataParsed = CryptoJS.enc.Utf8.parse(data);
@@ -156,7 +160,7 @@ r/myG9S+9cR5huTuFQIDAQAB
   _signForApi(fp) {
     const t = Math.floor(new Date().getTime() / 1e3);
     const nonce = this._generateNonce();
-    const aesSecret = this._generateRandomString(16);
+    const aesSecret = this._genRndStr(16);
     const secret_key = crypto
       .publicEncrypt(
         {
@@ -167,8 +171,8 @@ r/myG9S+9cR5huTuFQIDAQAB
       )
       .toString("base64");
     const dataToSign = `${this.HT}:${this.CI}:${t}:${nonce}:${secret_key}`;
-    const sign = this._aesEncryptWithCryptoJS(dataToSign, aesSecret, aesSecret);
-    const fp1 = this._aesEncryptWithCryptoJS(`${this.HT}:${fp}`, aesSecret, aesSecret);
+    const sign = this._aesEncWithCryptoJs(dataToSign, aesSecret, aesSecret);
+    const fp1 = this._aesEncWithCryptoJs(`${this.HT}:${fp}`, aesSecret, aesSecret);
     return {
       fp: fp,
       fp1: fp1,
@@ -183,7 +187,7 @@ r/myG9S+9cR5huTuFQIDAQAB
   _signForUpload() {
     const t = Math.floor(new Date().getTime() / 1e3);
     const nonce = this._generateNonce();
-    const aesSecret = this._generateRandomString(16);
+    const aesSecret = this._genRndStr(16);
     const secret_key = crypto
       .publicEncrypt(
         {
@@ -194,7 +198,7 @@ r/myG9S+9cR5huTuFQIDAQAB
       )
       .toString("base64");
     const dataToSign = `${this.HT}:${nonce}:${secret_key}`;
-    const sign = this._aesEncryptWithCryptoJS(dataToSign, aesSecret, aesSecret);
+    const sign = this._aesEncWithCryptoJs(dataToSign, aesSecret, aesSecret);
     return {
       "x-guide": secret_key,
       "x-sign": sign,
@@ -231,7 +235,7 @@ r/myG9S+9cR5huTuFQIDAQAB
     }
     throw new Error("Invalid image input format. Use URL, Buffer, or Base64 string.");
   }
-  async uploadImgAitools(imageInput, toolName) {
+  async uplImgAitools(imageInput, toolName) {
     try {
       console.log(`🔄 [AITools Uploader] Processing image for: ${toolName}`);
       const { buffer, fileName } = await this._getImageData(imageInput);
@@ -242,7 +246,7 @@ r/myG9S+9cR5huTuFQIDAQAB
       form.append("fn_name", toolName);
       const authHeaders = this._signForApi(this.fp);
       const headers = {
-        ...this._getBaseHeaders(),
+        ...this._getBaseHdrs(),
         ...form.getHeaders(),
         fp: authHeaders.fp,
         fp1: authHeaders.fp1,
@@ -271,7 +275,7 @@ r/myG9S+9cR5huTuFQIDAQAB
       console.log("🔄 [PUT Uploader] Step 1: Requesting upload URL...");
       const uploadSig = this._signForUpload();
       const uploadHeaders = {
-        ...this._getBaseHeaders(),
+        ...this._getBaseHdrs(),
         "content-type": "application/json",
         ...uploadSig,
       };
@@ -309,7 +313,7 @@ r/myG9S+9cR5huTuFQIDAQAB
       console.log(`🎨 Creating task for tool: ${tool.name}...`);
       const apiSig = this._signForApi(this.fp);
       const headers = {
-        ...this._getBaseHeaders(),
+        ...this._getBaseHdrs(),
         "content-type": "application/json",
         fp: apiSig.fp,
         fp1: apiSig.fp1,
@@ -335,7 +339,7 @@ r/myG9S+9cR5huTuFQIDAQAB
     try {
       const apiSig = this._signForApi(this.fp);
       const headers = {
-        ...this._getBaseHeaders(),
+        ...this._getBaseHdrs(),
         "content-type": "application/json",
         fp: apiSig.fp,
         fp1: apiSig.fp1,
@@ -384,16 +388,24 @@ r/myG9S+9cR5huTuFQIDAQAB
           data: statusResult,
         };
       }
-      await new Promise((resolve) => setTimeout(resolve, interval));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, interval);
+      });
     }
     throw new Error("Polling timeout reached");
   }
   async generate({ tool, imageUrl, ...input }) {
     try {
       console.log(`🚀 Starting generation with tool: "${tool}"`);
-      const selectedTool = this.TOOLS.find((t) => t.name === tool);
+      const selectedTool = this.TOOLS.find(function (t) {
+        return t.name === tool;
+      });
       if (!selectedTool) {
-        throw new Error(`Tool "${tool}" not found. Available tools: ${this.TOOLS.map((t) => t.name).join(", ")}`);
+        throw new Error(
+          `Tool "${tool}" not found. Available tools: ${this.TOOLS.map(function (t) {
+            return t.name;
+          }).join(", ")}`
+        );
       }
       if (selectedTool.uploader && !imageUrl) {
         throw new Error(`Tool "${tool}" requires an 'imageUrl', but it was not provided.`);
@@ -401,7 +413,7 @@ r/myG9S+9cR5huTuFQIDAQAB
       let imagePath = null;
       if (imageUrl) {
         if (selectedTool.uploader === "aitools") {
-          imagePath = await this.uploadImgAitools(imageUrl, selectedTool.fn_name);
+          imagePath = await this.uplImgAitools(imageUrl, selectedTool.fn_name);
         } else if (selectedTool.uploader === "put") {
           imagePath = await this.uploadFilePut(imageUrl);
         }

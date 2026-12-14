@@ -79,7 +79,7 @@ class NoloAI {
       return null;
     }
   }
-  async _formatImageBase64(img) {
+  async _fmtImgBase64(img) {
     try {
       if (!img || typeof img !== "string") return null;
       if (img.startsWith("data:image/")) return img;
@@ -100,7 +100,7 @@ class NoloAI {
     try {
       if (!Array.isArray(msgs)) return [];
       return msgs
-        .map((msg) => {
+        .map(function (msg) {
           const role = msg?.role || "user";
           const content = msg?.content;
           if (typeof content === "string")
@@ -110,7 +110,7 @@ class NoloAI {
             };
           if (Array.isArray(content)) {
             const parts = content
-              .map((p) => {
+              .map(function (p) {
                 if (p?.type === "text")
                   return {
                     type: "text",
@@ -170,15 +170,15 @@ class NoloAI {
       return String(txt || "").trim();
     }
   }
-  async _parseWorkerStream(stream) {
+  async _prsWorkerStrm(stream) {
     try {
-      return new Promise((resolve, reject) => {
+      return new Promise(function (resolve, reject) {
         let fullText = "";
         let imagesPrefix = "";
         const chunks = [];
         const seenImgs = new Set();
         let buffer = "";
-        stream.on("data", (chunk) => {
+        stream.on("data", function (chunk) {
           try {
             buffer += chunk.toString("utf-8");
             const lines = buffer.split("\n");
@@ -210,14 +210,16 @@ class NoloAI {
             reject(e);
           }
         });
-        stream.on("end", () =>
-          resolve({
+        stream.on("end", function () {
+          return resolve({
             fullText: fullText,
             imagesPrefix: imagesPrefix,
             chunks: chunks,
-          })
-        );
-        stream.on("error", (err) => reject(err));
+          });
+        });
+        stream.on("error", function (err) {
+          return reject(err);
+        });
       });
     } catch (e) {
       return {
@@ -315,7 +317,7 @@ class NoloAI {
       if (prompt !== undefined && prompt !== null && prompt !== "") {
         let userContent;
         if (image) {
-          const imgB64 = await this._formatImageBase64(image);
+          const imgB64 = await this._fmtImgBase64(image);
           userContent = [
             {
               type: "text",
@@ -342,12 +344,18 @@ class NoloAI {
           typeof baseMessages[0].content === "string"
             ? baseMessages[0].content
             : Array.isArray(baseMessages[0].content)
-              ? baseMessages[0].content.find((p) => p.type === "text")?.text || ""
+              ? baseMessages[0].content.find(function (p) {
+                  return p.type === "text";
+                })?.text || ""
               : "";
         if (firstPromptText) {
           titlePromise = this.generateTitle(firstPromptText)
-            .then((res) => (res?.status ? res.result : null))
-            .catch(() => null);
+            .then(function (res) {
+              return res?.status ? res.result : null;
+            })
+            .catch(function () {
+              return null;
+            });
         }
       }
       const payload = {
@@ -392,10 +400,10 @@ class NoloAI {
       let chatResult = null;
       let jobResult = null;
       const seenImgs = new Set();
-      const readerPromise = new Promise((resolve, reject) => {
+      const readerPromise = new Promise(function (resolve, reject) {
         try {
           let buffer = "";
-          response.data.on("data", (chunk) => {
+          response.data.on("data", function (chunk) {
             try {
               buffer += chunk.toString("utf-8");
               const lines = buffer.split("\n");
@@ -435,8 +443,12 @@ class NoloAI {
               reject(e);
             }
           });
-          response.data.on("end", () => resolve());
-          response.data.on("error", (err) => reject(err));
+          response.data.on("end", function () {
+            return resolve();
+          });
+          response.data.on("error", function (err) {
+            return reject(err);
+          });
         } catch (e) {
           reject(e);
         }
@@ -473,7 +485,7 @@ class NoloAI {
             },
             responseType: "stream",
           });
-          const workerOut = await this._parseWorkerStream(workerRes.data);
+          const workerOut = await this._prsWorkerStrm(workerRes.data);
           if (!fullText) {
             fullText = workerOut.fullText;
             imagesPrefix = workerOut.imagesPrefix || imagesPrefix;
@@ -491,7 +503,7 @@ class NoloAI {
                 authorization: `Bearer ${workerJob.readToken}`,
               },
             })
-            .catch(() => {});
+            .catch(function () {});
         } catch (e) {
           console.error("[NOLO Worker Job Error]:", e?.message);
         }

@@ -191,7 +191,11 @@ class ZImage {
       console.log("[pol] start →", uuid, `max=${this.poll_max} interval=${this.poll_ms}ms`);
       for (let i = 0; i < this.poll_max; i++) {
         try {
-          await new Promise((r) => setTimeout(r, this.poll_ms));
+          await new Promise(
+            function (r) {
+              return setTimeout(r, this.poll_ms);
+            }.bind(this)
+          );
           const res = await axios.get(`${BASE}/api/z-image/task/${uuid}`, {
             headers: this._h(),
           });

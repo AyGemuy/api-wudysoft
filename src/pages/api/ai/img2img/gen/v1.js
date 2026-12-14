@@ -3,10 +3,10 @@ import { EventSource } from "eventsource";
 class AnimeAIGenerator {
   constructor() {
     this.baseUrl = "https://broyang-anime-ai.hf.space";
-    this.sessionHash = this.generateSessionHash();
+    this.sessionHash = this.genSessHash();
     this.axios = axios;
   }
-  generateSessionHash() {
+  genSessHash() {
     const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
     let result = "";
     for (let i = 0; i < 10; i++) {
@@ -14,7 +14,7 @@ class AnimeAIGenerator {
     }
     return result;
   }
-  generateUploadId() {
+  genUplId() {
     const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
     let result = "";
     for (let i = 0; i < 11; i++) {
@@ -24,7 +24,7 @@ class AnimeAIGenerator {
   }
   async uploadImage(imageUrl) {
     try {
-      const uploadId = this.generateUploadId();
+      const uploadId = this.genUplId();
       const imageResponse = await this.axios.get(imageUrl, {
         responseType: "arraybuffer",
       });
@@ -171,92 +171,94 @@ class AnimeAIGenerator {
     }
   }
   async pollTask(eventId) {
-    return new Promise((resolve, reject) => {
-      try {
-        const eventSource = new EventSource(`${this.baseUrl}/queue/data?session_hash=${this.sessionHash}`, {
-          headers: {
-            accept: "text/event-stream",
-            "accept-language": "id-ID,id;q=0.9",
-            "cache-control": "no-cache",
-            "content-type": "application/json",
-            pragma: "no-cache",
-            priority: "u=1, i",
-            referer: `${this.baseUrl}/?__theme=system`,
-            "sec-ch-ua": '"Lemur";v="135", "", "", "Microsoft Edge Simulate";v="135"',
-            "sec-ch-ua-mobile": "?1",
-            "sec-ch-ua-platform": '"Android"',
-            "sec-fetch-dest": "empty",
-            "sec-fetch-mode": "cors",
-            "sec-fetch-site": "same-origin",
-            "sec-fetch-storage-access": "active",
-            "user-agent":
-              "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Mobile Safari/537.36",
-          },
-        });
-        let hasStarted = false;
-        const closeEventSource = () => {
-          if (eventSource.readyState !== EventSource.CLOSED) {
-            eventSource.close();
-          }
-        };
-        eventSource.onmessage = (event) => {
-          try {
-            const data = JSON.parse(event.data);
-            switch (data.msg) {
-              case "estimation":
-                break;
-              case "process_starts":
-                hasStarted = true;
-                break;
-              case "progress":
-                break;
-              case "process_completed":
-                if (data.event_id === eventId) {
-                  console.log("Process completed successfully!");
-                  closeEventSource();
-                  if (data.output && data.output.data && data.output.data[0] && data.output.data[0].url) {
-                    const result = {
-                      success: data.success,
-                      imageUrl: data.output.data[0].url,
-                      imagePath: data.output.data[0].path,
-                      fileName: data.output.data[0].orig_name,
-                      fileSize: data.output.data[0].size,
-                      mimeType: data.output.data[0].mime_type,
-                      duration: data.output.duration,
-                      averageDuration: data.output.average_duration,
-                      isGenerating: data.output.is_generating,
-                    };
-                    return resolve(result);
-                  } else {
-                    return reject(new Error("Invalid response format after process completion"));
-                  }
-                }
-                break;
-              case "close_stream":
-                closeEventSource();
-                if (!hasStarted && !data.success) {
-                  return reject(new Error("Stream closed before process started or completed"));
-                } else if (!data.success && hasStarted) {
-                  return reject(new Error("Stream closed unexpectedly during processing"));
-                }
-                break;
+    return new Promise(
+      function (resolve, reject) {
+        try {
+          const eventSource = new EventSource(`${this.baseUrl}/queue/data?session_hash=${this.sessionHash}`, {
+            headers: {
+              accept: "text/event-stream",
+              "accept-language": "id-ID,id;q=0.9",
+              "cache-control": "no-cache",
+              "content-type": "application/json",
+              pragma: "no-cache",
+              priority: "u=1, i",
+              referer: `${this.baseUrl}/?__theme=system`,
+              "sec-ch-ua": '"Lemur";v="135", "", "", "Microsoft Edge Simulate";v="135"',
+              "sec-ch-ua-mobile": "?1",
+              "sec-ch-ua-platform": '"Android"',
+              "sec-fetch-dest": "empty",
+              "sec-fetch-mode": "cors",
+              "sec-fetch-site": "same-origin",
+              "sec-fetch-storage-access": "active",
+              "user-agent":
+                "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Mobile Safari/537.36",
+            },
+          });
+          let hasStarted = false;
+          function closeEvtSrc() {
+            if (eventSource.readyState !== EventSource.CLOSED) {
+              eventSource.close();
             }
-          } catch (parseError) {
-            closeEventSource();
-            return reject(new Error("Error parsing event data"));
           }
-        };
-        eventSource.onerror = (error) => {
-          closeEventSource();
-          reject(new Error("EventSource connection failed or encountered an error"));
-        };
-      } catch (initializationError) {
-        reject(new Error(`Failed to initialize EventSource: ${initializationError.message}`));
-      }
-    });
+          eventSource.onmessage = function (event) {
+            try {
+              const data = JSON.parse(event.data);
+              switch (data.msg) {
+                case "estimation":
+                  break;
+                case "process_starts":
+                  hasStarted = true;
+                  break;
+                case "progress":
+                  break;
+                case "process_completed":
+                  if (data.event_id === eventId) {
+                    console.log("Process completed successfully!");
+                    closeEvtSrc();
+                    if (data.output && data.output.data && data.output.data[0] && data.output.data[0].url) {
+                      const result = {
+                        success: data.success,
+                        imageUrl: data.output.data[0].url,
+                        imagePath: data.output.data[0].path,
+                        fileName: data.output.data[0].orig_name,
+                        fileSize: data.output.data[0].size,
+                        mimeType: data.output.data[0].mime_type,
+                        duration: data.output.duration,
+                        averageDuration: data.output.average_duration,
+                        isGenerating: data.output.is_generating,
+                      };
+                      return resolve(result);
+                    } else {
+                      return reject(new Error("Invalid response format after process completion"));
+                    }
+                  }
+                  break;
+                case "close_stream":
+                  closeEvtSrc();
+                  if (!hasStarted && !data.success) {
+                    return reject(new Error("Stream closed before process started or completed"));
+                  } else if (!data.success && hasStarted) {
+                    return reject(new Error("Stream closed unexpectedly during processing"));
+                  }
+                  break;
+              }
+            } catch (parseError) {
+              closeEvtSrc();
+              return reject(new Error("Error parsing event data"));
+            }
+          };
+          eventSource.onerror = function (error) {
+            closeEvtSrc();
+            reject(new Error("EventSource connection failed or encountered an error"));
+          };
+        } catch (initializationError) {
+          reject(new Error(`Failed to initialize EventSource: ${initializationError.message}`));
+        }
+      }.bind(this)
+    );
   }
-  regenerateSession() {
-    this.sessionHash = this.generateSessionHash();
+  regenerateSess() {
+    this.sessionHash = this.genSessHash();
     return this.sessionHash;
   }
   getSessionHash() {

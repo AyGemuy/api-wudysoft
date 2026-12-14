@@ -47,7 +47,9 @@ class KabupatenQuiz {
     const items = clone.find("li");
     if (items.length > 0) {
       return items
-        .map((_, li) => $(li).text().trim())
+        .map(function (_, li) {
+          return $(li).text().trim();
+        })
         .get()
         .join(", ");
     }
@@ -56,7 +58,7 @@ class KabupatenQuiz {
   _generate_hint(name) {
     return name
       .split("")
-      .map((char, index) => {
+      .map(function (char, index) {
         if (char === " ") return "  ";
         return index % 2 === 0 ? char : "_";
       })
@@ -81,18 +83,22 @@ class KabupatenQuiz {
       const $ = cheerio.load(data);
       const box = $("table.infobox");
       const images = [];
-      box.find('.infobox-full-data span[typeof="mw:File"] img').each((_, el) => {
-        const src = $(el).attr("src");
-        if (src && !src.includes("mapframe") && !src.includes("location") && !src.includes("Red_pog")) {
-          images.push(this._hd_img(src));
-        }
-      });
+      box.find('.infobox-full-data span[typeof="mw:File"] img').each(
+        function (_, el) {
+          const src = $(el).attr("src");
+          if (src && !src.includes("mapframe") && !src.includes("location") && !src.includes("Red_pog")) {
+            images.push(this._hd_img(src));
+          }
+        }.bind(this)
+      );
       const logo_src = box.find(".ib-settlement-cols img").first()?.attr("src");
-      const find_row = (label) => {
-        const row = box.find("tr").filter((_, el) => $(el).text().includes(label));
+      const find_row = function (label) {
+        const row = box.find("tr").filter(function (_, el) {
+          return $(el).text().includes(label);
+        });
         const td = row.find("td").first();
         return this._sanitize(this._clean_text($, td));
-      };
+      }.bind(this);
       return {
         all_portraits: images,
         logo_hd: this._hd_img(logo_src),
@@ -119,7 +125,7 @@ class KabupatenQuiz {
       });
       const $ = cheerio.load(data);
       const list = [];
-      $("#foo tbody tr").each((_, el) => {
+      $("#foo tbody tr").each(function (_, el) {
         const td = $(el).find("td");
         const a = td.eq(1).find("a").first();
         if (a.attr("href") && !a.text().includes("Kota")) {

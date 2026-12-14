@@ -9,9 +9,12 @@ class Emojimix {
         error: "Harus ada dua emoji.",
       };
     }
-    const c = (emoji) => "u" + emoji.codePointAt(0).toString(16).padStart(4, "0");
-    const api = (e1, e2, v) =>
-      `https://www.gstatic.com/android/keyboard/emojikitchen/${v}/${c(e1)}/${c(e1)}_${c(e2)}.png`;
+    function c(emoji) {
+      return "u" + emoji.codePointAt(0).toString(16).padStart(4, "0");
+    }
+    function api(e1, e2, v) {
+      return `https://www.gstatic.com/android/keyboard/emojikitchen/${v}/${c(e1)}/${c(e1)}_${c(e2)}.png`;
+    }
     const versions = ["20201001", "20220823", "20230301", "20230803"];
     for (const v of versions) {
       for (const [e1, e2] of [

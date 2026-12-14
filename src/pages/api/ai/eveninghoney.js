@@ -3,7 +3,7 @@ import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 class WudysoftAPI {
   constructor() {
@@ -196,7 +196,7 @@ class EveningHoneyAPI {
       throw new Error(`Gagal memuat sesi: ${e.message}`);
     }
   }
-  async _performRegistration() {
+  async _performReg() {
     console.log("\n====== MEMULAI PROSES REGISTRASI ======");
     const email = await this.wudysoft.createEmail();
     if (!email) throw new Error("Gagal membuat email sementara.");
@@ -242,7 +242,7 @@ class EveningHoneyAPI {
   async register() {
     try {
       console.log("Proses: Mendaftarkan sesi baru...");
-      const sessionData = await this._performRegistration();
+      const sessionData = await this._performReg();
       const sessionToSave = JSON.stringify({
         access_token: sessionData.access_token,
         refresh_token: sessionData.refresh_token,
@@ -263,7 +263,7 @@ class EveningHoneyAPI {
       throw error;
     }
   }
-  async _ensureValidSession({ key }) {
+  async _ensureValidSess({ key }) {
     let sessionData;
     let currentKey = key;
     if (key) {
@@ -290,7 +290,7 @@ class EveningHoneyAPI {
   }
   async characters({ key, scope = "public" }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log("Proses: Mengambil daftar karakter...");
@@ -314,7 +314,7 @@ class EveningHoneyAPI {
   }
   async detail({ key, slug }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Mengambil detail karakter: ${slug}`);
@@ -341,7 +341,7 @@ class EveningHoneyAPI {
   }
   async chats({ key, userId }) {
     try {
-      const { sessionData, key: currentKey } = await this._ensureValidSession({
+      const { sessionData, key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       const targetUserId = userId || sessionData.user_id;
@@ -370,7 +370,7 @@ class EveningHoneyAPI {
   }
   async send({ key, chatId, message, messageType = "text" }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Mengirim pesan ke chat ${chatId}...`);
@@ -408,7 +408,7 @@ class EveningHoneyAPI {
   }
   async message({ key, chatId, limit = 500 }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Mengambil pesan dari chat ${chatId}...`);
@@ -436,8 +436,12 @@ class EveningHoneyAPI {
       console.log("Proses: Mengambil daftar semua kunci sesi...");
       const allPastes = await this.wudysoft.listPastes();
       return allPastes
-        .filter((paste) => paste.title && paste.title.startsWith("eveninghoney-session-"))
-        .map((paste) => paste.key);
+        .filter(function (paste) {
+          return paste.title && paste.title.startsWith("eveninghoney-session-");
+        })
+        .map(function (paste) {
+          return paste.key;
+        });
     } catch (error) {
       console.error("Gagal mengambil daftar kunci:", error.message);
       throw error;

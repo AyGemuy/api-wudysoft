@@ -136,7 +136,9 @@ class Transcriptly {
       } catch (e) {
         console.warn("Poll:", e?.message || e);
       }
-      await new Promise((r) => setTimeout(r, delay));
+      await new Promise(function (r) {
+        return setTimeout(r, delay);
+      });
     }
   }
   async det(fileKey, transcriptKey) {

@@ -55,7 +55,9 @@ bwIDAQAB
     ];
     this.http = axios.create({
       timeout: 45e3,
-      validateStatus: () => true,
+      validateStatus() {
+        return true;
+      },
     });
   }
   _log(m) {
@@ -67,7 +69,7 @@ bwIDAQAB
   }
   _uuid() {
     try {
-      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
         const r = (Math.random() * 16) | 0;
         return (c === "x" ? r : (r & 3) | 8).toString(16);
       });
@@ -77,7 +79,9 @@ bwIDAQAB
   }
   _slp(ms) {
     try {
-      return new Promise((r) => setTimeout(r, ms || 1e3));
+      return new Promise(function (r) {
+        return setTimeout(r, ms || 1e3);
+      });
     } catch {
       return Promise.resolve();
     }
@@ -97,19 +101,26 @@ bwIDAQAB
         return typeof data === "string" ? this._prsJson(data) : data;
       }
       if (Array.isArray(data)) {
-        return data.map((item) => this._snake(item));
+        return data.map(
+          function (item) {
+            return this._snake(item);
+          }.bind(this)
+        );
       }
-      return Object.entries(data).reduce((acc, [k, v]) => {
-        const sKey = k
-          .replace(/([A-Z])/g, "_$1")
-          .toLowerCase()
-          .replace(/^_/, "");
-        const rawVal = typeof v === "string" ? this._prsJson(v) : v;
-        return {
-          ...acc,
-          [sKey]: typeof rawVal === "object" && rawVal !== null ? this._snake(rawVal) : rawVal,
-        };
-      }, {});
+      return Object.entries(data).reduce(
+        function (acc, [k, v]) {
+          const sKey = k
+            .replace(/([A-Z])/g, "_$1")
+            .toLowerCase()
+            .replace(/^_/, "");
+          const rawVal = typeof v === "string" ? this._prsJson(v) : v;
+          return {
+            ...acc,
+            [sKey]: typeof rawVal === "object" && rawVal !== null ? this._snake(rawVal) : rawVal,
+          };
+        }.bind(this),
+        {}
+      );
     } catch {
       return data || {};
     }
@@ -621,16 +632,22 @@ bwIDAQAB
       const targetBatchId = Number(batch_group_id || rest?.batchGroupId);
       let targetItems = list;
       if (targetId) {
-        targetItems = list.filter((item) => item.id === targetId);
+        targetItems = list.filter(function (item) {
+          return item.id === targetId;
+        });
       } else if (targetBatchId) {
-        targetItems = list.filter((item) => item.id === targetBatchId || item.id === targetBatchId + 1);
+        targetItems = list.filter(function (item) {
+          return item.id === targetBatchId || item.id === targetBatchId + 1;
+        });
       }
-      const formattedList = (targetItems.length > 0 ? targetItems : list).map((item) => ({
-        ...item,
-        is_completed: item.musicGenerateStatus === 3,
-        is_processing: item.musicGenerateStatus === 2,
-        is_failed: item.musicGenerateStatus === 4 || item.musicGenerateStatus === -1,
-      }));
+      const formattedList = (targetItems.length > 0 ? targetItems : list).map(function (item) {
+        return {
+          ...item,
+          is_completed: item.musicGenerateStatus === 3,
+          is_processing: item.musicGenerateStatus === 2,
+          is_failed: item.musicGenerateStatus === 4 || item.musicGenerateStatus === -1,
+        };
+      });
       return {
         status: body?.code === 0,
         result: this._snake({

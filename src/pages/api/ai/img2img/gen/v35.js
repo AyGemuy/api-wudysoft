@@ -310,10 +310,14 @@ class AIImageToImage {
           };
         }
         console.log("[Polling] Gambar belum siap. Menunggu 3 detik...");
-        await new Promise((resolve) => setTimeout(resolve, interval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, interval);
+        });
       } catch (error) {
         console.warn(`[Polling] Terjadi kendala saat memeriksa status: ${error.message}`);
-        await new Promise((resolve) => setTimeout(resolve, interval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, interval);
+        });
       }
     }
     console.error("[Polling] Batas waktu pemantauan habis (timeout).");

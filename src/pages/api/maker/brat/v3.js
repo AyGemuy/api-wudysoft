@@ -1,20 +1,18 @@
-import { runPlaywrightCode } from "@/utils/http";
+import { runPw } from "@/utils/helper/browser";
 
 function escapeHTML(str) {
-  return str.replace(
-    /[&<>"']/g,
-    (char) =>
-      ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;",
-      })[char]
-  );
+  return str.replace(/[&<>"']/g, function (char) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;",
+    }[char];
+  });
 }
 
-const bratMaker = async (text) => {
+async function bratMaker(text) {
   const encodedText = escapeHTML(text).replace(/\n/g, "<br>");
   const code = `const { chromium } = require('playwright');
 
@@ -74,9 +72,9 @@ async function brat(text) {
 }
 
 brat('${encodedText}').then(a => console.log(a));`;
-  const res = await runPlaywrightCode(code.trim());
+  const res = await runPw(code.trim());
   return Buffer.from(res.output?.trim() || "", "base64");
-};
+}
 export default {
   name: "brat-v3",
   aliases: [],

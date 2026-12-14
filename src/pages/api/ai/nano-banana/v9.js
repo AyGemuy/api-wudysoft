@@ -71,7 +71,9 @@ class PhotoToVideoAI {
     console.log(`Proses: Memulai polling untuk OTP di email ${email}.`);
     for (let i = 0; i < 60; i++) {
       try {
-        await new Promise((resolve) => setTimeout(resolve, 3e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 3e3);
+        });
         console.log(`Proses: Polling percobaan ke-${i + 1}...`);
         const response = await axios.get(MAIL_API_URL, {
           params: {

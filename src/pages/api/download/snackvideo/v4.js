@@ -40,11 +40,13 @@ class Downloader {
       const imageSource = mainContent.find("center img")?.attr("src") ?? null;
       const downloadLinks = mainContent
         .find(".table a")
-        .map((i, el) => ({
-          url: $(el).attr("href") || undefined,
-          text: $(el).text().trim() || "Teks tidak ditemukan",
-          format: $(el).closest("tr").find("td:last-child strong").text().trim() || "Format tidak diketahui",
-        }))
+        .map(function (i, el) {
+          return {
+            url: $(el).attr("href") || undefined,
+            text: $(el).text().trim() || "Teks tidak ditemukan",
+            format: $(el).closest("tr").find("td:last-child strong").text().trim() || "Format tidak diketahui",
+          };
+        })
         .get();
       console.log("[+] Konten berhasil di-parsing.");
       return {

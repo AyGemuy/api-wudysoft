@@ -167,11 +167,15 @@ class BotnoiVoice {
             headers: this.hdr(jwt),
           }
         )
-        .then((r) => r?.data?.message || "Daily claimed")
-        .catch((e) => {
-          this.log(`[Skip] Daily point: ${e?.response?.data?.message || "Sudah diklaim / lewat"}`);
-          return null;
-        });
+        .then(function (r) {
+          return r?.data?.message || "Daily claimed";
+        })
+        .catch(
+          function (e) {
+            this.log(`[Skip] Daily point: ${e?.response?.data?.message || "Sudah diklaim / lewat"}`);
+            return null;
+          }.bind(this)
+        );
       const p2 = axios
         .post(
           `${this.base_url}/api/coupon/check_coupon`,
@@ -182,11 +186,15 @@ class BotnoiVoice {
             headers: this.hdr(jwt),
           }
         )
-        .then((r) => r?.data?.message || "Kupon mobile1000 claimed")
-        .catch((e) => {
-          this.log(`[Skip] Kupon mobile1000: ${e?.response?.data?.message || "Sudah diklaim / lewat"}`);
-          return null;
-        });
+        .then(function (r) {
+          return r?.data?.message || "Kupon mobile1000 claimed";
+        })
+        .catch(
+          function (e) {
+            this.log(`[Skip] Kupon mobile1000: ${e?.response?.data?.message || "Sudah diklaim / lewat"}`);
+            return null;
+          }.bind(this)
+        );
       await Promise.allSettled([p1, p2]);
       return true;
     } catch {
@@ -363,20 +371,25 @@ class BotnoiVoice {
       let list = res?.data?.data || (Array.isArray(res?.data) ? res.data : []);
       if (rest?.language) {
         const lang = String(rest.language).toUpperCase();
-        list = list.filter((v) => v?.language?.toUpperCase() === lang || v?.value?.toUpperCase() === lang);
+        list = list.filter(function (v) {
+          return v?.language?.toUpperCase() === lang || v?.value?.toUpperCase() === lang;
+        });
       }
       if (rest?.gender) {
         const g = String(rest.gender).toLowerCase();
-        list = list.filter((v) => v?.eng_gender?.toLowerCase() === g || v?.gender?.toLowerCase() === g);
+        list = list.filter(function (v) {
+          return v?.eng_gender?.toLowerCase() === g || v?.gender?.toLowerCase() === g;
+        });
       }
       if (rest?.search) {
         const q = String(rest.search).toLowerCase();
-        list = list.filter(
-          (v) =>
+        list = list.filter(function (v) {
+          return (
             v?.eng_name?.toLowerCase().includes(q) ||
             v?.thai_name?.toLowerCase().includes(q) ||
             v?.speaker_name?.toLowerCase().includes(q)
-        );
+          );
+        });
       }
       this.log(`✓ Data voice berhasil dimuat (${list.length} item)`);
       return {
@@ -489,7 +502,9 @@ class BotnoiVoice {
               .post(`${this.base_url}/openapi/v1/generate_audio`, payload, {
                 headers: this.hdr(active_token, true),
               })
-              .catch(() => null);
+              .catch(function () {
+                return null;
+              });
           }
         } else if (err_msg.includes("point") || err_msg.includes("credit") || post_err?.response?.status === 400) {
           this.log("Kredit akun habis, auto-registrasi akun baru...");
@@ -500,7 +515,9 @@ class BotnoiVoice {
               .post(`${this.base_url}${endpoint}`, payload, {
                 headers: this.hdr(active_token, true),
               })
-              .catch(() => null);
+              .catch(function () {
+                return null;
+              });
           }
         } else {
           this.log("Request generate ditolak server:", err_data || post_err?.message);

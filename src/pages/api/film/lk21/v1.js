@@ -86,27 +86,37 @@ class LK21 {
     });
     if (!$) return null;
     const sections = $(".widget[data-type]")
-      .map((_, w) => {
-        const id = $(w).attr("id");
-        if (id === "you-may-wrapper") return null;
-        const type = $(w).attr("data-type") || "";
-        const title = $(w).find(".header h2").text().trim();
-        const seeAll = $(w).find(".header a").attr("href") || "";
-        const items = $(w)
-          .find("li.slider, #you-may-also-like li")
-          .map((_, el) => this.parseItem($, el))
-          .get();
-        return {
-          type: type,
-          title: title,
-          seeAll: seeAll.startsWith("http") ? seeAll : `${this.base}${seeAll}`,
-          items: items,
-        };
-      })
+      .map(
+        function (_, w) {
+          const id = $(w).attr("id");
+          if (id === "you-may-wrapper") return null;
+          const type = $(w).attr("data-type") || "";
+          const title = $(w).find(".header h2").text().trim();
+          const seeAll = $(w).find(".header a").attr("href") || "";
+          const items = $(w)
+            .find("li.slider, #you-may-also-like li")
+            .map(
+              function (_, el) {
+                return this.parseItem($, el);
+              }.bind(this)
+            )
+            .get();
+          return {
+            type: type,
+            title: title,
+            seeAll: seeAll.startsWith("http") ? seeAll : `${this.base}${seeAll}`,
+            items: items,
+          };
+        }.bind(this)
+      )
       .get()
       .filter(Boolean);
     const latest = $("#post-container article, .gallery-grid article")
-      .map((_, el) => this.parseItem($, el))
+      .map(
+        function (_, el) {
+          return this.parseItem($, el);
+        }.bind(this)
+      )
       .get();
     return {
       sections: sections,
@@ -126,19 +136,25 @@ class LK21 {
     if (!$) return null;
     const title = $("h1").first().text().trim();
     const items = $(".gallery-grid article, #post-container article")
-      .map((_, el) => this.parseItem($, el))
+      .map(
+        function (_, el) {
+          return this.parseItem($, el);
+        }.bind(this)
+      )
       .get();
     const totalPages = $(".pagination li:not(.active) a")
-      .map((_, a) =>
-        parseInt(
+      .map(function (_, a) {
+        return parseInt(
           $(a)
             .attr("href")
             ?.match(/page\/(\d+)/)?.[1] || $(a).text(),
           10
-        )
-      )
+        );
+      })
       .get()
-      .filter((n) => !isNaN(n));
+      .filter(function (n) {
+        return !isNaN(n);
+      });
     const last = totalPages.length ? Math.max(...totalPages) : 1;
     return {
       title: title,
@@ -154,13 +170,15 @@ class LK21 {
     });
     if (!$) return [];
     const raw = $('a[href^="/genre/"]')
-      .map((_, a) => ({
-        slug: $(a).attr("href").split("/").filter(Boolean)[1],
-        name: $(a).text().trim(),
-      }))
+      .map(function (_, a) {
+        return {
+          slug: $(a).attr("href").split("/").filter(Boolean)[1],
+          name: $(a).text().trim(),
+        };
+      })
       .get();
     const seen = new Set();
-    return raw.filter((g) => {
+    return raw.filter(function (g) {
       if (!g.name || seen.has(g.slug)) return false;
       seen.add(g.slug);
       return true;
@@ -173,7 +191,7 @@ class LK21 {
     });
     if (!$) return [];
     const map = new Map();
-    $('a[href^="/country/"]').map((_, a) => {
+    $('a[href^="/country/"]').map(function (_, a) {
       const s = $(a).attr("href").split("/").filter(Boolean)[1];
       if (s) {
         map.set(s, {
@@ -191,7 +209,9 @@ class LK21 {
     });
     if (!$) return [];
     const raw = $('a[href^="/year/"]')
-      .map((_, a) => $(a).attr("href").split("/").filter(Boolean)[1])
+      .map(function (_, a) {
+        return $(a).attr("href").split("/").filter(Boolean)[1];
+      })
       .get();
     return [...new Set(raw)].filter(Boolean);
   }
@@ -207,19 +227,23 @@ class LK21 {
     });
     if (!data) return null;
     const rawItems = data.data || data.items || [];
-    const items = rawItems.map((it) => ({
-      title: it.title,
-      slug: it.slug,
-      url: `${this.base}/${it.slug}`,
-      year: it.year,
-      rating: it.rating,
-      quality: it.quality,
-      episode: it.episode || undefined,
-      season: it.season || undefined,
-      runtime: it.runtime || undefined,
-      type: it.type || undefined,
-      poster: it.poster?.startsWith("http") ? it.poster : it.poster ? this.cover + it.poster : "",
-    }));
+    const items = rawItems.map(
+      function (it) {
+        return {
+          title: it.title,
+          slug: it.slug,
+          url: `${this.base}/${it.slug}`,
+          year: it.year,
+          rating: it.rating,
+          quality: it.quality,
+          episode: it.episode || undefined,
+          season: it.season || undefined,
+          runtime: it.runtime || undefined,
+          type: it.type || undefined,
+          poster: it.poster?.startsWith("http") ? it.poster : it.poster ? this.cover + it.poster : "",
+        };
+      }.bind(this)
+    );
     return {
       query: query,
       page: parseInt(page),
@@ -248,17 +272,21 @@ class LK21 {
   }
   parseDetailCore($) {
     const infoTag = $(".info-tag span")
-      .map((_, el) => $(el).text().trim())
+      .map(function (_, el) {
+        return $(el).text().trim();
+      })
       .get();
     const tags = $(".tag-list .tag a")
-      .map((_, el) => ({
-        type: $(el).attr("href").split("/").filter(Boolean)[0],
-        slug: $(el).attr("href").split("/").filter(Boolean)[1],
-        name: $(el).text().trim(),
-      }))
+      .map(function (_, el) {
+        return {
+          type: $(el).attr("href").split("/").filter(Boolean)[0],
+          slug: $(el).attr("href").split("/").filter(Boolean)[1],
+          name: $(el).text().trim(),
+        };
+      })
       .get();
     const meta = {};
-    $(".detail p").map((_, el) => {
+    $(".detail p").map(function (_, el) {
       const label = $(el).find("span").text().replace(":", "").trim();
       const val = $(el).clone().find("span").remove().end().text().trim();
       if (label) meta[label] = val;
@@ -269,12 +297,26 @@ class LK21 {
       infoTag: infoTag,
       rating: $(".rating-number").attr("data-base-rating") || "",
       votes: $(".rating-users").attr("data-base-votes") || "",
-      genres: tags.filter((t) => t.type === "genre").map((t) => t.name),
-      country: tags.filter((t) => t.type === "country").map((t) => t.name),
+      genres: tags
+        .filter(function (t) {
+          return t.type === "genre";
+        })
+        .map(function (t) {
+          return t.name;
+        }),
+      country: tags
+        .filter(function (t) {
+          return t.type === "country";
+        })
+        .map(function (t) {
+          return t.name;
+        }),
       director: meta["Sutradara"] || "",
       cast: (meta["Bintang Film"] || "")
         .split(",")
-        .map((s) => s.trim())
+        .map(function (s) {
+          return s.trim();
+        })
         .filter(Boolean),
       release: meta["Release"] || "",
       updated: meta["Updated"] || "",
@@ -295,7 +337,7 @@ class LK21 {
     }
     const core = this.parseDetailCore($);
     const playLinks = $(".movie-action a")
-      .map((_, a) => {
+      .map(function (_, a) {
         const href = $(a).attr("href") || "";
         const text = $(a).text().replace(/\s+/g, " ").trim();
         if (/^\/|^https?:\/\//.test(href) && !/^#/.test(href)) {
@@ -309,7 +351,7 @@ class LK21 {
       .get()
       .filter(Boolean);
     const players = $("#player-list a[data-url], #player-list li a")
-      .map((_, a) => {
+      .map(function (_, a) {
         const u = $(a).attr("data-url") || $(a).attr("href");
         if (u) {
           return {
@@ -345,17 +387,21 @@ class LK21 {
       try {
         const parsed = JSON.parse(sd);
         for (const [s, eps] of Object.entries(parsed)) {
-          seasons[s] = eps.map((e) => ({
-            episode: e.episode_no,
-            title: e.title,
-            slug: e.slug,
-            url: `${this.dramamu}/${e.slug}`,
-          }));
+          seasons[s] = eps.map(
+            function (e) {
+              return {
+                episode: e.episode_no,
+                title: e.title,
+                slug: e.slug,
+                url: `${this.dramamu}/${e.slug}`,
+              };
+            }.bind(this)
+          );
         }
       } catch {}
     }
     const playLinks = $(".movie-action a")
-      .map((_, a) => {
+      .map(function (_, a) {
         const href = $(a).attr("href") || "";
         const text = $(a).text().replace(/\s+/g, " ").trim();
         if (!/^(#|\/country|\/genre)/.test(href)) {
@@ -369,14 +415,20 @@ class LK21 {
       .get()
       .filter(Boolean);
     const related = $(".widget[data-type] li.slider")
-      .map((_, el) => this.parseItem($, el))
+      .map(
+        function (_, el) {
+          return this.parseItem($, el);
+        }.bind(this)
+      )
       .get();
     return {
       type: "series",
       url: url,
       ...core,
       seasons: seasons,
-      totalEpisodes: Object.values(seasons).reduce((n, e) => n + e.length, 0),
+      totalEpisodes: Object.values(seasons).reduce(function (n, e) {
+        return n + e.length;
+      }, 0),
       playAwal: playLinks[0]?.url || "",
       playTerbaru: playLinks[1]?.url || "",
       related: related,
@@ -389,7 +441,7 @@ class LK21 {
     });
     if (!$) return null;
     const players = $("#player-list a[data-url], #player-list li a")
-      .map((_, a) => {
+      .map(function (_, a) {
         const server = $(a).attr("data-server") || $(a).text().trim().toLowerCase();
         const u = $(a).attr("data-url") || $(a).attr("href");
         if (u && u !== "#") {
@@ -415,7 +467,7 @@ class LK21 {
     const nav = $(
       'a:contains("EPISODE SEBELUMNYA"), a:contains("EPISODE BERIKUTNYA"), .prev-episode a, .next-episode a'
     )
-      .map((_, a) => {
+      .map(function (_, a) {
         const href = $(a).attr("href");
         if (href && /^\/|^https?:/.test(href)) {
           return {

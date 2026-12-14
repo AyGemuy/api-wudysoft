@@ -37,7 +37,9 @@ class Spotify {
     if (customKey && typeof customKey === "string" && customKey.trim()) {
       return [customKey.trim()];
     }
-    return this.keys.filter((k) => k && !invalidKeys.has(k));
+    return this.keys.filter(function (k) {
+      return k && !invalidKeys.has(k);
+    });
   }
   async getAccessToken(rawKey) {
     const now = Date.now();

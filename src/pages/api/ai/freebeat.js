@@ -201,7 +201,9 @@ class FreeBeat {
     console.log("[otp] waiting for code...");
     try {
       for (let i = 0; i < 20; i++) {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         const res = await this._rdMail();
         if (!res.success) {
           console.log(`[otp] retry ${i + 1}/20 (mail fetch failed)`);
@@ -254,7 +256,10 @@ class FreeBeat {
         }
       );
       const cookies = await this.jar.getCookies(this.configs.BASE);
-      this.token = cookies.find((c) => c.key === "authToken")?.value || null;
+      this.token =
+        cookies.find(function (c) {
+          return c.key === "authToken";
+        })?.value || null;
       console.log("[auth] token acquired:", this.token ? `${this.token.slice(0, 12)}…` : "none");
       if (!this.token) {
         return {
@@ -450,7 +455,9 @@ class FreeBeat {
             data: r,
           };
         console.log(`[poll] ${i + 1}/${max}`);
-        await new Promise((r) => setTimeout(r, ms));
+        await new Promise(function (r) {
+          return setTimeout(r, ms);
+        });
       }
       return {
         success: false,
@@ -490,7 +497,7 @@ class FreeBeat {
         };
       console.log("[audio] task id:", id);
       return await this._poll(
-        async () => {
+        async function () {
           const { data: r } = await this.http.post(
             `${this.configs.BASE}/api/proxy/v1/text2audio/audio/getAudioTaskList`,
             {
@@ -504,9 +511,13 @@ class FreeBeat {
               }),
             }
           );
-          return r?.data?.list?.find((x) => x.id === id);
-        },
-        (r) => r && r.status === 100
+          return r?.data?.list?.find(function (x) {
+            return x.id === id;
+          });
+        }.bind(this),
+        function (r) {
+          return r && r.status === 100;
+        }
       );
     } catch (e) {
       console.error("[audio] flow error:", e.message);
@@ -565,7 +576,7 @@ class FreeBeat {
         };
       console.log("[image] serial:", sn);
       return await this._poll(
-        async () => {
+        async function () {
           const { data: r } = await this.http.post(
             `${this.configs.BASE}/api/proxy/v1/aiImageGenerator/list`,
             {
@@ -579,9 +590,13 @@ class FreeBeat {
               }),
             }
           );
-          return r?.data?.list?.find((x) => x.serialNo === sn || x.serialNo?.startsWith?.(`${sn}_`));
-        },
-        (r) => r?.status === 100
+          return r?.data?.list?.find(function (x) {
+            return x.serialNo === sn || x.serialNo?.startsWith?.(`${sn}_`);
+          });
+        }.bind(this),
+        function (r) {
+          return r?.status === 100;
+        }
       );
     } catch (e) {
       console.error("[image] flow error:", e.message);
@@ -655,7 +670,7 @@ class FreeBeat {
         };
       console.log("[video] serial:", serialNo);
       return await this._poll(
-        async () => {
+        async function () {
           const { data: r } = await this.http.post(
             `${this.configs.BASE}/api/proxy/v1/aiVideo/list`,
             {
@@ -669,9 +684,13 @@ class FreeBeat {
               }),
             }
           );
-          return r?.data?.list?.find((x) => x.serialNo === serialNo);
-        },
-        (r) => r?.status === 100
+          return r?.data?.list?.find(function (x) {
+            return x.serialNo === serialNo;
+          });
+        }.bind(this),
+        function (r) {
+          return r?.status === 100;
+        }
       );
     } catch (e) {
       console.error("[video] flow error:", e.message);
@@ -731,7 +750,7 @@ class FreeBeat {
         };
       console.log("[upscale] serial:", sn);
       return await this._poll(
-        async () => {
+        async function () {
           const { data: r } = await this.http.post(
             `${this.configs.BASE}/api/proxy/v1/aiImageGenerator/list`,
             {
@@ -745,9 +764,13 @@ class FreeBeat {
               }),
             }
           );
-          return r?.data?.list?.find((x) => x.serialNo === sn);
-        },
-        (r) => r?.status === 100
+          return r?.data?.list?.find(function (x) {
+            return x.serialNo === sn;
+          });
+        }.bind(this),
+        function (r) {
+          return r?.status === 100;
+        }
       );
     } catch (e) {
       console.error("[upscale] flow error:", e.message);

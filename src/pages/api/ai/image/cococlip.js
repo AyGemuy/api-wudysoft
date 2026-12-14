@@ -29,7 +29,9 @@ async function cococlip(imageUrl) {
         const { prompt } = await response3.json();
         if (prompt) return prompt;
       }
-      await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, POLL_INTERVAL);
+      });
     }
     throw new Error("Polling timed out for final result");
   } catch (error) {
@@ -53,10 +55,10 @@ export default {
       });
     const result = await cococlip(url);
     Promise.resolve(result)
-      .then(() => {
+      .then(function () {
         console.log("Query processing complete!");
       })
-      .catch((error) => {
+      .catch(function (error) {
         console.error("Error processing query:", error);
       });
     return res.status(200).json(typeof result === "object" ? result : result);

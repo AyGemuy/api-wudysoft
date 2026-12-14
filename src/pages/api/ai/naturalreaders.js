@@ -28,33 +28,37 @@ class NaturalReadersGemini {
     });
 
     this.client.interceptors.request.use(
-      (req) => {
+      function (req) {
         console.log(`[PROSES] HTTP Request: ${req?.method?.toUpperCase()} ${req?.url}`);
         const ck = Object.entries(this.jar)
-          .map(([k, v]) => `${k}=${v}`)
+          .map(function ([k, v]) {
+            return `${k}=${v}`;
+          })
           .join("; ");
         if (ck) req.headers["Cookie"] = ck;
         return req;
-      },
-      (err) => {
+      }.bind(this),
+      function (err) {
         console.log(`[ERROR] Request Interceptor: ${err?.message}`);
         return Promise.reject(err);
       }
     );
 
     this.client.interceptors.response.use(
-      (res) => {
+      function (res) {
         console.log(`[PROSES] HTTP Response: ${res?.status} dari ${res?.config?.url}`);
         const raw = res.headers?.["set-cookie"] || [];
-        (Array.isArray(raw) ? raw : [raw]).forEach((c) => {
-          if (!c) return;
-          const [pair] = c.split(";");
-          const [k, ...v] = pair.split("=");
-          if (k?.trim()) this.jar[k.trim()] = v.join("=").trim();
-        });
+        (Array.isArray(raw) ? raw : [raw]).forEach(
+          function (c) {
+            if (!c) return;
+            const [pair] = c.split(";");
+            const [k, ...v] = pair.split("=");
+            if (k?.trim()) this.jar[k.trim()] = v.join("=").trim();
+          }.bind(this)
+        );
         return res;
-      },
-      (err) => {
+      }.bind(this),
+      function (err) {
         console.log(`[ERROR] Response Interceptor: ${err?.response?.status || err?.message}`);
         return Promise.reject(err);
       }
@@ -105,7 +109,9 @@ class NaturalReadersGemini {
     try {
       return Object.keys(p || {})
         .sort()
-        .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(p[k])}`)
+        .map(function (k) {
+          return `${encodeURIComponent(k)}=${encodeURIComponent(p[k])}`;
+        })
         .join("&");
     } catch (err) {
       console.log(`[ERROR] q_str: ${err?.message}`);
@@ -183,14 +189,16 @@ class NaturalReadersGemini {
       const scp = `${d_str}/${this.region}/${this.service}/aws4_request`;
 
       const l_hd = {};
-      Object.keys(hd || {}).forEach((k) => {
+      Object.keys(hd || {}).forEach(function (k) {
         l_hd[k.toLowerCase()] = String(hd[k]).trim();
       });
 
       const s_hds = Object.keys(l_hd).sort().join(";");
       const c_hds = Object.keys(l_hd)
         .sort()
-        .map((k) => `${k}:${l_hd[k]}\n`)
+        .map(function (k) {
+          return `${k}:${l_hd[k]}\n`;
+        })
         .join("");
       const cr = `${m}\n${p}\n${this.q_str(q)}\n${c_hds}\n${s_hds}\n${pl_h}`;
       const s2s = `AWS4-HMAC-SHA256\n${amz_dt}\n${scp}\n${this.sha(cr)}`;
@@ -233,10 +241,16 @@ class NaturalReadersGemini {
     try {
       const user_prompt = this.val_str(prompt || text, "prompt/text", !0);
       const req_model = this.val_str(model, "model", !1) || "38flash";
-      const valid_model = this.models.some((m) => m.id === req_model.toLowerCase());
+      const valid_model = this.models.some(function (m) {
+        return m.id === req_model.toLowerCase();
+      });
 
       if (!valid_model) {
-        const avail = this.models.map((m) => m.id).join(", ");
+        const avail = this.models
+          .map(function (m) {
+            return m.id;
+          })
+          .join(", ");
         throw new Error(`Model "${req_model}" tidak valid. Pilihan tersedia: ${avail}`);
       }
 

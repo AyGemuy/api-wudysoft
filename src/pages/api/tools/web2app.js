@@ -11,10 +11,18 @@ class WebToApp {
           maker: "https://cg-web-to-app-maker.websitetoapp.net",
         },
         endpoints: {
-          signUp: (key) => `/identitytoolkit/v3/relyingparty/signupNewUser?key=${key}`,
-          token: (key) => `/v1/token?key=${key}`,
-          create: () => "/maker/create_web_app",
-          taskUpdates: (taskId) => `/maker/get_task_updates?task_id=${taskId}`,
+          signUp(key) {
+            return `/identitytoolkit/v3/relyingparty/signupNewUser?key=${key}`;
+          },
+          token(key) {
+            return `/v1/token?key=${key}`;
+          },
+          create() {
+            return "/maker/create_web_app";
+          },
+          taskUpdates(taskId) {
+            return `/maker/get_task_updates?task_id=${taskId}`;
+          },
         },
       },
       defaults: {
@@ -229,7 +237,9 @@ export default {
       switch (action) {
         case "generate":
           const requiredParams = ["app_name", "package_name", "website_url", "theme_color", "icon_url"];
-          const missingParam = requiredParams.find((p) => !params[p]);
+          const missingParam = requiredParams.find(function (p) {
+            return !params[p];
+          });
           if (missingParam) {
             return res.status(400).json({
               error: `Paramenter '${missingParam}' wajib diisi untuk action 'generate'.`,

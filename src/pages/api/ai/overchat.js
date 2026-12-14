@@ -5,7 +5,7 @@ import SpoofHead from "@/lib/spoof-head";
 class OverchatAPI {
   constructor() {
     this.getRandomValues = crypto.getRandomValues.bind(crypto);
-    this._SU = (t, n) => {
+    this._SU = function (t, n) {
       let r = "";
       for (let e = 0; e < 16; e++) {
         const i = t[e];
@@ -14,7 +14,7 @@ class OverchatAPI {
       }
       return r;
     };
-    this.getUuidV4 = (n) => {
+    this.getUuidV4 = function (n) {
       try {
         const t = new Uint8Array(16);
         this.getRandomValues(t);
@@ -26,7 +26,7 @@ class OverchatAPI {
       } catch (i) {
         return "";
       }
-    };
+    }.bind(this);
     this.deviceUUID = this.getUuidV4();
     this.deviceVersion = "1.0.44";
     this.apiKey = "";
@@ -90,7 +90,10 @@ class OverchatAPI {
         if (!this.personas) {
           await this.getPersonas();
         }
-        const defaultPersona = this.personas.find((p) => p.isDefault) || this.personas[0];
+        const defaultPersona =
+          this.personas.find(function (p) {
+            return p.isDefault;
+          }) || this.personas[0];
         if (defaultPersona) {
           finalPersonaId = defaultPersona.id;
         } else {
@@ -176,11 +179,18 @@ class OverchatAPI {
       }
       let selectedPersona = null;
       if (personaId) {
-        selectedPersona = this.personas.find((p) => p.id === personaId);
+        selectedPersona = this.personas.find(function (p) {
+          return p.id === personaId;
+        });
       } else if (model) {
-        selectedPersona = this.personas.find((p) => p.model === model);
+        selectedPersona = this.personas.find(function (p) {
+          return p.model === model;
+        });
       } else {
-        selectedPersona = this.personas.find((p) => p.isDefault) || this.personas[0];
+        selectedPersona =
+          this.personas.find(function (p) {
+            return p.isDefault;
+          }) || this.personas[0];
       }
       if (!selectedPersona) {
         throw new Error("Tidak dapat menemukan persona yang cocok. Coba tentukan personaId atau model yang valid.");
@@ -255,12 +265,16 @@ class OverchatAPI {
             };
           }
         } else if (messages) {
-          requestData.messages = messages.map((msg) => ({
-            ...msg,
-            id: msg.id || crypto.randomUUID(),
-          }));
+          requestData.messages = messages.map(function (msg) {
+            return {
+              ...msg,
+              id: msg.id || crypto.randomUUID(),
+            };
+          });
           if (endpointType === "thread" && uploadedFilesInfo.length > 0) {
-            const lastUserMessageIndex = requestData.messages.findLastIndex((msg) => msg.role === "user");
+            const lastUserMessageIndex = requestData.messages.findLastIndex(function (msg) {
+              return msg.role === "user";
+            });
             if (lastUserMessageIndex !== -1) {
               if (!requestData.messages[lastUserMessageIndex].metadata)
                 requestData.messages[lastUserMessageIndex].metadata = {};
@@ -289,13 +303,13 @@ class OverchatAPI {
           "content-type": "application/json",
         },
       });
-      return isImageMode ? response.data : this.processChatResponse(response.data);
+      return isImageMode ? response.data : this.procChatResp(response.data);
     } catch (error) {
       console.error("Error dalam fungsi chat:", error.response ? error.response.data : error.message);
       throw error;
     }
   }
-  processChatResponse(responseString) {
+  procChatResp(responseString) {
     if (typeof responseString !== "string") {
       return responseString;
     }

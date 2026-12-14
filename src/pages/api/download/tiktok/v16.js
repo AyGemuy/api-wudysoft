@@ -28,20 +28,30 @@ class TikTokDownloader {
       },
       withCredentials: true,
     });
-    this.axiosInstance.interceptors.response.use((response) => {
-      response.headers["set-cookie"]?.forEach((cStr) => {
-        const parts = cStr.split(";")[0].split("=");
-        if (parts.length === 2) this.cookieJar[parts[0].trim()] = parts[1].trim();
-      });
-      return response;
-    }, Promise.reject);
-    this.axiosInstance.interceptors.request.use((config) => {
-      const cStr = Object.entries(this.cookieJar)
-        .map(([key, val]) => `${key}=${val}`)
-        .join("; ");
-      if (cStr) config.headers.Cookie = cStr.trim();
-      return config;
-    }, Promise.reject);
+    this.axiosInstance.interceptors.response.use(
+      function (response) {
+        response.headers["set-cookie"]?.forEach(
+          function (cStr) {
+            const parts = cStr.split(";")[0].split("=");
+            if (parts.length === 2) this.cookieJar[parts[0].trim()] = parts[1].trim();
+          }.bind(this)
+        );
+        return response;
+      }.bind(this),
+      Promise.reject
+    );
+    this.axiosInstance.interceptors.request.use(
+      function (config) {
+        const cStr = Object.entries(this.cookieJar)
+          .map(function ([key, val]) {
+            return `${key}=${val}`;
+          })
+          .join("; ");
+        if (cStr) config.headers.Cookie = cStr.trim();
+        return config;
+      }.bind(this),
+      Promise.reject
+    );
   }
   async _init() {
     try {
@@ -113,12 +123,12 @@ class TikTokDownloader {
       mp3: [],
       photos: [],
     };
-    $page("button.download#SlideButton").each((_idx, el) => {
+    $page("button.download#SlideButton").each(function (_idx, el) {
       const buttonText = $page(el).text().trim();
       if (buttonText.includes("Convert Video Now")) {
       }
     });
-    $page("a.download[data-event='mp3_download_click']").each((_idx, el) => {
+    $page("a.download[data-event='mp3_download_click']").each(function (_idx, el) {
       const link = $page(el).attr("href");
       if (link) {
         links.mp3.push({
@@ -127,12 +137,12 @@ class TikTokDownloader {
         });
       }
     });
-    $page("a.download:not([data-event='mp3_download_click']):not(#SlideButton)").each((_idx, el) => {
+    $page("a.download:not([data-event='mp3_download_click']):not(#SlideButton)").each(function (_idx, el) {
       const link = $page(el).attr("href");
       if (link) {
       }
     });
-    $page(".row .col.s12.m3 .card .card-action.center a.btn.waves-effect.waves-light.orange").each((_idx, el) => {
+    $page(".row .col.s12.m3 .card .card-action.center a.btn.waves-effect.waves-light.orange").each(function (_idx, el) {
       const link = $page(el).attr("href");
       if (link) {
         links.photos.push({
@@ -141,7 +151,7 @@ class TikTokDownloader {
         });
       }
     });
-    $page('a.download[data-event="video_convert_click"]').each((_idx, el) => {
+    $page('a.download[data-event="video_convert_click"]').each(function (_idx, el) {
       const link = $page(el).attr("href");
       if (link && link.includes("fastdl.muscdn.app")) {
         links.video.push({
@@ -151,7 +161,12 @@ class TikTokDownloader {
       }
     });
     const audioSource = $page("audio source").attr("src");
-    if (audioSource && !links.mp3.some((link) => link.url === audioSource)) {
+    if (
+      audioSource &&
+      !links.mp3.some(function (link) {
+        return link.url === audioSource;
+      })
+    ) {
       links.mp3.push({
         text: "Audio Source (Fallback)",
         url: audioSource,

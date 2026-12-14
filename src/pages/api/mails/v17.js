@@ -27,7 +27,9 @@ class TemporaryMail {
         jar: this.cookieJar,
         withCredentials: true,
         maxRedirects: 5,
-        validateStatus: (status) => status >= 200 && status < 400,
+        validateStatus(status) {
+          return status >= 200 && status < 400;
+        },
       })
     );
     this.email = null;
@@ -45,7 +47,7 @@ class TemporaryMail {
   }
   _parseDomains($) {
     const domains = [];
-    $("#newselect .tt-suggestion p").each((i, el) => {
+    $("#newselect .tt-suggestion p").each(function (i, el) {
       const domain = $(el).attr("id");
       if (domain) domains.push(domain);
     });
@@ -123,19 +125,21 @@ class TemporaryMail {
       };
       const domains = this._parseDomains($);
       const messages = [];
-      $("#email-table > .list-group-item:not(.active):not(script):not(ins)").each((i, el) => {
-        const $el = $(el);
-        if ($el.is(".adsbygoogle") || $el.find(".adsbygoogle").length) return;
-        if ($el.find(".from_div_45g45gg").length > 0) {
-          messages.push({
-            id: i + 1,
-            from: this._clean($el.find(".from_div_45g45gg").text()),
-            subject: this._clean($el.find(".subj_div_45g45gg").text()),
-            time: this._clean($el.find(".time_div_45g45gg").text()),
-            hasDetail: $el.next().hasClass("row"),
-          });
-        }
-      });
+      $("#email-table > .list-group-item:not(.active):not(script):not(ins)").each(
+        function (i, el) {
+          const $el = $(el);
+          if ($el.is(".adsbygoogle") || $el.find(".adsbygoogle").length) return;
+          if ($el.find(".from_div_45g45gg").length > 0) {
+            messages.push({
+              id: i + 1,
+              from: this._clean($el.find(".from_div_45g45gg").text()),
+              subject: this._clean($el.find(".subj_div_45g45gg").text()),
+              time: this._clean($el.find(".time_div_45g45gg").text()),
+              hasDetail: $el.next().hasClass("row"),
+            });
+          }
+        }.bind(this)
+      );
       console.log(`[INFO] Found ${messages.length} messages. Parsing content...`);
       const $detail = $("#email-table > .list-group-item.row");
       if ($detail.length > 0 && messages.length > 0) {
@@ -161,16 +165,18 @@ class TemporaryMail {
         const bodyText = this._clean(bodyEl.text());
         const bodyHtml = bodyEl.html() || "";
         const links = [];
-        bodyEl.find("a").each((_, a) => {
-          const href = $(a).attr("href");
-          if (href)
-            links.push({
-              url: href,
-              text: this._clean($(a).text()),
-            });
-        });
+        bodyEl.find("a").each(
+          function (_, a) {
+            const href = $(a).attr("href");
+            if (href)
+              links.push({
+                url: href,
+                text: this._clean($(a).text()),
+              });
+          }.bind(this)
+        );
         const images = [];
-        bodyEl.find("img").each((_, img) => {
+        bodyEl.find("img").each(function (_, img) {
           const src = $(img).attr("src");
           if (src)
             images.push({

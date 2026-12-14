@@ -66,13 +66,17 @@ class LLMClient {
         if (response.data && response.data.status) {
           console.log(`Status: ${response.data.status}`);
         }
-        await new Promise((resolve) => setTimeout(resolve, delay));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, delay);
+        });
       } catch (error) {
         console.error(`Attempt ${attempt + 1} gagal:`, error.message);
         if (attempt === maxAttempts - 1) {
           throw new Error("Maximum attempts reached without getting LLM result");
         }
-        await new Promise((resolve) => setTimeout(resolve, delay));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, delay);
+        });
       }
     }
     throw new Error("Maximum attempts reached without getting LLM result");

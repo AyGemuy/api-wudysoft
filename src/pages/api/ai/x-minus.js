@@ -34,26 +34,33 @@ class XMinus {
     }
   }
   async p(id, key, i = 5e3) {
-    return new Promise((res, rej) => {
-      const int = setInterval(async () => {
-        const d = await this.c(id, key);
-        console.log("poll:", d);
-        if (d?.status === "done") {
-          clearInterval(int);
-          res(d);
-        } else if (d?.status === "error") {
-          clearInterval(int);
-          rej(new Error("job fail"));
-        }
-      }, i);
-    });
+    return new Promise(
+      function (res, rej) {
+        const int = setInterval(
+          async function () {
+            const d = await this.c(id, key);
+            console.log("poll:", d);
+            if (d?.status === "done") {
+              clearInterval(int);
+              res(d);
+            } else if (d?.status === "error") {
+              clearInterval(int);
+              rej(new Error("job fail"));
+            }
+          }.bind(this),
+          i
+        );
+      }.bind(this)
+    );
   }
   async d(id, s) {
     try {
       const u = `https://mmd.uvronline.app/dl/vocalCutAi?job-id=${id}&stem=${s}&fmt=mp3&cdn=0`;
       await axios.get(u, {
         maxRedirects: 0,
-        validateStatus: (st) => st === 302,
+        validateStatus(st) {
+          return st === 302;
+        },
       });
       console.log(`✅ ${s} ready`);
     } catch (e) {

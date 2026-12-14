@@ -1,5 +1,5 @@
 import axios from "axios";
-import { Blob, FormData } from "@/utils/form";
+import { Blob, FormData } from "@/utils/helper/formdata";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
 class GhibliStyle {
@@ -73,7 +73,9 @@ class GhibliStyle {
         if (status === "SUCCESS") {
           taskStatus = "SUCCESS";
         } else {
-          await new Promise((resolve) => setTimeout(resolve, 3e3));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, 3e3);
+          });
         }
       }
       const resultResponse = await axios.get(`${this.baseUrl}/api/get-result?taskId=${taskId}`, {

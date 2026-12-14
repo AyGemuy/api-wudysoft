@@ -2,7 +2,7 @@ import axios from "axios";
 import * as cheerio from "cheerio";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 class Tmate {
   constructor() {
     this.jar = new CookieJar();
@@ -68,7 +68,7 @@ class Tmate {
     const title = $('h1[itemprop="name"] a').text().trim();
     const username = $("p span").text().trim();
     const downloadLinks = [];
-    $(".abuttons a").each((index, element) => {
+    $(".abuttons a").each(function (index, element) {
       const link = $(element).attr("href");
       if (link.startsWith("https")) {
         const linkText = $(element).text().trim();

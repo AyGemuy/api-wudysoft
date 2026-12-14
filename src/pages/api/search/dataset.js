@@ -30,42 +30,51 @@ class DataGoScraper {
       .toLowerCase()
       .replace(/\s+/g, "_")
       .replace(/[^a-z0-9_]/g, "")
-      .replace(/_([a-z])/g, (_match, letter) => letter.toUpperCase());
+      .replace(/_([a-z])/g, function (_match, letter) {
+        return letter.toUpperCase();
+      });
   }
   _parseSearch(html) {
     const $ = cheerio.load(html);
     const datasets = $("div.space-y-3.lg\\:pr-4 > a.block.cursor-pointer")
-      .map((i, el) => {
-        const $el = $(el);
-        const title = $el.find("h3.font-semibold").eq(0).text().trim() || "Judul Tidak Tersedia";
-        const relUrl = $el.attr("href") || "";
-        const desc = $el.find("div.text-sm.text-muted-foreground").eq(0).text().trim() || "Deskripsi Tidak Tersedia";
-        const org = $el.find("div.mt-4 span.text-sm.text-blue-400").eq(0).text().trim() || "Organisasi Tidak Diketahui";
-        const dType =
-          $el.find("div.mt-4 div.inline-flex.items-center.rounded-md.border").eq(0).text().trim() ||
-          "Tipe Data Tidak Diketahui";
-        const accStat =
-          $el.find("div.mb-1 div.flex.shrink-0 div.inline-flex.items-center.rounded-md.border").eq(0).text().trim() ||
-          "Status Akses Tidak Diketahui";
-        const fmts = $el
-          .find("div.mt-4 > div:first-child > div.inline-flex")
-          .map((idx, elFmt) => $(elFmt).text().trim())
-          .get();
-        if (title !== "Judul Tidak Tersedia" && relUrl) {
-          return {
-            title: title,
-            desc: desc,
-            org: org,
-            dType: dType,
-            accStat: accStat,
-            fmts: fmts.length > 0 ? fmts : ["Format Tidak Diketahui"],
-            url: this.baseUrl + relUrl,
-          };
-        }
-        return null;
-      })
+      .map(
+        function (i, el) {
+          const $el = $(el);
+          const title = $el.find("h3.font-semibold").eq(0).text().trim() || "Judul Tidak Tersedia";
+          const relUrl = $el.attr("href") || "";
+          const desc = $el.find("div.text-sm.text-muted-foreground").eq(0).text().trim() || "Deskripsi Tidak Tersedia";
+          const org =
+            $el.find("div.mt-4 span.text-sm.text-blue-400").eq(0).text().trim() || "Organisasi Tidak Diketahui";
+          const dType =
+            $el.find("div.mt-4 div.inline-flex.items-center.rounded-md.border").eq(0).text().trim() ||
+            "Tipe Data Tidak Diketahui";
+          const accStat =
+            $el.find("div.mb-1 div.flex.shrink-0 div.inline-flex.items-center.rounded-md.border").eq(0).text().trim() ||
+            "Status Akses Tidak Diketahui";
+          const fmts = $el
+            .find("div.mt-4 > div:first-child > div.inline-flex")
+            .map(function (idx, elFmt) {
+              return $(elFmt).text().trim();
+            })
+            .get();
+          if (title !== "Judul Tidak Tersedia" && relUrl) {
+            return {
+              title: title,
+              desc: desc,
+              org: org,
+              dType: dType,
+              accStat: accStat,
+              fmts: fmts.length > 0 ? fmts : ["Format Tidak Diketahui"],
+              url: this.baseUrl + relUrl,
+            };
+          }
+          return null;
+        }.bind(this)
+      )
       .get()
-      .filter((item) => item !== null);
+      .filter(function (item) {
+        return item !== null;
+      });
     return datasets;
   }
   _parseNextFDataValue(rawValue) {
@@ -120,7 +129,7 @@ class DataGoScraper {
     }
     return rawValue;
   }
-  _parseNextFDataString(dataString) {
+  _prsNextFDataStr(dataString) {
     const parsedEntries = {};
     const lines = dataString.split("\n");
     for (const line of lines) {
@@ -138,7 +147,7 @@ class DataGoScraper {
     }
     return parsedEntries;
   }
-  _dereferenceScriptDataValue(currentValue, allEntriesInBlock, visitedReferences) {
+  _derefScriptDataValue(currentValue, allEntriesInBlock, visitedReferences) {
     if (typeof currentValue === "string") {
       if (currentValue.startsWith("$L") || currentValue.startsWith("$@")) {
         const isLRef = currentValue.startsWith("$L");
@@ -149,11 +158,7 @@ class DataGoScraper {
               _circularRef: currentValue,
             };
           visitedReferences.add(currentValue);
-          const result = this._dereferenceScriptDataValue(
-            allEntriesInBlock[refKey],
-            allEntriesInBlock,
-            visitedReferences
-          );
+          const result = this._derefScriptDataValue(allEntriesInBlock[refKey], allEntriesInBlock, visitedReferences);
           visitedReferences.delete(currentValue);
           return result;
         }
@@ -189,8 +194,8 @@ class DataGoScraper {
           propsRaw = {};
           childrenStartIndex = 3;
         }
-        const resolvedType = this._dereferenceScriptDataValue(typeRaw, allEntriesInBlock, visitedReferences);
-        const resolvedProps = this._dereferenceScriptDataValue(propsRaw, allEntriesInBlock, visitedReferences);
+        const resolvedType = this._derefScriptDataValue(typeRaw, allEntriesInBlock, visitedReferences);
+        const resolvedProps = this._derefScriptDataValue(propsRaw, allEntriesInBlock, visitedReferences);
         const component = {
           _tag: typeof resolvedType === "string" ? resolvedType.replace(/^\$/, "") : "complex_type",
           _key: keyOrId,
@@ -209,18 +214,26 @@ class DataGoScraper {
           const childrenFromProps = Array.isArray(resolvedProps.children)
             ? resolvedProps.children
             : [resolvedProps.children];
-          processedChildren = childrenFromProps.map((child) =>
-            this._dereferenceScriptDataValue(child, allEntriesInBlock, visitedReferences)
+          processedChildren = childrenFromProps.map(
+            function (child) {
+              return this._derefScriptDataValue(child, allEntriesInBlock, visitedReferences);
+            }.bind(this)
           );
         }
         if (childrenStartIndex !== -1 && childrenStartIndex < currentValue.length) {
-          const additionalChildren = currentValue
-            .slice(childrenStartIndex)
-            .map((child) => this._dereferenceScriptDataValue(child, allEntriesInBlock, visitedReferences));
+          const additionalChildren = currentValue.slice(childrenStartIndex).map(
+            function (child) {
+              return this._derefScriptDataValue(child, allEntriesInBlock, visitedReferences);
+            }.bind(this)
+          );
           processedChildren.push(...additionalChildren);
         }
         if (processedChildren.length > 0) {
-          if (processedChildren.every((c) => typeof c === "string")) {
+          if (
+            processedChildren.every(function (c) {
+              return typeof c === "string";
+            })
+          ) {
             component.children = processedChildren.join("");
           } else if (processedChildren.length === 1) {
             component.children = processedChildren[0];
@@ -252,8 +265,8 @@ class DataGoScraper {
           typeof component._tag === "string" &&
           simpleTags.includes(component._tag.toLowerCase()) &&
           typeof component.children === "string" &&
-          Object.keys(component).filter(
-            (k) =>
+          Object.keys(component).filter(function (k) {
+            return (
               !k.startsWith("_") &&
               k !== "children" &&
               k !== "key" &&
@@ -263,15 +276,18 @@ class DataGoScraper {
               k !== "content" &&
               k !== "name" &&
               k !== "property"
-          ).length === 0
+            );
+          }).length === 0
         ) {
           result = component.children;
         } else {
           result = component;
         }
       } else {
-        result = currentValue.map((item) =>
-          this._dereferenceScriptDataValue(item, allEntriesInBlock, visitedReferences)
+        result = currentValue.map(
+          function (item) {
+            return this._derefScriptDataValue(item, allEntriesInBlock, visitedReferences);
+          }.bind(this)
         );
       }
     } else {
@@ -279,7 +295,7 @@ class DataGoScraper {
         switch (currentValue.type) {
           case "I_structure":
           case "PrefixedJSON":
-            result = this._dereferenceScriptDataValue(currentValue.value, allEntriesInBlock, visitedReferences);
+            result = this._derefScriptDataValue(currentValue.value, allEntriesInBlock, visitedReferences);
             break;
           case "PrefixedText":
             result = currentValue.text;
@@ -294,7 +310,7 @@ class DataGoScraper {
             const newObj = {};
             for (const key in currentValue) {
               if (Object.prototype.hasOwnProperty.call(currentValue, key)) {
-                newObj[key] = this._dereferenceScriptDataValue(currentValue[key], allEntriesInBlock, visitedReferences);
+                newObj[key] = this._derefScriptDataValue(currentValue[key], allEntriesInBlock, visitedReferences);
               }
             }
             result = newObj;
@@ -304,7 +320,7 @@ class DataGoScraper {
         const newObj = {};
         for (const key in currentValue) {
           if (Object.prototype.hasOwnProperty.call(currentValue, key)) {
-            newObj[key] = this._dereferenceScriptDataValue(currentValue[key], allEntriesInBlock, visitedReferences);
+            newObj[key] = this._derefScriptDataValue(currentValue[key], allEntriesInBlock, visitedReferences);
           }
         }
         result = newObj;
@@ -313,12 +329,12 @@ class DataGoScraper {
     visitedReferences.delete(currentValue);
     return result;
   }
-  _dereferenceParsedScriptBlock(scriptBlockData) {
+  _derefParsedScriptBlock(scriptBlockData) {
     const dereferencedBlock = {};
     const visitedGlobal = new Set();
     for (const key in scriptBlockData) {
       if (Object.prototype.hasOwnProperty.call(scriptBlockData, key)) {
-        dereferencedBlock[key] = this._dereferenceScriptDataValue(scriptBlockData[key], scriptBlockData, visitedGlobal);
+        dereferencedBlock[key] = this._derefScriptDataValue(scriptBlockData[key], scriptBlockData, visitedGlobal);
       }
     }
     return dereferencedBlock;
@@ -350,23 +366,25 @@ class DataGoScraper {
       addTxt: [],
       parsedScriptData: [],
     };
-    $("meta").each((i, el) => {
+    $("meta").each(function (i, el) {
       d.mTags.push({
         ...el.attribs,
       });
     });
     d.crumbs = $('nav[aria-label="breadcrumb"] ol li')
-      .map((i, el) => {
-        const $li = $(el);
-        const link = $li.find("a").first();
-        const text = (link.length ? link.text().trim() : $li.text().trim()) || "N/A";
-        let href = link.length ? link.attr("href") : null;
-        if (href && href.startsWith("/")) href = this.baseUrl + href;
-        return {
-          text: text,
-          href: href,
-        };
-      })
+      .map(
+        function (i, el) {
+          const $li = $(el);
+          const link = $li.find("a").first();
+          const text = (link.length ? link.text().trim() : $li.text().trim()) || "N/A";
+          let href = link.length ? link.attr("href") : null;
+          if (href && href.startsWith("/")) href = this.baseUrl + href;
+          return {
+            text: text,
+            href: href,
+          };
+        }.bind(this)
+      )
       .get();
     const twoColGrid = $('div.container.py-6 > div.grid[class*="lg:grid-cols"]');
     const lSidebar = twoColGrid.find("> div.space-y-6").first();
@@ -381,7 +399,7 @@ class DataGoScraper {
       .find('div.rounded-xl.border:has(div.font-semibold:contains("Informasi Dataset"))')
       .first();
     if (dsInfoCard.length) {
-      dsInfoCard.find("div.p-4 > div.space-y-4 > div").each((i, el) => {
+      dsInfoCard.find("div.p-4 > div.space-y-4 > div").each(function (i, el) {
         const $div = $(el);
         const label = $div.find("label.text-gray-600").first().text().trim();
         const value = $div.find("p.font-medium").first().text().trim();
@@ -389,29 +407,38 @@ class DataGoScraper {
         if (label === "Dataset Dipublikasi") d.dsInfo.pubDate = value || "N/A";
         if (label === "Dataset Dimodifikasi") d.dsInfo.modDate = value || "N/A";
         if (label === "Dataset ID") d.dsInfo.dsId = value || "N/A";
-        if (label === "Metadata" && btns.length) d.dsInfo.metaDl = btns.map((j, btn) => $(btn).text().trim()).get();
+        if (label === "Metadata" && btns.length)
+          d.dsInfo.metaDl = btns
+            .map(function (j, btn) {
+              return $(btn).text().trim();
+            })
+            .get();
       });
     }
     const simDsCard = lSidebar.find('div.rounded-xl.border:has(div.font-semibold:contains("Dataset Serupa"))').first();
     if (simDsCard.length) {
       d.simDs = simDsCard
         .find("div.p-6 > a")
-        .map((i, el) => {
-          const $a = $(el);
-          let href = $a.attr("href") || "";
-          if (href && href.startsWith("/")) href = this.baseUrl + href;
-          return {
-            title: $a.text().trim() || "Judul Tidak Tersedia",
-            href: href || null,
-          };
-        })
+        .map(
+          function (i, el) {
+            const $a = $(el);
+            let href = $a.attr("href") || "";
+            if (href && href.startsWith("/")) href = this.baseUrl + href;
+            return {
+              title: $a.text().trim() || "Judul Tidak Tersedia",
+              href: href || null,
+            };
+          }.bind(this)
+        )
         .get();
     }
     const actTabPanel = mainArea.find('div[role="tabpanel"][data-state="active"]').first();
     let ctx = actTabPanel.length ? actTabPanel : mainArea;
     d.msgs = ctx
       .find("div.border-blue-200 p")
-      .map((i, el) => $(el).text().trim())
+      .map(function (i, el) {
+        return $(el).text().trim();
+      })
       .get();
     const dsContentBlock = ctx.find("div.rounded-xl.border:has(h1.font-bold)").first();
     if (dsContentBlock.length) {
@@ -422,96 +449,106 @@ class DataGoScraper {
         d.mDesc = mainInfoCont.find("p.text-gray-600").first().text().trim() || d.mDesc;
         d.res = mainInfoCont
           .find("div.rounded-xl.border:has(h3.font-medium)")
-          .map((i, resEl) => {
-            const $resEl = $(resEl);
-            const resource = {
-              fName: $resEl.find("h3.font-medium").first().text().trim() || "Nama File Tidak Tersedia",
-              desc: $resEl.find("p.text-sm.text-gray-600").first().text().trim() || "N/A",
-              dlLink: "N/A",
-            };
-            let procLink = false;
-            let elHtml = null;
-            const anchorBtn = $resEl
-              .find('a[role="button"][href], a.button[href], a[href]:has(span:contains("Download"))')
-              .first();
-            const btnEl = $resEl.find('button:has(span:contains("Download"))').first();
-            if (anchorBtn.length) {
-              elHtml = $.html(anchorBtn);
-              const href = anchorBtn.attr("href");
-              if (href && href.trim() !== "" && href.trim() !== "#") {
-                if (href.startsWith("/")) resource.dlLink = this.baseUrl + href;
-                else if (href.startsWith("http")) resource.dlLink = href;
-                else resource.dlLink = href;
-                procLink = true;
+          .map(
+            function (i, resEl) {
+              const $resEl = $(resEl);
+              const resource = {
+                fName: $resEl.find("h3.font-medium").first().text().trim() || "Nama File Tidak Tersedia",
+                desc: $resEl.find("p.text-sm.text-gray-600").first().text().trim() || "N/A",
+                dlLink: "N/A",
+              };
+              let procLink = false;
+              let elHtml = null;
+              const anchorBtn = $resEl
+                .find('a[role="button"][href], a.button[href], a[href]:has(span:contains("Download"))')
+                .first();
+              const btnEl = $resEl.find('button:has(span:contains("Download"))').first();
+              if (anchorBtn.length) {
+                elHtml = $.html(anchorBtn);
+                const href = anchorBtn.attr("href");
+                if (href && href.trim() !== "" && href.trim() !== "#") {
+                  if (href.startsWith("/")) resource.dlLink = this.baseUrl + href;
+                  else if (href.startsWith("http")) resource.dlLink = href;
+                  else resource.dlLink = href;
+                  procLink = true;
+                }
               }
-            }
-            if (!procLink && btnEl.length) {
-              elHtml = $.html(btnEl);
-              const dataUrl = btnEl.attr("data-url") || btnEl.attr("data-href");
-              if (dataUrl) {
-                if (dataUrl.startsWith("/")) resource.dlLink = this.baseUrl + dataUrl;
-                else if (dataUrl.startsWith("http")) resource.dlLink = dataUrl;
-                else resource.dlLink = dataUrl;
-                procLink = true;
+              if (!procLink && btnEl.length) {
+                elHtml = $.html(btnEl);
+                const dataUrl = btnEl.attr("data-url") || btnEl.attr("data-href");
+                if (dataUrl) {
+                  if (dataUrl.startsWith("/")) resource.dlLink = this.baseUrl + dataUrl;
+                  else if (dataUrl.startsWith("http")) resource.dlLink = dataUrl;
+                  else resource.dlLink = dataUrl;
+                  procLink = true;
+                }
               }
-            }
-            if (!procLink && elHtml) resource.dlLink = elHtml;
-            else if (!procLink && !elHtml) resource.dlLink = "Download element not found";
-            return resource;
-          })
+              if (!procLink && elHtml) resource.dlLink = elHtml;
+              else if (!procLink && !elHtml) resource.dlLink = "Download element not found";
+              return resource;
+            }.bind(this)
+          )
           .get();
         d.tags = mainInfoCont
           .find("div.mt-4.flex.flex-wrap > div.inline-flex.cursor-pointer")
-          .map((i, el) => $(el).text().trim())
+          .map(function (i, el) {
+            return $(el).text().trim();
+          })
           .get();
         const h2Meta = mainInfoCont.find('h2:contains("Metadata")').first();
         if (h2Meta.length) {
           const metaTblCont = h2Meta.next("div.rounded-lg.border");
           if (metaTblCont.length) {
-            metaTblCont.find("div.divide-y > div.grid.grid-cols-2").each((index, rowEl) => {
-              const $row = $(rowEl);
-              const keyEl = $row.children().eq(0);
-              const key = keyEl.text().trim();
-              const valEl = $row.children().eq(1);
-              let value;
-              if (valEl.length) {
-                if (valEl.is("a")) {
-                  const hrefAttr = valEl.attr("href");
-                  value =
-                    typeof hrefAttr === "string" && hrefAttr.trim() !== "" && hrefAttr.trim() !== "#"
-                      ? hrefAttr.startsWith("/")
-                        ? this.baseUrl + hrefAttr
-                        : hrefAttr
-                      : valEl.text().trim() || "N/A (Tautan tanpa teks/href valid)";
-                } else value = valEl.text().trim() || "N/A";
-              } else value = "N/A (Elemen nilai tidak ditemukan)";
-              if (key) d.meta[this._normKey(key)] = value;
-            });
+            metaTblCont.find("div.divide-y > div.grid.grid-cols-2").each(
+              function (index, rowEl) {
+                const $row = $(rowEl);
+                const keyEl = $row.children().eq(0);
+                const key = keyEl.text().trim();
+                const valEl = $row.children().eq(1);
+                let value;
+                if (valEl.length) {
+                  if (valEl.is("a")) {
+                    const hrefAttr = valEl.attr("href");
+                    value =
+                      typeof hrefAttr === "string" && hrefAttr.trim() !== "" && hrefAttr.trim() !== "#"
+                        ? hrefAttr.startsWith("/")
+                          ? this.baseUrl + hrefAttr
+                          : hrefAttr
+                        : valEl.text().trim() || "N/A (Tautan tanpa teks/href valid)";
+                  } else value = valEl.text().trim() || "N/A";
+                } else value = "N/A (Elemen nilai tidak ditemukan)";
+                if (key) d.meta[this._normKey(key)] = value;
+              }.bind(this)
+            );
           }
         }
         d.htmlTbls = mainInfoCont
           .find("table")
-          .map((i, tblEl) => {
+          .map(function (i, tblEl) {
             const $tblEl = $(tblEl);
             const tblData = {
               id: $tblEl.attr("id") || null,
               class: $tblEl.attr("class") || null,
               rows: $tblEl
                 .find("tr")
-                .map((j, rowEl) =>
-                  $(rowEl)
+                .map(function (j, rowEl) {
+                  return $(rowEl)
                     .find("th, td")
-                    .map((k, cellEl) => $(cellEl).text().trim())
-                    .get()
-                )
+                    .map(function (k, cellEl) {
+                      return $(cellEl).text().trim();
+                    })
+                    .get();
+                })
                 .get(),
             };
             return tblData.rows.length > 0 ? tblData : null;
           })
           .get()
-          .filter((table) => table !== null);
+          .filter(function (table) {
+            return table !== null;
+          });
         let allTxt = [];
-        mainInfoCont.children().each((i, childEl) => {
+        mainInfoCont.children().each(function (i, childEl) {
           const $child = $(childEl);
           if (
             !$child.is("h1, h2, div:has(h1), div:has(h2)") &&
@@ -526,20 +563,24 @@ class DataGoScraper {
             if (
               text.length > 50 &&
               !d.mDesc.includes(text) &&
-              !Object.values(d.meta).some((metaVal) => typeof metaVal === "string" && metaVal.includes(text))
+              !Object.values(d.meta).some(function (metaVal) {
+                return typeof metaVal === "string" && metaVal.includes(text);
+              })
             ) {
               allTxt.push(text);
             }
           }
         });
-        d.addTxt = allTxt.filter((text, index, self) => text && self.indexOf(text) === index);
+        d.addTxt = allTxt.filter(function (text, index, self) {
+          return text && self.indexOf(text) === index;
+        });
       }
     }
     const actCont = ctx.find("div.relative:has(> div.absolute.left-4.top-0.h-full)");
     if (actCont.length) {
       d.actStream = actCont
         .find("div.relative.flex.items-start")
-        .map((i, el) => {
+        .map(function (i, el) {
           const $item = $(el);
           const usrAvt = $item.find('img[alt="Profile Picture"]').attr("src") || null;
           const actTxtEl = $item.find("p.text-sm.font-medium").first();
@@ -558,7 +599,7 @@ class DataGoScraper {
         .get();
     }
     const rawScriptContents = [];
-    $("script").each((i, el) => {
+    $("script").each(function (i, el) {
       const scriptContent = $(el).html();
       if (scriptContent) {
         const trimmedContent = scriptContent.trim();
@@ -570,7 +611,9 @@ class DataGoScraper {
             processedString = JSON.parse(`"${rawStringContent}"`);
           } catch (e) {
             processedString = rawStringContent
-              .replace(/\\u([\dA-Fa-f]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+              .replace(/\\u([\dA-Fa-f]{4})/g, function (_, hex) {
+                return String.fromCharCode(parseInt(hex, 16));
+              })
               .replace(/\\r\\n/g, "\r\n")
               .replace(/\\n/g, "\n")
               .replace(/\\r/g, "\r")
@@ -583,8 +626,8 @@ class DataGoScraper {
       }
     });
     for (const contentString of rawScriptContents) {
-      const initialParsedBlock = this._parseNextFDataString(contentString);
-      const dereferencedBlock = this._dereferenceParsedScriptBlock(initialParsedBlock);
+      const initialParsedBlock = this._prsNextFDataStr(contentString);
+      const dereferencedBlock = this._derefParsedScriptBlock(initialParsedBlock);
       d.parsedScriptData.push(dereferencedBlock);
     }
     return d;

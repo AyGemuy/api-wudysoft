@@ -108,7 +108,9 @@ class NanoBananaGen {
       } catch (error) {
         console.error("Error saat polling:", error?.response?.data || error?.message || error);
       }
-      await new Promise((resolve) => setTimeout(resolve, pollInterval));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, pollInterval);
+      });
     }
     console.error("Polling timeout, tugas tidak selesai dalam waktu yang ditentukan.");
     return {

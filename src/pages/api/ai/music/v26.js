@@ -10,7 +10,9 @@ class BachAIClient {
     this.config = {
       endpoints: {
         generate: "/generate",
-        task: (id) => `/result/${id}`,
+        task(id) {
+          return `/result/${id}`;
+        },
       },
     };
     this.appInfo = this.genApp();
@@ -113,7 +115,9 @@ class BachAIClient {
       console.log("Sending generation request...");
       const response = await axios.post(url, form, {
         headers: headers,
-        validateStatus: () => true,
+        validateStatus() {
+          return true;
+        },
       });
       const data = response?.data;
       if (!data?.success) {
@@ -159,7 +163,9 @@ class BachAIClient {
       const { headers } = this.buildHeader(device_id);
       const response = await axios.get(url, {
         headers: headers,
-        validateStatus: () => true,
+        validateStatus() {
+          return true;
+        },
       });
       const data = response?.data;
       if (!data?.success) {

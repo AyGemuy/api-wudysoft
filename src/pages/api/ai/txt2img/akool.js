@@ -45,7 +45,9 @@ class AkoolAPI {
   randomCryptoIP() {
     const bytes = crypto.randomBytes(4);
     return Array.from(bytes)
-      .map((b) => b % 256)
+      .map(function (b) {
+        return b % 256;
+      })
       .join(".");
   }
   randomID(length = 16) {
@@ -75,7 +77,7 @@ class AkoolAPI {
   }
   setupInterceptors() {
     this.axiosInstance.interceptors.request.use(
-      async (config) => {
+      async function (config) {
         config.headers = {
           ...this.buildHeaders({}),
           ...config.headers,
@@ -84,29 +86,31 @@ class AkoolAPI {
           config.headers["Authorization"] = `Bearer ${this.authToken}`;
         }
         return config;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         return Promise.reject(error);
       }
     );
     this.axiosInstance.interceptors.response.use(
-      (response) => {
+      function (response) {
         if (response.data && response.data.token) {
           this.authToken = response.data.token;
         }
         return response;
-      },
-      async (error) => {
+      }.bind(this),
+      async function (error) {
         return Promise.reject(error);
       }
     );
   }
   async getCookieValue(name, url) {
     const cookies = await this.cookieJar.getCookies(url);
-    const cookie = cookies.find((c) => c.key === name);
+    const cookie = cookies.find(function (c) {
+      return c.key === name;
+    });
     return cookie ? cookie.value : null;
   }
-  encryptPassword(password) {
+  encPwd(password) {
     try {
       const iv = CryptoJS.lib.WordArray.random(16);
       return CryptoJS.AES.encrypt(password, "akool666", {
@@ -119,7 +123,7 @@ class AkoolAPI {
       return "";
     }
   }
-  generateRandomString(length) {
+  genRndStr(length) {
     const characters = "abcdefghijklmnopqrstuvwxyz";
     let result = "";
     const randomBytes = crypto.randomBytes(length);
@@ -128,7 +132,7 @@ class AkoolAPI {
     }
     return result;
   }
-  generateRandomPassword(length = 16) {
+  genRndPwd(length = 16) {
     const upperCaseChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
     const lowerCaseChars = "abcdefghijklmnopqrstuvwxyz";
     const numberChars = "0123456789";
@@ -176,8 +180,8 @@ class AkoolAPI {
       if (!this.gbuuid) {
         throw new Error("gbuuid cookie not found after visiting image-generator.");
       }
-      const encryptedPassword = this.encryptPassword(password);
-      const encryptedConfirmPassword = this.encryptPassword(password);
+      const encryptedPassword = this.encPwd(password);
+      const encryptedConfirmPassword = this.encPwd(password);
       const data = {
         firstName: firstName,
         lastName: lastName,
@@ -250,7 +254,7 @@ class AkoolAPI {
       console.log("Authentication token not available. Initiating automatic registration...");
       this.isRegistering = true;
       try {
-        await this.runAkoolRegistration();
+        await this.runAkoolReg();
         console.log("Automatic registration successful. Continuing with content generation.");
       } catch (regError) {
         this.isRegistering = false;
@@ -299,14 +303,14 @@ class AkoolAPI {
       throw error;
     }
   }
-  async runAkoolRegistration() {
+  async runAkoolReg() {
     try {
       const emailData = await this.createEmail();
       const email = emailData.email;
       console.log(`Temporary email created: ${email}`);
-      const firstName = this.generateRandomString(5);
-      const lastName = this.generateRandomString(7);
-      const password = this.generateRandomPassword(16);
+      const firstName = this.genRndStr(5);
+      const lastName = this.genRndStr(7);
+      const password = this.genRndPwd(16);
       console.log(`Generated First Name: ${firstName}`);
       console.log(`Generated Last Name: ${lastName}`);
       console.log(`Generated Password: ${password}`);
@@ -330,7 +334,9 @@ class AkoolAPI {
         } catch (e) {
           console.warn(`Error getting OTP. Retrying...`);
         }
-        await new Promise((resolve) => setTimeout(resolve, pollDelay));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, pollDelay);
+        });
         attempts++;
       }
       if (!otp) {
@@ -364,15 +370,17 @@ class AkoolAPI {
         });
         console.log(`Polling history attempt ${attempts + 1}:`, response.data);
         if (response.data && response.data.data && response.data.data.result) {
-          const foundImage = response.data.data.result.find(
-            (item) => item.task_id === taskId && item.image_status === 3
-          );
+          const foundImage = response.data.data.result.find(function (item) {
+            return item.task_id === taskId && item.image_status === 3;
+          });
           if (foundImage) {
             console.log(`Task ${taskId} found with success status.`);
             return foundImage;
           }
         }
-        await new Promise((resolve) => setTimeout(resolve, interval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, interval);
+        });
         attempts++;
       } catch (error) {
         console.error(`Error during polling image history for task ${taskId}:`, error.message);

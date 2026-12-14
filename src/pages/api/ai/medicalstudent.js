@@ -62,8 +62,8 @@ class MsaClient {
       });
       let buffer = "";
       let reply = "";
-      await new Promise((resolve, reject) => {
-        res.data.on("data", (chunk) => {
+      await new Promise(function (resolve, reject) {
+        res.data.on("data", function (chunk) {
           buffer += chunk.toString();
           const lines = buffer.split("\n");
           buffer = lines.pop() || "";
@@ -75,7 +75,7 @@ class MsaClient {
             }
           }
         });
-        res.data.on("end", () => {
+        res.data.on("end", function () {
           if (buffer.startsWith("data:")) {
             reply += buffer.slice(5);
           } else if (buffer.trim()) {
@@ -83,7 +83,9 @@ class MsaClient {
           }
           resolve();
         });
-        res.data.on("error", (err) => reject(err));
+        res.data.on("error", function (err) {
+          return reject(err);
+        });
       });
       this._log("Stream received and parsed successfully");
       messages.push({

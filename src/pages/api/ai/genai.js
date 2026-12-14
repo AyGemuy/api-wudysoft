@@ -44,7 +44,9 @@ class GenAI {
   async poll(process_name) {
     console.log("[poll] process:", process_name);
     for (let i = 1; i <= POLL_MAX; i++) {
-      await new Promise((r) => setTimeout(r, POLL_INTERVAL));
+      await new Promise(function (r) {
+        return setTimeout(r, POLL_INTERVAL);
+      });
       try {
         const { data } = await this.http.post("/get_result_req", {
           process_name: process_name,

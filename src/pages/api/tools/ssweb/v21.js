@@ -26,24 +26,28 @@ class EditMyScreenshot {
       },
     });
     this.client.interceptors.response.use(
-      (res) => {
+      function (res) {
         const sc = res.headers["set-cookie"];
         if (sc) {
           this.cookies = [...this.cookies, ...sc];
           console.log("[LOG] Sesi cookie berhasil dimuat.");
         }
         return res;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
     this.client.interceptors.request.use(
-      (config) => {
+      function (config) {
         if (this.cookies.length > 0) {
           config.headers["cookie"] = this.cookies.join("; ");
         }
         return config;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
   }
   async init() {
@@ -61,9 +65,13 @@ class EditMyScreenshot {
       const $ = cheerio.load(res.data);
       this.csrfToken = $('meta[name="csrf-token"]').attr("content") || "";
       this.widths = $("select option, option")
-        .map((_, el) => $(el).attr("value") || $(el).val())
+        .map(function (_, el) {
+          return $(el).attr("value") || $(el).val();
+        })
         .get()
-        .filter((val) => val && /^\d+$/.test(val));
+        .filter(function (val) {
+          return val && /^\d+$/.test(val);
+        });
       if (this.widths.length === 0) {
         this.widths = ["1920", "1440", "1280", "1024", "768", "425", "375"];
       }

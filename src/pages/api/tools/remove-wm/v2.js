@@ -74,7 +74,7 @@ class AirmoreClient {
       throw new Error(`Auth Error: ${e.message}`);
     }
   }
-  async uploadAndGetUrl(auth, buffer, filename) {
+  async uplAndGetUrl(auth, buffer, filename) {
     console.log(`\n📤 [2/4] Uploading to Aliyun OSS...`);
     const bucket = auth?.bucket;
     const endpoint = auth?.endpoint;
@@ -180,7 +180,9 @@ class AirmoreClient {
         if (data?.is_failed || data?.state === -7) {
           throw new Error(`\n❌ Gagal: ${data?.data?.err_message || stateMsg}`);
         }
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       } catch (e) {
         if (e.message.includes("Gagal")) throw e;
       }
@@ -193,7 +195,7 @@ class AirmoreClient {
     try {
       const buffer = await this.toBuffer(input);
       const auth = await this.getAuth(filename);
-      const signedUrl = await this.uploadAndGetUrl(auth, buffer, filename);
+      const signedUrl = await this.uplAndGetUrl(auth, buffer, filename);
       console.log(`🔗 OSS URL: ${signedUrl.substring(0, 40)}...`);
       const taskId = await this.createTask(signedUrl);
       const resultUrl = await this.pollStatus(taskId);

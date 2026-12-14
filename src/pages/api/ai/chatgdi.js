@@ -4,7 +4,7 @@ import { randomUUID as uuidv4 } from "node:crypto";
 class ChatGDIAPI {
   constructor(baseURL = "https://api.chatgdi.com", requestHeader = {}) {
     this.baseURL = baseURL;
-    this.requestHeader = requestHeader || this.getDefaultRequestHeader();
+    this.requestHeader = requestHeader || this.getDefRqstHdr();
   }
   v4() {
     return uuidv4();
@@ -26,7 +26,7 @@ class ChatGDIAPI {
     if (!header) return "";
     return header[key] || header[key.toLowerCase()] || "";
   }
-  getDefaultRequestHeader() {
+  getDefRqstHdr() {
     return {
       "X-Client-Type": "ChatGAiPro",
       "X-Client-System": "web",
@@ -94,7 +94,7 @@ class ChatGDIAPI {
     }
     return headers;
   }
-  parseStreamData(data) {
+  prsStrmData(data) {
     const lines = data.split("\n");
     const result = {
       content: "",
@@ -142,7 +142,7 @@ class ChatGDIAPI {
         headers: headers,
         timeout: 6e4,
       });
-      return this.parseStreamData(response.data);
+      return this.prsStrmData(response.data);
     } catch (error) {
       console.error("Chat request failed:", error);
       if (error.response) {

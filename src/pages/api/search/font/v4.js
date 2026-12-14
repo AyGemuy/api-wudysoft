@@ -14,16 +14,20 @@ class LapanFont {
       });
       const $ = cheerio.load(data);
       const fonts = $(".card-body")
-        .map((_, el) => ({
-          title: $(el).find(".entry-title a").text(),
-          link: $(el).find(".btn-primary").attr("href"),
-          categories: $(el)
-            .find(".post-info a")
-            .map((_, e) => $(e).text())
-            .get(),
-          date: $(el).find(".post-info").contents().first().text().trim(),
-          image: $(el).closest(".card").find("img").attr("src"),
-        }))
+        .map(function (_, el) {
+          return {
+            title: $(el).find(".entry-title a").text(),
+            link: $(el).find(".btn-primary").attr("href"),
+            categories: $(el)
+              .find(".post-info a")
+              .map(function (_, e) {
+                return $(e).text();
+              })
+              .get(),
+            date: $(el).find(".post-info").contents().first().text().trim(),
+            image: $(el).closest(".card").find("img").attr("src"),
+          };
+        })
         .get();
       return fonts.length
         ? {
@@ -41,7 +45,9 @@ class LapanFont {
         headers: this.headers,
       });
       const $ = cheerio.load(data);
-      const getInfo = (n) => $(`table tbody tr:nth-child(${n}) td:nth-child(2)`).text().trim();
+      function getInfo(n) {
+        return $(`table tbody tr:nth-child(${n}) td:nth-child(2)`).text().trim();
+      }
       return {
         font_name: $(".card-title").first().text(),
         image: $(".card-image img").attr("src"),
@@ -50,7 +56,9 @@ class LapanFont {
         font_family: getInfo(3),
         font_style: getInfo(4),
         categories: $("table tbody tr:nth-child(5) td:nth-child(2) a")
-          .map((_, el) => $(el).text())
+          .map(function (_, el) {
+            return $(el).text();
+          })
           .get()
           .join(", "),
         dl_count: getInfo(6),

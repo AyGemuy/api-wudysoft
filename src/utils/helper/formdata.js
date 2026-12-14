@@ -6,8 +6,8 @@
 import NodeFormData from "form-data";
 import { Buffer } from "node:buffer";
 
-const toBuf = (p) =>
-  Buffer.isBuffer(p)
+function toBuf(p) {
+  return Buffer.isBuffer(p)
     ? p
     : typeof p === "string"
       ? Buffer.from(p)
@@ -18,6 +18,7 @@ const toBuf = (p) =>
           : p?.buf
             ? p.buf
             : Buffer.from(String(p));
+}
 
 class Blob {
   constructor(parts = [], { type = "" } = {}) {

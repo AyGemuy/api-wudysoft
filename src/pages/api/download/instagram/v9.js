@@ -39,7 +39,9 @@ class GramSaver {
       } catch (error) {
         lastError = error;
         if (i < maxRetries - 1) {
-          await new Promise((resolve) => setTimeout(resolve, delay));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, delay);
+          });
         }
       }
     }

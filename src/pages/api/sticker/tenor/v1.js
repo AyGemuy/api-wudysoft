@@ -19,10 +19,12 @@ export default {
       const response = await fetch(`https://${type}.tenor.com/v1/search?q=${query}&key=${TENOR_API_KEY}`);
       const data = await response.json();
       if (all === "true") {
-        const result = data.results.map((gif) => ({
-          title: gif.title,
-          url: gif.media[0]?.mp4.url || "",
-        }));
+        const result = data.results.map(function (gif) {
+          return {
+            title: gif.title,
+            url: gif.media[0]?.mp4.url || "",
+          };
+        });
         return res.status(200).json({
           gifs: result,
         });

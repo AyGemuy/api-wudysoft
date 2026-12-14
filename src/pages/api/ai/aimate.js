@@ -26,7 +26,9 @@ class AimateClient {
     this.http = axios.create({
       baseURL: this.baseUrl,
       headers: this.hdrs,
-      validateStatus: () => true,
+      validateStatus() {
+        return true;
+      },
     });
     this.ws = null;
     this._idleMs = 3e4;
@@ -62,11 +64,14 @@ class AimateClient {
   }
   _tickIdle() {
     this._clearIdle();
-    this._idleTimer = setTimeout(() => {
-      if (this._pending > 0) return;
-      console.log("[WS] Idle — auto close.");
-      this._killWs();
-    }, this._idleMs);
+    this._idleTimer = setTimeout(
+      function () {
+        if (this._pending > 0) return;
+        console.log("[WS] Idle — auto close.");
+        this._killWs();
+      }.bind(this),
+      this._idleMs
+    );
   }
   _clearIdle() {
     if (this._idleTimer) {
@@ -165,40 +170,50 @@ class AimateClient {
   async _connect() {
     if (this.ws?.readyState === WebSocket.OPEN) return;
     this._killWs();
-    return new Promise((resolve, reject) => {
-      try {
-        this.ws = new WebSocket(this.wsUrl, {
-          headers: this.hdrs,
-        });
-        this.ws.on("open", () => this.ws.send("40"));
-        this.ws.on("message", (data) => {
-          const msg = data.toString();
-          if (msg === "2") {
-            this.ws.send("3");
-            return;
-          }
-          if (msg.startsWith("0") || msg.startsWith("40")) {
-            this.ws.send(
-              `42${JSON.stringify([
-                "JOIN",
-                {
-                  token: this.token,
-                  userId: this.userId,
-                },
-              ])}`
-            );
-            setTimeout(resolve, 500);
-          }
-        });
-        this.ws.on("error", (e) => {
-          console.error("[WS] Error:", e.message);
+    return new Promise(
+      function (resolve, reject) {
+        try {
+          this.ws = new WebSocket(this.wsUrl, {
+            headers: this.hdrs,
+          });
+          this.ws.on(
+            "open",
+            function () {
+              return this.ws.send("40");
+            }.bind(this)
+          );
+          this.ws.on(
+            "message",
+            function (data) {
+              const msg = data.toString();
+              if (msg === "2") {
+                this.ws.send("3");
+                return;
+              }
+              if (msg.startsWith("0") || msg.startsWith("40")) {
+                this.ws.send(
+                  `42${JSON.stringify([
+                    "JOIN",
+                    {
+                      token: this.token,
+                      userId: this.userId,
+                    },
+                  ])}`
+                );
+                setTimeout(resolve, 500);
+              }
+            }.bind(this)
+          );
+          this.ws.on("error", function (e) {
+            console.error("[WS] Error:", e.message);
+            reject(e);
+          });
+        } catch (e) {
+          console.error("[WS] Connect gagal:", e.message);
           reject(e);
-        });
-      } catch (e) {
-        console.error("[WS] Connect gagal:", e.message);
-        reject(e);
-      }
-    });
+        }
+      }.bind(this)
+    );
   }
   async chat({ prompt, convId = null, state = null, files = [] }, _retry = false) {
     if (state && !_retry) {
@@ -218,121 +233,125 @@ class AimateClient {
     }
     this._pending++;
     this._clearIdle();
-    return new Promise(async (resolve, reject) => {
-      let result = "";
-      let meta = {
-        convId: convId,
-      };
-      let done = false;
-      const fin = (val, err) => {
-        if (done) return;
-        done = true;
-        this._pending--;
-        off();
-        if (this._pending === 0) this._tickIdle();
-        err ? reject(err) : resolve(val);
-      };
-      const onMsg = (data) => {
-        const msg = data.toString();
-        if (!msg.startsWith("42")) return;
+    return new Promise(
+      async function (resolve, reject) {
+        let result = "";
+        let meta = {
+          convId: convId,
+        };
+        let done = false;
+        const fin = function (val, err) {
+          if (done) return;
+          done = true;
+          this._pending--;
+          off();
+          if (this._pending === 0) this._tickIdle();
+          err ? reject(err) : resolve(val);
+        }.bind(this);
+        const onMsg = function (data) {
+          const msg = data.toString();
+          if (!msg.startsWith("42")) return;
+          try {
+            const [ev, p] = JSON.parse(msg.substring(2));
+            if (ev !== "streamConversation") return;
+            if (meta.convId && p.conversationId !== meta.convId) return;
+            if (!meta.convId) {
+              meta.convId = p.conversationId;
+              meta.userId = p._id;
+            }
+            if (p.message) {
+              process.stdout.write(p.message);
+              result += p.message;
+            }
+            if (p.hasEnded) {
+              process.stdout.write("\n");
+              fin({
+                result: result,
+                convId: p.conversationId,
+                userId: p._id,
+                timestamp: new Date().toISOString(),
+                state: this.save(),
+              });
+            }
+          } catch (_) {}
+        }.bind(this);
+        const off = function () {
+          return this.ws?.removeListener("message", onMsg);
+        }.bind(this);
+        this.ws.on("message", onMsg);
         try {
-          const [ev, p] = JSON.parse(msg.substring(2));
-          if (ev !== "streamConversation") return;
-          if (meta.convId && p.conversationId !== meta.convId) return;
-          if (!meta.convId) {
-            meta.convId = p.conversationId;
-            meta.userId = p._id;
-          }
-          if (p.message) {
-            process.stdout.write(p.message);
-            result += p.message;
-          }
-          if (p.hasEnded) {
-            process.stdout.write("\n");
-            fin({
-              result: result,
-              convId: p.conversationId,
-              userId: p._id,
-              timestamp: new Date().toISOString(),
-              state: this.save(),
-            });
-          }
-        } catch (_) {}
-      };
-      const off = () => this.ws?.removeListener("message", onMsg);
-      this.ws.on("message", onMsg);
-      try {
-        const ep = convId ? "/conversations/resume" : "/conversations";
-        const form = new FormData();
-        form.append("userId", this.userId);
-        form.append("query", prompt);
-        if (convId) form.append("conversationId", convId);
-        const list = Array.isArray(files) ? files.filter(Boolean) : files ? [files] : [];
-        if (list.length) {
-          let n = 0;
-          for (const f of list) {
-            try {
-              const buf = await this._media(f);
-              if (buf)
-                form.append("files", buf, {
-                  filename: `img-${Date.now()}-${n++}.jpg`,
-                  contentType: "image/jpeg",
-                });
-            } catch (e) {
-              console.error("[UPLOAD] Skip file:", e.message);
+          const ep = convId ? "/conversations/resume" : "/conversations";
+          const form = new FormData();
+          form.append("userId", this.userId);
+          form.append("query", prompt);
+          if (convId) form.append("conversationId", convId);
+          const list = Array.isArray(files) ? files.filter(Boolean) : files ? [files] : [];
+          if (list.length) {
+            let n = 0;
+            for (const f of list) {
+              try {
+                const buf = await this._media(f);
+                if (buf)
+                  form.append("files", buf, {
+                    filename: `img-${Date.now()}-${n++}.jpg`,
+                    contentType: "image/jpeg",
+                  });
+              } catch (e) {
+                console.error("[UPLOAD] Skip file:", e.message);
+              }
             }
+            if (n) console.log(`[UPLOAD] ${n} file(s) attached.`);
           }
-          if (n) console.log(`[UPLOAD] ${n} file(s) attached.`);
-        }
-        console.log(`[POST] ${ep} | conv: ${convId ?? "new"}`);
-        const res = await this.http.post(`${this.prefix}${ep}`, form, {
-          headers: {
-            Authorization: `Bearer ${this.token}`,
-            ...form.getHeaders(),
-          },
-        });
-        if (res.status === 401) {
-          fin(null, null);
-          if (!_retry) {
-            console.warn("[AUTH] 401 — refresh & retry...");
-            this.token = null;
-            this.userId = null;
-            this.deviceId = randomUUID();
-            this._killWs();
-            try {
-              resolve(
-                await this.chat(
-                  {
-                    prompt: prompt,
-                    convId: convId,
-                    files: files,
-                  },
-                  true
-                )
-              );
-            } catch (e) {
-              reject(e);
-            }
-          } else {
-            reject({
-              error: "Auth gagal setelah retry",
-              status: 401,
-            });
-          }
-          return;
-        }
-        if (res.status >= 400) {
-          fin(null, {
-            error: "HTTP Error",
-            status: res.status,
-            raw: res.data,
+          console.log(`[POST] ${ep} | conv: ${convId ?? "new"}`);
+          const res = await this.http.post(`${this.prefix}${ep}`, form, {
+            headers: {
+              Authorization: `Bearer ${this.token}`,
+              ...form.getHeaders(),
+            },
           });
+          if (res.status === 401) {
+            fin(null, null);
+            if (!_retry) {
+              console.warn("[AUTH] 401 — refresh & retry...");
+              this.token = null;
+              this.userId = null;
+              this.deviceId = randomUUID();
+              this._killWs();
+              try {
+                resolve(
+                  await this.chat(
+                    {
+                      prompt: prompt,
+                      convId: convId,
+                      files: files,
+                    },
+                    true
+                  )
+                );
+              } catch (e) {
+                reject(e);
+              }
+            } else {
+              reject({
+                error: "Auth gagal setelah retry",
+                status: 401,
+              });
+            }
+            return;
+          }
+          if (res.status >= 400) {
+            fin(null, {
+              error: "HTTP Error",
+              status: res.status,
+              raw: res.data,
+            });
+          }
+        } catch (e) {
+          console.error("[POST] Error:", e.message);
+          fin(null, e);
         }
-      } catch (e) {
-        console.error("[POST] Error:", e.message);
-        fin(null, e);
-      }
-    });
+      }.bind(this)
+    );
   }
 }
 export default {

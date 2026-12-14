@@ -8,7 +8,9 @@ class Kodepos {
     this.request_delay = 1e3;
   }
   async _delay(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   async _fetch_with_proxy(url) {
     const max_retries = 3;
@@ -54,7 +56,7 @@ class Kodepos {
       }
       if (kode !== null && index === null && detail === null) {
         const searchResults = await this._searchKodepos(kode);
-        const detailedResults = await this._getAllDetailedResults(kode, searchResults);
+        const detailedResults = await this._getAllDetaiRslts(kode, searchResults);
         return {
           kode: kode,
           count: detailedResults.length,
@@ -81,7 +83,7 @@ class Kodepos {
       console.log(`Pencarian selesai`);
     }
   }
-  async _getAllDetailedResults(kode, searchResults) {
+  async _getAllDetaiRslts(kode, searchResults) {
     const detailedResults = [];
     console.log(`Processing detailed results for all ${searchResults.results.length} results`);
     for (let i = 0; i < searchResults.results.length; i++) {
@@ -395,7 +397,7 @@ class Kodepos {
   }
   _parse_detail_table(table, $, type) {
     const text = table.text();
-    const extract_text_after = (pattern) => {
+    function extract_text_after(pattern) {
       const index = text.indexOf(pattern);
       if (index === -1) return null;
       let start = index + pattern.length;
@@ -406,8 +408,8 @@ class Kodepos {
       if (end === -1) end = text.indexOf("•", start);
       if (end === -1) end = text.length;
       return text.substring(start, end).trim().replace(/\s+/g, " ");
-    };
-    const extract_number = (pattern) => {
+    }
+    function extract_number(pattern) {
       const index = text.indexOf(pattern);
       if (index === -1) return null;
       let start = index + pattern.length;
@@ -420,7 +422,7 @@ class Kodepos {
       }
       const numStr = text.substring(start, end).replace(/[^0-9]/g, "");
       return numStr || null;
-    };
+    }
     let nama = table.find("a.ktv font, a.ktv").first().text().trim();
     if (!nama) {
       const patterns = [
@@ -462,7 +464,9 @@ class Kodepos {
       nama: nama,
       kodepos: table
         .find("a.ktv")
-        .filter((i, el) => /^\d+$/.test($(el).text().trim()))
+        .filter(function (i, el) {
+          return /^\d+$/.test($(el).text().trim());
+        })
         .first()
         .text()
         .trim(),
@@ -526,7 +530,7 @@ class Kodepos {
         }
         break;
     }
-    Object.keys(result).forEach((key) => {
+    Object.keys(result).forEach(function (key) {
       if (result[key] === null || result[key] === "" || result[key] === "null" || result[key] === undefined) {
         delete result[key];
       }

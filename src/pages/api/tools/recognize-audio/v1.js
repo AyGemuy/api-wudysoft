@@ -152,7 +152,12 @@ class SoundMatch {
   _snakeKeys(source) {
     try {
       if (source === null || typeof source !== "object") return source;
-      if (Array.isArray(source)) return source.map((item) => this._snakeKeys(item));
+      if (Array.isArray(source))
+        return source.map(
+          function (item) {
+            return this._snakeKeys(item);
+          }.bind(this)
+        );
       const out = {};
       for (const key of Object.keys(source)) {
         const snakeKey = key.replace(/([A-Z])/g, "_$1").toLowerCase();
@@ -224,12 +229,14 @@ class SoundMatch {
           },
         };
       }
-      const ffmpegResult = await new Promise((resolve) => {
+      const ffmpegResult = await new Promise(function (resolve) {
         try {
           const childProcess = spawn("ffmpeg", ["-i", "pipe:0", "-f", "s16le", "-ac", "1", "-ar", "16000", "pipe:1"]);
           const dataBuffers = [];
-          childProcess.stdout.on("data", (chunk) => dataBuffers.push(chunk));
-          childProcess.on("close", (code) => {
+          childProcess.stdout.on("data", function (chunk) {
+            return dataBuffers.push(chunk);
+          });
+          childProcess.on("close", function (code) {
             if (code === 0) {
               const combinedBuffer = Buffer.concat(dataBuffers);
               resolve({
@@ -247,12 +254,12 @@ class SoundMatch {
               });
             }
           });
-          childProcess.on("error", (err) =>
-            resolve({
+          childProcess.on("error", function (err) {
+            return resolve({
               status: false,
               error: err.message,
-            })
-          );
+            });
+          });
           childProcess.stdin.write(audioBuffer);
           childProcess.stdin.end();
         } catch (e) {
@@ -340,13 +347,17 @@ class SoundMatch {
         {
           length: 256,
         },
-        () => new Float64Array(binCount).fill(1e-10)
+        function () {
+          return new Float64Array(binCount).fill(1e-10);
+        }
       );
       const peakHistory = Array.from(
         {
           length: 256,
         },
-        () => new Float64Array(binCount).fill(0)
+        function () {
+          return new Float64Array(binCount).fill(0);
+        }
       );
       const filteredPeaks = {
         0: [],
@@ -357,17 +368,18 @@ class SoundMatch {
       const f = new FourierEngine(winLen);
       const input = new Float64Array(winLen);
       const out = new Float64Array(winLen * 2);
-      const getFrequencyBand = (hz) => {
+      function getFrequencyBand(hz) {
         if (hz > 250 && hz < 520) return 0;
         if (hz > 520 && hz < 1450) return 1;
         if (hz > 1450 && hz < 3500) return 2;
         if (hz > 3500 && hz < 5500) return 3;
         return -1;
-      };
+      }
       let circularIndex = 0;
       let spectrumIndex = 0;
-      const totalPeaks = () =>
-        filteredPeaks[0].length + filteredPeaks[1].length + filteredPeaks[2].length + filteredPeaks[3].length;
+      function totalPeaks() {
+        return filteredPeaks[0].length + filteredPeaks[1].length + filteredPeaks[2].length + filteredPeaks[3].length;
+      }
       for (let ni = 0; ni + overlapStep <= sampleInt16.length; ni += overlapStep) {
         const durSecs = (spectrumIndex * overlapStep) / sampleRate;
         if (spectrumIndex && durSecs >= this.settings.clipLimit && totalPeaks() >= this.settings.peakLimit) break;
@@ -410,7 +422,9 @@ class SoundMatch {
           const pos = spectrumIndex % 256;
           const f46 = magHistory[(pos - 46 + 256) % 256];
           const s49 = peakHistory[(pos - 49 + 256) % 256];
-          const SRing = (off) => peakHistory[(pos + off + 256) % 256];
+          function SRing(off) {
+            return peakHistory[(pos + off + 256) % 256];
+          }
           for (let b = 10; b < 1015; b++) {
             if (f46[b] >= 1 / 64 && f46[b] >= s49[b - 1]) {
               let maxN = 0;
@@ -446,8 +460,13 @@ class SoundMatch {
         }
         spectrumIndex++;
       }
-      for (const b of [0, 1, 2, 3]) filteredPeaks[b].sort((x, y) => x.fft - y.fft);
-      const validBands = [0, 1, 2, 3].filter((b) => filteredPeaks[b].length > 0);
+      for (const b of [0, 1, 2, 3])
+        filteredPeaks[b].sort(function (x, y) {
+          return x.fft - y.fft;
+        });
+      const validBands = [0, 1, 2, 3].filter(function (b) {
+        return filteredPeaks[b].length > 0;
+      });
       const signatureChunks = [];
       for (const band of validBands) {
         const pk = filteredPeaks[band];
@@ -485,12 +504,12 @@ class SoundMatch {
       signatureHeader.writeUInt32LE(ns + sampleRate * 0.24, 40);
       signatureHeader.writeUInt32LE((15 << 19) + 262144, 44);
       const signatureBody = Buffer.concat([
-        (() => {
+        (function () {
           const b4 = Buffer.alloc(4);
           b4.writeUInt32LE(1073741824, 0);
           return b4;
         })(),
-        (() => {
+        (function () {
           const b4 = Buffer.alloc(4);
           b4.writeUInt32LE(mergedSignaturePayload.length + 8, 0);
           return b4;
@@ -542,7 +561,9 @@ class SoundMatch {
           }
           const delay = this.settings.backoffMs * Math.pow(2, attempt) + Math.random() * 500;
           console.log(`[Process] Permintaan gagal. Mencoba ulang (${attempt}/${max}) dalam ${Math.round(delay)}ms...`);
-          await new Promise((r) => setTimeout(r, delay));
+          await new Promise(function (r) {
+            return setTimeout(r, delay);
+          });
         }
       }
     } catch (e) {
@@ -588,9 +609,19 @@ class SoundMatch {
         firstSection.metapages?.[0]?.image ||
         trackInfo.share?.image ||
         null;
-      const applePlayAction = hubActions.find((a) => a.type === "applemusicplay");
-      const previewUriAction = hubActions.find((a) => a.type === "uri");
-      const appleLinkAction = hubOptions.flatMap((o) => o.actions || []).find((a) => a.type === "applemusicopen");
+      const applePlayAction = hubActions.find(function (a) {
+        return a.type === "applemusicplay";
+      });
+      const previewUriAction = hubActions.find(function (a) {
+        return a.type === "uri";
+      });
+      const appleLinkAction = hubOptions
+        .flatMap(function (o) {
+          return o.actions || [];
+        })
+        .find(function (a) {
+          return a.type === "applemusicopen";
+        });
       const allGenres = [];
       const genreField = trackInfo.genres;
       if (genreField) {
@@ -605,9 +636,11 @@ class SoundMatch {
         ...mappedMetadata,
         artwork: coverImage,
         genres: allGenres,
-        artists: (trackInfo.artists || []).map((a) => ({
-          ...a,
-        })),
+        artists: (trackInfo.artists || []).map(function (a) {
+          return {
+            ...a,
+          };
+        }),
         appleMusic: {
           ...applePlayAction,
           ...previewUriAction,
@@ -649,17 +682,19 @@ class SoundMatch {
           },
         };
       const url = `https://www.shazam.com/discovery/v5/${this.settings.locale}/${this.settings.territory}/web/-/track/${key}?shazamapiversion=v3&video=v3`;
-      const networkResponse = await this._fetchWithRetry(async () =>
-        axios.get(url, {
-          httpsAgent: this.customAgent,
-          headers: {
-            "x-shazam-platform": "IPHONE",
-            accept: "application/json",
-            "accept-language": this.settings.locale,
-            "user-agent": this.agentString,
-          },
-          timeout: 2e4,
-        })
+      const networkResponse = await this._fetchWithRetry(
+        async function () {
+          return axios.get(url, {
+            httpsAgent: this.customAgent,
+            headers: {
+              "x-shazam-platform": "IPHONE",
+              accept: "application/json",
+              "accept-language": this.settings.locale,
+              "user-agent": this.agentString,
+            },
+            timeout: 2e4,
+          });
+        }.bind(this)
       );
       if (!networkResponse.status)
         return {
@@ -740,20 +775,22 @@ class SoundMatch {
         "&shazamapiversion=v3&sharehub=true&hubv5minorversion=v5.1" +
         "&hidelb=true&video=v3";
       console.log("[Process] Mengirim paket sidik jari frekuensi ke Shazam...");
-      const networkResponse = await this._fetchWithRetry(async () =>
-        axios.post(url, body, {
-          headers: {
-            "x-shazam-platform": "IPHONE",
-            "x-shazam-appversion": "15.0.0",
-            accept: "*/*",
-            "accept-language": this.settings.locale,
-            "accept-encoding": "gzip, deflate",
-            "user-agent": this.agentString,
-            "content-type": "application/json",
-          },
-          timeout: 4e4,
-          httpsAgent: this.customAgent,
-        })
+      const networkResponse = await this._fetchWithRetry(
+        async function () {
+          return axios.post(url, body, {
+            headers: {
+              "x-shazam-platform": "IPHONE",
+              "x-shazam-appversion": "15.0.0",
+              accept: "*/*",
+              "accept-language": this.settings.locale,
+              "accept-encoding": "gzip, deflate",
+              "user-agent": this.agentString,
+              "content-type": "application/json",
+            },
+            timeout: 4e4,
+            httpsAgent: this.customAgent,
+          });
+        }.bind(this)
       );
       if (!networkResponse.status)
         return {
@@ -789,7 +826,9 @@ class SoundMatch {
         ...extractionResponse.result,
       };
       console.log(`[Process] Ditemukan kecocokan: ${match.title} - ${match.artist}. Merakit profil lengkap...`);
-      const extraRes = await this._fetchTrackDetails(match.key).catch(() => null);
+      const extraRes = await this._fetchTrackDetails(match.key).catch(function () {
+        return null;
+      });
       const extraData = extraRes?.status
         ? {
             ...extraRes.result,
@@ -842,29 +881,33 @@ class SoundMatch {
         };
       }
       const url = `https://cdn.shazam.com/shazam/v3/${this.settings.locale}/${this.settings.territory}/web/-/tracks/track-similarities-id-${encodeURIComponent(key)}?startFrom=0&pageSize=${limit}&connected=&channel=`;
-      const networkResponse = await this._fetchWithRetry(async () =>
-        axios.get(url, {
-          httpsAgent: this.customAgent,
-          headers: {
-            "x-shazam-platform": "IPHONE",
-            accept: "application/json",
-            "user-agent": this.agentString,
-          },
-          timeout: 2e4,
-        })
+      const networkResponse = await this._fetchWithRetry(
+        async function () {
+          return axios.get(url, {
+            httpsAgent: this.customAgent,
+            headers: {
+              "x-shazam-platform": "IPHONE",
+              accept: "application/json",
+              "user-agent": this.agentString,
+            },
+            timeout: 2e4,
+          });
+        }.bind(this)
       );
       if (!networkResponse.status)
         return {
           ...networkResponse,
         };
       const r = networkResponse.result;
-      const rows = (r.data?.tracks || []).map((x) => ({
-        ...x,
-        url: x.share?.href || x.url || null,
-        artwork: x.images?.coverarthq || x.images?.default || null,
-        trackAdamId: x.trackadamid || null,
-        albumAdamId: x.albumadamid || null,
-      }));
+      const rows = (r.data?.tracks || []).map(function (x) {
+        return {
+          ...x,
+          url: x.share?.href || x.url || null,
+          artwork: x.images?.coverarthq || x.images?.default || null,
+          trackAdamId: x.trackadamid || null,
+          albumAdamId: x.albumadamid || null,
+        };
+      });
       const finalData = this._snakeKeys({
         key: key,
         count: rows.length,

@@ -68,13 +68,15 @@ class FamilyProAI {
     };
   }
   listTools() {
-    return Object.entries(this.config).map(([name, cfg]) => ({
-      tool: name,
-      description: cfg.description,
-      required: cfg.required,
-      defaults: cfg.defaults,
-      example: cfg.example,
-    }));
+    return Object.entries(this.config).map(function ([name, cfg]) {
+      return {
+        tool: name,
+        description: cfg.description,
+        required: cfg.required,
+        defaults: cfg.defaults,
+        example: cfg.example,
+      };
+    });
   }
   validate(tool, params) {
     const errors = [];
@@ -304,7 +306,9 @@ class FamilyProAI {
             streamData: stream,
           };
         }
-        await new Promise((r) => setTimeout(r, delay));
+        await new Promise(function (r) {
+          return setTimeout(r, delay);
+        });
       }
       throw new Error("Polling timeout");
     } catch (err) {

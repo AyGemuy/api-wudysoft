@@ -48,7 +48,11 @@ class Alqanime {
     const thumbnail = _(".imgseries img", el).attr("src") || "";
     const score = parseFloat(this.cln(_(".numscore", el).text())) || null;
     const genres = _('.leftseries span a[rel="tag"]', el)
-      .map((i, tag) => this.cln(_(tag).text()))
+      .map(
+        function (i, tag) {
+          return this.cln(_(tag).text());
+        }.bind(this)
+      )
       .get();
     return {
       rank: rank,
@@ -68,41 +72,77 @@ class Alqanime {
       const _ = cheerio.load(data);
       console.log("[Alqanime] Parsing bagian slider hangat...");
       const hot_slider = _(".popularslider .popconslide article.bs")
-        .map((i, el) => this.parseCard(_, el))
+        .map(
+          function (i, el) {
+            return this.parseCard(_, el);
+          }.bind(this)
+        )
         .get();
       console.log("[Alqanime] Parsing bagian rilisan terbaru...");
       const latest_releases = _(".latestdark .excstf article.bs")
-        .map((i, el) => this.parseCard(_, el))
+        .map(
+          function (i, el) {
+            return this.parseCard(_, el);
+          }.bind(this)
+        )
         .get();
       console.log("[Alqanime] Parsing bagian anime selesai tayang...");
       const completed_section = _(".bixbox")
-        .filter((i, el) => _(".releases h3", el).text().includes("Selesai Tayang"))
+        .filter(function (i, el) {
+          return _(".releases h3", el).text().includes("Selesai Tayang");
+        })
         .find(".excstf article.bs")
-        .map((i, el) => this.parseCard(_, el))
+        .map(
+          function (i, el) {
+            return this.parseCard(_, el);
+          }.bind(this)
+        )
         .get();
       console.log("[Alqanime] Parsing bagian film layar lebar...");
       const movie_section = _(".bixbox")
-        .filter((i, el) => _(".releases h3", el).text().includes("Film Layar Lebar"))
+        .filter(function (i, el) {
+          return _(".releases h3", el).text().includes("Film Layar Lebar");
+        })
         .find(".excstf article.bs")
-        .map((i, el) => this.parseCard(_, el))
+        .map(
+          function (i, el) {
+            return this.parseCard(_, el);
+          }.bind(this)
+        )
         .get();
       console.log("[Alqanime] Parsing sidebar: ongoing anime...");
       const ongoing_sidebar = _(".ongoingseries ul li a")
-        .map((i, el) => ({
-          title: this.cln(_(el).find(".l").text()),
-          url: _(el).attr("href") || "",
-          episode: this.cln(_(el).find(".r").text()),
-        }))
+        .map(
+          function (i, el) {
+            return {
+              title: this.cln(_(el).find(".l").text()),
+              url: _(el).attr("href") || "",
+              episode: this.cln(_(el).find(".r").text()),
+            };
+          }.bind(this)
+        )
         .get();
       console.log("[Alqanime] Parsing sidebar: tab populer...");
       const popular_weekly = _(".wpop-weekly ul li")
-        .map((i, el) => this.parseSidebarItem(_, el))
+        .map(
+          function (i, el) {
+            return this.parseSidebarItem(_, el);
+          }.bind(this)
+        )
         .get();
       const popular_monthly = _(".wpop-monthly ul li")
-        .map((i, el) => this.parseSidebarItem(_, el))
+        .map(
+          function (i, el) {
+            return this.parseSidebarItem(_, el);
+          }.bind(this)
+        )
         .get();
       const popular_alltime = _(".wpop-alltime ul li")
-        .map((i, el) => this.parseSidebarItem(_, el))
+        .map(
+          function (i, el) {
+            return this.parseSidebarItem(_, el);
+          }.bind(this)
+        )
         .get();
       console.log("[Alqanime] Sukses memproses seluruh data getHome.");
       return {
@@ -138,7 +178,11 @@ class Alqanime {
       const _ = cheerio.load(data);
       console.log("[Alqanime] Mengekstrak list card rilisan...");
       const items = _(".latestdark .excstf article.bs")
-        .map((i, el) => this.parseCard(_, el))
+        .map(
+          function (i, el) {
+            return this.parseCard(_, el);
+          }.bind(this)
+        )
         .get();
       const current_page = parseInt(this.cln(_(".pagination .page-numbers.current").text()) || `${page}`, 10);
       const total_pages = parseInt(
@@ -185,7 +229,11 @@ class Alqanime {
       const _ = cheerio.load(data);
       console.log("[Alqanime] Mem-parsing hasil pencarian...");
       const results = _(".listupd article.bs")
-        .map((i, el) => this.parseCard(_, el))
+        .map(
+          function (i, el) {
+            return this.parseCard(_, el);
+          }.bind(this)
+        )
         .get();
       const current_page = parseInt(this.cln(_(".pagination .page-numbers.current").text()) || `${page}`, 10);
       const total_pages = parseInt(
@@ -234,62 +282,82 @@ class Alqanime {
       const alternative_title = this.cln(_(".infox .alter").text() || "");
       const followers = this.cln(_(".thumbook .bmc").text() || "");
       const meta = {};
-      _(".spe span").each((i, el) => {
-        const key = this.cln(_("b", el).text()?.replace(/:/g, "") || "")
-          .toLowerCase()
-          .replace(/\s+/g, "_");
-        if (key) {
-          const val = this.cln(_(el).clone().children("b").remove().end().text() || "");
-          meta[key] = val;
-        }
-      });
+      _(".spe span").each(
+        function (i, el) {
+          const key = this.cln(_("b", el).text()?.replace(/:/g, "") || "")
+            .toLowerCase()
+            .replace(/\s+/g, "_");
+          if (key) {
+            const val = this.cln(_(el).clone().children("b").remove().end().text() || "");
+            meta[key] = val;
+          }
+        }.bind(this)
+      );
       const genres = _(".genxed a")
-        .map((i, el) => ({
-          title: this.cln(_(el).text()),
-          url: _(el).attr("href") || "",
-        }))
+        .map(
+          function (i, el) {
+            return {
+              title: this.cln(_(el).text()),
+              url: _(el).attr("href") || "",
+            };
+          }.bind(this)
+        )
         .get();
       const casts = _(".spe span.split a.casts")
-        .map((i, el) => ({
-          name: this.cln(_(el).text()),
-          url: _(el).attr("href") || "",
-        }))
+        .map(
+          function (i, el) {
+            return {
+              name: this.cln(_(el).text()),
+              url: _(el).attr("href") || "",
+            };
+          }.bind(this)
+        )
         .get();
       console.log("[Alqanime] Ekstraksi semua resolusi dan mirror link download...");
       const downloads = [];
-      _(".soraddl").each((i, block) => {
-        const title = this.cln(_(".sorattl h3", block).text() || "");
-        const items = [];
-        _(".content table tr", block).each((j, row) => {
-          const resolution = this.cln(_("td.reso .res", row).text() || "");
-          const servers = [];
-          _("td .slink a", row).each((k, anchor) => {
-            const server_name = this.cln(_(anchor).text() || "");
-            const server_url = _(anchor).attr("href") || "";
-            if (server_name && server_url) {
-              servers.push({
-                server: server_name,
-                url: server_url,
-              });
-            }
-          });
-          if (resolution) {
-            items.push({
-              resolution: resolution,
-              servers: servers,
+      _(".soraddl").each(
+        function (i, block) {
+          const title = this.cln(_(".sorattl h3", block).text() || "");
+          const items = [];
+          _(".content table tr", block).each(
+            function (j, row) {
+              const resolution = this.cln(_("td.reso .res", row).text() || "");
+              const servers = [];
+              _("td .slink a", row).each(
+                function (k, anchor) {
+                  const server_name = this.cln(_(anchor).text() || "");
+                  const server_url = _(anchor).attr("href") || "";
+                  if (server_name && server_url) {
+                    servers.push({
+                      server: server_name,
+                      url: server_url,
+                    });
+                  }
+                }.bind(this)
+              );
+              if (resolution) {
+                items.push({
+                  resolution: resolution,
+                  servers: servers,
+                });
+              }
+            }.bind(this)
+          );
+          if (title) {
+            downloads.push({
+              title: title,
+              items: items,
             });
           }
-        });
-        if (title) {
-          downloads.push({
-            title: title,
-            items: items,
-          });
-        }
-      });
+        }.bind(this)
+      );
       console.log("[Alqanime] Mengekstrak daftar anime rekomendasi terkait...");
       const recommendations = _(".listupd article.bs")
-        .map((i, el) => this.parseCard(_, el))
+        .map(
+          function (i, el) {
+            return this.parseCard(_, el);
+          }.bind(this)
+        )
         .get();
       console.log("[Alqanime] Sukses memproses getDetail.");
       return {
@@ -342,10 +410,18 @@ class Alqanime {
       const params = new URLSearchParams();
       if (status) params.append("status", status);
       if (order) params.append("order", order);
-      genre.forEach((g) => params.append("genre[]", g));
-      season.forEach((s) => params.append("season[]", s));
-      studio.forEach((st) => params.append("studio[]", st));
-      type.forEach((t) => params.append("type[]", t));
+      genre.forEach(function (g) {
+        return params.append("genre[]", g);
+      });
+      season.forEach(function (s) {
+        return params.append("season[]", s);
+      });
+      studio.forEach(function (st) {
+        return params.append("studio[]", st);
+      });
+      type.forEach(function (t) {
+        return params.append("type[]", t);
+      });
       console.log(`[Alqanime] Mengirim query filter: ${params.toString()}`);
       const { data } = await this.req.get(`/advanced-search${endpoint}`, {
         params: params,
@@ -354,7 +430,11 @@ class Alqanime {
       const _ = cheerio.load(data);
       console.log("[Alqanime] Mem-parsing hasil filter...");
       const results = _(".listupd article.bs")
-        .map((i, el) => this.parseCard(_, el))
+        .map(
+          function (i, el) {
+            return this.parseCard(_, el);
+          }.bind(this)
+        )
         .get();
       const current_page = parseInt(this.cln(_(".pagination .page-numbers.current").text()) || `${page}`, 10);
       const total_pages = parseInt(
@@ -495,10 +575,10 @@ export default {
           break;
         }
         case "filter": {
-          const toArray = (val) => {
+          function toArray(val) {
             if (!val) return [];
             return Array.isArray(val) ? val : [val];
-          };
+          }
           response = await api.getFilter({
             genre: toArray(params.genre || params["genre[]"]),
             season: toArray(params.season || params["season[]"]),

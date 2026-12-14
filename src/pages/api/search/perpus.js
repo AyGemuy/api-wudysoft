@@ -24,18 +24,22 @@ class Perpus {
         Pragma: "no-cache",
       },
     });
-    this.client.interceptors.request.use((config) => {
-      if (this.cookie) config.headers["Cookie"] = this.cookie;
-      return config;
-    });
-    this.client.interceptors.response.use((response) => {
-      const setCookie = response.headers["set-cookie"];
-      if (setCookie) {
-        const newCookies = Array.isArray(setCookie) ? setCookie.join("; ") : setCookie;
-        this.cookie = this.cookie ? `${this.cookie}; ${newCookies}` : newCookies;
-      }
-      return response;
-    });
+    this.client.interceptors.request.use(
+      function (config) {
+        if (this.cookie) config.headers["Cookie"] = this.cookie;
+        return config;
+      }.bind(this)
+    );
+    this.client.interceptors.response.use(
+      function (response) {
+        const setCookie = response.headers["set-cookie"];
+        if (setCookie) {
+          const newCookies = Array.isArray(setCookie) ? setCookie.join("; ") : setCookie;
+          this.cookie = this.cookie ? `${this.cookie}; ${newCookies}` : newCookies;
+        }
+        return response;
+      }.bind(this)
+    );
   }
   async _req(method, path, data = null, extra = {}) {
     const url = path.startsWith("http") ? path : `${this.baseURL}${path}`;
@@ -57,7 +61,7 @@ class Perpus {
   }
   _parse($) {
     const books = $(".ebook-product-wrap, .ebook-mobile, .ebook-product")
-      .map((i, el) => {
+      .map(function (i, el) {
         const link = $(el).find("a[href]").first();
         const img = $(el).find("img");
         const viewsText = $(el).find(".text-grey.small").text().trim();
@@ -70,16 +74,30 @@ class Perpus {
         };
       })
       .get();
-    return books.filter((v, i, a) => a.findIndex((t) => t.href === v.href) === i);
+    return books.filter(function (v, i, a) {
+      return (
+        a.findIndex(function (t) {
+          return t.href === v.href;
+        }) === i
+      );
+    });
   }
   _snake(obj) {
-    if (Array.isArray(obj)) return obj.map((v) => this._snake(v));
+    if (Array.isArray(obj))
+      return obj.map(
+        function (v) {
+          return this._snake(v);
+        }.bind(this)
+      );
     if (obj !== null && obj.constructor === Object) {
-      return Object.keys(obj).reduce((result, key) => {
-        const snakeKey = key.replace(/([A-Z])/g, "_$1").toLowerCase();
-        result[snakeKey] = this._snake(obj[key]);
-        return result;
-      }, {});
+      return Object.keys(obj).reduce(
+        function (result, key) {
+          const snakeKey = key.replace(/([A-Z])/g, "_$1").toLowerCase();
+          result[snakeKey] = this._snake(obj[key]);
+          return result;
+        }.bind(this),
+        {}
+      );
     }
     return obj;
   }
@@ -96,7 +114,7 @@ class Perpus {
       });
       const $ = cheerio.load(homeResp.data);
       const menu = $("ul.mobile-quick-menu li")
-        .map((i, el) => {
+        .map(function (i, el) {
           const a = $(el).find("a");
           return {
             href: a.attr("href") || "",
@@ -225,11 +243,13 @@ class Perpus {
       const data = resp.data || {};
       const $ = cheerio.load(data.html || "");
       const images = $(".images-carousel img")
-        .map((i, el) => ({
-          src: $(el).attr("src") || "",
-          alt: $(el).attr("alt") || "",
-          index: i,
-        }))
+        .map(function (i, el) {
+          return {
+            src: $(el).attr("src") || "",
+            alt: $(el).attr("alt") || "",
+            index: i,
+          };
+        })
         .get();
       let comments = [];
       const commentPanel = $('div[id^="comment-panel-"], .perpus-comment-panel');
@@ -356,7 +376,7 @@ class Perpus {
           },
         }
       );
-      const items = (resp.data?.data || resp.data?.items || []).map((item) => {
+      const items = (resp.data?.data || resp.data?.items || []).map(function (item) {
         if (!item.title) return item;
         const $ = cheerio.load(item.title);
         $(".title-cell").find("a").remove();

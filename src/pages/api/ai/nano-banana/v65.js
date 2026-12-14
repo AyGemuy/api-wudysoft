@@ -42,7 +42,12 @@ class NanoBanana {
   }
   setCookie(headers) {
     const sc = headers["set-cookie"];
-    if (sc) this.cookies = sc.map((c) => c.split(";")[0]).join("; ");
+    if (sc)
+      this.cookies = sc
+        .map(function (c) {
+          return c.split(";")[0];
+        })
+        .join("; ");
   }
   async clm() {
     try {
@@ -78,7 +83,9 @@ class NanoBanana {
       console.log(`[Log] Saldo: ${balance} credits.`);
       if (balance < 1) {
         await this.clm();
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       }
     } catch (e) {
       await this.clm();
@@ -171,7 +178,9 @@ class NanoBanana {
         if (status === "succeeded") return job;
         if (status === "failed") throw new Error("AI Server Fail");
         console.log(`[Info] Status: ${status || "queuing"}...`);
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       } catch (e) {
         throw e;
       }

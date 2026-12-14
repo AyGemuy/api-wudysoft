@@ -24,33 +24,41 @@ class GameSkinBo {
         "x-api-client": "gameskinbo-web",
       },
     });
-    this.client.interceptors.request.use((config) => {
-      try {
-        const cookieStr = Array.from(this.cookies.entries())
-          .map(([k, v]) => `${k}=${v}`)
-          .join("; ");
-        config.headers = config?.headers || {};
-        if (cookieStr) config.headers["cookie"] = cookieStr;
-      } catch (err) {
-        console.log("[Warn Req Interceptor]:", err?.message || err);
-      }
-      return config;
-    });
-    this.client.interceptors.response.use((res) => {
-      try {
-        const rawCookies = res?.headers?.["set-cookie"] || [];
-        rawCookies.forEach((c) => {
-          const [pair] = (c || "").split(";");
-          const [key, ...val] = (pair || "").split("=");
-          if (key?.trim() && val?.length) {
-            this.cookies.set(key.trim(), val.join("=").trim());
-          }
-        });
-      } catch (err) {
-        console.log("[Warn Res Interceptor]:", err?.message || err);
-      }
-      return res;
-    });
+    this.client.interceptors.request.use(
+      function (config) {
+        try {
+          const cookieStr = Array.from(this.cookies.entries())
+            .map(function ([k, v]) {
+              return `${k}=${v}`;
+            })
+            .join("; ");
+          config.headers = config?.headers || {};
+          if (cookieStr) config.headers["cookie"] = cookieStr;
+        } catch (err) {
+          console.log("[Warn Req Interceptor]:", err?.message || err);
+        }
+        return config;
+      }.bind(this)
+    );
+    this.client.interceptors.response.use(
+      function (res) {
+        try {
+          const rawCookies = res?.headers?.["set-cookie"] || [];
+          rawCookies.forEach(
+            function (c) {
+              const [pair] = (c || "").split(";");
+              const [key, ...val] = (pair || "").split("=");
+              if (key?.trim() && val?.length) {
+                this.cookies.set(key.trim(), val.join("=").trim());
+              }
+            }.bind(this)
+          );
+        } catch (err) {
+          console.log("[Warn Res Interceptor]:", err?.message || err);
+        }
+        return res;
+      }.bind(this)
+    );
   }
   _toSnake(str) {
     try {
@@ -82,7 +90,11 @@ class GameSkinBo {
   _fmt(data) {
     try {
       if (Array.isArray(data)) {
-        return data.map((item) => this._fmt(item));
+        return data.map(
+          function (item) {
+            return this._fmt(item);
+          }.bind(this)
+        );
       }
       if (data !== null && typeof data === "object") {
         const result = {};

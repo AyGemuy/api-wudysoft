@@ -1,6 +1,6 @@
 import * as cfg from "@/config/api";
 import axios from "axios";
-const runPlaywrightCode = async (code) => {
+async function runPlaywrightCode(code) {
   try {
     const response = await axios.post(
       `https://${cfg.DOMAIN_URL}/api/tools/playwright`,
@@ -20,8 +20,8 @@ const runPlaywrightCode = async (code) => {
   } catch (error) {
     throw error.response?.data || error.message;
   }
-};
-const bratMaker = async (text, { scale = 0.3, scaleX = 0.6, lqSize = 150, fullSize = 2048, preset = "brat" } = {}) => {
+}
+async function bratMaker(text, { scale = 0.3, scaleX = 0.6, lqSize = 150, fullSize = 2048, preset = "brat" } = {}) {
   const code = `
     const { chromium } = require('playwright');
   
@@ -63,7 +63,7 @@ const bratMaker = async (text, { scale = 0.3, scaleX = 0.6, lqSize = 150, fullSi
     console.error("Error in bratMaker:", error);
     throw error;
   }
-};
+}
 export default {
   name: "brat-v4",
   aliases: [],

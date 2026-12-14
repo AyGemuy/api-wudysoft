@@ -177,47 +177,55 @@ class MinitoolAI {
           referer: this.urls.chat.page,
         },
       });
-      return new Promise((resolve, reject) => {
-        let fullText = "";
-        let buffer = "";
-        response.data.on("data", (chunk) => {
-          buffer += chunk.toString();
-          const lines = buffer.split("\n");
-          buffer = lines.pop();
-          lines.forEach((line) => {
-            const trimmed = line.trim();
-            if (!trimmed || trimmed.startsWith("event:")) return;
-            if (trimmed.startsWith("data: ")) {
-              const jsonStr = trimmed.substring(6);
-              if (jsonStr === "[DONE]") return;
-              try {
-                const json = JSON.parse(jsonStr);
-                const delta =
-                  json.delta ||
-                  json.response?.output?.[0]?.content?.[0]?.text ||
-                  json.choices?.[0]?.delta?.content ||
-                  "";
-                if (delta) {
-                  process.stdout.write(delta);
-                  fullText += delta;
-                }
-              } catch (e) {}
-            }
+      return new Promise(
+        function (resolve, reject) {
+          let fullText = "";
+          let buffer = "";
+          response.data.on("data", function (chunk) {
+            buffer += chunk.toString();
+            const lines = buffer.split("\n");
+            buffer = lines.pop();
+            lines.forEach(function (line) {
+              const trimmed = line.trim();
+              if (!trimmed || trimmed.startsWith("event:")) return;
+              if (trimmed.startsWith("data: ")) {
+                const jsonStr = trimmed.substring(6);
+                if (jsonStr === "[DONE]") return;
+                try {
+                  const json = JSON.parse(jsonStr);
+                  const delta =
+                    json.delta ||
+                    json.response?.output?.[0]?.content?.[0]?.text ||
+                    json.choices?.[0]?.delta?.content ||
+                    "";
+                  if (delta) {
+                    process.stdout.write(delta);
+                    fullText += delta;
+                  }
+                } catch (e) {}
+              }
+            });
           });
-        });
-        response.data.on("end", () => {
-          console.log("\n");
-          this.log("Stream finished", "CHAT-DONE");
-          resolve({
-            result: fullText,
-            type: "text",
-          });
-        });
-        response.data.on("error", (err) => {
-          this.log(`Stream Error: ${err.message}`, "ERROR");
-          reject(err);
-        });
-      });
+          response.data.on(
+            "end",
+            function () {
+              console.log("\n");
+              this.log("Stream finished", "CHAT-DONE");
+              resolve({
+                result: fullText,
+                type: "text",
+              });
+            }.bind(this)
+          );
+          response.data.on(
+            "error",
+            function (err) {
+              this.log(`Stream Error: ${err.message}`, "ERROR");
+              reject(err);
+            }.bind(this)
+          );
+        }.bind(this)
+      );
     } catch (e) {
       throw e;
     }

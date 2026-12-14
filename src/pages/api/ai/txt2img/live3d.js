@@ -15,24 +15,28 @@ r/myG9S+9cR5huTuFQIDAQAB
 -----END PUBLIC KEY-----`;
 const THEME_VERSION = "83EmcUoQTUv50LhNx0VrdcK8rcGexcP35FcZDcpgWsAXEyO4xqL5shCY6sFIWB2Q";
 const FP_PREFIX = "aifaceswap";
-const genFp = () => crypto.randomBytes(16).toString("hex");
-const genAesSecret = () => {
+function genFp() {
+  return crypto.randomBytes(16).toString("hex");
+}
+function genAesSecret() {
   const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-  return Array.from(crypto.randomBytes(16), (b) => chars[b % chars.length]).join("");
-};
-const toAesBuf = (s, len = 16) => {
+  return Array.from(crypto.randomBytes(16), function (b) {
+    return chars[b % chars.length];
+  }).join("");
+}
+function toAesBuf(s, len = 16) {
   const b = Buffer.alloc(len, 0);
   Buffer.from(s, "utf8").copy(b, 0, 0, len);
   return b;
-};
-const aesCbcEncrypt = (plaintext, secret) => {
+}
+function aesCbcEncrypt(plaintext, secret) {
   const key = toAesBuf(secret, 16);
   const iv = toAesBuf(secret, 16);
   const cipher = crypto.createCipheriv("aes-128-cbc", key, iv);
   return Buffer.concat([cipher.update(plaintext, "utf8"), cipher.final()]).toString("base64");
-};
-const rsaEncrypt = (secret) =>
-  crypto
+}
+function rsaEncrypt(secret) {
+  return crypto
     .publicEncrypt(
       {
         key: RSA_PUBLIC_KEY,
@@ -41,7 +45,8 @@ const rsaEncrypt = (secret) =>
       Buffer.from(secret, "utf8")
     )
     .toString("base64");
-const makeSign = () => {
+}
+function makeSign() {
   const fp = genFp();
   const aesSecret = genAesSecret();
   const fp1 = aesCbcEncrypt(`${FP_PREFIX}:${fp}`, aesSecret);
@@ -51,13 +56,18 @@ const makeSign = () => {
     fp1: fp1,
     "x-guide": xGuide,
   };
-};
-const xCode = () => String(Date.now());
-const parseCookies = (arr = []) =>
-  arr
-    .map((c) => c.split(";")[0].trim())
+}
+function xCode() {
+  return String(Date.now());
+}
+function parseCookies(arr = []) {
+  return arr
+    .map(function (c) {
+      return c.split(";")[0].trim();
+    })
     .filter(Boolean)
     .join("; ");
+}
 const BASE_HEADERS = {
   "accept-language": "id-ID",
   "brand-key": BRAND_KEY,
@@ -93,7 +103,9 @@ class Live3D {
           "sec-fetch-site": "none",
         },
         maxRedirects: 5,
-        validateStatus: (s) => s < 500,
+        validateStatus(s) {
+          return s < 500;
+        },
       });
       this.cookie = parseCookies(res?.headers?.["set-cookie"] ?? []);
       console.log("[live3d] Cookies:", this.cookie?.slice(0, 80) || "(none)");
@@ -121,15 +133,17 @@ class Live3D {
         ...BASE_HEADERS,
       },
     });
-    this.http.interceptors.request.use((cfg) => {
-      Object.assign(cfg.headers, {
-        cookie: this.cookie || "",
-        "theme-version": this.themeVersion || "",
-        "x-code": xCode(),
-        ...makeSign(),
-      });
-      return cfg;
-    });
+    this.http.interceptors.request.use(
+      function (cfg) {
+        Object.assign(cfg.headers, {
+          cookie: this.cookie || "",
+          "theme-version": this.themeVersion || "",
+          "x-code": xCode(),
+          ...makeSign(),
+        });
+        return cfg;
+      }.bind(this)
+    );
   }
   async _ensureReady() {
     if (!this.ready) await this.init();
@@ -184,37 +198,42 @@ class Live3D {
   async poll({ task_id, fn_name, call_type = 3, maxTries = 60, interval = 3e3 } = {}) {
     console.log(`[live3d] Polling ${task_id} (max ${maxTries}x @ ${interval}ms)...`);
     let tries = 0;
-    return new Promise((resolve, reject) => {
-      const timer = setInterval(async () => {
-        tries++;
-        try {
-          const r = await this.checkStatus({
-            task_id: task_id,
-            fn_name: fn_name,
-            call_type: call_type,
-          });
-          console.log(`[live3d] Poll ${tries}/${maxTries} — status: ${r?.status}`);
-          if (r?.status === 2) {
-            clearInterval(timer);
-            const imgUrl = r?.result_image ? `${IMG_BASE}/${r.result_image}` : null;
-            console.log("[live3d] ✓ Done:", imgUrl);
-            resolve({
-              ...r,
-              imgUrl: imgUrl,
-            });
-          } else if (r?.status >= 3) {
-            clearInterval(timer);
-            reject(new Error(`Task failed — status ${r?.status}`));
-          } else if (tries >= maxTries) {
-            clearInterval(timer);
-            reject(new Error("Polling timeout"));
-          }
-        } catch (err) {
-          clearInterval(timer);
-          reject(err);
-        }
-      }, interval);
-    });
+    return new Promise(
+      function (resolve, reject) {
+        const timer = setInterval(
+          async function () {
+            tries++;
+            try {
+              const r = await this.checkStatus({
+                task_id: task_id,
+                fn_name: fn_name,
+                call_type: call_type,
+              });
+              console.log(`[live3d] Poll ${tries}/${maxTries} — status: ${r?.status}`);
+              if (r?.status === 2) {
+                clearInterval(timer);
+                const imgUrl = r?.result_image ? `${IMG_BASE}/${r.result_image}` : null;
+                console.log("[live3d] ✓ Done:", imgUrl);
+                resolve({
+                  ...r,
+                  imgUrl: imgUrl,
+                });
+              } else if (r?.status >= 3) {
+                clearInterval(timer);
+                reject(new Error(`Task failed — status ${r?.status}`));
+              } else if (tries >= maxTries) {
+                clearInterval(timer);
+                reject(new Error("Polling timeout"));
+              }
+            } catch (err) {
+              clearInterval(timer);
+              reject(err);
+            }
+          }.bind(this),
+          interval
+        );
+      }.bind(this)
+    );
   }
   async generate({
     prompt,

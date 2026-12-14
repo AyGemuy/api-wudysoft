@@ -42,7 +42,7 @@ class RemovePhotos {
   }
   formatter() {
     return {
-      stringify: (e) => {
+      stringify(e) {
         const t = {
           ct: e.ciphertext.toString(CryptoJS.enc.Base64),
         };
@@ -50,7 +50,7 @@ class RemovePhotos {
         e.salt && (t.s = e.salt.toString());
         return JSON.stringify(t);
       },
-      parse: (e) => {
+      parse(e) {
         const t = JSON.parse(e);
         const o = CryptoJS.lib.CipherParams.create({
           ciphertext: CryptoJS.enc.Base64.parse(t.ct),
@@ -89,7 +89,7 @@ class RemovePhotos {
       _data: encrypted,
     });
   }
-  async convertToBase64(url) {
+  async cvtToBase64(url) {
     try {
       const res = await axios.get(url, {
         responseType: "arraybuffer",
@@ -112,7 +112,7 @@ class RemovePhotos {
   async matting({ imageUrl, format = "url" }) {
     try {
       console.log(`⚙️ Starting matting process for: ${imageUrl}`);
-      const imageData = await this.convertToBase64(imageUrl);
+      const imageData = await this.cvtToBase64(imageUrl);
       if (!imageData) {
         throw new Error("Failed to convert image to base64.");
       }
@@ -165,7 +165,9 @@ class RemovePhotos {
         accept: "application/json, text/plain, */*",
       });
       try {
-        await new Promise((resolve) => setTimeout(resolve, interval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, interval);
+        });
         console.log(`📡 Polling attempt ${attempts}/${maxAttempts} for fileID: ${fileID}`);
         const res = await axios.post(`${this.baseUrl}/api/images/result`, payload, {
           headers: apiHeaders,

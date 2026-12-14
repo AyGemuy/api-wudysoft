@@ -7,7 +7,7 @@ class TrackingService {
       spx: "Shopee Express",
     };
   }
-  generateTrackingNumber(resi) {
+  genTrackingNum(resi) {
     const timestamp = Math.floor(Date.now() / 1e3);
     const secretBase64 = Buffer.from(this.secret).toString("base64");
     const hash = crypto
@@ -20,7 +20,7 @@ class TrackingService {
     return this.courierLists;
   }
   async check({ resi }) {
-    const trackingNumber = this.generateTrackingNumber(resi);
+    const trackingNumber = this.genTrackingNum(resi);
     try {
       const response = await axios.get(
         `https://spx.co.id/api/v2/fleet_order/tracking/search?sls_tracking_number=${trackingNumber}`,

@@ -162,7 +162,9 @@ class PixelbinClient {
       const pollPath = new URL(createData.urls.get).pathname;
       const startTime = Date.now();
       while (Date.now() - startTime < 6e4) {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         const pollAuthRes = this._auth("GET", pollPath, deviceId);
         if (!pollAuthRes.status) return pollAuthRes;
         const pollRes = await axios.get(`${this.host}${pollPath}`, {

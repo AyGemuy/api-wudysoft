@@ -67,7 +67,9 @@ class FishAudio {
       data: {
         deviceId,
       },
-      validateStatus: () => true,
+      validateStatus() {
+        return true;
+      },
     });
 
     if (res.status < 200 || res.status >= 300) {
@@ -103,7 +105,9 @@ class FishAudio {
     const res = await axios({
       method: "get",
       url: `${this.backendUrl}/voices`,
-      validateStatus: () => true,
+      validateStatus() {
+        return true;
+      },
     });
 
     if (res.status < 200 || res.status >= 300) {
@@ -131,13 +135,19 @@ class FishAudio {
 
     const voices = await this.fetch_all_voices();
 
-    const exactName = voices.find((v) => v.name && v.name.toLowerCase() === lower);
+    const exactName = voices.find(function (v) {
+      return v.name && v.name.toLowerCase() === lower;
+    });
     if (exactName) return exactName;
 
-    const exactId = voices.find((v) => v.id && v.id.toLowerCase() === lower);
+    const exactId = voices.find(function (v) {
+      return v.id && v.id.toLowerCase() === lower;
+    });
     if (exactId) return exactId;
 
-    const partial = voices.find((v) => v.name && v.name.toLowerCase().includes(lower));
+    const partial = voices.find(function (v) {
+      return v.name && v.name.toLowerCase().includes(lower);
+    });
     if (partial) return partial;
 
     throw new Error(`Voice '${clean}' tidak ditemukan. Gunakan action 'search_voice' untuk mencari suara.`);
@@ -157,7 +167,9 @@ class FishAudio {
         "Content-Type": "audio/mpeg",
       },
       data: buffer,
-      validateStatus: () => true,
+      validateStatus() {
+        return true;
+      },
     });
 
     if (res.status < 200 || res.status >= 300) {
@@ -203,7 +215,9 @@ class FishAudio {
       const b64 = this.b64e(c);
       const categoryInput = String(cat || category || "all").trim();
       const catLower = categoryInput.toLowerCase();
-      const matchedCat = this.knownCategories.find((item) => item.toLowerCase() === catLower);
+      const matchedCat = this.knownCategories.find(function (item) {
+        return item.toLowerCase() === catLower;
+      });
 
       if (!matchedCat) {
         return {
@@ -223,9 +237,13 @@ class FishAudio {
       if (matchedCat === "all") {
         results = voices;
       } else if (matchedCat === "trending") {
-        results = [...voices].sort((a, b) => (b.usageCount || 0) - (a.usageCount || 0));
+        results = [...voices].sort(function (a, b) {
+          return (b.usageCount || 0) - (a.usageCount || 0);
+        });
       } else {
-        results = voices.filter((v) => v.category && v.category.toLowerCase() === catLower);
+        results = voices.filter(function (v) {
+          return v.category && v.category.toLowerCase() === catLower;
+        });
       }
 
       return {
@@ -233,14 +251,16 @@ class FishAudio {
         result: {
           category: matchedCat,
           total: results.length,
-          voices: results.map((v) => ({
-            id: v.id,
-            name: v.name,
-            category: v.category || "Custom",
-            language: v.language || "en",
-            usageCount: v.usageCount || 0,
-            sample: v.sampleUrl || null,
-          })),
+          voices: results.map(function (v) {
+            return {
+              id: v.id,
+              name: v.name,
+              category: v.category || "Custom",
+              language: v.language || "en",
+              usageCount: v.usageCount || 0,
+              sample: v.sampleUrl || null,
+            };
+          }),
         },
         state: b64,
         State: b64,
@@ -280,27 +300,33 @@ class FishAudio {
       const lower = cleanQuery.toLowerCase();
       const voices = await this.fetch_all_voices(refresh === true || refresh === "true");
 
-      const filtered = voices.filter(
-        (v) =>
+      const filtered = voices.filter(function (v) {
+        return (
           (v.name && v.name.toLowerCase().includes(lower)) ||
           (v.category && v.category.toLowerCase().includes(lower)) ||
           (v.language && v.language.toLowerCase().includes(lower)) ||
-          (Array.isArray(v.tags) && v.tags.some((t) => String(t).toLowerCase().includes(lower))) ||
+          (Array.isArray(v.tags) &&
+            v.tags.some(function (t) {
+              return String(t).toLowerCase().includes(lower);
+            })) ||
           (v.description && v.description.toLowerCase().includes(lower))
-      );
+        );
+      });
 
       return {
         status: true,
         result: {
           query: cleanQuery,
           total: filtered.length,
-          voices: filtered.map((v) => ({
-            id: v.id,
-            name: v.name,
-            category: v.category || "Custom",
-            language: v.language || "en",
-            sample: v.sampleUrl || null,
-          })),
+          voices: filtered.map(function (v) {
+            return {
+              id: v.id,
+              name: v.name,
+              category: v.category || "Custom",
+              language: v.language || "en",
+              sample: v.sampleUrl || null,
+            };
+          }),
         },
         state: b64,
         State: b64,
@@ -348,7 +374,9 @@ class FishAudio {
         data: {
           id: resolved.id,
         },
-        validateStatus: () => true,
+        validateStatus() {
+          return true;
+        },
       });
 
       if (res.status < 200 || res.status >= 300) {
@@ -420,7 +448,7 @@ class FishAudio {
       const matchedVoice = await this.resolve_voice(String(voiceInput));
       const voiceId = matchedVoice.id;
 
-      const sendGenerate = async (devId) => {
+      const sendGenerate = async function (devId) {
         console.log(`[TTS] Generate speech (voice=${voiceId}, speed=${finalSpeed}, temp=${finalTemp})...`);
         return await axios({
           method: "post",
@@ -436,9 +464,11 @@ class FishAudio {
             temperature: finalTemp,
           },
           responseType: "arraybuffer",
-          validateStatus: () => true,
+          validateStatus() {
+            return true;
+          },
         });
-      };
+      }.bind(this);
 
       let res = await sendGenerate(c.device_id);
 

@@ -8,21 +8,21 @@ class Gemini {
       },
     });
     this.instance.interceptors.request.use(
-      (config) => {
+      function (config) {
         console.log(`[Request] ${config.method?.toUpperCase()} ${config.url}`);
         return config;
       },
-      (error) => {
+      function (error) {
         console.error("[Request Error]", error);
         return Promise.reject(error);
       }
     );
     this.instance.interceptors.response.use(
-      (response) => {
+      function (response) {
         console.log("[Response]", response.status);
         return response;
       },
-      (error) => {
+      function (error) {
         console.error("[Response Error]", error.message);
         return Promise.reject(error);
       }

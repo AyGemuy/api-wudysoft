@@ -13,7 +13,9 @@ class TempMailSo {
   }
   parse(headers) {
     const cookies = headers?.["set-cookie"] || [];
-    const target = cookies.find((c) => c.includes("tm_session"));
+    const target = cookies.find(function (c) {
+      return c.includes("tm_session");
+    });
     return target ? target.split(";")[0].split("=")[1] : null;
   }
   head(cookie = null) {

@@ -162,7 +162,9 @@ class VidflyAPI {
     };
     const res = await this.req("get", url, null, headers);
     const cookies = await this.jar.getCookies(this.authBase);
-    let nextSourceStateCookie = cookies.find((c) => c.key === "next_source_state");
+    let nextSourceStateCookie = cookies.find(function (c) {
+      return c.key === "next_source_state";
+    });
     if (nextSourceStateCookie) {
       try {
         const decodedValueOnce = decodeURIComponent(nextSourceStateCookie.value);
@@ -221,7 +223,9 @@ class VidflyAPI {
       let retryCount = 0;
       while (!otp && retryCount < maxRetries) {
         console.log(`Percobaan ${retryCount + 1}/${maxRetries} untuk mengambil OTP...`);
-        await new Promise((resolve) => setTimeout(resolve, pollTime));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, pollTime);
+        });
         otp = await this.getOtp(tempEmail);
         retryCount++;
       }

@@ -109,7 +109,9 @@ class StableHorde {
           this.pending_text_generation_ids.shift();
           return status;
         }
-        await new Promise((resolve) => setTimeout(resolve, 1e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 1e3);
+        });
       }
       return await this.status(id);
     } catch (error) {
@@ -157,7 +159,9 @@ class StableHorde {
           this.pending_image_generation_ids.shift();
           return await this.status(id);
         }
-        await new Promise((resolve) => setTimeout(resolve, 5e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 5e3);
+        });
       }
       return await this.status(id);
     } catch (error) {

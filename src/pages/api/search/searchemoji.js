@@ -54,25 +54,33 @@ class SearchEmoji {
     return isHex
       ? clean.toUpperCase()
       : [...clean]
-          .map((char) => char.codePointAt(0)?.toString(16)?.toUpperCase() || "")
+          .map(function (char) {
+            return char.codePointAt(0)?.toString(16)?.toUpperCase() || "";
+          })
           .filter(Boolean)
           .join("-");
   }
   gen(code, emojiName = "") {
     console.log("[SearchEmoji] Menghasilkan URL vendor secara manual via imgPath...");
     const hex = (code || "").toLowerCase();
-    return this.platformList.map((item) => ({
-      vendor: item.name,
-      imgPath: item.imgPath,
-      url: `${this.imgHost}/emoji-images/${item.imgPath}/${hex}.webp`,
-      alt: emojiName ? `${emojiName} for ${item.name} platform` : `${item.name} emoji`,
-    }));
+    return this.platformList.map(
+      function (item) {
+        return {
+          vendor: item.name,
+          imgPath: item.imgPath,
+          url: `${this.imgHost}/emoji-images/${item.imgPath}/${hex}.webp`,
+          alt: emojiName ? `${emojiName} for ${item.name} platform` : `${item.name} emoji`,
+        };
+      }.bind(this)
+    );
   }
   nxt($, html) {
     try {
       const ld = $("script#schema-org-graph")?.text() || "";
       const ldJson = ld ? JSON.parse(ld) : null;
-      const art = ldJson?.["@graph"]?.find((i) => i?.["@type"] === "VisualArtwork");
+      const art = ldJson?.["@graph"]?.find(function (i) {
+        return i?.["@type"] === "VisualArtwork";
+      });
       const raw = $("script#__NUXT_DATA__")?.text() || "";
       const nuxtJson = raw ? JSON.parse(raw) : null;
       return {
@@ -97,7 +105,7 @@ class SearchEmoji {
     let code = "";
     let groupFull = "";
     const keywords = [];
-    $(".flex.justify-between").each((_, el) => {
+    $(".flex.justify-between").each(function (_, el) {
       const label = $(el).find("span").first().text().trim().toLowerCase();
       const valSpan = $(el).find("span").last();
       if (label.includes("unicode name")) {
@@ -105,7 +113,7 @@ class SearchEmoji {
       } else if (label.includes("search keyword")) {
         $(el)
           .find("span.card")
-          .each((_, kw) => {
+          .each(function (_, kw) {
             const txt = $(kw).text().trim();
             txt ? keywords.push(txt) : null;
           });
@@ -118,25 +126,33 @@ class SearchEmoji {
       }
     });
     let vendors = [];
-    $('img[src*="emoji-images/"]').each((_, img) => {
-      const src = $(img).attr("src") || "";
-      const alt = $(img).attr("alt") || "";
-      const match = src.match(/emoji-images\/([^/]+)\//);
-      const slug = match?.[1] || "";
-      const item = this.platformList.find((p) => p.imgPath === slug);
-      if (slug) {
-        vendors.push({
-          vendor: item?.name || slug.charAt(0).toUpperCase() + slug.slice(1),
-          imgPath: slug,
-          url: src.startsWith("http") ? src : `https:${src}`,
-          alt: alt || `${unicodeName || name} for ${item?.name || slug} platform`,
+    $('img[src*="emoji-images/"]').each(
+      function (_, img) {
+        const src = $(img).attr("src") || "";
+        const alt = $(img).attr("alt") || "";
+        const match = src.match(/emoji-images\/([^/]+)\//);
+        const slug = match?.[1] || "";
+        const item = this.platformList.find(function (p) {
+          return p.imgPath === slug;
         });
-      }
-    });
+        if (slug) {
+          vendors.push({
+            vendor: item?.name || slug.charAt(0).toUpperCase() + slug.slice(1),
+            imgPath: slug,
+            url: src.startsWith("http") ? src : `https:${src}`,
+            alt: alt || `${unicodeName || name} for ${item?.name || slug} platform`,
+          });
+        }
+      }.bind(this)
+    );
     if (!vendors.length || vendors.length < this.platformList.length) {
       vendors = this.gen(hexCode, unicodeName || name);
     }
-    const [category, subcategory] = groupFull ? groupFull.split(">").map((s) => s.trim()) : ["", ""];
+    const [category, subcategory] = groupFull
+      ? groupFull.split(">").map(function (s) {
+          return s.trim();
+        })
+      : ["", ""];
     return {
       character: character,
       name: name,

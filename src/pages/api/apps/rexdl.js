@@ -9,13 +9,15 @@ async function searchRexdl(query) {
     const html = await response.text();
     const $ = cheerio.load(html);
     const articles = [];
-    $("article").each((index, element) => {
+    $("article").each(function (index, element) {
       const $article = $(element);
       const articleData = {
         thumbnail: $article.find(".post-thumbnail img").attr("data-src"),
         categories: $article
           .find(".post-category a")
-          .map((index, el) => $(el).text())
+          .map(function (index, el) {
+            return $(el).text();
+          })
           .get(),
         date: $article.find(".post-date time").attr("datetime"),
         author: $article.find(".post-byline .author a").text(),
@@ -57,9 +59,13 @@ async function getRexdl(url) {
     const dlboxdown = $down("#dlbox");
     const apkUrls = dlboxdown
       .find("a")
-      .map((index, element) => $down(element).attr("href"))
+      .map(function (index, element) {
+        return $down(element).attr("href");
+      })
       .get()
-      .filter((url) => url.endsWith(".apk"));
+      .filter(function (url) {
+        return url.endsWith(".apk");
+      });
     return {
       info: info,
       download: {

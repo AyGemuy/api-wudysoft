@@ -60,23 +60,25 @@ class GradioAPI {
     };
   }
   async pollQueue(sessionHash) {
-    return new Promise((resolve, reject) => {
-      const eventSource = new EventSource(`${this.baseURL}/queue/data?session_hash=${sessionHash}`);
-      eventSource.onmessage = (event) => {
-        const data = JSON.parse(event.data);
-        if (data.msg === "process_completed") {
-          resolve(data.output.data);
+    return new Promise(
+      function (resolve, reject) {
+        const eventSource = new EventSource(`${this.baseURL}/queue/data?session_hash=${sessionHash}`);
+        eventSource.onmessage = function (event) {
+          const data = JSON.parse(event.data);
+          if (data.msg === "process_completed") {
+            resolve(data.output.data);
+            eventSource.close();
+          } else if (data.msg === "close_stream") {
+            resolve(null);
+            eventSource.close();
+          }
+        };
+        eventSource.onerror = function (err) {
+          reject(err);
           eventSource.close();
-        } else if (data.msg === "close_stream") {
-          resolve(null);
-          eventSource.close();
-        }
-      };
-      eventSource.onerror = (err) => {
-        reject(err);
-        eventSource.close();
-      };
-    });
+        };
+      }.bind(this)
+    );
   }
   async process(prompt, params) {
     const { sessionHash } = await this.predict(prompt);

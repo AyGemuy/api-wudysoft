@@ -37,7 +37,7 @@ class TeletegScraper {
       const results = $("table.table-sm tbody tr:has(th[scope='row'])")
         .slice(0, limit)
         .get()
-        .map((el, index) => {
+        .map(function (el, index) {
           const $row = $(el);
           const columns = $row.find("td");
           const link = columns.eq(0).find("a").attr("href") || "";

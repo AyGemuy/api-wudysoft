@@ -10,7 +10,9 @@ class MediaFireScraper {
     console.log("📡 Fetch:", url.slice(-40));
     try {
       const { data } = await axios.get(`${this.proxy}${encodeURIComponent(url)}`, {
-        validateStatus: (status) => status >= 200 && status < 500,
+        validateStatus(status) {
+          return status >= 200 && status < 500;
+        },
       });
       return cheerio.load(data);
     } catch (e) {
@@ -82,22 +84,30 @@ class MediaFireScraper {
       const filename = $("td h1").eq(0).text().trim() || "Unknown";
       const fullFn =
         $("td b")
-          .filter((i, el) => $(el).text().includes("."))
+          .filter(function (i, el) {
+            return $(el).text().includes(".");
+          })
           .eq(0)
           .text()
           .trim() || "Unknown";
       const size =
         $("td")
-          .filter((i, el) => $(el).text().match(/[KM]B/))
+          .filter(function (i, el) {
+            return $(el).text().match(/[KM]B/);
+          })
           .eq(0)
           .text()
           .trim() || "Unknown";
       const srcRow = $("td")
-        .filter((i, el) => $(el).text().trim() === "Link source:")
+        .filter(function (i, el) {
+          return $(el).text().trim() === "Link source:";
+        })
         .eq(0);
       const source = srcRow?.next("td")?.text().trim() || "";
       const titleRow = $("td")
-        .filter((i, el) => $(el).text().trim() === "Source title:")
+        .filter(function (i, el) {
+          return $(el).text().trim() === "Source title:";
+        })
         .eq(0);
       const sourceTitle = titleRow?.next("td")?.text().trim() || "";
       let dlUrl = "";

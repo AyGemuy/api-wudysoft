@@ -25,14 +25,16 @@ class NanoBananaAI {
       },
     });
     this.cookies = {};
-    this.updateCookieHeader();
+    this.updateCkHdr();
   }
   log(message) {
     this.enableLogging ? console.log(`[NanoBananaAI LOG] ${message}`) : null;
   }
-  updateCookieHeader() {
+  updateCkHdr() {
     const cookieString = Object.entries(this.cookies)
-      .map(([key, value]) => `${key}=${value}`)
+      .map(function ([key, value]) {
+        return `${key}=${value}`;
+      })
       .join("; ");
     this.api.defaults.headers.common["cookie"] = cookieString;
   }

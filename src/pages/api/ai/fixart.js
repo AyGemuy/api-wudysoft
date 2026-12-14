@@ -32,26 +32,28 @@ class FixArtAI {
           "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
       },
     });
-    this.req.interceptors.request.use(async (c) => {
-      if (!this.vToken && !c.url?.includes("/v2/user/register")) {
-        await this.reg();
-      }
-      c.headers.gaclientid = this.gaId;
-      c.headers.vtoken = this.vToken || "";
-      c.headers.token = this.token || "";
-      c.headers["browser-info"] = encodeURIComponent(
-        JSON.stringify({
-          language: "id-ID",
-          languages: ["id-ID"],
-          timeZone: "Asia/Makassar",
-          timezoneOffset: -480,
-          userAgent:
-            "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
-          timeString: new Date().toString(),
-        })
-      );
-      return c;
-    });
+    this.req.interceptors.request.use(
+      async function (c) {
+        if (!this.vToken && !c.url?.includes("/v2/user/register")) {
+          await this.reg();
+        }
+        c.headers.gaclientid = this.gaId;
+        c.headers.vtoken = this.vToken || "";
+        c.headers.token = this.token || "";
+        c.headers["browser-info"] = encodeURIComponent(
+          JSON.stringify({
+            language: "id-ID",
+            languages: ["id-ID"],
+            timeZone: "Asia/Makassar",
+            timezoneOffset: -480,
+            userAgent:
+              "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
+            timeString: new Date().toString(),
+          })
+        );
+        return c;
+      }.bind(this)
+    );
   }
   enc(url, data) {
     try {
@@ -176,7 +178,9 @@ class FixArtAI {
     console.log(`[FixArt] Polling task: ${jobId}`);
     for (let i = 0; i < maxTries; i++) {
       try {
-        await new Promise((r) => setTimeout(r, interval));
+        await new Promise(function (r) {
+          return setTimeout(r, interval);
+        });
         const res = await this.req.get("/tools/job/records", {
           params: {
             job_ids: jobId,
@@ -238,19 +242,25 @@ class FixArtAI {
       }
       let targetModel = null;
       if (model) {
-        targetModel = availableModels.find(
-          (m) =>
+        targetModel = availableModels.find(function (m) {
+          return (
             m.name?.toLowerCase() === model?.toLowerCase() ||
             m.key?.toLowerCase() === model?.toLowerCase() ||
             m.extra_params?.model?.toLowerCase() === model?.toLowerCase()
-        );
+          );
+        });
         if (!targetModel) {
-          const list = availableModels.map((m) => ({
-            name: m.name,
-            key: m.key,
-            cost: m.cost,
-            ratios: m.options?.aspectRatio?.items?.map((r) => r.title) || [],
-          }));
+          const list = availableModels.map(function (m) {
+            return {
+              name: m.name,
+              key: m.key,
+              cost: m.cost,
+              ratios:
+                m.options?.aspectRatio?.items?.map(function (r) {
+                  return r.title;
+                }) || [],
+            };
+          });
           return {
             status: "error",
             result: {
@@ -263,20 +273,28 @@ class FixArtAI {
       } else {
         targetModel =
           mode === "t2i"
-            ? availableModels.find((m) => m.name === "Fixart Spicy") || availableModels[0]
-            : availableModels.find((m) => m.name === "Qwen-Image-Edit Plus") || availableModels[0];
+            ? availableModels.find(function (m) {
+                return m.name === "Fixart Spicy";
+              }) || availableModels[0]
+            : availableModels.find(function (m) {
+                return m.name === "Qwen-Image-Edit Plus";
+              }) || availableModels[0];
       }
       console.log(`[FixArt] Selected Model: "${targetModel.name}"`);
       let chosenRatio = ratio || "1:1";
       if (mode === "t2i" && targetModel.options?.aspectRatio?.items?.length) {
         const ratios = targetModel.options.aspectRatio.items;
-        const matched = ratios.find((r) => r.title === ratio || r.value === ratio);
+        const matched = ratios.find(function (r) {
+          return r.title === ratio || r.value === ratio;
+        });
         if (ratio && !matched) {
           return {
             status: "error",
             result: {
               message: `Ratio '${ratio}' is invalid for model '${targetModel.name}'. Available ratios:`,
-              available_ratios: ratios.map((r) => r.title),
+              available_ratios: ratios.map(function (r) {
+                return r.title;
+              }),
             },
             state: this.encState(),
           };

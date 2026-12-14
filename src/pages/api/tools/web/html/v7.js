@@ -34,12 +34,12 @@ class AlleasySeo {
         headers: this.headers,
         responseType: "text",
       });
-      return this.extractSourceCode(response.data);
+      return this.extractSrcCode(response.data);
     } catch (error) {
       return error.response?.data || error.message;
     }
   }
-  extractSourceCode(html) {
+  extractSrcCode(html) {
     const $ = cheerio.load(html);
     const code = $("textarea#textArea").text();
     return code ? code.trim() : html;

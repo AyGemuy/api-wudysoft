@@ -19,7 +19,9 @@ export default {
           error: "No image URLs provided",
         });
       }
-      urls = url.split(",").map((url) => url.trim());
+      urls = url.split(",").map(function (url) {
+        return url.trim();
+      });
     } else if (req.method === "POST") {
       urls = Array.isArray(req.body?.url) ? req.body.url : [req.body?.url];
     }

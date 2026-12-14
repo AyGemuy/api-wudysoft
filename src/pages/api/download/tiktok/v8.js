@@ -38,29 +38,31 @@ class TikVid {
     }
   }
   job(jobId) {
-    return new Promise((resolve, reject) => {
-      const ws = new WebSocket(`wss://s2.tik-cdn.com/sub/${jobId}?fname=TikVid.io`, {
-        headers: {
-          Origin: "https://tikvid.io",
-          "User-Agent": this.headers["user-agent"],
-        },
-      });
-      ws.on("message", (data) => {
-        const message = JSON.parse(data);
-        if (message.action === "success") {
+    return new Promise(
+      function (resolve, reject) {
+        const ws = new WebSocket(`wss://s2.tik-cdn.com/sub/${jobId}?fname=TikVid.io`, {
+          headers: {
+            Origin: "https://tikvid.io",
+            "User-Agent": this.headers["user-agent"],
+          },
+        });
+        ws.on("message", function (data) {
+          const message = JSON.parse(data);
+          if (message.action === "success") {
+            ws.close();
+            resolve(message);
+          }
+        });
+        ws.on("error", function (error) {
+          console.error(error);
+          reject(error);
+        });
+        setTimeout(function () {
           ws.close();
-          resolve(message);
-        }
-      });
-      ws.on("error", (error) => {
-        console.error(error);
-        reject(error);
-      });
-      setTimeout(() => {
-        ws.close();
-        reject(new Error("Proses konversi gambar slide gagal, coba lagi nanti."));
-      }, 12e4);
-    });
+          reject(new Error("Proses konversi gambar slide gagal, coba lagi nanti."));
+        }, 12e4);
+      }.bind(this)
+    );
   }
   async download(url) {
     if (!this.regex.test(url))
@@ -88,7 +90,7 @@ class TikVid {
           audio: null,
         },
       };
-      $(".dl-action a").each((_, el) => {
+      $(".dl-action a").each(function (_, el) {
         const $el = $(el);
         const href = $el.attr("href");
         const text = $el.text().trim().toLowerCase();
@@ -112,7 +114,7 @@ class TikVid {
           token: token,
           convertUrl: convertUrl,
         };
-      $(".photo-list .download-items").each((_, item) => {
+      $(".photo-list .download-items").each(function (_, item) {
         const $item = $(item);
         result.downloads.images.push({
           thumbnail: $item.find("img").attr("src"),

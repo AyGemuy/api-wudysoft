@@ -31,7 +31,7 @@ class VoiceAIService {
           Authorization: `Bearer ${auth}`,
         },
       });
-      const voices = (res.data.voices || []).map((v) => {
+      const voices = (res.data.voices || []).map(function (v) {
         const parts = v.id.split("/");
         const rawId = parts.slice(-3, -1).join("/");
         return {

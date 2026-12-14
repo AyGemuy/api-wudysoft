@@ -75,7 +75,7 @@ class SavetikAPI {
       const videoTitle = $("div.video-data h3").text().trim();
       const thumbnailUrl = $("div.thumbnail img").attr("src");
       const downloadLinks = $("div.dl-action a")
-        .map((index, element) => {
+        .map(function (index, element) {
           const link = $(element).attr("href");
           const text = $(element).text().trim();
           return {

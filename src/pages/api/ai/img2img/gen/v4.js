@@ -18,7 +18,7 @@ class NanoBananaAI {
     }
     let lastError;
     const urlsToProcess = Array.isArray(imageUrl) ? imageUrl : [imageUrl];
-    const processedImageUrls = urlsToProcess.map((img, index) => {
+    const processedImageUrls = urlsToProcess.map(function (img, index) {
       if (typeof img === "string") return img;
       if (Buffer.isBuffer(img)) return `data:image/jpeg;base64,${img.toString("base64")}`;
       throw new Error(`Format imageUrl #${index + 1} tidak didukung.`);
@@ -68,7 +68,9 @@ class NanoBananaAI {
             break;
           }
           if (status === "FAILED") throw new Error("Proses di server Fal.ai gagal.");
-          await new Promise((resolve) => setTimeout(resolve, 3e3));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, 3e3);
+          });
         }
         if (finalData) {
           this.log("Berhasil mendapatkan hasil.");

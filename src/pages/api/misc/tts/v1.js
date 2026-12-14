@@ -64,7 +64,9 @@ class FakeYouAPI {
         if (Date.now() - start > maxWait) {
           throw new Error("Polling timed out");
         }
-        await new Promise((r) => setTimeout(r, interval));
+        await new Promise(function (r) {
+          return setTimeout(r, interval);
+        });
       }
     } catch (error) {
       console.error("createAndPoll error:", error?.response?.data || error.message);

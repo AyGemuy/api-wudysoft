@@ -167,14 +167,14 @@ class ScanSolve {
           if (typeof userContent === "string" && prompt) {
             explainUserContent = `This is the question: ${prompt}`;
           } else if (Array.isArray(userContent)) {
-            explainUserContent = userContent.map((item) =>
-              item.type === "text"
+            explainUserContent = userContent.map(function (item) {
+              return item.type === "text"
                 ? {
                     type: "text",
                     text: `This is the question: ${item.text}`,
                   }
-                : item
-            );
+                : item;
+            });
           }
           payload = {
             model: model || "gpt-4o-mini",

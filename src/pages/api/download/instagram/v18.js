@@ -18,7 +18,9 @@ class KolIdDownloader {
       const $ = cheerio.load(data);
       const token = $('input[name="_token"]').attr("value");
       const xsrfToken = headers["set-cookie"]
-        ?.find((cookie) => cookie.includes("XSRF-TOKEN"))
+        ?.find(function (cookie) {
+          return cookie.includes("XSRF-TOKEN");
+        })
         ?.split(";")[0]
         .split("=")[1];
       return {
@@ -57,9 +59,11 @@ class KolIdDownloader {
       const $ = cheerio.load(response.data.html);
       return {
         media: $(".btn-instagram.btn-primary")
-          .map((_, el) => ({
-            url: $(el).attr("href"),
-          }))
+          .map(function (_, el) {
+            return {
+              url: $(el).attr("href"),
+            };
+          })
           .get(),
         title: $("#title-content-here h2").text().trim() || "",
         time: $(".time-details span").text().trim() || "",

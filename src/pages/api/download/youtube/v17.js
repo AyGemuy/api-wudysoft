@@ -82,7 +82,9 @@ class APIDL {
         dlink = status.data.download;
         break;
       }
-      await new Promise((resolve) => setTimeout(resolve, 2e3));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, 2e3);
+      });
       retries++;
     }
     if (!dlink) throw new Error("Gagal mendapatkan link download.");

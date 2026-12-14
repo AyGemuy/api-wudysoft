@@ -6,7 +6,7 @@ async function searchGetmodsapk(query) {
     const html = await response.text();
     const $ = cheerio.load(html);
     const data = [];
-    $(".post-item").each((index, element) => {
+    $(".post-item").each(function (index, element) {
       const post = {
         title: $(element).find(".post-content h3 a").text().trim().replace(/\s+/g, " "),
         url: $(element).find(".post-content h3 a").attr("href"),
@@ -49,7 +49,7 @@ async function getLinkList(url) {
     const html = await response.text();
     const $ = cheerio.load(html);
     const downloadItems = [];
-    $("li.mb-2").each((index, element) => {
+    $("li.mb-2").each(function (index, element) {
       const spanElement = $(element).find("span.closed");
       const downloadLinkElement = $(element).find("div a");
       const downloadSizeMatch = downloadLinkElement.text().match(/APK (\d+.\d+) MB/);

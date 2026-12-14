@@ -13,7 +13,9 @@ class MediaExtractor {
     try {
       const response = await axios.get(url, {
         maxRedirects: 0,
-        validateStatus: (status) => status >= 200 && status < 400,
+        validateStatus(status) {
+          return status >= 200 && status < 400;
+        },
       });
       return response.headers.location || url;
     } catch (error) {
@@ -40,10 +42,12 @@ class MediaExtractor {
   extract(html) {
     const $ = cheerio.load(html);
     return $("video[src^='https'], img[src^='https']")
-      .map((_, el) => ({
-        type: $(el).is("video") ? "video" : "image",
-        url: $(el).attr("src"),
-      }))
+      .map(function (_, el) {
+        return {
+          type: $(el).is("video") ? "video" : "image",
+          url: $(el).attr("src"),
+        };
+      })
       .get();
   }
 }

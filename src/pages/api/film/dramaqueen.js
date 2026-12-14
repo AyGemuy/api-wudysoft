@@ -18,7 +18,9 @@ class DramaQueenApi {
         "X-API-KEY": CONFIG.API_KEY,
         "Content-Type": "application/json",
       },
-      validateStatus: (status) => status < 500,
+      validateStatus(status) {
+        return status < 500;
+      },
     });
   }
   async _req(method, path, urlType = "PRIMARY", params = null) {

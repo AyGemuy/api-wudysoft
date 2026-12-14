@@ -72,7 +72,7 @@ class SnapInstaVin {
     const $ = cheerio.load(html);
     const results = [];
     let authorInfo = null;
-    $(".download-item").each((i, el) => {
+    $(".download-item").each(function (i, el) {
       const $el = $(el);
       const $mediaBox = $el.find(".media-box");
       const thumbnail = $mediaBox.find("img").attr("src");

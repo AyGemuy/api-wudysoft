@@ -9,7 +9,7 @@ class Img2Go {
     try {
       return (
         crypto.randomUUID?.() ||
-        "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+        "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
           const r = (Math.random() * 16) | 0;
           return (c === "x" ? r : (r & 3) | 8).toString(16);
         })
@@ -34,7 +34,9 @@ class Img2Go {
     }
   }
   _slp(ms = 1e3) {
-    return new Promise((res) => setTimeout(res, ms));
+    return new Promise(function (res) {
+      return setTimeout(res, ms);
+    });
   }
   _ext(name = "") {
     try {
@@ -78,7 +80,9 @@ class Img2Go {
           .get(input, {
             responseType: "arraybuffer",
           })
-          .catch(() => null);
+          .catch(function () {
+            return null;
+          });
         if (!res?.data) return null;
         const mime = res.headers?.["content-type"]?.split(";")[0] || "image/jpeg";
         const ext = mime.split("/")[1] || "jpg";
@@ -132,8 +136,12 @@ class Img2Go {
         },
       });
       instance.interceptors.response.use(
-        (res) => res,
-        (err) => Promise.reject(err?.response?.data || err)
+        function (res) {
+          return res;
+        },
+        function (err) {
+          return Promise.reject(err?.response?.data || err);
+        }
       );
       return {
         client: instance,
@@ -155,8 +163,12 @@ class Img2Go {
   async _initSess(cli, sess = {}) {
     try {
       console.log("[Img2Go] [Auth] Initializing guest session & credit bank...");
-      await cli.get("/user/credit-bank").catch(() => null);
-      const userRes = await cli.get("/user").catch(() => null);
+      await cli.get("/user/credit-bank").catch(function () {
+        return null;
+      });
+      const userRes = await cli.get("/user").catch(function () {
+        return null;
+      });
       const downloadPwd = userRes?.data?.download_password || sess?.qgid;
       if (downloadPwd) {
         sess.pwd = downloadPwd;
@@ -184,7 +196,9 @@ class Img2Go {
     try {
       console.log(`[Img2Go] [JobService] Resolving server node for SAT ID: ${satId}...`);
       for (let i = 0; i < maxAttempts; i++) {
-        const res = await cli.get(`/jobs/${satId}?async=true`).catch(() => null);
+        const res = await cli.get(`/jobs/${satId}?async=true`).catch(function () {
+          return null;
+        });
         const job = res?.data;
         if (job && job.status?.code !== "init" && job.server && job.token && job.id) {
           return {
@@ -301,7 +315,10 @@ class Img2Go {
       if (!job) return null;
       const list = job.output || [];
       if (Array.isArray(list) && list.length > 0) {
-        const item = list.find((o) => o?.status === "enabled") || list[0];
+        const item =
+          list.find(function (o) {
+            return o?.status === "enabled";
+          }) || list[0];
         if (item?.uri) return item.uri;
         if (item?.download_uri) return item.download_uri;
         if (job.server && item?.id && item?.filename) {
@@ -347,7 +364,9 @@ class Img2Go {
       );
       for (let att = 1; att <= maxAttempts; att++) {
         await this._slp(intervalMs);
-        const res = await cli.get(`/jobs/${jobId}`).catch(() => null);
+        const res = await cli.get(`/jobs/${jobId}`).catch(function () {
+          return null;
+        });
         const job = res?.data;
         if (!job) continue;
         const code = job?.status?.code;
@@ -365,7 +384,11 @@ class Img2Go {
           console.log("[Img2Go] [JobService] Job marked completed, syncing output CDN...");
           for (let r = 1; r <= 5; r++) {
             await this._slp(1e3);
-            const rJob = (await cli.get(`/jobs/${jobId}`).catch(() => null))?.data;
+            const rJob = (
+              await cli.get(`/jobs/${jobId}`).catch(function () {
+                return null;
+              })
+            )?.data;
             const rUrl = this._getOutUrl(rJob);
             if (rUrl) {
               console.log(`[Img2Go] [Success] Output resolved on sync retry #${r}: ${rUrl}`);
@@ -375,7 +398,11 @@ class Img2Go {
               };
             }
             if (wfHash) {
-              const wf = (await cli.get(`/workflows/${wfHash}`).catch(() => null))?.data;
+              const wf = (
+                await cli.get(`/workflows/${wfHash}`).catch(function () {
+                  return null;
+                })
+              )?.data;
               const wUrl = this._getWfUrl(wf);
               if (wUrl) {
                 console.log(`[Img2Go] [Success] Output resolved from workflow on retry #${r}: ${wUrl}`);
@@ -384,7 +411,11 @@ class Img2Go {
                   outputUrl: wUrl,
                 };
               }
-              const wfWs = (await cli.get(`/workflows/${wfHash}?context=workspace`).catch(() => null))?.data;
+              const wfWs = (
+                await cli.get(`/workflows/${wfHash}?context=workspace`).catch(function () {
+                  return null;
+                })
+              )?.data;
               const wsUrl = this._getWfUrl(wfWs);
               if (wsUrl) {
                 console.log(`[Img2Go] [Success] Output resolved from workspace on retry #${r}: ${wsUrl}`);
@@ -462,11 +493,15 @@ class Img2Go {
             },
           ],
         })
-        .catch(() => null);
+        .catch(function () {
+          return null;
+        });
       let fId = null;
       const groups = regRes?.data?.file_groups || [];
       for (const g of groups) {
-        const v = (g.versions || []).find((ver) => ver.uri === uri);
+        const v = (g.versions || []).find(function (ver) {
+          return ver.uri === uri;
+        });
         if (v?.file_id) {
           fId = v.file_id;
           break;
@@ -589,14 +624,18 @@ class Img2Go {
               },
             },
           ])
-          .catch(() => null);
+          .catch(function () {
+            return null;
+          });
         const remoteId = inRes?.data?.[0]?.id;
         if (remoteId) await this._ptcIn(client, realId, remoteId);
       }
       if (prompt) {
         await this._upPrompt(client, aiJob.server, realId, aiJob.token, prompt);
       }
-      await client.get(`/jobs/${realId}`).catch(() => null);
+      await client.get(`/jobs/${realId}`).catch(function () {
+        return null;
+      });
       console.log("[Img2Go] Starting AI Conversion options...");
       const convPayload = isImg2Img
         ? {
@@ -620,7 +659,9 @@ class Img2Go {
               effects_weight: rest?.effects_weight || 50,
             },
           };
-      await client.post(`/jobs/${realId}/conversions`, convPayload).catch(() => null);
+      await client.post(`/jobs/${realId}/conversions`, convPayload).catch(function () {
+        return null;
+      });
       const pollRes = await this._pollJob(client, realId, wfHash, rest?.maxAttempts || 120, rest?.pollInterval || 3e3);
       if (pollRes?.error || !pollRes?.outputUrl) {
         return {
@@ -635,7 +676,10 @@ class Img2Go {
           error: dl?.error || "Failed to download generated image buffer",
         };
       }
-      if (wfHash) client.get(`/workflows/${wfHash}`).catch(() => null);
+      if (wfHash)
+        client.get(`/workflows/${wfHash}`).catch(function () {
+          return null;
+        });
       console.log(`[Img2Go] Completed successfully! Size: ${dl.buffer.length} bytes.`);
       return {
         status: true,

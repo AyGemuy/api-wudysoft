@@ -103,7 +103,9 @@ class Vidguru {
     });
   }
   slp(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   rnd(len = 40) {
     try {
@@ -396,7 +398,14 @@ class Vidguru {
           error: `Aspect ratio '${aspect_ratio}' tidak valid. Pilihan rasio:\n${this.ratios.join(", ")}`,
         };
       }
-      if (resolution && !this.resolutions.map((r) => r.toLowerCase()).includes(String(resolution).toLowerCase())) {
+      if (
+        resolution &&
+        !this.resolutions
+          .map(function (r) {
+            return r.toLowerCase();
+          })
+          .includes(String(resolution).toLowerCase())
+      ) {
         return {
           valid: false,
           error: `Resolusi '${resolution}' tidak valid. Pilihan resolusi:\n${this.resolutions.join(", ")}`,

@@ -215,18 +215,32 @@ class WebSocketClient {
     };
   }
   async connect(payload = this.defaultPayload) {
-    return new Promise((resolve, reject) => {
-      this.ws = new WebSocket(this.url, {
-        headers: this.headers,
-      });
-      this.ws.on("open", () => this.sendMessage(payload));
-      this.ws.on("message", (message) => this.handleMessage(message, resolve));
-      this.ws.on("error", (error) => {
-        console.error("WebSocket error:", error);
-        reject(error);
-      });
-      this.ws.on("close", () => console.log("WebSocket connection closed"));
-    });
+    return new Promise(
+      function (resolve, reject) {
+        this.ws = new WebSocket(this.url, {
+          headers: this.headers,
+        });
+        this.ws.on(
+          "open",
+          function () {
+            return this.sendMessage(payload);
+          }.bind(this)
+        );
+        this.ws.on(
+          "message",
+          function (message) {
+            return this.handleMessage(message, resolve);
+          }.bind(this)
+        );
+        this.ws.on("error", function (error) {
+          console.error("WebSocket error:", error);
+          reject(error);
+        });
+        this.ws.on("close", function () {
+          return console.log("WebSocket connection closed");
+        });
+      }.bind(this)
+    );
   }
   async sendMessage(input) {
     const payload = {

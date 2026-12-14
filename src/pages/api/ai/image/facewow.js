@@ -28,23 +28,25 @@ class FacewowClient {
     this.baseURL = "https://api.facewow.ai";
     this.cfTokenURL = `https://${cfg.DOMAIN_URL}/api/tools/cf-token`;
     this.cookies = new Map();
-    this.axiosInstance = this.createAxiosInstance();
+    this.axiosInstance = this.createAxiosInst();
     this.setupInterceptors();
   }
-  getTemplateByIndex(index) {
+  getTplByIdx(index) {
     if (index < 0 || index >= TEMPLATES.length) {
       throw new Error(`Template index ${index} tidak valid. Index valid: 0-${TEMPLATES.length - 1}`);
     }
     return TEMPLATES[index];
   }
   getAvailableTemplates() {
-    return TEMPLATES.map((template, index) => ({
-      index: index,
-      templateId: template.templateId,
-      toolName: template.toolName,
-    }));
+    return TEMPLATES.map(function (template, index) {
+      return {
+        index: index,
+        templateId: template.templateId,
+        toolName: template.toolName,
+      };
+    });
   }
-  createAxiosInstance() {
+  createAxiosInst() {
     const instance = axios.create({
       baseURL: this.baseURL,
       timeout: 6e4,
@@ -54,48 +56,52 @@ class FacewowClient {
   }
   setupInterceptors() {
     this.axiosInstance.interceptors.request.use(
-      (config) => {
+      function (config) {
         config.headers = {
           ...config.headers,
           ...this.buildHeaders(),
         };
         console.log(`📡 Request: ${config.method?.toUpperCase()} ${config.url}`);
         return config;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         console.error("❌ Request interceptor error:", error.message);
         return Promise.reject(error);
       }
     );
     this.axiosInstance.interceptors.response.use(
-      (response) => {
-        this.interceptSetCookie(response);
+      function (response) {
+        this.interceptSetCk(response);
         return response;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         if (error.response) {
-          this.interceptSetCookie(error.response);
+          this.interceptSetCk(error.response);
         }
         console.error("❌ Response error:", error.message);
         return Promise.reject(error);
-      }
+      }.bind(this)
     );
   }
-  interceptSetCookie(response) {
+  interceptSetCk(response) {
     const setCookieHeader = response.headers["set-cookie"];
     if (setCookieHeader && Array.isArray(setCookieHeader)) {
-      setCookieHeader.forEach((cookie) => {
-        const [nameValue] = cookie.split(";");
-        const [name, value] = nameValue.split("=");
-        if (name && value) {
-          this.cookies.set(name.trim(), value.trim());
-          console.log(`🍪 Cookie captured: ${name.trim()}`);
-        }
-      });
+      setCookieHeader.forEach(
+        function (cookie) {
+          const [nameValue] = cookie.split(";");
+          const [name, value] = nameValue.split("=");
+          if (name && value) {
+            this.cookies.set(name.trim(), value.trim());
+            console.log(`🍪 Cookie captured: ${name.trim()}`);
+          }
+        }.bind(this)
+      );
     }
   }
-  generateRandomCookie() {
-    const randomId = () => Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+  genRndCk() {
+    function randomId() {
+      return Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+    }
     const deviceId = `${randomId()}-${randomId().substring(0, 4)}-${randomId().substring(0, 3)}-${randomId().substring(0, 4)}-${randomId().substring(0, 12)}`;
     const sensorsData = {
       distinct_id: `${randomId().substring(0, 10)}-${randomId().substring(0, 5)}-${randomId().substring(0, 4)}-${randomId().substring(0, 3)}-${randomId().substring(0, 5)}`,
@@ -109,10 +115,12 @@ class FacewowClient {
     };
     return `sajssdk_2015_cross_new_user=1; sensorsdata2015jssdkcross=${encodeURIComponent(JSON.stringify(sensorsData))}; locale=en_US; clientLocale=en_US;`;
   }
-  buildCookieString() {
-    const randomCookies = this.generateRandomCookie();
+  buildCkStr() {
+    const randomCookies = this.genRndCk();
     const interceptedCookies = Array.from(this.cookies.entries())
-      .map(([name, value]) => `${name}=${value}`)
+      .map(function ([name, value]) {
+        return `${name}=${value}`;
+      })
       .join("; ");
     return interceptedCookies ? `${randomCookies} ${interceptedCookies}` : randomCookies;
   }
@@ -121,7 +129,7 @@ class FacewowClient {
       accept: "application/json, text/plain, */*",
       "accept-language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
       "cache-control": "no-cache",
-      cookie: this.buildCookieString(),
+      cookie: this.buildCkStr(),
       origin: "https://facewow.ai",
       pragma: "no-cache",
       priority: "u=1, i",
@@ -182,7 +190,7 @@ class FacewowClient {
       throw new Error(`Signed URL error: ${error.message}`);
     }
   }
-  async processImageInput(imageInput) {
+  async procImgInput(imageInput) {
     console.log("[3/6] 🖼️  Memproses input gambar...");
     try {
       if (!imageInput) throw new Error("Image input diperlukan");
@@ -225,7 +233,7 @@ class FacewowClient {
       throw new Error(`Process image error: ${error.message}`);
     }
   }
-  async uploadImageToS3(uploadUrl, imageBuffer) {
+  async uplImgToS3(uploadUrl, imageBuffer) {
     console.log("[4/6] ☁️  Mengupload gambar ke S3...");
     try {
       await axios.put(uploadUrl, imageBuffer, {
@@ -280,11 +288,11 @@ class FacewowClient {
   async generate({ imageUrl, filter = 1 }) {
     console.log("🌈 ===== MEMULAI PROSES GENERATE AVATAR =====");
     try {
-      const template = this.getTemplateByIndex(filter);
+      const template = this.getTplByIdx(filter);
       console.log(`🎨 Menggunakan template: ${template.toolName} (Index: ${filter})`);
-      const imageData = await this.processImageInput(imageUrl);
+      const imageData = await this.procImgInput(imageUrl);
       const signedUrlData = await this.getSignedUrl();
-      await this.uploadImageToS3(signedUrlData.upload_url, imageData.buffer);
+      await this.uplImgToS3(signedUrlData.upload_url, imageData.buffer);
       const generateResult = await this.generateAvatar(signedUrlData.url, template.templateId, template.toolName);
       console.log("🎉 ===== PROSES GENERATE SELESAI =====");
       return {

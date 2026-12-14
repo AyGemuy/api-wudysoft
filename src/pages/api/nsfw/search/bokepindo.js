@@ -5,16 +5,18 @@ async function searchBokepindo(s) {
     if (!response.ok) throw new Error("Failed to fetch data");
     const $ = cheerio.load(await response.text());
     return $("article[data-video-uid]")
-      .map((index, element) => ({
-        videoUid: $(element).attr("data-video-uid"),
-        postId: $(element).attr("data-post-id"),
-        title: $(element).find("a").attr("title"),
-        thumbnailSrc: $(element).find("img").attr("data-src"),
-        hdVideo: $(element).find(".hd-video").text(),
-        views: $(element).find(".views").text(),
-        duration: $(element).find(".duration").text(),
-        videoLink: $(element).find("a").attr("href"),
-      }))
+      .map(function (index, element) {
+        return {
+          videoUid: $(element).attr("data-video-uid"),
+          postId: $(element).attr("data-post-id"),
+          title: $(element).find("a").attr("title"),
+          thumbnailSrc: $(element).find("img").attr("data-src"),
+          hdVideo: $(element).find(".hd-video").text(),
+          views: $(element).find(".views").text(),
+          duration: $(element).find(".duration").text(),
+          videoLink: $(element).find("a").attr("href"),
+        };
+      })
       .get();
   } catch (error) {
     console.error("Error fetching data:", error);

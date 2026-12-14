@@ -46,7 +46,7 @@ class Cutout {
       throw error;
     }
   }
-  async getImageTaskResult(batchId) {
+  async getImgTaskRslt(batchId) {
     const url = `${this.baseUrl}/getGenerateImageTaskResult?batchId=${batchId}&timestamp=${Date.now()}&isCheckSign=true&pnf6=7BLvT7KF&sign=6be6ca6b0ae3c99a67bce8562ed708d8e291543ffd23cf257d03ad0571b6cffd`;
     try {
       const response = await axios.get(url, {
@@ -54,7 +54,9 @@ class Cutout {
       });
       const { code, data } = response.data;
       if (code === 0 && data.text2ImageVoList && data.text2ImageVoList.length > 0) {
-        const resultWithUrls = data.text2ImageVoList.filter((item) => item.resultUrl);
+        const resultWithUrls = data.text2ImageVoList.filter(function (item) {
+          return item.resultUrl;
+        });
         if (resultWithUrls.length > 0) {
           return resultWithUrls;
         }
@@ -70,11 +72,13 @@ class Cutout {
       const startTime = Date.now();
       let taskData = null;
       while (!taskData && Date.now() - startTime < timeout) {
-        taskData = await this.getImageTaskResult(batchId);
+        taskData = await this.getImgTaskRslt(batchId);
         if (taskData && taskData.length > 0) {
           break;
         }
-        await new Promise((resolve) => setTimeout(resolve, 3e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 3e3);
+        });
       }
       if (!taskData) {
         throw new Error("Polling timed out, result not available within 1 minute");

@@ -59,7 +59,7 @@ class Kurama {
   _parsePagination($) {
     return $(".product__pagination a")
       .get()
-      .map((el) => {
+      .map(function (el) {
         const linkEl = $(el);
         return {
           text: linkEl.text().trim().replace("...", ""),
@@ -68,14 +68,16 @@ class Kurama {
           isDisabled: linkEl.attr("aria-disabled") === "true",
         };
       })
-      .filter((v) => v.text);
+      .filter(function (v) {
+        return v.text;
+      });
   }
   async home() {
     try {
       const homeUrl = `https://${this.host}/`;
       const html = await this.fetchHtml(homeUrl);
       const $ = cheerio.load(html);
-      const parseAnimeItem = ($, el) => {
+      function parseAnimeItem($, el) {
         const item = $(el);
         return {
           title: item.find("h5.sidebar-title-h5").text().trim(),
@@ -84,27 +86,35 @@ class Kurama {
           rating: item.find(".ep").text().trim().replace(/\s+/g, " ") || "N/A",
           quality: item.find(".view").text().trim() || "",
         };
-      };
-      const getSectionData = (section, title) => {
+      }
+      function getSectionData(section, title) {
         const items = section
           .find(".filter__gallery > a")
           .get()
-          .map((el) => parseAnimeItem($, el));
+          .map(function (el) {
+            return parseAnimeItem($, el);
+          });
         const seeAllLink = section.find(".btn__all a").attr("href");
         return {
           items: items,
           seeAll: seeAllLink,
         };
-      };
+      }
       const sections = $(".trending__product");
       const ongoingSection = sections
-        .filter((i, el) => $(el).find(".section-title h4").text().trim() === "Sedang Tayang")
+        .filter(function (i, el) {
+          return $(el).find(".section-title h4").text().trim() === "Sedang Tayang";
+        })
         .eq(0);
       const finishedSection = sections
-        .filter((i, el) => $(el).find(".section-title h4").text().trim() === "Selesai Tayang")
+        .filter(function (i, el) {
+          return $(el).find(".section-title h4").text().trim() === "Selesai Tayang";
+        })
         .eq(0);
       const movieSection = sections
-        .filter((i, el) => $(el).find(".section-title h4").text().trim() === "Film Layar Lebar")
+        .filter(function (i, el) {
+          return $(el).find(".section-title h4").text().trim() === "Film Layar Lebar";
+        })
         .eq(0);
       const ongoing = getSectionData(ongoingSection, "Sedang Tayang");
       const finished = getSectionData(finishedSection, "Selesai Tayang");
@@ -128,7 +138,7 @@ class Kurama {
       const dayTitle = $(".product__page__title .section-title h4 .choosenProperty").text().replace(":", "").trim();
       const items = $("#animeList .filter__gallery > a")
         .get()
-        .map((el) => {
+        .map(function (el) {
           const item = $(el);
           const idRegex = item
             .find("input[class*='actual-schedule-ep-']")
@@ -154,7 +164,9 @@ class Kurama {
             schedule: scheduleInfo,
           };
         })
-        .filter((v) => v.link && v.title);
+        .filter(function (v) {
+          return v.link && v.title;
+        });
       const pagination = this._parsePagination($);
       return {
         day: dayTitle,
@@ -174,7 +186,7 @@ class Kurama {
       const orderByText = $(".product__page__filter .nice-select .current").text().trim() || order_by;
       const items = $("#animeList .filter__gallery > a")
         .get()
-        .map((el) => {
+        .map(function (el) {
           const item = $(el);
           const link = item.attr("href");
           const animeIdMatch = link ? link.match(/\/anime\/(\d+)\//) : null;
@@ -189,7 +201,9 @@ class Kurama {
             status: item.find(".d-none span").text().trim() || "",
           };
         })
-        .filter((v) => v.link && v.title);
+        .filter(function (v) {
+          return v.link && v.title;
+        });
       const pagination = this._parsePagination($);
       return {
         pageTitle: "Sedang Tayang",
@@ -210,7 +224,11 @@ class Kurama {
       const orderByText = $(".product__page__filter .nice-select .current").text().trim() || order_by;
       const items = $("#animeList .filter__gallery > a")
         .get()
-        .map((el) => this._parseListItem($, el));
+        .map(
+          function (el) {
+            return this._parseListItem($, el);
+          }.bind(this)
+        );
       const pagination = this._parsePagination($);
       return {
         pageTitle: "Selesai Tayang",
@@ -231,7 +249,11 @@ class Kurama {
       const orderByText = $(".product__page__filter .nice-select .current").text().trim() || order_by;
       const items = $("#animeList .filter__gallery > a")
         .get()
-        .map((el) => this._parseListItem($, el));
+        .map(
+          function (el) {
+            return this._parseListItem($, el);
+          }.bind(this)
+        );
       const pagination = this._parsePagination($);
       return {
         pageTitle: "Film Layar Lebar",
@@ -251,7 +273,7 @@ class Kurama {
       const $ = cheerio.load(html);
       const results = $("#animeList .filter__gallery > a")
         .get()
-        .map((el) => {
+        .map(function (el) {
           const em = $(el);
           return {
             title: em.find("h5").eq(0).text().trim(),
@@ -262,8 +284,12 @@ class Kurama {
             status: em.find(".d-none span").eq(0).text().trim() || "",
           };
         })
-        .filter((v) => v.link && v.title)
-        .sort((a, b) => a.title.localeCompare(b.title));
+        .filter(function (v) {
+          return v.link && v.title;
+        })
+        .sort(function (a, b) {
+          return a.title.localeCompare(b.title);
+        });
       return results;
     } catch (err) {
       console.error("search error:", err.message);
@@ -274,23 +300,34 @@ class Kurama {
     try {
       const html = await this.fetchHtml(url);
       const $ = cheerio.load(html);
-      const li = (i) => $(".anime__details__widget li").eq(i);
-      const text = (i) => li(i).find(".col-9 a").text().trim();
-      const list = (i) =>
-        li(i)
+      function li(i) {
+        return $(".anime__details__widget li").eq(i);
+      }
+      function text(i) {
+        return li(i).find(".col-9 a").text().trim();
+      }
+      function list(i) {
+        return li(i)
           .find(".col-9 a")
-          .map((_, el) => $(el).text().trim())
+          .map(function (_, el) {
+            return $(el).text().trim();
+          })
           .get()
           .join(", ");
+      }
       const detailsText = $(".anime__details__text");
       const episodes = [
         ...($("#episodeLists").attr("data-content") || "").matchAll(/href='([^']+\/episode\/[^']+)'[^>]*>([^<]+)</g),
       ]
-        .map(([, link, title]) => ({
-          title: title.trim(),
-          link: link,
-        }))
-        .sort((a, b) => a.title.localeCompare(b.title));
+        .map(function ([, link, title]) {
+          return {
+            title: title.trim(),
+            link: link,
+          };
+        })
+        .sort(function (a, b) {
+          return a.title.localeCompare(b.title);
+        });
       return {
         title: detailsText.find(".anime__details__title h3").text().trim(),
         altTitle: detailsText.find(".anime__details__title span").text().trim(),
@@ -304,7 +341,9 @@ class Kurama {
         status: text(2),
         airingPeriod: li(3)
           .find(".col-9 a")
-          .map((_, el) => $(el).text().trim())
+          .map(function (_, el) {
+            return $(el).text().trim();
+          })
           .get()
           .join(" s/d "),
         season: text(4),
@@ -340,21 +379,27 @@ class Kurama {
       const html = await this.fetchHtml(fullUrl);
       const $ = cheerio.load(html);
       const episodes = $("#animeEpisodes a")
-        .map((_, el) => ({
-          title: $(el).text().trim(),
-          link: $(el).attr("href"),
-        }))
+        .map(function (_, el) {
+          return {
+            title: $(el).text().trim(),
+            link: $(el).attr("href"),
+          };
+        })
         .get()
-        .filter((v) => v.link && v.title)
-        .sort((a, b) => a.title.localeCompare(b.title));
+        .filter(function (v) {
+          return v.link && v.title;
+        })
+        .sort(function (a, b) {
+          return a.title.localeCompare(b.title);
+        });
       const downloadLinks = $("#downloadLinkSection")
         .find("#animeDownloadLink")
         .children("h6")
-        .map((_, el) => {
+        .map(function (_, el) {
           const quality = $(el).text().trim();
           const links = $(el)
             .nextUntil("h6")
-            .map((_, linkEl) => {
+            .map(function (_, linkEl) {
               const link = $(linkEl).attr("href");
               const label = $(linkEl).text().trim();
               return {
@@ -363,7 +408,9 @@ class Kurama {
               };
             })
             .get()
-            .filter((v) => v.link && v.label);
+            .filter(function (v) {
+              return v.link && v.label;
+            });
           return {
             quality: quality,
             links: links,

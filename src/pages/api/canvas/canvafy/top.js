@@ -40,7 +40,7 @@ class TopImageGenerator {
     if (usersData.length > 10) {
       throw new Error("topData array cannot exceed 10 users");
     }
-    usersData.forEach((user, index) => {
+    usersData.forEach(function (user, index) {
       if (!user.top || !Number.isInteger(user.top) || user.top < 1) {
         throw new Error(`User at index ${index}: top must be a positive integer`);
       }
@@ -54,7 +54,9 @@ class TopImageGenerator {
         throw new Error(`User at index ${index}: score must be a non-negative integer`);
       }
     });
-    const topPositions = usersData.map((user) => user.top);
+    const topPositions = usersData.map(function (user) {
+      return user.top;
+    });
     if (new Set(topPositions).size !== topPositions.length) {
       throw new Error("topData contains duplicate top positions");
     }
@@ -74,7 +76,7 @@ class TopImageGenerator {
     if (typeof colors !== "object" || colors === null) {
       throw new Error("Colors must be an object");
     }
-    Object.entries(colors).forEach(([key, value]) => {
+    Object.entries(colors).forEach(function ([key, value]) {
       if (typeof value !== "string" || !/^#?([0-9A-Fa-f]{6})$/.test(value.replace("#", ""))) {
         throw new Error(`Invalid color for ${key}. Must be a 6-digit hexadecimal color code`);
       }

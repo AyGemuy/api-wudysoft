@@ -1,7 +1,7 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
 import fakeUserAgent from "fake-useragent";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 class Scraper {
   async getData(url) {
     try {
@@ -38,14 +38,16 @@ class Scraper {
       const duration = $("p").eq(0).text().trim() || "";
       const links = $("a.download-link-fb")
         .get()
-        .map((el) => {
+        .map(function (el) {
           const em = $(el);
           return {
             quality: em.closest("tr").find(".video-quality").text().trim() || "",
             url: em.attr("href") || "",
           };
         })
-        .filter((v) => v.url);
+        .filter(function (v) {
+          return v.url;
+        });
       return {
         img: img,
         title: title,

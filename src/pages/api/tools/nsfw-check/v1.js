@@ -37,7 +37,9 @@ class NyckelNSFW {
   gck() {
     try {
       return Object.entries(this.cookies)
-        .map(([k, v]) => `${k}=${v}`)
+        .map(function ([k, v]) {
+          return `${k}=${v}`;
+        })
         .join("; ");
     } catch (err) {
       console.log(`[ERROR gck]: ${err?.message}`);
@@ -92,7 +94,9 @@ class NyckelNSFW {
   }
   slp(ms = 1e3) {
     try {
-      return new Promise((res) => setTimeout(res, ms || 1e3));
+      return new Promise(function (res) {
+        return setTimeout(res, ms || 1e3);
+      });
     } catch (err) {
       console.log(`[ERROR slp]: ${err?.message}`);
       return Promise.resolve();

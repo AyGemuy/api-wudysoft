@@ -72,7 +72,7 @@ class MusicGen {
     this.uid = null;
     this.isAuthenticated = false;
     this.api.interceptors.request.use(
-      (config) => {
+      function (config) {
         if (this.csrf) {
           if (config.method === "post" || config.method === "put") {
             if (config.data instanceof URLSearchParams && !config.data.has("csrfToken")) {
@@ -83,11 +83,13 @@ class MusicGen {
           }
         }
         return config;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
     this.api302.interceptors.request.use(
-      (config) => {
+      function (config) {
         const currentApiKey = config.headers["Authorization"]
           ? config.headers["Authorization"].replace("Bearer ", "")
           : this.apiKey;
@@ -95,8 +97,10 @@ class MusicGen {
           console.warn("[API 302 Request] API key NOT set when making a request to:", config.url);
         }
         return config;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
   }
   _attachAuthInfo(data, usedUserId = null, usedApiKey = null) {
@@ -196,7 +200,9 @@ class MusicGen {
       }
       console.log(`Progress: Retrying in ${delay / 1e3} seconds... (Attempt ${attempts + 1}/${maxAttempts})`);
       attempts++;
-      await new Promise((resolve) => setTimeout(resolve, delay));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, delay);
+      });
     }
     throw new Error("Verification link not received within the expected time.");
   }
@@ -212,7 +218,9 @@ class MusicGen {
         maxRedirects: 10,
       });
       const cookies = await this.jar.getCookies("https://www.tooliz.pro");
-      const sessionCookie = cookies.find((cookie) => cookie.key === "__Secure-next-auth.session-token");
+      const sessionCookie = cookies.find(function (cookie) {
+        return cookie.key === "__Secure-next-auth.session-token";
+      });
       if (!sessionCookie) {
         throw new Error("Failed to get session token after account activation.");
       }
@@ -329,7 +337,7 @@ class MusicGen {
       throw error;
     }
   }
-  async _prepareApi302Headers(overrideApiKey = null) {
+  async _prepareApi302Hdrs(overrideApiKey = null) {
     let effectiveApiKey = overrideApiKey;
     let effectiveUserId = this.uid;
     if (!effectiveApiKey) {
@@ -383,7 +391,7 @@ class MusicGen {
     }
   }
   async lyrics({ prompt = "A serene and introspective poem about nature and peace", userId = null, apiKey = null }) {
-    const { effectiveApiKey, effectiveUserId } = await this._prepareApi302Headers(apiKey);
+    const { effectiveApiKey, effectiveUserId } = await this._prepareApi302Hdrs(apiKey);
     if (typeof prompt !== "string" || prompt.trim().length < 10) {
       throw new Error(
         'Paramenter "prompt" for lyric generation must be a string with at least 10 meaningful characters.'
@@ -425,7 +433,7 @@ class MusicGen {
     userId = null,
     apiKey = null,
   }) {
-    const { effectiveApiKey, effectiveUserId } = await this._prepareApi302Headers(apiKey);
+    const { effectiveApiKey, effectiveUserId } = await this._prepareApi302Hdrs(apiKey);
     if (typeof model !== "string" || model.trim() === "") {
       throw new Error("Suno model is required and must be a non-empty string.");
     }
@@ -486,7 +494,7 @@ class MusicGen {
     }
   }
   async getTaskStatus({ taskId, userId = null, apiKey = null }) {
-    const { effectiveApiKey, effectiveUserId } = await this._prepareApi302Headers(apiKey);
+    const { effectiveApiKey, effectiveUserId } = await this._prepareApi302Hdrs(apiKey);
     if (typeof taskId !== "string" || taskId.trim() === "") {
       throw new Error("Task ID is required to fetch status.");
     }

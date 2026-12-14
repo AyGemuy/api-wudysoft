@@ -26,16 +26,22 @@ class PiAI {
   extractText(responseString) {
     return responseString
       .split("\n")
-      .filter((line) => line.startsWith("data:"))
-      .map((line) => {
+      .filter(function (line) {
+        return line.startsWith("data:");
+      })
+      .map(function (line) {
         try {
           return JSON.parse(line.slice(5));
         } catch {
           return null;
         }
       })
-      .filter((data) => data?.text)
-      .map((data) => data.text);
+      .filter(function (data) {
+        return data?.text;
+      })
+      .map(function (data) {
+        return data.text;
+      });
   }
   async chat(text, conversation = this.defaultConversation) {
     try {

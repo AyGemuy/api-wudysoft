@@ -197,7 +197,9 @@ class WiseoelClient {
           return null;
         }
         const wait = (data?.waitTime || 2) * 1e3;
-        await new Promise((r) => setTimeout(r, wait || fallback));
+        await new Promise(function (r) {
+          return setTimeout(r, wait || fallback);
+        });
       } catch (err) {
         console.log("[Log] Terjadi kendala saat melakukan polling:", err.message);
         return null;

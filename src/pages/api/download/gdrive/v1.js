@@ -42,15 +42,21 @@ class GDrive {
               : null,
           },
           contents: files
-            .filter((f) => !f.mimeType?.includes("application/vnd.google-apps.folder"))
-            .map((f) => ({
-              id: f.id,
-              name: f.name,
-              mimeType: f.mimeType,
-              size: f.size ? `${(f.size / 1024 / 1024).toFixed(2)} MB` : "N/A",
-              createdTime: f.createdTime,
-              downloadUrl: `https://www.googleapis.com/drive/v3/files/${f.id}?alt=media&key=${this.k}`,
-            })),
+            .filter(function (f) {
+              return !f.mimeType?.includes("application/vnd.google-apps.folder");
+            })
+            .map(
+              function (f) {
+                return {
+                  id: f.id,
+                  name: f.name,
+                  mimeType: f.mimeType,
+                  size: f.size ? `${(f.size / 1024 / 1024).toFixed(2)} MB` : "N/A",
+                  createdTime: f.createdTime,
+                  downloadUrl: `https://www.googleapis.com/drive/v3/files/${f.id}?alt=media&key=${this.k}`,
+                };
+              }.bind(this)
+            ),
         };
       }
       console.log("File detected:", m.name);

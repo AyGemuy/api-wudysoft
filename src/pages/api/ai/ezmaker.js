@@ -29,9 +29,9 @@ r/myG9S+9cR5huTuFQIDAQAB
     });
   }
   _uuidv4() {
-    return "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) =>
-      (c ^ (crypto.randomBytes(1)[0] & (15 >> (c / 4)))).toString(16)
-    );
+    return "10000000-1000-4000-8000-100000000000".replace(/[018]/g, function (c) {
+      return (c ^ (crypto.randomBytes(1)[0] & (15 >> (c / 4)))).toString(16);
+    });
   }
   _rand16() {
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
@@ -39,7 +39,9 @@ r/myG9S+9cR5huTuFQIDAQAB
       {
         length: 16,
       },
-      () => chars[Math.floor(Math.random() * chars.length)]
+      function () {
+        return chars[Math.floor(Math.random() * chars.length)];
+      }
     ).join("");
   }
   _aesEncrypt(text, key, iv) {
@@ -323,7 +325,9 @@ r/myG9S+9cR5huTuFQIDAQAB
           console.log(`[Warning] Status tidak dikenal: ${status}`);
         }
         if (!isCompleted && attempts < maxAttempts) {
-          await new Promise((resolve) => setTimeout(resolve, 3e3));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, 3e3);
+          });
         }
       }
       if (!isCompleted) {

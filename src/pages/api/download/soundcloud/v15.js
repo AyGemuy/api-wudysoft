@@ -23,12 +23,16 @@ class SCDL {
       },
     });
     this.ax.interceptors.response.use(
-      (res) => {
+      function (res) {
         const cookies = res.headers["set-cookie"] || [];
-        cookies.forEach((c) => this.cookiejat.set(c.split("=")[0], c));
+        cookies.forEach(
+          function (c) {
+            return this.cookiejat.set(c.split("=")[0], c);
+          }.bind(this)
+        );
         return res;
-      },
-      (err) => {
+      }.bind(this),
+      function (err) {
         console.error("Axios error:", err.message);
         return Promise.reject(err);
       }
@@ -40,7 +44,7 @@ class SCDL {
       const res = await this.ax.get(`${this.url}/en1`);
       const $ = cheerio.load(res.data);
       const inputs = {};
-      $('form[name="formurl"] input[type="hidden"]').each((i, el) => {
+      $('form[name="formurl"] input[type="hidden"]').each(function (i, el) {
         inputs[$(el).attr("name")] = $(el).val() || "";
       });
       return {
@@ -57,7 +61,9 @@ class SCDL {
       console.log("Submitting URL...");
       const { action, inputs } = await this.getPage();
       const fd = new FormData();
-      Object.entries(inputs).map(([k, v]) => fd.append(k, v));
+      Object.entries(inputs).map(function ([k, v]) {
+        return fd.append(k, v);
+      });
       fd.append("url", u);
       const res = await this.ax.post(`${this.url}${action}`, fd, {
         headers: {
@@ -80,7 +86,7 @@ class SCDL {
         cover: $(".soundcloudmate-left img").attr("src") || "",
         data: {},
       };
-      $('form[name="submitapurl"] input[type="hidden"]').each((i, el) => {
+      $('form[name="submitapurl"] input[type="hidden"]').each(function (i, el) {
         info.data[$(el).attr("name")] = $(el).val() || "";
       });
       if (!info.title || !Object.keys(info.data).length) {
@@ -96,7 +102,9 @@ class SCDL {
     try {
       console.log("Getting download links...");
       const fd = new FormData();
-      Object.entries(track.data).map(([k, v]) => fd.append(k, v));
+      Object.entries(track.data).map(function ([k, v]) {
+        return fd.append(k, v);
+      });
       const res = await this.ax.post(`${this.url}/action/track`, fd, {
         headers: {
           ...fd.getHeaders(),
@@ -113,7 +121,7 @@ class SCDL {
     try {
       const $ = cheerio.load(h);
       const links = {};
-      $(".soundcloudmate-right a").each((i, el) => {
+      $(".soundcloudmate-right a").each(function (i, el) {
         const t = $(el).find("span span").text().trim();
         const href = $(el).attr("href") || "";
         if (/Download Mp3/i.test(t)) links.mp3 = href;

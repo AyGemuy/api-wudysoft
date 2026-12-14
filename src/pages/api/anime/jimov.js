@@ -17,7 +17,7 @@ export default {
       return res.status(400).json({
         error: "Provider and action are required",
       });
-    const getUrl = (provider, action, params) => {
+    function getUrl(provider, action, params) {
       switch (provider) {
         case "animeflv":
           return action === "filter"
@@ -80,7 +80,7 @@ export default {
         default:
           return "";
       }
-    };
+    }
     try {
       const url = getUrl(provider, action, params);
       if (!url)

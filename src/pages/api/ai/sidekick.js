@@ -90,14 +90,16 @@ class SidekickAPI {
         responseType: "stream",
         adapter: "http",
       });
-      return new Promise((resolve, reject) => {
+      return new Promise(function (resolve, reject) {
         let content = "";
-        res.data.on("data", (chunk) => {
+        res.data.on("data", function (chunk) {
           try {
             const lines = chunk
               .toString()
               .split("\n")
-              .filter((l) => l.trim());
+              .filter(function (l) {
+                return l.trim();
+              });
             for (const line of lines) {
               if (line.startsWith("data: ")) {
                 const data = line.slice(6);
@@ -118,7 +120,7 @@ class SidekickAPI {
             console.error("❌ Stream parse error:", err.message);
           }
         });
-        res.data.on("end", () => {
+        res.data.on("end", function () {
           console.log("✅ Stream ended");
           resolve({
             result: content,
@@ -126,7 +128,7 @@ class SidekickAPI {
             success: true,
           });
         });
-        res.data.on("error", (err) => {
+        res.data.on("error", function (err) {
           console.error("❌ Stream error:", err.message);
           reject(err);
         });

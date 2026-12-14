@@ -153,7 +153,9 @@ class QuillbotChat {
     };
     try {
       const text = Buffer.isBuffer(raw) ? raw.toString() : (raw ?? "");
-      const lines = text.split("\n").filter((l) => l.trim());
+      const lines = text.split("\n").filter(function (l) {
+        return l.trim();
+      });
       for (const line of lines) {
         try {
           const data = JSON.parse(line);
@@ -329,11 +331,13 @@ class QuillbotChat {
         content: prompt,
         messageId: this._uid(),
         createdAt: new Date().toISOString(),
-        files: files.map((f) => ({
-          id: f.id,
-          mimeType: f.mimeType,
-          name: f.name,
-        })),
+        files: files.map(function (f) {
+          return {
+            id: f.id,
+            mimeType: f.mimeType,
+            name: f.name,
+          };
+        }),
       },
       product: "ai-chat",
       originUrl: "/ai-chat",
@@ -357,38 +361,46 @@ class QuillbotChat {
         status: "processing",
         chatId: null,
       };
-      return new Promise((resolve) => {
-        res.data.on("data", (chunk) => {
-          const text = chunk.toString();
-          for (const line of text.split("\n")) {
-            if (!line.trim() || !line.startsWith("data:")) continue;
-            try {
-              const jsonStr = line.slice(5).trim();
-              if (jsonStr === "[DONE]") continue;
-              const data = JSON.parse(jsonStr);
-              result.result += data.chunk ?? data.content ?? "";
-              result.status = data.status ?? result.status;
-              result.chatId = data.chatId ?? data.data?.chatId ?? result.chatId;
-              data.annotation && result.annotations.push(data.annotation);
-              data.title && result.titles.push(data.title);
-            } catch {}
-          }
-        });
-        res.data.on("end", () => {
-          result.status = result.status || "completed";
-          result.result = this._clean(result.result);
-          this._log("stream", "Raven selesai");
-          resolve(result);
-        });
-        res.data.on("error", (err) => {
-          this._log("error", `Stream error: ${err.message}`);
-          resolve({
-            ...result,
-            status: "error",
-            error: err.message,
+      return new Promise(
+        function (resolve) {
+          res.data.on("data", function (chunk) {
+            const text = chunk.toString();
+            for (const line of text.split("\n")) {
+              if (!line.trim() || !line.startsWith("data:")) continue;
+              try {
+                const jsonStr = line.slice(5).trim();
+                if (jsonStr === "[DONE]") continue;
+                const data = JSON.parse(jsonStr);
+                result.result += data.chunk ?? data.content ?? "";
+                result.status = data.status ?? result.status;
+                result.chatId = data.chatId ?? data.data?.chatId ?? result.chatId;
+                data.annotation && result.annotations.push(data.annotation);
+                data.title && result.titles.push(data.title);
+              } catch {}
+            }
           });
-        });
-      });
+          res.data.on(
+            "end",
+            function () {
+              result.status = result.status || "completed";
+              result.result = this._clean(result.result);
+              this._log("stream", "Raven selesai");
+              resolve(result);
+            }.bind(this)
+          );
+          res.data.on(
+            "error",
+            function (err) {
+              this._log("error", `Stream error: ${err.message}`);
+              resolve({
+                ...result,
+                status: "error",
+                error: err.message,
+              });
+            }.bind(this)
+          );
+        }.bind(this)
+      );
     } catch (err) {
       this._log("error", `Raven request failed: ${err.message}`);
       return {
@@ -402,11 +414,13 @@ class QuillbotChat {
     const payload = {
       message: {
         content: prompt,
-        files: files.map((f) => ({
-          id: f.id,
-          mimeType: f.mimeType,
-          name: f.name,
-        })),
+        files: files.map(function (f) {
+          return {
+            id: f.id,
+            mimeType: f.mimeType,
+            name: f.name,
+          };
+        }),
         prompt: {
           id: "ai_chat",
         },
@@ -554,7 +568,7 @@ class QuillbotChat {
       };
     }
     const config = this.modeConfig[mode];
-    const missing = config.required.filter((field) => {
+    const missing = config.required.filter(function (field) {
       if (field === "prompt") return !prompt?.trim();
       if (field === "files") return !files || (Array.isArray(files) && files.length === 0);
       return false;

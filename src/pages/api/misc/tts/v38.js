@@ -84,7 +84,9 @@ class XenVoice {
     return `req_${crypto.randomBytes(8).readBigUInt64BE().toString()}`;
   }
   find(query) {
-    return this.cfg.find((s) => s.id === query || s.code === query);
+    return this.cfg.find(function (s) {
+      return s.id === query || s.code === query;
+    });
   }
   voice_list() {
     this.log(`Fetching voice list. Total available: ${this.cfg.length}`);

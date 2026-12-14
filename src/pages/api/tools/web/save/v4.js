@@ -13,19 +13,21 @@ class WebCloner {
   generateEmail() {
     return `user${Date.now()}@example.com`;
   }
-  generateIpAddress() {
+  genIpAddr() {
     return Array.from(
       {
         length: 4,
       },
-      () => Math.floor(Math.random() * 256)
+      function () {
+        return Math.floor(Math.random() * 256);
+      }
     ).join(".");
   }
   async cloneWebsite(url) {
     const data = {
       url: url,
       email: this.generateEmail(),
-      ipAdress: this.generateIpAddress(),
+      ipAdress: this.genIpAddr(),
     };
     try {
       const { data: result } = await axios.post(this.url, data, {

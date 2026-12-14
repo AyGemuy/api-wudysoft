@@ -213,11 +213,11 @@ class MerlinAI {
     }
   }
   async parse(stream) {
-    return new Promise((res, rej) => {
+    return new Promise(function (res, rej) {
       let result = "";
       let buf = "";
       const events = {};
-      stream.on("data", (chunk) => {
+      stream.on("data", function (chunk) {
         buf += chunk.toString();
         const lines = buf.split("\n\n");
         buf = lines.pop() || "";
@@ -238,7 +238,7 @@ class MerlinAI {
           }
         }
       });
-      stream.on("end", () => {
+      stream.on("end", function () {
         console.log("\n✅ Selesai");
         res({
           result: result,

@@ -80,9 +80,18 @@ const GROUPS = [
 ];
 
 const ALL_ITEMS = GROUPS.flatMap((g) => g.items).filter((it) => !it.external);
-const DOTS = ["#f59e0b", "#34d399", "#f472b6", "#60a5fa", "#a78bfa", "#fb7185"];
+const DOTS = ["var(--warn)", "var(--ok)", "var(--a1)", "var(--info)", "var(--a2)", "var(--a3)"];
 const dotOf = (str) => DOTS[[...str].reduce((a, c) => a + c.charCodeAt(0), 0) % DOTS.length];
-const TILES = ["#f97316", "#22c55e", "#ec4899", "#3b82f6", "#a855f7", "#ef4444", "#14b8a6", "#eab308"];
+const TILES = [
+  "var(--a1)",
+  "var(--a2)",
+  "var(--a3)",
+  "var(--info)",
+  "var(--ok)",
+  "var(--warn)",
+  "color-mix(in srgb, var(--a1) 55%, var(--a3))",
+  "color-mix(in srgb, var(--a2) 55%, var(--ok))",
+];
 const REC_KEY = "wd_recent_v1";
 const readRecent = () => {
   try {
@@ -742,7 +751,7 @@ function CurvedSidebar({ open, onClose, user, pathname, onSearch, onTheme, onLog
           border-radius: var(--r-dock-btn, 8px);
           display: grid;
           place-items: center;
-          background: color-mix(in srgb, #fff 8%, transparent);
+          background: color-mix(in srgb, var(--text) 8%, transparent);
           border: 1px solid var(--border);
           color: var(--muted);
           cursor: pointer;
@@ -806,7 +815,7 @@ function CurvedSidebar({ open, onClose, user, pathname, onSearch, onTheme, onLog
         }
         .sb-item:hover {
           color: var(--text);
-          background: color-mix(in srgb, #fff 6%, transparent);
+          background: color-mix(in srgb, var(--text) 6%, transparent);
           transform: translateX(3px);
         }
         .sb-item:hover .sb-ico {
@@ -1030,10 +1039,10 @@ function CurvedSidebar({ open, onClose, user, pathname, onSearch, onTheme, onLog
             color-mix(in srgb, var(--a1) 38%, var(--surface)),
             color-mix(in srgb, var(--surface) 92%, #000) 62%
           );
-          border: 1px solid color-mix(in srgb, #fff 16%, transparent);
+          border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
           box-shadow:
             0 30px 70px -20px rgba(0, 0, 0, 0.75),
-            inset 0 1px 0 color-mix(in srgb, #fff 22%, transparent);
+            inset 0 1px 0 color-mix(in srgb, var(--text) 22%, transparent);
         }
         html:is([data-sbs="rail"], [data-sbs="aurora"]) .sb-main {
           padding: 16px 0 12px 14px;
@@ -1057,9 +1066,9 @@ function CurvedSidebar({ open, onClose, user, pathname, onSearch, onTheme, onLog
           color: var(--muted);
           font: inherit;
           font-size: 0.82rem;
-          background: color-mix(in srgb, #fff 8%, transparent);
-          border: 1px solid color-mix(in srgb, #fff 14%, transparent);
-          box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 14%, transparent);
+          background: color-mix(in srgb, var(--text) 8%, transparent);
+          border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+          box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 14%, transparent);
         }
         html:is([data-sbs="rail"], [data-sbs="aurora"]) .sb-search span {
           flex: 1;
@@ -1070,7 +1079,7 @@ function CurvedSidebar({ open, onClose, user, pathname, onSearch, onTheme, onLog
           font-size: 0.64rem;
           padding: 2px 6px;
           border-radius: 6px;
-          background: color-mix(in srgb, #fff 12%, transparent);
+          background: color-mix(in srgb, var(--text) 12%, transparent);
         }
         html:is([data-sbs="rail"], [data-sbs="aurora"]) .sb-top {
           order: 5;
@@ -1095,17 +1104,17 @@ function CurvedSidebar({ open, onClose, user, pathname, onSearch, onTheme, onLog
           color: var(--text);
           background: linear-gradient(
             180deg,
-            color-mix(in srgb, #fff 12%, transparent),
-            color-mix(in srgb, #fff 4%, transparent)
+            color-mix(in srgb, var(--text) 12%, transparent),
+            color-mix(in srgb, var(--text) 4%, transparent)
           );
-          border: 1px solid color-mix(in srgb, #fff 12%, transparent);
+          border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
           box-shadow:
             0 8px 18px -12px rgba(0, 0, 0, 0.6),
-            inset 0 1px 0 color-mix(in srgb, #fff 16%, transparent);
+            inset 0 1px 0 color-mix(in srgb, var(--text) 16%, transparent);
         }
         html:is([data-sbs="rail"], [data-sbs="aurora"]) .sb-item:hover {
           transform: translateX(3px);
-          background: color-mix(in srgb, #fff 16%, transparent);
+          background: color-mix(in srgb, var(--text) 16%, transparent);
         }
         html:is([data-sbs="rail"], [data-sbs="aurora"]) .sb-item.active {
           margin-right: 0;
@@ -1224,7 +1233,7 @@ function CurvedSidebar({ open, onClose, user, pathname, onSearch, onTheme, onLog
           height: auto;
           border-radius: 30px;
           padding: 14px 0 0 12px;
-          border: 1px solid color-mix(in srgb, #fff 18%, transparent);
+          border: 1px solid color-mix(in srgb, var(--text) 18%, transparent);
           background: linear-gradient(
             165deg,
             color-mix(in srgb, var(--surface) 62%, transparent),
@@ -1234,7 +1243,7 @@ function CurvedSidebar({ open, onClose, user, pathname, onSearch, onTheme, onLog
           -webkit-backdrop-filter: blur(26px) saturate(1.5);
           box-shadow:
             0 30px 70px -24px rgba(0, 0, 0, 0.7),
-            inset 0 1px 0 color-mix(in srgb, #fff 22%, transparent);
+            inset 0 1px 0 color-mix(in srgb, var(--text) 22%, transparent);
         }
         html:is([data-sbs="glass"], [data-sbs="dock"]) .sb-item {
           border-radius: 16px;
@@ -1300,7 +1309,7 @@ function CurvedSidebar({ open, onClose, user, pathname, onSearch, onTheme, onLog
             color-mix(in srgb, var(--a1) 22%, var(--surface)) 34%,
             color-mix(in srgb, var(--bg1) 96%, #000) 78%
           );
-          border-color: color-mix(in srgb, #fff 18%, transparent);
+          border-color: color-mix(in srgb, var(--text) 18%, transparent);
           transition: width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
         html[data-sbs="aurora"] .sb-panel::before {
@@ -1313,7 +1322,7 @@ function CurvedSidebar({ open, onClose, user, pathname, onSearch, onTheme, onLog
           background: linear-gradient(
             115deg,
             transparent 30%,
-            color-mix(in srgb, #fff 9%, transparent) 46%,
+            color-mix(in srgb, var(--text) 9%, transparent) 46%,
             transparent 62%
           );
           background-size: 240% 100%;
@@ -1338,14 +1347,14 @@ function CurvedSidebar({ open, onClose, user, pathname, onSearch, onTheme, onLog
           border-radius: 50%;
           cursor: pointer;
           color: var(--text);
-          background: color-mix(in srgb, #fff 14%, transparent);
-          border: 1px solid color-mix(in srgb, #fff 18%, transparent);
+          background: color-mix(in srgb, var(--text) 14%, transparent);
+          border: 1px solid color-mix(in srgb, var(--text) 18%, transparent);
           transition:
             transform 0.3s,
             background 0.2s;
         }
         html[data-sbs="aurora"] .sb-collapse:hover {
-          background: color-mix(in srgb, #fff 24%, transparent);
+          background: color-mix(in srgb, var(--text) 24%, transparent);
         }
         html[data-sbs="aurora"] .sb-panel.is-mini .sb-collapse {
           transform: rotate(180deg);
@@ -1373,13 +1382,13 @@ function CurvedSidebar({ open, onClose, user, pathname, onSearch, onTheme, onLog
           text-decoration: none;
           font-size: 0.84rem;
           font-weight: 600;
-          background: color-mix(in srgb, #fff 5%, transparent);
+          background: color-mix(in srgb, var(--text) 5%, transparent);
           transition:
             background 0.2s,
             transform 0.25s;
         }
         .sb-rec:hover {
-          background: color-mix(in srgb, #fff 13%, transparent);
+          background: color-mix(in srgb, var(--text) 13%, transparent);
           transform: translateX(3px);
         }
         .sb-rec > i {
@@ -1396,7 +1405,7 @@ function CurvedSidebar({ open, onClose, user, pathname, onSearch, onTheme, onLog
           color: var(--muted);
           padding: 2px 7px;
           border-radius: 99px;
-          background: color-mix(in srgb, #fff 8%, transparent);
+          background: color-mix(in srgb, var(--text) 8%, transparent);
         }
         html:is([data-sbs="aurora"], [data-sbs="dock"]) .sb-foot {
           display: block;
@@ -1411,8 +1420,8 @@ function CurvedSidebar({ open, onClose, user, pathname, onSearch, onTheme, onLog
           gap: 10px;
           padding: 8px 10px 8px 8px;
           border-radius: 22px;
-          background: color-mix(in srgb, #fff 8%, transparent);
-          border: 1px solid color-mix(in srgb, #fff 14%, transparent);
+          background: color-mix(in srgb, var(--text) 8%, transparent);
+          border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
         }
         .sb-fava {
           position: relative;
@@ -1422,8 +1431,8 @@ function CurvedSidebar({ open, onClose, user, pathname, onSearch, onTheme, onLog
           border-radius: 50%;
           display: grid;
           place-items: center;
-          background: linear-gradient(135deg, #fb923c, #f472b6);
-          color: #fff;
+          background: linear-gradient(135deg, var(--a1), var(--a3));
+          color: var(--on-accent, #fff);
           font-size: 0.8rem;
         }
         .sb-fava img {
@@ -1443,7 +1452,7 @@ function CurvedSidebar({ open, onClose, user, pathname, onSearch, onTheme, onLog
           border: 2px solid var(--surface);
         }
         .sb-fava > i.on {
-          background: #22c55e;
+          background: var(--ok);
         }
         .sb-more {
           width: 30px;
@@ -1459,7 +1468,7 @@ function CurvedSidebar({ open, onClose, user, pathname, onSearch, onTheme, onLog
         }
         .sb-more:hover {
           color: var(--text);
-          background: color-mix(in srgb, #fff 12%, transparent);
+          background: color-mix(in srgb, var(--text) 12%, transparent);
         }
         .sb-pop {
           position: absolute;
@@ -1590,7 +1599,7 @@ function CurvedSidebar({ open, onClose, user, pathname, onSearch, onTheme, onLog
           display: grid;
           justify-items: center;
           width: 100%;
-          border-top: 1px solid color-mix(in srgb, #fff 10%, transparent);
+          border-top: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
           padding-top: 6px;
         }
         :is(html[data-sbs="dock"] .sb-panel, html[data-sbs="aurora"] .sb-panel.is-mini) .sb-group:first-child {

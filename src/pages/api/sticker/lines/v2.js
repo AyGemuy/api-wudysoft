@@ -7,15 +7,19 @@ class LineStickerDownloader {
       if (!packId) throw new Error("URL tidak valid atau ID paket tidak ditemukan.");
       const packMeta = await this.getPackMeta(packId, platform);
       if (!packMeta) throw new Error("Pack ID tidak valid.");
-      const stickers = packMeta.stickers.map((sticker) => sticker.id);
+      const stickers = packMeta.stickers.map(function (sticker) {
+        return sticker.id;
+      });
       const result = {
         packName: packMeta.title.en,
         author: packMeta.author.en,
-        priceDetails: packMeta.price.map((p) => ({
-          country: p.country,
-          currency: p.currency,
-          price: p.price,
-        })),
+        priceDetails: packMeta.price.map(function (p) {
+          return {
+            country: p.country,
+            currency: p.currency,
+            price: p.price,
+          };
+        }),
         stickers: {
           animation: [],
           png: [],
@@ -56,7 +60,7 @@ class LineStickerDownloader {
   }
   async getStickerUrls(packId, stickers, platform) {
     const urls = stickers.reduce(
-      (acc, id) => {
+      function (acc, id) {
         const animationBaseUrl = `https://sdl-stickershop.line.naver.jp/products/0/0/1/${packId}/${platform}/animation/${id}@2x.png`;
         const pngBaseUrl = `http://dl.stickershop.line.naver.jp/stickershop/v1/sticker/${id}/${platform}/sticker@2x.png`;
         acc.animation.push(animationBaseUrl);

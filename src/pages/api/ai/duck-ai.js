@@ -653,7 +653,7 @@ class DuckAI {
         timeout: this.timeout,
       });
       this.client.interceptors.request.use(
-        (config) => {
+        function (config) {
           try {
             config.headers["x-ddg-journey-id"] =
               config.headers?.["x-ddg-journey-id"] || crypto.randomBytes(16).toString("hex");
@@ -669,26 +669,28 @@ class DuckAI {
             console.error(`[DuckAI] Error pada request interceptor: ${e?.message || e}`);
           }
           return config;
-        },
-        (error) => Promise.reject(error)
+        }.bind(this),
+        function (error) {
+          return Promise.reject(error);
+        }
       );
       this.client.interceptors.response.use(
-        (response) => {
+        function (response) {
           try {
             this._saveCookie(response.headers?.["set-cookie"]);
           } catch (e) {
             console.error(`[DuckAI] Error pada response interceptor: ${e?.message || e}`);
           }
           return response;
-        },
-        (error) => {
+        }.bind(this),
+        function (error) {
           try {
             this._saveCookie(error?.response?.headers?.["set-cookie"]);
           } catch (e) {
             console.error(`[DuckAI] Error menyimpan cookie dari response: ${e?.message || e}`);
           }
           return Promise.reject(error);
-        }
+        }.bind(this)
       );
     } catch (e) {
       console.error(`[DuckAI] Error pada constructor: ${e?.message || e}`);
@@ -736,7 +738,13 @@ class DuckAI {
   _cookie() {
     try {
       const entries = Object.entries(this.cookies);
-      return entries.length > 0 ? entries.map(([k, v]) => `${k}=${v}`).join("; ") : null;
+      return entries.length > 0
+        ? entries
+            .map(function ([k, v]) {
+              return `${k}=${v}`;
+            })
+            .join("; ")
+        : null;
     } catch (e) {
       console.error(`[DuckAI] Error pada _cookie: ${e?.message || e}`);
       return null;
@@ -834,16 +842,22 @@ class DuckAI {
     { hasMedia = false, reasoningEffort = null, generateImage = false, search = false, charLength = 0 } = {}
   ) {
     try {
-      let selected = this.availableModels.find(
-        (m) =>
+      let selected = this.availableModels.find(function (m) {
+        return (
           m.model === targetModel ||
           m.modelShortName?.toLowerCase() === targetModel?.toLowerCase() ||
           m.modelName?.toLowerCase() === targetModel?.toLowerCase() ||
           m.settingId === targetModel
-      );
+        );
+      });
       if (!selected) {
         console.warn(`[DuckAI] Model "${targetModel}" tidak ditemukan. Menggunakan default "${this.defaultModel}".`);
-        selected = this.availableModels.find((m) => m.model === this.defaultModel) || this.availableModels[2];
+        selected =
+          this.availableModels.find(
+            function (m) {
+              return m.model === this.defaultModel;
+            }.bind(this)
+          ) || this.availableModels[2];
       }
       if (selected.inputCharLimit > 0 && charLength > selected.inputCharLimit) {
         console.warn(
@@ -941,39 +955,55 @@ class DuckAI {
       });
       const { window } = dom;
       Object.defineProperty(window.navigator, "userAgent", {
-        get: () => ua,
+        get() {
+          return ua;
+        },
         configurable: true,
       });
       Object.defineProperty(window.navigator, "webdriver", {
-        get: () => false,
+        get() {
+          return false;
+        },
         configurable: true,
       });
       Object.defineProperty(window.HTMLDivElement.prototype, "offsetHeight", {
-        get: () => 10,
+        get() {
+          return 10;
+        },
         configurable: true,
       });
       Object.defineProperty(window.HTMLDivElement.prototype, "offsetWidth", {
-        get: () => 10,
+        get() {
+          return 10;
+        },
         configurable: true,
       });
       Object.defineProperty(window.HTMLDivElement.prototype, "scrollHeight", {
-        get: () => 10,
+        get() {
+          return 10;
+        },
         configurable: true,
       });
-      window.HTMLDivElement.prototype.getBoundingClientRect = () => ({
-        top: 0,
-        left: 0,
-        right: 10,
-        bottom: 10,
-        width: 10,
-        height: 10,
-      });
+      window.HTMLDivElement.prototype.getBoundingClientRect = function () {
+        return {
+          top: 0,
+          left: 0,
+          right: 10,
+          bottom: 10,
+          width: 10,
+          height: 10,
+        };
+      };
       Object.defineProperty(window.HTMLIFrameElement.prototype, "contentWindow", {
-        get: () => ({
-          self: {
-            toString: () => "[object Window]",
-          },
-        }),
+        get() {
+          return {
+            self: {
+              toString() {
+                return "[object Window]";
+              },
+            },
+          };
+        },
         configurable: true,
       });
       try {
@@ -1242,7 +1272,9 @@ class DuckAI {
             challengeBase64 = statusRes.headers?.["x-vqd-hash-1"] || null;
             if (challengeBase64) break;
           } catch (err) {
-            await new Promise((r) => setTimeout(r, 1e3));
+            await new Promise(function (r) {
+              return setTimeout(r, 1e3);
+            });
           }
         }
         if (!challengeBase64) {
@@ -1251,7 +1283,9 @@ class DuckAI {
           this.sessionExpire = 0;
           this.cookies = {};
           if (attempt < maxAttempts) {
-            await new Promise((r) => setTimeout(r, attempt * 1500));
+            await new Promise(function (r) {
+              return setTimeout(r, attempt * 1500);
+            });
           }
           continue;
         }
@@ -1263,7 +1297,9 @@ class DuckAI {
           this.sessionExpire = 0;
           this.cookies = {};
           if (attempt < maxAttempts) {
-            await new Promise((r) => setTimeout(r, attempt * 1500));
+            await new Promise(function (r) {
+              return setTimeout(r, attempt * 1500);
+            });
           }
           continue;
         }
@@ -1274,9 +1310,9 @@ class DuckAI {
         solution.meta.duration = String(duration);
         solution.meta.stack = `Error\n    at l (https://duck.ai/dist/duckai-dist/${dynamicScriptPath}:2:1844804)\n    at async https://duck.ai/dist/duckai-dist/${dynamicScriptPath}:2:1619505`;
         if (Array.isArray(solution.client_hashes)) {
-          solution.client_hashes = solution.client_hashes.map((h) =>
-            crypto.createHash("sha256").update(h).digest("base64")
-          );
+          solution.client_hashes = solution.client_hashes.map(function (h) {
+            return crypto.createHash("sha256").update(h).digest("base64");
+          });
         }
         const solutionBase64 = Buffer.from(JSON.stringify(solution)).toString("base64");
         const toolChoice = {
@@ -1328,7 +1364,9 @@ class DuckAI {
           this.sessionExpire = 0;
           this.cookies = {};
           if (attempt < maxAttempts) {
-            await new Promise((r) => setTimeout(r, attempt * 1500));
+            await new Promise(function (r) {
+              return setTimeout(r, attempt * 1500);
+            });
           }
           continue;
         }
@@ -1339,7 +1377,9 @@ class DuckAI {
           this.sessionExpire = 0;
           this.cookies = {};
           if (attempt < maxAttempts) {
-            await new Promise((r) => setTimeout(r, attempt * 1500));
+            await new Promise(function (r) {
+              return setTimeout(r, attempt * 1500);
+            });
           }
           continue;
         }

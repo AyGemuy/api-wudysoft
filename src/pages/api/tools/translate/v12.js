@@ -107,55 +107,60 @@ class Translator {
     }
   }
   wait(shareId, sid) {
-    return new Promise((resolve, reject) => {
-      const url = `${this.cfg.wss}?EIO=4&transport=websocket&sid=${sid}`;
-      const ws = new WebSocket(url, {
-        headers: this.h,
-      });
-      const wsData = [];
-      const timer = setTimeout(() => {
-        ws.terminate();
-        reject(new Error("WebSocket Timeout"));
-      }, this.cfg.timeout);
-      ws.on("open", () => {
-        console.log("[WS] Handshake 2probe...");
-        ws.send("2probe");
-      });
-      ws.on("message", (raw) => {
-        const m = raw.toString();
-        if (m === "3probe") {
-          ws.send("5");
-          ws.send(
-            `42${JSON.stringify([
-              "llm:translation:request",
-              {
-                shareId: shareId,
-                llmList: this.cfg.engines,
-              },
-            ])}`
-          );
-        }
-        if (m === "2") ws.send("3");
-        if (m.startsWith("42")) {
-          try {
-            const [event, data] = JSON.parse(m.substring(2));
-            if (event === "llm:translation:score") {
-              console.log(`[PROGRESS] ${data.llm.padEnd(12)} | Score: ${data.score}`);
-              wsData.push(data);
+    return new Promise(
+      function (resolve, reject) {
+        const url = `${this.cfg.wss}?EIO=4&transport=websocket&sid=${sid}`;
+        const ws = new WebSocket(url, {
+          headers: this.h,
+        });
+        const wsData = [];
+        const timer = setTimeout(function () {
+          ws.terminate();
+          reject(new Error("WebSocket Timeout"));
+        }, this.cfg.timeout);
+        ws.on("open", function () {
+          console.log("[WS] Handshake 2probe...");
+          ws.send("2probe");
+        });
+        ws.on(
+          "message",
+          function (raw) {
+            const m = raw.toString();
+            if (m === "3probe") {
+              ws.send("5");
+              ws.send(
+                `42${JSON.stringify([
+                  "llm:translation:request",
+                  {
+                    shareId: shareId,
+                    llmList: this.cfg.engines,
+                  },
+                ])}`
+              );
             }
-            if (event === "smart:translation:response" && data.share_id === shareId) {
-              clearTimeout(timer);
-              ws.close();
-              resolve(wsData);
+            if (m === "2") ws.send("3");
+            if (m.startsWith("42")) {
+              try {
+                const [event, data] = JSON.parse(m.substring(2));
+                if (event === "llm:translation:score") {
+                  console.log(`[PROGRESS] ${data.llm.padEnd(12)} | Score: ${data.score}`);
+                  wsData.push(data);
+                }
+                if (event === "smart:translation:response" && data.share_id === shareId) {
+                  clearTimeout(timer);
+                  ws.close();
+                  resolve(wsData);
+                }
+              } catch (e) {}
             }
-          } catch (e) {}
-        }
-      });
-      ws.on("error", (err) => {
-        clearTimeout(timer);
-        reject(err);
-      });
-    });
+          }.bind(this)
+        );
+        ws.on("error", function (err) {
+          clearTimeout(timer);
+          reject(err);
+        });
+      }.bind(this)
+    );
   }
   async fetchAll(shareId) {
     try {
@@ -175,8 +180,10 @@ class Translator {
     }
   }
   merge(insightList, wsList) {
-    return insightList.map((item) => {
-      const wsMeta = wsList.find((w) => w.llm === item.engine);
+    return insightList.map(function (item) {
+      const wsMeta = wsList.find(function (w) {
+        return w.llm === item.engine;
+      });
       return {
         ...item,
         ...wsMeta,
@@ -186,10 +193,16 @@ class Translator {
   filter(data, mode) {
     if (!data || data.length === 0) return null;
     if (mode === "all") return data;
-    const target = data.find((t) => t.engine === mode);
+    const target = data.find(function (t) {
+      return t.engine === mode;
+    });
     if (target) return target;
     console.warn(`[WARN] Engine "${mode}" not found. Falling back to SMART.`);
-    return data.find((t) => t.engine === "smart") || data[0];
+    return (
+      data.find(function (t) {
+        return t.engine === "smart";
+      }) || data[0]
+    );
   }
 }
 export default {

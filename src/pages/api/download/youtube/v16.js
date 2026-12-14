@@ -1,5 +1,5 @@
 import axios from "axios";
-import { getId } from "@/utils/yt";
+import { ytId } from "@/utils/helper/youtube";
 
 export default {
   name: "youtube-v16",
@@ -27,7 +27,7 @@ export default {
       const { token } = tokenData;
       const { data: videoData } = await axios.get("https://yt.tioo.eu.org/youtube", {
         params: {
-          url: `https://www.youtube.com/watch?v=${getId(id)}`,
+          url: `https://www.youtube.com/watch?v=${ytId(id)}`,
         },
         headers: {
           "Authorization-Token": token,

@@ -23,7 +23,7 @@ class AnimalQuiz {
     if (!name) return "";
     return name
       .split("")
-      .map((char, index) => {
+      .map(function (char, index) {
         if (char === " ") return "  ";
         return index % 2 === 0 ? char : "_";
       })
@@ -58,7 +58,9 @@ class AnimalQuiz {
       });
       const members = list_res?.data?.query?.categorymembers || [];
       if (members.length === 0) throw new Error("Gagal mengambil daftar hewan.");
-      const filtered = members.filter((m) => !m.title.includes("Daftar") && !m.title.includes(":"));
+      const filtered = members.filter(function (m) {
+        return !m.title.includes("Daftar") && !m.title.includes(":");
+      });
       const pick = filtered[Math.floor(Math.random() * filtered.length)];
       const detail_res = await axios.get(this.base_url, {
         params: {

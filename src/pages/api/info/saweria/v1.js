@@ -174,7 +174,7 @@ export default {
             streamKey: currentStreamKey,
           });
         case "donations":
-          saweria.listenToDonations((donations) => {
+          saweria.listenToDonations(function (donations) {
             console.log("New donations:", donations);
           });
           return res.status(200).json({

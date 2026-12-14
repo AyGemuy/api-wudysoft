@@ -118,7 +118,7 @@ class Akinator {
     }
     return data;
   }
-  parseJSONResponse(responseText) {
+  prsJsonResp(responseText) {
     const data = {};
     try {
       if (typeof responseText === "object") {
@@ -154,28 +154,36 @@ class Akinator {
     }
   }
   setupInterceptors(client) {
-    client.interceptors.request.use((config) => {
-      if (this.cookieJar.size > 0) {
-        const cookieString = Array.from(this.cookieJar.entries())
-          .map(([key, value]) => `${key}=${value}`)
-          .join("; ");
-        config.headers.Cookie = cookieString;
-      }
-      return config;
-    });
-    client.interceptors.response.use((response) => {
-      const setCookieHeader = response.headers["set-cookie"];
-      if (setCookieHeader) {
-        setCookieHeader.forEach((cookieString) => {
-          const [cookiePair] = cookieString.split(";");
-          const [key, value] = cookiePair.split("=");
-          if (key && value) {
-            this.cookieJar.set(key.trim(), value.trim());
-          }
-        });
-      }
-      return response;
-    });
+    client.interceptors.request.use(
+      function (config) {
+        if (this.cookieJar.size > 0) {
+          const cookieString = Array.from(this.cookieJar.entries())
+            .map(function ([key, value]) {
+              return `${key}=${value}`;
+            })
+            .join("; ");
+          config.headers.Cookie = cookieString;
+        }
+        return config;
+      }.bind(this)
+    );
+    client.interceptors.response.use(
+      function (response) {
+        const setCookieHeader = response.headers["set-cookie"];
+        if (setCookieHeader) {
+          setCookieHeader.forEach(
+            function (cookieString) {
+              const [cookiePair] = cookieString.split(";");
+              const [key, value] = cookiePair.split("=");
+              if (key && value) {
+                this.cookieJar.set(key.trim(), value.trim());
+              }
+            }.bind(this)
+          );
+        }
+        return response;
+      }.bind(this)
+    );
   }
   async create() {
     console.log("Starting a new game via proxy...");
@@ -252,7 +260,7 @@ class Akinator {
         headers: stepHeaders,
       });
       console.log("Raw response received, parsing JSON with match...");
-      const data = this.parseJSONResponse(response.data);
+      const data = this.prsJsonResp(response.data);
       const completionStatus = data.completion || "";
       if (completionStatus.match(/KO/i)) {
         throw new Error("Game returned KO status");
@@ -303,7 +311,7 @@ class Akinator {
           "x-requested-with": "XMLHttpRequest",
         },
       });
-      const data = this.parseJSONResponse(response.data);
+      const data = this.prsJsonResp(response.data);
       this.currentStep = parseInt(data.step || Math.max(0, this.currentStep - 1), 10);
       this.progression = parseFloat(data.progression || this.progression);
       return {
@@ -330,7 +338,7 @@ class Akinator {
           "x-requested-with": "XMLHttpRequest",
         },
       });
-      const data = this.parseJSONResponse(response.data);
+      const data = this.prsJsonResp(response.data);
       this.currentStep = parseInt(data.step || this.currentStep + 1, 10);
       this.progression = parseFloat(data.progression || this.progression);
       return {
@@ -567,15 +575,17 @@ export default {
           });
           const total = await akiSession.count();
           return res.status(200).json({
-            sessions: sessions.map((session) => ({
-              id: session._id.toString(),
-              step: session.step,
-              progression: session.progression,
-              region: session.region,
-              finished: session.gameState.finished,
-              createdAt: session.createdAt,
-              updatedAt: session.updatedAt,
-            })),
+            sessions: sessions.map(function (session) {
+              return {
+                id: session._id.toString(),
+                step: session.step,
+                progression: session.progression,
+                region: session.region,
+                finished: session.gameState.finished,
+                createdAt: session.createdAt,
+                updatedAt: session.updatedAt,
+              };
+            }),
             pagination: {
               page: page,
               limit: limit,

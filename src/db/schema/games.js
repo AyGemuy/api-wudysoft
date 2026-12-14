@@ -4,7 +4,7 @@
  * Berlaku 24 jam sejak update terakhir (pengganti TTL index MongoDB pada updatedAt).
  */
 const tables = [
-  `CREATE TABLE IF NOT EXISTS game_sessions (
+  `CREATE TABLE IF NOT EXISTS wd_game_sessions (
     kind TEXT NOT NULL,
     id TEXT NOT NULL,
     data TEXT NOT NULL,
@@ -12,9 +12,9 @@ const tables = [
     updated_at INTEGER NOT NULL,
     PRIMARY KEY (kind, id)
   )`,
-  `CREATE INDEX IF NOT EXISTS idx_game_sessions_updated ON game_sessions(kind, updated_at)`,
-  `CREATE INDEX IF NOT EXISTS idx_game_sessions_created ON game_sessions(kind, created_at)`,
+  `CREATE INDEX IF NOT EXISTS wd_idx_game_sessions_updated ON wd_game_sessions(kind, updated_at)`,
+  `CREATE INDEX IF NOT EXISTS wd_idx_game_sessions_created ON wd_game_sessions(kind, created_at)`,
 ];
-const purge = [`DELETE FROM game_sessions WHERE updated_at < (strftime('%s','now') * 1000) - 86400000`];
+const purge = [`DELETE FROM wd_game_sessions WHERE updated_at < (strftime('%s','now') * 1000) - 86400000`];
 
 export { tables, purge };

@@ -61,7 +61,7 @@ class TeraboxDownloader {
       );
       console.log("Response received");
       if (response.data.list && Array.isArray(response.data.list)) {
-        response.data.list.forEach((item) => {
+        response.data.list.forEach(function (item) {
           if (item.direct_link) {
             item.url_fixer = "https://terabox-url-fixer.mohdamir7505.workers.dev?url=" + item.direct_link;
             if (item.stream_url) {

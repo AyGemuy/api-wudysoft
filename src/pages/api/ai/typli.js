@@ -27,8 +27,10 @@ class TypliAI {
       if (typeof data === "string") {
         const extractedText = data
           .split("\n")
-          .filter((line) => line.trim().startsWith('0:"'))
-          .map((line) => {
+          .filter(function (line) {
+            return line.trim().startsWith('0:"');
+          })
+          .map(function (line) {
             const startIndex = line.indexOf('0:"') + 3;
             const endIndex = line.lastIndexOf('"');
             return JSON.parse(`"${line.slice(startIndex, endIndex)}"`);

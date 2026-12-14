@@ -40,7 +40,11 @@ class NovaAI {
   _toSnakeCase(obj) {
     try {
       if (Array.isArray(obj)) {
-        return obj.map((item) => this._toSnakeCase(item));
+        return obj.map(
+          function (item) {
+            return this._toSnakeCase(item);
+          }.bind(this)
+        );
       } else if (obj !== null && typeof obj === "object") {
         const newObj = {};
         for (const key of Object.keys(obj)) {
@@ -70,130 +74,137 @@ class NovaAI {
   }
   async models() {
     console.log("[LOG] Menghubungkan ke Firebase RTB WebSocket untuk mengambil daftar model...");
-    return new Promise((resolve, reject) => {
-      try {
-        const wsUrl = `wss://app-ai-2026-default-rtdb.europe-west1.firebasedatabase.app/.ws?v=5&p=1:1065080770160:android:98ffeb594d4e9d3c9a2eb5&ns=app-ai-2026-default-rtdb`;
-        const ws = new WebSocket(wsUrl, {
-          headers: {
-            Pragma: "no-cache",
-            "Cache-Control": "no-cache",
-            "User-Agent":
-              "Mozilla/5.0 (Linux; Android 15; RMX3890 Build/AQ3A.240812.002; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0.7499.146 Mobile Safari/537.36",
-            Origin: "https://localhost",
-          },
-        });
-        let isResolved = false;
-        let expectedChunks = 0;
-        let chunkBuffer = [];
-        ws.on("open", () => {
-          console.log("[LOG] WebSocket Firebase terhubung.");
-        });
-        ws.on("message", (data) => {
-          try {
-            const rawData = data.toString().trim();
-            if (/^\d+$/.test(rawData)) {
-              expectedChunks = parseInt(rawData, 10);
-              chunkBuffer = [];
-              console.log(`[LOG] Terdeteksi fragmen data besar (${expectedChunks} frame). Menyiapkan buffer...`);
-              return;
-            }
-            let completeData = rawData;
-            if (expectedChunks > 0) {
-              chunkBuffer.push(rawData);
-              if (chunkBuffer.length < expectedChunks) {
-                return;
-              }
-              console.log("[LOG] Seluruh fragmen data berhasil terkumpul, merekonstruksi payload...");
-              completeData = chunkBuffer.join("");
-              expectedChunks = 0;
-              chunkBuffer = [];
-            }
-            const frame = JSON.parse(completeData);
-            if (frame?.t === "c" && frame?.d?.t === "h") {
-              console.log("[LOG] Handshake HELLO diterima. Mengirim inisiasi statistik dan registrasi query...");
-              ws.send(
-                JSON.stringify({
-                  t: "d",
-                  d: {
-                    r: 1,
-                    a: "s",
-                    b: {
-                      c: {
-                        "sdk.js.12-12-0": 1,
-                        "framework.cordova": 1,
+    return new Promise(
+      function (resolve, reject) {
+        try {
+          const wsUrl = `wss://app-ai-2026-default-rtdb.europe-west1.firebasedatabase.app/.ws?v=5&p=1:1065080770160:android:98ffeb594d4e9d3c9a2eb5&ns=app-ai-2026-default-rtdb`;
+          const ws = new WebSocket(wsUrl, {
+            headers: {
+              Pragma: "no-cache",
+              "Cache-Control": "no-cache",
+              "User-Agent":
+                "Mozilla/5.0 (Linux; Android 15; RMX3890 Build/AQ3A.240812.002; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0.7499.146 Mobile Safari/537.36",
+              Origin: "https://localhost",
+            },
+          });
+          let isResolved = false;
+          let expectedChunks = 0;
+          let chunkBuffer = [];
+          ws.on("open", function () {
+            console.log("[LOG] WebSocket Firebase terhubung.");
+          });
+          ws.on(
+            "message",
+            function (data) {
+              try {
+                const rawData = data.toString().trim();
+                if (/^\d+$/.test(rawData)) {
+                  expectedChunks = parseInt(rawData, 10);
+                  chunkBuffer = [];
+                  console.log(`[LOG] Terdeteksi fragmen data besar (${expectedChunks} frame). Menyiapkan buffer...`);
+                  return;
+                }
+                let completeData = rawData;
+                if (expectedChunks > 0) {
+                  chunkBuffer.push(rawData);
+                  if (chunkBuffer.length < expectedChunks) {
+                    return;
+                  }
+                  console.log("[LOG] Seluruh fragmen data berhasil terkumpul, merekonstruksi payload...");
+                  completeData = chunkBuffer.join("");
+                  expectedChunks = 0;
+                  chunkBuffer = [];
+                }
+                const frame = JSON.parse(completeData);
+                if (frame?.t === "c" && frame?.d?.t === "h") {
+                  console.log("[LOG] Handshake HELLO diterima. Mengirim inisiasi statistik dan registrasi query...");
+                  ws.send(
+                    JSON.stringify({
+                      t: "d",
+                      d: {
+                        r: 1,
+                        a: "s",
+                        b: {
+                          c: {
+                            "sdk.js.12-12-0": 1,
+                            "framework.cordova": 1,
+                          },
+                        },
                       },
-                    },
-                  },
-                })
-              );
-              ws.send(
-                JSON.stringify({
-                  t: "d",
-                  d: {
-                    r: 2,
-                    a: "q",
-                    b: {
-                      p: "/remote_models",
-                      h: "",
-                    },
-                  },
-                })
-              );
-              ws.send(
-                JSON.stringify({
-                  t: "d",
-                  d: {
-                    r: 3,
-                    a: "g",
-                    b: {
-                      p: "/app_config",
-                      q: {},
-                    },
-                  },
-                })
-              );
-            }
-            const chatModels = this._findKey(frame, "chatModels");
-            if (chatModels) {
-              console.log("[LOG] Konfigurasi chatModels berhasil ditemukan.");
-              const parsedList = [];
-              Object.values(chatModels).forEach((modelObj) => {
-                const mappedObj = {
-                  ...modelObj,
-                  id: modelObj.code || "",
-                  premium: modelObj.isLocked || false,
-                  context: modelObj.contextWindow || 4e3,
-                };
-                parsedList.push(this._toSnakeCase(mappedObj));
-              });
-              isResolved = true;
-              ws.close();
+                    })
+                  );
+                  ws.send(
+                    JSON.stringify({
+                      t: "d",
+                      d: {
+                        r: 2,
+                        a: "q",
+                        b: {
+                          p: "/remote_models",
+                          h: "",
+                        },
+                      },
+                    })
+                  );
+                  ws.send(
+                    JSON.stringify({
+                      t: "d",
+                      d: {
+                        r: 3,
+                        a: "g",
+                        b: {
+                          p: "/app_config",
+                          q: {},
+                        },
+                      },
+                    })
+                  );
+                }
+                const chatModels = this._findKey(frame, "chatModels");
+                if (chatModels) {
+                  console.log("[LOG] Konfigurasi chatModels berhasil ditemukan.");
+                  const parsedList = [];
+                  Object.values(chatModels).forEach(
+                    function (modelObj) {
+                      const mappedObj = {
+                        ...modelObj,
+                        id: modelObj.code || "",
+                        premium: modelObj.isLocked || false,
+                        context: modelObj.contextWindow || 4e3,
+                      };
+                      parsedList.push(this._toSnakeCase(mappedObj));
+                    }.bind(this)
+                  );
+                  isResolved = true;
+                  ws.close();
+                  resolve({
+                    status: true,
+                    result: parsedList,
+                  });
+                }
+              } catch (e) {
+                console.error("[LOG] Gagal parse frame data:", e.message);
+              }
+            }.bind(this)
+          );
+          ws.on("close", function () {
+            console.log("[LOG] Koneksi WebSocket Firebase ditutup.");
+            if (!isResolved) {
               resolve({
-                status: true,
-                result: parsedList,
+                status: false,
+                result: "Koneksi ditutup sebelum data model berhasil diambil",
               });
             }
-          } catch (e) {
-            console.error("[LOG] Gagal parse frame data:", e.message);
-          }
-        });
-        ws.on("close", () => {
-          console.log("[LOG] Koneksi WebSocket Firebase ditutup.");
-          if (!isResolved) {
-            resolve({
-              status: false,
-              result: "Koneksi ditutup sebelum data model berhasil diambil",
-            });
-          }
-        });
-        ws.on("error", (err) => {
-          console.error("[LOG] Error pada WebSocket Firebase:", err.message);
-          reject(err);
-        });
-      } catch (e) {
-        reject(e);
-      }
-    });
+          });
+          ws.on("error", function (err) {
+            console.error("[LOG] Error pada WebSocket Firebase:", err.message);
+            reject(err);
+          });
+        } catch (e) {
+          reject(e);
+        }
+      }.bind(this)
+    );
   }
   async chat({ prompt, model = "google/gemini-2.5-flash-lite", messages = [], ...rest }) {
     try {
@@ -219,11 +230,11 @@ class NovaAI {
       const response = await this.client.post("https://aichat-silence-fedf.malika-zahrane-1958.workers.dev", payload, {
         responseType: "stream",
       });
-      return new Promise((resolve) => {
+      return new Promise(function (resolve) {
         let fullText = "";
         const chunks = [];
         let streamBuffer = "";
-        response.data.on("data", (chunk) => {
+        response.data.on("data", function (chunk) {
           const rawChunk = chunk.toString();
           const lines = (streamBuffer + rawChunk).split("\n");
           streamBuffer = lines.pop() || "";
@@ -248,7 +259,7 @@ class NovaAI {
             }
           }
         });
-        response.data.on("end", () => {
+        response.data.on("end", function () {
           if (streamBuffer.startsWith("data: ")) {
             const cleaned = streamBuffer.slice(6).trim();
             if (cleaned && cleaned !== "[DONE]") {

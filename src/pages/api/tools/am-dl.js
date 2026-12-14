@@ -10,7 +10,7 @@ class AlightDownloader {
       timeout: 3e4,
     });
     this.client.interceptors.request.use(
-      (config) => {
+      function (config) {
         console.log(`[Request] ${config.method?.toUpperCase()} -> ${config.url}`);
         if (config.url?.includes("cloudfunctions.net")) {
           config.headers["User-Agent"] = "okhttp/4.12.0";
@@ -21,8 +21,10 @@ class AlightDownloader {
           config.headers["x-firebase-appcheck"] = "eyJlcnJvciI6IlVOS05PV05fRVJST1IifQ==";
         }
         return config;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
   }
   _rnd(len = 8) {
@@ -51,14 +53,23 @@ class AlightDownloader {
   }
   _snk(obj) {
     if (Array.isArray(obj)) {
-      return obj.map((v) => this._snk(v));
+      return obj.map(
+        function (v) {
+          return this._snk(v);
+        }.bind(this)
+      );
     }
     if (obj !== null && typeof obj === "object") {
-      return Object.keys(obj).reduce((acc, key) => {
-        const snakeKey = key.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
-        acc[snakeKey] = this._snk(obj[key]);
-        return acc;
-      }, {});
+      return Object.keys(obj).reduce(
+        function (acc, key) {
+          const snakeKey = key.replace(/[A-Z]/g, function (letter) {
+            return `_${letter.toLowerCase()}`;
+          });
+          acc[snakeKey] = this._snk(obj[key]);
+          return acc;
+        }.bind(this),
+        {}
+      );
     }
     return obj;
   }

@@ -81,7 +81,9 @@ class Typecast {
       let status = "processing",
         getData;
       while (status !== "done") {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         const getResponse = await fetch(getUrl, {
           method: "POST",
           headers: headers,

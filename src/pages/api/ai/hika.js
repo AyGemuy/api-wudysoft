@@ -26,14 +26,16 @@ class HikaAPI {
     };
   }
   checkPayload(payload, fields) {
-    return fields.filter((field) => !payload[field] || (Array.isArray(payload[field]) && !payload[field].length));
+    return fields.filter(function (field) {
+      return !payload[field] || (Array.isArray(payload[field]) && !payload[field].length);
+    });
   }
   parse(response) {
     let result = {
       text: "",
     };
     if (typeof response.data === "string") {
-      response.data.split("\n").forEach((line) => {
+      response.data.split("\n").forEach(function (line) {
         if (line.startsWith("data: ")) {
           try {
             const data = JSON.parse(line.slice(6));
@@ -64,7 +66,7 @@ class HikaAPI {
         "x-uid": uid,
       };
       const handlers = {
-        chat: async () => {
+        chat: async function () {
           const payload = {
             keyword: options.keyword,
             language: options.language || "id",
@@ -106,8 +108,8 @@ class HikaAPI {
               text: result.text,
             },
           };
-        },
-        mindmap: async () => {
+        }.bind(this),
+        mindmap: async function () {
           const payload = {
             response_id: options.rid,
             keywords: options.keywords,
@@ -136,8 +138,8 @@ class HikaAPI {
               text: result.text,
             },
           };
-        },
-        keywords: async () => {
+        }.bind(this),
+        keywords: async function () {
           const payload = {
             response_id: options.rid,
             language: options.language || "id",
@@ -165,7 +167,7 @@ class HikaAPI {
               text: result.text,
             },
           };
-        },
+        }.bind(this),
       };
       handlers.advanced = handlers.chat;
       return await handlers[options.type]();

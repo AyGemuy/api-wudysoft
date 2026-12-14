@@ -22,7 +22,9 @@ class TempMail {
         if (i === this.maxRetry - 1) throw new Error(msg);
         const delay = Math.pow(2, i) * 1e3;
         console.log(`[req] retry ${i + 1} in ${delay}ms...`);
-        await new Promise((r) => setTimeout(r, delay));
+        await new Promise(function (r) {
+          return setTimeout(r, delay);
+        });
       }
     }
   }
@@ -115,23 +117,25 @@ class TempMail {
           },
         };
       const messages = await Promise.all(
-        raw.map(async (m) => {
-          const detail = await this.msgDetail(m?._id, token);
-          return (
-            detail ?? {
-              id: m?._id,
-              receivedAt: m?.receivedAt,
-              from: m?.from,
-              subject: m?.subject,
-              bodyPreview: m?.bodyPreview,
-              bodyHtml: null,
-              attachmentsCount: m?.attachmentsCount || 0,
-              attachments: [],
-              createdAt: null,
-              error: "Gagal mengambil detail pesan",
-            }
-          );
-        })
+        raw.map(
+          async function (m) {
+            const detail = await this.msgDetail(m?._id, token);
+            return (
+              detail ?? {
+                id: m?._id,
+                receivedAt: m?.receivedAt,
+                from: m?.from,
+                subject: m?.subject,
+                bodyPreview: m?.bodyPreview,
+                bodyHtml: null,
+                attachmentsCount: m?.attachmentsCount || 0,
+                attachments: [],
+                createdAt: null,
+                error: "Gagal mengambil detail pesan",
+              }
+            );
+          }.bind(this)
+        )
       );
       return {
         success: true,

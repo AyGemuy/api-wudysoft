@@ -10,14 +10,18 @@ async function searchApp(query) {
     const html = await response.text();
     const $ = cheerio.load(html);
     const items = [];
-    $("li").each((index, element) => {
+    $("li").each(function (index, element) {
       const item = {
         href: "https://apkgk.com" + $("a", element).attr("href"),
         title: $("a", element).attr("title"),
         imageSrc: "https:" + $("img", element).attr("data-src"),
         date: $(".info-img-dt", element).text().trim(),
       };
-      if (Object.values(item).every((value) => value !== undefined)) {
+      if (
+        Object.values(item).every(function (value) {
+          return value !== undefined;
+        })
+      ) {
         items.push(item);
       }
     });

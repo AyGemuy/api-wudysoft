@@ -21,7 +21,9 @@ class ElevenLabsClient {
     if (Array.isArray(keys) && keys.length > 0) {
       this.apiKeys = keys;
     } else if (typeof keys === "string" && keys.trim()) {
-      this.apiKeys = keys.split(",").map((k) => k.trim());
+      this.apiKeys = keys.split(",").map(function (k) {
+        return k.trim();
+      });
     } else {
       this.apiKeys = defaultKeys;
     }
@@ -45,7 +47,7 @@ class ElevenLabsClient {
     }
     return err.message;
   }
-  async _attemptRequest(fn) {
+  async _attemptRqst(fn) {
     let lastError = null;
     for (let i = 0; i < this.apiKeys.length; i++) {
       const apiKey = this.apiKeys[i];
@@ -67,22 +69,24 @@ class ElevenLabsClient {
   }
   async getBalance() {
     try {
-      return await this._attemptRequest(async (apiKey) => {
-        const res = await axios.get(`${this.base}/user/subscription`, {
-          headers: {
-            "xi-api-key": apiKey,
-          },
-          timeout: 8e3,
-        });
-        const data = res.data;
-        return {
-          tier: data.tier,
-          character_count: data.character_count,
-          character_limit: data.character_limit,
-          remaining_characters: Math.max(0, data.character_limit - data.character_count),
-          status: data.status,
-        };
-      });
+      return await this._attemptRqst(
+        async function (apiKey) {
+          const res = await axios.get(`${this.base}/user/subscription`, {
+            headers: {
+              "xi-api-key": apiKey,
+            },
+            timeout: 8e3,
+          });
+          const data = res.data;
+          return {
+            tier: data.tier,
+            character_count: data.character_count,
+            character_limit: data.character_limit,
+            remaining_characters: Math.max(0, data.character_limit - data.character_count),
+            status: data.status,
+          };
+        }.bind(this)
+      );
     } catch (err) {
       this._log("Gagal mengambil balance:", err.message);
       return null;
@@ -90,28 +94,34 @@ class ElevenLabsClient {
   }
   async getVoices(query = "") {
     try {
-      return await this._attemptRequest(async (apiKey) => {
-        const res = await axios.get(`${this.base}/voices`, {
-          headers: {
-            "xi-api-key": apiKey,
-          },
-          timeout: 1e4,
-        });
-        let voices = (res.data?.voices || []).map((v) => ({
-          voice_id: v.voice_id,
-          name: v.name,
-          category: v.category,
-          language: v.labels?.language || v.labels?.accent || "en",
-          preview_url: v.preview_url,
-        }));
-        if (query) {
-          const q = query.toLowerCase();
-          voices = voices.filter((v) => v.name.toLowerCase().includes(q) || v.language.toLowerCase().includes(q));
-        }
-        return {
-          voices: voices,
-        };
-      });
+      return await this._attemptRqst(
+        async function (apiKey) {
+          const res = await axios.get(`${this.base}/voices`, {
+            headers: {
+              "xi-api-key": apiKey,
+            },
+            timeout: 1e4,
+          });
+          let voices = (res.data?.voices || []).map(function (v) {
+            return {
+              voice_id: v.voice_id,
+              name: v.name,
+              category: v.category,
+              language: v.labels?.language || v.labels?.accent || "en",
+              preview_url: v.preview_url,
+            };
+          });
+          if (query) {
+            const q = query.toLowerCase();
+            voices = voices.filter(function (v) {
+              return v.name.toLowerCase().includes(q) || v.language.toLowerCase().includes(q);
+            });
+          }
+          return {
+            voices: voices,
+          };
+        }.bind(this)
+      );
     } catch (err) {
       this._log("Gagal mengambil daftar suara:", err.message);
       return {
@@ -132,39 +142,41 @@ class ElevenLabsClient {
     try {
       const selectedVoice = voice || voice_id || "rom";
       const targetVoiceId = VOICE_MAP[selectedVoice.toLowerCase()] || selectedVoice;
-      const result = await this._attemptRequest(async (apiKey) => {
-        const res = await axios.post(
-          `${this.base}/text-to-speech/${targetVoiceId}`,
-          {
-            text: text,
+      const result = await this._attemptRqst(
+        async function (apiKey) {
+          const res = await axios.post(
+            `${this.base}/text-to-speech/${targetVoiceId}`,
+            {
+              text: text,
+              model_id: model_id,
+              voice_settings: {
+                stability: Number(stability),
+                similarity_boost: Number(similarity_boost),
+                style: Number(style),
+                use_speaker_boost: Boolean(use_speaker_boost),
+              },
+            },
+            {
+              headers: {
+                "xi-api-key": apiKey,
+                "Content-Type": "application/json",
+              },
+              responseType: "arraybuffer",
+              timeout: 3e4,
+            }
+          );
+          const audioBuffer = Buffer.from(res.data);
+          return {
+            voice: selectedVoice,
+            voice_id: targetVoiceId,
             model_id: model_id,
-            voice_settings: {
-              stability: Number(stability),
-              similarity_boost: Number(similarity_boost),
-              style: Number(style),
-              use_speaker_boost: Boolean(use_speaker_boost),
-            },
-          },
-          {
-            headers: {
-              "xi-api-key": apiKey,
-              "Content-Type": "application/json",
-            },
-            responseType: "arraybuffer",
-            timeout: 3e4,
-          }
-        );
-        const audioBuffer = Buffer.from(res.data);
-        return {
-          voice: selectedVoice,
-          voice_id: targetVoiceId,
-          model_id: model_id,
-          character_cost: text.length,
-          content_type: "audio/mpeg",
-          audio_base64: `data:audio/mpeg;base64,${audioBuffer.toString("base64")}`,
-          buffer: audioBuffer,
-        };
-      });
+            character_cost: text.length,
+            content_type: "audio/mpeg",
+            audio_base64: `data:audio/mpeg;base64,${audioBuffer.toString("base64")}`,
+            buffer: audioBuffer,
+          };
+        }.bind(this)
+      );
       return {
         status: "success",
         result: result,

@@ -61,11 +61,11 @@ class Generator {
         },
       });
       this.client.interceptors.request.use(
-        (config) => {
+        function (config) {
           console.log(`[Request] ${config.method?.toUpperCase()} -> ${config.url}`);
           return config;
         },
-        (error) => {
+        function (error) {
           console.error("[Request Interceptor Error]", error.message);
           return Promise.reject(error);
         }
@@ -158,7 +158,9 @@ class Generator {
         } catch (err) {
           console.warn(`[poll] Gangguan attempt ${i + 1}:`, err.message);
         }
-        await new Promise((resolve) => setTimeout(resolve, interval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, interval);
+        });
       }
       throw new Error("Waktu polling habis (timeout)");
     } catch (err) {
@@ -357,7 +359,9 @@ class Generator {
           token: this.token,
         };
       }
-      const missing = actionDef.fields.filter((f) => !options[f]);
+      const missing = actionDef.fields.filter(function (f) {
+        return !options[f];
+      });
       if (missing.length) {
         return {
           status: "error",

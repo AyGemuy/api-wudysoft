@@ -7,7 +7,9 @@ class GrepSearch {
     this.cli = axios.create({
       baseURL: "https://grep.app",
       timeout: 15e3,
-      validateStatus: (s) => s >= 200 && s < 500,
+      validateStatus(s) {
+        return s >= 200 && s < 500;
+      },
     });
   }
   _sh(s2, ep) {
@@ -126,7 +128,13 @@ class GrepSearch {
         });
         const sc = chRes.headers["set-cookie"];
         if (sc) {
-          this.ck = Array.isArray(sc) ? sc.map((c) => c.split(";")[0]).join("; ") : sc.split(";")[0];
+          this.ck = Array.isArray(sc)
+            ? sc
+                .map(function (c) {
+                  return c.split(";")[0];
+                })
+                .join("; ")
+            : sc.split(";")[0];
           console.log(`[WAF] Cookie diperbarui.`);
         }
         h["Cookie"] = this.ck;
@@ -145,7 +153,7 @@ class GrepSearch {
     if (!html) return [];
     const $ = cheerio.load(html);
     return $("tr")
-      .map((_, el) => {
+      .map(function (_, el) {
         const num = $(el).find(".lineno").text().trim();
         return num
           ? {
@@ -164,7 +172,10 @@ class GrepSearch {
       console.log(`[Proses] Pencarian: "${q}"`);
       const p = new URLSearchParams();
       if (rest?.lang) {
-        if (Array.isArray(rest.lang)) rest.lang.forEach((l) => p.append("f.lang", l));
+        if (Array.isArray(rest.lang))
+          rest.lang.forEach(function (l) {
+            return p.append("f.lang", l);
+          });
         else p.set("f.lang", rest.lang);
       }
       if (rest?.langPattern) p.set("f.lang.pattern", rest.langPattern);
@@ -184,39 +195,45 @@ class GrepSearch {
       const rawHits = data?.hits?.hits || [];
       const hits = rawHits.slice(0, max);
       console.log(`[Proses] Total: ${rawHits.length}. Mengurai ${hits.length} item...`);
-      const results = hits.map((hit) => {
-        const repo = hit?.repo || "";
-        const branch = hit?.branch || "";
-        const path = hit?.path || "";
-        const [owner, repoName] = repo.split("/");
-        const fileName = path.split("/").pop() || "";
-        const fileExt = fileName.includes(".") ? fileName.split(".").pop() : "";
-        const snippets = this._snip(hit?.content?.snippet);
-        const preview_code = snippets.map((s) => s.code).join("\n");
-        return {
-          ...hit,
-          owner_id: hit?.owner_id || "",
-          total_matches: hit?.total_matches || 0,
-          author: {
-            username: owner || "",
-            url: owner ? `https://github.com/${owner}` : "",
-          },
-          repository: {
-            name: repoName || "",
-            full_name: repo,
-            url: repo ? `https://github.com/${repo}` : "",
-          },
-          file: {
-            name: fileName,
-            extension: fileExt,
-            path: path,
-            branch: branch,
-            raw_url: repo && branch && path ? `https://raw.githubusercontent.com/${repo}/${branch}/${path}` : "",
-          },
-          snippets: snippets,
-          preview_code: preview_code,
-        };
-      });
+      const results = hits.map(
+        function (hit) {
+          const repo = hit?.repo || "";
+          const branch = hit?.branch || "";
+          const path = hit?.path || "";
+          const [owner, repoName] = repo.split("/");
+          const fileName = path.split("/").pop() || "";
+          const fileExt = fileName.includes(".") ? fileName.split(".").pop() : "";
+          const snippets = this._snip(hit?.content?.snippet);
+          const preview_code = snippets
+            .map(function (s) {
+              return s.code;
+            })
+            .join("\n");
+          return {
+            ...hit,
+            owner_id: hit?.owner_id || "",
+            total_matches: hit?.total_matches || 0,
+            author: {
+              username: owner || "",
+              url: owner ? `https://github.com/${owner}` : "",
+            },
+            repository: {
+              name: repoName || "",
+              full_name: repo,
+              url: repo ? `https://github.com/${repo}` : "",
+            },
+            file: {
+              name: fileName,
+              extension: fileExt,
+              path: path,
+              branch: branch,
+              raw_url: repo && branch && path ? `https://raw.githubusercontent.com/${repo}/${branch}/${path}` : "",
+            },
+            snippets: snippets,
+            preview_code: preview_code,
+          };
+        }.bind(this)
+      );
       return {
         status: results.length > 0 ? "success" : "no_results",
         total: results.length,

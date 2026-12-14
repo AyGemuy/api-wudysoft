@@ -33,7 +33,9 @@ class KbbiTypoOnline {
     params.append("a3g4d21h4k", "3cc04a69aa8c6dcfebded60de0a50aff");
     return await axios.post(url, params, {
       headers: this.heads,
-      validateStatus: () => true,
+      validateStatus() {
+        return true;
+      },
     });
   }
   proc(htmlRaw, defaultWord) {
@@ -50,52 +52,54 @@ class KbbiTypoOnline {
       text: [],
     };
     let stopParsingDef = false;
-    rootNodes.each((i, el) => {
-      if (stopParsingDef) return;
-      const $el = $(el);
-      const tagName = el.tagName;
-      if ($el.hasClass("ads-slot") || tagName === "h3" || $el.hasClass("reff-source")) {
-        stopParsingDef = true;
-        return;
-      }
-      if ($el.hasClass("head-kata") || $el.find(".head-kata").length > 0) return;
-      if (tagName === "b" && /^\d+$/.test($el.text().trim())) {
-        if (buffer.text.length > 0) {
-          definitions.push({
-            jenis: buffer.type,
-            deskripsi: this.clean(buffer.text.join(" ")),
-          });
+    rootNodes.each(
+      function (i, el) {
+        if (stopParsingDef) return;
+        const $el = $(el);
+        const tagName = el.tagName;
+        if ($el.hasClass("ads-slot") || tagName === "h3" || $el.hasClass("reff-source")) {
+          stopParsingDef = true;
+          return;
         }
-        buffer = {
-          type: "induk",
-          text: [],
-        };
-        return;
-      }
-      const textContent = $el.text();
-      if (textContent.includes("•")) {
-        if (buffer.text.length > 0) {
-          definitions.push({
-            jenis: buffer.type,
-            deskripsi: this.clean(buffer.text.join(" ")),
-          });
+        if ($el.hasClass("head-kata") || $el.find(".head-kata").length > 0) return;
+        if (tagName === "b" && /^\d+$/.test($el.text().trim())) {
+          if (buffer.text.length > 0) {
+            definitions.push({
+              jenis: buffer.type,
+              deskripsi: this.clean(buffer.text.join(" ")),
+            });
+          }
+          buffer = {
+            type: "induk",
+            text: [],
+          };
+          return;
         }
-        buffer = {
-          type: "turunan",
-          text: [textContent.replace("•", "")],
-        };
-        return;
-      }
-      if (tagName === "br") {
-        buffer.text.push(" ");
-        return;
-      }
-      if (!$el.hasClass("key") && textContent.trim()) {
-        if (!textContent.trim().startsWith("/")) {
-          buffer.text.push(textContent);
+        const textContent = $el.text();
+        if (textContent.includes("•")) {
+          if (buffer.text.length > 0) {
+            definitions.push({
+              jenis: buffer.type,
+              deskripsi: this.clean(buffer.text.join(" ")),
+            });
+          }
+          buffer = {
+            type: "turunan",
+            text: [textContent.replace("•", "")],
+          };
+          return;
         }
-      }
-    });
+        if (tagName === "br") {
+          buffer.text.push(" ");
+          return;
+        }
+        if (!$el.hasClass("key") && textContent.trim()) {
+          if (!textContent.trim().startsWith("/")) {
+            buffer.text.push(textContent);
+          }
+        }
+      }.bind(this)
+    );
     if (buffer.text.length > 0) {
       const cleanText = this.clean(buffer.text.join(" "));
       if (cleanText && cleanText !== lema && !cleanText.startsWith("/")) {
@@ -106,13 +110,15 @@ class KbbiTypoOnline {
       }
     }
     const contohKalimat = [];
-    $(".reff-sentence").each((_, el) => {
-      const raw = $(el).html();
-      const cleanSent = this.clean(raw.replace(/<br>/g, " "));
-      if (cleanSent) contohKalimat.push(cleanSent);
-    });
+    $(".reff-sentence").each(
+      function (_, el) {
+        const raw = $(el).html();
+        const cleanSent = this.clean(raw.replace(/<br>/g, " "));
+        if (cleanSent) contohKalimat.push(cleanSent);
+      }.bind(this)
+    );
     const kataTerkait = [];
-    $(".other_word").each((_, el) => {
+    $(".other_word").each(function (_, el) {
       const word = $(el).text().trim();
       if (word) kataTerkait.push(word);
     });

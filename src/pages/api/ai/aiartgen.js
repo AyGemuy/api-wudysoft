@@ -416,7 +416,9 @@ class AIArtGenClient {
           const modelId = rest.modelId || "flux2_klein_fast";
           let workType = rest.workType;
           if (!workType) {
-            const model = this.imageModels.find((m) => m.id === modelId);
+            const model = this.imageModels.find(function (m) {
+              return m.id === modelId;
+            });
             workType = model?.work_type || "text2img";
           }
           payload = {
@@ -538,7 +540,10 @@ class AIArtGenClient {
       let result = resp;
       if (mode === "video") {
         const tasks = Array.isArray(resp) ? resp : (resp?.tasks ?? []);
-        result = tasks.find((t) => t.task_id === task_id) || resp;
+        result =
+          tasks.find(function (t) {
+            return t.task_id === task_id;
+          }) || resp;
       }
       if (result && (result.status === "completed" || result.progress === 100)) {
         console.log("[status] Task completed, fetching result via getResult...");
@@ -589,7 +594,10 @@ class AIArtGenClient {
         };
         const resp = await this._request(url, "POST", body, {}, effectiveToken);
         const tasks = Array.isArray(resp) ? resp : (resp?.tasks ?? []);
-        result = tasks.find((t) => t.task_id === task_id) || resp;
+        result =
+          tasks.find(function (t) {
+            return t.task_id === task_id;
+          }) || resp;
       } else {
         throw new Error(`Unsupported mode: ${mode}`);
       }

@@ -34,15 +34,27 @@ class AssistantClient {
   }
   sign(path, params = {}, body = {}, headers = {}) {
     const map = new Map();
-    Object.keys(headers).forEach((k) => k.startsWith("oii-") && map.set(k, this.enc(headers[k])));
-    Object.keys(params).forEach((k) => map.set(k, this.enc(params[k])));
-    Object.keys(body).forEach((k) => {
-      const val = typeof body[k] === "object" ? JSON.stringify(body[k]) : String(body[k]);
-      map.set(k, this.enc(val));
-    });
+    Object.keys(headers).forEach(
+      function (k) {
+        return k.startsWith("oii-") && map.set(k, this.enc(headers[k]));
+      }.bind(this)
+    );
+    Object.keys(params).forEach(
+      function (k) {
+        return map.set(k, this.enc(params[k]));
+      }.bind(this)
+    );
+    Object.keys(body).forEach(
+      function (k) {
+        const val = typeof body[k] === "object" ? JSON.stringify(body[k]) : String(body[k]);
+        map.set(k, this.enc(val));
+      }.bind(this)
+    );
     const str = Array.from(map.keys())
       .sort()
-      .reduce((acc, k) => acc + `|${k}:${map.get(k)}`, "");
+      .reduce(function (acc, k) {
+        return acc + `|${k}:${map.get(k)}`;
+      }, "");
     return this.md5(path + str);
   }
   async req(method, path, data = null, params = {}, isStream = false) {
@@ -114,8 +126,12 @@ class AssistantClient {
       const raw = await this.req("POST", "/gpt/stream", body, {}, true);
       const text = (raw || "")
         .split("\n")
-        .filter((l) => l.startsWith("data:o:"))
-        .map((l) => l.slice(7))
+        .filter(function (l) {
+          return l.startsWith("data:o:");
+        })
+        .map(function (l) {
+          return l.slice(7);
+        })
         .join("");
       const success = (raw || "").includes("event:stop");
       this.log(`Chat Finished. Success: ${success}`);

@@ -11,30 +11,34 @@ class WebScraper {
       const res = await axios.get(`${this.baseHtml}${encodeURIComponent("https://imginn.com/search?q=" + query)}`);
       const $ = cheerio.load(res.data);
       const results = [];
-      $(".tab-item.user-item").each((i, el) => {
-        if (i >= limit) return false;
-        const link = this.baseResultUrl + $(el).attr("href");
-        const title = $(el).find(".fullname span").text().trim();
-        const name = $(el).find(".username").text().trim();
-        const img = $(el).find(".img img").attr("src");
-        const desc = $(el).find(".info").text().trim();
-        results.push({
-          link: link,
-          title: title,
-          name: name,
-          img: img,
-          desc: desc,
-        });
-      });
+      $(".tab-item.user-item").each(
+        function (i, el) {
+          if (i >= limit) return false;
+          const link = this.baseResultUrl + $(el).attr("href");
+          const title = $(el).find(".fullname span").text().trim();
+          const name = $(el).find(".username").text().trim();
+          const img = $(el).find(".img img").attr("src");
+          const desc = $(el).find(".info").text().trim();
+          results.push({
+            link: link,
+            title: title,
+            name: name,
+            img: img,
+            desc: desc,
+          });
+        }.bind(this)
+      );
       const detailedResults = await Promise.all(
-        results.map(async (result) => {
-          const username = result.name.slice(1);
-          const detail = await this.detail(username, type);
-          return {
-            ...result,
-            detail: detail,
-          };
-        })
+        results.map(
+          async function (result) {
+            const username = result.name.slice(1);
+            const detail = await this.detail(username, type);
+            return {
+              ...result,
+              detail: detail,
+            };
+          }.bind(this)
+        )
       );
       return detailedResults;
     } catch (error) {
@@ -61,21 +65,23 @@ class WebScraper {
       user.followers = $(".counter-item").eq(1).find(".num").text().trim();
       user.following = $(".counter-item").eq(2).find(".num").text().trim();
       const media = [];
-      $(".items .item").each((i, el) => {
-        const link = this.baseResultUrl + $(el).find("a").attr("href");
-        const img = $(el).find("img").attr("src");
-        const desc = $(el).find("img").attr("alt");
-        const time = $(el).find(".time").text().trim();
-        const dl = $(el).find(".download").attr("href");
-        const fullImgUrl = img.startsWith("//") ? `https:${img}` : img;
-        media.push({
-          link: link,
-          img: fullImgUrl,
-          desc: desc,
-          time: time,
-          dl: dl,
-        });
-      });
+      $(".items .item").each(
+        function (i, el) {
+          const link = this.baseResultUrl + $(el).find("a").attr("href");
+          const img = $(el).find("img").attr("src");
+          const desc = $(el).find("img").attr("alt");
+          const time = $(el).find(".time").text().trim();
+          const dl = $(el).find(".download").attr("href");
+          const fullImgUrl = img.startsWith("//") ? `https:${img}` : img;
+          media.push({
+            link: link,
+            img: fullImgUrl,
+            desc: desc,
+            time: time,
+            dl: dl,
+          });
+        }.bind(this)
+      );
       user.media = media;
       return user;
     } catch (error) {

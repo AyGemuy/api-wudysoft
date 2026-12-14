@@ -57,7 +57,7 @@ class Nanophoto {
       throw error;
     }
   }
-  async uploadToWudysoft(base64Buffer) {
+  async uplToWudysoft(base64Buffer) {
     console.log("Proses: Mengupload gambar ke Wudysoft...");
     try {
       const formData = new FormData();
@@ -124,7 +124,7 @@ class Nanophoto {
           if (image.data) {
             try {
               const imageBuffer = Buffer.from(image.data, "base64");
-              const uploadResult = await this.uploadToWudysoft(imageBuffer);
+              const uploadResult = await this.uplToWudysoft(imageBuffer);
               uploadResults.upload.push(uploadResult);
             } catch (uploadError) {
               console.error("Gagal upload image:", uploadError.message);

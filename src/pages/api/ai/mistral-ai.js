@@ -47,13 +47,15 @@ class MistralAIChat {
   }
   storeCookies(response) {
     if (response.headers["set-cookie"]) {
-      response.headers["set-cookie"].forEach((cookie) => {
-        this.cookieJar.push(cookie.split(";")[0]);
-      });
+      response.headers["set-cookie"].forEach(
+        function (cookie) {
+          this.cookieJar.push(cookie.split(";")[0]);
+        }.bind(this)
+      );
       console.log("Cookies stored:", this.cookieJar.length);
     }
   }
-  getCookieHeader() {
+  getCkHdr() {
     return this.cookieJar.join("; ");
   }
   async chat({ prompt, ...rest }) {
@@ -66,7 +68,7 @@ class MistralAIChat {
       formData.append("action", "ai_chat_response");
       formData.append("message", prompt);
       formData.append("nonce", this.nonce);
-      Object.keys(rest).forEach((key) => {
+      Object.keys(rest).forEach(function (key) {
         formData.append(key, rest[key]);
       });
       const response = await axios.post(this.ajaxUrl, formData.toString(), {
@@ -86,7 +88,7 @@ class MistralAIChat {
           "User-Agent":
             "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Mobile Safari/537.36",
           "X-Requested-With": "XMLHttpRequest",
-          Cookie: this.getCookieHeader(),
+          Cookie: this.getCkHdr(),
           ...SpoofHead(),
         },
       });

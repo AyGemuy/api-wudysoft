@@ -19,7 +19,9 @@ class YolloAI {
   }
   genFinger() {
     try {
-      const rand = () => Math.random().toString(16).slice(2);
+      function rand() {
+        return Math.random().toString(16).slice(2);
+      }
       const components = {
         userAgent: "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36",
         language: "id-ID",
@@ -35,7 +37,9 @@ class YolloAI {
       };
       const str = Object.keys(components)
         .sort()
-        .map((k) => `${k}:${JSON.stringify(components[k])}`)
+        .map(function (k) {
+          return `${k}:${JSON.stringify(components[k])}`;
+        })
         .join("|");
       return this.murmur(str);
     } catch (e) {
@@ -44,7 +48,9 @@ class YolloAI {
     }
   }
   genRandom() {
-    const hex = () => Math.floor(Math.random() * 16).toString(16);
+    function hex() {
+      return Math.floor(Math.random() * 16).toString(16);
+    }
     return Array(32).fill(0).map(hex).join("");
   }
   murmur(str, seed = 0) {
@@ -215,11 +221,15 @@ class YolloAI {
           }
         );
         conv = (hist?.data || [])
-          .filter((m) => m.sendUserType === 1)
-          .map((m) => ({
-            role: "assistant",
-            content: m.content,
-          }))
+          .filter(function (m) {
+            return m.sendUserType === 1;
+          })
+          .map(function (m) {
+            return {
+              role: "assistant",
+              content: m.content,
+            };
+          })
           .slice(-3);
       } catch (e) {
         console.error("[ERROR] chat.getHistory:", e?.message);
@@ -425,7 +435,9 @@ class YolloAI {
             throw e;
           }
         }
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       } catch (e) {
         console.error("[ERROR] poll.iteration:", e?.message);
       }

@@ -89,7 +89,9 @@ class SoundAPI {
         throw new Error(`Index out of range. Valid: 0–${this.files.length - 1}.`);
       return this.files[idx];
     }
-    const name = this.files.find((f) => f.toLowerCase().includes(t.toLowerCase()));
+    const name = this.files.find(function (f) {
+      return f.toLowerCase().includes(t.toLowerCase());
+    });
     if (!name) throw new Error(`No match for "${t}". Available: ${this.files.join(", ")}`);
     return name;
   }

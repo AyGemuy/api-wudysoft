@@ -98,33 +98,35 @@ class AiAnime {
     try {
       await this.getHost();
       await this.joinQueue(generationOptions);
-      return new Promise((resolve, reject) => {
-        if (!this.hostURL || !this.isQueueJoined || !this.eventId) {
-          reject("Host belum didapatkan atau antrian belum joined.");
-          return;
-        }
-        const eventSourceURL = `${this.hostURL}/queue/data?session_hash=${this.sessionHash}`;
-        const eventSource = new EventSource(eventSourceURL, {
-          headers: this.headers,
-        });
-        eventSource.onmessage = (event) => {
-          if (event.data) {
-            try {
-              const parsedData = JSON.parse(event.data);
-              if (parsedData.msg === "process_completed" && parsedData.output) {
-                eventSource.close();
-                resolve(parsedData.output);
-              }
-            } catch (error) {
-              console.error("Gagal memproses data EventSource:", error, event.data);
-            }
+      return new Promise(
+        function (resolve, reject) {
+          if (!this.hostURL || !this.isQueueJoined || !this.eventId) {
+            reject("Host belum didapatkan atau antrian belum joined.");
+            return;
           }
-        };
-        eventSource.onerror = (error) => {
-          eventSource.close();
-          reject(error);
-        };
-      });
+          const eventSourceURL = `${this.hostURL}/queue/data?session_hash=${this.sessionHash}`;
+          const eventSource = new EventSource(eventSourceURL, {
+            headers: this.headers,
+          });
+          eventSource.onmessage = function (event) {
+            if (event.data) {
+              try {
+                const parsedData = JSON.parse(event.data);
+                if (parsedData.msg === "process_completed" && parsedData.output) {
+                  eventSource.close();
+                  resolve(parsedData.output);
+                }
+              } catch (error) {
+                console.error("Gagal memproses data EventSource:", error, event.data);
+              }
+            }
+          };
+          eventSource.onerror = function (error) {
+            eventSource.close();
+            reject(error);
+          };
+        }.bind(this)
+      );
     } catch (error) {
       throw error;
     }

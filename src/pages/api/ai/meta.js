@@ -37,7 +37,9 @@ class MetaAI {
     };
   }
   async sleep(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   capitalize(str) {
     return str.charAt(0).toUpperCase() + str.slice(1);
@@ -92,7 +94,9 @@ class MetaAI {
   }
   formatCk(cookies) {
     return Object.entries(cookies)
-      .map(([key, value]) => `${key}=${value}`)
+      .map(function ([key, value]) {
+        return `${key}=${value}`;
+      })
       .join("; ");
   }
   async updateCk() {

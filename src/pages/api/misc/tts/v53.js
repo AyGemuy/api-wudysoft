@@ -20,28 +20,36 @@ class ToolversalTTS {
         "Accept-Language": "en-US,en;q=0.9,id;q=0.8",
       },
     });
-    this.client.interceptors.request.use((req) => {
-      const ck = Object.entries(this.jar)
-        .map(([k, v]) => `${k}=${v}`)
-        .join("; ");
-      if (ck) req.headers["Cookie"] = ck;
-      return req;
-    });
-    this.client.interceptors.response.use((res) => {
-      const raw = res.headers?.["set-cookie"] || [];
-      (Array.isArray(raw) ? raw : [raw]).forEach((c) => {
-        if (!c) return;
-        const [pair] = c.split(";");
-        const [k, ...v] = pair.split("=");
-        if (k?.trim()) this.jar[k.trim()] = v.join("=").trim();
-      });
-      return res;
-    });
+    this.client.interceptors.request.use(
+      function (req) {
+        const ck = Object.entries(this.jar)
+          .map(function ([k, v]) {
+            return `${k}=${v}`;
+          })
+          .join("; ");
+        if (ck) req.headers["Cookie"] = ck;
+        return req;
+      }.bind(this)
+    );
+    this.client.interceptors.response.use(
+      function (res) {
+        const raw = res.headers?.["set-cookie"] || [];
+        (Array.isArray(raw) ? raw : [raw]).forEach(
+          function (c) {
+            if (!c) return;
+            const [pair] = c.split(";");
+            const [k, ...v] = pair.split("=");
+            if (k?.trim()) this.jar[k.trim()] = v.join("=").trim();
+          }.bind(this)
+        );
+        return res;
+      }.bind(this)
+    );
   }
   uid() {
     return crypto.randomUUID
       ? crypto.randomUUID()
-      : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+      : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
           const r = (Math.random() * 16) | 0;
           return (c === "x" ? r : (r & 3) | 8).toString(16);
         });
@@ -94,34 +102,40 @@ class ToolversalTTS {
       console.log("[PROSES] Menjalankan fungsi voice_list...");
       const languages = await this.cat_lang();
       const target_lang = lang ? lang.trim() : this.cfg?.defaultLang || "ja-JP";
-      const is_valid_lang = languages.some((l) => l.locale?.toLowerCase() === target_lang.toLowerCase());
+      const is_valid_lang = languages.some(function (l) {
+        return l.locale?.toLowerCase() === target_lang.toLowerCase();
+      });
       const final_lang = is_valid_lang ? target_lang : this.cfg?.defaultLang || "ja-JP";
       console.log(`[PROSES] Mengambil speaker untuk bahasa: ${final_lang}`);
       const res = await this.client.get(`/tools/get-voices?lang=${encodeURIComponent(final_lang)}`, {
         headers: this.hd(true),
       });
       const raw_voices = res?.data?.voices || [];
-      const voices = raw_voices.map((v) => ({
-        name: v?.name || "",
-        display_name: v?.displayName || "",
-        local_name: v?.localName || "",
-        gender: v?.gender || "",
-        locale: v?.locale || "",
-        voice_type: v?.voiceType || "",
-        avatar_url: v?.avatarUrl || "",
-        preview_url: v?.previewUrl || "",
-        is_premium: v?.isPremium ?? false,
-        styles: v?.styles || [],
-      }));
+      const voices = raw_voices.map(function (v) {
+        return {
+          name: v?.name || "",
+          display_name: v?.displayName || "",
+          local_name: v?.localName || "",
+          gender: v?.gender || "",
+          locale: v?.locale || "",
+          voice_type: v?.voiceType || "",
+          avatar_url: v?.avatarUrl || "",
+          preview_url: v?.previewUrl || "",
+          is_premium: v?.isPremium ?? false,
+          styles: v?.styles || [],
+        };
+      });
       return {
         status: true,
         result: {
           lang: final_lang,
-          available_languages: languages.map((l) => ({
-            locale: l?.locale || "",
-            name: l?.name || "",
-            voice_count: l?.voiceCount || 0,
-          })),
+          available_languages: languages.map(function (l) {
+            return {
+              locale: l?.locale || "",
+              name: l?.name || "",
+              voice_count: l?.voiceCount || 0,
+            };
+          }),
           total_voices: voices.length,
           voices: voices,
         },
@@ -163,7 +177,9 @@ class ToolversalTTS {
       });
       let voice_pool = v_res?.result?.voices || [];
       let chosen_lang = v_res?.result?.lang || target_lang;
-      let selected_voice = voice_pool.find((v) => v.name?.toLowerCase() === voice?.toLowerCase());
+      let selected_voice = voice_pool.find(function (v) {
+        return v.name?.toLowerCase() === voice?.toLowerCase();
+      });
       if (!selected_voice) {
         console.log(`[PROSES] Voice '${voice}' tidak ditemukan untuk '${chosen_lang}', fallback ke default`);
         selected_voice = voice_pool[0] || {

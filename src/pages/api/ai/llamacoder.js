@@ -32,7 +32,9 @@ class LlamaCoder {
     if (model < 1 || model > this.models.length) {
       console.log(
         "Invalid model. Available models:",
-        this.models.map((m, i) => `${i + 1}: ${m}`)
+        this.models.map(function (m, i) {
+          return `${i + 1}: ${m}`;
+        })
       );
       return {
         error: "Invalid model",
@@ -74,7 +76,7 @@ class LlamaCoder {
     }
   }
   parseResponse(data) {
-    return data.split("\n").reduce((acc, line) => {
+    return data.split("\n").reduce(function (acc, line) {
       try {
         const json = JSON.parse(line.slice(line.indexOf("{")));
         if (json.chatId) acc.chatId = json.chatId;
@@ -86,7 +88,7 @@ class LlamaCoder {
   parseCompletion(data) {
     return data
       .split("\n")
-      .map((line) => {
+      .map(function (line) {
         try {
           return JSON.parse(line.slice(line.indexOf("{"))).choices?.[0]?.delta?.content || "";
         } catch {

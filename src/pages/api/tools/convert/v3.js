@@ -30,10 +30,11 @@ class DragonPro {
     );
   }
   _uuid() {
-    const t = () =>
-      Math.floor(65536 * (1 + Math.random()))
+    function t() {
+      return Math.floor(65536 * (1 + Math.random()))
         .toString(16)
         .substring(1);
+    }
     return t() + t() + "-" + t() + "-" + t() + "-" + t() + "-" + t() + t() + t();
   }
   async initSession() {
@@ -44,7 +45,7 @@ class DragonPro {
           fpr: null,
           ref_code: null,
         })
-        .catch(() => {});
+        .catch(function () {});
     } catch (e) {
       console.log("Init session warning:", e.message);
     }
@@ -88,7 +89,9 @@ class DragonPro {
     const xOpen = res.headers["x-open"];
     const satJobId = res.data.sat.id_job;
     for (let i = 0; i < 15; i++) {
-      await new Promise((r) => setTimeout(r, 1500));
+      await new Promise(function (r) {
+        return setTimeout(r, 1500);
+      });
       try {
         const info = await this.client.get(`${this.baseUrl}/jobs/${satJobId}?async=true`);
         if (info.data.token && info.data.server && info.data.status?.code !== "init") {
@@ -113,7 +116,11 @@ class DragonPro {
       contentType: mime,
     });
     const cookies = await this.jar.getCookies("https://www.online-convert.com");
-    const cookieString = cookies.map((c) => `${c.key}=${c.value}`).join("; ");
+    const cookieString = cookies
+      .map(function (c) {
+        return `${c.key}=${c.value}`;
+      })
+      .join("; ");
     const uploadHeaders = {
       ...form.getHeaders(),
       Accept: "*/*",
@@ -139,7 +146,9 @@ class DragonPro {
   }
   async waitInput(satJobId) {
     for (let i = 0; i < 30; i++) {
-      await new Promise((r) => setTimeout(r, 1e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 1e3);
+      });
       try {
         const { data } = await this.client.get(`${this.baseUrl}/jobs/${satJobId}?async=true`);
         if (data.input && data.input.length > 0) {
@@ -195,41 +204,46 @@ class DragonPro {
     }
   }
   async waitResult(satJobId) {
-    return new Promise((resolve, reject) => {
-      let attempts = 0;
-      const check = async () => {
-        try {
-          const { data } = await this.client.get(`${this.baseUrl}/jobs/${satJobId}?async=true`);
-          console.log(`Status: ${data.status?.code}`);
-          if (data.status?.code === "completed") {
-            clearInterval(interval);
-            const out = data.output?.find((o) => o.status === "enabled") || data.output?.[0];
-            if (out) {
-              resolve({
-                url: out.uri,
-                filename: out.filename,
-                size: out.size,
-              });
-            } else {
-              reject(new Error("No output found"));
+    return new Promise(
+      function (resolve, reject) {
+        let attempts = 0;
+        const check = async function () {
+          try {
+            const { data } = await this.client.get(`${this.baseUrl}/jobs/${satJobId}?async=true`);
+            console.log(`Status: ${data.status?.code}`);
+            if (data.status?.code === "completed") {
+              clearInterval(interval);
+              const out =
+                data.output?.find(function (o) {
+                  return o.status === "enabled";
+                }) || data.output?.[0];
+              if (out) {
+                resolve({
+                  url: out.uri,
+                  filename: out.filename,
+                  size: out.size,
+                });
+              } else {
+                reject(new Error("No output found"));
+              }
+            } else if (data.status?.code === "failed") {
+              clearInterval(interval);
+              reject(new Error(`Conversion failed: ${JSON.stringify(data.errors || {})}`));
+            } else if (++attempts > 60) {
+              clearInterval(interval);
+              reject(new Error("Timeout waiting for conversion"));
             }
-          } else if (data.status?.code === "failed") {
-            clearInterval(interval);
-            reject(new Error(`Conversion failed: ${JSON.stringify(data.errors || {})}`));
-          } else if (++attempts > 60) {
-            clearInterval(interval);
-            reject(new Error("Timeout waiting for conversion"));
+          } catch (e) {
+            if (++attempts > 60) {
+              clearInterval(interval);
+              reject(e);
+            }
           }
-        } catch (e) {
-          if (++attempts > 60) {
-            clearInterval(interval);
-            reject(e);
-          }
-        }
-      };
-      const interval = setInterval(check, 3e3);
-      check();
-    });
+        }.bind(this);
+        const interval = setInterval(check, 3e3);
+        check();
+      }.bind(this)
+    );
   }
   async generate({ media, from = "jpg", to = "png" }) {
     try {

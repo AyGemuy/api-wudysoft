@@ -20,7 +20,7 @@ class ChpicScraper {
       const response = await this.client.get(`/en/search/?searchModule=stickers&q=${q}`);
       const $ = cheerio.load(response.data);
       const packs = [];
-      $(".collections_list_item").each((i, el) => {
+      $(".collections_list_item").each(function (i, el) {
         const title = $(el).find(".textsblock .title a")?.text()?.trim() || "Judul Tidak Ditemukan";
         const url = $(el).find(".textsblock .title a")?.attr("href");
         const id = $(el).find(".textsblock .collectionid span")?.text()?.trim() || null;
@@ -57,7 +57,7 @@ class ChpicScraper {
       const stickers = [];
       $(".stickers_list_item")
         .not(".tgchannel")
-        .each((i, el) => {
+        .each(function (i, el) {
           const stickerUrl = $(el).find("a")?.attr("href");
           const emoji = $(el).find(".emoji span")?.text()?.trim() || "N/A";
           const image = $(el).find("img")?.attr("src") || $(el).find("tgs-player")?.attr("src") || null;
@@ -87,15 +87,17 @@ class ChpicScraper {
       const response = await this.client.get(u);
       const $ = cheerio.load(response.data);
       const links = {};
-      $(".stickerActions__item a").each((i, el) => {
-        const href = $(el).attr("href");
-        if (href && !href.startsWith("javascript:")) {
-          const format = $(el).find(".fileFormat").text().trim();
-          if (format) {
-            links[format] = this.client.defaults.baseURL + href;
+      $(".stickerActions__item a").each(
+        function (i, el) {
+          const href = $(el).attr("href");
+          if (href && !href.startsWith("javascript:")) {
+            const format = $(el).find(".fileFormat").text().trim();
+            if (format) {
+              links[format] = this.client.defaults.baseURL + href;
+            }
           }
-        }
-      });
+        }.bind(this)
+      );
       return links;
     } catch (error) {
       console.error(` ---- Error saat mengambil tautan dari ${u}:`, error.message);
@@ -144,7 +146,7 @@ class ChpicScraper {
       let stickerItems = [];
       $(".stickers_list .stickers_list_item")
         .not(".tgchannel")
-        .each((i, el) => {
+        .each(function (i, el) {
           const pageUrl = $(el).find("a")?.attr("href");
           const emoji = $(el).find(".emoji span")?.text()?.trim() || "N/A";
           const previewUrl =
@@ -178,10 +180,14 @@ class ChpicScraper {
         }
         stickerItems = finalStickers;
       } else {
-        stickerItems = limitedStickers.map((s) => ({
-          ...s,
-          pageUrl: this.client.defaults.baseURL + s.pageUrl,
-        }));
+        stickerItems = limitedStickers.map(
+          function (s) {
+            return {
+              ...s,
+              pageUrl: this.client.defaults.baseURL + s.pageUrl,
+            };
+          }.bind(this)
+        );
       }
       return {
         packTitle: packTitle,

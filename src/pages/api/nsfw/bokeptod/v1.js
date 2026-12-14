@@ -53,7 +53,9 @@ class BokeptodScraper {
   }
   _sleep(ms) {
     try {
-      return new Promise((r) => setTimeout(r, ms));
+      return new Promise(function (r) {
+        return setTimeout(r, ms);
+      });
     } catch {
       return Promise.resolve();
     }
@@ -177,7 +179,7 @@ class BokeptodScraper {
           if (!raw) continue;
           const obj = JSON.parse(raw);
           const graph = Array.isArray(obj?.["@graph"]) ? obj["@graph"] : [obj];
-          const found = graph.find((g) => {
+          const found = graph.find(function (g) {
             const t = Array.isArray(g?.["@type"]) ? g["@type"] : [g?.["@type"]];
             return t?.includes(type);
           });
@@ -242,12 +244,20 @@ class BokeptodScraper {
           const views_text = _el.find("span.views").text().replace(/\s+/g, " ").trim();
           const classes = (_el.attr("class") || "").split(/\s+/);
           const categories = classes
-            .filter((c) => c.startsWith("category-"))
-            .map((c) => c.slice(9))
+            .filter(function (c) {
+              return c.startsWith("category-");
+            })
+            .map(function (c) {
+              return c.slice(9);
+            })
             .filter(Boolean);
           const tags = classes
-            .filter((c) => c.startsWith("tag-"))
-            .map((c) => c.slice(4))
+            .filter(function (c) {
+              return c.startsWith("tag-");
+            })
+            .map(function (c) {
+              return c.slice(4);
+            })
             .filter(Boolean);
           const duration = _el.find("span.duration").text().trim() || "00:00";
           const rating = _el.find("div.rating-bar span").last().text().trim() || "0%";
@@ -296,30 +306,38 @@ class BokeptodScraper {
       let last_page = null;
       ul.find("li a")
         .get()
-        .forEach((el) => {
-          try {
-            const _a = _(el);
-            const t = _a.text().trim();
-            const href = _a.attr("href");
-            if (/^\d+$/.test(t)) {
-              const p = parseInt(t, 10);
-              pages.push({
-                page: p,
-                url: this._abs(href || ""),
-              });
-              if (_a.hasClass("current")) current_page = p;
-            } else if (/^next$/i.test(t) && href) {
-              next_page = this._abs(href);
-            } else if (/^(prev|previous)$/i.test(t) && href) {
-              prev_page = this._abs(href);
-            } else if (/^last$/i.test(t) && href) {
-              last_page = this._abs(href);
+        .forEach(
+          function (el) {
+            try {
+              const _a = _(el);
+              const t = _a.text().trim();
+              const href = _a.attr("href");
+              if (/^\d+$/.test(t)) {
+                const p = parseInt(t, 10);
+                pages.push({
+                  page: p,
+                  url: this._abs(href || ""),
+                });
+                if (_a.hasClass("current")) current_page = p;
+              } else if (/^next$/i.test(t) && href) {
+                next_page = this._abs(href);
+              } else if (/^(prev|previous)$/i.test(t) && href) {
+                prev_page = this._abs(href);
+              } else if (/^last$/i.test(t) && href) {
+                last_page = this._abs(href);
+              }
+            } catch (pageErr) {
+              this.log("_pager.item.error", pageErr?.message || pageErr);
             }
-          } catch (pageErr) {
-            this.log("_pager.item.error", pageErr?.message || pageErr);
-          }
-        });
-      const total_pages = pages.length ? Math.max(...pages.map((p) => p.page)) : 1;
+          }.bind(this)
+        );
+      const total_pages = pages.length
+        ? Math.max(
+            ...pages.map(function (p) {
+              return p.page;
+            })
+          )
+        : 1;
       return {
         current_page: current_page,
         total_pages: total_pages,
@@ -337,14 +355,16 @@ class BokeptodScraper {
     try {
       return _("div.filters-options span a")
         .get()
-        .map((el) => {
-          const _a = _(el);
-          return {
-            label: _a.text().trim() || "",
-            url: this._abs(_a.attr("href") || ""),
-            active: _a.hasClass("active"),
-          };
-        });
+        .map(
+          function (el) {
+            const _a = _(el);
+            return {
+              label: _a.text().trim() || "",
+              url: this._abs(_a.attr("href") || ""),
+              active: _a.hasClass("active"),
+            };
+          }.bind(this)
+        );
     } catch (e) {
       this.log("_filters.error", e?.message || e);
       return [];
@@ -424,7 +444,9 @@ class BokeptodScraper {
       if (type === "category" || category) primary = "category";
       else if (type === "tag" || tag) primary = "tag";
       const alternate = primary === "tag" ? "category" : "tag";
-      const buildPath = (base) => (p > 1 ? `/${base}/${clean}/page/${p}/` : `/${base}/${clean}/`);
+      function buildPath(base) {
+        return p > 1 ? `/${base}/${clean}/page/${p}/` : `/${base}/${clean}/`;
+      }
       this.log("tag.start", {
         slug: clean,
         page: p,
@@ -600,24 +622,38 @@ class BokeptodScraper {
       try {
         _("div.tags-list a.label")
           .get()
-          .forEach((el) => {
-            try {
-              const _a = _(el);
-              tags.push({
-                name: _a.attr("title") || _a.text().trim() || "",
-                text: _a.text().trim() || "",
-                url: this._abs(_a.attr("href") || ""),
-                type: _a.find("i.fa-folder-open").length ? "category" : "tag",
-              });
-            } catch (tagErr) {
-              this.log("detail.tag.error", tagErr?.message || tagErr);
-            }
-          });
+          .forEach(
+            function (el) {
+              try {
+                const _a = _(el);
+                tags.push({
+                  name: _a.attr("title") || _a.text().trim() || "",
+                  text: _a.text().trim() || "",
+                  url: this._abs(_a.attr("href") || ""),
+                  type: _a.find("i.fa-folder-open").length ? "category" : "tag",
+                });
+              } catch (tagErr) {
+                this.log("detail.tag.error", tagErr?.message || tagErr);
+              }
+            }.bind(this)
+          );
       } catch (tagListErr) {
         this.log("detail.tags.error", tagListErr?.message || tagListErr);
       }
-      const categories = tags.filter((t) => t.type === "category").map((t) => t.text);
-      const tag_list = tags.filter((t) => t.type === "tag").map((t) => t.text);
+      const categories = tags
+        .filter(function (t) {
+          return t.type === "category";
+        })
+        .map(function (t) {
+          return t.text;
+        });
+      const tag_list = tags
+        .filter(function (t) {
+          return t.type === "tag";
+        })
+        .map(function (t) {
+          return t.text;
+        });
       let related = [];
       try {
         const related_scope = _("div.under-video-block");
@@ -629,13 +665,15 @@ class BokeptodScraper {
         _('meta[property="og:image"]').attr("content") || this._meta(_, 'meta[itemprop="thumbnailUrl"]');
       const breadcrumbs = _("div#breadcrumbs a")
         .get()
-        .map((el) => {
-          const _a = _(el);
-          return {
-            name: _a.text().trim() || "",
-            url: this._abs(_a.attr("href") || ""),
-          };
-        });
+        .map(
+          function (el) {
+            const _a = _(el);
+            return {
+              name: _a.text().trim() || "",
+              url: this._abs(_a.attr("href") || ""),
+            };
+          }.bind(this)
+        );
       const durationRaw = this._meta(_, 'meta[itemprop="duration"]', "");
       let duration_seconds = null;
       try {

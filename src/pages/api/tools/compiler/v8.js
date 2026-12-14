@@ -48,58 +48,65 @@ class Term {
     const low = l.toLowerCase();
     if (["bash", "sh", "zsh"].includes(low)) return c;
     if (low.includes("py")) return `${bin} -c "${safe}"`;
-    if (["js", "node", "rb", "ruby", "pl", "perl"].some((x) => low.includes(x))) return `${bin} -e "${safe}"`;
+    if (
+      ["js", "node", "rb", "ruby", "pl", "perl"].some(function (x) {
+        return low.includes(x);
+      })
+    )
+      return `${bin} -e "${safe}"`;
     if (low === "php") return `${bin} -r "${safe}"`;
     return `${bin} ${c}`;
   }
   run({ code, lang, file, cwd, env }) {
-    return new Promise((resolve) => {
-      try {
-        const clean = this.chk(code);
-        const cmd = this.fmt(clean, lang, file);
-        const opt = {
-          timeout: this.to,
-          maxBuffer: this.buf,
-          cwd: cwd || process.cwd(),
-          shell: "/bin/bash",
-          env: env
-            ? {
-                ...process.env,
-                ...env,
-              }
-            : process.env,
-        };
-        const start = Date.now();
-        exec(cmd, opt, (error, stdout, stderr) => {
-          if (error) {
-            resolve({
-              ok: false,
-              err: error.killed ? "Timeout" : error.message || "Unknown Error",
-              code: error.code || 1,
-              cmd: code,
-              ts: new Date().toISOString(),
-            });
-          } else {
-            resolve({
-              ok: true,
-              out: stdout || stderr || "",
-              cmd: cmd,
-              lang: lang || "shell",
-              time: `${Date.now() - start}ms`,
-              ts: new Date().toISOString(),
-            });
-          }
-        });
-      } catch (e) {
-        resolve({
-          ok: false,
-          err: e.message || "Unknown Error",
-          code: 1,
-          cmd: code,
-          ts: new Date().toISOString(),
-        });
-      }
-    });
+    return new Promise(
+      function (resolve) {
+        try {
+          const clean = this.chk(code);
+          const cmd = this.fmt(clean, lang, file);
+          const opt = {
+            timeout: this.to,
+            maxBuffer: this.buf,
+            cwd: cwd || process.cwd(),
+            shell: "/bin/bash",
+            env: env
+              ? {
+                  ...process.env,
+                  ...env,
+                }
+              : process.env,
+          };
+          const start = Date.now();
+          exec(cmd, opt, function (error, stdout, stderr) {
+            if (error) {
+              resolve({
+                ok: false,
+                err: error.killed ? "Timeout" : error.message || "Unknown Error",
+                code: error.code || 1,
+                cmd: code,
+                ts: new Date().toISOString(),
+              });
+            } else {
+              resolve({
+                ok: true,
+                out: stdout || stderr || "",
+                cmd: cmd,
+                lang: lang || "shell",
+                time: `${Date.now() - start}ms`,
+                ts: new Date().toISOString(),
+              });
+            }
+          });
+        } catch (e) {
+          resolve({
+            ok: false,
+            err: e.message || "Unknown Error",
+            code: 1,
+            cmd: code,
+            ts: new Date().toISOString(),
+          });
+        }
+      }.bind(this)
+    );
   }
 }
 export default {

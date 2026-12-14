@@ -268,22 +268,27 @@ const FB_STORAGE_HDR = {
   "X-Firebase-Storage-Version": "Android/22.0.1",
   "x-firebase-gmpid": GMPID,
 };
-const randHex = (n) =>
-  Array.from(
+function randHex(n) {
+  return Array.from(
     {
       length: n,
     },
-    () => Math.floor(Math.random() * 16).toString(16)
+    function () {
+      return Math.floor(Math.random() * 16).toString(16);
+    }
   ).join("");
-const randAlnum = (n) => {
+}
+function randAlnum(n) {
   const c = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
   return Array.from(
     {
       length: n,
     },
-    () => c[Math.floor(Math.random() * c.length)]
+    function () {
+      return c[Math.floor(Math.random() * c.length)];
+    }
   ).join("");
-};
+}
 async function resolveImg(src) {
   if (Buffer.isBuffer(src))
     return {
@@ -456,7 +461,7 @@ class NovaAI {
           "X-Goog-Upload-Header-Content-Type": mime,
         },
       })
-      .catch((e) => {
+      .catch(function (e) {
         console.error("[upload] init error", e?.response?.data ?? e.message);
         throw e;
       });
@@ -474,7 +479,7 @@ class NovaAI {
         maxBodyLength: Infinity,
         maxContentLength: Infinity,
       })
-      .catch((e) => {
+      .catch(function (e) {
         console.error("[upload] finalize error", e?.response?.data ?? e.message);
         throw e;
       });

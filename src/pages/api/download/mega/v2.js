@@ -34,11 +34,15 @@ class MegaDL {
       {
         length: Math.ceil(kb.length / 4),
       },
-      (_, i) => kb.readUInt32BE(i * 4)
+      function (_, i) {
+        return kb.readUInt32BE(i * 4);
+      }
     );
     const fk = ka.length === 8 ? [ka[0] ^ ka[4], ka[1] ^ ka[5], ka[2] ^ ka[6], ka[3] ^ ka[7]] : ka.slice(0, 4);
     const kbuf = Buffer.alloc(16);
-    fk.forEach((v, i) => kbuf.writeUInt32BE(v >>> 0, i * 4));
+    fk.forEach(function (v, i) {
+      return kbuf.writeUInt32BE(v >>> 0, i * 4);
+    });
     const ea = Buffer.from(
       f.at.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (f.at.length % 4)) % 4),
       "base64"
@@ -56,7 +60,7 @@ class MegaDL {
     const size =
       f.s === 0
         ? "0 Bytes"
-        : (() => {
+        : (function () {
             const i = Math.floor(Math.log(f.s) / Math.log(1024));
             return `${(f.s / Math.pow(1024, i)).toFixed(2)} ${["Bytes", "KB", "MB", "GB", "TB"][i]}`;
           })();

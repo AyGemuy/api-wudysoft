@@ -96,7 +96,9 @@ class DeepVidApi {
       } else if (typeof value === "boolean") {
         form.append(key, value ? "1" : "0");
       } else if (Array.isArray(value)) {
-        value.forEach((v) => form.append(key, v));
+        value.forEach(function (v) {
+          return form.append(key, v);
+        });
       } else {
         form.append(key, String(value));
       }

@@ -26,14 +26,16 @@ class IndeedScraper {
       });
       const $ = cheerio.load(response.data);
       const jobs = [];
-      $(".cardOutline.tapItem.result").each((index, element) => {
-        if (jobs.length >= limit) return false;
-        const $card = $(element);
-        const job = this.parseJobCard($card, $);
-        if (job) {
-          jobs.push(job);
-        }
-      });
+      $(".cardOutline.tapItem.result").each(
+        function (index, element) {
+          if (jobs.length >= limit) return false;
+          const $card = $(element);
+          const job = this.parseJobCard($card, $);
+          if (job) {
+            jobs.push(job);
+          }
+        }.bind(this)
+      );
       console.log(`Berhasil mengambil ${jobs.length} lowongan pekerjaan`);
       return jobs;
     } catch (error) {
@@ -63,7 +65,7 @@ class IndeedScraper {
         url: jobLink ? `${this.baseURL}${jobLink}` : null,
         timestamp: new Date().toISOString(),
       };
-      Object.keys(job).forEach((key) => {
+      Object.keys(job).forEach(function (key) {
         if (!job[key] && job[key] !== false) {
           job[key] = "Tidak disebutkan";
         }
@@ -129,9 +131,9 @@ class IndeedScraper {
         datePublished: jobData.datePublished
           ? new Date(jobData.datePublished).toLocaleDateString("id-ID")
           : "Tidak disebutkan",
-        employmentType: this.extractEmploymentType(descriptionText),
-        requirements: this.extractRequirements(descriptionText),
-        responsibilities: this.extractResponsibilities(descriptionText),
+        employmentType: this.extractEmploType(descriptionText),
+        requirements: this.extractRequi(descriptionText),
+        responsibilities: this.extractRespo(descriptionText),
         salary: "Tidak disebutkan",
         indeedApply: !!jobData.indeedApply,
         expired: jobData.expired,
@@ -152,15 +154,15 @@ class IndeedScraper {
       location: $('[data-testid="inlineHeader-companyLocation"]').text().trim(),
       description: description,
       datePublished: "Tidak disebutkan",
-      employmentType: this.extractEmploymentType(description),
-      requirements: this.extractRequirements(description),
-      responsibilities: this.extractResponsibilities(description),
+      employmentType: this.extractEmploType(description),
+      requirements: this.extractRequi(description),
+      responsibilities: this.extractRespo(description),
       salary: "Tidak disebutkan",
       indeedApply: html.includes("indeedApply") || html.includes("Lamar dengan mudah"),
       expired: false,
     };
   }
-  extractEmploymentType(description) {
+  extractEmploType(description) {
     if (!description) return [];
     const types = new Set();
     const lowerDesc = description.toLowerCase();
@@ -171,13 +173,13 @@ class IndeedScraper {
     if (lowerDesc.includes("fresh grad")) types.add("Fresh Graduate");
     return types.size > 0 ? Array.from(types) : ["Tidak disebutkan"];
   }
-  extractRequirements(description) {
+  extractRequi(description) {
     if (!description) return [];
     const requirements = [];
     const reqSection = description.match(/(syarat|kualifikasi|requirements)[\s\S]*/i);
     const textToSearch = reqSection ? reqSection[0] : description;
     const lines = textToSearch.split("\n");
-    lines.forEach((line) => {
+    lines.forEach(function (line) {
       const cleanLine = line.trim();
       if (cleanLine.match(/^(\d+\.|-|\*|•)/) && cleanLine.length > 5) {
         requirements.push(cleanLine.replace(/^(\d+\.|-|\*|•)\s*/, ""));
@@ -185,13 +187,13 @@ class IndeedScraper {
     });
     return requirements.length > 0 ? requirements : ["Tidak disebutkan"];
   }
-  extractResponsibilities(description) {
+  extractRespo(description) {
     if (!description) return [];
     const responsibilities = [];
     const respSection = description.match(/(tanggung jawab|responsibility|tugas)[\s\S]*/i);
     const textToSearch = respSection ? respSection[0] : description;
     const lines = textToSearch.split("\n");
-    lines.forEach((line) => {
+    lines.forEach(function (line) {
       const cleanLine = line.trim();
       if (cleanLine.match(/^(\d+\.|-|\*|•)/) && cleanLine.length > 10) {
         responsibilities.push(cleanLine.replace(/^(\d+\.|-|\*|•)\s*/, ""));

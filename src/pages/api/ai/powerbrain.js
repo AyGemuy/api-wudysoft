@@ -6,7 +6,7 @@ class PowerBrainAI {
     this.refererUrl = "https://powerbrainai.com/chat.html";
     this.sessionCookies = null;
   }
-  async initializeSession() {
+  async initSess() {
     try {
       const response = await axios.get(this.refererUrl, {
         headers: {
@@ -31,7 +31,11 @@ class PowerBrainAI {
       });
       const setCookieHeader = response.headers["set-cookie"];
       if (setCookieHeader) {
-        this.sessionCookies = setCookieHeader.map((cookie) => cookie.split(";")[0]).join("; ");
+        this.sessionCookies = setCookieHeader
+          .map(function (cookie) {
+            return cookie.split(";")[0];
+          })
+          .join("; ");
       }
     } catch (error) {
       console.error("Error initializing PowerBrainAI session:", error.message);
@@ -45,7 +49,7 @@ class PowerBrainAI {
       messageCount = 1;
     }
     if (!this.sessionCookies) {
-      await this.initializeSession();
+      await this.initSess();
     }
     const requestBody = new URLSearchParams({
       message: message,

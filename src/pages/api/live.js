@@ -26,13 +26,15 @@ export default async function handler(req, res) {
       const io = new Server(srv, { path: PATH, addTrailingSlash: false, cors: { origin: true, credentials: true } });
       srv.__wudysoftLive = io;
 
-      io.use(async (socket, next) => {
+      io.use(async function (socket, next) {
         const t = await tok.tokenFromHeaders(socket.request.headers);
         return t ? next() : next(new Error("unauthorized"));
       });
-      io.on("connection", async (socket) => {
+      io.on("connection", async function (socket) {
         // riwayat dari database (tetap ada walau server baru restart) + event memori
-        const snap = await live.liveSnapshot({ limit: 150 }).catch(() => null);
+        const snap = await live.liveSnapshot({ limit: 150 }).catch(function () {
+          return null;
+        });
         socket.emit("snapshot", {
           events: snap?.events || log.snap(150),
           counters: snap?.counters || log.counters(),
@@ -41,10 +43,10 @@ export default async function handler(req, res) {
         });
       });
 
-      log.bus.on("log", (ev) => {
+      log.bus.on("log", function (ev) {
         if (io.engine.clientsCount > 0) io.emit("log", ev);
       });
-      const timer = setInterval(() => {
+      const timer = setInterval(function () {
         if (io.engine.clientsCount > 0) io.emit("sys", { ...sys.sysInfo(), serverTime: Date.now() });
       }, 1500);
       timer.unref?.();

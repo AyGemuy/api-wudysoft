@@ -5,7 +5,7 @@ import FormData from "form-data";
 import { randomBytes, randomUUID } from "crypto";
 import * as cfg from "@/config/api";
 import PROMPT from "@/config/ai-prompt";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 class WudysoftAPI {
   constructor() {
@@ -183,7 +183,7 @@ class VideoSora2API {
       throw error;
     }
   }
-  async _performRegistration() {
+  async _performReg() {
     console.log("[INFO] === MEMULAI PROSES REGISTRASI BARU ===");
     this.api.defaults.headers["cookie"] = undefined;
     try {
@@ -261,7 +261,7 @@ class VideoSora2API {
   }
   async register() {
     try {
-      const sessionData = await this._performRegistration();
+      const sessionData = await this._performReg();
       const sessionToSave = JSON.stringify({
         email: sessionData.email,
         cookieString: sessionData.cookieString,
@@ -280,7 +280,7 @@ class VideoSora2API {
       throw error;
     }
   }
-  async _ensureValidSession({ key }) {
+  async _ensureValidSess({ key }) {
     if (key) {
       try {
         await this._getTokenFromKey(key);
@@ -342,7 +342,7 @@ class VideoSora2API {
   }) {
     try {
       if (!imageUrl) throw new Error("Parameter 'imageUrl' wajib diisi (required).");
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       const cost = this._calculateCost(duration, quality, model);
@@ -390,7 +390,7 @@ class VideoSora2API {
   }
   async status({ key, task_id }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`[INFO] Cek Status Task ID: ${task_id}`);
@@ -411,7 +411,13 @@ class VideoSora2API {
   }
   async list_key() {
     const all = await this.wudysoft.listPastes();
-    return all.filter((p) => p.title && p.title.startsWith("videosora2-session-")).map((p) => p.key);
+    return all
+      .filter(function (p) {
+        return p.title && p.title.startsWith("videosora2-session-");
+      })
+      .map(function (p) {
+        return p.key;
+      });
   }
   async del_key({ key }) {
     const res = await this.wudysoft.delPaste(key);

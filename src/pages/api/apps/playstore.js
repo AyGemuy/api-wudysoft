@@ -24,7 +24,7 @@ class Playstore {
     const $ = await this.fetchData(url);
     if (!$) return [];
     return $(".Vpfmgd")
-      .map((i, el) => {
+      .map(function (i, el) {
         const title = $(el).find(".WsMG1c").text().trim();
         const link = "https://play.google.com" + ($(el).find("a").attr("href") || "");
         const developer = $(el).find(".KoLSrc").eq(0).text().trim();

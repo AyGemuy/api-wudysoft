@@ -45,7 +45,7 @@ const manualMsgPack = {
   },
   decode(buffer) {
     let offset = 0;
-    const parseValue = () => {
+    function parseValue() {
       if (offset >= buffer.length) throw new Error("Offset out of bounds");
       const type = buffer[offset++];
       if (type >= 0 && type <= 127) return type;
@@ -91,7 +91,7 @@ const manualMsgPack = {
         }
       }
       return null;
-    };
+    }
     try {
       return parseValue();
     } catch (e) {
@@ -108,7 +108,7 @@ class TtsService {
       "User-Agent": "Node.js Full JS Client",
     };
   }
-  _createWavBuffer(samples) {
+  _createWavBuf(samples) {
     const sampleRate = 24e3;
     const numChannels = 1;
     const bytesPerSample = 2;
@@ -156,54 +156,58 @@ class TtsService {
       const url = new URL(this.baseUrl);
       url.search = new URLSearchParams(params).toString();
       console.log(`Proses: Menghubungi server di ${this.baseUrl}`);
-      const pcmFloats = await new Promise((resolve, reject) => {
-        const ws = new WebSocket(url.toString(), {
-          headers: this.defaultHeaders,
-        });
-        const audioSamples = [];
-        ws.on("open", () => {
-          console.log("Log: Koneksi WebSocket terbuka. Mengirim data...");
-          ws.send(
-            manualMsgPack.encode({
-              type: "Text",
-              text: text,
-            })
-          );
-          ws.send(
-            manualMsgPack.encode({
-              type: "Eos",
-            })
-          );
-        });
-        ws.on("message", (data) => {
-          const decodedMsg = manualMsgPack.decode(data);
-          if (!decodedMsg || typeof decodedMsg !== "object") return;
-          switch (decodedMsg.type) {
-            case "Audio":
-              if (Array.isArray(decodedMsg.pcm)) {
-                audioSamples.push(...decodedMsg.pcm);
-              }
-              break;
-            case "Text":
-              console.log(`Log: Menerima metadata: (kata "${decodedMsg.text}")`);
-              break;
-            case "Error":
-              console.error(`Error dari server: ${decodedMsg.message}`);
-              break;
-          }
-        });
-        ws.on("close", (code) => {
-          console.log(`Log: Koneksi ditutup. Kode: ${code}. Total sampel audio: ${audioSamples.length}.`);
-          if (audioSamples.length > 0) {
-            resolve(audioSamples);
-          } else {
-            reject(new Error("Proses selesai tetapi tidak ada data audio yang diterima."));
-          }
-        });
-        ws.on("error", (err) => reject(err));
-      });
+      const pcmFloats = await new Promise(
+        function (resolve, reject) {
+          const ws = new WebSocket(url.toString(), {
+            headers: this.defaultHeaders,
+          });
+          const audioSamples = [];
+          ws.on("open", function () {
+            console.log("Log: Koneksi WebSocket terbuka. Mengirim data...");
+            ws.send(
+              manualMsgPack.encode({
+                type: "Text",
+                text: text,
+              })
+            );
+            ws.send(
+              manualMsgPack.encode({
+                type: "Eos",
+              })
+            );
+          });
+          ws.on("message", function (data) {
+            const decodedMsg = manualMsgPack.decode(data);
+            if (!decodedMsg || typeof decodedMsg !== "object") return;
+            switch (decodedMsg.type) {
+              case "Audio":
+                if (Array.isArray(decodedMsg.pcm)) {
+                  audioSamples.push(...decodedMsg.pcm);
+                }
+                break;
+              case "Text":
+                console.log(`Log: Menerima metadata: (kata "${decodedMsg.text}")`);
+                break;
+              case "Error":
+                console.error(`Error dari server: ${decodedMsg.message}`);
+                break;
+            }
+          });
+          ws.on("close", function (code) {
+            console.log(`Log: Koneksi ditutup. Kode: ${code}. Total sampel audio: ${audioSamples.length}.`);
+            if (audioSamples.length > 0) {
+              resolve(audioSamples);
+            } else {
+              reject(new Error("Proses selesai tetapi tidak ada data audio yang diterima."));
+            }
+          });
+          ws.on("error", function (err) {
+            return reject(err);
+          });
+        }.bind(this)
+      );
       console.log("Proses: Mengonversi sampel audio ke format WAV...");
-      const wavBuffer = this._createWavBuffer(pcmFloats);
+      const wavBuffer = this._createWavBuf(pcmFloats);
       console.log("Proses: Selesai. Meng-upload.");
       return await this.uploadAudio(wavBuffer);
     } catch (error) {

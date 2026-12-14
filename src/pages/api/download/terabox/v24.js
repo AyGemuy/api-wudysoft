@@ -29,7 +29,9 @@ class TeraboxClient {
   }
 
   slp(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
 
   b64e(obj) {
@@ -48,7 +50,7 @@ class TeraboxClient {
     }
   }
 
-  rememberCookies(headers) {
+  rememberCks(headers) {
     const values = headers && headers["set-cookie"];
     if (!values) return;
     const list = Array.isArray(values) ? values : [values];
@@ -67,10 +69,14 @@ class TeraboxClient {
   }
 
   cookieHeader() {
-    return [...this.cookieJar.entries()].map(([name, value]) => `${name}=${value}`).join("; ");
+    return [...this.cookieJar.entries()]
+      .map(function ([name, value]) {
+        return `${name}=${value}`;
+      })
+      .join("; ");
   }
 
-  addCookieHeader(value) {
+  addCkHdr(value) {
     for (const part of String(value || "").split(";")) {
       const trimmed = part.trim();
       const eq = trimmed.indexOf("=");
@@ -80,7 +86,11 @@ class TeraboxClient {
   }
 
   hasLoginCookie() {
-    return ["ndus", "BDUSS", "STOKEN"].some((name) => Boolean(this.cookieJar.get(name)));
+    return ["ndus", "BDUSS", "STOKEN"].some(
+      function (name) {
+        return Boolean(this.cookieJar.get(name));
+      }.bind(this)
+    );
   }
 
   loadState(state, cookieParam) {
@@ -98,8 +108,8 @@ class TeraboxClient {
       }
     }
     const envCookie = process.env.TERABOX_COOKIE;
-    if (envCookie) this.addCookieHeader(envCookie);
-    if (cookieParam) this.addCookieHeader(cookieParam);
+    if (envCookie) this.addCkHdr(envCookie);
+    if (cookieParam) this.addCkHdr(cookieParam);
   }
 
   exportState() {
@@ -131,8 +141,12 @@ class TeraboxClient {
 
   buildForm(values) {
     return Object.entries(values)
-      .filter(([, value]) => value !== undefined && value !== null)
-      .map(([key, value]) => `${encodeURIComponent(String(key))}=${encodeURIComponent(String(value))}`)
+      .filter(function ([, value]) {
+        return value !== undefined && value !== null;
+      })
+      .map(function ([key, value]) {
+        return `${encodeURIComponent(String(key))}=${encodeURIComponent(String(value))}`;
+      })
       .join("&");
   }
 
@@ -146,46 +160,52 @@ class TeraboxClient {
   }
 
   requestOnce(url, options = {}) {
-    return new Promise((resolve, reject) => {
-      let parsed;
-      try {
-        parsed = new URL(url);
-      } catch (error) {
-        reject(error);
-        return;
-      }
-      const transport = parsed.protocol === "http:" ? http : https;
-      const headers = { ...(options.headers || {}) };
-      const cookies = this.cookieHeader();
-      if (cookies && !headers.Cookie && !headers.cookie) headers.Cookie = cookies;
-
-      const req = transport.request(
-        parsed,
-        {
-          method: options.method || "GET",
-          headers,
-          timeout: options.timeout || 30000,
-        },
-        (res) => {
-          this.rememberCookies(res.headers);
-          const chunks = [];
-          res.on("data", (chunk) => chunks.push(chunk));
-          res.on("end", () => {
-            resolve({
-              status: res.statusCode,
-              headers: res.headers,
-              body: Buffer.concat(chunks),
-              url,
-            });
-          });
+    return new Promise(
+      function (resolve, reject) {
+        let parsed;
+        try {
+          parsed = new URL(url);
+        } catch (error) {
+          reject(error);
+          return;
         }
-      );
+        const transport = parsed.protocol === "http:" ? http : https;
+        const headers = { ...(options.headers || {}) };
+        const cookies = this.cookieHeader();
+        if (cookies && !headers.Cookie && !headers.cookie) headers.Cookie = cookies;
 
-      req.on("timeout", () => req.destroy(new Error("request timeout")));
-      req.on("error", reject);
-      if (options.body) req.write(options.body);
-      req.end();
-    });
+        const req = transport.request(
+          parsed,
+          {
+            method: options.method || "GET",
+            headers,
+            timeout: options.timeout || 30000,
+          },
+          function (res) {
+            this.rememberCks(res.headers);
+            const chunks = [];
+            res.on("data", function (chunk) {
+              return chunks.push(chunk);
+            });
+            res.on("end", function () {
+              resolve({
+                status: res.statusCode,
+                headers: res.headers,
+                body: Buffer.concat(chunks),
+                url,
+              });
+            });
+          }.bind(this)
+        );
+
+        req.on("timeout", function () {
+          return req.destroy(new Error("request timeout"));
+        });
+        req.on("error", reject);
+        if (options.body) req.write(options.body);
+        req.end();
+      }.bind(this)
+    );
   }
 
   async httpRequest(url, options = {}) {
@@ -211,7 +231,7 @@ class TeraboxClient {
     throw new Error("too many redirects");
   }
 
-  parseJsonResponse(res, label) {
+  prsJsonResp(res, label) {
     const text = res.body.toString("utf8");
     try {
       return JSON.parse(text);
@@ -238,7 +258,7 @@ class TeraboxClient {
           headers,
           body: options.body,
         });
-        return this.parseJsonResponse(res, apiPath);
+        return this.prsJsonResp(res, apiPath);
       } catch (error) {
         lastError = error;
       }
@@ -264,7 +284,7 @@ class TeraboxClient {
           },
           body,
         });
-        return this.parseJsonResponse(res, "api/sharedownload");
+        return this.prsJsonResp(res, "api/sharedownload");
       } catch (error) {
         lastError = error;
       }
@@ -280,11 +300,11 @@ class TeraboxClient {
     return text;
   }
 
-  base64UrlEncode(buffer) {
+  base64UrlEnc(buffer) {
     return buffer.toString("base64").replace(/\+/g, "-").replace(/\//g, "_");
   }
 
-  decryptLoginPublicKey(pp1, pp2) {
+  decLoginPublicKey(pp1, pp2) {
     const standard = this.base64UrlToBase64(pp1);
     const key = Buffer.from(String(pp2 || ""), "utf8");
     if (key.length !== 16) throw new Error("unexpected public-key encryption key length");
@@ -294,7 +314,7 @@ class TeraboxClient {
     return Buffer.concat([decipher.update(ciphertext), decipher.final()]).toString("utf8");
   }
 
-  encryptLoginPassword(password, publicKey) {
+  encLoginPwd(password, publicKey) {
     const digest = this.md5Hex(String(password));
     const plain = `${digest}${String(digest.length).padStart(2, "0")}`;
     const encrypted = crypto.publicEncrypt(
@@ -304,10 +324,10 @@ class TeraboxClient {
       },
       Buffer.from(plain, "utf8")
     );
-    return this.base64UrlEncode(encrypted);
+    return this.base64UrlEnc(encrypted);
   }
 
-  loginErrorMessage(data) {
+  loginErrMsg(data) {
     const code = Number(data && data.code);
     const known = {
       2: "parameter error",
@@ -366,7 +386,7 @@ class TeraboxClient {
     return this.extractJsonAfter(html, "window.__INITIAL_STATE__");
   }
 
-  extractTemplateData(html) {
+  extractTplData(html) {
     return this.extractJsonAfter(html, "templateData");
   }
 
@@ -383,7 +403,7 @@ class TeraboxClient {
     return direct ? direct[1] : "";
   }
 
-  normalizeShareCode(code) {
+  normaShareCode(code) {
     const decoded = decodeURIComponent(String(code || "").trim());
     if (!decoded) throw new Error("empty share code");
     return decoded.startsWith("1") ? decoded : `1${decoded}`;
@@ -411,7 +431,7 @@ class TeraboxClient {
     return {
       input: value,
       host: url.hostname,
-      code: this.normalizeShareCode(code),
+      code: this.normaShareCode(code),
       pwd: pwd ? decodeURIComponent(pwd) : "",
     };
   }
@@ -613,7 +633,7 @@ class TeraboxClient {
     let rootList = meta.list;
     if (!rootList.length) rootList = await this.listShare(meta);
 
-    const walk = async (items, basePath, depth) => {
+    const walk = async function (items, basePath, depth) {
       if (depth > 12) throw new Error("folder nesting is too deep");
       for (const item of items) {
         if (result.length >= 1000) throw new Error("too many files in this share (limit 1000)");
@@ -639,7 +659,7 @@ class TeraboxClient {
           });
         }
       }
-    };
+    }.bind(this);
 
     await walk(rootList, "", 0);
     return result;
@@ -678,7 +698,9 @@ class TeraboxClient {
     if (typeof data.dlink === "string" && data.dlink) return data.dlink;
     if (Array.isArray(data.dlink) && data.dlink.length) return data.dlink[0];
     if (Array.isArray(data.list) && data.list.length) {
-      const item = data.list.find((entry) => entry && entry.dlink);
+      const item = data.list.find(function (entry) {
+        return entry && entry.dlink;
+      });
       if (item) return item.dlink;
     }
     return "";
@@ -854,18 +876,24 @@ class TeraboxClient {
     }
     const segments = text
       .split(/\r?\n/)
-      .map((line) => line.trim())
-      .filter((line) => line && !line.startsWith("#"))
-      .map((line) => new URL(line, url).toString());
+      .map(function (line) {
+        return line.trim();
+      })
+      .filter(function (line) {
+        return line && !line.startsWith("#");
+      })
+      .map(function (line) {
+        return new URL(line, url).toString();
+      });
     if (!segments.length) throw new Error("HLS playlist has no segments");
     return { quality, segments, text, url };
   }
 
-  async resolveHlsPlaylist(meta, file, quality = 480) {
+  async resolveHlsPlayl(meta, file, quality = 480) {
     const requested = Number(quality) || 480;
-    const qualities = [...new Set([requested, 1080, 720, 480, 360])].filter((q) =>
-      [360, 480, 720, 1080, 2160].includes(q)
-    );
+    const qualities = [...new Set([requested, 1080, 720, 480, 360])].filter(function (q) {
+      return [360, 480, 720, 1080, 2160].includes(q);
+    });
     let lastError = null;
     for (const q of qualities) {
       try {
@@ -878,27 +906,35 @@ class TeraboxClient {
   }
 
   streamRequest(url, headers, redirects = 0) {
-    return new Promise((resolve, reject) => {
-      const parsed = new URL(url);
-      const transport = parsed.protocol === "http:" ? http : https;
-      const req = transport.get(parsed, { headers }, (res) => {
-        if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location) {
-          res.resume();
-          if (redirects >= 10) {
-            reject(new Error("too many redirects"));
-            return;
-          }
-          this.streamRequest(new URL(res.headers.location, url).toString(), headers, redirects + 1).then(
-            resolve,
-            reject
-          );
-          return;
-        }
-        resolve(res);
-      });
-      req.on("error", reject);
-      req.setTimeout(30000, () => req.destroy(new Error("request timeout")));
-    });
+    return new Promise(
+      function (resolve, reject) {
+        const parsed = new URL(url);
+        const transport = parsed.protocol === "http:" ? http : https;
+        const req = transport.get(
+          parsed,
+          { headers },
+          function (res) {
+            if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location) {
+              res.resume();
+              if (redirects >= 10) {
+                reject(new Error("too many redirects"));
+                return;
+              }
+              this.streamRequest(new URL(res.headers.location, url).toString(), headers, redirects + 1).then(
+                resolve,
+                reject
+              );
+              return;
+            }
+            resolve(res);
+          }.bind(this)
+        );
+        req.on("error", reject);
+        req.setTimeout(30000, function () {
+          return req.destroy(new Error("request timeout"));
+        });
+      }.bind(this)
+    );
   }
 
   // --- Public Actions ---
@@ -930,7 +966,7 @@ class TeraboxClient {
       if (page.status >= 400) throw new Error(`login page returned HTTP ${page.status}`);
 
       const html = page.body.toString("utf8");
-      const template = this.extractTemplateData(html);
+      const template = this.extractTplData(html);
       const pcftoken = template && template.pcftoken;
       if (!pcftoken) throw new Error("login page did not expose pcftoken");
 
@@ -957,12 +993,12 @@ class TeraboxClient {
         body: "",
         headers: apiHeaders,
       });
-      if (Number(pub.code) !== 0) throw new Error(this.loginErrorMessage(pub));
+      if (Number(pub.code) !== 0) throw new Error(this.loginErrMsg(pub));
       const pubData = pub.data || pub;
       if (!pubData.pp1 || !pubData.pp2) throw new Error("getpubkey response is missing pp1/pp2");
 
-      const publicKey = this.decryptLoginPublicKey(pubData.pp1, pubData.pp2);
-      const pwd = this.encryptLoginPassword(password, publicKey);
+      const publicKey = this.decLoginPublicKey(pubData.pp1, pubData.pp2);
+      const pwd = this.encLoginPwd(password, publicKey);
 
       const preBody = this.buildForm({
         email,
@@ -978,7 +1014,7 @@ class TeraboxClient {
         body: preBody,
         headers: apiHeaders,
       });
-      if (Number(pre.code) !== 0) throw new Error(this.loginErrorMessage(pre));
+      if (Number(pre.code) !== 0) throw new Error(this.loginErrMsg(pre));
 
       const preData = pre.data || pre;
       const random = String(preData.random ?? "");
@@ -1019,7 +1055,7 @@ class TeraboxClient {
           headers: apiHeaders,
         }
       );
-      if (Number(result.code) !== 0) throw new Error(this.loginErrorMessage(result));
+      if (Number(result.code) !== 0) throw new Error(this.loginErrMsg(result));
 
       if (result.need_protect) {
         if (!result.protect_token) {
@@ -1104,7 +1140,7 @@ class TeraboxClient {
         body: verifyBody,
         headers: apiHeaders,
       });
-      if (Number(verified.code) !== 0) throw new Error(this.loginErrorMessage(verified));
+      if (Number(verified.code) !== 0) throw new Error(this.loginErrMsg(verified));
 
       const verifiedNdus = verified.ndus || (verified.data && verified.data.ndus) || this.cookieJar.get("ndus");
       if (!verifiedNdus) throw new Error("verification succeeded but the response did not include ndus");
@@ -1151,17 +1187,21 @@ class TeraboxClient {
             dir: meta.dir,
           },
           total: files.length,
-          files: files.map((file, idx) => ({
-            index: idx,
-            name: file.name,
-            path: file.path,
-            size: file.size,
-            size_formatted: this.formatBytes(file.size),
-            fid: file.fid,
-            is_video: this.isVideo(file.name),
-            is_image: this.isImage(file.name, file),
-            thumb: this.largestThumbUrl(file) || null,
-          })),
+          files: files.map(
+            function (file, idx) {
+              return {
+                index: idx,
+                name: file.name,
+                path: file.path,
+                size: file.size,
+                size_formatted: this.formatBytes(file.size),
+                fid: file.fid,
+                is_video: this.isVideo(file.name),
+                is_image: this.isImage(file.name, file),
+                thumb: this.largestThumbUrl(file) || null,
+              };
+            }.bind(this)
+          ),
         },
         state: b64,
         State: b64,
@@ -1186,7 +1226,9 @@ class TeraboxClient {
       if (!files.length) throw new Error("this share has no downloadable files");
 
       if (fid !== undefined && fid !== "") {
-        files = files.filter((f) => f.fid === String(fid));
+        files = files.filter(function (f) {
+          return f.fid === String(fid);
+        });
       } else if (index !== undefined && index !== "") {
         const picked = files[Number(index)];
         files = picked ? [picked] : [];
@@ -1220,7 +1262,7 @@ class TeraboxClient {
 
         if (!entry.dlink && this.isVideo(file.name)) {
           try {
-            const playlist = await this.resolveHlsPlaylist(meta, file, quality);
+            const playlist = await this.resolveHlsPlayl(meta, file, quality);
             entry.hls = playlist.url;
             entry.hls_quality = playlist.quality;
           } catch (error) {
@@ -1269,10 +1311,14 @@ class TeraboxClient {
       const share = this.parseShareUrl(url || link, pwd || password);
       const meta = await this.resolveShare(share);
       const files = await this.collectFiles(meta);
-      const target = fid ? files.find((f) => f.fid === String(fid)) : files[Number(index) || 0];
+      const target = fid
+        ? files.find(function (f) {
+            return f.fid === String(fid);
+          })
+        : files[Number(index) || 0];
 
       if (!target) throw new Error("file tidak ditemukan");
-      const playlist = await this.resolveHlsPlaylist(meta, target, quality);
+      const playlist = await this.resolveHlsPlayl(meta, target, quality);
       const b64 = this.exportState();
 
       return {
@@ -1306,7 +1352,11 @@ class TeraboxClient {
       const share = this.parseShareUrl(url || link, pwd || password);
       const meta = await this.resolveShare(share);
       const files = await this.collectFiles(meta);
-      const target = fid ? files.find((f) => f.fid === String(fid)) : files[Number(index) || 0];
+      const target = fid
+        ? files.find(function (f) {
+            return f.fid === String(fid);
+          })
+        : files[Number(index) || 0];
 
       if (!target) throw new Error("file tidak ditemukan");
 
@@ -1482,7 +1532,9 @@ export default {
               res.setHeader("Content-Length", upstream.headers["content-length"]);
             }
             res.status(200);
-            req.on("close", () => upstream.destroy());
+            req.on("close", function () {
+              return upstream.destroy();
+            });
             upstream.pipe(res);
             return;
           }

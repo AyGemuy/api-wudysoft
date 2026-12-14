@@ -59,7 +59,9 @@ class NanoBananoAI {
         });
         const d = r.data;
         if (d?.status === 1) return d;
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       } catch (e) {
         this.log("Status check error:", e.message);
       }

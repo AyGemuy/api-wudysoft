@@ -45,9 +45,15 @@ class MangaPlus {
       const response = await this.request.get(`/manga_viewer?chapter_id=${id}&split=no&img_quality=high&format=json`);
       const data = response.data;
       const pages = data.success.mangaViewer?.pages
-        .map((page) => page.mangaPage)
-        .filter((page) => page)
-        .map((page) => (page?.encryptionKey ? `${page?.imageUrl}#${page?.encryptionKey}` : ""));
+        .map(function (page) {
+          return page.mangaPage;
+        })
+        .filter(function (page) {
+          return page;
+        })
+        .map(function (page) {
+          return page?.encryptionKey ? `${page?.imageUrl}#${page?.encryptionKey}` : "";
+        });
       return pages ? pages : [];
     } catch (error) {
       console.error(`Error fetching chapter details for chapter ID ${id}:`, error);
@@ -58,9 +64,9 @@ class MangaPlus {
     try {
       const response = await this.request.get("/featuredV2?lang=eng&clang=eng&format=json");
       const data = response.data;
-      const results = data.success?.featuredTitlesViewV2?.contents?.find(
-        (x) => x.titleList && x.titleList.listName == "WEEKLY SHONEN JUMP"
-      )?.titleList.featuredTitles;
+      const results = data.success?.featuredTitlesViewV2?.contents?.find(function (x) {
+        return x.titleList && x.titleList.listName == "WEEKLY SHONEN JUMP";
+      })?.titleList.featuredTitles;
       return results ? results : [];
     } catch (error) {
       console.error("Error fetching featured titles:", error);
@@ -83,9 +89,15 @@ class MangaPlus {
       const response = await this.request.get("/web/web_homeV4?lang=eng&format=json");
       const data = response.data;
       const results = data.success.webHomeViewV4?.groups
-        .flatMap((ex) => ex.titleGroups)
-        .flatMap((ex) => ex.titles)
-        .map((title) => title.title);
+        .flatMap(function (ex) {
+          return ex.titleGroups;
+        })
+        .flatMap(function (ex) {
+          return ex.titles;
+        })
+        .map(function (title) {
+          return title.title;
+        });
       return results ? results : [];
     } catch (error) {
       console.error("Error fetching latest updates:", error);
@@ -97,9 +109,11 @@ class MangaPlus {
       const response = await this.request.get(`/title_list/allV2?format=JSON&filter=${encodeURI(query)}&format=json`);
       const data = response.data;
       const ltitle = query?.toLowerCase() ?? "";
-      const results = data.success?.allTitlesViewV2?.AllTitlesGroup.flatMap((group) => group.titles).filter(
-        (title) => title.author?.toLowerCase().includes(ltitle) || title.name.toLowerCase().includes(ltitle)
-      );
+      const results = data.success?.allTitlesViewV2?.AllTitlesGroup.flatMap(function (group) {
+        return group.titles;
+      }).filter(function (title) {
+        return title.author?.toLowerCase().includes(ltitle) || title.name.toLowerCase().includes(ltitle);
+      });
       return results ? results : [];
     } catch (error) {
       console.error(`Error searching for query "${query}":`, error);

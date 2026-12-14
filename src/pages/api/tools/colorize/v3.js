@@ -29,7 +29,9 @@ class ImageColorizer {
     };
   }
   slp(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
   async getBuf(input) {
     try {
@@ -110,52 +112,56 @@ class ImageColorizer {
         taskToken: upData.token,
         web_id: web_id,
       };
-      return new Promise((resolve, reject) => {
-        console.log("[Process] Opening WSS Connection...");
-        const ws = new WebSocket(this.cfg.wss, {
-          headers: this.cfg.hdrs,
-        });
-        const timer = setTimeout(() => {
-          ws.terminate();
-          reject(new Error("Process Timeout (60s)"));
-        }, 6e4);
-        ws.on("open", () => console.log("[Process] WSS Connected."));
-        ws.on("message", (data) => {
-          const msg = data.toString();
-          if (msg.startsWith("0{")) {
-            ws.send("40/api/image,");
-          }
-          if (msg.startsWith("40/api/image,")) {
-            console.log("[Process] Namespace Joined. Sending Task...");
-            ws.send(`42/api/image,["processImage",${JSON.stringify(payload)}]`);
-          }
-          if (msg === "2") ws.send("3");
-          if (msg.includes("processImageResponse")) {
-            clearTimeout(timer);
-            try {
-              const jsonStr = msg.substring(msg.indexOf("["));
-              const [, res] = JSON.parse(jsonStr);
-              ws.terminate();
-              if (res?.success) {
-                console.log("[Process] AI Task Completed!");
-                resolve({
-                  result: res?.data?.filePath || null,
-                  ...res.data,
-                });
-              } else {
-                reject(new Error(res?.message || "AI Engine Error"));
-              }
-            } catch (e) {
-              ws.terminate();
-              reject(new Error("Parsing Error"));
+      return new Promise(
+        function (resolve, reject) {
+          console.log("[Process] Opening WSS Connection...");
+          const ws = new WebSocket(this.cfg.wss, {
+            headers: this.cfg.hdrs,
+          });
+          const timer = setTimeout(function () {
+            ws.terminate();
+            reject(new Error("Process Timeout (60s)"));
+          }, 6e4);
+          ws.on("open", function () {
+            return console.log("[Process] WSS Connected.");
+          });
+          ws.on("message", function (data) {
+            const msg = data.toString();
+            if (msg.startsWith("0{")) {
+              ws.send("40/api/image,");
             }
-          }
-        });
-        ws.on("error", (err) => {
-          clearTimeout(timer);
-          reject(new Error(`WSS Error: ${err.message}`));
-        });
-      });
+            if (msg.startsWith("40/api/image,")) {
+              console.log("[Process] Namespace Joined. Sending Task...");
+              ws.send(`42/api/image,["processImage",${JSON.stringify(payload)}]`);
+            }
+            if (msg === "2") ws.send("3");
+            if (msg.includes("processImageResponse")) {
+              clearTimeout(timer);
+              try {
+                const jsonStr = msg.substring(msg.indexOf("["));
+                const [, res] = JSON.parse(jsonStr);
+                ws.terminate();
+                if (res?.success) {
+                  console.log("[Process] AI Task Completed!");
+                  resolve({
+                    result: res?.data?.filePath || null,
+                    ...res.data,
+                  });
+                } else {
+                  reject(new Error(res?.message || "AI Engine Error"));
+                }
+              } catch (e) {
+                ws.terminate();
+                reject(new Error("Parsing Error"));
+              }
+            }
+          });
+          ws.on("error", function (err) {
+            clearTimeout(timer);
+            reject(new Error(`WSS Error: ${err.message}`));
+          });
+        }.bind(this)
+      );
     } catch (e) {
       console.error("[Error]", e.message);
       return {

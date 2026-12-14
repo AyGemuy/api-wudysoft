@@ -1,13 +1,13 @@
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import crypto from "crypto";
 class OpenLTranslate {
   constructor() {
     this.apiSecret = "6VRWYJLMAPAR9KX2UJ";
     this.secret = "IEODE9aBhM";
-    this.signature = this.generateSignature();
+    this.signature = this.genSig();
   }
-  generateSignature() {
+  genSig() {
     const timestamp = Date.now().toString();
     const nonce = Math.random().toString();
     const signature = crypto.createHash("md5").update(["TGDBU9zCgM", timestamp, nonce].sort().join("")).digest("hex");

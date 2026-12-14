@@ -68,7 +68,7 @@ class NanoBanana {
       this.jar.removeAllCookiesSync();
       if (Array.isArray(d?.cookies)) {
         for (const c of d.cookies) {
-          await this.jar.setCookie(c, this.cfg.base).catch(() => {});
+          await this.jar.setCookie(c, this.cfg.base).catch(function () {});
         }
       }
     } catch (e) {
@@ -80,7 +80,9 @@ class NanoBanana {
       const c = await this.jar.getCookies(this.cfg.base);
       return Buffer.from(
         JSON.stringify({
-          cookies: c.map((x) => x.toString()),
+          cookies: c.map(function (x) {
+            return x.toString();
+          }),
         })
       ).toString("base64");
     } catch {
@@ -99,7 +101,7 @@ class NanoBanana {
     return d;
   }
   chk(req, pay) {
-    const mis = req.filter((k) => {
+    const mis = req.filter(function (k) {
       const v = pay[k];
       return v === undefined || v === null || v === "" || (Array.isArray(v) && v.length === 0);
     });
@@ -135,7 +137,9 @@ class NanoBanana {
       });
       let cd = null;
       for (let i = 0; i < 60; i++) {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         const msg = await this.getMsg(em);
         if (msg?.[0]?.text_content) {
           cd = msg[0].text_content.match(/\b\d{6}\b/)?.[0];
@@ -229,7 +233,9 @@ class NanoBanana {
         throw new Error("No presign data");
       }
       const form = new FormData();
-      Object.entries(presign.fields).forEach(([k, v]) => form.append(k, v));
+      Object.entries(presign.fields).forEach(function ([k, v]) {
+        return form.append(k, v);
+      });
       form.append("file", buf, {
         filename: fn,
         contentType: ct,
@@ -252,11 +258,13 @@ class NanoBanana {
   async generate({ state, image, model, prompt, poll = false, ...rest }) {
     try {
       await this.imp(state);
-      const u = await this.client.post(`${this.cfg.base}/api/get-user-info`).catch(() => ({
-        data: {
-          code: -1,
-        },
-      }));
+      const u = await this.client.post(`${this.cfg.base}/api/get-user-info`).catch(function () {
+        return {
+          data: {
+            code: -1,
+          },
+        };
+      });
       if (u.data?.code !== 0) await this.login();
       const mk = (model || "").toLowerCase().includes("sora") ? "sora2" : "nano";
       const c = this.cfg.models[mk];
@@ -355,7 +363,9 @@ class NanoBanana {
       }
       this.log(`Polling task: ${init.taskId}`);
       for (let i = 0; i < 60; i++) {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         const s = await this.status({
           state: init.state,
           task_id: init.taskId,
@@ -413,13 +423,25 @@ class NanoBanana {
       if (res.status === "completed" || res.status === "success") {
         const urls = [];
         if (Array.isArray(res.savedFiles)) {
-          urls.push(...res.savedFiles.map((f) => f.publicUrl).filter(Boolean));
+          urls.push(
+            ...res.savedFiles
+              .map(function (f) {
+                return f.publicUrl;
+              })
+              .filter(Boolean)
+          );
         }
         if (Array.isArray(res.resultUrls)) {
           urls.push(...res.resultUrls.filter(Boolean));
         }
         if (Array.isArray(res.result?.images)) {
-          urls.push(...res.result.images.map((img) => img.url).filter(Boolean));
+          urls.push(
+            ...res.result.images
+              .map(function (img) {
+                return img.url;
+              })
+              .filter(Boolean)
+          );
         }
         if (res.provider_raw?.data?.resultUrl) {
           urls.push(res.provider_raw.data.resultUrl);

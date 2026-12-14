@@ -9,7 +9,7 @@ async function searchApkhouse(query) {
     const html = await response.text();
     const $ = cheerio.load(html);
     return $(".bloque-app")
-      .map((index, element) => {
+      .map(function (index, element) {
         const appElement = $(element);
         const linkElement = appElement.find("a");
         const imageElement = appElement.find("img");
@@ -41,7 +41,7 @@ async function getApkhouse(url) {
     const html = await response.text();
     const $ = cheerio.load(html);
     return $(".bx-download li")
-      .map((index, element) => {
+      .map(function (index, element) {
         const linkElement = $(element).find("a");
         return {
           link: linkElement.attr("href"),

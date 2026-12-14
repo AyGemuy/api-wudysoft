@@ -22,9 +22,9 @@ class Image2Prompt {
   async describeImage({ imageUrl, prompt = "Gambar apa itu?", ...rest }) {
     try {
       console.log(`🔍 Mendeskripsikan gambar dengan prompt: "${prompt}"`);
-      const imageBuffer = await this.uploadImageFromUrl(imageUrl);
-      const fileExt = this._getFileExtension(imageUrl);
-      return await this._sendImageRequest(imageBuffer, {
+      const imageBuffer = await this.uplImgFromUrl(imageUrl);
+      const fileExt = this._getFileExt(imageUrl);
+      return await this._sendImgRqst(imageBuffer, {
         filename: `image.${fileExt}`,
         contentType: `image/${fileExt}`,
         prompt: prompt,
@@ -35,7 +35,7 @@ class Image2Prompt {
       throw error;
     }
   }
-  async uploadImageFromUrl(imageUrl) {
+  async uplImgFromUrl(imageUrl) {
     try {
       console.log(`📤 Mengunggah gambar dari URL: ${imageUrl}`);
       const response = await axios.get(imageUrl, {
@@ -47,7 +47,7 @@ class Image2Prompt {
       throw error;
     }
   }
-  _getFileExtension(url) {
+  _getFileExt(url) {
     try {
       const urlObj = new URL(url);
       const pathname = urlObj.pathname;
@@ -56,7 +56,7 @@ class Image2Prompt {
       return "webp";
     }
   }
-  async _sendImageRequest(imageBuffer, options = {}) {
+  async _sendImgRqst(imageBuffer, options = {}) {
     try {
       const formData = new FormData();
       formData.append("image", imageBuffer, {

@@ -1,6 +1,6 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 class ImageUpscaler {
   constructor() {
     this.baseUrl = "https://imageupscaler.com";
@@ -39,14 +39,14 @@ class ImageUpscaler {
       "own-variant",
     ];
   }
-  generateRandomFilename(extension = "jpg") {
+  genRndFname(extension = "jpg") {
     const randomString = Math.random().toString(36).substring(2, 15);
     const timestamp = Date.now().toString(36);
     return `${randomString}${timestamp}.${extension}`;
   }
   parseCookie(cookieString) {
     const cookie = {};
-    cookieString.split(";").forEach((part) => {
+    cookieString.split(";").forEach(function (part) {
       const [key, ...valueParts] = part.trim().split("=");
       if (key) {
         cookie[key] = valueParts.join("=");
@@ -58,12 +58,16 @@ class ImageUpscaler {
     const setCookieHeader = response.headers["set-cookie"];
     if (setCookieHeader) {
       const cookiesToUpdate = Array.isArray(setCookieHeader) ? setCookieHeader : [setCookieHeader];
-      cookiesToUpdate.forEach((cookieString) => {
-        const parsedCookie = this.parseCookie(cookieString);
-        Object.assign(this.cookies, parsedCookie);
-      });
+      cookiesToUpdate.forEach(
+        function (cookieString) {
+          const parsedCookie = this.parseCookie(cookieString);
+          Object.assign(this.cookies, parsedCookie);
+        }.bind(this)
+      );
       this.headers.Cookie = Object.entries(this.cookies)
-        .map(([key, value]) => `${key}=${value}`)
+        .map(function ([key, value]) {
+          return `${key}=${value}`;
+        })
         .join("; ");
       console.log("Cookie berhasil diperbarui:", this.headers.Cookie);
     }
@@ -109,7 +113,7 @@ class ImageUpscaler {
       throw new Error(`Gagal mengambil gambar: ${error.message}`);
     }
   }
-  parseImageResult(html) {
+  prsImgRslt(html) {
     try {
       const $ = cheerio.load(html);
       const initialImage = $(".block-before img").attr("src");
@@ -136,7 +140,7 @@ class ImageUpscaler {
       throw error;
     }
   }
-  parseTextResult(responseData) {
+  prsTextRslt(responseData) {
     try {
       console.log("Mencoba memparsing hasil text-to-image...");
       try {
@@ -246,7 +250,7 @@ class ImageUpscaler {
       }
       form.append("parameters[save-format]", format);
       const { base64, extension } = await this.imageUrlToBase64(imageUrl);
-      const fileName = this.generateRandomFilename(extension);
+      const fileName = this.genRndFname(extension);
       form.append("mediaData[0][fileSrc]", `data:image/${extension};base64,${base64}`);
       form.append("mediaData[0][fileName]", fileName);
     } else {
@@ -284,9 +288,9 @@ class ImageUpscaler {
       const responseData = response.data;
       console.log("Permintaan proses berhasil, memproses hasil...");
       if (isImageInput) {
-        return this.parseImageResult(responseData);
+        return this.prsImgRslt(responseData);
       } else {
-        return this.parseTextResult(responseData);
+        return this.prsTextRslt(responseData);
       }
     } catch (error) {
       console.error(`Processing request error (Func: ${effectiveFunc}, Action: ${action}): ${error.message}`);

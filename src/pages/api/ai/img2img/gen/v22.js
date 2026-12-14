@@ -236,7 +236,9 @@ class HeadshotMaster {
         };
       if (status === 3) throw new Error("Task failed");
       process.stdout.write("·");
-      await new Promise((r) => setTimeout(r, 3e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 3e3);
+      });
     }
     throw new Error("Timeout");
   }

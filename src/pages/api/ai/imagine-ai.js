@@ -15,7 +15,9 @@ class ImagineAI {
   }
   async slp(ms = 3e3) {
     try {
-      return await new Promise((r) => setTimeout(r, ms));
+      return await new Promise(function (r) {
+        return setTimeout(r, ms);
+      });
     } catch (err) {
       console.error("[ImagineAI] Sleep error:", err?.message || err);
       return null;

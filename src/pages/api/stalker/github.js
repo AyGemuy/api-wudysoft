@@ -46,7 +46,7 @@ class GitHubStalker {
     const statusEmoji = $(".user-status-emoji-container div").first().text().trim() || null;
     const statusMessage = $(".user-status-message-wrapper div").first().text().trim() || null;
     const pinnedRepos = [];
-    $("ol.js-pinned-items-reorder-list li").each((i, el) => {
+    $("ol.js-pinned-items-reorder-list li").each(function (i, el) {
       const repo = $(el).find("div.pinned-item-list-item-content");
       if (repo.length) {
         pinnedRepos.push({
@@ -62,9 +62,14 @@ class GitHubStalker {
     const contributionsText = $(".js-yearly-contributions h2").text().trim();
     const contributionsMatch = contributionsText.match(/(\d{1,3}(,\d{3})*|\d+)/);
     const achievements = [];
-    $('img[data-hovercard-type="achievement"]').each((i, el) => {
+    $('img[data-hovercard-type="achievement"]').each(function (i, el) {
       const name = $(el).attr("alt");
-      if (name && !achievements.some((ach) => ach.name === name)) {
+      if (
+        name &&
+        !achievements.some(function (ach) {
+          return ach.name === name;
+        })
+      ) {
         achievements.push({
           name: name,
           image: $(el).attr("src"),
@@ -72,7 +77,7 @@ class GitHubStalker {
       }
     });
     const socials = {};
-    $("ul.vcard-details li a").each((i, el) => {
+    $("ul.vcard-details li a").each(function (i, el) {
       const href = $(el).attr("href");
       if (href) {
         let key;
@@ -122,11 +127,13 @@ class GitHubStalker {
           api: apiData.url,
         },
       },
-      organizations: orgsData.map((org) => ({
-        name: org.login,
-        avatar: org.avatar_url,
-        description: org.description,
-      })),
+      organizations: orgsData.map(function (org) {
+        return {
+          name: org.login,
+          avatar: org.avatar_url,
+          description: org.description,
+        };
+      }),
       contributions: {
         lastYear: contributionsMatch ? contributionsMatch[0].replace(/,/g, "") : "0",
       },

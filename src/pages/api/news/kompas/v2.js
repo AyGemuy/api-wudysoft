@@ -104,16 +104,18 @@ class KompasScraper {
     return article;
   }
   processMedia(mediaBlock = []) {
-    return mediaBlock.map((item) => ({
-      url: item.block,
-      author: item.author || null,
-      caption: item.caption || null,
-      order: parseInt(item.orderid, 10),
-    }));
+    return mediaBlock.map(function (item) {
+      return {
+        url: item.block,
+        author: item.author || null,
+        caption: item.caption || null,
+        order: parseInt(item.orderid, 10),
+      };
+    });
   }
   processContent(contentArray = [], videos) {
     let html = contentArray
-      .map((str) => {
+      .map(function (str) {
         if (str.includes("[video.1]")) {
           const videoUrl = videos[0]?.url;
           return videoUrl
@@ -135,7 +137,9 @@ class KompasScraper {
       .replace(/[ \t]+/g, " ")
       .replace(/\n\s*\n/g, "\n\n")
       .split("\n")
-      .map((line) => line.trim())
+      .map(function (line) {
+        return line.trim();
+      })
       .join("\n")
       .trim();
     return {

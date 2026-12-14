@@ -33,7 +33,9 @@ class NontonAnime {
         const q = new URLSearchParams();
         for (const [k, v] of Object.entries(params)) {
           if (Array.isArray(v)) {
-            v.forEach((val) => q.append(`${k}[]`, val));
+            v.forEach(function (val) {
+              return q.append(`${k}[]`, val);
+            });
           } else {
             q.append(k, v);
           }
@@ -79,7 +81,7 @@ class NontonAnime {
     const self = this;
     $("script")
       .get()
-      .map((el) => {
+      .map(function (el) {
         const src = $(el).attr("src") || "";
         if (src.startsWith("data:text/javascript;base64,")) {
           try {
@@ -120,7 +122,9 @@ class NontonAnime {
       genres: c
         .find(".genre-tag, .genre-pill, .as-genre-tag")
         .get()
-        .map((el) => $(el).text().trim()),
+        .map(function (el) {
+          return $(el).text().trim();
+        }),
     };
   }
   async home() {
@@ -131,10 +135,10 @@ class NontonAnime {
           status: false,
           result: null,
         };
-      const parseTab = (tabId) => {
+      function parseTab(tabId) {
         return $(`#${tabId} div.animeseries`)
           .get()
-          .map((el) => {
+          .map(function (el) {
             const art = $(el);
             const a = art.find("a");
             const img = a.find("img");
@@ -152,14 +156,14 @@ class NontonAnime {
               score: a.find("span.kotakscore").text().replace(/\n/g, "").replace(/ /g, "").replace("⭐", "").trim(),
             };
           });
-      };
+      }
       const topRating = [];
       const sidebar = $("#sidebar_right").length > 0 ? $("#sidebar_right") : $("body");
       let topHeader = null;
       sidebar
         .find("h3, h2")
         .get()
-        .map((el) => {
+        .map(function (el) {
           if ($(el).text().includes("Top Rating Anime")) topHeader = $(el);
         });
       if (topHeader) {
@@ -167,7 +171,7 @@ class NontonAnime {
         if (ul.length > 0) {
           ul.find("li")
             .get()
-            .map((el) => {
+            .map(function (el) {
               const li = $(el);
               const a = li.find("a");
               if (a.length > 0) {
@@ -185,7 +189,7 @@ class NontonAnime {
       sidebar
         .find("h3, h2")
         .get()
-        .map((el) => {
+        .map(function (el) {
           if ($(el).text().includes("Series Popular Summer")) summerHeader = $(el);
         });
       if (summerHeader) {
@@ -193,7 +197,7 @@ class NontonAnime {
         if (kb.length > 0) {
           kb.find("div.bor")
             .get()
-            .map((el) => {
+            .map(function (el) {
               const a = $(el).find("a.popseries");
               if (a.length > 0) {
                 const img = a.find("img");
@@ -208,7 +212,7 @@ class NontonAnime {
       }
       const epTerbaru = $("#postbaru article.animeseries")
         .get()
-        .map((el) => {
+        .map(function (el) {
           const art = $(el);
           const a = art.find("a");
           if (a.length > 0) {
@@ -260,15 +264,21 @@ class NontonAnime {
       if (grid.length > 0) {
         const cards = grid.find("a.as-anime-card");
         if (cards.length > 0) {
-          res = cards.get().map((el) => this._pC($, el));
+          res = cards.get().map(
+            function (el) {
+              return this._pC($, el);
+            }.bind(this)
+          );
         } else {
           res = grid
             .find("div.animeseries")
             .get()
-            .map((el) => {
-              const a = $(el).find("a");
-              return a.length > 0 ? this._pC($, a) : null;
-            })
+            .map(
+              function (el) {
+                const a = $(el).find("a");
+                return a.length > 0 ? this._pC($, a) : null;
+              }.bind(this)
+            )
             .filter(Boolean);
         }
       }
@@ -299,15 +309,21 @@ class NontonAnime {
       if (grid.length > 0) {
         const cards = grid.find("a.as-anime-card");
         if (cards.length > 0) {
-          res = cards.get().map((el) => this._pC($, el));
+          res = cards.get().map(
+            function (el) {
+              return this._pC($, el);
+            }.bind(this)
+          );
         } else {
           res = grid
             .find("div.animeseries")
             .get()
-            .map((el) => {
-              const a = $(el).find("a");
-              return a.length > 0 ? this._pC($, a) : null;
-            })
+            .map(
+              function (el) {
+                const a = $(el).find("a");
+                return a.length > 0 ? this._pC($, a) : null;
+              }.bind(this)
+            )
             .filter(Boolean);
         }
       }
@@ -340,7 +356,7 @@ class NontonAnime {
         res = grid
           .find("a.gacha-card")
           .get()
-          .map((el) => {
+          .map(function (el) {
             const card = $(el);
             const img = card.find("img");
             const tTag = card.find("h3.title");
@@ -384,24 +400,28 @@ class NontonAnime {
         tabsNav
           .find("li.tab-link")
           .get()
-          .map((el) => {
-            const tabName = $(el).text().trim();
-            const tabId = $(el).attr("data-tab");
-            if (tabName && tabId) {
-              const content = $(`#${tabId}`);
-              tabs[tabName] =
-                content.length > 0
-                  ? content
-                      .find("div.animeseries")
-                      .get()
-                      .map((art) => {
-                        const a = $(art).find("a");
-                        return a.length > 0 ? this._pC($, a) : null;
-                      })
-                      .filter(Boolean)
-                  : [];
-            }
-          });
+          .map(
+            function (el) {
+              const tabName = $(el).text().trim();
+              const tabId = $(el).attr("data-tab");
+              if (tabName && tabId) {
+                const content = $(`#${tabId}`);
+                tabs[tabName] =
+                  content.length > 0
+                    ? content
+                        .find("div.animeseries")
+                        .get()
+                        .map(
+                          function (art) {
+                            const a = $(art).find("a");
+                            return a.length > 0 ? this._pC($, a) : null;
+                          }.bind(this)
+                        )
+                        .filter(Boolean)
+                    : [];
+              }
+            }.bind(this)
+          );
       }
       const rank = [];
       const rankList = $("ul.rank");
@@ -409,7 +429,7 @@ class NontonAnime {
         rankList
           .find("li")
           .get()
-          .map((el) => {
+          .map(function (el) {
             const li = $(el);
             const a = li.find("a");
             if (a.length > 0) {
@@ -428,7 +448,9 @@ class NontonAnime {
                     .text()
                     .replace("Genre :", "")
                     .split(",")
-                    .map((g) => g.trim())
+                    .map(function (g) {
+                      return g.trim();
+                    })
                     .filter(Boolean);
                 }
               }
@@ -467,18 +489,18 @@ class NontonAnime {
       const libur = [];
       $("div.as-delay-announcements li")
         .get()
-        .map((el) => {
+        .map(function (el) {
           libur.push($(el).text().trim());
         });
       const notes = [];
       $("div.as-important-notes li")
         .get()
-        .map((el) => {
+        .map(function (el) {
           notes.push($(el).text().trim());
         });
       const upcoming = $("div.jr-upcoming-box div.jr-upcoming-item")
         .get()
-        .map((el) => {
+        .map(function (el) {
           const item = $(el);
           return {
             title: item.find("span.jr-upcoming-title").text().trim(),
@@ -489,7 +511,7 @@ class NontonAnime {
         });
       const cal = {};
       const days = ["senin", "selasa", "rabu", "kamis", "jumat", "sabtu", "minggu"];
-      days.forEach((day) => {
+      days.forEach(function (day) {
         const tab = $(`#${day}`);
         if (tab.length > 0) {
           cal[day] = {
@@ -497,7 +519,7 @@ class NontonAnime {
             series: tab
               .find("a.as-anime-card")
               .get()
-              .map((el) => {
+              .map(function (el) {
                 const card = $(el);
                 return {
                   title: card.find("h3.as-anime-title").text().trim(),
@@ -511,7 +533,9 @@ class NontonAnime {
                   genres: card
                     .find("span.jr-genre-pill")
                     .get()
-                    .map((g) => $(g).text().trim()),
+                    .map(function (g) {
+                      return $(g).text().trim();
+                    }),
                 };
               }),
           };
@@ -546,7 +570,7 @@ class NontonAnime {
         };
       const res = $("div.genre-grid-container a.genre-grid-card")
         .get()
-        .map((el) => {
+        .map(function (el) {
           const card = $(el);
           const link = card.attr("href") || "";
           return {
@@ -613,7 +637,7 @@ class NontonAnime {
           main
             .find("ul.details-list li")
             .get()
-            .map((el) => {
+            .map(function (el) {
               const li = $(el);
               const lbl = li.find("strong, span.detail-label");
               if (lbl.length > 0) {
@@ -624,7 +648,7 @@ class NontonAnime {
           main
             .find("div.anime-card__genres a")
             .get()
-            .map((el) => {
+            .map(function (el) {
               genres.push({
                 name: $(el).text().trim(),
                 link: $(el).attr("href") || "",
@@ -643,7 +667,7 @@ class NontonAnime {
         status = qi.find('span[class*="status"]').text().trim();
         qi.find("span.info-item")
           .get()
-          .map((el) => {
+          .map(function (el) {
             const txt = $(el).text();
             if (txt.toLowerCase().includes("episodes")) {
               totalEpisodes = txt.trim();
@@ -663,7 +687,7 @@ class NontonAnime {
         epSec
           .find("div.episode-list-items a.episode-item")
           .get()
-          .map((el) => {
+          .map(function (el) {
             const a = $(el);
             episodes.push({
               title: a.find("span.ep-title").text().trim(),
@@ -678,9 +702,11 @@ class NontonAnime {
         relDiv
           .find("a.as-anime-card")
           .get()
-          .map((el) => {
-            recommended.push(this._pC($, el));
-          });
+          .map(
+            function (el) {
+              recommended.push(this._pC($, el));
+            }.bind(this)
+          );
       }
       return {
         status: true,
@@ -727,8 +753,12 @@ class NontonAnime {
         const links = bread
           .find("a")
           .get()
-          .map((el) => $(el))
-          .filter((l) => l.attr("href"));
+          .map(function (el) {
+            return $(el);
+          })
+          .filter(function (l) {
+            return l.attr("href");
+          });
         if (links.length >= 2) {
           const last = links[links.length - 1];
           aTitle = last.text().trim();
@@ -743,7 +773,7 @@ class NontonAnime {
         naveps
           .find("div.nvs")
           .get()
-          .map((el) => {
+          .map(function (el) {
             const nvs = $(el);
             const a = nvs.find("a");
             if (a.length > 0) {
@@ -768,7 +798,7 @@ class NontonAnime {
       }
       const servers = $("ul.player li.serverplayer")
         .get()
-        .map((el) => {
+        .map(function (el) {
           const li = $(el);
           return {
             server_name: li.text().trim(),
@@ -786,14 +816,14 @@ class NontonAnime {
           linker
             .find("div.listlink")
             .get()
-            .map((el) => {
+            .map(function (el) {
               const list = $(el);
               const span = list.find("span");
               const fmt = span.length > 0 ? span.text().trim() : "Unknown";
               const lnks = list
                 .find("a")
                 .get()
-                .map((aEl) => {
+                .map(function (aEl) {
                   const a = $(aEl);
                   return {
                     label: a.text().trim(),
@@ -813,7 +843,7 @@ class NontonAnime {
       side
         .find("h3, h2")
         .get()
-        .map((el) => {
+        .map(function (el) {
           if ($(el).text().includes("Episode Terbaru")) latestHeader = $(el);
         });
       if (latestHeader) {
@@ -821,7 +851,7 @@ class NontonAnime {
         if (ul.length > 0) {
           ul.find("li")
             .get()
-            .map((el) => {
+            .map(function (el) {
               const li = $(el);
               const a = li.find("a");
               if (a.length > 0) {
@@ -839,7 +869,7 @@ class NontonAnime {
       side
         .find("h3, h2")
         .get()
-        .map((el) => {
+        .map(function (el) {
           if ($(el).text().includes("Series Popular Summer")) sidePopHeader = $(el);
         });
       if (sidePopHeader) {
@@ -848,9 +878,11 @@ class NontonAnime {
           grid
             .find("a.as-anime-card")
             .get()
-            .map((el) => {
-              popSummerSide.push(this._pC($, el));
-            });
+            .map(
+              function (el) {
+                popSummerSide.push(this._pC($, el));
+              }.bind(this)
+            );
         }
       }
       return {

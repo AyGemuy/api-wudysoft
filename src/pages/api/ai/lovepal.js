@@ -106,7 +106,9 @@ class NudifyClient {
         {
           length: len,
         },
-        () => chars[Math.floor(Math.random() * chars.length)]
+        function () {
+          return chars[Math.floor(Math.random() * chars.length)];
+        }
       ).join("");
     } catch (err) {
       console.error("[Nonce Error] Gagal membuat nonce:", err.message);
@@ -120,13 +122,20 @@ class NudifyClient {
     try {
       if (obj === null || obj === undefined) return [];
       if (typeof obj !== "object") {
-        const enc = (s) =>
-          encodeURIComponent(s).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+        function enc(s) {
+          return encodeURIComponent(s).replace(/[!'()*]/g, function (c) {
+            return "%" + c.charCodeAt(0).toString(16).toUpperCase();
+          });
+        }
         return [`${enc(prefix)}=${enc(obj)}`];
       }
       return Object.keys(obj)
         .sort()
-        .flatMap((k) => this._flatten(obj[k], prefix ? `${prefix}[${k}]` : k));
+        .flatMap(
+          function (k) {
+            return this._flatten(obj[k], prefix ? `${prefix}[${k}]` : k);
+          }.bind(this)
+        );
     } catch (err) {
       console.error("[Flatten Error] Gagal menyusun parameter:", err.message);
       return [];
@@ -160,7 +169,11 @@ class NudifyClient {
         timestamp: timestamp,
         nonce: nonce,
       };
-      const clean = Object.fromEntries(Object.entries(combined).filter(([_, v]) => v != null));
+      const clean = Object.fromEntries(
+        Object.entries(combined).filter(function ([_, v]) {
+          return v != null;
+        })
+      );
       const queryString = this._flatten(clean).join("&");
       const base = (this.axios.defaults.baseURL || "").replace(/\/$/, "");
       const normalizedPath = path.startsWith("/") ? path : "/" + path;
@@ -261,7 +274,9 @@ class NudifyClient {
       });
       console.log("[Upload] Unggah file berhasil diselesaikan.");
       console.log("[Job] Mengirim instruksi pemrosesan ke server...");
-      const seed = () => Math.floor(Math.random() * 1e9);
+      function seed() {
+        return Math.floor(Math.random() * 1e9);
+      }
       const run = await this._req("post", "tool/runpod", {
         tool_id: "29",
         input: JSON.stringify({
@@ -317,7 +332,9 @@ class NudifyClient {
             },
           };
         }
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         progress = await this._req(
           "get",
           "tool/get-prediction-progress",

@@ -24,22 +24,26 @@ class KbbiScraper {
     try {
       const kosakataPopuler = $(".panel:contains('Kosakata Populer'), .panel-primary:contains('Kosakata Populer')")
         .find(".list-kata a")
-        .map((_, el) => ({
-          kata: $(el).text().trim(),
-          link: $(el).attr("href") || "",
-          definisi_singkat: $(el).attr("title") || "",
-        }))
+        .map(function (_, el) {
+          return {
+            kata: $(el).text().trim(),
+            link: $(el).attr("href") || "",
+            definisi_singkat: $(el).attr("title") || "",
+          };
+        })
         .get();
       const sedangDilihat = $(".panel:contains('Sedang Dilihat'), .panel-primary:contains('Sedang Dilihat')")
         .find(".list-kata a")
-        .map((_, el) => ({
-          kata: $(el).text().trim(),
-          link: $(el).attr("href") || "",
-          definisi_singkat: $(el).attr("title") || "",
-        }))
+        .map(function (_, el) {
+          return {
+            kata: $(el).text().trim(),
+            link: $(el).attr("href") || "",
+            definisi_singkat: $(el).attr("title") || "",
+          };
+        })
         .get();
       const statistik = {};
-      $(".kbbi-stat-item").each((_, el) => {
+      $(".kbbi-stat-item").each(function (_, el) {
         const number = $(el).find(".kbbi-stat-number").text().trim();
         const label = $(el).find(".kbbi-stat-label").text().trim().toLowerCase().replace(/\s+/g, "_");
         if (label && number) {
@@ -90,11 +94,17 @@ class KbbiScraper {
       const lafal = lafalMatch ? `/${lafalMatch[1]}/` : "";
       const kelasKata = artiDiv
         .find("i, em")
-        .map((_, el) => $(el).text().trim())
+        .map(function (_, el) {
+          return $(el).text().trim();
+        })
         .get()
-        .filter((val) => val && val.length <= 5);
+        .filter(function (val) {
+          return val && val.length <= 5;
+        });
       const contohKalimat = $("#contoh-kalimat-section .contoh-item")
-        .map((_, el) => $(el).find(".contoh-text").text().trim())
+        .map(function (_, el) {
+          return $(el).find(".contoh-text").text().trim();
+        })
         .get()
         .filter(Boolean);
       let artikel = null;
@@ -143,7 +153,7 @@ class KbbiScraper {
         };
       }
       const detailLinks = $(".col-sm-9 h2 a")
-        .map((_, el) => {
+        .map(function (_, el) {
           const href = $(el).attr("href");
           if (href) {
             return href.startsWith("http") ? href : `https://kbbi.co.id${href}`;

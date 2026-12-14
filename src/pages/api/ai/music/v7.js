@@ -50,7 +50,7 @@ class RemusicAI {
       throw error;
     }
   }
-  async waitForMusicCompletion(songId, requestId) {
+  async waitForMusicCompl(songId, requestId) {
     const startTime = Date.now();
     console.log(
       `[Request ID: ${requestId}] [Song ID: ${songId}] Memulai polling dengan timeout ${this.pollTimeoutMs / 1e3} detik.`
@@ -79,7 +79,11 @@ class RemusicAI {
       } catch (error) {
         console.error(`[Request ID: ${requestId}] [Song ID: ${songId}] Kesalahan saat polling:`, error);
       }
-      await new Promise((resolve) => setTimeout(resolve, this.pollIntervalMs));
+      await new Promise(
+        function (resolve) {
+          return setTimeout(resolve, this.pollIntervalMs);
+        }.bind(this)
+      );
     }
     console.log(`[Request ID: ${requestId}] [Song ID: ${songId}] Batas waktu polling tercapai.`);
     return {
@@ -109,7 +113,7 @@ class RemusicAI {
       const songId = initialResponse?.data?.[0]?.song_id;
       if (songId) {
         console.log(`[Request ID: ${requestId}] Memulai pembuatan musik untuk Song ID: ${songId}`);
-        return await this.waitForMusicCompletion(songId, requestId);
+        return await this.waitForMusicCompl(songId, requestId);
       } else {
         console.error(`[Request ID: ${requestId}] Gagal mendapatkan song_id:`, initialResponse?.data);
         return null;

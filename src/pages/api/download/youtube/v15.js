@@ -7,7 +7,7 @@ class YTDL {
   constructor() {
     this.userAgent = userAgentList[Math.floor(Math.random() * userAgentList.length)];
   }
-  async fetchDescription(youtubeUrl) {
+  async fetchDesc(youtubeUrl) {
     const response = await fetch("https://contentforest.com/api/tools/youtube-video-data", {
       method: "POST",
       headers: {
@@ -41,9 +41,9 @@ class YTDL {
         id: videoId,
         info: { title: videoTitle, image: thumbnailUrl },
       } = downloadData;
-      const progressPromise = new Promise((resolve, reject) => {
+      const progressPromise = new Promise(function (resolve, reject) {
         let retries = 10;
-        const interval = setInterval(async () => {
+        const interval = setInterval(async function () {
           const progressUrl = `https://p.oceansaver.in/ajax/progress.php?id=${videoId}`;
           const progressRequest = await fetch(progressUrl);
           const progressData = await progressRequest.json();
@@ -73,7 +73,7 @@ class YTDL {
         body: formData,
       });
       const uploadData = await uploadResponse.json();
-      const description = await this.fetchDescription(youtubeUrl);
+      const description = await this.fetchDesc(youtubeUrl);
       return {
         title: videoTitle,
         thumbnail: thumbnailUrl,

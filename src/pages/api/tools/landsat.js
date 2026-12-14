@@ -376,7 +376,11 @@ class Landsat {
     };
   }
   _buildHtml(letters) {
-    const imgs = letters.map((l) => `<img src="${l.url}" alt="${l.char}">`).join("");
+    const imgs = letters
+      .map(function (l) {
+        return `<img src="${l.url}" alt="${l.char}">`;
+      })
+      .join("");
     return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>*{margin:0;padding:0;box-sizing:border-box;}body{background:#000;display:flex;justify-content:center;align-items:center;min-height:100vh;}.w{display:flex;width:fit-content;height:auto;line-height:0;}.w img{display:block;height:auto;max-width:100%;border:none;}</style></head><body><div class="w">${imgs}</div></body></html>`;
   }
   async _uploadHtml(html) {
@@ -411,7 +415,9 @@ class Landsat {
         .trim();
       if (!input) throw new Error("Input kosong setelah filter");
       console.log("[GEN] Filtered input:", input);
-      const isBad = this.BAD.some((w) => new RegExp(`\\b${w}\\b`, "i").test(input));
+      const isBad = this.BAD.some(function (w) {
+        return new RegExp(`\\b${w}\\b`, "i").test(input);
+      });
       if (isBad) {
         console.warn("[GEN] Kata terlarang terdeteksi");
         return null;
@@ -422,7 +428,9 @@ class Landsat {
           {
             length: max + 1,
           },
-          (_, i) => i
+          function (_, i) {
+            return i;
+          }
         );
       }
       const letters = [];

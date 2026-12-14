@@ -118,7 +118,9 @@ class SnapMail {
         console.log("[SnapMail] Checking inbox...");
         const messages = await this._getInboxList(headers);
         if (!Array.isArray(messages)) return null;
-        const sortedMessages = messages.sort((a, b) => b.id - a.id);
+        const sortedMessages = messages.sort(function (a, b) {
+          return b.id - a.id;
+        });
         if (sortedMessages.length > 0) {
           const latestMsg = sortedMessages[0];
           targetId = latestMsg.id;

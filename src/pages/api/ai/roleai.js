@@ -38,15 +38,24 @@ class RoleAiChat {
         params: params,
         responseType: "stream",
       });
-      return new Promise((resolve, reject) => {
-        let result = [];
-        data.on("data", (chunk) => this._parseData(chunk.toString(), result));
-        data.on("end", () => resolve(result.join("")));
-        data.on("error", (err) => {
-          console.error("❌ Kesalahan streaming:", err.message);
-          reject(null);
-        });
-      });
+      return new Promise(
+        function (resolve, reject) {
+          let result = [];
+          data.on(
+            "data",
+            function (chunk) {
+              return this._parseData(chunk.toString(), result);
+            }.bind(this)
+          );
+          data.on("end", function () {
+            return resolve(result.join(""));
+          });
+          data.on("error", function (err) {
+            console.error("❌ Kesalahan streaming:", err.message);
+            reject(null);
+          });
+        }.bind(this)
+      );
     } catch (error) {
       console.error("❌ Gagal mengambil data stream:", error.message);
       return null;
@@ -66,7 +75,7 @@ class RoleAiChat {
   }
   _parseData(data, result = []) {
     try {
-      data.split(/\n+/).forEach((line) => {
+      data.split(/\n+/).forEach(function (line) {
         try {
           let json = JSON.parse(line.slice(5));
           if (json.response && json.response !== "[DONE]") result.push(json.response);

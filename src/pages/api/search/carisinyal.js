@@ -44,38 +44,42 @@ class Carisinyal {
   _pSearch($) {
     return $("#_posts_grid-44-99285 .oxy-posts .oxy-post")
       .get()
-      .map((el) => {
-        const $el = $(el),
-          link = $el.find(".oxy-post-title"),
-          url = link.attr("href") || "";
-        const img = $el.find(".oxy-post-image-fixed-ratio-hp, .oxy-post-image-fixed-ratio");
-        const price = $el.find(".harga").first().text().trim();
-        return url
-          ? {
-              title: link.text().trim(),
-              url: url,
-              full_url: this._fUrl(url),
-              slug: this._slug(url),
-              type: $el.find(".oxy-post-meta").first().text().trim(),
-              image: this._bg(img.attr("style")) || img.attr("data-bg") || "",
-              price: price || undefined,
-            }
-          : null;
-      })
+      .map(
+        function (el) {
+          const $el = $(el),
+            link = $el.find(".oxy-post-title"),
+            url = link.attr("href") || "";
+          const img = $el.find(".oxy-post-image-fixed-ratio-hp, .oxy-post-image-fixed-ratio");
+          const price = $el.find(".harga").first().text().trim();
+          return url
+            ? {
+                title: link.text().trim(),
+                url: url,
+                full_url: this._fUrl(url),
+                slug: this._slug(url),
+                type: $el.find(".oxy-post-meta").first().text().trim(),
+                image: this._bg(img.attr("style")) || img.attr("data-bg") || "",
+                price: price || undefined,
+              }
+            : null;
+        }.bind(this)
+      )
       .filter(Boolean);
   }
   _pPage($) {
     return $(".oxy-easy-posts-pages .page-numbers")
       .get()
-      .map((el) => {
-        const $el = $(el),
-          href = $el.attr("href") || "";
-        return {
-          text: $el.text().trim(),
-          url: href ? this._fUrl(href) : "",
-          current: $el.hasClass("current"),
-        };
-      });
+      .map(
+        function (el) {
+          const $el = $(el),
+            href = $el.attr("href") || "";
+          return {
+            text: $el.text().trim(),
+            url: href ? this._fUrl(href) : "",
+            current: $el.hasClass("current"),
+          };
+        }.bind(this)
+      );
   }
   async search({ query, page }) {
     console.log(`[search] Menjalankan pencarian query: "${query}" | Halaman: ${page || 1}...`);
@@ -114,7 +118,9 @@ class Carisinyal {
       "#code_block-3248-114924",
       "#text_block-3162-114924",
       "#text_block-3309-114924",
-    ].map((sel) => $(sel).text().trim());
+    ].map(function (sel) {
+      return $(sel).text().trim();
+    });
     return {
       screen: sc,
       chipset: ch,
@@ -124,56 +130,66 @@ class Carisinyal {
   }
   _pFull($) {
     const container = $("div.ct-div-block")
-      .filter((_, el) => $(el).find("table.box-info").length > 0)
+      .filter(function (_, el) {
+        return $(el).find("table.box-info").length > 0;
+      })
       .first();
     let section = "informasi_lainnya";
     return container
       .children()
       .get()
-      .reduce((specs, el) => {
-        const $el = $(el);
-        if ($el.hasClass("ct-text-block") || $el.is("h2")) {
-          section = this._snk($el.text().trim()) || section;
-        } else if ($el.find("table.box-info").length) {
-          $el
-            .find("tr.box-baris")
-            .get()
-            .map((row) => {
-              const $r = $(row),
-                k = $r.find("td.kolom-satu").text().trim();
-              const v = ($r.find("td.kolom-dua").text().trim() || $r.find("td.kolom-full").text().trim() || "").replace(
-                /\s+/g,
-                " "
+      .reduce(
+        function (specs, el) {
+          const $el = $(el);
+          if ($el.hasClass("ct-text-block") || $el.is("h2")) {
+            section = this._snk($el.text().trim()) || section;
+          } else if ($el.find("table.box-info").length) {
+            $el
+              .find("tr.box-baris")
+              .get()
+              .map(
+                function (row) {
+                  const $r = $(row),
+                    k = $r.find("td.kolom-satu").text().trim();
+                  const v = (
+                    $r.find("td.kolom-dua").text().trim() ||
+                    $r.find("td.kolom-full").text().trim() ||
+                    ""
+                  ).replace(/\s+/g, " ");
+                  if (k && v && !$r.find(".kolom-full").length) {
+                    specs[section] = {
+                      ...specs[section],
+                      [this._snk(k)]: v,
+                    };
+                  }
+                }.bind(this)
               );
-              if (k && v && !$r.find(".kolom-full").length) {
-                specs[section] = {
-                  ...specs[section],
-                  [this._snk(k)]: v,
-                };
-              }
-            });
-        }
-        return specs;
-      }, {});
+          }
+          return specs;
+        }.bind(this),
+        {}
+      );
   }
   _pPost($, selector) {
     return $(selector)
       .find(".oxy-post")
       .get()
-      .map((el) => {
-        const $el = $(el),
-          url = $el.find(".oxy-post-title").attr("href") || "",
-          img = $el.find(".oxy-post-image-fixed-ratio");
-        return url
-          ? {
-              title: $el.find(".oxy-post-title").text().trim(),
-              url: url,
-              full_url: this._fUrl(url),
-              slug: this._slug(url),
-              image: this._bg(img.attr("style")) || img.attr("data-bg") || "",
-            }
-          : null;
-      })
+      .map(
+        function (el) {
+          const $el = $(el),
+            url = $el.find(".oxy-post-title").attr("href") || "",
+            img = $el.find(".oxy-post-image-fixed-ratio");
+          return url
+            ? {
+                title: $el.find(".oxy-post-title").text().trim(),
+                url: url,
+                full_url: this._fUrl(url),
+                slug: this._slug(url),
+                image: this._bg(img.attr("style")) || img.attr("data-bg") || "",
+              }
+            : null;
+        }.bind(this)
+      )
       .filter(Boolean);
   }
   async detail({ url }) {
@@ -196,13 +212,15 @@ class Carisinyal {
       const similar_phones = this._pPost($, "#_posts_grid-931-114924 .oxy-posts");
       const breadcrumb = $(".rank-math-breadcrumb p a")
         .get()
-        .map((el) => {
-          const $el = $(el);
-          return {
-            name: $el.text().trim(),
-            url: this._fUrl($el.attr("href")),
-          };
-        });
+        .map(
+          function (el) {
+            const $el = $(el);
+            return {
+              name: $el.text().trim(),
+              url: this._fUrl($el.attr("href")),
+            };
+          }.bind(this)
+        );
       console.log(`[detail] Sukses mengurai detail: "${title}"`);
       return {
         status: true,

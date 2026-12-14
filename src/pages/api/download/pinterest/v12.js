@@ -37,7 +37,7 @@ class SavePinMedia {
     const $ = cheerio.load(html);
     const meta =
       $(".load-flex")
-        .map((i, el) => {
+        .map(function (i, el) {
           const $el = $(el);
           const $auth = $el.find(".author");
           return {
@@ -49,18 +49,20 @@ class SavePinMedia {
         })
         .get()[0] || {};
     const files = $(".button-download a")
-      .map((i, el) => {
-        const $link = $(el);
-        const rawHref = $link.attr("href");
-        const fullUrl = rawHref ? (rawHref.startsWith("http") ? rawHref : this.base + rawHref) : "";
-        const typeText = $link.find(".type").text().trim();
-        return {
-          type: typeText.includes("MP4") ? "video" : "image",
-          quality: typeText.replace(/\s+/g, " "),
-          url: fullUrl,
-          is_video: $link.find(".fa-file-video-o").length > 0,
-        };
-      })
+      .map(
+        function (i, el) {
+          const $link = $(el);
+          const rawHref = $link.attr("href");
+          const fullUrl = rawHref ? (rawHref.startsWith("http") ? rawHref : this.base + rawHref) : "";
+          const typeText = $link.find(".type").text().trim();
+          return {
+            type: typeText.includes("MP4") ? "video" : "image",
+            quality: typeText.replace(/\s+/g, " "),
+            url: fullUrl,
+            is_video: $link.find(".fa-file-video-o").length > 0,
+          };
+        }.bind(this)
+      )
       .get();
     return {
       meta: meta,

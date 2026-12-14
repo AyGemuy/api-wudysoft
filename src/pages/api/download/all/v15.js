@@ -24,14 +24,14 @@ class TikTokDownloader {
       throw new Error("Gagal mengambil token: " + error.message);
     }
   }
-  extractDownloadLinks(html) {
+  extractDlLinks(html) {
     const $ = cheerio.load(html);
     return {
       thumbnail: $(".position-relative > img").attr("src") || "",
       duration: $(".time-badge").text().trim() || "",
       title: $(".border-bottom > h4").text().trim() || "",
       media: $(".row > .col-lg-6.col-12")
-        .map((_, el) => {
+        .map(function (_, el) {
           const [format, ...res] = $(el)
             .find("p")
             .text()
@@ -49,7 +49,11 @@ class TikTokDownloader {
             : null;
         })
         .get()
-        .filter((v, i, arr) => arr.every((x, j) => j >= i || x.url !== v.url)),
+        .filter(function (v, i, arr) {
+          return arr.every(function (x, j) {
+            return j >= i || x.url !== v.url;
+          });
+        }),
     };
   }
   async download(url) {
@@ -70,7 +74,7 @@ class TikTokDownloader {
       });
       if (!response.data?.data) throw new Error("Gagal mendapatkan data video");
       const videoData = await this.client.get(response.data.data);
-      return this.extractDownloadLinks(videoData.data);
+      return this.extractDlLinks(videoData.data);
     } catch (error) {
       return {
         success: false,

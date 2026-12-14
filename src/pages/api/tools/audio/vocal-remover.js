@@ -45,10 +45,10 @@ class VocalRemoverAPI {
     }
     return result;
   }
-  sortAndStringifyPayload(payload) {
+  sortAndStrinPld(payload) {
     const sortedKeys = Object.keys(payload).sort();
     const sortedPayload = {};
-    sortedKeys.forEach((key) => {
+    sortedKeys.forEach(function (key) {
       const value = payload[key];
       if (Array.isArray(value)) {
         sortedPayload[key] = value.concat().sort();
@@ -60,7 +60,7 @@ class VocalRemoverAPI {
     });
     return sortedPayload;
   }
-  convertToQueryString(params, shouldEncode) {
+  cvtToQryStr(params, shouldEncode) {
     let queryString = "";
     const data = params || {};
     for (const key in data) {
@@ -69,7 +69,12 @@ class VocalRemoverAPI {
       if (typeof value === "object" && value !== null) {
         queryString += `${key}=${JSON.stringify(value)}&`;
       } else if (Array.isArray(value)) {
-        queryString += value.map((item) => `${key}=${encodedValue}`).join("&") + "&";
+        queryString +=
+          value
+            .map(function (item) {
+              return `${key}=${encodedValue}`;
+            })
+            .join("&") + "&";
       } else {
         queryString += `${key}=${encodedValue}&`;
       }
@@ -78,14 +83,14 @@ class VocalRemoverAPI {
   }
   generateSign(payload, timestamp) {
     const secret = "VocalRemoverWebApi";
-    const sortedPayload = this.sortAndStringifyPayload(payload || {});
+    const sortedPayload = this.sortAndStrinPld(payload || {});
     sortedPayload.appKey = "OM";
     sortedPayload.timestamp = timestamp;
-    const queryString = this.convertToQueryString(sortedPayload, false);
+    const queryString = this.cvtToQryStr(sortedPayload, false);
     const signString = secret + queryString + secret;
     return crypto.createHash("md5").update(signString).digest("hex");
   }
-  async generateAuthData() {
+  async genAuthData() {
     const timestamp = Math.floor(Date.now() / 1e3);
     const nonce = this.generateNonce();
     return {
@@ -94,7 +99,7 @@ class VocalRemoverAPI {
     };
   }
   async createTask({ audioUrl, format = "mp3", action = 1, interval = 3e3 }) {
-    const { nonce, timestamp } = await this.generateAuthData();
+    const { nonce, timestamp } = await this.genAuthData();
     const payload = {
       link: audioUrl,
       format: format,
@@ -116,7 +121,7 @@ class VocalRemoverAPI {
         const taskId = createTaskResponse.data.data.task_id;
         console.log("Proses: createTask, ID Task:", taskId);
         console.log("Proses: createTask, Memulai polling task hingga selesai...");
-        return await this.pollTaskUntilProgressComplete(taskId, interval);
+        return await this.pollTaskUntilProgrCompl(taskId, interval);
       } else {
         console.log(
           "Proses: createTask, Status: Gagal, Pesan:",
@@ -130,7 +135,7 @@ class VocalRemoverAPI {
     }
   }
   async queryTask(taskId) {
-    const { nonce, timestamp } = await this.generateAuthData();
+    const { nonce, timestamp } = await this.genAuthData();
     const payload = {
       nonce: nonce,
       web_app_key: this.webAppKey,
@@ -151,7 +156,7 @@ class VocalRemoverAPI {
       throw error;
     }
   }
-  async pollTaskUntilProgressComplete(taskId, interval = 2e3) {
+  async pollTaskUntilProgrCompl(taskId, interval = 2e3) {
     while (true) {
       try {
         const taskInfo = await this.queryTask(taskId);
@@ -171,7 +176,9 @@ class VocalRemoverAPI {
         console.error(`Proses: pollTask, ID: ${taskId}, Status: Error, Terjadi kesalahan saat polling:`, error);
         throw error;
       }
-      await new Promise((resolve) => setTimeout(resolve, interval));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, interval);
+      });
     }
   }
 }

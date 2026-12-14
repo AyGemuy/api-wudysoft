@@ -31,7 +31,7 @@ class NudeGals {
       const $ = cheerio.load(html);
       const galleries = $('.left h2:contains("Latest Galleries")')
         .nextAll("p.text-center")
-        .map((_, el) => {
+        .map(function (_, el) {
           const a = $(el).find("a");
           return {
             id: a.attr("href")?.split("photoshoot_id=")?.[1] || null,
@@ -42,7 +42,7 @@ class NudeGals {
         })
         .get();
       const videos = $(".latestVideos div.nopaddingl")
-        .map((_, el) => {
+        .map(function (_, el) {
           const a = $(el).find("p a");
           return {
             id: a.attr("href")?.split("video_id=")?.[1] || null,
@@ -82,7 +82,7 @@ class NudeGals {
       const views = $("#views").text()?.trim() || "";
       const rating = $(".votes").text()?.trim() || "";
       const photos = $(".row_margintop .text-center")
-        .map((_, el) => {
+        .map(function (_, el) {
           const thumb = $(el).find("img.thumbnail");
           const fullLink = $(el).find('a[href^="galleries/"]').attr("href");
           return thumb.length
@@ -124,7 +124,7 @@ class NudeGals {
       });
       const $ = cheerio.load(html);
       const models = $("#galleries .thumbnail")
-        .map((_, el) => {
+        .map(function (_, el) {
           const a = $(el).find("a");
           return {
             id: a.attr("href")?.split("model_id=")?.[1] || null,
@@ -134,7 +134,7 @@ class NudeGals {
         })
         .get();
       const photoshoots = $("#photoshoots .text-center")
-        .map((_, el) => {
+        .map(function (_, el) {
           const a = $(el).find("a");
           return {
             id: a.attr("href")?.split("photoshoot_id=")?.[1] || null,
@@ -144,7 +144,7 @@ class NudeGals {
         })
         .get();
       const videos = $("#videos .thumbnail")
-        .map((_, el) => {
+        .map(function (_, el) {
           const a = $(el).find("a");
           return {
             id: a.attr("href")?.split("video_id=")?.[1] || null,
@@ -180,28 +180,36 @@ class NudeGals {
       const $ = cheerio.load(html);
       const name =
         $(".model table tr")
-          .filter((_, el) => $(el).text().includes("Name"))
+          .filter(function (_, el) {
+            return $(el).text().includes("Name");
+          })
           .find("td")
           .eq(1)
           .text()
           ?.trim() || "";
       const origin =
         $(".model table tr")
-          .filter((_, el) => $(el).text().includes("Origin"))
+          .filter(function (_, el) {
+            return $(el).text().includes("Origin");
+          })
           .find("td")
           .eq(1)
           .text()
           ?.replace(/\s+/g, " ")
           ?.trim() || "";
       const tags = $(".model table tr")
-        .filter((_, el) => $(el).text().includes("Tags"))
+        .filter(function (_, el) {
+          return $(el).text().includes("Tags");
+        })
         .find("td")
         .eq(1)
         .find("a")
-        .map((_, el) => $(el).text()?.trim())
+        .map(function (_, el) {
+          return $(el).text()?.trim();
+        })
         .get();
       const galleries = $("#galleries .text-center")
-        .map((_, el) => {
+        .map(function (_, el) {
           const a = $(el).find("a");
           return {
             id: a.attr("href")?.split("photoshoot_id=")?.[1] || null,
@@ -237,7 +245,7 @@ class NudeGals {
       });
       const $ = cheerio.load(html);
       const galleries = $("#grid_container .text-center")
-        .map((_, el) => {
+        .map(function (_, el) {
           const a = $(el).find("a");
           return {
             id: a.attr("href")?.split("photoshoot_id=")?.[1] || null,
@@ -268,7 +276,7 @@ class NudeGals {
       });
       const $ = cheerio.load(html);
       const list = $(".videos .thumbnail")
-        .map((_, el) => {
+        .map(function (_, el) {
           const a = $(el).find("a");
           return {
             id: a.attr("href")?.split("video_id=")?.[1] || null,
@@ -302,7 +310,7 @@ class NudeGals {
       });
       const $ = cheerio.load(html);
       const list = $(".models .thumbnail")
-        .map((_, el) => {
+        .map(function (_, el) {
           const a = $(el).find("a");
           return {
             id: a.attr("href")?.split("model_id=")?.[1] || null,
@@ -333,7 +341,7 @@ class NudeGals {
       });
       const $ = cheerio.load(html);
       const models = $(".topten_models_list ol li a")
-        .map((_, el) => {
+        .map(function (_, el) {
           return {
             id: $(el).attr("href")?.split("model_id=")?.[1] || null,
             text: $(el).text()?.trim() || "",
@@ -341,7 +349,7 @@ class NudeGals {
         })
         .get();
       const photoshoots = $(".topten_photoshoots_list ol li a")
-        .map((_, el) => {
+        .map(function (_, el) {
           return {
             id: $(el).attr("href")?.split("photoshoot_id=")?.[1] || null,
             text: $(el).text()?.trim() || "",
@@ -372,7 +380,7 @@ class NudeGals {
       });
       const $ = cheerio.load(html);
       const list = $(".magazines.row")
-        .map((_, el) => {
+        .map(function (_, el) {
           const aName = $(el).find('a[href^="magazine-photoshoots.php"]');
           const link = $(el).find('a[href^="go.php"]');
           return {

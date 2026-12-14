@@ -45,7 +45,10 @@ class YtMp3 {
         progress = await this.request(response.progressURL);
         console.log(`🚀 Progress: ${progress.progress}, 🔺 Percent: ${progress.percent}`);
         if (progress.error) throw new Error(progress.error);
-        if (progress.progress < 3) await new Promise((resolve) => setTimeout(resolve, 1e3));
+        if (progress.progress < 3)
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, 1e3);
+          });
       } while (progress.progress < 3);
       const { directLink, fileSize } = await this.redirect(response.downloadURL);
       return {
@@ -71,7 +74,9 @@ class YtMp3 {
       const response = await axios.get(url, {
         headers: this.headers,
         maxRedirects: 0,
-        validateStatus: (status) => status >= 200 && status < 400,
+        validateStatus(status) {
+          return status >= 200 && status < 400;
+        },
       });
       const directLink = response.status === 302 ? response.headers.location : url;
       const fileSize = await this.checkSize(directLink);

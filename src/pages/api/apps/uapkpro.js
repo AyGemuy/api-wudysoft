@@ -6,7 +6,7 @@ async function searchUapkpro(query) {
     const html = await response.text();
     const $ = cheerio.load(html);
     const result = [];
-    $(".col-md-2.col-sm-4.col-xs-6").each((index, element) => {
+    $(".col-md-2.col-sm-4.col-xs-6").each(function (index, element) {
       const obj = {
         title: $(element).find(".inner-box a[href]").text().trim(),
         url: $(element).find(".inner-box a[href]").attr("href"),

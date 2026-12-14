@@ -70,14 +70,18 @@ class CerpenAPI {
         },
       });
       const postsObj = data?.posts || {};
-      const postsArr = Object.entries(postsObj).map(([key, val]) => ({
-        key: key,
-        ...val,
-      }));
+      const postsArr = Object.entries(postsObj).map(function ([key, val]) {
+        return {
+          key: key,
+          ...val,
+        };
+      });
       let filtered = [];
       if (title) {
         const query = title.toLowerCase();
-        filtered = postsArr.filter((p) => p?.judul?.toLowerCase()?.includes(query));
+        filtered = postsArr.filter(function (p) {
+          return p?.judul?.toLowerCase()?.includes(query);
+        });
       } else {
         this.log("Title kosong, mengambil cerpen secara acak...");
         const rndIdx = Math.floor(Math.random() * postsArr.length);

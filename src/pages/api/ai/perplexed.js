@@ -23,14 +23,18 @@ class PerplexityAPI {
       });
       const steps = (data || "")
         .split("[/PERPLEXED-SEPARATOR]")
-        .map((part) => (part?.trim() ? JSON.parse(part) : null))
+        .map(function (part) {
+          return part?.trim() ? JSON.parse(part) : null;
+        })
         .filter(Boolean);
       const last = steps[steps.length - 1] || {};
       return {
         answer: last?.answer || "No answer",
         sources: last?.websearch_docs || [],
         steps: steps.length,
-        stages: steps.map((s) => s?.stage),
+        stages: steps.map(function (s) {
+          return s?.stage;
+        }),
       };
     } catch (error) {
       console.log("Error:", error?.message);

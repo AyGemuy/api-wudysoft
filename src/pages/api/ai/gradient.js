@@ -25,25 +25,31 @@ class AxiosGradient {
       headers: DEFAULT_HEADERS,
     });
   }
-  _parseStreamData(rawData) {
+  _prsStrmData(rawData) {
     console.log("Proses: Mem-parsing data stream...");
     return rawData
       .trim()
       .split("\n")
-      .map((line) => {
+      .map(function (line) {
         try {
           return JSON.parse(line);
         } catch (e) {
           return null;
         }
       })
-      .filter((item) => item !== null);
+      .filter(function (item) {
+        return item !== null;
+      });
   }
   _extractFullText(events) {
     console.log("Proses: Mengekstrak teks dari event...");
     return events
-      .filter((event) => event.type === "reply" && event.data?.reasoningContent)
-      .map((event) => event.data.reasoningContent)
+      .filter(function (event) {
+        return event.type === "reply" && event.data?.reasoningContent;
+      })
+      .map(function (event) {
+        return event.data.reasoningContent;
+      })
       .join("");
   }
   async chat({ prompt, messages, ...rest }) {
@@ -85,7 +91,7 @@ class AxiosGradient {
       for await (const chunk of response.data) {
         rawResponse += chunk.toString();
       }
-      const events = this._parseStreamData(rawResponse);
+      const events = this._prsStrmData(rawResponse);
       const fullText = this._extractFullText(events);
       console.log("Proses: Permintaan chat berhasil diselesaikan.");
       return {

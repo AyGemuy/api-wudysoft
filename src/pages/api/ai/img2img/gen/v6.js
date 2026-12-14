@@ -108,46 +108,48 @@ class GradioIcedit {
       throw new Error("task_id (session_hash) diperlukan untuk memeriksa status.");
     }
     console.log(`Memantau status untuk task_id: ${task_id}...`);
-    return new Promise((resolve, reject) => {
-      const eventSourceUrl = `${this.axios.defaults.baseURL}queue/data?session_hash=${task_id}`;
-      const eventSource = new EventSource(eventSourceUrl);
-      eventSource.onmessage = (event) => {
-        try {
-          const data = JSON.parse(event.data);
-          switch (data.msg) {
-            case "process_starts":
-              console.log(`[${task_id}] Proses dimulai...`);
-              break;
-            case "process_generating":
-              console.log(`[${task_id}] Sedang menghasilkan...`);
-              break;
-            case "process_completed":
-              console.log(`[${task_id}] Proses Selesai!`);
-              eventSource.close();
-              const resultUrl = data.output.data[0][0].url;
-              console.log(`[${task_id}] URL Hasil: ${resultUrl}`);
-              resolve({
-                ...data.output,
-                result_url: resultUrl,
-              });
-              break;
-            case "close_stream":
-              console.log(`[${task_id}] Stream ditutup oleh server.`);
-              eventSource.close();
-              break;
+    return new Promise(
+      function (resolve, reject) {
+        const eventSourceUrl = `${this.axios.defaults.baseURL}queue/data?session_hash=${task_id}`;
+        const eventSource = new EventSource(eventSourceUrl);
+        eventSource.onmessage = function (event) {
+          try {
+            const data = JSON.parse(event.data);
+            switch (data.msg) {
+              case "process_starts":
+                console.log(`[${task_id}] Proses dimulai...`);
+                break;
+              case "process_generating":
+                console.log(`[${task_id}] Sedang menghasilkan...`);
+                break;
+              case "process_completed":
+                console.log(`[${task_id}] Proses Selesai!`);
+                eventSource.close();
+                const resultUrl = data.output.data[0][0].url;
+                console.log(`[${task_id}] URL Hasil: ${resultUrl}`);
+                resolve({
+                  ...data.output,
+                  result_url: resultUrl,
+                });
+                break;
+              case "close_stream":
+                console.log(`[${task_id}] Stream ditutup oleh server.`);
+                eventSource.close();
+                break;
+            }
+          } catch (error) {
+            console.error(`[${task_id}] Gagal mem-parsing data event:`, error);
+            eventSource.close();
+            reject(error);
           }
-        } catch (error) {
-          console.error(`[${task_id}] Gagal mem-parsing data event:`, error);
+        };
+        eventSource.onerror = function (error) {
+          console.error(`[${task_id}] Terjadi kesalahan pada EventSource:`, error);
           eventSource.close();
           reject(error);
-        }
-      };
-      eventSource.onerror = (error) => {
-        console.error(`[${task_id}] Terjadi kesalahan pada EventSource:`, error);
-        eventSource.close();
-        reject(error);
-      };
-    });
+        };
+      }.bind(this)
+    );
   }
 }
 export default {

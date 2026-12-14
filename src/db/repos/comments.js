@@ -1,26 +1,29 @@
 import * as d from "../client.js";
 import * as v from "./validate.js";
 
-const toDoc = (r) =>
-  r && {
-    _id: r.id,
-    name: r.name,
-    message: r.message,
-    timestamp: r.timestamp,
-    replies: d.pj(r.replies, []),
-    createdAt: d.dt(r.created_at),
-    updatedAt: d.dt(r.updated_at),
-    __v: 0,
-  };
+function toDoc(r) {
+  return (
+    r && {
+      _id: r.id,
+      name: r.name,
+      message: r.message,
+      timestamp: r.timestamp,
+      replies: d.pj(r.replies, []),
+      createdAt: d.dt(r.created_at),
+      updatedAt: d.dt(r.updated_at),
+      __v: 0,
+    }
+  );
+}
 
 async function byId(id) {
   const cid = v.cid(id);
   if (!cid) return null;
-  return toDoc(await d.one("SELECT * FROM comments WHERE id = ?", [cid]));
+  return toDoc(await d.one("SELECT * FROM wd_comments WHERE id = ?", [cid]));
 }
 
 async function all() {
-  return (await d.all("SELECT * FROM comments ORDER BY created_at DESC, id DESC")).map(toDoc);
+  return (await d.all("SELECT * FROM wd_comments ORDER BY created_at DESC, id DESC")).map(toDoc);
 }
 
 async function add({ name, message, timestamp = Date.now() }) {
@@ -29,7 +32,7 @@ async function add({ name, message, timestamp = Date.now() }) {
   const id = d.nid();
   const now = d.now();
   await d.exec(
-    "INSERT INTO comments (id,name,message,timestamp,replies,created_at,updated_at) VALUES (?,?,?,?,'[]',?,?)",
+    "INSERT INTO wd_comments (id,name,message,timestamp,replies,created_at,updated_at) VALUES (?,?,?,?,'[]',?,?)",
     [id, n, m, timestamp, now, now]
   );
   return byId(id);
@@ -45,7 +48,7 @@ async function reply(parentId, { name, message, timestamp = Date.now() }) {
     timestamp,
   };
   const r = await d.exec(
-    "UPDATE comments SET replies = json_insert(replies, '$[#]', json(?)), updated_at = ? WHERE id = ?",
+    "UPDATE wd_comments SET replies = json_insert(replies, '$[#]', json(?)), updated_at = ? WHERE id = ?",
     [d.js(reply), d.now(), cid]
   );
   return r.changes ? byId(cid) : null;
@@ -54,7 +57,7 @@ async function reply(parentId, { name, message, timestamp = Date.now() }) {
 async function updMsg(id, message) {
   const cid = v.cid(id);
   if (!cid) return null;
-  const r = await d.exec("UPDATE comments SET message = ?, updated_at = ? WHERE id = ?", [
+  const r = await d.exec("UPDATE wd_comments SET message = ?, updated_at = ? WHERE id = ?", [
     String(message),
     d.now(),
     cid,
@@ -67,7 +70,7 @@ async function del(id) {
   if (!cid) return null;
   const doc = await byId(cid);
   if (!doc) return null;
-  await d.exec("DELETE FROM comments WHERE id = ?", [cid]);
+  await d.exec("DELETE FROM wd_comments WHERE id = ?", [cid]);
   return doc;
 }
 

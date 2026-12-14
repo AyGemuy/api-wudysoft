@@ -16,17 +16,24 @@ class TempMail {
           "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
       },
     });
-    this.rndDomain = () => this.domains[Math.floor(Math.random() * this.domains.length)];
-    this.rndName = () => crypto.randomBytes(8).toString("hex");
-    this.parse = (raw) =>
-      (raw ?? []).map((m) => ({
-        ...m,
-        title: m?.title || "Tanpa Judul",
-        html: m?.html_content || "",
-        text: m?.text_content || "",
-        sender: m?.sender || "unknown",
-        time: m?.sent_time || "-",
-      }));
+    this.rndDomain = function () {
+      return this.domains[Math.floor(Math.random() * this.domains.length)];
+    }.bind(this);
+    this.rndName = function () {
+      return crypto.randomBytes(8).toString("hex");
+    };
+    this.parse = function (raw) {
+      return (raw ?? []).map(function (m) {
+        return {
+          ...m,
+          title: m?.title || "Tanpa Judul",
+          html: m?.html_content || "",
+          text: m?.text_content || "",
+          sender: m?.sender || "unknown",
+          time: m?.sent_time || "-",
+        };
+      });
+    };
   }
   async create({ domain = this.rndDomain(), name = this.rndName(), ...rest } = {}) {
     const email = `${name}@${domain}`;

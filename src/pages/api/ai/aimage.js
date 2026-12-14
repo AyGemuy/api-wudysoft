@@ -5,7 +5,7 @@ import { randomBytes, createHash } from "crypto";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
 import PROMPT from "@/config/ai-prompt";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 function sha256(buffer) {
   return createHash("sha256").update(buffer).digest();
@@ -157,7 +157,7 @@ class AImageAI {
   _random() {
     return Math.random().toString(36).substring(2, 12);
   }
-  _generatePassword() {
+  _genPwd() {
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     let password = "";
     for (let i = 0; i < 8; i++) {
@@ -165,7 +165,7 @@ class AImageAI {
     }
     return password + "A1";
   }
-  async _convertImageToBase64(imageUrl) {
+  async _cvtImgToBase64(imageUrl) {
     let imageBase64;
     if (Buffer.isBuffer(imageUrl)) {
       imageBase64 = `data:image/png;base64,${imageUrl.toString("base64")}`;
@@ -194,12 +194,12 @@ class AImageAI {
       throw new Error(`Gagal memuat sesi: ${e.message}`);
     }
   }
-  async _performRegistration() {
+  async _performReg() {
     console.log("\n====== MEMULAI PROSES REGISTRASI AIMAGE AI ======");
     const email = await this.wudysoft.createEmail();
     if (!email) throw new Error("Gagal membuat email sementara.");
     console.log(`Proses: Email dibuat: ${email}`);
-    const password = this._generatePassword();
+    const password = this._genPwd();
     const name = `User${this._random().substring(0, 6)}`;
     const signupPayload = {
       email: email,
@@ -253,7 +253,7 @@ class AImageAI {
   async register() {
     try {
       console.log("Proses: Mendaftarkan sesi AImage AI baru...");
-      const sessionData = await this._performRegistration();
+      const sessionData = await this._performReg();
       const sessionToSave = JSON.stringify({
         session: sessionData.session,
         user: sessionData.user,
@@ -329,7 +329,7 @@ class AImageAI {
       throw new Error(errorMessage);
     }
   }
-  async _ensureValidSession({ key }) {
+  async _ensureValidSess({ key }) {
     let sessionData;
     let currentKey = key;
     if (key) {
@@ -362,8 +362,12 @@ class AImageAI {
       console.log("Proses: Mengambil daftar semua kunci sesi AImage AI...");
       const allPastes = await this.wudysoft.listPastes();
       return allPastes
-        .filter((paste) => paste.title && paste.title.startsWith("aimageai-session-"))
-        .map((paste) => paste.key);
+        .filter(function (paste) {
+          return paste.title && paste.title.startsWith("aimageai-session-");
+        })
+        .map(function (paste) {
+          return paste.key;
+        });
     } catch (error) {
       console.error("Gagal mengambil daftar kunci:", error.message);
       throw error;
@@ -392,7 +396,7 @@ class AImageAI {
       throw new Error(`Size "${size}" tidak valid. Pilihan: ${this.config.sizes.join(", ")}`);
     }
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Membuat gambar dengan prompt: "${prompt}"`);
@@ -403,7 +407,7 @@ class AImageAI {
         console.log(`Proses: Mengkonversi ${imageUrls.length} reference image ke base64...`);
         for (const url of imageUrls) {
           try {
-            const imageBase64 = await this._convertImageToBase64(url);
+            const imageBase64 = await this._cvtImgToBase64(url);
             referenceImages.push(imageBase64);
             console.log(`-> Berhasil mengkonversi image dari ${url}`);
           } catch (error) {
@@ -436,7 +440,7 @@ class AImageAI {
   }
   async status({ key, task_id: taskId }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Mengecek status untuk taskId ${taskId}...`);
@@ -458,7 +462,7 @@ class AImageAI {
   }
   async user_info({ key }) {
     try {
-      const { sessionData } = await this._ensureValidSession({
+      const { sessionData } = await this._ensureValidSess({
         key: key,
       });
       return {

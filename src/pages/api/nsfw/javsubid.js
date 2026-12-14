@@ -40,7 +40,7 @@ class JavSubId {
     }
     return slug || "";
   }
-  _decodeDatalink(encoded) {
+  _decDatalink(encoded) {
     if (!encoded) return null;
     try {
       const prefix = encoded.substring(0, 32);
@@ -85,7 +85,7 @@ class JavSubId {
       throw new Error(`Failed to fetch ${url}: ${error.message}`);
     }
   }
-  _parseVideoItem($, el) {
+  _prsVidItem($, el) {
     const $el = $(el);
     const link = $el.find("a").attr("href") || "";
     const title = $el.find(".entry-header span").text().trim() || $el.find(".entry-title").text().trim() || "";
@@ -109,13 +109,13 @@ class JavSubId {
     const tags = [];
     const classAttr = $el.attr("class") || "";
     const tagMatches = classAttr.match(/tag-([^\s]+)/g) || [];
-    tagMatches.forEach((t) => {
+    tagMatches.forEach(function (t) {
       const tag = t.replace("tag-", "").replace(/-/g, " ");
       if (tag && !tags.includes(tag)) tags.push(tag);
     });
     const actors = [];
     const actorMatches = classAttr.match(/actors-([^\s]+)/g) || [];
-    actorMatches.forEach((a) => {
+    actorMatches.forEach(function (a) {
       const actor = a.replace("actors-", "").replace(/-/g, " ");
       if (actor && !actors.includes(actor)) actors.push(actor);
     });
@@ -165,37 +165,47 @@ class JavSubId {
     if (dateMatch) metadata.date = dateMatch[1].trim();
     if (durationMatch) metadata.duration = durationMatch[1].trim();
     metadata.actors = $("#video-actors a")
-      .map((i, a) => {
-        const name = $(a).text().trim();
-        const url = $(a).attr("href");
-        return {
-          name: name,
-          url: url,
-          slug: this._extractSlug(url),
-        };
-      })
+      .map(
+        function (i, a) {
+          const name = $(a).text().trim();
+          const url = $(a).attr("href");
+          return {
+            name: name,
+            url: url,
+            slug: this._extractSlug(url),
+          };
+        }.bind(this)
+      )
       .get()
-      .filter((a) => a.name);
-    const studioLink = $("#video-actors a").filter((i, a) => $(a).attr("href")?.includes("/studio/"));
+      .filter(function (a) {
+        return a.name;
+      });
+    const studioLink = $("#video-actors a").filter(function (i, a) {
+      return $(a).attr("href")?.includes("/studio/");
+    });
     metadata.studio = {
       name: studioLink.text().trim() || "",
       url: studioLink.attr("href") || "",
       slug: this._extractSlug(studioLink.attr("href")),
     };
     metadata.tags = $(".tags-list a.label")
-      .map((i, a) => {
-        const name = $(a).text().trim();
-        const url = $(a).attr("href");
-        const isCategory = $(a).find("i").hasClass("fa-folder-open");
-        return {
-          name: name,
-          url: url,
-          slug: this._extractSlug(url),
-          type: isCategory ? "category" : "tag",
-        };
-      })
+      .map(
+        function (i, a) {
+          const name = $(a).text().trim();
+          const url = $(a).attr("href");
+          const isCategory = $(a).find("i").hasClass("fa-folder-open");
+          return {
+            name: name,
+            url: url,
+            slug: this._extractSlug(url),
+            type: isCategory ? "category" : "tag",
+          };
+        }.bind(this)
+      )
       .get()
-      .filter((t) => t.name);
+      .filter(function (t) {
+        return t.name;
+      });
     metadata.synopsis = $(".video-description .desc p").text().trim() || "";
     metadata.player = {
       url: "",
@@ -203,24 +213,28 @@ class JavSubId {
     };
     const scriptContent =
       $("script")
-        .filter((i, s) => $(s).html()?.includes("defaultUrl"))
+        .filter(function (i, s) {
+          return $(s).html()?.includes("defaultUrl");
+        })
         .html() || "";
     const defaultUrlMatch = scriptContent.match(/defaultUrl\s*=\s*"([^"]+)"/);
     if (defaultUrlMatch) {
       metadata.player.url = defaultUrlMatch[1];
     }
-    $(".box-server a[datalink]").each((i, a) => {
-      const label = $(a).text().trim() || "Server";
-      const datalink = $(a).attr("datalink");
-      const decoded = this._decodeDatalink(datalink);
-      const isDownload = $(a).attr("href")?.includes("download");
-      metadata.player.servers.push({
-        label: label,
-        datalink: datalink,
-        url: decoded || datalink,
-        is_download: !!isDownload,
-      });
-    });
+    $(".box-server a[datalink]").each(
+      function (i, a) {
+        const label = $(a).text().trim() || "Server";
+        const datalink = $(a).attr("datalink");
+        const decoded = this._decDatalink(datalink);
+        const isDownload = $(a).attr("href")?.includes("download");
+        metadata.player.servers.push({
+          label: label,
+          datalink: datalink,
+          url: decoded || datalink,
+          is_download: !!isDownload,
+        });
+      }.bind(this)
+    );
     return metadata;
   }
   async home({ page = 1 } = {}) {
@@ -228,13 +242,25 @@ class JavSubId {
       const url = page === 1 ? "/" : `/page/${page}/`;
       const $ = await this.req(url);
       const latestItems = $("#widget_videos_block-1 .loop-video")
-        .map((i, el) => this._parseVideoItem($, el))
+        .map(
+          function (i, el) {
+            return this._prsVidItem($, el);
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.url);
+        .filter(function (item) {
+          return item.url;
+        });
       const randomItems = $("#widget_videos_block-15 .loop-video")
-        .map((i, el) => this._parseVideoItem($, el))
+        .map(
+          function (i, el) {
+            return this._prsVidItem($, el);
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.url);
+        .filter(function (item) {
+          return item.url;
+        });
       const result = {
         page: page,
         latest: latestItems,
@@ -255,20 +281,24 @@ class JavSubId {
     try {
       const $ = await this.req("/categories/");
       const items = $(".videos-list .thumb-block")
-        .map((i, el) => {
-          const $el = $(el);
-          const name = $el.find(".cat-title").text().trim() || "";
-          const url = $el.find("a").attr("href") || "";
-          const poster = $el.find(".post-thumbnail img").attr("src") || "";
-          return {
-            name: name,
-            url: url,
-            slug: this._extractSlug(url),
-            poster: poster?.split("?")[0] || poster,
-          };
-        })
+        .map(
+          function (i, el) {
+            const $el = $(el);
+            const name = $el.find(".cat-title").text().trim() || "";
+            const url = $el.find("a").attr("href") || "";
+            const poster = $el.find(".post-thumbnail img").attr("src") || "";
+            return {
+              name: name,
+              url: url,
+              slug: this._extractSlug(url),
+              poster: poster?.split("?")[0] || poster,
+            };
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.name);
+        .filter(function (item) {
+          return item.name;
+        });
       console.log(`[LOG] CategoryList: Found ${items.length} categories`);
       return items;
     } catch (error) {
@@ -288,9 +318,15 @@ class JavSubId {
       const $ = await this.req(url);
       const name = $(".page-header .widget-title span").text().trim() || slug;
       const items = $(".videos-list .loop-video")
-        .map((i, el) => this._parseVideoItem($, el))
+        .map(
+          function (i, el) {
+            return this._prsVidItem($, el);
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.url);
+        .filter(function (item) {
+          return item.url;
+        });
       const pagination = $(".pagination");
       const result = {
         name: name,
@@ -333,9 +369,15 @@ class JavSubId {
       }
       const $ = await this.req(url);
       const items = $(".videos-list .loop-video")
-        .map((i, el) => this._parseVideoItem($, el))
+        .map(
+          function (i, el) {
+            return this._prsVidItem($, el);
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.url);
+        .filter(function (item) {
+          return item.url;
+        });
       const pagination = $(".pagination");
       const result = {
         keyword: keyword,
@@ -376,15 +418,27 @@ class JavSubId {
       const sameActorItems = $(".under-video-block")
         .first()
         .find(".loop-video")
-        .map((i, el) => this._parseVideoItem($, el))
+        .map(
+          function (i, el) {
+            return this._prsVidItem($, el);
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.url);
+        .filter(function (item) {
+          return item.url;
+        });
       const relatedItems = $(".under-video-block")
         .last()
         .find(".loop-video")
-        .map((i, el) => this._parseVideoItem($, el))
+        .map(
+          function (i, el) {
+            return this._prsVidItem($, el);
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.url);
+        .filter(function (item) {
+          return item.url;
+        });
       const result = {
         code: meta.code,
         slug: slug,
@@ -397,7 +451,9 @@ class JavSubId {
         actors: meta.actors,
         studio: meta.studio,
         tags: meta.tags,
-        categories: meta.tags.filter((t) => t.type === "category"),
+        categories: meta.tags.filter(function (t) {
+          return t.type === "category";
+        }),
         player: meta.player,
         same_actor_videos: sameActorItems,
         related_videos: relatedItems,
@@ -418,29 +474,33 @@ class JavSubId {
       const url = page === 1 ? "/actors/" : `/actors/page/${page}/`;
       const $ = await this.req(url);
       const items = $(".videos-list .thumb-block")
-        .map((i, el) => {
-          const $el = $(el);
-          const name = $el.find(".entry-header span").text().trim() || "";
-          const url = $el.find("a").attr("href") || "";
-          const poster = $el.find(".post-thumbnail img").attr("src") || "";
-          const count =
-            parseInt(
-              $el
-                .find(".views")
-                .text()
-                .trim()
-                .replace(/[^0-9]/g, "")
-            ) || 0;
-          return {
-            name: name,
-            url: url,
-            slug: this._extractSlug(url),
-            poster: poster?.split("?")[0] || poster,
-            count: count,
-          };
-        })
+        .map(
+          function (i, el) {
+            const $el = $(el);
+            const name = $el.find(".entry-header span").text().trim() || "";
+            const url = $el.find("a").attr("href") || "";
+            const poster = $el.find(".post-thumbnail img").attr("src") || "";
+            const count =
+              parseInt(
+                $el
+                  .find(".views")
+                  .text()
+                  .trim()
+                  .replace(/[^0-9]/g, "")
+              ) || 0;
+            return {
+              name: name,
+              url: url,
+              slug: this._extractSlug(url),
+              poster: poster?.split("?")[0] || poster,
+              count: count,
+            };
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.name);
+        .filter(function (item) {
+          return item.name;
+        });
       const pagination = $(".pagination");
       const result = {
         page: page,
@@ -473,9 +533,15 @@ class JavSubId {
       const name = $(".page-header .widget-title span").text().trim() || "";
       const slug = this._extractSlug(fullUrl);
       const items = $(".videos-list .loop-video")
-        .map((i, el) => this._parseVideoItem($, el))
+        .map(
+          function (i, el) {
+            return this._prsVidItem($, el);
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.url);
+        .filter(function (item) {
+          return item.url;
+        });
       const pagination = $(".pagination");
       const result = {
         name: name,
@@ -507,29 +573,33 @@ class JavSubId {
     try {
       const $ = await this.req("/tags/");
       const items = $(".videos-list .thumb-block")
-        .map((i, el) => {
-          const $el = $(el);
-          const name = $el.find(".entry-header span").text().trim() || "";
-          const url = $el.find("a").attr("href") || "";
-          const poster = $el.find(".post-thumbnail img").attr("src") || "";
-          const count =
-            parseInt(
-              $el
-                .find(".views")
-                .text()
-                .trim()
-                .replace(/[^0-9]/g, "")
-            ) || 0;
-          return {
-            name: name,
-            url: url,
-            slug: this._extractSlug(url),
-            poster: poster?.split("?")[0] || poster,
-            count: count,
-          };
-        })
+        .map(
+          function (i, el) {
+            const $el = $(el);
+            const name = $el.find(".entry-header span").text().trim() || "";
+            const url = $el.find("a").attr("href") || "";
+            const poster = $el.find(".post-thumbnail img").attr("src") || "";
+            const count =
+              parseInt(
+                $el
+                  .find(".views")
+                  .text()
+                  .trim()
+                  .replace(/[^0-9]/g, "")
+              ) || 0;
+            return {
+              name: name,
+              url: url,
+              slug: this._extractSlug(url),
+              poster: poster?.split("?")[0] || poster,
+              count: count,
+            };
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.name);
+        .filter(function (item) {
+          return item.name;
+        });
       console.log(`[LOG] TagList: Found ${items.length} tags`);
       return items;
     } catch (error) {
@@ -546,9 +616,15 @@ class JavSubId {
       const name = $(".page-header .widget-title span").text().trim() || "";
       const slug = this._extractSlug(fullUrl);
       const items = $(".videos-list .loop-video")
-        .map((i, el) => this._parseVideoItem($, el))
+        .map(
+          function (i, el) {
+            return this._prsVidItem($, el);
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.url);
+        .filter(function (item) {
+          return item.url;
+        });
       const pagination = $(".pagination");
       const result = {
         name: name,
@@ -580,29 +656,33 @@ class JavSubId {
     try {
       const $ = await this.req("/studios/");
       const items = $(".videos-list .thumb-block")
-        .map((i, el) => {
-          const $el = $(el);
-          const name = $el.find(".entry-header span").text().trim() || "";
-          const url = $el.find("a").attr("href") || "";
-          const poster = $el.find(".post-thumbnail img").attr("src") || "";
-          const count =
-            parseInt(
-              $el
-                .find(".views")
-                .text()
-                .trim()
-                .replace(/[^0-9]/g, "")
-            ) || 0;
-          return {
-            name: name,
-            url: url,
-            slug: this._extractSlug(url),
-            poster: poster?.split("?")[0] || poster,
-            count: count,
-          };
-        })
+        .map(
+          function (i, el) {
+            const $el = $(el);
+            const name = $el.find(".entry-header span").text().trim() || "";
+            const url = $el.find("a").attr("href") || "";
+            const poster = $el.find(".post-thumbnail img").attr("src") || "";
+            const count =
+              parseInt(
+                $el
+                  .find(".views")
+                  .text()
+                  .trim()
+                  .replace(/[^0-9]/g, "")
+              ) || 0;
+            return {
+              name: name,
+              url: url,
+              slug: this._extractSlug(url),
+              poster: poster?.split("?")[0] || poster,
+              count: count,
+            };
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.name);
+        .filter(function (item) {
+          return item.name;
+        });
       console.log(`[LOG] StudioList: Found ${items.length} studios`);
       return items;
     } catch (error) {
@@ -619,9 +699,15 @@ class JavSubId {
       const name = $(".page-header .widget-title span").text().trim() || "";
       const slug = this._extractSlug(fullUrl);
       const items = $(".videos-list .loop-video")
-        .map((i, el) => this._parseVideoItem($, el))
+        .map(
+          function (i, el) {
+            return this._prsVidItem($, el);
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item.url);
+        .filter(function (item) {
+          return item.url;
+        });
       const pagination = $(".pagination");
       const result = {
         name: name,

@@ -70,7 +70,9 @@ class MirroredSolver {
       this.log("Extracting multi links...");
       const $ = cheerio.load(html ?? "");
       return $('a[href*="_links"]')
-        .map((_, el) => $(el).attr("href"))
+        .map(function (_, el) {
+          return $(el).attr("href");
+        })
         .get()
         .filter(Boolean);
     } catch (err) {
@@ -115,7 +117,7 @@ class MirroredSolver {
       this.log("Extracting hosts table...");
       const $ = cheerio.load(html ?? "");
       return $("table.hoverable tbody tr")
-        .map((_, row) => {
+        .map(function (_, row) {
           const $row = $(row);
           const name = $row.find('td[data-label="Host"] img').attr("alt")?.trim() ?? null;
           const $fileLinkCell = $row.find('td[data-label="File Link"]');
@@ -126,7 +128,7 @@ class MirroredSolver {
           const formMethod = $linkForm.attr("method")?.toUpperCase() || "GET";
           const formData = {};
           if (isForm) {
-            $linkForm.find("input[name]").each((_, inp) => {
+            $linkForm.find("input[name]").each(function (_, inp) {
               formData[$(inp).attr("name")] = $(inp).attr("value") ?? "";
             });
           }
@@ -269,9 +271,16 @@ class MirroredSolver {
           });
           continue;
         }
-        const availableHostNames = data.hosts.map((h) => h.name);
+        const availableHostNames = data.hosts.map(function (h) {
+          return h.name;
+        });
         const targetHost = host?.toLowerCase();
-        if (targetHost !== "all" && !availableHostNames.some((name) => name?.toLowerCase().includes(targetHost))) {
+        if (
+          targetHost !== "all" &&
+          !availableHostNames.some(function (name) {
+            return name?.toLowerCase().includes(targetHost);
+          })
+        ) {
           this.log(`Host "${host}" tidak ditemukan.`);
           finalResult.push({
             file_name: data.fname,
@@ -284,7 +293,11 @@ class MirroredSolver {
           continue;
         }
         const filtered =
-          targetHost === "all" ? data.hosts : data.hosts.filter((h) => h.name?.toLowerCase().includes(targetHost));
+          targetHost === "all"
+            ? data.hosts
+            : data.hosts.filter(function (h) {
+                return h.name?.toLowerCase().includes(targetHost);
+              });
         const hostsArr = [];
         for (const h of filtered) {
           const r = await this.resolveHost(h, data.dlUrl);
@@ -301,7 +314,9 @@ class MirroredSolver {
           hosts: hostsArr,
         });
       }
-      const finalStatus = finalResult.some((r) => Array.isArray(r.hosts) && r.hosts.length > 0 && !r.error);
+      const finalStatus = finalResult.some(function (r) {
+        return Array.isArray(r.hosts) && r.hosts.length > 0 && !r.error;
+      });
       return {
         status: finalStatus,
         total_files: finalResult.length,

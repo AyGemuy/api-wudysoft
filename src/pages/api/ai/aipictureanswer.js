@@ -31,7 +31,11 @@ class AiPictureAnswer {
       });
       const html = res.data || "";
       const setCookie = res.headers["set-cookie"] || [];
-      const cookies = setCookie.map((c) => c.split(";")[0]).join("; ");
+      const cookies = setCookie
+        .map(function (c) {
+          return c.split(";")[0];
+        })
+        .join("; ");
       const metaMatch = html.match(/<meta\s+name=["']csrf-token["']\s+content=["'](.*?)["']/i);
       let csrfToken = metaMatch ? metaMatch[1] : null;
       if (!csrfToken) {
@@ -53,7 +57,7 @@ class AiPictureAnswer {
       throw new Error(`[getSession] ${msg}`);
     }
   }
-  async formatToDataUri(input) {
+  async fmtToDataUri(input) {
     try {
       if (!input || typeof input !== "string") {
         throw new Error("Input 'image' wajib diisi berupa URL string atau Base64.");
@@ -82,7 +86,7 @@ class AiPictureAnswer {
   async solve({ image }) {
     try {
       console.log("[LOG] Memvalidasi dan menyiapkan gambar...");
-      const imageDataUri = await this.formatToDataUri(image);
+      const imageDataUri = await this.fmtToDataUri(image);
       console.log("[LOG] Mengambil sesi dan CSRF token baru...");
       const { cookies, csrfToken } = await this.getSession();
       console.log("[LOG] Mengirim gambar ke API Solve...");

@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 const models = ["flux_1_schnell", "flux_1_dev", "sana_1_6b"];
 const sizes = ["1_1", "1_1_HD", "1_2", "2_1", "2_3", "4_5", "9_16", "3_2", "4_3", "16_9"];
 const styles = [

@@ -29,17 +29,24 @@ class EmojiService {
   toSnk(d) {
     try {
       if (Array.isArray(d)) {
-        return d.map((v) => this.toSnk(v));
+        return d.map(
+          function (v) {
+            return this.toSnk(v);
+          }.bind(this)
+        );
       }
       if (d !== null && typeof d === "object") {
-        return Object.keys(d).reduce((acc, k) => {
-          const snk = k
-            .replace(/([A-Z])/g, "_$1")
-            .toLowerCase()
-            .replace(/^_/, "");
-          acc[snk] = this.toSnk(d[k]);
-          return acc;
-        }, {});
+        return Object.keys(d).reduce(
+          function (acc, k) {
+            const snk = k
+              .replace(/([A-Z])/g, "_$1")
+              .toLowerCase()
+              .replace(/^_/, "");
+            acc[snk] = this.toSnk(d[k]);
+            return acc;
+          }.bind(this),
+          {}
+        );
       }
       return d;
     } catch (_) {
@@ -92,7 +99,9 @@ class EmojiService {
   toHex(emoji) {
     try {
       return Array.from(emoji || "")
-        .map((c) => c.codePointAt(0)?.toString(16))
+        .map(function (c) {
+          return c.codePointAt(0)?.toString(16);
+        })
         .filter(Boolean)
         .join("-");
     } catch (_) {
@@ -165,7 +174,9 @@ class EmojiService {
       this.vld(target, "emoji");
       const slugRes = await this.http.get(`${this.emojipediaBaseUrl}/${encodeURIComponent(target)}`, {
         maxRedirects: 5,
-        validateStatus: (s) => s >= 200 && s < 400,
+        validateStatus(s) {
+          return s >= 200 && s < 400;
+        },
       });
       const finalUrl = slugRes?.request?.res?.responseUrl || slugRes?.config?.url || "";
       const pathname = new URL(finalUrl).pathname;
@@ -211,7 +222,7 @@ class EmojiService {
         lang: "EN",
       });
       const emojiInfo = data?.emoji_v1 || {};
-      const vendors = (emojiInfo?.vendorsAndPlatforms || []).map((v) => {
+      const vendors = (emojiInfo?.vendorsAndPlatforms || []).map(function (v) {
         const firstItem = v?.items?.[0] || {};
         const imgSrc = firstItem?.image?.source ? `https://em-content.zobj.net/${firstItem.image.source}` : null;
         return {
@@ -271,13 +282,14 @@ class EmojiService {
       });
       const list = data?.mostPopular_v1?.emoji || [];
       const qLower = target.toLowerCase();
-      let matched = list.filter(
-        (item) =>
+      let matched = list.filter(function (item) {
+        return (
           item?.code === target ||
           item?.slug?.toLowerCase()?.includes(qLower) ||
           item?.title?.toLowerCase()?.includes(qLower) ||
           item?.currentCldrName?.toLowerCase()?.includes(qLower)
-      );
+        );
+      });
       if (matched.length === 0) {
         const detail = await this.emojiPedia({
           emoji: target,
@@ -335,7 +347,9 @@ class EmojiService {
       const key = char.codePointAt(0)?.toString(16) || "";
       const notoKey = key
         .toLowerCase()
-        .replace(/^([^-]+)-fe0f\b/i, (_, v) => v)
+        .replace(/^([^-]+)-fe0f\b/i, function (_, v) {
+          return v;
+        })
         .replace(/-fe0f$/i, "")
         .replace(/-/g, "_");
       return {
@@ -360,7 +374,9 @@ class EmojiService {
       const q = query.toLowerCase().trim().replace(/\s+/g, "_");
       const res = await this.http.get("https://emoji.gg/api/");
       const data = Array.isArray(res?.data) ? res.data : [];
-      const filtered = data.filter((s) => s?.title === q || s?.title?.toLowerCase()?.includes(q));
+      const filtered = data.filter(function (s) {
+        return s?.title === q || s?.title?.toLowerCase()?.includes(q);
+      });
       return {
         status: true,
         result: this.toSnk(filtered.length ? filtered : null),
@@ -384,7 +400,7 @@ class EmojiService {
         .eq(3)
         .find("ul.row.no-gutters li")
         .toArray()
-        .map((el) => {
+        .map(function (el) {
           const $el = $(el);
           const imgSrc = $el.find("img").attr("data-src") || $el.find("img").attr("src");
           return {
@@ -396,7 +412,9 @@ class EmojiService {
               : null,
           };
         })
-        .filter((item) => item.name && item.image);
+        .filter(function (item) {
+          return item.name && item.image;
+        });
       return {
         status: true,
         result: this.toSnk({
@@ -443,13 +461,13 @@ class EmojiService {
       const $ = cheerio.load(res?.data || "");
       const items = $(".emoji__title")
         .get()
-        .map((el) => {
+        .map(function (el) {
           const elm = $(el);
           const vendors = elm
             .siblings(".emoji__div__tablet")
             .find(".block__emoji")
             .get()
-            .map((vEl) => {
+            .map(function (vEl) {
               const em = $(vEl);
               const vLink = em.find("a")?.attr("href");
               const vImg = em.find("img")?.attr("data-src") || em.find("img")?.attr("src");

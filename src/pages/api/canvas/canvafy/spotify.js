@@ -23,7 +23,13 @@ class SpotifyImageGenerator {
       throw new Error("Invalid or missing timestamp. Must be a string of comma-separated numbers");
     }
     const timestampValues = timestamp.split(",").map(Number);
-    if (timestampValues.length !== 2 || timestampValues.some(isNaN) || timestampValues.some((val) => val < 0)) {
+    if (
+      timestampValues.length !== 2 ||
+      timestampValues.some(isNaN) ||
+      timestampValues.some(function (val) {
+        return val < 0;
+      })
+    ) {
       throw new Error("Timestamp must be two comma-separated non-negative numbers (start, end)");
     }
     if (timestampValues[0] > timestampValues[1]) {

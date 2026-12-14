@@ -78,16 +78,18 @@ class QuizAPI {
       .find("td")
       .eq(3)
       .find("img")
-      .each((j, opt) => {
-        const img = $(opt).attr("src");
-        const correct = $(opt).parent().find("span").length > 0;
-        if (img) {
-          options.push({
-            image: `${this.cfg.base}${img}`,
-            correct: correct,
-          });
-        }
-      });
+      .each(
+        function (j, opt) {
+          const img = $(opt).attr("src");
+          const correct = $(opt).parent().find("span").length > 0;
+          if (img) {
+            options.push({
+              image: `${this.cfg.base}${img}`,
+              correct: correct,
+            });
+          }
+        }.bind(this)
+      );
     return id && title
       ? {
           id: Number(id) || id,
@@ -132,14 +134,16 @@ class QuizAPI {
         };
       const $ = cheerio.load(html);
       const data = [];
-      $("tbody tr").each((i, el) => {
-        let item = null;
-        if (m === "wiki") item = this.parseWiki($, el);
-        else if (m === "photo-sound") item = this.parsePhotoSound($, el);
-        else if (m === "sound") item = this.parseSound($, el);
-        else if (m === "image") item = this.parseImage($, el);
-        if (item) data.push(item);
-      });
+      $("tbody tr").each(
+        function (i, el) {
+          let item = null;
+          if (m === "wiki") item = this.parseWiki($, el);
+          else if (m === "photo-sound") item = this.parsePhotoSound($, el);
+          else if (m === "sound") item = this.parseSound($, el);
+          else if (m === "image") item = this.parseImage($, el);
+          if (item) data.push(item);
+        }.bind(this)
+      );
       if (data.length === 0) {
         return {
           error: true,

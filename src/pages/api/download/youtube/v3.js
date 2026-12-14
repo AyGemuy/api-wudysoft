@@ -1,12 +1,14 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
 const y2mate = {
-  create: async () => {
+  async create() {
     try {
       const { data } = await axios.get("https://y2mate.nu/en-o3iJ/");
       const script = cheerio
         .load(data)("script")
-        .filter((_, el) => el.children[0]?.data.includes("atob"))
+        .filter(function (_, el) {
+          return el.children[0]?.data.includes("atob");
+        })
         .html();
       if (!script) throw new Error("Kagak nemu base64 ceunah bree 😂.");
       const decoded = Buffer.from(script.match(/atob\('([^']+)'\)/)[1], "base64").toString("utf-8");
@@ -15,7 +17,9 @@ const y2mate = {
       const gE = JSON.parse(gEStr.replace(/'/g, '"'));
       const key = gC[2]
         .split(",")
-        .map((i) => (gC[1] > 0 ? [...gC[0]].reverse().join("") : gC[0])[i])
+        .map(function (i) {
+          return (gC[1] > 0 ? [...gC[0]].reverse().join("") : gC[0])[i];
+        })
         .join("");
       const { data: itil } = await axios.get(
         `https://nu.${String.fromCharCode(109, 110, 117, 117, 46, 110, 117)}/api/v1/init?_=${Math.random()}`,
@@ -38,7 +42,7 @@ const y2mate = {
       throw error;
     }
   },
-  convert: async (url, format = "mp4") => {
+  async convert(url, format = "mp4") {
     try {
       const { convertURL } = await y2mate.create();
       const sig = new URL(convertURL).searchParams.get("sig");
@@ -64,7 +68,7 @@ const y2mate = {
       throw error;
     }
   },
-  progress: async (progressURL, videoUrl) => {
+  async progress(progressURL, videoUrl) {
     try {
       const sig = new URL(progressURL).searchParams.get("sig");
       let completed = false;
@@ -98,7 +102,9 @@ const y2mate = {
         if (progress === 100 || error !== 0) {
           completed = true;
         } else {
-          await new Promise((resolve) => setTimeout(resolve, 1e3));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, 1e3);
+          });
         }
       }
       return {

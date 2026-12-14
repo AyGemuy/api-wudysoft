@@ -30,15 +30,15 @@ class CrushChatClient {
     try {
       console.log("Initializing client...");
       const csrfToken = await this.getCsrfToken();
-      const emailData = await this.createTemporaryEmail();
+      const emailData = await this.createTmpEmail();
       this.temporaryEmail = emailData.email;
       console.log(`Email created: ${this.temporaryEmail}`);
       await this.signInWithEmail(this.temporaryEmail, csrfToken);
       await this.verifyRequest();
       console.log(`Checking email for callback URL...`);
-      const callbackUrl = await this.getEmailCallbackUrl(this.temporaryEmail);
+      const callbackUrl = await this.getEmailCbUrl(this.temporaryEmail);
       console.log(`Following callback URL...`);
-      await this.followCallbackUrl(callbackUrl);
+      await this.followCbUrl(callbackUrl);
       this.initialized = true;
       console.log("Client initialized successfully");
     } catch (error) {
@@ -57,7 +57,7 @@ class CrushChatClient {
       throw error;
     }
   }
-  async createTemporaryEmail() {
+  async createTmpEmail() {
     try {
       console.log("Creating temporary email...");
       const response = await axios.get(`https://${cfg.DOMAIN_URL}/api/mails/v9?action=create`);
@@ -95,7 +95,7 @@ class CrushChatClient {
       throw error;
     }
   }
-  async getEmailCallbackUrl(email, timeout = 6e4, interval = 5e3) {
+  async getEmailCbUrl(email, timeout = 6e4, interval = 5e3) {
     const startTime = Date.now();
     while (Date.now() - startTime < timeout) {
       try {
@@ -112,11 +112,13 @@ class CrushChatClient {
       } catch (error) {
         console.error("Email check error:", error.message);
       }
-      await new Promise((resolve) => setTimeout(resolve, interval));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, interval);
+      });
     }
     throw new Error("Callback URL tidak ditemukan");
   }
-  async followCallbackUrl(callbackUrl) {
+  async followCbUrl(callbackUrl) {
     try {
       await this.axiosInstance.get(callbackUrl);
     } catch (error) {
@@ -142,16 +144,7 @@ class CrushChatClient {
       throw error;
     }
   }
-  async generateTextResponse({
-    characterId,
-    messages,
-    persona,
-    botName,
-    samplingParams,
-    mode,
-    earlyStopping,
-    systemPrompt,
-  }) {
+  async genTextResp({ characterId, messages, persona, botName, samplingParams, mode, earlyStopping, systemPrompt }) {
     try {
       console.log("Generating text response...");
       const payload = {
@@ -189,11 +182,15 @@ class CrushChatClient {
         if (response.data.status === "failed" || response.data.status === "error") {
           throw new Error(`Status polling failed: ${response.data.status}`);
         }
-        await new Promise((resolve) => setTimeout(resolve, interval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, interval);
+        });
       } catch (error) {
         console.error(`Polling attempt ${attempt} failed:`, error.message);
         if (attempt === maxAttempts) throw error;
-        await new Promise((resolve) => setTimeout(resolve, interval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, interval);
+        });
       }
     }
     throw new Error("Polling timeout");
@@ -315,7 +312,7 @@ class CrushChatClient {
         characterId: characterId,
         messages: updatedMessages,
       });
-      const generatedResponse = await this.generateTextResponse({
+      const generatedResponse = await this.genTextResp({
         characterId: characterId,
         messages: updatedMessages,
         persona: persona,

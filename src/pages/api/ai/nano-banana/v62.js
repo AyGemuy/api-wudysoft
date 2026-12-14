@@ -2,7 +2,7 @@ import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
 import crypto from "crypto";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 const PUB = `-----BEGIN PUBLIC KEY-----
 MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwlO+boC6cwRo3UfXVBadaYwcX
 0zKS2fuVNY2qZ0dgwb1NJ+/Q9FeAosL4ONiosD71on3PVYqRUlL5045mvH2K9i8b
@@ -10,7 +10,7 @@ AFVMEip7E6RMK6tKAAif7xzZrXnP1GZ5Rijtqdgwh+YmzTo39cuBCsZqK9oEoeQ3
 r/myG9S+9cR5huTuFQIDAQAB
 -----END PUBLIC KEY-----`;
 
-const attempt = async (fn, tries = 3, ms = 2e3) => {
+async function attempt(fn, tries = 3, ms = 2e3) {
   let last;
   let i = 0;
   while (i < tries) {
@@ -24,7 +24,7 @@ const attempt = async (fn, tries = 3, ms = 2e3) => {
     }
   }
   throw last;
-};
+}
 class NanoBanana {
   constructor() {
     this.fp = crypto.randomUUID();
@@ -132,38 +132,42 @@ class NanoBanana {
       console.log("[up] preparing...");
       const { buf, ext } = await this.buf(image);
       const fname = crypto.randomUUID().replace(/-/g, "") + "." + ext;
-      const ps = await attempt(async () => {
-        const sg = await this.sig();
-        console.log("[up] presign:", fname);
-        const { data } = await this.ax.post(
-          "/api/upload_file",
-          {
-            file_name: fname,
-            type: "image",
-            request_from: 1,
-            origin_from: "4b06e7fa483b761a",
-          },
-          {
-            headers: {
-              ...sg,
-              "Content-Type": "application/json",
+      const ps = await attempt(
+        async function () {
+          const sg = await this.sig();
+          console.log("[up] presign:", fname);
+          const { data } = await this.ax.post(
+            "/api/upload_file",
+            {
+              file_name: fname,
+              type: "image",
+              request_from: 1,
+              origin_from: "4b06e7fa483b761a",
             },
-          }
-        );
-        return data;
-      });
+            {
+              headers: {
+                ...sg,
+                "Content-Type": "application/json",
+              },
+            }
+          );
+          return data;
+        }.bind(this)
+      );
       const putUrl = ps?.data?.url;
       if (!putUrl) throw new Error("presign url kosong");
-      await attempt(async () => {
-        console.log("[up] put storage...");
-        await this.ax.put(putUrl, buf, {
-          baseURL: "",
-          headers: {
-            "Content-Type": `image/${ext}`,
-            "x-oss-storage-class": "Standard",
-          },
-        });
-      });
+      await attempt(
+        async function () {
+          console.log("[up] put storage...");
+          await this.ax.put(putUrl, buf, {
+            baseURL: "",
+            headers: {
+              "Content-Type": `image/${ext}`,
+              "x-oss-storage-class": "Standard",
+            },
+          });
+        }.bind(this)
+      );
       const k = putUrl.split("?")[0].split(".aliyuncs.com/")[1];
       console.log("[up] key:", k);
       return k;
@@ -176,40 +180,42 @@ class NanoBanana {
     try {
       console.log("[mk] task, prompt:", prompt);
       const { input: ri, ...rr } = rest;
-      return await attempt(async () => {
-        const sg = await this.sig();
-        const { data } = await this.ax.post(
-          "/api/aikit/create",
-          {
-            fn_name: "demo-nano-banana",
-            call_type: 1,
-            input: {
-              prompt: prompt,
-              scene: "standard",
-              resolution: "1K",
-              aspect_ratio: "auto",
-              ...(imgKey && {
-                source_images: [imgKey],
-              }),
-              ...ri,
+      return await attempt(
+        async function () {
+          const sg = await this.sig();
+          const { data } = await this.ax.post(
+            "/api/aikit/create",
+            {
+              fn_name: "demo-nano-banana",
+              call_type: 1,
+              input: {
+                prompt: prompt,
+                scene: "standard",
+                resolution: "1K",
+                aspect_ratio: "auto",
+                ...(imgKey && {
+                  source_images: [imgKey],
+                }),
+                ...ri,
+              },
+              consume_type: 0,
+              request_from: 1,
+              origin_from: "4b06e7fa483b761a",
+              ...rr,
             },
-            consume_type: 0,
-            request_from: 1,
-            origin_from: "4b06e7fa483b761a",
-            ...rr,
-          },
-          {
-            headers: {
-              ...sg,
-              "Content-Type": "application/json",
-            },
-          }
-        );
-        const taskId = data?.data?.task_id;
-        if (!taskId) throw new Error("task_id kosong");
-        console.log("[mk] task_id:", taskId);
-        return taskId;
-      });
+            {
+              headers: {
+                ...sg,
+                "Content-Type": "application/json",
+              },
+            }
+          );
+          const taskId = data?.data?.task_id;
+          if (!taskId) throw new Error("task_id kosong");
+          console.log("[mk] task_id:", taskId);
+          return taskId;
+        }.bind(this)
+      );
     } catch (e) {
       console.error("[mk] error:", e?.response?.data || e.message);
       throw e;
@@ -218,7 +224,7 @@ class NanoBanana {
   async ck(taskId) {
     try {
       return await attempt(
-        async () => {
+        async function () {
           const sg = await this.sig();
           const { data } = await this.ax.post(
             "/api/aikit/check_status",
@@ -239,7 +245,7 @@ class NanoBanana {
           const d = data?.data;
           if (!d) throw new Error("response kosong");
           return d;
-        },
+        }.bind(this),
         5,
         3e3
       );

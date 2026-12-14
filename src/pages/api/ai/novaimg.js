@@ -80,7 +80,9 @@ class NovaImg {
         form.append("target_image", tgtBuf, `tgt.${this.getExt(tgtBuf)}`);
         form.append("source", "nova");
       }
-      Object.entries(rest || {}).forEach(([k, v]) => form.append(k, v));
+      Object.entries(rest || {}).forEach(function ([k, v]) {
+        return form.append(k, v);
+      });
       console.log(`[NovaImg] Creating task...`);
       const { data } = await axios.post(`${this.cfg.base}${ep}`, form, {
         headers: {
@@ -165,7 +167,9 @@ class NovaImg {
     return "jpg";
   }
   sleep(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
 }
 export default {

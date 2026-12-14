@@ -15,19 +15,21 @@ class SoundCloudMP3 {
           referer: "https://soundcloudmp3.org/converter",
         },
       });
-      this.client.interceptors.response.use((response) => {
-        try {
-          const cookies = response.headers["set-cookie"];
-          if (cookies) {
-            console.log("Received cookies:", cookies.length);
-            this.client.defaults.headers.common["Cookie"] = cookies.join("; ");
+      this.client.interceptors.response.use(
+        function (response) {
+          try {
+            const cookies = response.headers["set-cookie"];
+            if (cookies) {
+              console.log("Received cookies:", cookies.length);
+              this.client.defaults.headers.common["Cookie"] = cookies.join("; ");
+            }
+            return response;
+          } catch (interceptorError) {
+            console.error("Cookie interceptor failed:", interceptorError.message);
+            throw interceptorError;
           }
-          return response;
-        } catch (interceptorError) {
-          console.error("Cookie interceptor failed:", interceptorError.message);
-          throw interceptorError;
-        }
-      });
+        }.bind(this)
+      );
       console.log("Initialization completed successfully");
     } catch (initError) {
       console.error("Initialization failed:", initError.message);
@@ -76,7 +78,9 @@ class SoundCloudMP3 {
       for (let attempt = 1; attempt <= maxRetries; attempt++) {
         try {
           console.log(`Polling attempt ${attempt}/${maxRetries}`);
-          await new Promise((resolve) => setTimeout(resolve, delay));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, delay);
+          });
           console.log("Checking download status...");
           const { data: statusData } = await this.client.get("/converter");
           $ = cheerio.load(statusData);
@@ -104,7 +108,7 @@ class SoundCloudMP3 {
       let title = "-";
       let duration = "-:-";
       let quality = "-";
-      pElements.each((i, el) => {
+      pElements.each(function (i, el) {
         const text = $(el).text();
         if (text.includes("Title:")) title = text.replace("Title:", "").trim();
         if (text.includes("Length:")) duration = text.replace("Length:", "").trim();

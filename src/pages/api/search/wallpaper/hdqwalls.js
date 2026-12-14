@@ -56,7 +56,9 @@ class HdqwallsScraper {
   }
   _sleep(ms) {
     try {
-      return new Promise((r) => setTimeout(r, ms));
+      return new Promise(function (r) {
+        return setTimeout(r, ms);
+      });
     } catch {
       return Promise.resolve();
     }
@@ -233,7 +235,7 @@ class HdqwallsScraper {
       const nodes = $scope
         .find("div.wall-resp, div.wall-resp.column_padding")
         .get()
-        .filter((el) => {
+        .filter(function (el) {
           const _el = _(el);
           return _el.closest("div.related_main_container").length === 0;
         });
@@ -265,63 +267,73 @@ class HdqwallsScraper {
       let next_page = null;
       let prev_page = null;
       let last_page = null;
-      wrap.find("a[href]").each((i, el) => {
-        try {
-          const _a = _(el);
-          const t = _a.text().trim();
-          const href = _a.attr("href");
-          if (!href) return;
-          const abs = this._abs(href);
-          const m = href.match(/\/page\/(\d+)\/?/i) || href.match(/[?&]page=(\d+)/i);
-          const pageNum = m ? parseInt(m[1], 10) : null;
-          if (/^next/i.test(t) || _a.hasClass("ctrl-right")) {
-            next_page = abs;
-          } else if (/^prev/i.test(t) || _a.hasClass("ctrl-left")) {
-            prev_page = abs;
-          } else if (/^last/i.test(t)) {
-            last_page = abs;
-          } else if (/^\d+$/.test(t)) {
-            const p = parseInt(t, 10);
-            pages.push({
-              page: p,
-              url: abs,
-            });
-            if (_a.parent().hasClass("active")) current_page = p;
-          } else if (pageNum) {
-            pages.push({
-              page: pageNum,
-              url: abs,
-            });
+      wrap.find("a[href]").each(
+        function (i, el) {
+          try {
+            const _a = _(el);
+            const t = _a.text().trim();
+            const href = _a.attr("href");
+            if (!href) return;
+            const abs = this._abs(href);
+            const m = href.match(/\/page\/(\d+)\/?/i) || href.match(/[?&]page=(\d+)/i);
+            const pageNum = m ? parseInt(m[1], 10) : null;
+            if (/^next/i.test(t) || _a.hasClass("ctrl-right")) {
+              next_page = abs;
+            } else if (/^prev/i.test(t) || _a.hasClass("ctrl-left")) {
+              prev_page = abs;
+            } else if (/^last/i.test(t)) {
+              last_page = abs;
+            } else if (/^\d+$/.test(t)) {
+              const p = parseInt(t, 10);
+              pages.push({
+                page: p,
+                url: abs,
+              });
+              if (_a.parent().hasClass("active")) current_page = p;
+            } else if (pageNum) {
+              pages.push({
+                page: pageNum,
+                url: abs,
+              });
+            }
+          } catch (err) {
+            this.log("_pager.a.error", err?.message || err);
           }
-        } catch (err) {
-          this.log("_pager.a.error", err?.message || err);
-        }
-      });
-      wrap.find("strong[data-page]").each((i, el) => {
-        try {
-          const _s = _(el);
-          const p = parseInt(_s.attr("data-page"), 10);
-          if (!Number.isFinite(p)) return;
-          const label = _s.text().trim();
-          if (/^\d+$/.test(label)) {
-            pages.push({
-              page: p,
-              url: this._abs(`${basePath}${basePath.includes("?") ? "&" : "?"}page=${p}`),
-            });
-            if (_s.hasClass("active")) current_page = p;
-          } else if (/^next/i.test(label) || _s.hasClass("ctrl-right")) {
-            next_page = this._abs(`${basePath}${basePath.includes("?") ? "&" : "?"}page=${current_page + 1}`);
+        }.bind(this)
+      );
+      wrap.find("strong[data-page]").each(
+        function (i, el) {
+          try {
+            const _s = _(el);
+            const p = parseInt(_s.attr("data-page"), 10);
+            if (!Number.isFinite(p)) return;
+            const label = _s.text().trim();
+            if (/^\d+$/.test(label)) {
+              pages.push({
+                page: p,
+                url: this._abs(`${basePath}${basePath.includes("?") ? "&" : "?"}page=${p}`),
+              });
+              if (_s.hasClass("active")) current_page = p;
+            } else if (/^next/i.test(label) || _s.hasClass("ctrl-right")) {
+              next_page = this._abs(`${basePath}${basePath.includes("?") ? "&" : "?"}page=${current_page + 1}`);
+            }
+          } catch (err) {
+            this.log("_pager.strong.error", err?.message || err);
           }
-        } catch (err) {
-          this.log("_pager.strong.error", err?.message || err);
-        }
-      });
+        }.bind(this)
+      );
       if (current_page === 1) {
         const active = wrap.find("strong.active, li.active a").first();
         const p = parseInt(active.attr("data-page") || active.text(), 10);
         if (Number.isFinite(p)) current_page = p;
       }
-      const total_pages = pages.length ? Math.max(...pages.map((p) => p.page)) : current_page;
+      const total_pages = pages.length
+        ? Math.max(
+            ...pages.map(function (p) {
+              return p.page;
+            })
+          )
+        : current_page;
       return {
         current_page: current_page,
         total_pages: total_pages,
@@ -347,36 +359,44 @@ class HdqwallsScraper {
         const parsed = this._json(catsRaw);
         if (Array.isArray(parsed)) {
           categories = parsed
-            .map((c) => ({
-              name: c?.cat || "",
-              slug: c?.url || "",
-              url: this._abs(`/category/${c?.url}-wallpapers`),
-              count: this._num(c?.count),
-            }))
-            .filter((c) => c.slug);
+            .map(
+              function (c) {
+                return {
+                  name: c?.cat || "",
+                  slug: c?.url || "",
+                  url: this._abs(`/category/${c?.url}-wallpapers`),
+                  count: this._num(c?.count),
+                };
+              }.bind(this)
+            )
+            .filter(function (c) {
+              return c.slug;
+            });
         }
       }
       if (!categories.length) {
-        _("div.cat-sidebar-panel a.list-group-item.cat_list").each((i, el) => {
-          try {
-            const _a = _(el);
-            const href = _a.attr("href") || "";
-            const name = _a
-              .text()
-              .replace(/^\s*\d+\s*/, "")
-              .trim();
-            const count = this._num(_a.find("span.badge").text());
-            const m = href.match(/\/category\/([^/]+)-wallpapers/);
-            categories.push({
-              name: name,
-              slug: m ? m[1] : "",
-              url: this._abs(href),
-              count: count,
-            });
-          } catch (err) {
-            this.log("_sidebar.cat.error", err?.message || err);
-          }
-        });
+        _("div.cat-sidebar-panel a.list-group-item.cat_list").each(
+          function (i, el) {
+            try {
+              const _a = _(el);
+              const href = _a.attr("href") || "";
+              const name = _a
+                .text()
+                .replace(/^\s*\d+\s*/, "")
+                .trim();
+              const count = this._num(_a.find("span.badge").text());
+              const m = href.match(/\/category\/([^/]+)-wallpapers/);
+              categories.push({
+                name: name,
+                slug: m ? m[1] : "",
+                url: this._abs(href),
+                count: count,
+              });
+            } catch (err) {
+              this.log("_sidebar.cat.error", err?.message || err);
+            }
+          }.bind(this)
+        );
       }
       const resRaw = this._jsConst(html, "resolutionsData");
       let resolutions = [];
@@ -385,18 +405,20 @@ class HdqwallsScraper {
         if (Array.isArray(parsed)) {
           const seen = new Set();
           resolutions = parsed
-            .map((r) => {
-              const res = r?.resolution || "";
-              if (!res || seen.has(res)) return null;
-              seen.add(res);
-              return {
-                resolution: res,
-                width: this._num(r?.width),
-                height: this._num(r?.height),
-                group: r?.category || "",
-                url: this._abs(`/${res}-resolution-wallpapers`),
-              };
-            })
+            .map(
+              function (r) {
+                const res = r?.resolution || "";
+                if (!res || seen.has(res)) return null;
+                seen.add(res);
+                return {
+                  resolution: res,
+                  width: this._num(r?.width),
+                  height: this._num(r?.height),
+                  group: r?.category || "",
+                  url: this._abs(`/${res}-resolution-wallpapers`),
+                };
+              }.bind(this)
+            )
             .filter(Boolean);
         }
       }
@@ -404,31 +426,35 @@ class HdqwallsScraper {
         let currentGroup = "";
         _("div.res-sidebar-panel .res-grid-wrap")
           .children()
-          .each((i, el) => {
-            try {
-              const _el = _(el);
-              if (_el.hasClass("res-group-label")) {
-                currentGroup = _el.text().trim();
-                return;
+          .each(
+            function (i, el) {
+              try {
+                const _el = _(el);
+                if (_el.hasClass("res-group-label")) {
+                  currentGroup = _el.text().trim();
+                  return;
+                }
+                if (_el.hasClass("res-grid")) {
+                  _el.find("a.res-pill").each(
+                    function (j, a) {
+                      const _a = _(a);
+                      const res = _a.text().trim();
+                      const m = res.match(/^(\d+)\s*x\s*(\d+)$/i);
+                      resolutions.push({
+                        resolution: res,
+                        width: m ? parseInt(m[1], 10) : null,
+                        height: m ? parseInt(m[2], 10) : null,
+                        group: currentGroup,
+                        url: this._abs(_a.attr("href") || ""),
+                      });
+                    }.bind(this)
+                  );
+                }
+              } catch (err) {
+                this.log("_sidebar.res.error", err?.message || err);
               }
-              if (_el.hasClass("res-grid")) {
-                _el.find("a.res-pill").each((j, a) => {
-                  const _a = _(a);
-                  const res = _a.text().trim();
-                  const m = res.match(/^(\d+)\s*x\s*(\d+)$/i);
-                  resolutions.push({
-                    resolution: res,
-                    width: m ? parseInt(m[1], 10) : null,
-                    height: m ? parseInt(m[2], 10) : null,
-                    group: currentGroup,
-                    url: this._abs(_a.attr("href") || ""),
-                  });
-                });
-              }
-            } catch (err) {
-              this.log("_sidebar.res.error", err?.message || err);
-            }
-          });
+            }.bind(this)
+          );
       }
       return {
         categories: categories,
@@ -755,15 +781,19 @@ class HdqwallsScraper {
         _("h1").first().text().replace(/\s+/g, " ").trim() || this._meta(_, 'meta[property="og:title"]') || "untitled";
       const breadcrumbs = _("ol.breadcrumb li")
         .get()
-        .map((el) => {
-          const _li = _(el);
-          const a = _li.find("a").first();
-          return {
-            name: _li.text().replace(/\s+/g, " ").trim(),
-            url: this._abs(a.attr("href") || ""),
-          };
-        })
-        .filter((b) => b.name);
+        .map(
+          function (el) {
+            const _li = _(el);
+            const a = _li.find("a").first();
+            return {
+              name: _li.text().replace(/\s+/g, " ").trim(),
+              url: this._abs(a.attr("href") || ""),
+            };
+          }.bind(this)
+        )
+        .filter(function (b) {
+          return b.name;
+        });
       const mainImg = _("img.d_img_holder, img.m_img_holder").first();
       const preview = this._img(mainImg.attr("src") || "");
       const mainLinkA = mainImg.closest("a");
@@ -797,28 +827,32 @@ class HdqwallsScraper {
       } catch {}
       const downloads = this._num(
         _("span.label-default")
-          .filter((i, el) => /fa-download/.test(_(el).html() || ""))
+          .filter(function (i, el) {
+            return /fa-download/.test(_(el).html() || "");
+          })
           .text()
       );
       const tags = [];
       try {
-        _('div.wallpaper_detail a[href$="-wallpapers"]').each((i, el) => {
-          const _a = _(el);
-          const href = _a.attr("href") || "";
-          const name =
-            _a.find("span.btn-link").text().replace(/,$/, "").trim() ||
-            _a
-              .attr("title")
-              ?.replace(/\s*4k Wallpapers And Images$/i, "")
-              .trim() ||
-            "";
-          const m = href.match(/\/([^/]+?)-wallpapers\/?$/i);
-          tags.push({
-            name: name || (m ? m[1] : ""),
-            slug: m ? m[1] : "",
-            url: this._abs(href),
-          });
-        });
+        _('div.wallpaper_detail a[href$="-wallpapers"]').each(
+          function (i, el) {
+            const _a = _(el);
+            const href = _a.attr("href") || "";
+            const name =
+              _a.find("span.btn-link").text().replace(/,$/, "").trim() ||
+              _a
+                .attr("title")
+                ?.replace(/\s*4k Wallpapers And Images$/i, "")
+                .trim() ||
+              "";
+            const m = href.match(/\/([^/]+?)-wallpapers\/?$/i);
+            tags.push({
+              name: name || (m ? m[1] : ""),
+              slug: m ? m[1] : "",
+              url: this._abs(href),
+            });
+          }.bind(this)
+        );
         const seen = new Set();
         for (let i = tags.length - 1; i >= 0; i--) {
           const k = tags[i].slug;
@@ -832,51 +866,57 @@ class HdqwallsScraper {
       const sidebar_tags = [];
       try {
         _("div.panel.panel-default")
-          .filter((i, el) => /Tags?/i.test(_(el).find(".panel-heading").first().text()))
+          .filter(function (i, el) {
+            return /Tags?/i.test(_(el).find(".panel-heading").first().text());
+          })
           .first()
           .find("a.list-group-item.cat_list")
-          .each((i, el) => {
-            const _a = _(el);
-            const href = _a.attr("href") || "";
-            const m = href.match(/\/([^/]+?)-wallpapers\/?$/i);
-            sidebar_tags.push({
-              name: _a
-                .text()
-                .replace(/^\s*\d+\s*/, "")
-                .trim(),
-              slug: m ? m[1] : "",
-              url: this._abs(href),
-            });
-          });
+          .each(
+            function (i, el) {
+              const _a = _(el);
+              const href = _a.attr("href") || "";
+              const m = href.match(/\/([^/]+?)-wallpapers\/?$/i);
+              sidebar_tags.push({
+                name: _a
+                  .text()
+                  .replace(/^\s*\d+\s*/, "")
+                  .trim(),
+                slug: m ? m[1] : "",
+                url: this._abs(href),
+              });
+            }.bind(this)
+          );
       } catch {}
       const resolution_links = [];
       try {
         let currentGroup = "";
         _("div#collapse_resolutions_side")
           .children()
-          .each((i, el) => {
-            const _el = _(el);
-            if (_el.hasClass("collapse_panel_resolutions")) {
-              currentGroup = _el.text().trim();
-              return;
-            }
-            if (_el.is("a.resolution_links")) {
-              const href = _el.attr("href") || "";
-              const label = _el.find("button").text().trim() || _el.text().trim();
-              const m = label.match(/^(\d+)\s*x\s*(\d+)$/i);
-              const slugM = href.match(/\/wallpaper\/[^/]+\/([^/?#]+)/i);
-              const baseSlug = slugM ? slugM[1] : "";
-              const dlUrl = data_filename && baseSlug ? this._img(`/download/${data_filename}-${label}.jpg`) : "";
-              resolution_links.push({
-                resolution: label,
-                width: m ? parseInt(m[1], 10) : null,
-                height: m ? parseInt(m[2], 10) : null,
-                group: currentGroup,
-                redirect_url: this._abs(href),
-                download_url: dlUrl,
-              });
-            }
-          });
+          .each(
+            function (i, el) {
+              const _el = _(el);
+              if (_el.hasClass("collapse_panel_resolutions")) {
+                currentGroup = _el.text().trim();
+                return;
+              }
+              if (_el.is("a.resolution_links")) {
+                const href = _el.attr("href") || "";
+                const label = _el.find("button").text().trim() || _el.text().trim();
+                const m = label.match(/^(\d+)\s*x\s*(\d+)$/i);
+                const slugM = href.match(/\/wallpaper\/[^/]+\/([^/?#]+)/i);
+                const baseSlug = slugM ? slugM[1] : "";
+                const dlUrl = data_filename && baseSlug ? this._img(`/download/${data_filename}-${label}.jpg`) : "";
+                resolution_links.push({
+                  resolution: label,
+                  width: m ? parseInt(m[1], 10) : null,
+                  height: m ? parseInt(m[2], 10) : null,
+                  group: currentGroup,
+                  redirect_url: this._abs(href),
+                  download_url: dlUrl,
+                });
+              }
+            }.bind(this)
+          );
       } catch (rErr) {
         this.log("detail.resolution_links.error", rErr?.message || rErr);
       }
@@ -886,30 +926,34 @@ class HdqwallsScraper {
       }
       const related = [];
       try {
-        _("div.related_main_container").each((i, el) => {
-          const _el = _(el);
-          const a = _el.find('a[href*="-wallpaper"]').first();
-          const img = _el.find("img.lazy-image, img").first();
-          const caption = _el.find(".related_thumbd_c").text().trim();
-          const keywords_raw = _el.find(".thumb_tags").text().trim();
-          const title_attr = img.attr("data-title") || "";
-          const m = title_attr.match(/^(.+?)\s*\((\d+x\d+)\)\s*$/);
-          related.push({
-            slug: this._slugBase(a.attr("href") || ""),
-            slug_full: this._slug(a.attr("href") || ""),
-            title: (caption || (m ? m[1] : "")).trim() || "untitled",
-            url: this._abs(a.attr("href") || ""),
-            thumbnail: this._img(img.attr("data-src") || img.attr("src") || ""),
-            preview_resolution: m ? m[2] : "",
-            keywords: keywords_raw
-              ? keywords_raw
-                  .replace(/\s*resolution wallpapers?$/i, "")
-                  .split(",")
-                  .map((s) => s.trim())
-                  .filter(Boolean)
-              : [],
-          });
-        });
+        _("div.related_main_container").each(
+          function (i, el) {
+            const _el = _(el);
+            const a = _el.find('a[href*="-wallpaper"]').first();
+            const img = _el.find("img.lazy-image, img").first();
+            const caption = _el.find(".related_thumbd_c").text().trim();
+            const keywords_raw = _el.find(".thumb_tags").text().trim();
+            const title_attr = img.attr("data-title") || "";
+            const m = title_attr.match(/^(.+?)\s*\((\d+x\d+)\)\s*$/);
+            related.push({
+              slug: this._slugBase(a.attr("href") || ""),
+              slug_full: this._slug(a.attr("href") || ""),
+              title: (caption || (m ? m[1] : "")).trim() || "untitled",
+              url: this._abs(a.attr("href") || ""),
+              thumbnail: this._img(img.attr("data-src") || img.attr("src") || ""),
+              preview_resolution: m ? m[2] : "",
+              keywords: keywords_raw
+                ? keywords_raw
+                    .replace(/\s*resolution wallpapers?$/i, "")
+                    .split(",")
+                    .map(function (s) {
+                      return s.trim();
+                    })
+                    .filter(Boolean)
+                : [],
+            });
+          }.bind(this)
+        );
       } catch (relErr) {
         this.log("detail.related.error", relErr?.message || relErr);
       }
@@ -1094,10 +1138,10 @@ export default {
           valid_actions: validActions,
         });
       }
-      const pageNum = (v, def = 1) => {
+      function pageNum(v, def = 1) {
         const n = parseInt(v, 10);
         return Number.isFinite(n) && n > 0 ? n : def;
-      };
+      }
       const api = new HdqwallsScraper();
       let response;
       switch (action) {

@@ -32,7 +32,9 @@ class PageOn {
   genPass() {
     const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$";
     return Array.from(crypto.randomBytes(12))
-      .map((b) => chars[b % chars.length])
+      .map(function (b) {
+        return chars[b % chars.length];
+      })
       .join("");
   }
   getHeaders(token = null, sess = null, ts = null) {
@@ -86,7 +88,9 @@ class PageOn {
           this.log("OTP found:", otp);
           return otp;
         }
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       }
       return null;
     } catch (e) {
@@ -227,7 +231,7 @@ class PageOn {
       return [];
     }
   }
-  async processMessages(token, messages) {
+  async procMessages(token, messages) {
     try {
       const processed = [];
       for (const msg of messages) {
@@ -276,10 +280,12 @@ class PageOn {
             "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36",
         },
       });
-      const models = (data?.data || []).map((m) => ({
-        id: m.id,
-        name: m.name,
-      }));
+      const models = (data?.data || []).map(function (m) {
+        return {
+          id: m.id,
+          name: m.name,
+        };
+      });
       return {
         result: models,
         state: state,
@@ -335,7 +341,7 @@ class PageOn {
       let parts = [];
       if (messages) {
         const msgList = Array.isArray(messages) ? messages : [messages];
-        parts = await this.processMessages(stateData.token, msgList);
+        parts = await this.procMessages(stateData.token, msgList);
       } else {
         if (media) {
           const uploaded = await this.uploadMedia(stateData.token, media);
@@ -374,7 +380,9 @@ class PageOn {
         const lines = chunk
           .toString()
           .split("\n")
-          .filter((l) => l.startsWith("data: "));
+          .filter(function (l) {
+            return l.startsWith("data: ");
+          });
         for (const line of lines) {
           const json = line.slice(6);
           if (json === "[DONE]") break;

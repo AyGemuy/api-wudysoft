@@ -67,7 +67,9 @@ class VideogenAPI {
       } catch (e) {
         console.error(`API Error: getMsgs attempt ${attempts + 1} failed:`, e.message);
       }
-      await new Promise((r) => setTimeout(r, delay));
+      await new Promise(function (r) {
+        return setTimeout(r, delay);
+      });
       attempts++;
     }
     throw new Error("No messages received after multiple attempts.");

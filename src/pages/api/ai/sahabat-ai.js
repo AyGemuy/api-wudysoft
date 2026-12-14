@@ -193,8 +193,8 @@ class SahabatAI {
       let chunks = [];
       let buf = "";
       let curEvent = "";
-      await new Promise((resolve, reject) => {
-        stream.on("data", (chunk) => {
+      await new Promise(function (resolve, reject) {
+        stream.on("data", function (chunk) {
           buf += chunk.toString();
           const lines = buf.split("\n");
           buf = lines.pop();
@@ -239,7 +239,7 @@ class SahabatAI {
             }
           }
         });
-        stream.on("end", () => {
+        stream.on("end", function () {
           process.stdout.write("\n");
           resolve();
         });

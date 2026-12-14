@@ -32,34 +32,40 @@ class ImgCreatorAI {
           "x-requested-with": "XMLHttpRequest",
         },
       });
-      this.http.interceptors.request.use((cfg) => {
-        try {
-          cfg.headers = cfg.headers || {};
-          const cookieStr = Object.entries(this.cookies)
-            .map(([k, v]) => `${k}=${v}`)
-            .join("; ");
-          if (cookieStr) cfg.headers["cookie"] = cookieStr;
-          if (this.csrfToken) cfg.headers["x-csrf-token"] = this.csrfToken;
-          return cfg;
-        } catch (err) {
-          this.log("ERROR", `Interceptor Request: ${err?.message || err}`);
-          return cfg;
-        }
-      });
-      this.http.interceptors.response.use((res) => {
-        try {
-          const setCookies = res.headers?.["set-cookie"] || [];
-          for (const item of setCookies) {
-            const [pair] = item.split(";");
-            const [k, v] = pair.split("=");
-            if (k && v) this.cookies[k.trim()] = v.trim();
+      this.http.interceptors.request.use(
+        function (cfg) {
+          try {
+            cfg.headers = cfg.headers || {};
+            const cookieStr = Object.entries(this.cookies)
+              .map(function ([k, v]) {
+                return `${k}=${v}`;
+              })
+              .join("; ");
+            if (cookieStr) cfg.headers["cookie"] = cookieStr;
+            if (this.csrfToken) cfg.headers["x-csrf-token"] = this.csrfToken;
+            return cfg;
+          } catch (err) {
+            this.log("ERROR", `Interceptor Request: ${err?.message || err}`);
+            return cfg;
           }
-          return res;
-        } catch (err) {
-          this.log("ERROR", `Interceptor Response: ${err?.message || err}`);
-          return res;
-        }
-      });
+        }.bind(this)
+      );
+      this.http.interceptors.response.use(
+        function (res) {
+          try {
+            const setCookies = res.headers?.["set-cookie"] || [];
+            for (const item of setCookies) {
+              const [pair] = item.split(";");
+              const [k, v] = pair.split("=");
+              if (k && v) this.cookies[k.trim()] = v.trim();
+            }
+            return res;
+          } catch (err) {
+            this.log("ERROR", `Interceptor Response: ${err?.message || err}`);
+            return res;
+          }
+        }.bind(this)
+      );
     } catch (err) {
       this.log("ERROR", `Constructor Error: ${err?.message || err}`);
     }
@@ -155,7 +161,9 @@ class ImgCreatorAI {
     try {
       this.log("INFO", `Polling status task: ${taskId}`);
       for (let i = 1; i <= maxAttempt; i++) {
-        await new Promise((resolve) => setTimeout(resolve, delay));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, delay);
+        });
         try {
           const { data } = await this.http.get(`/query/${taskId}`);
           this.log("DEBUG", `Polling #${i}/${maxAttempt} -> Status: ${data?.status || "unknown"}`);

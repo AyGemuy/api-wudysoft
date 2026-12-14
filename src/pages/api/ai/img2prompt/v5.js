@@ -11,7 +11,7 @@ class AIDescribe {
       ...SpoofHead(),
     };
   }
-  async uploadImageFromUrl(imageUrl) {
+  async uplImgFromUrl(imageUrl) {
     try {
       console.log(`📤 Mengunggah gambar dari URL: ${imageUrl}`);
       const response = await axios.get(imageUrl, {
@@ -29,7 +29,7 @@ class AIDescribe {
   async describeImage({ imageUrl, prompt = "Gambar apa itu?" }) {
     try {
       console.log(`🖼️ Memproses deskripsi gambar dari URL: ${imageUrl} dengan prompt: "${prompt}"`);
-      const imageBase64 = await this.uploadImageFromUrl(imageUrl);
+      const imageBase64 = await this.uplImgFromUrl(imageUrl);
       const requestData = {
         0: {
           json: {

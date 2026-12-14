@@ -47,7 +47,7 @@ class MukeAI {
   setup() {
     try {
       this.client.interceptors.request.use(
-        (conf) => {
+        function (conf) {
           try {
             console.log(`[Request] Mengirim permintaan ke: ${conf.url}`);
             if (this.token) {
@@ -58,14 +58,14 @@ class MukeAI {
           } catch (err) {
             return conf;
           }
-        },
-        (err) => {
+        }.bind(this),
+        function (err) {
           console.log("[Request Error]", err?.message || err);
           return Promise.reject(err);
         }
       );
       this.client.interceptors.response.use(
-        (res) => {
+        function (res) {
           try {
             console.log(`[Response] Status ${res.status} dari ${res.config.url}`);
             return res;
@@ -73,7 +73,7 @@ class MukeAI {
             return res;
           }
         },
-        (err) => {
+        function (err) {
           console.log("[Response Error]", err?.response?.data || err?.message || err);
           return Promise.reject(err);
         }
@@ -159,7 +159,11 @@ class MukeAI {
   async poll(jobId, interval, maxAttempts) {
     try {
       let attempts = 0;
-      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      function wait(ms) {
+        return new Promise(function (resolve) {
+          return setTimeout(resolve, ms);
+        });
+      }
       while (attempts < maxAttempts) {
         try {
           attempts++;

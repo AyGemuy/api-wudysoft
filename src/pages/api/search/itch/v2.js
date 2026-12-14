@@ -7,28 +7,32 @@ class Itch {
       const html = await response.text();
       const $ = cheerio.load(html);
       return $(".game_cell")
-        .map((index, el) => ({
-          title: $(el).find(".game_title a").text().trim() || "No title",
-          link: $(el).find(".game_title a").attr("href") || "No link",
-          author: $(el).find(".game_author a").text().trim() || "No author",
-          genre: $(el).find(".game_genre").text().trim() || "No genre",
-          rating:
-            +$(el)
-              .find(".game_rating .star_fill")
-              .attr("style")
-              ?.match(/width: (\d+(?:\.\d+)?)%/)[1] / 20 || 0,
-          platform:
-            $(el)
-              .find(".game_platform .icon")
-              .map((i, el) => $(el).attr("title").replace("Download for ", ""))
-              .get()
-              .join(", ") || "No platform",
-          description: $(el).find(".game_text").text().trim() || "No description",
-          image:
-            $(el).find(".game_thumb img").attr("data-lazy_src") ||
-            $(el).find(".game_thumb img").attr("src") ||
-            "No image",
-        }))
+        .map(function (index, el) {
+          return {
+            title: $(el).find(".game_title a").text().trim() || "No title",
+            link: $(el).find(".game_title a").attr("href") || "No link",
+            author: $(el).find(".game_author a").text().trim() || "No author",
+            genre: $(el).find(".game_genre").text().trim() || "No genre",
+            rating:
+              +$(el)
+                .find(".game_rating .star_fill")
+                .attr("style")
+                ?.match(/width: (\d+(?:\.\d+)?)%/)[1] / 20 || 0,
+            platform:
+              $(el)
+                .find(".game_platform .icon")
+                .map(function (i, el) {
+                  return $(el).attr("title").replace("Download for ", "");
+                })
+                .get()
+                .join(", ") || "No platform",
+            description: $(el).find(".game_text").text().trim() || "No description",
+            image:
+              $(el).find(".game_thumb img").attr("data-lazy_src") ||
+              $(el).find(".game_thumb img").attr("src") ||
+              "No image",
+          };
+        })
         .get();
     } catch (error) {
       return {
@@ -43,18 +47,22 @@ class Itch {
       const $ = cheerio.load(html);
       const csrfToken = $('meta[name="csrf_token"]').attr("value") || "No csrf token";
       const downloads = $(".upload_list_widget .upload")
-        .map((i, el) => ({
-          id: $(el).find(".download_btn").attr("data-upload_id") || "No id",
-          title: $(el).find(".upload_name strong").text().trim() || "No title",
-          link: $(el).find(".download_btn").attr("href") || "No link",
-          size: $(el).find(".file_size span").text().trim() || "No size",
-          platform:
-            $(el)
-              .find(".download_platforms .icon")
-              .map((i, el) => $(el).attr("title").replace("Download for ", ""))
-              .get()
-              .join(", ") || "No platform",
-        }))
+        .map(function (i, el) {
+          return {
+            id: $(el).find(".download_btn").attr("data-upload_id") || "No id",
+            title: $(el).find(".upload_name strong").text().trim() || "No title",
+            link: $(el).find(".download_btn").attr("href") || "No link",
+            size: $(el).find(".file_size span").text().trim() || "No size",
+            platform:
+              $(el)
+                .find(".download_platforms .icon")
+                .map(function (i, el) {
+                  return $(el).attr("title").replace("Download for ", "");
+                })
+                .get()
+                .join(", ") || "No platform",
+          };
+        })
         .get();
       const downloadResults = [];
       for (const download of downloads) {
@@ -85,7 +93,9 @@ class Itch {
         author: $(".game_info_panel_widget .upload_name a").text().trim() || "No author",
         platforms:
           $(".game_info_panel_widget .download_platforms .icon")
-            .map((i, el) => $(el).attr("title").replace("Download for ", ""))
+            .map(function (i, el) {
+              return $(el).attr("title").replace("Download for ", "");
+            })
             .get()
             .join(", ") || "No platform",
         rating:
@@ -94,7 +104,9 @@ class Itch {
             ?.match(/width: (\d+(?:\.\d+)?)%/)[1] / 20 || 0,
         tags:
           $(".game_info_panel_widget .tag")
-            .map((i, el) => $(el).text().trim())
+            .map(function (i, el) {
+              return $(el).text().trim();
+            })
             .get()
             .join(", ") || "No tags",
         description: $(".formatted_description").text().trim() || "No description",

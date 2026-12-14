@@ -2,7 +2,7 @@ import axios from "axios";
 import * as cheerio from "cheerio";
 import qs from "qs";
 const youtube = {
-  getData: async (url) => {
+  async getData(url) {
     const config = {
       method: "GET",
       url: `https://qdownloader.cc/button/?url=${encodeURIComponent(url)}`,
@@ -29,7 +29,7 @@ const youtube = {
       throw error;
     }
   },
-  audioJob: async (url) => {
+  async audioJob(url) {
     const html = await youtube.getData(url);
     const $ = cheerio.load(html);
     const tokenId = $("button#dlbutton").data("token_id");
@@ -75,7 +75,7 @@ const youtube = {
       throw error;
     }
   },
-  getAudio: async (jobid) => {
+  async getAudio(jobid) {
     const time = Date.now();
     const config = {
       method: "GET",
@@ -101,7 +101,7 @@ const youtube = {
       throw error;
     }
   },
-  download: async (url) => {
+  async download(url) {
     try {
       const data = await youtube.audioJob(url);
       return data;

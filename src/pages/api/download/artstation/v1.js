@@ -14,7 +14,9 @@ class ArtStation {
           "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
       },
     });
-    this.slug = (url) => url?.match(/artwork\/([a-zA-Z0-9]+)/)?.[1] || url;
+    this.slug = function (url) {
+      return url?.match(/artwork\/([a-zA-Z0-9]+)/)?.[1] || url;
+    };
   }
   async download({ url, ...rest }) {
     const slug = this.slug(url);

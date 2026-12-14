@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import CryptoJS from "crypto-js";
 import SpoofHead from "@/lib/spoof-head";
 class ImageDescriber {
@@ -40,7 +40,7 @@ class ImageDescriber {
     let s = "".concat(encodeURIComponent(t), "_").concat(l).concat(this._md5(a.toString()), "ooui");
     return this._md5(s);
   }
-  _generateDeviceId() {
+  _genDevId() {
     return Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
   }
   async describe({
@@ -48,7 +48,7 @@ class ImageDescriber {
     prompt = "describe this",
     history = [],
     lang = "en",
-    deviceId = this._generateDeviceId(),
+    deviceId = this._genDevId(),
     C = null,
   }) {
     try {
@@ -66,24 +66,26 @@ class ImageDescriber {
         formData.append("file", imageBlob, fileName);
       }
       formData.append("prompt", prompt);
-      const formattedHistory = history.flatMap((entry) => [
-        {
-          role: "user",
-          parts: [
-            {
-              text: entry.ask,
-            },
-          ],
-        },
-        {
-          role: "model",
-          parts: [
-            {
-              text: entry.answer,
-            },
-          ],
-        },
-      ]);
+      const formattedHistory = history.flatMap(function (entry) {
+        return [
+          {
+            role: "user",
+            parts: [
+              {
+                text: entry.ask,
+              },
+            ],
+          },
+          {
+            role: "model",
+            parts: [
+              {
+                text: entry.answer,
+              },
+            ],
+          },
+        ];
+      });
       formData.set("history", JSON.stringify(formattedHistory));
       console.log("Formatted History:", formattedHistory);
       formData.set("lang", lang);
@@ -152,7 +154,7 @@ class ImageDescriber {
       }
       let fullDescription = "";
       let inputInfo = {};
-      parsedResults.forEach((item) => {
+      parsedResults.forEach(function (item) {
         if (item.description) {
           fullDescription += item.description;
         }

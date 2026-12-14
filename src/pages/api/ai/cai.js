@@ -124,10 +124,10 @@ class CharacterInteraction {
   getSearchResults() {
     return this.searchResults;
   }
-  getChatResponse() {
+  getChatResp() {
     return this.chatResponse;
   }
-  getImageResponse() {
+  getImgResp() {
     return this.imageResponse;
   }
 }

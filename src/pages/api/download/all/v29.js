@@ -13,7 +13,9 @@ class Seekin {
       ? ""
       : Object.keys(n)
           .sort()
-          .map((a) => `${a}=${n[a]}`)
+          .map(function (a) {
+            return `${a}=${n[a]}`;
+          })
           .join("&");
   }
   gs(l, t, d) {

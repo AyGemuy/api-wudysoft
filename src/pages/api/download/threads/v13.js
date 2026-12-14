@@ -34,7 +34,7 @@ class Downloader {
         "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
     };
   }
-  async initializeSession() {
+  async initSess() {
     try {
       console.log("🔍 Menginisialisasi sesi dan mengambil cookie...");
       await this.client.get(this.baseUrl, {
@@ -50,7 +50,7 @@ class Downloader {
       return false;
     }
   }
-  _parseHtmlResponse(html) {
+  _prsHtmlResp(html) {
     try {
       const $ = cheerio.load(html);
       const container = $(".group.relative");
@@ -103,7 +103,7 @@ class Downloader {
     }
   }
   async download({ url: threadsUrl }) {
-    await this.initializeSession();
+    await this.initSess();
     const params = new URLSearchParams();
     params.append("id", threadsUrl);
     params.append("locale", "en");
@@ -116,7 +116,7 @@ class Downloader {
         throw new Error("Respons dari server kosong.");
       }
       console.log("✅ Respons HTML diterima, memulai parsing...");
-      return this._parseHtmlResponse(response.data);
+      return this._prsHtmlResp(response.data);
     } catch (error) {
       console.error("💥 Terjadi kesalahan pada proses download:", error.message);
       if (error.response) {

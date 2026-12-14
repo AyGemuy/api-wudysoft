@@ -110,7 +110,9 @@ class NanoBanana {
   }
   async wait(ms) {
     console.log(`[WAIT] ${ms}ms`);
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
   async generate({ prompt = "Add hr", image, aspectRatio = "1x1", imageCount = 4, ...rest }) {
     try {

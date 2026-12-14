@@ -25,7 +25,9 @@ class WiseTalker {
       });
       const cookies = response.headers["set-cookie"];
       if (!cookies) throw new Error("Header Set-Cookie tidak ditemukan.");
-      const csrfCookie = cookies.find((c) => c.startsWith("__Host-authjs.csrf-token"));
+      const csrfCookie = cookies.find(function (c) {
+        return c.startsWith("__Host-authjs.csrf-token");
+      });
       if (!csrfCookie) throw new Error("Cookie CSRF Auth.js tidak ditemukan.");
       this.cookie = csrfCookie.split(";")[0];
       console.log("Proses: Inisialisasi berhasil. Cookie sesi telah disimpan.");

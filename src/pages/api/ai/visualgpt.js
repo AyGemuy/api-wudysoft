@@ -9,10 +9,11 @@ class VisualGPT {
     console.log("🔧 VisualGPT ready, anon id:", this.anonId);
   }
   genAnonId() {
-    const hex = () =>
-      Math.floor((1 + Math.random()) * 65536)
+    function hex() {
+      return Math.floor((1 + Math.random()) * 65536)
         .toString(16)
         .substring(1);
+    }
     return `${hex()}${hex()}-${hex()}-${hex()}-${hex()}-${hex()}${hex()}${hex()}`;
   }
   getCookie() {
@@ -154,10 +155,14 @@ class VisualGPT {
           throw new Error("Generation failed on the server.");
         }
         console.log("⏳ Status:", s);
-        await new Promise((r) => setTimeout(r, ms));
+        await new Promise(function (r) {
+          return setTimeout(r, ms);
+        });
       } catch (e) {
         console.warn("⚠️ Poll error:", e.message);
-        await new Promise((r) => setTimeout(r, ms));
+        await new Promise(function (r) {
+          return setTimeout(r, ms);
+        });
       }
     }
     throw new Error("Timeout while polling for task result.");

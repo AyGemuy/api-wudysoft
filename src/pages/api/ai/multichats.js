@@ -431,12 +431,12 @@ class MultiChatsClient {
         },
       });
       this.client.interceptors.response.use(
-        (res) => {
+        function (res) {
           const activeState = res.config?.state;
           const sc = res.headers?.["set-cookie"] || res.headers?.["Set-Cookie"];
           if (sc && activeState) {
             activeState.cookies = activeState.cookies || {};
-            sc.forEach((cookie) => {
+            sc.forEach(function (cookie) {
               const [part] = cookie.split(";");
               const [key, value] = part.split("=");
               if (key && value) {
@@ -446,7 +446,9 @@ class MultiChatsClient {
           }
           return res;
         },
-        (err) => Promise.reject(err)
+        function (err) {
+          return Promise.reject(err);
+        }
       );
     } catch (e) {
       console.error("[LOG] Gagal menginisialisasi HTTP Client:", e.message);
@@ -457,7 +459,9 @@ class MultiChatsClient {
       const activeCookies = state?.cookies || {};
       return (
         Object.entries(activeCookies)
-          .map(([k, v]) => `${k}=${v}`)
+          .map(function ([k, v]) {
+            return `${k}=${v}`;
+          })
           .join("; ") || "cookie_consent=accepted"
       );
     } catch (e) {
@@ -499,7 +503,7 @@ class MultiChatsClient {
     }
   }
   _wsConn(state, onMsg) {
-    return new Promise((resolve, reject) => {
+    return new Promise(function (resolve, reject) {
       try {
         console.log("[LOG] Membuka koneksi WebSocket Convex...");
         const wsUrl = "wss://wary-cuttlefish-113.convex.cloud/api/1.42.3/sync";
@@ -513,7 +517,7 @@ class MultiChatsClient {
             "Cache-Control": "no-cache",
           },
         });
-        ws.on("open", () => {
+        ws.on("open", function () {
           try {
             console.log("[LOG] WebSocket Convex terhubung. Mengirim Connect dan subscription query...");
             ws.send(
@@ -555,13 +559,13 @@ class MultiChatsClient {
             reject(e);
           }
         });
-        ws.on("message", (data) => {
+        ws.on("message", function (data) {
           try {
             const parsed = JSON.parse(data.toString());
             onMsg(parsed);
           } catch (e) {}
         });
-        ws.on("error", (err) => {
+        ws.on("error", function (err) {
           console.error("[LOG] Gagal pada koneksi WebSocket:", err.message);
           reject(err);
         });
@@ -573,7 +577,9 @@ class MultiChatsClient {
   async chat({ state, prompt, model = "gpt-5.4-nano", messages = [], image = false, files = [], ...rest }) {
     console.log("[LOG] Memulai pemrosesan chat...");
     const activeState = this._ensure(state);
-    const foundModel = this.models.find((m) => m.id === model);
+    const foundModel = this.models.find(function (m) {
+      return m.id === model;
+    });
     const validModel = foundModel && foundModel.enabled ? model : "gpt-5.4-nano";
     console.log(`[LOG] Menggunakan model validasi: ${validModel}`);
     if (messages && messages.length > 0) {
@@ -621,7 +627,9 @@ class MultiChatsClient {
               referer: `https://www.multichats.ai/chat/${activeState.threadId}`,
             },
           });
-          await new Promise((resolve) => setTimeout(resolve, 800));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, 800);
+          });
         } catch (err) {
           console.error("[LOG] Gagal melakukan auto-push pesan histori:", err.message);
         }
@@ -669,18 +677,22 @@ class MultiChatsClient {
       }
     }
     try {
-      ws = await this._wsConn(activeState, (msg) => {
+      ws = await this._wsConn(activeState, function (msg) {
         chunks.push(msg);
         if (msg?.type === "Transition") {
-          const mod = msg?.modifications?.find((m) => m.type === "QueryUpdated" && m.queryId === 36);
+          const mod = msg?.modifications?.find(function (m) {
+            return m.type === "QueryUpdated" && m.queryId === 36;
+          });
           const page = mod?.value?.page || [];
-          const assistantMsg = page.find((p) => p.role === "assistant" && p.messageId === responseMsgId);
+          const assistantMsg = page.find(function (p) {
+            return p.role === "assistant" && p.messageId === responseMsgId;
+          });
           if (assistantMsg) {
             const assistantParts = assistantMsg?.parts || [];
             let textAcc = "";
             let reasoningAcc = "";
             let imagesAcc = "";
-            assistantParts.forEach((part) => {
+            assistantParts.forEach(function (part) {
               if (part?.type === "text") {
                 textAcc += part.text || "";
               } else if (part?.type === "reasoning") {
@@ -755,8 +767,8 @@ class MultiChatsClient {
           referer: `https://www.multichats.ai/chat/${activeState.threadId}`,
         },
       });
-      await new Promise((resolve) => {
-        const interval = setInterval(() => {
+      await new Promise(function (resolve) {
+        const interval = setInterval(function () {
           if (ws.readyState === WebSocket.CLOSED) {
             clearInterval(interval);
             resolve();

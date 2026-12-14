@@ -33,18 +33,25 @@ class CreatePorn {
   snk(o) {
     try {
       if (Array.isArray(o)) {
-        return o.map((i) => this.snk(i));
+        return o.map(
+          function (i) {
+            return this.snk(i);
+          }.bind(this)
+        );
       }
       if (o && typeof o === "object") {
-        return Object.keys(o).reduce((a, k) => {
-          try {
-            const nk = k.replace(/([A-Z])/g, "_$1").toLowerCase();
-            a[nk] = this.snk(o[k]);
-          } catch (e) {
-            console.error("[ERR] Key conversion error:", e?.message || e);
-          }
-          return a;
-        }, {});
+        return Object.keys(o).reduce(
+          function (a, k) {
+            try {
+              const nk = k.replace(/([A-Z])/g, "_$1").toLowerCase();
+              a[nk] = this.snk(o[k]);
+            } catch (e) {
+              console.error("[ERR] Key conversion error:", e?.message || e);
+            }
+            return a;
+          }.bind(this),
+          {}
+        );
       }
       return o;
     } catch (err) {
@@ -77,10 +84,14 @@ class CreatePorn {
   _pushData($) {
     try {
       return $("script")
-        .map((_, el) => $(el).html() || "")
+        .map(function (_, el) {
+          return $(el).html() || "";
+        })
         .get()
-        .filter((text) => text.includes("self.__next_f.push"))
-        .flatMap((text) => {
+        .filter(function (text) {
+          return text.includes("self.__next_f.push");
+        })
+        .flatMap(function (text) {
           const items = [];
           const regex = /self\.__next_f\.push\(\s*(\[[\s\S]*?\])\s*\)/g;
           let match;
@@ -277,7 +288,7 @@ class CreatePorn {
       if (html) {
         const $ = cheerio.load(html);
         const metaTags = $("meta")
-          .map((_, el) => {
+          .map(function (_, el) {
             const attribs = $(el).attr() || {};
             return {
               ...attribs,

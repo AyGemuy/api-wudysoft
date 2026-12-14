@@ -5,49 +5,62 @@ const SAFE =
   "id,email,name,image,bio,role,provider,email_verified,ip_address,last_login_at,failed_attempts,lock_until,created_at,updated_at";
 const SECRET = `${SAFE},password,password_vault`;
 
-const doc = (r, provs) =>
-  r && {
-    _id: r.id,
-    email: r.email,
-    name: r.name ?? undefined,
-    image: r.image ?? undefined,
-    bio: r.bio ?? undefined,
-    role: r.role,
-    provider: r.provider,
-    providers: provs || [],
-    emailVerified: !!r.email_verified,
-    ipAddress: r.ip_address ?? undefined,
-    lastLoginAt: d.dt(r.last_login_at),
-    failedAttempts: r.failed_attempts,
-    lockUntil: d.dt(r.lock_until),
-    createdAt: d.dt(r.created_at),
-    updatedAt: d.dt(r.updated_at),
-    ...("password" in r ? { password: r.password ?? undefined, passwordVault: r.password_vault ?? undefined } : {}),
-  };
+function doc(r, provs) {
+  return (
+    r && {
+      _id: r.id,
+      email: r.email,
+      name: r.name ?? undefined,
+      image: r.image ?? undefined,
+      bio: r.bio ?? undefined,
+      role: r.role,
+      provider: r.provider,
+      providers: provs || [],
+      emailVerified: !!r.email_verified,
+      ipAddress: r.ip_address ?? undefined,
+      lastLoginAt: d.dt(r.last_login_at),
+      failedAttempts: r.failed_attempts,
+      lockUntil: d.dt(r.lock_until),
+      createdAt: d.dt(r.created_at),
+      updatedAt: d.dt(r.updated_at),
+      ...("password" in r ? { password: r.password ?? undefined, passwordVault: r.password_vault ?? undefined } : {}),
+    }
+  );
+}
 
-const provsOf = async (id) =>
-  (
-    await d.all("SELECT provider, provider_id, linked_at FROM user_providers WHERE user_id = ? ORDER BY rowid", [id])
-  ).map((p) => ({ provider: p.provider, providerId: p.provider_id, linkedAt: d.dt(p.linked_at) }));
+async function provsOf(id) {
+  return (
+    await d.all("SELECT provider, provider_id, linked_at FROM wd_user_providers WHERE user_id = ? ORDER BY rowid", [id])
+  ).map(function (p) {
+    return { provider: p.provider, providerId: p.provider_id, linkedAt: d.dt(p.linked_at) };
+  });
+}
 
-const load = async (sql, args, secret) => {
+async function load(sql, args, secret) {
   const r = await d.one(sql.replace("*", secret ? SECRET : SAFE), args);
   return r && doc(r, await provsOf(r.id));
-};
+}
 
 /** secret=true → ikut membawa password & passwordVault. */
-const byId = (id, secret = false) => (d.isId(id) ? load("SELECT * FROM users WHERE id = ?", [id], secret) : null);
-const byEmail = (email, secret = false) => load("SELECT * FROM users WHERE email = ?", [String(email)], secret);
-const byProv = async (provider, providerId) => {
-  const l = await d.one("SELECT user_id FROM user_providers WHERE provider = ? AND provider_id = ?", [
+function byId(id, secret = false) {
+  return d.isId(id) ? load("SELECT * FROM wd_users WHERE id = ?", [id], secret) : null;
+}
+function byEmail(email, secret = false) {
+  return load("SELECT * FROM wd_users WHERE email = ?", [String(email)], secret);
+}
+async function byProv(provider, providerId) {
+  const l = await d.one("SELECT user_id FROM wd_user_providers WHERE provider = ? AND provider_id = ?", [
     provider,
     String(providerId),
   ]);
   return l ? byId(l.user_id) : null;
-};
+}
 /** Hanya kolom avatar_data (data URL) untuk /api/avatar/[id]. */
-const avatar = async (id) =>
-  d.isId(id) ? ((await d.one("SELECT avatar_data FROM users WHERE id = ?", [id]))?.avatar_data ?? null) : null;
+async function avatar(id) {
+  return d.isId(id)
+    ? ((await d.one("SELECT avatar_data FROM wd_users WHERE id = ?", [id]))?.avatar_data ?? null)
+    : null;
+}
 
 /** Buat akun; email duplikat → Error ber-`code = 11000`. */
 async function add(u) {
@@ -57,7 +70,7 @@ async function add(u) {
   try {
     await d.tx([
       [
-        `INSERT INTO users (id,email,name,password,password_vault,image,role,provider,email_verified,ip_address,last_login_at,created_at,updated_at)
+        `INSERT INTO wd_users (id,email,name,password,password_vault,image,role,provider,email_verified,ip_address,last_login_at,created_at,updated_at)
         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
         [
           id,
@@ -75,10 +88,12 @@ async function add(u) {
           t,
         ],
       ],
-      ...provs.map((p) => [
-        "INSERT INTO user_providers (user_id,provider,provider_id,linked_at) VALUES (?,?,?,?)",
-        [id, p.provider, String(p.providerId), t],
-      ]),
+      ...provs.map(function (p) {
+        return [
+          "INSERT INTO wd_user_providers (user_id,provider,provider_id,linked_at) VALUES (?,?,?,?)",
+          [id, p.provider, String(p.providerId), t],
+        ];
+      }),
     ]);
   } catch (e) {
     if (/UNIQUE|constraint/i.test(String(e?.message))) {
@@ -117,10 +132,10 @@ async function upd(id, patch, addProv) {
   }
   sets.push("updated_at = ?");
   args.push(d.now());
-  const q = [[`UPDATE users SET ${sets.join(", ")} WHERE id = ?`, [...args, id]]];
+  const q = [[`UPDATE wd_users SET ${sets.join(", ")} WHERE id = ?`, [...args, id]]];
   if (addProv)
     q.push([
-      "INSERT OR IGNORE INTO user_providers (user_id,provider,provider_id,linked_at) VALUES (?,?,?,?)",
+      "INSERT OR IGNORE INTO wd_user_providers (user_id,provider,provider_id,linked_at) VALUES (?,?,?,?)",
       [id, addProv.provider, String(addProv.providerId), d.now()],
     ]);
   await d.tx(q);

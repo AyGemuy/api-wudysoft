@@ -15,12 +15,24 @@ class ShorticalApi {
         more_rec_v2: "/api/v2/series/more-recommended",
         top_recs: "/api/v1/series/top-recommendations",
         hero: "/api/v1/series/hero",
-        series_detail: (id) => `/api/v1/series/${id}`,
-        episodes: (id) => `/api/v1/series/${id}/episodes`,
-        episode_watch: (sid, ep) => `/api/v1/series/${sid}/episodes/${ep}/watch`,
-        episode_url: (sid, ep) => `/api/v1/series/${sid}/episodes/${ep}/url`,
-        reward_grant: (label) => `/api/v1/rewards/${label}/grant`,
-        reward_label: (label) => `/api/v1/rewards/${label}`,
+        series_detail(id) {
+          return `/api/v1/series/${id}`;
+        },
+        episodes(id) {
+          return `/api/v1/series/${id}/episodes`;
+        },
+        episode_watch(sid, ep) {
+          return `/api/v1/series/${sid}/episodes/${ep}/watch`;
+        },
+        episode_url(sid, ep) {
+          return `/api/v1/series/${sid}/episodes/${ep}/url`;
+        },
+        reward_grant(label) {
+          return `/api/v1/rewards/${label}/grant`;
+        },
+        reward_label(label) {
+          return `/api/v1/rewards/${label}`;
+        },
         unlock_episode: "/api/v1/rewards/unlock-episode",
         general_rewards: "/api/v1/rewards/general",
         check_in: "/api/v1/rewards/check-in",
@@ -30,7 +42,7 @@ class ShorticalApi {
     this.device_id = null;
   }
   _validate(params, required_keys = []) {
-    const missing = required_keys.filter((key) => {
+    const missing = required_keys.filter(function (key) {
       const val = params[key];
       return val === undefined || val === null || val === "";
     });

@@ -1,6 +1,8 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
-const fixUrl = (url) => (url.startsWith("//") ? url.replace(/^\/\//, "https://") : url);
+function fixUrl(url) {
+  return url.startsWith("//") ? url.replace(/^\/\//, "https://") : url;
+}
 class WebScraper {
   constructor() {}
   async search(query) {
@@ -9,11 +11,13 @@ class WebScraper {
       const { data: html } = await axios.get(searchUrl);
       const $ = cheerio.load(html);
       return $("article")
-        .map((i, el) => ({
-          title: $(el).find("a").attr("title") || "No Title",
-          link: $(el).find("a").attr("href") || "",
-          duration: $(el).find(".duration").text() || "00:00",
-        }))
+        .map(function (i, el) {
+          return {
+            title: $(el).find("a").attr("title") || "No Title",
+            link: $(el).find("a").attr("href") || "",
+            duration: $(el).find(".duration").text() || "00:00",
+          };
+        })
         .get();
     } catch (e) {
       console.error("Error while searching:", e);
@@ -36,7 +40,9 @@ class WebScraper {
         },
         iframe: fixUrl($("iframe[data-lazy-src]").attr("data-lazy-src") || ""),
         download: $('a[onclick*="go"]')
-          .map((_, el) => fixUrl($(el).attr("onclick")?.split("'")[1]))
+          .map(function (_, el) {
+            return fixUrl($(el).attr("onclick")?.split("'")[1]);
+          })
           .get(),
       };
     } catch (e) {

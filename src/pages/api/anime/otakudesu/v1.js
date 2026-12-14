@@ -31,7 +31,7 @@ class Otakudesu {
       });
       const $ = cheerio.load(data);
       const ongoing = $(".venz ul li")
-        .map((_, el) => {
+        .map(function (_, el) {
           const $el = $(el);
           const $a = $el.find("a");
           const $img = $el.find("img");
@@ -55,9 +55,11 @@ class Otakudesu {
           };
         })
         .get()
-        .filter((x) => x.title);
+        .filter(function (x) {
+          return x.title;
+        });
       const complete = $(".venser .detpost")
-        .map((_, el) => {
+        .map(function (_, el) {
           const $el = $(el);
           const $a = $el.find("h2 a");
           const $img = $el.find("img");
@@ -75,7 +77,9 @@ class Otakudesu {
           };
         })
         .get()
-        .filter((x) => x.title);
+        .filter(function (x) {
+          return x.title;
+        });
       console.log(`Ongoing: ${ongoing.length}, Complete: ${complete.length}`);
       return {
         success: true,
@@ -106,12 +110,12 @@ class Otakudesu {
       });
       const $ = cheerio.load(data);
       const alphabets = {};
-      $(".bariskelom").each((_, section) => {
+      $(".bariskelom").each(function (_, section) {
         const $sec = $(section);
         const letter = $sec.find(".barispenz a").text().trim();
         const animes = $sec
           .find("ul li")
-          .map((_, el) => {
+          .map(function (_, el) {
             const $a = $(el).find("a");
             const url = $a.attr("href") || "";
             return {
@@ -121,10 +125,14 @@ class Otakudesu {
             };
           })
           .get()
-          .filter((x) => x.title);
+          .filter(function (x) {
+            return x.title;
+          });
         if (letter) alphabets[letter] = animes;
       });
-      const totalAnimes = Object.values(alphabets).reduce((sum, arr) => sum + arr.length, 0);
+      const totalAnimes = Object.values(alphabets).reduce(function (sum, arr) {
+        return sum + arr.length;
+      }, 0);
       console.log(`Total anime: ${totalAnimes}`);
       return {
         success: true,
@@ -150,12 +158,12 @@ class Otakudesu {
       });
       const $ = cheerio.load(data);
       const days = {};
-      $(".kglist321").each((_, section) => {
+      $(".kglist321").each(function (_, section) {
         const $sec = $(section);
         const day = $sec.find("h2").text().trim();
         const animes = $sec
           .find("ul li")
-          .map((_, el) => {
+          .map(function (_, el) {
             const $a = $(el).find("a");
             const url = $a.attr("href") || "";
             return {
@@ -165,10 +173,14 @@ class Otakudesu {
             };
           })
           .get()
-          .filter((x) => x.title);
+          .filter(function (x) {
+            return x.title;
+          });
         if (day) days[day] = animes;
       });
-      const totalSchedules = Object.values(days).reduce((sum, arr) => sum + arr.length, 0);
+      const totalSchedules = Object.values(days).reduce(function (sum, arr) {
+        return sum + arr.length;
+      }, 0);
       console.log(`Scheduled days: ${Object.keys(days).length}, Total: ${totalSchedules}`);
       return {
         success: true,
@@ -195,7 +207,7 @@ class Otakudesu {
       });
       const $ = cheerio.load(data);
       const list = $(".venz ul li")
-        .map((_, el) => {
+        .map(function (_, el) {
           const $el = $(el);
           const $a = $el.find("a");
           const $img = $el.find("img");
@@ -219,7 +231,9 @@ class Otakudesu {
           };
         })
         .get()
-        .filter((x) => x.title);
+        .filter(function (x) {
+          return x.title;
+        });
       const hasNext = $(".pagination .next").length > 0;
       const hasPrev = $(".pagination .prev").length > 0;
       console.log(`Ongoing found: ${list.length}`);
@@ -252,7 +266,7 @@ class Otakudesu {
       });
       const $ = cheerio.load(data);
       const list = $(".venz ul li")
-        .map((_, el) => {
+        .map(function (_, el) {
           const $el = $(el);
           const $a = $el.find("a");
           const $img = $el.find("img");
@@ -276,7 +290,9 @@ class Otakudesu {
           };
         })
         .get()
-        .filter((x) => x.title);
+        .filter(function (x) {
+          return x.title;
+        });
       const hasNext = $(".pagination .next").length > 0;
       const hasPrev = $(".pagination .prev").length > 0;
       console.log(`Complete found: ${list.length}`);
@@ -308,7 +324,7 @@ class Otakudesu {
       });
       const $ = cheerio.load(data);
       const genres = $(".genres li a, .genre-list li a, ul li a")
-        .map((_, el) => {
+        .map(function (_, el) {
           const $a = $(el);
           const url = $a.attr("href") || "";
           if (!url.includes("/genre/")) return null;
@@ -319,7 +335,9 @@ class Otakudesu {
           };
         })
         .get()
-        .filter((x) => x?.name);
+        .filter(function (x) {
+          return x?.name;
+        });
       console.log(`Genres: ${genres.length}`);
       return {
         success: true,
@@ -346,7 +364,7 @@ class Otakudesu {
       const $ = cheerio.load(data);
       const genreName = $(".venser h1").text().trim().replace("Genre: ", "") || slug;
       const list = $(".venz ul li")
-        .map((_, el) => {
+        .map(function (_, el) {
           const $el = $(el);
           const $a = $el.find("a");
           const $img = $el.find("img");
@@ -369,7 +387,9 @@ class Otakudesu {
           };
         })
         .get()
-        .filter((x) => x.title);
+        .filter(function (x) {
+          return x.title;
+        });
       const hasNext = $(".pagination .next").length > 0;
       const hasPrev = $(".pagination .prev").length > 0;
       console.log(`Genre ${slug}: ${list.length}`);
@@ -406,7 +426,7 @@ class Otakudesu {
       });
       const $ = cheerio.load(data);
       const results = $(".chivsrc li")
-        .map((_, el) => {
+        .map(function (_, el) {
           const $el = $(el);
           const $a = $el.find("h2 a");
           const $img = $el.find("img");
@@ -423,7 +443,9 @@ class Otakudesu {
           };
         })
         .get()
-        .filter((x) => x.title);
+        .filter(function (x) {
+          return x.title;
+        });
       const hasNext = $(".pagination .next").length > 0;
       const hasPrev = $(".pagination .prev").length > 0;
       console.log(`Search results: ${results.length}`);
@@ -458,7 +480,7 @@ class Otakudesu {
       const $ = cheerio.load(data);
       const $img = $(".fotoanime img");
       const info = {};
-      $(".infozingle p").each((_, el) => {
+      $(".infozingle p").each(function (_, el) {
         const text = $(el).text().trim();
         if (text.includes(":")) {
           const [key, ...val] = text.split(":");
@@ -466,7 +488,7 @@ class Otakudesu {
         }
       });
       const episodes = $(".episodelist ul li")
-        .map((_, el) => {
+        .map(function (_, el) {
           const $a = $(el).find("a");
           const url = $a.attr("href") || "";
           return {
@@ -477,9 +499,11 @@ class Otakudesu {
           };
         })
         .get()
-        .filter((x) => x.title);
+        .filter(function (x) {
+          return x.title;
+        });
       const batch = $(".batchlink ul li")
-        .map((_, el) => {
+        .map(function (_, el) {
           const $a = $(el).find("a");
           const url = $a.attr("href") || "";
           return {
@@ -489,9 +513,11 @@ class Otakudesu {
           };
         })
         .get()
-        .filter((x) => x.title);
+        .filter(function (x) {
+          return x.title;
+        });
       const related = $(".venz ul li")
-        .map((_, el) => {
+        .map(function (_, el) {
           const $el = $(el);
           const $a = $el.find("a");
           const $img = $el.find("img");
@@ -505,7 +531,9 @@ class Otakudesu {
           };
         })
         .get()
-        .filter((x) => x.title);
+        .filter(function (x) {
+          return x.title;
+        });
       console.log(`Episodes: ${episodes.length}, Batch: ${batch.length}`);
       return {
         success: true,
@@ -542,11 +570,11 @@ class Otakudesu {
       });
       const $ = cheerio.load(data);
       const streams = $(".mirrorstream ul li")
-        .map((_, el) => {
+        .map(function (_, el) {
           const $el = $(el);
           const links = $el
             .find("a")
-            .map((_, a) => {
+            .map(function (_, a) {
               const $a = $(a);
               return {
                 server: $a.text().trim(),
@@ -554,7 +582,9 @@ class Otakudesu {
               };
             })
             .get()
-            .filter((x) => x.server);
+            .filter(function (x) {
+              return x.server;
+            });
           return {
             quality: $el.find("strong").text().trim(),
             links: links,
@@ -562,14 +592,16 @@ class Otakudesu {
           };
         })
         .get()
-        .filter((x) => x.quality);
+        .filter(function (x) {
+          return x.quality;
+        });
       const downloads = $(".download ul li")
-        .map((_, el) => {
+        .map(function (_, el) {
           const $el = $(el);
           const quality = $el.find("strong").text().trim();
           const links = $el
             .find("a")
-            .map((_, a) => {
+            .map(function (_, a) {
               const $a = $(a);
               return {
                 host: $a.text().trim(),
@@ -577,7 +609,9 @@ class Otakudesu {
               };
             })
             .get()
-            .filter((x) => x.host);
+            .filter(function (x) {
+              return x.host;
+            });
           return {
             quality: quality,
             size: $el.find("i").text().trim(),
@@ -587,7 +621,9 @@ class Otakudesu {
           };
         })
         .get()
-        .filter((x) => x.quality);
+        .filter(function (x) {
+          return x.quality;
+        });
       const $prev = $('.flir a:contains("Episode Sebelumnya"), .prevnext a:contains("Sebelumnya")');
       const $next = $('.flir a:contains("Episode Selanjutnya"), .prevnext a:contains("Selanjutnya")');
       const $anime = $('.flir a:contains("Lihat Semua Episode"), .flir a:contains("See All Episodes")');
@@ -643,7 +679,7 @@ class Otakudesu {
       const $ = cheerio.load(data);
       const $img = $(".fotoanime img, .cukder img");
       const info = {};
-      $(".infozin p, .infozingle p").each((_, el) => {
+      $(".infozin p, .infozingle p").each(function (_, el) {
         const text = $(el).text().trim();
         if (text.includes(":")) {
           const [key, ...val] = text.split(":");
@@ -651,12 +687,12 @@ class Otakudesu {
         }
       });
       const downloads = $(".download ul li, .batchlink ul li, .downloadbatch ul li")
-        .map((_, el) => {
+        .map(function (_, el) {
           const $el = $(el);
           const quality = $el.find("strong").text().trim();
           const links = $el
             .find("a")
-            .map((_, a) => {
+            .map(function (_, a) {
               const $a = $(a);
               return {
                 host: $a.text().trim(),
@@ -664,7 +700,9 @@ class Otakudesu {
               };
             })
             .get()
-            .filter((x) => x.host);
+            .filter(function (x) {
+              return x.host;
+            });
           return {
             quality: quality,
             size: $el.find("i").text().trim(),
@@ -674,7 +712,9 @@ class Otakudesu {
           };
         })
         .get()
-        .filter((x) => x.quality);
+        .filter(function (x) {
+          return x.quality;
+        });
       console.log(`Batch downloads: ${downloads.length}`);
       return {
         success: true,

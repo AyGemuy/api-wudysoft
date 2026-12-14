@@ -1,6 +1,6 @@
 import * as cfg from "@/config/api";
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 class HtmlToImg {
   constructor() {
     this.url = `https://${cfg.DOMAIN_URL}/api/tools/playwright`;

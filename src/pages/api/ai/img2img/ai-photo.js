@@ -33,7 +33,7 @@ class IDPhotoUploader {
       ...extraHeaders,
     };
   }
-  async getUploadSignature() {
+  async getUplSig() {
     try {
       console.log("[INFO] Fetching upload signature...");
       const { data } = await this.api.get("/ossSignature?_model=src", {
@@ -47,7 +47,7 @@ class IDPhotoUploader {
   }
   async processImage({ imageUrl, action = "animation3", water = true, watch = false, type = 1 }) {
     try {
-      const uploadInfo = await this.getUploadSignature();
+      const uploadInfo = await this.getUplSig();
       const uploadedImagePath = await this.uploadImage(imageUrl, uploadInfo);
       return await this.performMatting(uploadedImagePath, {
         action: action,

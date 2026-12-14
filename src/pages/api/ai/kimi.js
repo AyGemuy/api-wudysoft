@@ -5,8 +5,8 @@ class ApiClient {
     this.BASE_URL = baseURL || "https://www.kimi.com/api";
     this.accessToken = null;
     this.refreshToken = null;
-    this.deviceId = this.generateRandomId();
-    this.sessionId = this.generateRandomId();
+    this.deviceId = this.genRndId();
+    this.sessionId = this.genRndId();
     this.trafficId = this.deviceId;
     const randomVersion = Math.floor(Math.random() * 10) + 125;
     this._axiosInstance = axios.create({
@@ -32,33 +32,43 @@ class ApiClient {
       },
     });
     this._axiosInstance.interceptors.request.use(
-      (config) => {
+      function (config) {
         if (this.accessToken) {
           config.headers["Authorization"] = `Bearer ${this.accessToken}`;
         }
         return config;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
     console.log("[INIT] ApiClient initialized successfully.");
   }
-  generateRandomId(length = 19) {
+  genRndId(length = 19) {
     return String(Math.floor(Math.random() * Math.pow(10, length))).padStart(length, "0");
   }
   parseStream(streamData) {
     return streamData
       .split("\n")
-      .filter((line) => line.startsWith("data:"))
-      .map((line) => line.slice(5).trim())
-      .filter((line) => line && line !== "[DONE]")
-      .map((line) => {
+      .filter(function (line) {
+        return line.startsWith("data:");
+      })
+      .map(function (line) {
+        return line.slice(5).trim();
+      })
+      .filter(function (line) {
+        return line && line !== "[DONE]";
+      })
+      .map(function (line) {
         try {
           return JSON.parse(line);
         } catch (e) {
           return null;
         }
       })
-      .filter((obj) => obj !== null);
+      .filter(function (obj) {
+        return obj !== null;
+      });
   }
   async _ensureAuth() {
     if (!this.accessToken) {
@@ -95,7 +105,9 @@ class ApiClient {
       retries++;
       if (retries < maxRetries) {
         console.log(`[POLL RETRY] Retrying ${callName} in ${delay / 1e3}s... (Attempt ${retries}/${maxRetries})`);
-        await new Promise((resolve) => setTimeout(resolve, delay));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, delay);
+        });
       }
     }
     console.warn(`[POLL TIMEOUT] Polling for ${callName} timed out after ${maxRetries} retries.`);
@@ -105,8 +117,12 @@ class ApiClient {
     console.log("[START] getSuggestions with payload:", payload);
     try {
       await this._ensureAuth();
-      const apiCall = () => this._axiosInstance.post("/suggestion", payload);
-      const validator = (data) => data && data.items && data.items.length > 0;
+      const apiCall = function () {
+        return this._axiosInstance.post("/suggestion", payload);
+      }.bind(this);
+      function validator(data) {
+        return data && data.items && data.items.length > 0;
+      }
       const result = await this._poll(apiCall, validator, "getSuggestions");
       console.log("[SUCCESS] getSuggestions completed.");
       return result;
@@ -119,8 +135,18 @@ class ApiClient {
     console.log(`[START] listChats to find ID: ${chatIdToFind}`);
     try {
       await this._ensureAuth();
-      const apiCall = () => this._axiosInstance.post("/chat/list", payload);
-      const validator = (data) => data && data.items && data.items.some((item) => item.id === chatIdToFind);
+      const apiCall = function () {
+        return this._axiosInstance.post("/chat/list", payload);
+      }.bind(this);
+      function validator(data) {
+        return (
+          data &&
+          data.items &&
+          data.items.some(function (item) {
+            return item.id === chatIdToFind;
+          })
+        );
+      }
       const result = await this._poll(apiCall, validator, `listChats for ${chatIdToFind}`);
       console.log("[SUCCESS] listChats completed.");
       return result;
@@ -133,8 +159,12 @@ class ApiClient {
     console.log(`[START] getChatHistory for chat ID: ${chatId}`);
     try {
       await this._ensureAuth();
-      const apiCall = () => this._axiosInstance.post(`/chat/${chatId}/segment/scroll`, payload);
-      const validator = (data) => data && data.items && data.items.length >= 2;
+      const apiCall = function () {
+        return this._axiosInstance.post(`/chat/${chatId}/segment/scroll`, payload);
+      }.bind(this);
+      function validator(data) {
+        return data && data.items && data.items.length >= 2;
+      }
       const result = await this._poll(apiCall, validator, `getChatHistory for ${chatId}`);
       console.log("[SUCCESS] getChatHistory completed.");
       return result;
@@ -188,7 +218,7 @@ class ApiClient {
             },
             responseType: "text",
           })
-          .catch((e) => {
+          .catch(function (e) {
             console.error("--\x3e Sub-process 'Stream' failed:", e.message);
             return null;
           }),
@@ -198,14 +228,14 @@ class ApiClient {
             size: 5,
           },
           chatId
-        ).catch((e) => {
+        ).catch(function (e) {
           console.error("--\x3e Sub-process 'ListChats' failed:", e.message);
           return null;
         }),
         this.getSuggestions({
           query: prompt,
           scene: "first_round",
-        }).catch((e) => {
+        }).catch(function (e) {
           console.error("--\x3e Sub-process 'GetSuggestions' failed:", e.message);
           return null;
         }),
@@ -214,11 +244,17 @@ class ApiClient {
       console.log("[PROCESS] 3. Main chat stream completed.");
       const allEvents = this.parseStream(streamResponse.data);
       const resultText = allEvents
-        .filter((obj) => obj && obj.event === "cmpl" && obj.text)
-        .map((obj) => obj.text)
+        .filter(function (obj) {
+          return obj && obj.event === "cmpl" && obj.text;
+        })
+        .map(function (obj) {
+          return obj.text;
+        })
         .join("");
       console.log("[PROCESS] 4. Finding group_id from stream...");
-      const eventWithGroupId = allEvents.find((e) => e && e.group_id);
+      const eventWithGroupId = allEvents.find(function (e) {
+        return e && e.group_id;
+      });
       const groupId = eventWithGroupId ? eventWithGroupId.group_id : null;
       let chatHistory = null;
       let recommendedPrompts = null;
@@ -227,7 +263,7 @@ class ApiClient {
         const [historyResult, recommendedResult] = await Promise.all([
           this.getChatHistory(chatId, {
             last: 10,
-          }).catch((e) => {
+          }).catch(function (e) {
             console.error("--\x3e Sub-process 'GetHistory' failed:", e.message);
             return null;
           }),
@@ -243,8 +279,12 @@ class ApiClient {
                 responseType: "text",
               }
             )
-            .then((res) => this.parseStream(res.data))
-            .catch((e) => {
+            .then(
+              function (res) {
+                return this.parseStream(res.data);
+              }.bind(this)
+            )
+            .catch(function (e) {
               console.error("--\x3e Sub-process 'GetRecommendations' failed:", e.message);
               return null;
             }),

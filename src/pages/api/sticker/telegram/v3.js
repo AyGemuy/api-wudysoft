@@ -27,12 +27,14 @@ class TelegramSticker {
       const $ = cheerio.load(response.data);
       const title = $(".stickerpack-header__title__name")?.text()?.trim() || "Judul Tidak Ditemukan";
       const stickers = [];
-      $(".sticker-pack-preview__item").each((index, element) => {
-        const stickerUrl = $(element).attr("href");
-        if (stickerUrl) {
-          stickers.push(`${this.baseUrl}${stickerUrl}`);
-        }
-      });
+      $(".sticker-pack-preview__item").each(
+        function (index, element) {
+          const stickerUrl = $(element).attr("href");
+          if (stickerUrl) {
+            stickers.push(`${this.baseUrl}${stickerUrl}`);
+          }
+        }.bind(this)
+      );
       console.log(`[Sukses] Berhasil mendapatkan ${stickers.length} stiker dari "${title}"`);
       return {
         ...item,
@@ -85,11 +87,13 @@ class TelegramSticker {
       });
       const hits = searchResponse.data?.hits ?? [];
       console.log(`[Info] Ditemukan ${searchResponse.data?.found || 0} total hasil, mengambil ${hits.length}.`);
-      let results = hits.map((hit) => ({
-        name: hit.document?.name,
-        link: hit.document?.link,
-        installs: hit.document?.installs || 0,
-      }));
+      let results = hits.map(function (hit) {
+        return {
+          name: hit.document?.name,
+          link: hit.document?.link,
+          installs: hit.document?.installs || 0,
+        };
+      });
       if (detail) {
         console.log("[Proses] Mengambil detail untuk semua hasil (secara sekuensial)...");
         const detailedResults = [];

@@ -69,7 +69,9 @@ class ImgSys {
           console.log("Image generation complete. Image data:", img.data);
         } else {
           console.log("Image still being processed, retrying in 3 seconds...");
-          await new Promise((resolve) => setTimeout(resolve, 3e3));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, 3e3);
+          });
         }
       }
       return img.data;

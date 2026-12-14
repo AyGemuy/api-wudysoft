@@ -43,16 +43,18 @@ class WebToApp {
       const res = await this.client.post("/api/download-apk", payload);
       let resData = res?.data || {};
       if (typeof resData === "object" && resData !== null) {
-        Object.keys(resData).forEach((key) => {
-          if (typeof resData[key] === "string") {
-            const val = resData[key].trim();
-            if (val.startsWith("/") && !val.startsWith("//")) {
-              resData[`full_${key}`] = `${this.baseUrl}${val}`;
-            } else if (val.endsWith(".apk") && !val.startsWith("http")) {
-              resData[`full_${key}`] = `${this.baseUrl}/${val}`;
+        Object.keys(resData).forEach(
+          function (key) {
+            if (typeof resData[key] === "string") {
+              const val = resData[key].trim();
+              if (val.startsWith("/") && !val.startsWith("//")) {
+                resData[`full_${key}`] = `${this.baseUrl}${val}`;
+              } else if (val.endsWith(".apk") && !val.startsWith("http")) {
+                resData[`full_${key}`] = `${this.baseUrl}/${val}`;
+              }
             }
-          }
-        });
+          }.bind(this)
+        );
         const potentialPath = resData.link || resData.path || resData.download || resData.url;
         if (potentialPath && typeof potentialPath === "string" && !potentialPath.startsWith("http")) {
           const cleanPath = potentialPath.startsWith("/") ? potentialPath : `/${potentialPath}`;

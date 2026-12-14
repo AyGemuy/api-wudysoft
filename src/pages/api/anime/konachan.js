@@ -42,7 +42,7 @@ class Konachan {
   _posts(html) {
     const $ = cheerio.load(html);
     return $("#post-list-posts li[id^='p']")
-      .map((_, el) => {
+      .map(function (_, el) {
         const em = $(el);
         const id = parseInt(em.attr("id")?.replace("p", "") || "0", 10);
         const img = em.find("img.preview");
@@ -110,10 +110,12 @@ class Konachan {
   _suggestions(html) {
     const $ = cheerio.load(html);
     return $(".status-notice a")
-      .map((_, el) => ({
-        text: $(el).text().trim(),
-        tag: $(el).attr("href")?.replace("/post?tags=", "") ?? null,
-      }))
+      .map(function (_, el) {
+        return {
+          text: $(el).text().trim(),
+          tag: $(el).attr("href")?.replace("/post?tags=", "") ?? null,
+        };
+      })
       .get();
   }
   async list({ tags = "", page = 1, limit = 5, detail = true, ...rest } = {}) {

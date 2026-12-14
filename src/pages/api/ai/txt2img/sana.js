@@ -1,6 +1,6 @@
 import axios from "axios";
 const sanai = {
-  create: async (
+  async create(
     prompt = "Example",
     weight = 1024,
     height = 1024,
@@ -9,7 +9,7 @@ const sanai = {
     nis = 18,
     step = 20,
     sid = -1
-  ) => {
+  ) {
     const url = "https://api.freesana.ai/v1/images/generate";
     const headers = {
       authority: "api.freesana.ai",

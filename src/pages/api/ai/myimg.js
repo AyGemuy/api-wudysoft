@@ -101,7 +101,7 @@ class MyImgAI {
   async ensureToken() {
     if (!this.token) await this.login();
   }
-  async getAccountDetail() {
+  async getAcctDetail() {
     const res = await this.request({
       method: "GET",
       url: `${this.baseUrl}/account/detail`,
@@ -118,21 +118,27 @@ class MyImgAI {
     const actionType = cfg.actionType;
     this.log(`Mengecek ketersediaan saldo untuk: ${mode}...`);
     while (true) {
-      const profile = await this.getAccountDetail();
+      const profile = await this.getAcctDetail();
       if (!profile) {
         this.log("Gagal mengambil profil. Mencoba lagi dalam 5 detik...");
-        await new Promise((r) => setTimeout(r, 5e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 5e3);
+        });
         continue;
       }
       const currentCredits = parseFloat(profile.credits || 0);
-      const actionInfo = profile.actionTypeLefts?.find((a) => a.actionType === actionType);
+      const actionInfo = profile.actionTypeLefts?.find(function (a) {
+        return a.actionType === actionType;
+      });
       const cost = actionInfo ? parseFloat(actionInfo.credits) : 0;
       if (currentCredits >= cost) {
         this.log(`Saldo Cukup! (Saldo: ${currentCredits} | Biaya: ${cost}). Melanjutkan...`);
         return true;
       } else {
         console.log(`[WAIT] Saldo: ${currentCredits} | Butuh: ${cost}. Menunggu topup... (Cek ulang 10s)`);
-        await new Promise((r) => setTimeout(r, 1e4));
+        await new Promise(function (r) {
+          return setTimeout(r, 1e4);
+        });
       }
     }
   }
@@ -184,7 +190,9 @@ class MyImgAI {
     let status = "pending";
     let finalResult = null;
     while (activeStatuses.includes(status)) {
-      await new Promise((r) => setTimeout(r, 3e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 3e3);
+      });
       const res = await this.request({
         method: "GET",
         url: `${this.baseUrl}/action/info`,
@@ -225,7 +233,9 @@ class MyImgAI {
     }
     const cfg = this.modes[mode];
     if (cfg.required) {
-      const missing = cfg.required.filter((field) => !params[field]);
+      const missing = cfg.required.filter(function (field) {
+        return !params[field];
+      });
       if (missing.length > 0) {
         return {
           status: false,

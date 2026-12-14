@@ -21,7 +21,7 @@ class Chiaki {
       });
       const newCookies = headers["set-cookie"] || [];
       let updatedSess = sess || "";
-      newCookies.forEach((c) => {
+      newCookies.forEach(function (c) {
         const pair = c.split(";")[0];
         const key = pair.split("=")[0];
         updatedSess = updatedSess.includes(key)
@@ -68,12 +68,14 @@ class Chiaki {
       },
       quiz: {
         image: d?.q?.q ? `${this.base}/${d.q.q}` : null,
-        choices: (d?.q?.a || []).map((i) => ({
-          id: i?.character_id,
-          name: i?.character,
-          anime: i?.anime,
-          anime_id: i?.anime_id,
-        })),
+        choices: (d?.q?.a || []).map(function (i) {
+          return {
+            id: i?.character_id,
+            name: i?.character,
+            anime: i?.anime,
+            anime_id: i?.anime_id,
+          };
+        }),
       },
     };
   }

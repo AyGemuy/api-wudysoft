@@ -85,7 +85,9 @@ class Dalle4AI {
         .get(url, {
           headers: this.hdrs(),
         })
-        .catch(() => null);
+        .catch(function () {
+          return null;
+        });
       if (res?.data) {
         this.dataCache = res.data;
         return this.dataCache;
@@ -118,7 +120,9 @@ class Dalle4AI {
             ...this.hdrs(),
           },
         })
-        .catch(() => null);
+        .catch(function () {
+          return null;
+        });
       this.log(`Auto-claim 10 koin saat inisialisasi untuk android_id: ${aId}...`);
       await axios
         .post(
@@ -134,7 +138,9 @@ class Dalle4AI {
             }),
           }
         )
-        .catch(() => null);
+        .catch(function () {
+          return null;
+        });
       const data = res?.data || {};
       return {
         android_id: aId,
@@ -155,7 +161,9 @@ class Dalle4AI {
     try {
       this.log(`Memulai auto-polling task: ${jobId}...`);
       for (let i = 1; i <= maxAttempts; i++) {
-        await new Promise((r) => setTimeout(r, interval));
+        await new Promise(function (r) {
+          return setTimeout(r, interval);
+        });
         const statusRes = await this.status({
           job_id: jobId,
         });
@@ -204,7 +212,9 @@ class Dalle4AI {
             "Content-Type": "application/json",
           }),
         })
-        .catch((err) => err?.response || null);
+        .catch(function (err) {
+          return err?.response || null;
+        });
       const data = res?.data || {};
       return {
         status: "success",
@@ -252,13 +262,17 @@ class Dalle4AI {
           contentType: "image/jpeg",
         });
         const itiModels = appData?.image_to_image_model || [];
-        let matchedModel = itiModels.find(
-          (m) =>
+        let matchedModel = itiModels.find(function (m) {
+          return (
             (m?.actual_model_name || "").toLowerCase() === (model || "").toLowerCase() ||
             (m?.display_name || "").toLowerCase() === (model || "").toLowerCase()
-        );
+          );
+        });
         if (!matchedModel && itiModels.length > 0) {
-          matchedModel = itiModels.find((m) => m?.actual_model_name === "internal_actionfigure") || itiModels[0];
+          matchedModel =
+            itiModels.find(function (m) {
+              return m?.actual_model_name === "internal_actionfigure";
+            }) || itiModels[0];
         }
         const processType = matchedModel?.actual_model_name || model || "internal_actionfigure";
         const trendName = matchedModel?.display_name || "Action Figure";
@@ -270,11 +284,12 @@ class Dalle4AI {
         form.append("process_type", "text_to_image");
         form.append("trend_name", "Text to Image");
         const ttiStyles = appData?.text_to_image_style || [];
-        let matchedStyle = ttiStyles.find(
-          (s) =>
+        let matchedStyle = ttiStyles.find(function (s) {
+          return (
             (s?.name || "").toLowerCase() === (style || "").toLowerCase() ||
             (s?.display_name || "").toLowerCase() === (style || "").toLowerCase()
-        );
+          );
+        });
         const imageStyle = matchedStyle?.name || style || "Ghibli Anime";
         form.append("image_style", imageStyle);
         form.append("aspect_ratio", aspect_ratio || "square");
@@ -300,7 +315,9 @@ class Dalle4AI {
             ...this.hdrs(),
           },
         })
-        .catch((err) => err?.response || null);
+        .catch(function (err) {
+          return err?.response || null;
+        });
       const jobId = res?.data?.job_id;
       if (!jobId) {
         return {
@@ -341,7 +358,9 @@ class Dalle4AI {
         .get(url, {
           headers: this.hdrs(),
         })
-        .catch((err) => err?.response || null);
+        .catch(function (err) {
+          return err?.response || null;
+        });
       const data = res?.data || {};
       return {
         status: data?.status || "PROCESSING",

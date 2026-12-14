@@ -48,7 +48,7 @@ class TikDownloader {
       const thumb = $(".thumbnail img").eq(0).attr("src") || null;
       const id = $("#TikTokId").val() || "N/A";
       const links = $(".dl-action p a")
-        .map((em, el) => {
+        .map(function (em, el) {
           const $el = $(el);
           const label = $el.text()?.trim() || "Download";
           return {

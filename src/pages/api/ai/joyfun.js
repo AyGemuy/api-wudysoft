@@ -12,13 +12,23 @@ class JoyFun {
     });
   }
   sk(o) {
-    if (Array.isArray(o)) return o.map((x) => this.sk(x));
+    if (Array.isArray(o))
+      return o.map(
+        function (x) {
+          return this.sk(x);
+        }.bind(this)
+      );
     if (o !== null && typeof o === "object") {
-      return Object.keys(o).reduce((a, k) => {
-        const s = k.replace(/[A-Z]/g, (l) => `_${l.toLowerCase()}`);
-        a[s] = this.sk(o[k]);
-        return a;
-      }, {});
+      return Object.keys(o).reduce(
+        function (a, k) {
+          const s = k.replace(/[A-Z]/g, function (l) {
+            return `_${l.toLowerCase()}`;
+          });
+          a[s] = this.sk(o[k]);
+          return a;
+        }.bind(this),
+        {}
+      );
     }
     return o;
   }
@@ -230,7 +240,9 @@ class JoyFun {
             };
           }
         }
-        await new Promise((resolve) => setTimeout(resolve, delay));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, delay);
+        });
       }
       return {
         status: "timeout",
@@ -302,7 +314,10 @@ class JoyFun {
       modelsList = modelData?.models || [];
       const defaultModel = modelData?.defaultModel || "JoyFun Spicy";
       const targetModelName = rest.name || rest.model || defaultModel;
-      matchedModel = modelsList.find((m) => m.name.toLowerCase() === targetModelName.toLowerCase()) || modelsList[0];
+      matchedModel =
+        modelsList.find(function (m) {
+          return m.name.toLowerCase() === targetModelName.toLowerCase();
+        }) || modelsList[0];
       if (!matchedModel) {
         return this.sk({
           status: "error",
@@ -318,9 +333,9 @@ class JoyFun {
       let baseCost = parseInt(matchedModel.cost || 0);
       let calculatedCost = baseCost;
       if (isI2I && rest.resolution) {
-        const resItem = matchedModel.options?.resolution?.items?.find(
-          (i) => i.title === rest.resolution || i.value === rest.resolution
-        );
+        const resItem = matchedModel.options?.resolution?.items?.find(function (i) {
+          return i.title === rest.resolution || i.value === rest.resolution;
+        });
         if (resItem?.cost?.startsWith("*")) {
           const multiplier = parseFloat(resItem.cost.replace("*", "")) || 1;
           calculatedCost = baseCost * multiplier;
@@ -331,13 +346,13 @@ class JoyFun {
           `[Process] Kredit tidak cukup untuk model ${matchedModel.name} (${calculatedCost} kredit). Mencari alternatif model yang muat di sisa kredit...`
         );
         const affordableModels = modelsList
-          .map((m) => {
+          .map(function (m) {
             let mBaseCost = parseInt(m.cost || 0);
             let mCost = mBaseCost;
             if (isI2I && rest.resolution) {
-              const resItem = m.options?.resolution?.items?.find(
-                (i) => i.title === rest.resolution || i.value === rest.resolution
-              );
+              const resItem = m.options?.resolution?.items?.find(function (i) {
+                return i.title === rest.resolution || i.value === rest.resolution;
+              });
               if (resItem?.cost?.startsWith("*")) {
                 const multiplier = parseFloat(resItem.cost.replace("*", "")) || 1;
                 mCost = mBaseCost * multiplier;
@@ -348,8 +363,12 @@ class JoyFun {
               cost: mCost,
             };
           })
-          .filter((item) => userCredits >= item.cost)
-          .sort((a, b) => b.cost - a.cost);
+          .filter(function (item) {
+            return userCredits >= item.cost;
+          })
+          .sort(function (a, b) {
+            return b.cost - a.cost;
+          });
         if (affordableModels.length > 0) {
           const chosen = affordableModels[0];
           matchedModel = chosen.model;
@@ -359,13 +378,13 @@ class JoyFun {
           );
         } else {
           const absoluteCheapest = modelsList
-            .map((m) => {
+            .map(function (m) {
               let mBaseCost = parseInt(m.cost || 0);
               let mCost = mBaseCost;
               if (isI2I && rest.resolution) {
-                const resItem = m.options?.resolution?.items?.find(
-                  (i) => i.title === rest.resolution || i.value === rest.resolution
-                );
+                const resItem = m.options?.resolution?.items?.find(function (i) {
+                  return i.title === rest.resolution || i.value === rest.resolution;
+                });
                 if (resItem?.cost?.startsWith("*")) {
                   const multiplier = parseFloat(resItem.cost.replace("*", "")) || 1;
                   mCost = mBaseCost * multiplier;
@@ -376,7 +395,9 @@ class JoyFun {
                 cost: mCost,
               };
             })
-            .sort((a, b) => a.cost - b.cost)[0];
+            .sort(function (a, b) {
+              return a.cost - b.cost;
+            })[0];
           if (absoluteCheapest) {
             matchedModel = absoluteCheapest.model;
             calculatedCost = absoluteCheapest.cost;
@@ -413,7 +434,10 @@ class JoyFun {
         for (const [key, target] of Object.entries(matchedModel.mapping_key)) {
           const userVal = options[key] || (key === "aspectRatio" ? "1:1" : "2K");
           const items = matchedModel.options?.[key]?.items || [];
-          const matchedItem = items.find((i) => i.title === userVal || i.value === userVal) || items[0];
+          const matchedItem =
+            items.find(function (i) {
+              return i.title === userVal || i.value === userVal;
+            }) || items[0];
           if (matchedItem) {
             options[target] = matchedItem.value;
             options[key] = matchedItem.title;
@@ -438,7 +462,7 @@ class JoyFun {
       }
       const form = new FormData();
       if (isI2I) {
-        resolvedImages.forEach((imgObj, idx) => {
+        resolvedImages.forEach(function (imgObj, idx) {
           form.append("images[]", imgObj.buffer, {
             filename: `image_${idx}.jpg`,
             contentType: imgObj.mime,

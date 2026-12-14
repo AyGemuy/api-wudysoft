@@ -10,8 +10,8 @@ class VideoWebClient {
           "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Mobile Safari/537.36",
         "Accept-Language": "id-ID,id;q=0.9",
         Accept: "*/*",
-        "X-Forwarded-For": this.generateRandomIp(),
-        "X-Client-IP": this.generateRandomIp(),
+        "X-Forwarded-For": this.genRndIp(),
+        "X-Client-IP": this.genRndIp(),
       },
     });
     this.setupInterceptors();
@@ -22,57 +22,67 @@ class VideoWebClient {
     this.password = `P@ssw0rd${Math.floor(Math.random() * 1e6)}`;
     this.userName = `User${Math.floor(Math.random() * 1e6)}`;
   }
-  generateRandomIp() {
+  genRndIp() {
     return Array.from(
       {
         length: 4,
       },
-      () => Math.floor(Math.random() * 255) + 1
+      function () {
+        return Math.floor(Math.random() * 255) + 1;
+      }
     ).join(".");
   }
   setupInterceptors() {
     this.axiosInstance.interceptors.request.use(
-      (config) => {
+      function (config) {
         if (Object.keys(this.cookies).length > 0) {
           config.headers["Cookie"] = Object.entries(this.cookies)
-            .map(([key, value]) => `${key}=${value}`)
+            .map(function ([key, value]) {
+              return `${key}=${value}`;
+            })
             .join("; ");
         }
         if (this.bearerToken && !config.headers["Authorization"]) {
           config.headers["Authorization"] = `Bearer ${this.bearerToken}`;
         }
         return config;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
     this.axiosInstance.interceptors.response.use(
-      (response) => {
+      function (response) {
         const setCookieHeader = response.headers["set-cookie"];
         if (setCookieHeader) {
           console.log("🍪 Set-Cookie Header Received:", setCookieHeader);
-          setCookieHeader.forEach((cookie) => {
-            const [cookiePair] = cookie.split(";");
-            const [name, value] = cookiePair.split("=");
-            if (name && value) {
-              const trimmedName = name.trim();
-              const trimmedValue = value.trim();
-              this.cookies[trimmedName] = trimmedValue;
-              console.log(`🍪 Cookie Updated: ${trimmedName}=${trimmedValue}`);
-              if (
-                trimmedName.toLowerCase().includes("authorization") &&
-                trimmedValue.match(/^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/)
-              ) {
-                if (!this.bearerToken) {
-                  this.bearerToken = trimmedValue;
-                  console.log("✅ Bearer token extracted from cookie!");
+          setCookieHeader.forEach(
+            function (cookie) {
+              const [cookiePair] = cookie.split(";");
+              const [name, value] = cookiePair.split("=");
+              if (name && value) {
+                const trimmedName = name.trim();
+                const trimmedValue = value.trim();
+                this.cookies[trimmedName] = trimmedValue;
+                console.log(`🍪 Cookie Updated: ${trimmedName}=${trimmedValue}`);
+                if (
+                  trimmedName.toLowerCase().includes("authorization") &&
+                  trimmedValue.match(/^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/)
+                ) {
+                  if (!this.bearerToken) {
+                    this.bearerToken = trimmedValue;
+                    console.log("✅ Bearer token extracted from cookie!");
+                  }
                 }
               }
-            }
-          });
+            }.bind(this)
+          );
         }
         return response;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
   }
   async createTempEmail() {
@@ -148,13 +158,17 @@ class VideoWebClient {
           console.log(`📦 Poll OTP Response Data (Attempt ${attempt}): [No new messages]`);
         }
         console.log(`⏳ Attempt ${attempt}/${maxAttempts} - No OTP yet, waiting...`);
-        await new Promise((resolve) => setTimeout(resolve, intervalMs));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, intervalMs);
+        });
       } catch (error) {
         console.error(`❌ Error polling OTP (attempt ${attempt}):`, error.message);
         if (attempt === maxAttempts) {
           throw new Error("Failed to receive OTP after maximum attempts");
         }
-        await new Promise((resolve) => setTimeout(resolve, intervalMs));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, intervalMs);
+        });
       }
     }
     throw new Error("OTP polling timeout");
@@ -298,7 +312,7 @@ class VideoWebClient {
       throw error;
     }
   }
-  async startImageGeneration({
+  async startImgGener({
     imageUrlList,
     prompt,
     outputPrompt,
@@ -393,18 +407,22 @@ class VideoWebClient {
             )
           );
         }
-        await new Promise((resolve) => setTimeout(resolve, intervalMs));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, intervalMs);
+        });
       } catch (error) {
         console.error(`❌ Error polling result (attempt ${attempt}):`, error.message);
         if (attempt === maxAttempts) {
           throw new Error("Failed to get result after maximum attempts");
         }
-        await new Promise((resolve) => setTimeout(resolve, intervalMs));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, intervalMs);
+        });
       }
     }
     throw new Error("Task polling timeout");
   }
-  async downloadImageBuffer(imageUrl) {
+  async dlImgBuf(imageUrl) {
     console.log("📥 Downloading input image...");
     try {
       const response = await this.axiosInstance.get(imageUrl, {
@@ -446,7 +464,7 @@ class VideoWebClient {
       let finalImageUrlList = [];
       if (imageUrl) {
         console.log("📥 Downloading input image...");
-        const originalImageBuffer = await this.downloadImageBuffer(imageUrl);
+        const originalImageBuffer = await this.dlImgBuf(imageUrl);
         const presignedData = await this.getPresignedUrl();
         console.log("⬆️ Uploading image to presigned URL...");
         await this.uploadImage(originalImageBuffer, presignedData);
@@ -456,7 +474,7 @@ class VideoWebClient {
         console.log("🖼️ Processing multiple image URLs...");
         for (const singleImageUrl of imageUrlList) {
           console.log(`📥 Downloading image: ${singleImageUrl}`);
-          const originalImageBuffer = await this.downloadImageBuffer(singleImageUrl);
+          const originalImageBuffer = await this.dlImgBuf(singleImageUrl);
           const presignedData = await this.getPresignedUrl();
           console.log(`⬆️ Uploading image to presigned URL: ${presignedData.signedUrl}`);
           await this.uploadImage(originalImageBuffer, presignedData);
@@ -468,7 +486,7 @@ class VideoWebClient {
           "⚠️ No imageUrl or imageUrlList provided. Proceeding with empty image list. Generation might fail if images are required."
         );
       }
-      const taskKey = await this.startImageGeneration({
+      const taskKey = await this.startImgGener({
         prompt: prompt,
         outputPrompt: outputPrompt,
         platformType: platformType,

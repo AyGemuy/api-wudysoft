@@ -287,11 +287,19 @@ class UniversalAI {
     console.log(`[INIT] AI Instance Created. ID: ${this.devID}`);
   }
   list() {
-    return this.models.map((m) => m.name);
+    return this.models.map(function (m) {
+      return m.name;
+    });
   }
   _conf(name) {
-    const grp = this.models.find((m) => m.name === name);
-    return grp ? grp.metadatas.find((m) => m.platform_type === "openRouterAI") || grp.metadatas[0] : null;
+    const grp = this.models.find(function (m) {
+      return m.name === name;
+    });
+    return grp
+      ? grp.metadatas.find(function (m) {
+          return m.platform_type === "openRouterAI";
+        }) || grp.metadatas[0]
+      : null;
   }
   async _procImg(inp) {
     try {

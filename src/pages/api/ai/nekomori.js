@@ -26,7 +26,9 @@ class Nekomori {
       {
         length: 4,
       },
-      () => crypto.randomInt(0, 256)
+      function () {
+        return crypto.randomInt(0, 256);
+      }
     ).join(".");
   }
   async search(query, useTags = false) {
@@ -39,12 +41,16 @@ class Nekomori {
       const html = await response.text();
       const $ = cheerio.load(html);
       return $(".assistant-holder")
-        .map((index, element) => ({
-          title: $(element).find("h3").text(),
-          description: $(element).find(".assistant-place-btn div.text-white").eq(1).text(),
-          image: $(element).find("img").attr("src"),
-          link: `${this.baseUrl}/en/chat/model/` + $(element).attr("href").split("/").pop(),
-        }))
+        .map(
+          function (index, element) {
+            return {
+              title: $(element).find("h3").text(),
+              description: $(element).find(".assistant-place-btn div.text-white").eq(1).text(),
+              image: $(element).find("img").attr("src"),
+              link: `${this.baseUrl}/en/chat/model/` + $(element).attr("href").split("/").pop(),
+            };
+          }.bind(this)
+        )
         .get();
     } catch (error) {
       return [];

@@ -178,7 +178,7 @@ class ExsiteAI {
       ...SpoofHead(),
     };
   }
-  async _verifyAndFollowRedirects(response, operation) {
+  async _verifyAndFollowRedir(response, operation) {
     if ([301, 302, 303, 307, 308].includes(response.status)) {
       this.log(`[REDIRECT] Mengikuti redirect untuk ${operation}...`);
       const redirectUrl = response.headers.location;
@@ -215,7 +215,7 @@ class ExsiteAI {
       return false;
     }
   }
-  async _getSessionFromKey(key) {
+  async _getSessFromKey(key) {
     this.log(`[SESSION] Memuat session dari kunci: ${key}`);
     const savedSession = await this.wudysoft.getPaste(key);
     if (!savedSession) throw new Error(`Session dengan kunci "${key}" tidak ditemukan.`);
@@ -228,12 +228,12 @@ class ExsiteAI {
       throw new Error(`Gagal memuat session: ${e.message}`);
     }
   }
-  async _ensureValidSession({ key }) {
+  async _ensureValidSess({ key }) {
     let sessionData;
     let currentKey = key;
     if (key) {
       try {
-        sessionData = await this._getSessionFromKey(key);
+        sessionData = await this._getSessFromKey(key);
         this.sessionKey = key;
         this.userData = sessionData.user;
         this.csrfToken = sessionData.csrfToken;
@@ -270,7 +270,7 @@ class ExsiteAI {
         throw new Error("Gagal membuat session baru");
       }
       currentKey = newSession.key;
-      sessionData = await this._getSessionFromKey(currentKey);
+      sessionData = await this._getSessFromKey(currentKey);
       this.log(`[SESSION] Session baru dibuat: ${currentKey}`);
     }
     return {
@@ -302,7 +302,7 @@ class ExsiteAI {
       const registerResponse = await this.client.post(`${this.base}/register`, form.getBuffer(), {
         headers: headers,
       });
-      await this._verifyAndFollowRedirects(registerResponse, "register");
+      await this._verifyAndFollowRedir(registerResponse, "register");
       this.log("[REGISTER] Berhasil mendaftar, memuat dashboard...");
       await this.dash();
       const sessionData = {
@@ -353,7 +353,7 @@ class ExsiteAI {
       const loginResponse = await this.client.post(`${this.base}/login`, form.getBuffer(), {
         headers: headers,
       });
-      await this._verifyAndFollowRedirects(loginResponse, "login");
+      await this._verifyAndFollowRedir(loginResponse, "login");
       await this.dash();
       const sessionData = {
         user: {
@@ -382,7 +382,7 @@ class ExsiteAI {
   }
   async generate({ key, model = "midjourney", prompt, imageUrl, ...rest }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       if (!this.csrfToken) throw new Error("CSRF token missing");
@@ -435,7 +435,7 @@ class ExsiteAI {
   }
   async status({ key, task_id, offset = 0 }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       const headers = {
@@ -472,8 +472,12 @@ class ExsiteAI {
       this.log("[LIST_KEY] Mengambil daftar kunci session...");
       const allPastes = await this.wudysoft.listPastes();
       const sessionKeys = allPastes
-        .filter((paste) => paste.title && paste.title.startsWith("exsite-session-"))
-        .map((paste) => paste.key);
+        .filter(function (paste) {
+          return paste.title && paste.title.startsWith("exsite-session-");
+        })
+        .map(function (paste) {
+          return paste.key;
+        });
       this.log(`[LIST_KEY] Ditemukan ${sessionKeys.length} kunci`);
       return sessionKeys;
     } catch (error) {

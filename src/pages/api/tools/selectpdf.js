@@ -38,22 +38,30 @@ class SelectPdfImage {
       },
     });
     this.client.interceptors.request.use(
-      (cfg) => {
+      function (cfg) {
         if (this.cookies) cfg.headers["cookie"] = this.cookies;
         return cfg;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
     this.client.interceptors.response.use(
-      (res) => {
+      function (res) {
         const raw = res?.headers?.["set-cookie"];
         if (raw?.length) {
-          const fresh = raw.map((c) => c.split(";")[0]).join("; ");
+          const fresh = raw
+            .map(function (c) {
+              return c.split(";")[0];
+            })
+            .join("; ");
           this.cookies = this.cookies ? `${this.cookies}; ${fresh}` : fresh;
         }
         return res;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
   }
   async init() {

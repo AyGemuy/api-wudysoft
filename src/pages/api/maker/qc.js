@@ -25,13 +25,13 @@ class Quotly {
           console.error(`Quotly Error: Failed to connect to ${url} - ${error.message}`);
         }
       }
-      return await this.generateFallback(data);
+      return await this.genFallback(data);
     } catch (error) {
       console.error("Quotly Error: Unable to generate quote -", error.message);
       throw new Error("Failed to generate quote image");
     }
   }
-  async generateFallback(data) {
+  async genFallback(data) {
     try {
       const response = await axios.get(this.fallbackUrl, {
         headers: this.headers,

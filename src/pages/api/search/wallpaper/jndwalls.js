@@ -46,21 +46,29 @@ class WallArtClient {
     };
   }
   fmt(obj) {
-    if (Array.isArray(obj)) return obj.map((v) => this.fmt(v));
+    if (Array.isArray(obj))
+      return obj.map(
+        function (v) {
+          return this.fmt(v);
+        }.bind(this)
+      );
     if (obj !== null && typeof obj === "object") {
-      return Object.entries(obj).reduce((acc, [k, v]) => {
-        const key = k.replace(/([a-z])([A-Z])/g, "$1_$2").toLowerCase();
-        let val = v;
-        if (typeof v === "string" && (v.startsWith("[") || v.startsWith("{"))) {
-          try {
-            val = JSON.parse(v);
-          } catch {
-            val = v;
+      return Object.entries(obj).reduce(
+        function (acc, [k, v]) {
+          const key = k.replace(/([a-z])([A-Z])/g, "$1_$2").toLowerCase();
+          let val = v;
+          if (typeof v === "string" && (v.startsWith("[") || v.startsWith("{"))) {
+            try {
+              val = JSON.parse(v);
+            } catch {
+              val = v;
+            }
           }
-        }
-        acc[key] = this.fmt(val);
-        return acc;
-      }, {});
+          acc[key] = this.fmt(val);
+          return acc;
+        }.bind(this),
+        {}
+      );
     }
     return obj;
   }
@@ -74,7 +82,10 @@ class WallArtClient {
         allowed_modes: availableModes,
       };
     }
-    const missing = target.req?.filter((k) => !inp[k]) || [];
+    const missing =
+      target.req?.filter(function (k) {
+        return !inp[k];
+      }) || [];
     if (missing.length > 0) {
       return {
         ok: false,

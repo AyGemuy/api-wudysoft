@@ -50,7 +50,7 @@ class MediaMister {
       const thumb = $(".yt_thumb img")?.attr("src") || "";
       const title = $("h2")?.text()?.trim() || "No Title";
       const result = [];
-      $("a.download-button").each((_, el) => {
+      $("a.download-button").each(function (_, el) {
         const rawUrl = $(el).attr("href");
         const isAudio = $(el).hasClass("audio");
         let quality = $(el).text().replace(/\s+/g, " ").trim();

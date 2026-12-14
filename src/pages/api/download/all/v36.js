@@ -63,7 +63,13 @@ class WowDownloader {
     }
     try {
       const low = url.toLowerCase();
-      const uniqueSlugs = [...new Set(this._map.map(([_, slug]) => slug))];
+      const uniqueSlugs = [
+        ...new Set(
+          this._map.map(function ([_, slug]) {
+            return slug;
+          })
+        ),
+      ];
       for (const slug of uniqueSlugs) {
         if (low.includes(slug)) return slug;
       }
@@ -105,7 +111,13 @@ class WowDownloader {
     }
   }
   getSupportedSlugs() {
-    return [...new Set(this._map.map(([_, slug]) => slug))];
+    return [
+      ...new Set(
+        this._map.map(function ([_, slug]) {
+          return slug;
+        })
+      ),
+    ];
   }
   detectToolId(u) {
     try {

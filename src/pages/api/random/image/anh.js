@@ -51,43 +51,47 @@ class Anhmoe {
       const response = page ? await axios.get(url, config) : await this.api.get(url);
       const $ = cheerio.load(response?.data || "");
       const items = $(".list-item")
-        .map((index, el) => {
-          try {
-            const $el = $(el);
-            let data = {};
-            const rawData = $el.attr("data-object");
-            if (rawData) {
-              try {
-                data = JSON.parse(decodeURIComponent(rawData));
-              } catch (parseError) {
-                console.warn("Failed to parse data object:", parseError.message);
+        .map(
+          function (index, el) {
+            try {
+              const $el = $(el);
+              let data = {};
+              const rawData = $el.attr("data-object");
+              if (rawData) {
+                try {
+                  data = JSON.parse(decodeURIComponent(rawData));
+                } catch (parseError) {
+                  console.warn("Failed to parse data object:", parseError.message);
+                }
               }
+              const titleElement = $el.find(".list-item-desc-title a");
+              const imageElement = $el.find(".list-item-image a");
+              const uploaderElement = $el.find(".list-item-desc-title div");
+              return {
+                type: data?.type || "unknown",
+                title: titleElement.attr("title") || data?.title || `Item ${index + 1}`,
+                viewLink: imageElement.attr("href") ? new URL(imageElement.attr("href"), this.baseURL).href : "",
+                media: data?.type
+                  ? {
+                      ...data?.image,
+                      sizeFormatted: data?.size_formatted,
+                      width: data?.width,
+                      height: data?.height,
+                      uploaded: data?.how_long_ago,
+                    }
+                  : null,
+                uploadBy: uploaderElement.text()?.trim() || "Unknown",
+              };
+            } catch (itemError) {
+              console.warn(`Error processing item ${index}:`, itemError.message);
+              return null;
             }
-            const titleElement = $el.find(".list-item-desc-title a");
-            const imageElement = $el.find(".list-item-image a");
-            const uploaderElement = $el.find(".list-item-desc-title div");
-            return {
-              type: data?.type || "unknown",
-              title: titleElement.attr("title") || data?.title || `Item ${index + 1}`,
-              viewLink: imageElement.attr("href") ? new URL(imageElement.attr("href"), this.baseURL).href : "",
-              media: data?.type
-                ? {
-                    ...data?.image,
-                    sizeFormatted: data?.size_formatted,
-                    width: data?.width,
-                    height: data?.height,
-                    uploaded: data?.how_long_ago,
-                  }
-                : null,
-              uploadBy: uploaderElement.text()?.trim() || "Unknown",
-            };
-          } catch (itemError) {
-            console.warn(`Error processing item ${index}:`, itemError.message);
-            return null;
-          }
-        })
+          }.bind(this)
+        )
         .get()
-        .filter((item) => item !== null);
+        .filter(function (item) {
+          return item !== null;
+        });
       const nextLink = $("li.pagination-next a").attr("href");
       const prevLink = $("li.pagination-prev a").attr("href");
       const nextPage = nextLink ? new URL(nextLink, this.baseURL).href : null;

@@ -22,7 +22,9 @@ class FlacAPI {
   }
   validate(params, required = []) {
     console.log(`[VALIDATE] Checking:`, Object.keys(params));
-    const missing = required.filter((k) => !params?.[k]);
+    const missing = required.filter(function (k) {
+      return !params?.[k];
+    });
     if (missing.length > 0) throw new Error(`Missing: ${missing.join(", ")}`);
     return true;
   }
@@ -129,7 +131,9 @@ class FlacAPI {
         params: availParams,
       });
       const availability = availRes?.data?.data || {};
-      const availServices = this.cfg.services.filter((s) => availability[s]);
+      const availServices = this.cfg.services.filter(function (s) {
+        return availability[s];
+      });
       console.log(`[DOWNLOAD] Available: ${availServices.join(", ") || "none"}`);
       let selectedService = service || availServices[0] || "tidal";
       if (!availability[selectedService]) {

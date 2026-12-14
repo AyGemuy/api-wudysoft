@@ -31,9 +31,15 @@ class ApiService {
       const dataText = response?.data;
       const lines = dataText ? dataText.split("\n") : [];
       const result = lines
-        .map((line) => line.trim())
-        .filter((line) => line)
-        .map((line) => `https://011.video/Vi/US/${line.replace(/\\/g, "/")}`);
+        .map(function (line) {
+          return line.trim();
+        })
+        .filter(function (line) {
+          return line;
+        })
+        .map(function (line) {
+          return `https://011.video/Vi/US/${line.replace(/\\/g, "/")}`;
+        });
       console.log("Berhasil memproses data.");
       return {
         result: result,

@@ -5,7 +5,7 @@ import { randomBytes, createHash } from "crypto";
 import FormData from "form-data";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 class WudysoftAPI {
   constructor() {
@@ -151,8 +151,8 @@ class DigenAIAPI {
         },
       },
     };
-    this.deviceId = this._generateRandomDeviceId();
-    this.sessionId = this._generateSessionId();
+    this.deviceId = this._genRndDevId();
+    this.sessionId = this._genSessId();
     this.defaultHeaders = {
       accept: "application/json, text/plain, */*",
       "accept-language": "id-ID",
@@ -186,12 +186,12 @@ class DigenAIAPI {
     );
     this.wudysoft = new WudysoftAPI();
   }
-  _generateRandomDeviceId() {
+  _genRndDevId() {
     const timestamp = Date.now();
     const randomStr = Math.random().toString(36).substring(2, 12);
     return `web_${timestamp}_${randomStr}`;
   }
-  _generateRandomPassword() {
+  _genRndPwd() {
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     let password = "";
     for (let i = 0; i < 12; i++) {
@@ -199,7 +199,7 @@ class DigenAIAPI {
     }
     return password;
   }
-  _generateSessionId() {
+  _genSessId() {
     return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
       const r = (Math.random() * 16) | 0;
       const v = c == "x" ? r : (r & 3) | 8;
@@ -219,7 +219,7 @@ class DigenAIAPI {
     }
     return headers;
   }
-  async _uploadImageViaToolsUpload(imageInput) {
+  async _uplImgViaToolsUpl(imageInput) {
     try {
       let buffer;
       let contentType = "image/jpeg";
@@ -265,7 +265,7 @@ class DigenAIAPI {
       throw error;
     }
   }
-  async _uploadImageViaPresign(imageInput) {
+  async _uplImgViaPresign(imageInput) {
     try {
       let buffer;
       let contentType = "image/jpeg";
@@ -324,12 +324,12 @@ class DigenAIAPI {
       throw error;
     }
   }
-  async _processImageInput(imageInput, usePresign = false) {
+  async _procImgInput(imageInput, usePresign = false) {
     try {
       if (usePresign) {
-        return await this._uploadImageViaPresign(imageInput);
+        return await this._uplImgViaPresign(imageInput);
       } else {
-        return await this._uploadImageViaToolsUpload(imageInput);
+        return await this._uplImgViaToolsUpl(imageInput);
       }
     } catch (error) {
       console.error("Error processing image:", error);
@@ -349,12 +349,12 @@ class DigenAIAPI {
       throw new Error(`Gagal memuat sesi: ${e.message}`);
     }
   }
-  async _performRegistration() {
+  async _performReg() {
     console.log("\n====== MEMULAI PROSES REGISTRASI DIGEN AI ======");
     const email = await this.wudysoft.createEmail();
     if (!email) throw new Error("Gagal membuat email sementara.");
     console.log(`Proses: Email dibuat: ${email}`);
-    const password = this._generateRandomPassword();
+    const password = this._genRndPwd();
     console.log(`Proses: Password acak dibuat: ${password}`);
     console.log("Proses: Mengirim kode verifikasi...");
     const sendCodeResponse = await this.api.post(
@@ -380,7 +380,7 @@ class DigenAIAPI {
     if (!verificationCode) throw new Error("Gagal menemukan kode verifikasi setelah 3 menit.");
     console.log(`Proses: Kode verifikasi ditemukan: ${verificationCode}`);
     console.log("Proses: Memverifikasi kode...");
-    this.sessionId = this._generateSessionId();
+    this.sessionId = this._genSessId();
     const verifyResponse = await this.api.post(
       this.config.endpoints.auth.verifyCode,
       {
@@ -396,7 +396,7 @@ class DigenAIAPI {
     }
     const registerToken = verifyResponse.data.data.register_token;
     console.log("Proses: Mendaftarkan akun...");
-    this.sessionId = this._generateSessionId();
+    this.sessionId = this._genSessId();
     const registerResponse = await this.api.post(
       this.config.endpoints.auth.register,
       {
@@ -418,12 +418,12 @@ class DigenAIAPI {
     const token = registerResponse.data.data.token;
     const userId = registerResponse.data.data.id;
     console.log("Proses: Mengambil profil pengguna...");
-    this.sessionId = this._generateSessionId();
+    this.sessionId = this._genSessId();
     const profileResponse = await this.api.get(this.config.endpoints.auth.profile, {
       headers: this._updateHeaders(token),
     });
     console.log("Proses: Mengklaim kredit login...");
-    this.sessionId = this._generateSessionId();
+    this.sessionId = this._genSessId();
     await this.api.post(
       `${this.config.endpoints.credit.reward}?action=Login`,
       {},
@@ -444,9 +444,9 @@ class DigenAIAPI {
   async register() {
     try {
       console.log("Proses: Mendaftarkan sesi DIGEN AI baru...");
-      const sessionData = await this._performRegistration();
+      const sessionData = await this._performReg();
       const sessionToSave = JSON.stringify(sessionData);
-      const sessionTitle = `digenai-session-${this._generateRandomDeviceId()}`;
+      const sessionTitle = `digenai-session-${this._genRndDevId()}`;
       const newKey = await this.wudysoft.createPaste(sessionTitle, sessionToSave);
       if (!newKey) throw new Error("Gagal menyimpan sesi baru.");
       console.log(`-> Sesi DIGEN AI baru berhasil didaftarkan. Kunci Anda: ${newKey}`);
@@ -461,7 +461,7 @@ class DigenAIAPI {
       throw error;
     }
   }
-  async _ensureValidSession({ key }) {
+  async _ensureValidSess({ key }) {
     let sessionData;
     let currentKey = key;
     if (key) {
@@ -479,7 +479,7 @@ class DigenAIAPI {
       currentKey = newSession.key;
       sessionData = await this._getTokenFromKey(currentKey);
     }
-    this.deviceId = sessionData.deviceId || this._generateRandomDeviceId();
+    this.deviceId = sessionData.deviceId || this._genRndDevId();
     return {
       sessionData: sessionData,
       key: currentKey,
@@ -498,14 +498,14 @@ class DigenAIAPI {
     batch_size = 1,
   }) {
     try {
-      const { key: currentKey, sessionData } = await this._ensureValidSession({
+      const { key: currentKey, sessionData } = await this._ensureValidSess({
         key: key,
       });
       const isImageToImage = !!image_url;
       console.log(`Proses: ${isImageToImage ? "Image to Image" : "Text to Image"} dengan model ${model}...`);
       let processedReferenceImages = [];
       if (isImageToImage) {
-        const processedImageUrl = await this._processImageInput(image_url, true);
+        const processedImageUrl = await this._procImgInput(image_url, true);
         processedReferenceImages = [
           {
             image_url: processedImageUrl,
@@ -562,14 +562,14 @@ class DigenAIAPI {
     engine = "sora2",
   }) {
     try {
-      const { key: currentKey, sessionData } = await this._ensureValidSession({
+      const { key: currentKey, sessionData } = await this._ensureValidSess({
         key: key,
       });
       const isImageToVideo = !!image_url;
       console.log(`Proses: ${isImageToVideo ? "Image to Video" : "Text to Video"} dengan model ${model}...`);
       let processedImageUrl = "";
       if (isImageToVideo) {
-        processedImageUrl = await this._processImageInput(image_url, false);
+        processedImageUrl = await this._procImgInput(image_url, false);
       }
       const scene_params = {
         tags: "Sora2",
@@ -617,7 +617,7 @@ class DigenAIAPI {
   }
   async status_image({ key, jobId: jobID }) {
     try {
-      const { key: currentKey, sessionData } = await this._ensureValidSession({
+      const { key: currentKey, sessionData } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Mengecek status image untuk jobID ${jobID}...`);
@@ -647,7 +647,7 @@ class DigenAIAPI {
   }
   async status_video({ key, jobId: jobID = null }) {
     try {
-      const { key: currentKey, sessionData } = await this._ensureValidSession({
+      const { key: currentKey, sessionData } = await this._ensureValidSess({
         key: key,
       });
       if (jobID) {
@@ -697,7 +697,7 @@ class DigenAIAPI {
   }
   async list_videos({ key, page = 0, pageSize = 10 }) {
     try {
-      const { key: currentKey, sessionData } = await this._ensureValidSession({
+      const { key: currentKey, sessionData } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Mengambil daftar video...`);
@@ -727,8 +727,12 @@ class DigenAIAPI {
       console.log("Proses: Mengambil daftar semua kunci sesi DIGEN AI...");
       const allPastes = await this.wudysoft.listPastes();
       return allPastes
-        .filter((paste) => paste.title && paste.title.startsWith("digenai-session-"))
-        .map((paste) => paste.key);
+        .filter(function (paste) {
+          return paste.title && paste.title.startsWith("digenai-session-");
+        })
+        .map(function (paste) {
+          return paste.key;
+        });
     } catch (error) {
       console.error("Gagal mengambil daftar kunci:", error.message);
       throw error;

@@ -9,7 +9,7 @@ async function searchApk4free(query) {
     const html = await response.text();
     const $ = cheerio.load(html);
     const articles = [];
-    $("article").each((index, element) => {
+    $("article").each(function (index, element) {
       const $article = $(element);
       articles.push({
         title: $article.find("h1.title a").text(),
@@ -20,11 +20,15 @@ async function searchApk4free(query) {
           .replace(/url\((.*)\)/, "$1"),
         category: $article
           .find('.tags a[href^="https://apk4free.net/category/"]')
-          .map((_, tagElement) => $(tagElement).text())
+          .map(function (_, tagElement) {
+            return $(tagElement).text();
+          })
           .get(),
         tag: $article
           .find('.tags a[href^="https://apk4free.net/tag/"]')
-          .map((_, tagElement) => $(tagElement).text())
+          .map(function (_, tagElement) {
+            return $(tagElement).text();
+          })
           .get(),
         description: $article.find(".post-excerpt p").text(),
         author: {
@@ -48,7 +52,7 @@ async function getApk4free(url) {
     const html = await response.text();
     const $ = cheerio.load(html);
     const data = [];
-    $('section.post-content p, .slider img, strong a[href^="https://"]').each((_, element) => {
+    $('section.post-content p, .slider img, strong a[href^="https://"]').each(function (_, element) {
       const $element = $(element);
       if ($element.is("p")) {
         const content = $element.text().trim();
@@ -74,7 +78,7 @@ async function getApk4free(url) {
         });
       }
     });
-    return data.reduce((result, item) => {
+    return data.reduce(function (result, item) {
       const { type, content, src, link } = item;
       if (type === "text") {
         result.text = result.text || [];

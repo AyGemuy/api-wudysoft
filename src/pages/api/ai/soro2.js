@@ -4,7 +4,7 @@ import { wrapper } from "axios-cookiejar-support";
 import { randomBytes, createHash } from "crypto";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 class WudysoftAPI {
   constructor() {
@@ -172,7 +172,7 @@ class Soro2AIAPI {
       throw new Error(`Gagal memuat sesi: ${e.message}`);
     }
   }
-  async _performRegistration() {
+  async _performReg() {
     console.log("\n====== MEMULAI PROSES REGISTRASI SORO2 AI ======");
     const email = await this.wudysoft.createEmail();
     if (!email) throw new Error("Gagal membuat email sementara.");
@@ -234,7 +234,9 @@ class Soro2AIAPI {
       }
     );
     const cookies = await this.cookieJar.getCookies("https://soro2.ai");
-    const sessionCookie = cookies.find((cookie) => cookie.key === "__Secure-authjs.session-token");
+    const sessionCookie = cookies.find(function (cookie) {
+      return cookie.key === "__Secure-authjs.session-token";
+    });
     if (!sessionCookie?.value) {
       throw new Error("Gagal mendapatkan session token setelah login.");
     }
@@ -249,7 +251,7 @@ class Soro2AIAPI {
   async register() {
     try {
       console.log("Proses: Mendaftarkan sesi Soro2 AI baru...");
-      const sessionData = await this._performRegistration();
+      const sessionData = await this._performReg();
       const sessionToSave = JSON.stringify(sessionData);
       const sessionTitle = `soro2ai-session-${this._random()}`;
       const newKey = await this.wudysoft.createPaste(sessionTitle, sessionToSave);
@@ -265,7 +267,7 @@ class Soro2AIAPI {
       throw error;
     }
   }
-  async _ensureValidSession({ key }) {
+  async _ensureValidSess({ key }) {
     let sessionData;
     let currentKey = key;
     if (key) {
@@ -305,7 +307,7 @@ class Soro2AIAPI {
     isPublic = false,
   }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Membuat video dengan model Soro2 AI...`);
@@ -340,7 +342,7 @@ class Soro2AIAPI {
   }
   async status({ key, taskId }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Mengecek status untuk taskId ${taskId}...`);
@@ -368,7 +370,7 @@ class Soro2AIAPI {
   }
   async userInfo({ key }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log("Proses: Mendapatkan info user...");
@@ -397,8 +399,12 @@ class Soro2AIAPI {
       console.log("Proses: Mengambil daftar semua kunci sesi Soro2 AI...");
       const allPastes = await this.wudysoft.listPastes();
       return allPastes
-        .filter((paste) => paste.title && paste.title.startsWith("soro2ai-session-"))
-        .map((paste) => paste.key);
+        .filter(function (paste) {
+          return paste.title && paste.title.startsWith("soro2ai-session-");
+        })
+        .map(function (paste) {
+          return paste.key;
+        });
     } catch (error) {
       console.error("Gagal mengambil daftar kunci:", error.message);
       throw error;

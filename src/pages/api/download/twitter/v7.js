@@ -31,7 +31,7 @@ class TwitterSaver {
       }
       const $ = cheerio.load(jsonResponse.data);
       const results = [];
-      $(".download-box li").each((_, el) => {
+      $(".download-box li").each(function (_, el) {
         const thumbnail = $(el).find(".download-items__thumb img").attr("src");
         const downloadUrl = $(el).find(".download-items__btn a").attr("href");
         const typeText = $(el).find(".download-items__btn a span span").text().trim() || "Download";

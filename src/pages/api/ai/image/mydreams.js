@@ -234,11 +234,13 @@ class MyDreams {
           }
         }
       } catch (e) {}
-      await new Promise((r) => setTimeout(r, 3e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 3e3);
+      });
     }
     throw new Error("Email verification timed out");
   }
-  async registerAndLogin() {
+  async regAndLogin() {
     try {
       await this.syncState();
       const email = await this.createMail();
@@ -269,7 +271,11 @@ class MyDreams {
       loginParams.append("user_pwd", pwd);
       await this.req("post", "https://mydreams.studio/wp-admin/admin-ajax.php", loginParams);
       const cookies = await this.jar.getCookies("https://mydreams.studio");
-      if (!cookies.some((c) => c.key.includes("wordpress_logged_in"))) {
+      if (
+        !cookies.some(function (c) {
+          return c.key.includes("wordpress_logged_in");
+        })
+      ) {
         throw new Error("Login failed (No Cookie)");
       }
       this.state.email = email;
@@ -287,9 +293,9 @@ class MyDreams {
         try {
           await this.syncState(true);
         } catch {
-          await this.registerAndLogin();
+          await this.regAndLogin();
         }
-        if (!this.state.isLoggedIn) await this.registerAndLogin();
+        if (!this.state.isLoggedIn) await this.regAndLogin();
       }
       const isI2I = !!image;
       const config = {
@@ -350,7 +356,9 @@ class MyDreams {
   async poll(fetchId, fetchModel) {
     const max = 60;
     for (let i = 0; i < max; i++) {
-      await new Promise((r) => setTimeout(r, 3e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 3e3);
+      });
       try {
         const params = new URLSearchParams();
         params.append("nonce", this.state.nonce);
@@ -362,7 +370,9 @@ class MyDreams {
         const imgs = res.data?.data?.images || [];
         if (imgs.length > 0) {
           this.log(`Completed! Got ${imgs.length} images.`, "SUCCESS");
-          return imgs.map((img) => img.url.replace(/\\\//g, "/"));
+          return imgs.map(function (img) {
+            return img.url.replace(/\\\//g, "/");
+          });
         }
         this.log(`Polling... (${i + 1}/${max})`, "WAIT");
       } catch (e) {}

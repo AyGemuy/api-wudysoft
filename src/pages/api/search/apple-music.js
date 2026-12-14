@@ -16,7 +16,7 @@ class ScraperClass {
     const $ = await this.html(`https://music.apple.com/id/search?term=${encodeURIComponent(query)}`);
     if (!$) return [];
     return $(".grid-item")
-      .map((_, el) => {
+      .map(function (_, el) {
         const title = $(el).find('[data-testid="top-search-result-title"] span').text().trim();
         const subtitle = $(el).find('[data-testid="top-search-result-subtitle"]').text().trim();
         const link = $(el).find('[data-testid="click-action"]').attr("href");
@@ -36,7 +36,7 @@ class ScraperClass {
     const $ = await this.html(url);
     if (!$) return [];
     return $('section[data-testid="shelf-component"] li.shelf-grid__list-item')
-      .map((_, el) => {
+      .map(function (_, el) {
         const title = $(el).find('[data-testid="track-lockup-title"] a').text().trim();
         const explicit = $(el).find('[data-testid="explicit-badge"]').length > 0;
         const album = $(el).find('[data-testid="track-lockup-subtitle"] span').text().trim();

@@ -134,7 +134,9 @@ class Unsplash {
   async random_photo(params = {}) {
     try {
       console.log("[LOG] Fetching random photo...");
-      Object.keys(params).forEach((key) => params[key] === undefined && delete params[key]);
+      Object.keys(params).forEach(function (key) {
+        return params[key] === undefined && delete params[key];
+      });
       return await this.req("GET", "/photos/random", params);
     } catch (e) {
       throw e;

@@ -1,7 +1,7 @@
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
-import { Blob, FormData } from "@/utils/form";
+import { Blob, FormData } from "@/utils/helper/formdata";
 class HtmlToImg {
   constructor() {
     this.jar = new CookieJar();
@@ -21,10 +21,16 @@ class HtmlToImg {
       const cookies = response.headers["set-cookie"] || [];
       this.csrfToken =
         cookies
-          .find((cookie) => cookie.startsWith("csrftoken="))
+          .find(function (cookie) {
+            return cookie.startsWith("csrftoken=");
+          })
           ?.split("=")[1]
           ?.split(";")[0] || "";
-      this.cookies = cookies.map((cookie) => cookie.split(";")[0]).join("; ");
+      this.cookies = cookies
+        .map(function (cookie) {
+          return cookie.split(";")[0];
+        })
+        .join("; ");
       console.log("CSRF Token:", this.csrfToken);
     } catch (error) {
       console.error("Error getting CSRF token:", error);

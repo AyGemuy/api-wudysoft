@@ -15,7 +15,7 @@ class UseAi {
     this.chId = "";
     this.ready = false;
     this.ax.interceptors.request.use(
-      (cfg) => {
+      function (cfg) {
         try {
           const ck = this._ckStr();
           if (ck) cfg.headers["Cookie"] = ck;
@@ -27,27 +27,33 @@ class UseAi {
           this._log("Interceptor-Req-Error", err.message);
         }
         return cfg;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
     this.ax.interceptors.response.use(
-      (res) => {
+      function (res) {
         try {
           const sc = res.headers?.["set-cookie"];
           if (sc && Array.isArray(sc)) {
-            sc.forEach((c) => {
-              const [pair] = c.split(";");
-              const [k, ...v] = pair.split("=");
-              if (k) this.cookies[k.trim()] = v.join("=").trim();
-            });
+            sc.forEach(
+              function (c) {
+                const [pair] = c.split(";");
+                const [k, ...v] = pair.split("=");
+                if (k) this.cookies[k.trim()] = v.join("=").trim();
+              }.bind(this)
+            );
             this._log("Interceptor", "Berhasil memperbarui cookie lokal dari server.");
           }
         } catch (err) {
           this._log("Interceptor-Res-Error", err.message);
         }
         return res;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
   }
   _log(step, message, detail = "") {
@@ -61,7 +67,9 @@ class UseAi {
   }
   _ckStr() {
     return Object.entries(this.cookies)
-      .map(([k, v]) => `${k}=${v}`)
+      .map(function ([k, v]) {
+        return `${k}=${v}`;
+      })
       .join("; ");
   }
   _load(state) {
@@ -173,104 +181,125 @@ class UseAi {
       const chunks = [];
       let done = false;
       this._log("WebSocket", "Membuka jabat tangan WebSocket...");
-      await new Promise((res, rej) => {
-        try {
-          const ws = new WebSocket(wsUrl, {
-            headers: {
-              Pragma: "no-cache",
-              "Cache-Control": "no-cache",
-              "User-Agent":
-                "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
-              Origin: "https://use.ai",
-              "Accept-Language": "id-ID",
-              Cookie: this._ckStr(),
-            },
-          });
-          const tm = setTimeout(() => {
-            if (!done) {
-              done = true;
-              clearTimeout(tm);
-              ws.terminate();
-              this._log("WebSocket", "Koneksi diputus otomatis akibat batas waktu (Timeout).");
-              rej(new Error("Timeout"));
-            }
-          }, 45e3);
-          ws.on("open", () => {
-            try {
-              this._log("WebSocket", "Terhubung. Mengirim paket submit-message...");
-              ws.send(
-                JSON.stringify({
-                  chatId: this.chId,
-                  userId: `guest:${this.uid}`,
-                  userType: "guest",
-                  planType: "free",
-                  isFreemium: false,
-                  isTestUser: false,
-                  cfModelsVariant: "OFF",
-                  mixpanelUserId: this.mxId,
-                  deviceId: this.devId,
-                  isMobile: true,
-                  isWebSearchMode: false,
-                  isDeepResearchMode: false,
-                  isImageGenerationMode: false,
-                  agenticMode: false,
-                  isStandaloneImageMode: false,
-                  needsBlurPreview: false,
-                  deepResearchProcessor: "pro-fast",
-                  selectedModel: "gateway-gpt-5-4",
-                  locale: "id",
-                  userTimezone: "Asia/Makassar",
-                  userCountry: "Indonesia (ID)",
-                  messages: history,
-                  trigger: "submit-message",
-                  source: "chat_page",
-                  ...rest,
-                })
-              );
-            } catch (err) {
-              this._log("WebSocket-Open-Error", err.message);
-            }
-          });
-          ws.on("message", (data) => {
-            if (done) return;
-            try {
-              const str = data.toString().trim();
-              if (!str) return;
-              const p = JSON.parse(str);
-              chunks.push(p);
-              if (p.type === "stream-complete" || p.chunk?.type === "finish") {
-                this._log("WebSocket", "Menerima frame penutup stream-complete. Auto-closing...");
-                done = true;
-                clearTimeout(tm);
-                ws.terminate();
-                res();
-              }
-            } catch (err) {}
-          });
-          ws.on("error", (e) => {
-            this._log("WebSocket-Error", e.message);
-            if (!done) {
-              done = true;
-              clearTimeout(tm);
-              ws.terminate();
-              rej(e);
-            }
-          });
-          ws.on("close", () => {
-            this._log("WebSocket", "Koneksi tertutup sepenuhnya.");
-            if (!done) {
-              done = true;
-              clearTimeout(tm);
-              ws.terminate();
-              res();
-            }
-          });
-        } catch (err) {
-          this._log("WebSocket-Promise-Error", err.message);
-          rej(err);
-        }
-      });
-      const reply = chunks.map((p) => p.chunk?.delta || p.chunk?.text || p.chunk?.content || "").join("");
+      await new Promise(
+        function (res, rej) {
+          try {
+            const ws = new WebSocket(wsUrl, {
+              headers: {
+                Pragma: "no-cache",
+                "Cache-Control": "no-cache",
+                "User-Agent":
+                  "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
+                Origin: "https://use.ai",
+                "Accept-Language": "id-ID",
+                Cookie: this._ckStr(),
+              },
+            });
+            const tm = setTimeout(
+              function () {
+                if (!done) {
+                  done = true;
+                  clearTimeout(tm);
+                  ws.terminate();
+                  this._log("WebSocket", "Koneksi diputus otomatis akibat batas waktu (Timeout).");
+                  rej(new Error("Timeout"));
+                }
+              }.bind(this),
+              45e3
+            );
+            ws.on(
+              "open",
+              function () {
+                try {
+                  this._log("WebSocket", "Terhubung. Mengirim paket submit-message...");
+                  ws.send(
+                    JSON.stringify({
+                      chatId: this.chId,
+                      userId: `guest:${this.uid}`,
+                      userType: "guest",
+                      planType: "free",
+                      isFreemium: false,
+                      isTestUser: false,
+                      cfModelsVariant: "OFF",
+                      mixpanelUserId: this.mxId,
+                      deviceId: this.devId,
+                      isMobile: true,
+                      isWebSearchMode: false,
+                      isDeepResearchMode: false,
+                      isImageGenerationMode: false,
+                      agenticMode: false,
+                      isStandaloneImageMode: false,
+                      needsBlurPreview: false,
+                      deepResearchProcessor: "pro-fast",
+                      selectedModel: "gateway-gpt-5-4",
+                      locale: "id",
+                      userTimezone: "Asia/Makassar",
+                      userCountry: "Indonesia (ID)",
+                      messages: history,
+                      trigger: "submit-message",
+                      source: "chat_page",
+                      ...rest,
+                    })
+                  );
+                } catch (err) {
+                  this._log("WebSocket-Open-Error", err.message);
+                }
+              }.bind(this)
+            );
+            ws.on(
+              "message",
+              function (data) {
+                if (done) return;
+                try {
+                  const str = data.toString().trim();
+                  if (!str) return;
+                  const p = JSON.parse(str);
+                  chunks.push(p);
+                  if (p.type === "stream-complete" || p.chunk?.type === "finish") {
+                    this._log("WebSocket", "Menerima frame penutup stream-complete. Auto-closing...");
+                    done = true;
+                    clearTimeout(tm);
+                    ws.terminate();
+                    res();
+                  }
+                } catch (err) {}
+              }.bind(this)
+            );
+            ws.on(
+              "error",
+              function (e) {
+                this._log("WebSocket-Error", e.message);
+                if (!done) {
+                  done = true;
+                  clearTimeout(tm);
+                  ws.terminate();
+                  rej(e);
+                }
+              }.bind(this)
+            );
+            ws.on(
+              "close",
+              function () {
+                this._log("WebSocket", "Koneksi tertutup sepenuhnya.");
+                if (!done) {
+                  done = true;
+                  clearTimeout(tm);
+                  ws.terminate();
+                  res();
+                }
+              }.bind(this)
+            );
+          } catch (err) {
+            this._log("WebSocket-Promise-Error", err.message);
+            rej(err);
+          }
+        }.bind(this)
+      );
+      const reply = chunks
+        .map(function (p) {
+          return p.chunk?.delta || p.chunk?.text || p.chunk?.content || "";
+        })
+        .join("");
       if (reply) {
         history.push({
           id: this._msgId(),

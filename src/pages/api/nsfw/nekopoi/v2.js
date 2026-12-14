@@ -85,48 +85,64 @@ class NekoPoi {
           uncensored: [],
         },
       };
-      $("main > div:nth-child(1) article").each((i, el) => {
-        const $el = $(el);
-        result.latest_episodes.push({
-          title: this.cleanText($el.find("h2").text()),
-          url: this.formatUrl($el.find("a").attr("href")),
-          thumb: this.formatUrl($el.find("img").attr("data-src") || $el.find("img").attr("src")),
-          episode: this.cleanText($el.find(".absolute.top-1.left-1").text()),
-          quality: this.cleanText($el.find(".absolute.top-1.right-1").text()),
-          upload_date: this.cleanText($el.find(".time-ago").text()),
-        });
-      });
-      $("main > div:nth-child(2) article").each((i, el) => {
-        result.latest_series.push(this.parseGridItem($, el));
-      });
+      $("main > div:nth-child(1) article").each(
+        function (i, el) {
+          const $el = $(el);
+          result.latest_episodes.push({
+            title: this.cleanText($el.find("h2").text()),
+            url: this.formatUrl($el.find("a").attr("href")),
+            thumb: this.formatUrl($el.find("img").attr("data-src") || $el.find("img").attr("src")),
+            episode: this.cleanText($el.find(".absolute.top-1.left-1").text()),
+            quality: this.cleanText($el.find(".absolute.top-1.right-1").text()),
+            upload_date: this.cleanText($el.find(".time-ago").text()),
+          });
+        }.bind(this)
+      );
+      $("main > div:nth-child(2) article").each(
+        function (i, el) {
+          result.latest_series.push(this.parseGridItem($, el));
+        }.bind(this)
+      );
       const [yearData, uncensoredData] = await Promise.all([
         axios
           .get(`${this.proxy}${this.baseURL}/api/tahun-ini`, {
             headers: this.headers,
           })
-          .catch(() => ({
-            data: [],
-          })),
+          .catch(function () {
+            return {
+              data: [],
+            };
+          }),
         axios
           .get(`${this.proxy}${this.baseURL}/api/genre/uncensored`, {
             headers: this.headers,
           })
-          .catch(() => ({
-            data: [],
-          })),
+          .catch(function () {
+            return {
+              data: [],
+            };
+          }),
       ]);
-      result.sidebar.tahun_ini = (yearData.data || []).map((item) => ({
-        title: item.title,
-        url: this.formatUrl(`/anime/${item.pageSlug}`),
-        thumb: item.imageUrl,
-        genres: item.genres,
-      }));
-      result.sidebar.uncensored = (uncensoredData.data || []).map((item) => ({
-        title: item.title,
-        url: this.formatUrl(`/anime/${item.pageSlug}`),
-        thumb: item.imageUrl,
-        genres: item.genres,
-      }));
+      result.sidebar.tahun_ini = (yearData.data || []).map(
+        function (item) {
+          return {
+            title: item.title,
+            url: this.formatUrl(`/anime/${item.pageSlug}`),
+            thumb: item.imageUrl,
+            genres: item.genres,
+          };
+        }.bind(this)
+      );
+      result.sidebar.uncensored = (uncensoredData.data || []).map(
+        function (item) {
+          return {
+            title: item.title,
+            url: this.formatUrl(`/anime/${item.pageSlug}`),
+            thumb: item.imageUrl,
+            genres: item.genres,
+          };
+        }.bind(this)
+      );
       return {
         status: true,
         data: result,
@@ -176,27 +192,31 @@ class NekoPoi {
       if (!html) throw new Error("Empty HTML");
       const $ = cheerio.load(html);
       const info = {};
-      $("table tr").each((i, el) => {
+      $("table tr").each(function (i, el) {
         const key = $(el).find("th").text().replace(":", "").trim().toLowerCase().replace(/\s/g, "_");
         let val = $(el).find("td").text().trim();
         if (key === "genre")
           val = $(el)
             .find("td a")
-            .map((_, a) => $(a).text().trim())
+            .map(function (_, a) {
+              return $(a).text().trim();
+            })
             .get();
         if (key) info[key] = val;
       });
       const episodes = [];
-      $(".p-5 .grid a[href*='/anime/']").each((i, el) => {
-        const href = $(el).attr("href");
-        if (href && href.split("/").filter(Boolean).length >= 3) {
-          episodes.push({
-            title: $(el).attr("title") || this.cleanText($(el).text()),
-            url: this.formatUrl(href),
-            ep_num: $(el).text().trim(),
-          });
-        }
-      });
+      $(".p-5 .grid a[href*='/anime/']").each(
+        function (i, el) {
+          const href = $(el).attr("href");
+          if (href && href.split("/").filter(Boolean).length >= 3) {
+            episodes.push({
+              title: $(el).attr("title") || this.cleanText($(el).text()),
+              url: this.formatUrl(href),
+              ep_num: $(el).text().trim(),
+            });
+          }
+        }.bind(this)
+      );
       return {
         status: true,
         data: {
@@ -233,20 +253,24 @@ class NekoPoi {
         }
       }
       const downloads = [];
-      $(".bg-darker.p-4.rounded").each((i, el) => {
-        const server = $(el).find("span.bg-primary").first().text().trim();
-        $(el)
-          .find("a")
-          .each((j, a) => {
-            const rawLink = $(a).attr("href");
-            downloads.push({
-              server: server || "Download",
-              quality: $(a).text().trim(),
-              original_url: this.formatUrl(rawLink),
-              decoded_url: this.extractDeepUrl(rawLink),
-            });
-          });
-      });
+      $(".bg-darker.p-4.rounded").each(
+        function (i, el) {
+          const server = $(el).find("span.bg-primary").first().text().trim();
+          $(el)
+            .find("a")
+            .each(
+              function (j, a) {
+                const rawLink = $(a).attr("href");
+                downloads.push({
+                  server: server || "Download",
+                  quality: $(a).text().trim(),
+                  original_url: this.formatUrl(rawLink),
+                  decoded_url: this.extractDeepUrl(rawLink),
+                });
+              }.bind(this)
+            );
+        }.bind(this)
+      );
       return {
         status: true,
         data: {

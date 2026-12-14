@@ -1,22 +1,22 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
 import qs from "qs";
-const isValidUrl = (url) => {
+function isValidUrl(url) {
   return /https?:\/\/(www\.)?instagram\.com\//i.test(url);
-};
-const rejectFSPR = (message) => {
+}
+function rejectFSPR(message) {
   return {
     status: false,
     message: message,
   };
-};
-const resolveFSPR = (data) => {
+}
+function resolveFSPR(data) {
   return {
     status: true,
     data: data,
   };
-};
-const instagramDl = async (url) => {
+}
+async function instagramDl(url) {
   try {
     if (!isValidUrl(url)) {
       return rejectFSPR(`Invalid URL: ${url}`);
@@ -51,7 +51,7 @@ const instagramDl = async (url) => {
     const $ = cheerio.load(responseData);
     const downloadItems = $(".download-items");
     const result = [];
-    downloadItems.each((index, element) => {
+    downloadItems.each(function (index, element) {
       const thumbnailLink = $(element).find(".download-items__thumb > img").attr("src");
       const downloadLink = $(element).find(".download-items__btn > a").attr("href");
       result.push({
@@ -63,8 +63,8 @@ const instagramDl = async (url) => {
   } catch (error) {
     return rejectFSPR(error.message);
   }
-};
-const instagramDl2 = async (url) => {
+}
+async function instagramDl2(url) {
   try {
     if (!isValidUrl(url)) {
       return rejectFSPR(`Invalid URL: ${url}`);
@@ -77,10 +77,10 @@ const instagramDl2 = async (url) => {
   } catch (error) {
     return rejectFSPR(error.message);
   }
-};
-const instagramDownloader = async (url) => {
+}
+async function instaDownl(url) {
   const methods = [
-    async () => {
+    async function () {
       try {
         const data = await instagramDl(url);
         if (data.status) return data;
@@ -90,7 +90,7 @@ const instagramDownloader = async (url) => {
         return null;
       }
     },
-    async () => {
+    async function () {
       try {
         const data = await instagramDl2(url);
         if (data.status) return data;
@@ -106,7 +106,7 @@ const instagramDownloader = async (url) => {
     if (info) return info;
   }
   return rejectFSPR("All methods failed");
-};
+}
 export default {
   name: "instagram-v4",
   aliases: [],
@@ -122,7 +122,7 @@ export default {
         message: "No url provided",
       });
     }
-    const result = await instagramDownloader(url);
+    const result = await instaDownl(url);
     return res.status(200).json(typeof result === "object" ? result : result);
   },
 };

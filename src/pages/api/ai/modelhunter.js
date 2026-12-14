@@ -1,21 +1,27 @@
 import axios from "axios";
 import { randomBytes } from "crypto";
 import * as cfg from "@/config/api";
-const rnd = (n = 16) => randomBytes(n).toString("hex");
-const rndUUID = () => {
+function rnd(n = 16) {
+  return randomBytes(n).toString("hex");
+}
+function rndUUID() {
   const h = randomBytes(16).toString("hex");
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-${["8", "9", "a", "b"][randomBytes(1)[0] % 4]}${h.slice(17, 20)}-${h.slice(20, 32)}`;
-};
-const ok = (key, data) => ({
-  success: true,
-  key: key,
-  ...data,
-});
-const err = (key, e) => ({
-  success: false,
-  key: key,
-  error: e?.message || String(e),
-});
+}
+function ok(key, data) {
+  return {
+    success: true,
+    key: key,
+    ...data,
+  };
+}
+function err(key, e) {
+  return {
+    success: false,
+    key: key,
+    error: e?.message || String(e),
+  };
+}
 const UA =
   "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Mobile Safari/537.36";
 const SEC_CH = '"Not:A-Brand";v="99", "Google Chrome";v="145", "Chromium";v="145"';
@@ -56,21 +62,25 @@ const H_NAV = {
   "accept-language": LANG,
   priority: "u=0, i",
 };
-const hApiKey = (visitorId) => ({
-  ...H_CORS,
-  "x-platform": "web",
-  "x-utm": "utm_source=google&utm_medium=cpc&utm_campaign=s-model-banana-api&utm_term=nanobanana",
-  "x-visitor-id": visitorId,
-});
-const hAuth = (key) => ({
-  "Content-Type": "application/json",
-  "sec-fetch-site": "same-site",
-  "sec-fetch-mode": "cors",
-  "sec-fetch-dest": "empty",
-  priority: "u=1, i",
-  "x-platform": "web",
-  Authorization: `Bearer ${key}`,
-});
+function hApiKey(visitorId) {
+  return {
+    ...H_CORS,
+    "x-platform": "web",
+    "x-utm": "utm_source=google&utm_medium=cpc&utm_campaign=s-model-banana-api&utm_term=nanobanana",
+    "x-visitor-id": visitorId,
+  };
+}
+function hAuth(key) {
+  return {
+    "Content-Type": "application/json",
+    "sec-fetch-site": "same-site",
+    "sec-fetch-mode": "cors",
+    "sec-fetch-dest": "empty",
+    priority: "u=1, i",
+    "x-platform": "web",
+    Authorization: `Bearer ${key}`,
+  };
+}
 class ModelHunter {
   constructor() {
     this.cookies = {};
@@ -117,7 +127,7 @@ class ModelHunter {
       baseURL: this.cfg.base,
     });
     this.http.interceptors.response.use(
-      (res) => {
+      function (res) {
         try {
           const sc = res.headers?.["set-cookie"];
           if (sc) {
@@ -136,13 +146,17 @@ class ModelHunter {
           console.log("[COOKIE] interceptor err", ie?.message);
         }
         return res;
-      },
-      (e) => Promise.reject(e)
+      }.bind(this),
+      function (e) {
+        return Promise.reject(e);
+      }
     );
   }
   _cookieStr() {
     return Object.entries(this.cookies)
-      .map(([k, v]) => `${k}=${v}`)
+      .map(function ([k, v]) {
+        return `${k}=${v}`;
+      })
       .join("; ");
   }
   _h(preset) {
@@ -165,7 +179,9 @@ class ModelHunter {
     return m;
   }
   async _sleep(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
   async _ensureKey() {
     if (this.key) return this.key;
@@ -480,7 +496,9 @@ class ModelHunter {
                 web_search: rest.web_search ?? true,
               };
         }
-        Object.keys(input).forEach((k) => input[k] === undefined && delete input[k]);
+        Object.keys(input).forEach(function (k) {
+          return input[k] === undefined && delete input[k];
+        });
       } catch (be) {
         console.log("[GEN_IMAGE] build input err", be?.message);
         throw be;
@@ -607,7 +625,9 @@ class ModelHunter {
                 service_tier: rest.service_tier,
               };
         }
-        Object.keys(input).forEach((k) => input[k] === undefined && delete input[k]);
+        Object.keys(input).forEach(function (k) {
+          return input[k] === undefined && delete input[k];
+        });
       } catch (be) {
         console.log("[GEN_VIDEO] build input err", be?.message);
         throw be;

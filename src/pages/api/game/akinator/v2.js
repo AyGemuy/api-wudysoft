@@ -24,7 +24,7 @@ class Akinator {
       httpsAgent: httpsAgent,
     });
   }
-  getCreateHeaders() {
+  getCreateHdrs() {
     return {
       accept:
         "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
@@ -79,7 +79,7 @@ class Akinator {
         cm: childMode === "true",
       },
       {
-        headers: this.getCreateHeaders(),
+        headers: this.getCreateHdrs(),
       }
     );
     const $ = cheerio.load(response.data);

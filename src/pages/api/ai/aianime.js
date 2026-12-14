@@ -49,7 +49,9 @@ class AIAnime {
     try {
       console.log("Polling job:", id);
       for (let i = 0; i < max; i++) {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         try {
           const { data } = await this.http.get(`${this.base}/result/get?job_id=${id}`, {
             headers: {

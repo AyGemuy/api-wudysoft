@@ -52,7 +52,9 @@ class MasakApaHariIniScraper {
         const parts = authorElement
           .text()
           .split("|")
-          .map((p) => p.trim());
+          .map(function (p) {
+            return p.trim();
+          });
         details.author = parts[0] || "N/A";
         details.publish_date = parts[1] || "N/A";
       } else {
@@ -61,21 +63,23 @@ class MasakApaHariIniScraper {
       }
       const ingredientsList = [];
       let currentCategory = "General";
-      $("div._recipe-ingredients p.recipe-ingredients-title, div._recipe-ingredients .d-flex").each((_, element) => {
-        const el = $(element);
-        if (el.hasClass("recipe-ingredients-title")) {
-          currentCategory = el.text().trim();
-        } else if (el.hasClass("d-flex")) {
-          const part = el.find(".part").text().trim();
-          const itemText = el.find(".item").text().trim();
-          if (itemText) {
-            ingredientsList.push(`${currentCategory}: ${part} ${itemText}`);
+      $("div._recipe-ingredients p.recipe-ingredients-title, div._recipe-ingredients .d-flex").each(
+        function (_, element) {
+          const el = $(element);
+          if (el.hasClass("recipe-ingredients-title")) {
+            currentCategory = el.text().trim();
+          } else if (el.hasClass("d-flex")) {
+            const part = el.find(".part").text().trim();
+            const itemText = el.find(".item").text().trim();
+            if (itemText) {
+              ingredientsList.push(`${currentCategory}: ${part} ${itemText}`);
+            }
           }
         }
-      });
+      );
       details.ingredients = ingredientsList.length > 0 ? ingredientsList.join(" • ") : "N/A";
       const stepsList = [];
-      $("div._recipe-steps .step").each((_, element) => {
+      $("div._recipe-steps .step").each(function (_, element) {
         const el = $(element);
         const stepNum = el.find(".number-step").text().trim();
         const stepText = el.find(".content p").text().trim();
@@ -104,7 +108,7 @@ class MasakApaHariIniScraper {
       const $ = cheerio.load(html);
       const recipeCards = $("section._recipes-list ._recipe-card");
       const initialRecipes = [];
-      recipeCards.each((index, element) => {
+      recipeCards.each(function (index, element) {
         if (initialRecipes.length >= limit) {
           return false;
         }
@@ -115,7 +119,7 @@ class MasakApaHariIniScraper {
         const imageElement = card.find("picture img");
         const image = imageElement.attr("data-src") || imageElement.attr("src") || "N/A";
         const features = {};
-        card.find("._recipe-features .btn.item").each((_, itemEl) => {
+        card.find("._recipe-features .btn.item").each(function (_, itemEl) {
           const text = $(itemEl).text().trim();
           if (text.includes("jam") || text.includes("mnt")) {
             features.time = text;

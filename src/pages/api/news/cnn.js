@@ -9,7 +9,7 @@ class CNNIndonesia {
       const { data } = await axios.get(this.baseURL);
       const $ = cheerio.load(data);
       const hasil = [];
-      $("article").each((i, el) => {
+      $("article").each(function (i, el) {
         const berita = $(el).find("a").attr("href");
         const y = $(el).find("img").attr("alt");
         const img = $(el).find("img").attr("src");
@@ -23,11 +23,17 @@ class CNNIndonesia {
         hasil.push(result);
       });
       const filteredResults = hasil
-        .filter((v) => v.title !== "No Title" && v.url !== "No URL" && v.thumb !== "No Image")
+        .filter(function (v) {
+          return v.title !== "No Title" && v.url !== "No URL" && v.thumb !== "No Image";
+        })
         .slice(0, limit);
-      const detailPromises = filteredResults.map((item) => this.getDetail(item.url));
+      const detailPromises = filteredResults.map(
+        function (item) {
+          return this.getDetail(item.url);
+        }.bind(this)
+      );
       const details = await Promise.all(detailPromises);
-      details.forEach((detail, index) => {
+      details.forEach(function (detail, index) {
         filteredResults[index].detail = detail;
       });
       return filteredResults;
@@ -47,7 +53,7 @@ class CNNIndonesia {
       const image = $('meta[property="og:image"]').attr("content") || "";
       const publishedAt = $("strong").first().text().trim() || "";
       const content = [];
-      $(".detail-text > p").each((i, el) => {
+      $(".detail-text > p").each(function (i, el) {
         const text = $(el).text().trim();
         if (text) content.push(text);
       });

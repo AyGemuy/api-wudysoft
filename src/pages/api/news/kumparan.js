@@ -9,7 +9,7 @@ class Kumparan {
       const { data } = await axios.get(this.baseURL);
       const $ = cheerio.load(data);
       const hasil = [];
-      $("a._918c86772.enabled").each((i, el) => {
+      $("a._918c86772.enabled").each(function (i, el) {
         const beritaUrl = $(el).attr("href");
         const beritaTitle = $(el).find("span.Textweb__StyledText-sc-1ed9ao-0").text().trim();
         const beritaCat = $(el).find("span.Textweb__StyledText-sc-1ed9ao-0").text().trim();
@@ -22,9 +22,13 @@ class Kumparan {
         hasil.push(result);
       });
       const filteredResults = hasil.slice(0, limit);
-      const detailPromises = filteredResults.map((item) => this.getDetail(item.url));
+      const detailPromises = filteredResults.map(
+        function (item) {
+          return this.getDetail(item.url);
+        }.bind(this)
+      );
       const details = await Promise.all(detailPromises);
-      details.forEach((detail, index) => {
+      details.forEach(function (detail, index) {
         filteredResults[index].detail = detail;
       });
       return filteredResults;
@@ -43,7 +47,7 @@ class Kumparan {
       const description = $('meta[property="og:description"]').attr("content") || "";
       const image = $('meta[property="og:image"]').attr("content") || "";
       const content = [];
-      $("span.Textweb__StyledText-sc-1ed9ao-0").each((i, el) => {
+      $("span.Textweb__StyledText-sc-1ed9ao-0").each(function (i, el) {
         const text = $(el).text().trim();
         if (text) content.push(text);
       });

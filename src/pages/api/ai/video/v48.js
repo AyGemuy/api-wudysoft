@@ -93,11 +93,15 @@ class Text2Pet {
           }
         }
         attempts++;
-        await new Promise((r) => setTimeout(r, 4e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 4e3);
+        });
       } catch (error) {
         console.error(`[POLL ERR] Error saat polling: ${error.message}`);
         attempts++;
-        await new Promise((r) => setTimeout(r, 4e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 4e3);
+        });
       }
     }
     return {

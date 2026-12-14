@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 class DeepseekChat {
   constructor() {
     this.baseURL = "https://deepseek-portugues.chat/wp-admin/admin-ajax.php";
@@ -34,7 +34,11 @@ class DeepseekChat {
       const setCookieHeader = response.headers["set-cookie"];
       if (setCookieHeader) {
         this.cookie = Array.isArray(setCookieHeader)
-          ? setCookieHeader.map((cookie) => cookie.split(";")[0]).join("; ")
+          ? setCookieHeader
+              .map(function (cookie) {
+                return cookie.split(";")[0];
+              })
+              .join("; ")
           : setCookieHeader.split(";")[0];
         console.log("Cookie awal berhasil didapatkan:", this.cookie);
       } else {
@@ -91,7 +95,11 @@ class DeepseekChat {
       const setCookieHeader = response.headers["set-cookie"];
       if (setCookieHeader) {
         this.cookie = Array.isArray(setCookieHeader)
-          ? setCookieHeader.map((cookie) => cookie.split(";")[0]).join("; ")
+          ? setCookieHeader
+              .map(function (cookie) {
+                return cookie.split(";")[0];
+              })
+              .join("; ")
           : setCookieHeader.split(";")[0];
         console.log("Cookie diperbarui setelah sendMessage:", this.cookie);
       }

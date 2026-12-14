@@ -28660,7 +28660,7 @@ class SongQuiz {
     if (!name) return "";
     return name
       .split("")
-      .map((char, index) => {
+      .map(function (char, index) {
         if (char === " ") return "  ";
         return /[a-zA-Z0-9]/.test(char) ? (index % 2 === 0 ? char : "_") : char;
       })

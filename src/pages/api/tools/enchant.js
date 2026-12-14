@@ -42,15 +42,17 @@ export default {
       y: "||",
       z: "⨅",
     };
-    const convertToEnchant = (text) => {
+    function cvtToEnchant(text) {
       return text
         .toLowerCase()
         .split("")
-        .map((char) => charMap[char] || char)
+        .map(function (char) {
+          return charMap[char] || char;
+        })
         .join("");
-    };
+    }
     try {
-      const convertedText = convertToEnchant(text);
+      const convertedText = cvtToEnchant(text);
       return res.status(200).json({
         input: text,
         converted: convertedText,

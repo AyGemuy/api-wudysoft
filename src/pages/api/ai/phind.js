@@ -29,9 +29,15 @@ class Phind {
       const rawData = response.data;
       const result = rawData
         .split("\n")
-        .filter((line) => line.trim().startsWith("data:"))
-        .map((line) => JSON.parse(line.slice(5).trim()))
-        .map((item) => item.choices && item.choices[0].delta.content)
+        .filter(function (line) {
+          return line.trim().startsWith("data:");
+        })
+        .map(function (line) {
+          return JSON.parse(line.slice(5).trim());
+        })
+        .map(function (item) {
+          return item.choices && item.choices[0].delta.content;
+        })
         .join("");
       return result;
     } catch (error) {

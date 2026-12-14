@@ -15,23 +15,31 @@ class AnyVoiceLab {
         "Accept-Language": "en-US,en;q=0.9,id;q=0.8",
       },
     });
-    this.client.interceptors.request.use((req) => {
-      const ck = Object.entries(this.jar)
-        .map(([k, v]) => `${k}=${v}`)
-        .join("; ");
-      if (ck) req.headers["Cookie"] = ck;
-      return req;
-    });
-    this.client.interceptors.response.use((res) => {
-      const raw = res.headers?.["set-cookie"] || [];
-      (Array.isArray(raw) ? raw : [raw]).forEach((c) => {
-        if (!c) return;
-        const [pair] = c.split(";");
-        const [k, ...v] = pair.split("=");
-        if (k?.trim()) this.jar[k.trim()] = v.join("=").trim();
-      });
-      return res;
-    });
+    this.client.interceptors.request.use(
+      function (req) {
+        const ck = Object.entries(this.jar)
+          .map(function ([k, v]) {
+            return `${k}=${v}`;
+          })
+          .join("; ");
+        if (ck) req.headers["Cookie"] = ck;
+        return req;
+      }.bind(this)
+    );
+    this.client.interceptors.response.use(
+      function (res) {
+        const raw = res.headers?.["set-cookie"] || [];
+        (Array.isArray(raw) ? raw : [raw]).forEach(
+          function (c) {
+            if (!c) return;
+            const [pair] = c.split(";");
+            const [k, ...v] = pair.split("=");
+            if (k?.trim()) this.jar[k.trim()] = v.join("=").trim();
+          }.bind(this)
+        );
+        return res;
+      }.bind(this)
+    );
   }
   hd(ref = "") {
     return {
@@ -57,7 +65,7 @@ class AnyVoiceLab {
       const voice_id = $("#tts-voice-id").val() || "";
       const max_chars = parseInt($("#to-convert-text").attr("data-max-characters") || "400", 10);
       const voices = [];
-      $(".voice-selector-item").each((_, el) => {
+      $(".voice-selector-item").each(function (_, el) {
         const idx = parseInt($(el).attr("data-voice-index") || "0", 10);
         const vid = $(el).attr("data-voice-id") || voice_id;
         const name = $(el).find(".voice-selector-item-name").text().trim() || `Voice ${idx + 1}`;
@@ -70,7 +78,7 @@ class AnyVoiceLab {
         });
       });
       const languages = [];
-      $(".language-selector-select option").each((_, el) => {
+      $(".language-selector-select option").each(function (_, el) {
         const code = $(el).val() || "";
         const name = $(el).text().trim() || "";
         if (code)
@@ -143,9 +151,14 @@ class AnyVoiceLab {
         };
       }
       const parsed_index = this.p_idx(voice);
-      const selected_variant = page_data.voices.find((v) => v.index === parsed_index) || page_data.voices[0];
+      const selected_variant =
+        page_data.voices.find(function (v) {
+          return v.index === parsed_index;
+        }) || page_data.voices[0];
       const voice_index = selected_variant ? selected_variant.index : 0;
-      const is_valid_lang = page_data.languages.some((l) => l.code.toLowerCase() === String(lang).toLowerCase());
+      const is_valid_lang = page_data.languages.some(function (l) {
+        return l.code.toLowerCase() === String(lang).toLowerCase();
+      });
       const chosen_lang = is_valid_lang ? String(lang).toLowerCase() : "en";
       console.log(
         `[PROSES] Mendapatkan worker token untuk "${target_slug}" (Voice: ${voice_index}, Lang: ${chosen_lang})...`

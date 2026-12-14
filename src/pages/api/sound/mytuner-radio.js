@@ -111,22 +111,24 @@ class MyTuner {
       });
       const $ = cheerio.load(html);
       const feat = $(".our-radios ul li")
-        .map((_, el) => {
-          const a = $(el).find("a");
-          const rawHref = a.attr("href") ?? "";
-          const href = rawHref ? (rawHref.startsWith("http") ? rawHref : `${this.base}${rawHref}`) : "";
-          const name = a.find("span").text().trim() || "Unknown";
-          const img = a.find("img").attr("data-src") ?? a.find("img").attr("src") ?? "";
-          const slug = rawHref ? rawHref.replace(/^\/radio\//, "").replace(/\/$/, "") : "";
-          return rawHref
-            ? {
-                name: name,
-                href: href,
-                img: img,
-                slug: slug,
-              }
-            : null;
-        })
+        .map(
+          function (_, el) {
+            const a = $(el).find("a");
+            const rawHref = a.attr("href") ?? "";
+            const href = rawHref ? (rawHref.startsWith("http") ? rawHref : `${this.base}${rawHref}`) : "";
+            const name = a.find("span").text().trim() || "Unknown";
+            const img = a.find("img").attr("data-src") ?? a.find("img").attr("src") ?? "";
+            const slug = rawHref ? rawHref.replace(/^\/radio\//, "").replace(/\/$/, "") : "";
+            return rawHref
+              ? {
+                  name: name,
+                  href: href,
+                  img: img,
+                  slug: slug,
+                }
+              : null;
+          }.bind(this)
+        )
         .get()
         .filter(Boolean);
       return {
@@ -167,62 +169,68 @@ class MyTuner {
       });
       const $ = cheerio.load(html);
       const rads = $("#radios .radio-list ul li")
-        .map((_, el) => {
-          const a = $(el).find("a");
-          const rawHref = a.attr("href") ?? "";
-          const href = rawHref ? (rawHref.startsWith("http") ? rawHref : `${this.base}${rawHref}`) : "";
-          const name = a.find("span").text().trim() || "Unknown";
-          const img = a.find("img").attr("data-src") ?? a.find("img").attr("src") ?? "";
-          const slug = rawHref ? rawHref.replace(/^\/radio\//, "").replace(/\/$/, "") : "";
-          return rawHref
-            ? {
-                name: name,
-                href: href,
-                img: img,
-                slug: slug,
-              }
-            : null;
-        })
+        .map(
+          function (_, el) {
+            const a = $(el).find("a");
+            const rawHref = a.attr("href") ?? "";
+            const href = rawHref ? (rawHref.startsWith("http") ? rawHref : `${this.base}${rawHref}`) : "";
+            const name = a.find("span").text().trim() || "Unknown";
+            const img = a.find("img").attr("data-src") ?? a.find("img").attr("src") ?? "";
+            const slug = rawHref ? rawHref.replace(/^\/radio\//, "").replace(/\/$/, "") : "";
+            return rawHref
+              ? {
+                  name: name,
+                  href: href,
+                  img: img,
+                  slug: slug,
+                }
+              : null;
+          }.bind(this)
+        )
         .get()
         .filter(Boolean);
       const pods = $("#podcasts .radio-list ul li")
-        .map((_, el) => {
-          const a = $(el).find("a");
-          const rawHref = a.attr("href") ?? "";
-          const href = rawHref ? (rawHref.startsWith("http") ? rawHref : `${this.base}${rawHref}`) : "";
-          const name = a.find("span").text().trim() || "Unknown";
-          const img = a.find("img").attr("data-src") ?? a.find("img").attr("src") ?? "";
-          const slug = rawHref ? rawHref.replace(/^\/podcast\//, "").replace(/\/$/, "") : "";
-          return rawHref
-            ? {
-                name: name,
-                href: href,
-                img: img,
-                slug: slug,
-              }
-            : null;
-        })
+        .map(
+          function (_, el) {
+            const a = $(el).find("a");
+            const rawHref = a.attr("href") ?? "";
+            const href = rawHref ? (rawHref.startsWith("http") ? rawHref : `${this.base}${rawHref}`) : "";
+            const name = a.find("span").text().trim() || "Unknown";
+            const img = a.find("img").attr("data-src") ?? a.find("img").attr("src") ?? "";
+            const slug = rawHref ? rawHref.replace(/^\/podcast\//, "").replace(/\/$/, "") : "";
+            return rawHref
+              ? {
+                  name: name,
+                  href: href,
+                  img: img,
+                  slug: slug,
+                }
+              : null;
+          }.bind(this)
+        )
         .get()
         .filter(Boolean);
       const cRad = $("#radios .counter").text().trim() || "0";
       const cPod = $("#podcasts .counter").text().trim() || "0";
       const feat = $(".our-radios ul li")
-        .map((_, el) => {
-          const a = $(el).find("a");
-          const rawHref = a.attr("href") ?? "";
-          const href = rawHref ? (rawHref.startsWith("http") ? rawHref : `${this.base}${rawHref}`) : "";
-          const name = a.find("span").text().trim() || "Unknown";
-          const img = a.find("img").attr("data-src") ?? a.find("img").attr("src") ?? "";
-          const slug = rawHref ? rawHref.replace(/^\/radio\//, "").replace(/\/$/, "") : "";
-          return rawHref
-            ? {
-                name: name,
-                href: href,
-                img: img,
-                slug: slug,
-              }
-            : null;
-        })
+        .map(
+          function (_, el) {
+            const a = $(el).find("a");
+            const rawHref = a.attr("href") ?? "";
+            const href = rawHref ? (rawHref.startsWith("http") ? rawHref : `${this.base}${rawHref}`) : "";
+            const name = a.find("span").text().trim() || "Unknown";
+            const img = a.find("img").attr("data-src") ?? a.find("img").attr("src") ?? "";
+            const slug = rawHref ? rawHref.replace(/^\/radio\//, "").replace(/\/$/, "") : "";
+            return rawHref
+              ? {
+                  name: name,
+                  href: href,
+                  img: img,
+                  slug: slug,
+                }
+              : null;
+          }.bind(this)
+        )
         .get()
         .filter(Boolean);
       return {
@@ -275,14 +283,16 @@ class MyTuner {
       });
       const $ = cheerio.load(html);
       const crumbs = $(".breadcrumbs li")
-        .map((_, el) => {
-          const a = $(el).find("a");
-          const rawHref = a.attr("href") ?? "";
-          return {
-            name: a.text().trim() || $(el).text().trim(),
-            href: rawHref ? (rawHref.startsWith("http") ? rawHref : `${this.base}${rawHref}`) : null,
-          };
-        })
+        .map(
+          function (_, el) {
+            const a = $(el).find("a");
+            const rawHref = a.attr("href") ?? "";
+            return {
+              name: a.text().trim() || $(el).text().trim(),
+              href: rawHref ? (rawHref.startsWith("http") ? rawHref : `${this.base}${rawHref}`) : null,
+            };
+          }.bind(this)
+        )
         .get();
       const name = $("h1").first().text().trim() || "Unknown";
       const title = $("title").text().trim() || name;
@@ -295,7 +305,7 @@ class MyTuner {
       const dTxt = $(".like-disclaimer .dislike span").text().trim() || "0";
       const rDis = parseInt(dTxt, 10) || 0;
       const freqs = $(".frequencies ul li")
-        .map((_, el) => {
+        .map(function (_, el) {
           const city = $(el).find("a").text().trim();
           const freq = $(el).find("div").text().trim();
           return city && freq
@@ -308,45 +318,49 @@ class MyTuner {
         .get()
         .filter(Boolean);
       const cts = {};
-      $(".contacts .string-a").each((_, el) => {
+      $(".contacts .string-a").each(function (_, el) {
         const lbl = $(el).text().trim();
         let val = $(el).next(".string-b").text().trim() || $(el).next("a").text().trim() || "";
         if (lbl) cts[lbl.toLowerCase()] = val;
       });
       const rStat = $(".right-container .radio-list ul li a")
-        .map((_, el) => {
-          const rawHref = $(el).attr("href") ?? "";
-          const href = rawHref ? (rawHref.startsWith("http") ? rawHref : `${this.base}${rawHref}`) : "";
-          const name = $(el).find("span").text().trim() || "Unknown";
-          const img = $(el).find("img").attr("data-src") ?? $(el).find("img").attr("src") ?? "";
-          const slugRes = rawHref ? rawHref.replace(/^\/radio\//, "").replace(/\/$/, "") : "";
-          return rawHref
-            ? {
-                name: name,
-                href: href,
-                img: img,
-                slug: slugRes,
-              }
-            : null;
-        })
+        .map(
+          function (_, el) {
+            const rawHref = $(el).attr("href") ?? "";
+            const href = rawHref ? (rawHref.startsWith("http") ? rawHref : `${this.base}${rawHref}`) : "";
+            const name = $(el).find("span").text().trim() || "Unknown";
+            const img = $(el).find("img").attr("data-src") ?? $(el).find("img").attr("src") ?? "";
+            const slugRes = rawHref ? rawHref.replace(/^\/radio\//, "").replace(/\/$/, "") : "";
+            return rawHref
+              ? {
+                  name: name,
+                  href: href,
+                  img: img,
+                  slug: slugRes,
+                }
+              : null;
+          }.bind(this)
+        )
         .get()
         .filter(Boolean);
       const rPod = $(".related-podcasts .radio-list ul li a")
-        .map((_, el) => {
-          const rawHref = $(el).attr("href") ?? "";
-          const href = rawHref ? (rawHref.startsWith("http") ? rawHref : `${this.base}${rawHref}`) : "";
-          const name = $(el).find("span").text().trim() || "Unknown";
-          const img = $(el).find("img").attr("data-src") ?? $(el).find("img").attr("src") ?? "";
-          const slugRes = rawHref ? rawHref.replace(/^\/podcast\//, "").replace(/\/$/, "") : "";
-          return rawHref
-            ? {
-                name: name,
-                href: href,
-                img: img,
-                slug: slugRes,
-              }
-            : null;
-        })
+        .map(
+          function (_, el) {
+            const rawHref = $(el).attr("href") ?? "";
+            const href = rawHref ? (rawHref.startsWith("http") ? rawHref : `${this.base}${rawHref}`) : "";
+            const name = $(el).find("span").text().trim() || "Unknown";
+            const img = $(el).find("img").attr("data-src") ?? $(el).find("img").attr("src") ?? "";
+            const slugRes = rawHref ? rawHref.replace(/^\/podcast\//, "").replace(/\/$/, "") : "";
+            return rawHref
+              ? {
+                  name: name,
+                  href: href,
+                  img: img,
+                  slug: slugRes,
+                }
+              : null;
+          }.bind(this)
+        )
         .get()
         .filter(Boolean);
       const wLnk = $("a.widget").attr("href") ?? null;

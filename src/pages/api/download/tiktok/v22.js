@@ -15,7 +15,9 @@ class DexLoader {
     return crypto.createHmac("sha256", this.CONFIG.KEY).update(payload).digest("hex");
   }
   delay(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   async download({ url, type } = {}) {
     if (!url || typeof url !== "string") {

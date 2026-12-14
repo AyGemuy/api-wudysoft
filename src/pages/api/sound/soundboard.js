@@ -40,7 +40,11 @@ class SoundboardAPI {
     try {
       if (!data || typeof data !== "object") return data;
       if (Array.isArray(data)) {
-        return data.map((item) => this._fixMedia(item));
+        return data.map(
+          function (item) {
+            return this._fixMedia(item);
+          }.bind(this)
+        );
       }
       const item = {
         ...data,
@@ -55,10 +59,18 @@ class SoundboardAPI {
         item.direct_url = this._direct(item.id);
       }
       if (Array.isArray(item.results)) {
-        item.results = item.results.map((sub) => this._fixMedia(sub));
+        item.results = item.results.map(
+          function (sub) {
+            return this._fixMedia(sub);
+          }.bind(this)
+        );
       }
       if (Array.isArray(item.data)) {
-        item.data = item.data.map((sub) => this._fixMedia(sub));
+        item.data = item.data.map(
+          function (sub) {
+            return this._fixMedia(sub);
+          }.bind(this)
+        );
       }
       return item;
     } catch {

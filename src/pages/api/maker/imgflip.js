@@ -25,7 +25,9 @@ class MemePlugin {
       data.append("template_id", memeId);
       data.append("username", this.username);
       data.append("password", this.password);
-      texts.forEach((text, index) => data.append(`text${index}`, text));
+      texts.forEach(function (text, index) {
+        return data.append(`text${index}`, text);
+      });
       const response = await this.api.post(this.CAPTION_IMAGE_URL, data);
       if (response.data.success) {
         const imageResponse = await this.api.get(response.data.data.url, {
@@ -60,8 +62,12 @@ export default {
   async execute({ req, res }) {
     const { action = "create", id: memeId, ...queryParams } = req.query;
     const texts = Object.keys(queryParams)
-      .filter((key) => key.startsWith("text"))
-      .map((key) => queryParams[key]);
+      .filter(function (key) {
+        return key.startsWith("text");
+      })
+      .map(function (key) {
+        return queryParams[key];
+      });
     const memePlugin = new MemePlugin();
     if (action === "list") {
       const memes = await memePlugin.getMemes();

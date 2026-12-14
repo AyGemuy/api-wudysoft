@@ -54,7 +54,7 @@ class TTSMp3 {
       });
       const $ = cheerio.load(res.data);
       const voices = [];
-      $("#sprachwahl option").each((_, el) => {
+      $("#sprachwahl option").each(function (_, el) {
         const value = $(el).attr("value");
         const label = $(el).text().trim();
         if (value)

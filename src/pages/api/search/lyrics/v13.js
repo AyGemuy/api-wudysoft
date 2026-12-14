@@ -20,7 +20,10 @@ class Genius {
           ...rest,
         },
       });
-      const result = data?.response?.sections?.find((s) => s.type === "song")?.hits || [];
+      const result =
+        data?.response?.sections?.find(function (s) {
+          return s.type === "song";
+        })?.hits || [];
       return {
         result: result,
       };

@@ -47,7 +47,9 @@ class HtmlToImg {
         },
       });
       const initCookies = await this.jar.getCookies(this.base);
-      const devCookie = initCookies.find((c) => c.key === "runconvert_device_id");
+      const devCookie = initCookies.find(function (c) {
+        return c.key === "runconvert_device_id";
+      });
       const activeDeviceId = devCookie ? devCookie.value : "855c6ae1430e8fda8501cf99933c4790";
       this.hdrs["x-device-id"] = activeDeviceId;
       console.log(`[SUKSES] Auto dapat Device ID dari Cookie: ${activeDeviceId}`);
@@ -60,7 +62,9 @@ class HtmlToImg {
         }
       );
       const authCookies = await this.jar.getCookies(this.base);
-      const socketCookie = authCookies.find((c) => c.key === "runconvert_socket_web");
+      const socketCookie = authCookies.find(function (c) {
+        return c.key === "runconvert_socket_web";
+      });
       if (!socketCookie || !socketCookie.value) {
         throw new Error("Gagal mengamankan runconvert_socket_web dari cookie jar");
       }
@@ -83,127 +87,129 @@ class HtmlToImg {
     return fd;
   }
   async _connect(jobId, socketToken) {
-    return new Promise((resolve, reject) => {
-      console.log("[WS] Membuka koneksi WebSocket...");
-      const ws = new WebSocket(this.wsUrl, {
-        headers: {
-          Pragma: "no-cache",
-          Origin: this.base,
-          "Accept-Language": "id-ID",
-          "User-Agent": this.hdrs["user-agent"],
-          "Cache-Control": "no-cache",
-        },
-      });
-      let resolved = false;
-      let finalDownloadUrl = null;
-      let convertTaskFailed = false;
-      const timeout = setTimeout(() => {
-        if (!resolved) {
-          ws.terminate();
-          reject(new Error("WebSocket timeout (120 detik)"));
-        }
-      }, 12e4);
-      ws.on("open", () => {
-        console.log("[WS] Terkoneksi, kirim auth...");
-        ws.send(`40{"token":"Bearer ${socketToken}"}`);
-      });
-      ws.on("message", (data) => {
-        const msg = data.toString();
-        if (msg === "2") {
-          ws.send("3");
-          return;
-        }
-        if (msg.startsWith("0{")) {
-          console.log("[WS] Handshake OK, menunggu auth...");
-          return;
-        }
-        if (msg.startsWith("40")) {
-          console.log("[WS] Auth berhasil, subscribe job...");
-          ws.send(`42["subscribe",{"channels":["private-job.${jobId}","private-job.${jobId}.tasks"]}]`);
-          return;
-        }
-        if (msg.startsWith("42")) {
-          try {
-            const jsonPart = msg.slice(2);
-            const [eventName, eventData] = JSON.parse(jsonPart);
-            console.log(`[WS EVENT] ${eventName}`, JSON.stringify(eventData).slice(0, 200));
-            if (eventName === "ack") {
-              console.log("[WS] Subscription acknowledged");
-            } else if (eventName === "task.finished") {
-              const task = eventData.task;
-              if (task?.operation === "export/direct/url" && task?.links?.download) {
-                finalDownloadUrl = task.links.download;
-                console.log(`[WS] 🔥 URL download ditemukan: ${finalDownloadUrl}`);
-                if (!resolved) {
-                  resolved = true;
-                  clearTimeout(timeout);
-                  ws.close();
-                  resolve({
-                    url: finalDownloadUrl,
-                    ...eventData.task,
-                  });
-                }
-              }
-            } else if (eventName === "task.updated") {
-              const task = eventData.task;
-              if (task?.operation === "convert") {
-                if (task.status === "failed" || (task.code && task.code !== 200)) {
-                  convertTaskFailed = true;
-                  console.error(`[WS ERROR] Convert task gagal: ${task.message || "Unknown error"}`);
+    return new Promise(
+      function (resolve, reject) {
+        console.log("[WS] Membuka koneksi WebSocket...");
+        const ws = new WebSocket(this.wsUrl, {
+          headers: {
+            Pragma: "no-cache",
+            Origin: this.base,
+            "Accept-Language": "id-ID",
+            "User-Agent": this.hdrs["user-agent"],
+            "Cache-Control": "no-cache",
+          },
+        });
+        let resolved = false;
+        let finalDownloadUrl = null;
+        let convertTaskFailed = false;
+        const timeout = setTimeout(function () {
+          if (!resolved) {
+            ws.terminate();
+            reject(new Error("WebSocket timeout (120 detik)"));
+          }
+        }, 12e4);
+        ws.on("open", function () {
+          console.log("[WS] Terkoneksi, kirim auth...");
+          ws.send(`40{"token":"Bearer ${socketToken}"}`);
+        });
+        ws.on("message", function (data) {
+          const msg = data.toString();
+          if (msg === "2") {
+            ws.send("3");
+            return;
+          }
+          if (msg.startsWith("0{")) {
+            console.log("[WS] Handshake OK, menunggu auth...");
+            return;
+          }
+          if (msg.startsWith("40")) {
+            console.log("[WS] Auth berhasil, subscribe job...");
+            ws.send(`42["subscribe",{"channels":["private-job.${jobId}","private-job.${jobId}.tasks"]}]`);
+            return;
+          }
+          if (msg.startsWith("42")) {
+            try {
+              const jsonPart = msg.slice(2);
+              const [eventName, eventData] = JSON.parse(jsonPart);
+              console.log(`[WS EVENT] ${eventName}`, JSON.stringify(eventData).slice(0, 200));
+              if (eventName === "ack") {
+                console.log("[WS] Subscription acknowledged");
+              } else if (eventName === "task.finished") {
+                const task = eventData.task;
+                if (task?.operation === "export/direct/url" && task?.links?.download) {
+                  finalDownloadUrl = task.links.download;
+                  console.log(`[WS] 🔥 URL download ditemukan: ${finalDownloadUrl}`);
                   if (!resolved) {
                     resolved = true;
                     clearTimeout(timeout);
                     ws.close();
-                    reject(new Error(`Convert failed: ${task.message || "Task error"}`));
+                    resolve({
+                      url: finalDownloadUrl,
+                      ...eventData.task,
+                    });
+                  }
+                }
+              } else if (eventName === "task.updated") {
+                const task = eventData.task;
+                if (task?.operation === "convert") {
+                  if (task.status === "failed" || (task.code && task.code !== 200)) {
+                    convertTaskFailed = true;
+                    console.error(`[WS ERROR] Convert task gagal: ${task.message || "Unknown error"}`);
+                    if (!resolved) {
+                      resolved = true;
+                      clearTimeout(timeout);
+                      ws.close();
+                      reject(new Error(`Convert failed: ${task.message || "Task error"}`));
+                    }
+                  }
+                }
+              } else if (eventName === "job.updated") {
+                if (eventData.job?.status === "failed") {
+                  console.error("[WS ERROR] Job status failed");
+                  if (!resolved) {
+                    resolved = true;
+                    clearTimeout(timeout);
+                    ws.close();
+                    reject(new Error("Job failed"));
+                  }
+                }
+              } else if (eventName === "job.finished") {
+                console.log("[WS] Job finished");
+                if (!resolved) {
+                  if (finalDownloadUrl) {
+                    resolved = true;
+                    clearTimeout(timeout);
+                    ws.close();
+                    resolve({
+                      url: finalDownloadUrl,
+                      ...eventData.task,
+                    });
+                  } else {
+                    reject(new Error("Job selesai tapi tidak ada URL download"));
                   }
                 }
               }
-            } else if (eventName === "job.updated") {
-              if (eventData.job?.status === "failed") {
-                console.error("[WS ERROR] Job status failed");
-                if (!resolved) {
-                  resolved = true;
-                  clearTimeout(timeout);
-                  ws.close();
-                  reject(new Error("Job failed"));
-                }
-              }
-            } else if (eventName === "job.finished") {
-              console.log("[WS] Job finished");
-              if (!resolved) {
-                if (finalDownloadUrl) {
-                  resolved = true;
-                  clearTimeout(timeout);
-                  ws.close();
-                  resolve({
-                    url: finalDownloadUrl,
-                    ...eventData.task,
-                  });
-                } else {
-                  reject(new Error("Job selesai tapi tidak ada URL download"));
-                }
-              }
+            } catch (err) {
+              console.warn("[WS] Gagal parse event:", err.message);
             }
-          } catch (err) {
-            console.warn("[WS] Gagal parse event:", err.message);
           }
-        }
-      });
-      ws.on("error", (err) => {
-        console.error("[WS ERROR]", err);
-        if (!resolved) {
-          clearTimeout(timeout);
-          reject(err);
-        }
-      });
-      ws.on("close", () => {
-        console.log("[WS] Koneksi ditutup");
-        if (!resolved && !convertTaskFailed) {
-          clearTimeout(timeout);
-          reject(new Error("WebSocket ditutup sebelum job selesai"));
-        }
-      });
-    });
+        });
+        ws.on("error", function (err) {
+          console.error("[WS ERROR]", err);
+          if (!resolved) {
+            clearTimeout(timeout);
+            reject(err);
+          }
+        });
+        ws.on("close", function () {
+          console.log("[WS] Koneksi ditutup");
+          if (!resolved && !convertTaskFailed) {
+            clearTimeout(timeout);
+            reject(new Error("WebSocket ditutup sebelum job selesai"));
+          }
+        });
+      }.bind(this)
+    );
   }
   async execute_run({ html, ...rest }) {
     try {
@@ -250,7 +256,10 @@ class HtmlToImg {
       });
       const jobId = jobRes?.data?.job?.id;
       const tasksList = jobRes?.data?.tasks || [];
-      const importTask = tasksList.find((t) => t.name === "import/direct/upload") || tasksList[0];
+      const importTask =
+        tasksList.find(function (t) {
+          return t.name === "import/direct/upload";
+        }) || tasksList[0];
       const upUrl = importTask?.results?.upload_url;
       const joinUrl = importTask?.results?.complete_url;
       if (!jobId || !upUrl || !joinUrl) {

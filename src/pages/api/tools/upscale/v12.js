@@ -1,7 +1,7 @@
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 class HeyiUpscaler {
   constructor() {
     this.jar = new CookieJar();

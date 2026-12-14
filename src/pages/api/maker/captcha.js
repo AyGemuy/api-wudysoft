@@ -2,7 +2,9 @@ import axios from "axios";
 import crypto from "crypto";
 class ImageGenerator {
   constructor() {
-    this.hexRandom = () => crypto.randomBytes(3).toString("hex");
+    this.hexRandom = function () {
+      return crypto.randomBytes(3).toString("hex");
+    };
     this.baseUrls = [
       "https://dummyimage.com/300.png/",
       "https://via.placeholder.com/300/",

@@ -25,7 +25,7 @@ class Rule34Scraper {
         },
         verifiedUploaders: [],
       };
-      $("#custom_list_videos_most_recent_videos_items .item.thumb").each((_, el) => {
+      $("#custom_list_videos_most_recent_videos_items .item.thumb").each(function (_, el) {
         const $el = $(el);
         const $link = $el.find("a.th");
         const title = $link.attr("title") || $el.find(".thumb_title").text()?.trim() || "No title";
@@ -60,7 +60,7 @@ class Rule34Scraper {
           videoId: videoId,
         });
       });
-      $("#custom_list_videos_most_recent_videos_sort_list a.btn").each((_, el) => {
+      $("#custom_list_videos_most_recent_videos_sort_list a.btn").each(function (_, el) {
         const $el = $(el);
         const sortName = $el.text()?.trim() || "";
         const sortBy = $el.attr("data-parameters")?.match(/sort_by:(\w+)/)?.[1] || "";
@@ -71,7 +71,7 @@ class Rule34Scraper {
           isActive: isActive,
         });
       });
-      $(".sort_custom.filter-custom li a.js-filter-custom").each((_, el) => {
+      $(".sort_custom.filter-custom li a.js-filter-custom").each(function (_, el) {
         const $el = $(el);
         const name = $el.text()?.trim() || "";
         const value = $el.attr("data-parameters-custom") || "";
@@ -85,7 +85,7 @@ class Rule34Scraper {
       const durationFilter = $("#filter_duration");
       filters.durationRange.min = parseInt(durationFilter.attr("data-min") || "0");
       filters.durationRange.max = parseInt(durationFilter.attr("data-max") || "3600");
-      $(".filters-group--verified .filters-group__controls a.btn").each((_, el) => {
+      $(".filters-group--verified .filters-group__controls a.btn").each(function (_, el) {
         const $el = $(el);
         const name = $el.text()?.trim() || "";
         const flag = $el.attr("data-flag2") || "";
@@ -145,7 +145,7 @@ class Rule34Scraper {
         },
         verifiedUploaders: [],
       };
-      $("#custom_list_videos_videos_list_search_items .item.thumb").each((_, el) => {
+      $("#custom_list_videos_videos_list_search_items .item.thumb").each(function (_, el) {
         const $el = $(el);
         const $link = $el.find("a.th");
         const title = $link.attr("title") || $el.find(".thumb_title").text()?.trim() || "No title";
@@ -180,7 +180,7 @@ class Rule34Scraper {
           videoId: videoId,
         });
       });
-      $("#custom_list_videos_videos_list_search_sort_list a.btn").each((_, el) => {
+      $("#custom_list_videos_videos_list_search_sort_list a.btn").each(function (_, el) {
         const $el = $(el);
         const sortName = $el.text()?.trim() || "";
         const sortBy = $el.attr("data-parameters")?.match(/sort_by:(\w+)/)?.[1] || "";
@@ -194,7 +194,7 @@ class Rule34Scraper {
       const durationFilter = $("#filter_duration");
       filters.durationRange.min = parseInt(durationFilter.attr("data-min") || "0");
       filters.durationRange.max = parseInt(durationFilter.attr("data-max") || "3600");
-      $(".filters-group--verified .filters-group__controls a.btn").each((_, el) => {
+      $(".filters-group--verified .filters-group__controls a.btn").each(function (_, el) {
         const $el = $(el);
         const name = $el.text()?.trim() || "";
         const flag = $el.attr("data-flag2") || "";
@@ -251,7 +251,9 @@ class Rule34Scraper {
         $('meta[name="keywords"]')
           .attr("content")
           ?.split(",")
-          .map((k) => k.trim())
+          .map(function (k) {
+            return k.trim();
+          })
           .filter(Boolean) || [];
       const thumbnail = $('link[rel="apple-touch-icon"]').attr("href") || $('link[rel="icon"]').attr("href") || "";
       const jsonLdScript = $('script[type="application/ld+json"]').html();
@@ -271,12 +273,16 @@ class Rule34Scraper {
         structuredData?.duration?.replace("PT", "").replace("H", ":").replace("M", ":").replace("S", "") || "0:00";
       const structuredContentUrl = structuredData?.contentUrl || "";
       const interactionStats = structuredData?.interactionStatistic || [];
-      const watchAction = interactionStats.find((stat) => stat.interactionType?.includes("WatchAction"));
-      const likeAction = interactionStats.find((stat) => stat.interactionType?.includes("LikeAction"));
+      const watchAction = interactionStats.find(function (stat) {
+        return stat.interactionType?.includes("WatchAction");
+      });
+      const likeAction = interactionStats.find(function (stat) {
+        return stat.interactionType?.includes("LikeAction");
+      });
       const structuredViews = watchAction?.userInteractionCount?.toString() || "0";
       const structuredLikes = likeAction?.userInteractionCount?.toString() || "0";
       const videoUrls = [];
-      $(".row.row_spacer .wrap .tag_item").each((_, el) => {
+      $(".row.row_spacer .wrap .tag_item").each(function (_, el) {
         const $el = $(el);
         const href = $el.attr("href") || "";
         if (href.includes("get_file")) {
@@ -297,7 +303,7 @@ class Rule34Scraper {
         }
       });
       const tags = [];
-      $(".row.tags .tag_item").each((_, el) => {
+      $(".row.tags .tag_item").each(function (_, el) {
         const $el = $(el);
         const tag = $el.text()?.trim();
         if (tag) tags.push(tag);

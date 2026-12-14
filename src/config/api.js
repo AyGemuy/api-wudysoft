@@ -25,6 +25,8 @@ const api = {
   // Identitas yang dikirim di header SEMUA respons API (X-Author, X-Msg). Ubah di sini.
   AUTHOR: "Wudysoft",
   MSG: "Gunakan dengan bijak. Dokumentasi: https://wudysoft.my.id/docs",
+  // Level log proses API: debug | info | warn | error | silent (env LOG_LEVEL menimpa)
+  LOG_LEVEL: process.env.LOG_LEVEL || "info",
 
   DOMAIN_URL: site.DOMAIN_URL,
   DOMAIN_KOYEB: "wudysoft.koyeb.app",
@@ -87,6 +89,7 @@ const {
   RAPIDAPI_KEY,
   AUTHOR,
   MSG,
+  LOG_LEVEL,
 } = api;
 
 export {
@@ -111,4 +114,5 @@ export {
   RAPIDAPI_KEY,
   AUTHOR,
   MSG,
+  LOG_LEVEL,
 };

@@ -19,16 +19,20 @@ class KlipitScraper {
   }
   cookieString() {
     return Object.entries(this.cookies)
-      .map(([k, v]) => `${k}=${v}`)
+      .map(function ([k, v]) {
+        return `${k}=${v}`;
+      })
       .join("; ");
   }
   updateCookies(setCookieHeaders = []) {
-    setCookieHeaders.forEach((cookieStr) => {
-      const parts = cookieStr.split(";")[0].split("=");
-      const key = parts[0].trim();
-      const val = parts[1]?.trim();
-      if (key && val) this.cookies[key] = val;
-    });
+    setCookieHeaders.forEach(
+      function (cookieStr) {
+        const parts = cookieStr.split(";")[0].split("=");
+        const key = parts[0].trim();
+        const val = parts[1]?.trim();
+        if (key && val) this.cookies[key] = val;
+      }.bind(this)
+    );
   }
   async init() {
     try {
@@ -42,7 +46,9 @@ class KlipitScraper {
           cookie: this.cookieString(),
         },
         maxRedirects: 0,
-        validateStatus: (status) => status === 302,
+        validateStatus(status) {
+          return status === 302;
+        },
       });
       const redirectUrl = res1.headers.location;
       console.log("2. Redirect URL ditemukan:", redirectUrl);
@@ -62,7 +68,9 @@ class KlipitScraper {
       const $ = cheerio.load(html);
       const script =
         $("script")
-          .filter((i, el) => $(el).html().includes("var endpoint"))
+          .filter(function (i, el) {
+            return $(el).html().includes("var endpoint");
+          })
           .html() || "";
       const endpoint = script.match(/var endpoint = "(.*?)"/)?.[1];
       const cid = script.match(/const cid = "(.*?)"/)?.[1];

@@ -183,28 +183,32 @@ class Magi1Client {
       },
     });
     this.client.interceptors.response.use(
-      (res) => {
+      function (res) {
         this._sck(res.headers["set-cookie"]);
         return res;
-      },
-      (err) => {
+      }.bind(this),
+      function (err) {
         if (err.response?.headers?.["set-cookie"]) {
           this._sck(err.response.headers["set-cookie"]);
         }
         return Promise.reject(err);
-      }
+      }.bind(this)
     );
     this.client.interceptors.request.use(
-      (config) => {
+      function (config) {
         const header = Object.entries(this.cookies)
-          .map(([k, v]) => `${k}=${v}`)
+          .map(function ([k, v]) {
+            return `${k}=${v}`;
+          })
           .join("; ");
         if (header) {
           config.headers["cookie"] = header;
         }
         return config;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
   }
   _sck(setCookies) {
@@ -224,7 +228,7 @@ class Magi1Client {
       if (typeof crypto !== "undefined" && crypto.randomUUID) {
         return crypto.randomUUID();
       }
-      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (e) => {
+      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (e) {
         let r = (16 * Math.random()) | 0;
         return ("x" === e ? r : (3 & r) | 8).toString(16);
       });
@@ -428,10 +432,14 @@ class Magi1Client {
       console.log("[Magi1] Menunggu kedatangan tautan verifikasi dari kotak masuk...");
       let verifyLink = null;
       for (let i = 0; i < 60; i++) {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         const inboxRes = await axios.get(`https://${cfg.DOMAIN_URL}/api/mails/v9?action=message&email=${email}`);
         const messages = inboxRes?.data?.data || [];
-        const found = messages.find((m) => m.text_content && m.text_content.includes("verify?token="));
+        const found = messages.find(function (m) {
+          return m.text_content && m.text_content.includes("verify?token=");
+        });
         if (found) {
           const match = found.text_content.match(/(https:\/\/cuzxkqrzbluhufjvyjfz\.supabase\.co\/auth\/v1\/verify\S+)/);
           if (match) {
@@ -449,7 +457,9 @@ class Magi1Client {
       console.log("[Magi1] Melakukan verifikasi tautan masuk...");
       const verifyRes = await this.client.get(verifyLink, {
         maxRedirects: 0,
-        validateStatus: (status) => status >= 200 && status < 400,
+        validateStatus(status) {
+          return status >= 200 && status < 400;
+        },
       });
       let callbackUrl = verifyRes.headers["location"];
       if (!callbackUrl) {
@@ -465,7 +475,9 @@ class Magi1Client {
       this.cookies["sb-cuzxkqrzbluhufjvyjfz-auth-token-code-verifier"] = `"${verifier}"`;
       await this.client.get(callbackUrl, {
         maxRedirects: 0,
-        validateStatus: (status) => status >= 200 && status < 400,
+        validateStatus(status) {
+          return status >= 200 && status < 400;
+        },
       });
       delete this.cookies["sb-cuzxkqrzbluhufjvyjfz-auth-token-code-verifier"];
       console.log("[Magi1] Mengklaim kuota bonus pendaftaran...");
@@ -528,8 +540,10 @@ class Magi1Client {
       if (typeof rawData === "string" && rawData.includes("data:")) {
         textResult = rawData
           .split("\n")
-          .filter((line) => line.startsWith("data:"))
-          .map((line) => {
+          .filter(function (line) {
+            return line.startsWith("data:");
+          })
+          .map(function (line) {
             try {
               const cleaned = line.slice(5).trim();
               return JSON.parse(cleaned);
@@ -537,8 +551,12 @@ class Magi1Client {
               return null;
             }
           })
-          .filter((item) => item?.type === "delta")
-          .map((item) => item.v)
+          .filter(function (item) {
+            return item?.type === "delta";
+          })
+          .map(function (item) {
+            return item.v;
+          })
           .join("");
       }
       return {
@@ -655,7 +673,9 @@ class Magi1Client {
             error: statusData?.error || "Pembuatan gambar dibatalkan oleh server.",
           };
         }
-        await new Promise((resolve) => setTimeout(resolve, pollInterval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, pollInterval);
+        });
       }
       return {
         status: false,

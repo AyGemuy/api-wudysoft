@@ -12,7 +12,7 @@ class AnimeScraper {
       const response = await axios.get(searchUrl);
       const $ = cheerio.load(response.data);
       const results = [];
-      $("article.bs").each((index, element) => {
+      $("article.bs").each(function (index, element) {
         const $el = $(element);
         const $link = $el.find("a");
         const $img = $el.find("img");
@@ -88,7 +88,7 @@ class AnimeScraper {
       const seriesUrl = $(".year a").attr("href");
       const seriesName = $(".year a").text()?.trim();
       const socialMedia = [];
-      $(".sosmed a").each((index, element) => {
+      $(".sosmed a").each(function (index, element) {
         const $el = $(element);
         socialMedia.push({
           platform: $el.find("span").attr("class")?.replace("fab fa-", "") || "unknown",
@@ -97,7 +97,7 @@ class AnimeScraper {
         });
       });
       const episodes = [];
-      $("li[data-index]").each((index, element) => {
+      $("li[data-index]").each(function (index, element) {
         const $el = $(element);
         const $link = $el.find("a");
         const episodeUrl = $link.attr("href");
@@ -169,7 +169,7 @@ class AnimeScraper {
       const title = $(".entry-title").text()?.trim();
       const episodeNumber = $('meta[itemprop="episodeNumber"]').attr("content");
       const servers = [];
-      $(".mirror option").each((index, element) => {
+      $(".mirror option").each(function (index, element) {
         const $el = $(element);
         const serverName = $el.text()?.trim();
         const embedCode = $el.attr("value");
@@ -195,13 +195,13 @@ class AnimeScraper {
         }
       });
       const downloadLinks = [];
-      $(".soraddlx").each((index, element) => {
+      $(".soraddlx").each(function (index, element) {
         const $el = $(element);
         const sectionTitle = $el.find(".sorattlx h3").text()?.trim();
-        $el.find(".soraurlx").each((i, downloadEl) => {
+        $el.find(".soraurlx").each(function (i, downloadEl) {
           const $download = $(downloadEl);
           const serverType = $download.find("strong").text()?.trim();
-          $download.find("a").each((j, link) => {
+          $download.find("a").each(function (j, link) {
             const $link = $(link);
             const linkUrl = $link.attr("href");
             const linkText = $link.text()?.trim();
@@ -228,7 +228,7 @@ class AnimeScraper {
         light: $(".icol.light").text()?.trim(),
       };
       const ads = [];
-      $(".kln a").each((index, element) => {
+      $(".kln a").each(function (index, element) {
         const $el = $(element);
         ads.push({
           url: $el.attr("href"),

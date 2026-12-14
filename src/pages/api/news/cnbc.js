@@ -9,7 +9,7 @@ class CnbcNews {
       const { data } = await axios.get(this.baseURL);
       const $ = cheerio.load(data);
       const hasil = [];
-      $("article").each((i, el) => {
+      $("article").each(function (i, el) {
         if (hasil.length >= limit) return false;
         const anchor = $(el).find("a");
         const url = anchor.attr("href");
@@ -24,9 +24,13 @@ class CnbcNews {
           });
         }
       });
-      const detailPromises = hasil.map((item) => this.getDetail(item.url));
+      const detailPromises = hasil.map(
+        function (item) {
+          return this.getDetail(item.url);
+        }.bind(this)
+      );
       const details = await Promise.all(detailPromises);
-      details.forEach((detail, index) => {
+      details.forEach(function (detail, index) {
         hasil[index].detail = detail;
       });
       return hasil;
@@ -46,7 +50,7 @@ class CnbcNews {
       const image = $('meta[property="og:image"]').attr("content") || "";
       const publishedAt = $("time").attr("datetime") || "";
       const content = [];
-      $(".detail-text p").each((i, el) => {
+      $(".detail-text p").each(function (i, el) {
         const text = $(el).text().trim();
         if (text) content.push(text);
       });

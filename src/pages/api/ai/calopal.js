@@ -50,8 +50,10 @@ class CalopalChat {
       });
       const result = data
         .split("\n")
-        .filter((line) => line.startsWith("data:"))
-        .map((line) => {
+        .filter(function (line) {
+          return line.startsWith("data:");
+        })
+        .map(function (line) {
           try {
             return JSON.parse(line.slice(6))?.choices[0]?.delta?.content || null;
           } catch (error) {

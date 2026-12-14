@@ -1,7 +1,7 @@
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import { fileTypeFromBuffer } from "file-type";
-async function fetchImageBuffer(url) {
+async function fetchImgBuf(url) {
   try {
     const response = await axios.get(url, {
       responseType: "arraybuffer",
@@ -59,13 +59,19 @@ async function fetchEffectsList() {
     const data = response.data;
     if (!data.sidebar) throw new Error("Invalid data format");
     const effects = data.sidebar
-      .flatMap((category) => category.zones || [])
-      .flatMap((zone) => zone.effects || [])
-      .map((effect) => ({
-        id: effect.id,
-        api_id: effect.api_id,
-        name: effect.name,
-      }));
+      .flatMap(function (category) {
+        return category.zones || [];
+      })
+      .flatMap(function (zone) {
+        return zone.effects || [];
+      })
+      .map(function (effect) {
+        return {
+          id: effect.id,
+          api_id: effect.api_id,
+          name: effect.name,
+        };
+      });
     return effects;
   } catch (error) {
     throw new Error("Failed to fetch effects list: " + error.message);
@@ -93,7 +99,11 @@ export default {
         const effectIndex = parseInt(input.trim(), 10);
         const effects = await fetchEffectsList();
         if (isNaN(effectIndex) || effectIndex < 1 || effectIndex > effects.length) {
-          const itemsList = effects.map((effect, index) => `${index + 1}. ${effect.name}`).join("\n");
+          const itemsList = effects
+            .map(function (effect, index) {
+              return `${index + 1}. ${effect.name}`;
+            })
+            .join("\n");
           return res.status(400).json({
             error: `Invalid effect index. Please provide a valid index.\n\nAvailable options:\n${itemsList}\n\nUsage: *photomania <effectIndex>*`,
           });
@@ -105,7 +115,7 @@ export default {
             error: "No image URL provided",
           });
         }
-        const buffer = await fetchImageBuffer(imageUrl);
+        const buffer = await fetchImgBuf(imageUrl);
         const { ext, mime } = (await fileTypeFromBuffer(buffer)) || {};
         if (!mime) throw new Error("No media found or unsupported media type");
         const blob = new Blob([buffer], {

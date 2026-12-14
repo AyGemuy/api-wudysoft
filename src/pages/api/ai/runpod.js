@@ -187,7 +187,9 @@ class RunPod {
     if (customKey && typeof customKey === "string" && customKey.trim()) {
       return [customKey.trim()];
     }
-    return this.keys.filter((k) => k && !invalidKeys.has(k));
+    return this.keys.filter(function (k) {
+      return k && !invalidKeys.has(k);
+    });
   }
   markInvalid(key) {
     if (key && !invalidKeys.has(key)) {
@@ -204,11 +206,17 @@ class RunPod {
     }
   }
   models({ type = "" } = {}) {
-    const list = Object.entries(MODELS).map(([key, val]) => ({
-      key: key,
-      ...val,
-    }));
-    return type ? list.filter((m) => m.type === type) : list;
+    const list = Object.entries(MODELS).map(function ([key, val]) {
+      return {
+        key: key,
+        ...val,
+      };
+    });
+    return type
+      ? list.filter(function (m) {
+          return m.type === type;
+        })
+      : list;
   }
   async generate({ model = "p-image-t2i", prompt = "", image = "", key = "", ...rest } = {}) {
     try {

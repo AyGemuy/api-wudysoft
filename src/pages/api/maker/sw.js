@@ -1,5 +1,5 @@
 import axios from "axios";
-async function generateWhatsAppStatus(profileImage, mainImage, caption, views) {
+async function genWhatsAppStatus(profileImage, mainImage, caption, views) {
   const url = "https://ruloaooa-swgen.hf.space/generate";
   const data = {
     profileImage: profileImage,
@@ -36,7 +36,7 @@ export default {
         });
       }
       try {
-        const result = await generateWhatsAppStatus(profileImage, mainImage, caption, views);
+        const result = await genWhatsAppStatus(profileImage, mainImage, caption, views);
         return res.status(200).json(result);
       } catch (error) {
         res.status(500).json({

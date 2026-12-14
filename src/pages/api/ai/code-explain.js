@@ -1,21 +1,23 @@
 import axios from "axios";
 class Wdtc {
   async check(code) {
-    const validateInput = (text) => {
+    function validateInput(text) {
       if (!text?.trim()) {
         throw new Error("Code is required.");
       }
       if (text.length > 5e3) {
         throw new Error("Code exceeds maximum length of 5000 characters.");
       }
-    };
-    const processResult = (text) => {
+    }
+    function processResult(text) {
       return text
         .split("\n")
-        .filter((line) => !line.includes("Share this explanation"))
+        .filter(function (line) {
+          return !line.includes("Share this explanation");
+        })
         .join("\n")
         .trim();
-    };
+    }
     try {
       validateInput(code);
       const { data } = await axios.post(

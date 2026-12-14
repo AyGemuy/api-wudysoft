@@ -36,45 +36,49 @@ class PalumaClient {
       },
     });
     this.api.interceptors.request.use(
-      (cfg) => {
+      function (cfg) {
         if (this.active_token && !cfg?.headers?.authorization) {
           cfg.headers = cfg.headers || {};
           cfg.headers.authorization = `Bearer ${this.active_token}`;
         }
         this.log("api_req", `${(cfg?.method || "GET").toUpperCase()} ${cfg?.url || ""}`);
         return cfg;
-      },
-      (err) => {
+      }.bind(this),
+      function (err) {
         this.log("api_req_err", err?.message || "request_error");
         return Promise.reject(err);
-      }
+      }.bind(this)
     );
     this.api.interceptors.response.use(
-      (res) => {
+      function (res) {
         this.log("api_res", `${res?.status || 0} ${res?.config?.url || ""}`);
         return res;
-      },
-      (err) => {
+      }.bind(this),
+      function (err) {
         this.log(
           "api_res_err",
           `${err?.response?.status || 0} ${err?.config?.url || ""} -> ${err?.response?.data?.message || err?.response?.data?.error || err?.message || "unknown_error"}`
         );
         return Promise.reject(err);
-      }
+      }.bind(this)
     );
     this.mail_client.interceptors.request.use(
-      (cfg) => {
+      function (cfg) {
         this.log("mail_req", `${(cfg?.method || "GET").toUpperCase()} ${cfg?.url || ""}`);
         return cfg;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
     this.mail_client.interceptors.response.use(
-      (res) => {
+      function (res) {
         this.log("mail_res", `${res?.status || 0} ${res?.config?.url || ""}`);
         return res;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
   }
   log(tag, msg, extra) {
@@ -86,7 +90,11 @@ class PalumaClient {
     }
   }
   slp(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms || this.poll_ms));
+    return new Promise(
+      function (resolve) {
+        return setTimeout(resolve, ms || this.poll_ms);
+      }.bind(this)
+    );
   }
   enc(obj) {
     try {

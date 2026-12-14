@@ -37,14 +37,16 @@ export default {
       });
       const parsedData = response.data
         .split("\n")
-        .map((line) => {
+        .map(function (line) {
           try {
             return JSON.parse(line).data.message;
           } catch (error) {
             return "";
           }
         })
-        .filter((line) => line.trim() !== "")
+        .filter(function (line) {
+          return line.trim() !== "";
+        })
         .join("");
       return res.status(200).json({
         result: parsedData,

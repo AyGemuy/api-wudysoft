@@ -78,7 +78,7 @@ class TeraboxSearch {
       });
       const raw = data?.data?.content || [];
       console.log(`[detail] found ${raw.length} posts`);
-      const posts = raw.map((item) => {
+      const posts = raw.map(function (item) {
         const ch = item?.channel || {};
         const res = item?.results?.[0] || {};
         return {

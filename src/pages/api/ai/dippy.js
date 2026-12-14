@@ -30,7 +30,7 @@ class DippyApi {
         "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp3dHZ0c2V5d2h3dnVicGJtbGZ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3MDA3NjQ2ODUsImV4cCI6MjAxNjM0MDY4NX0.ZHONBEcTxzp1x2Ovb-NULC5zvFqr4N7oQn1Or554MxM",
     };
   }
-  async ensureAuthenticated() {
+  async ensureAuthe() {
     if (!this.accessToken || !this.userUuid) {
       console.log("[Auth Process] Authentication required. Attempting anonymous signup...");
       try {
@@ -71,7 +71,7 @@ class DippyApi {
     }
   }
   async createUser() {
-    await this.ensureAuthenticated();
+    await this.ensureAuthe();
     const url = `${this.dippyApiBaseUrl}/users/v2/create_user`;
     const data = {
       first_name: "Anonymous",
@@ -111,7 +111,7 @@ class DippyApi {
     }
   }
   async getUserInfo() {
-    await this.ensureAuthenticated();
+    await this.ensureAuthe();
     const url = `${this.dippyApiBaseUrl}/users/v2/user?uuid=${this.userUuid}`;
     try {
       console.log("[User Info] Fetching user details...");
@@ -131,12 +131,12 @@ class DippyApi {
       throw error;
     }
   }
-  async getStartingMessage(characterId) {
+  async getStartingMsg(characterId) {
     if (this.characterStartMessages[characterId]) {
       console.log(`[Starting Messages] Using cached starting messages for character ${characterId}.`);
       return this.characterStartMessages[characterId];
     }
-    await this.ensureAuthenticated();
+    await this.ensureAuthe();
     const url = `${this.dippyApiBaseUrl}/chat/v2/get_starting_message?character_id=${characterId}&uuid=${this.userUuid}`;
     try {
       console.log(`[Starting Messages] Fetching starting messages for character ${characterId}...`);
@@ -160,12 +160,12 @@ class DippyApi {
       throw error;
     }
   }
-  async getCharacterInfo(characterId) {
+  async getChrInfo(characterId) {
     if (this.characterInfoCache[characterId]) {
       console.log(`[Character Info] Using cached character info for character ${characterId}.`);
       return this.characterInfoCache[characterId];
     }
-    await this.ensureAuthenticated();
+    await this.ensureAuthe();
     const url = `${this.dippyApiBaseUrl}/character/v2/get_character_info`;
     const data = {
       character_ids: [characterId],
@@ -212,10 +212,10 @@ class DippyApi {
   }) {
     try {
       console.log("\n--- Initiating Chat Process ---");
-      await this.ensureAuthenticated();
+      await this.ensureAuthe();
       await this.createUser();
-      const startMessages = custom_start_messages || (await this.getStartingMessage(character_id));
-      await this.getCharacterInfo(character_id);
+      const startMessages = custom_start_messages || (await this.getStartingMsg(character_id));
+      await this.getChrInfo(character_id);
       const url = `${this.dippyApiBaseUrl}/chatbot/v2/chat`;
       const requestData = {
         character_id: String(character_id),
@@ -268,7 +268,7 @@ class DippyApi {
   async search({ query, limit = 20, ...rest }) {
     try {
       console.log("\n--- Initiating Search Process ---");
-      await this.ensureAuthenticated();
+      await this.ensureAuthe();
       await this.createUser();
       const url = `${this.dippyApiBaseUrl}/search/v2/search_by_character_text`;
       const requestData = {

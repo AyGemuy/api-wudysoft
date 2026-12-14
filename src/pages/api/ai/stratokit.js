@@ -1,4 +1,4 @@
-const bufferFromBase64 = (inputText) => {
+function bufFromBase64(inputText) {
   try {
     const regex = /([A-Za-z0-9+/=]{10,})/g;
     const matches = inputText.match(regex);
@@ -10,7 +10,7 @@ const bufferFromBase64 = (inputText) => {
   } catch (error) {
     throw new Error(`Error processing base64: ${error.message}`);
   }
-};
+}
 class StratokitAPI {
   constructor(baseUrl) {
     this.baseUrl = baseUrl;
@@ -47,7 +47,7 @@ class StratokitAPI {
         ]),
       });
       if (!response.ok) throw new Error(`Error fetching image: ${response.statusText}`);
-      return bufferFromBase64(await response.text());
+      return bufFromBase64(await response.text());
     } catch (error) {
       throw new Error(`Error fetching image: ${error.message}`);
     }
@@ -73,9 +73,15 @@ class StratokitAPI {
       if (!response.ok) throw new Error(`Error fetching chat: ${response.statusText}`);
       const result = (await response.text())
         .split("\n")
-        .filter((line) => line.startsWith("0:"))
-        .map((line) => line.slice(2).trim())
-        .map((line) => line.slice(1, -1))
+        .filter(function (line) {
+          return line.startsWith("0:");
+        })
+        .map(function (line) {
+          return line.slice(2).trim();
+        })
+        .map(function (line) {
+          return line.slice(1, -1);
+        })
         .join("");
       return result;
     } catch (error) {

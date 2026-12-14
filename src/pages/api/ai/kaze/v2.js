@@ -22,7 +22,7 @@ class KazeAI {
     this.VALID_MODES = ["edit", "generate", "remove", "upscale", "restore", "chat", "video"];
   }
   genId() {
-    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
       const r = (Math.random() * 16) | 0;
       return (c === "x" ? r : (r & 3) | 8).toString(16);
     });
@@ -54,7 +54,7 @@ class KazeAI {
       ...extra,
     };
   }
-  getFirebaseAuthHeaders(contentType = "application/json") {
+  getFirebAuthHdrs(contentType = "application/json") {
     const commonHeaders = this.getHeaders({
       "content-type": contentType,
     });
@@ -78,7 +78,7 @@ class KazeAI {
           returnSecureToken: true,
         },
         {
-          headers: this.getFirebaseAuthHeaders("application/json"),
+          headers: this.getFirebAuthHdrs("application/json"),
         }
       );
       this.token = data?.idToken;
@@ -101,7 +101,7 @@ class KazeAI {
           refresh_token: this.refreshToken,
         }).toString(),
         {
-          headers: this.getFirebaseAuthHeaders("application/x-www-form-urlencoded"),
+          headers: this.getFirebAuthHdrs("application/x-www-form-urlencoded"),
         }
       );
       this.token = data?.id_token || data?.access_token;
@@ -125,7 +125,7 @@ class KazeAI {
           idToken: this.token,
         },
         {
-          headers: this.getFirebaseAuthHeaders("application/json"),
+          headers: this.getFirebAuthHdrs("application/json"),
         }
       );
     } catch (e) {
@@ -188,7 +188,9 @@ class KazeAI {
         this.refreshToken = null;
         this.token = null;
         this.user = null;
-        await new Promise((r) => setTimeout(r, 1e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 1e3);
+        });
         if (attempt > 5) throw new Error("Timeout: Gagal mendapatkan akun berkuota setelah beberapa percobaan.");
       }
     }
@@ -197,10 +199,12 @@ class KazeAI {
     await this.ensureToken();
     console.log("📤 [Upload] Mengunggah file ke server...");
     const images = Array.isArray(imageOrImages) ? imageOrImages : [imageOrImages];
-    const uploadList = images.map(() => ({
-      extension: "jpg",
-      content_type: "image/jpeg",
-    }));
+    const uploadList = images.map(function () {
+      return {
+        extension: "jpg",
+        content_type: "image/jpeg",
+      };
+    });
     const { data: urlData } = await this.http.post(
       `${this.baseComm}/file/v1/batch_get_upload_url`,
       {
@@ -238,7 +242,7 @@ class KazeAI {
     console.log(`✅ [Upload] Berhasil. File ID:`, fileIds);
     return fileIds;
   }
-  async executeTaskRequest(url, payload) {
+  async runTaskRqst(url, payload) {
     try {
       await this.ensureToken();
       console.log("🚀 [Task] Mengirim request task...");
@@ -251,7 +255,7 @@ class KazeAI {
         console.warn("⚠️ [Task] Kuota habis di tengah jalan. Memulai relingparty...");
         this.token = null;
         this.user = null;
-        return await this.executeTaskRequest(url, payload);
+        return await this.runTaskRqst(url, payload);
       }
       throw e;
     }
@@ -270,19 +274,27 @@ class KazeAI {
             headers: this.getHeaders(),
           }
         );
-        const done = data?.tasks?.filter((t) => t?.task_status === "success");
+        const done = data?.tasks?.filter(function (t) {
+          return t?.task_status === "success";
+        });
         if (done?.length === ids.length) {
           console.log("✅ [Poll] Task selesai!");
-          return done.map((t) => ({
-            id: t?.task_id,
-            status: t?.task_status,
-            ...(t.task_result?.[0] || {}),
-            ...t,
-          }));
+          return done.map(function (t) {
+            return {
+              id: t?.task_id,
+              status: t?.task_status,
+              ...(t.task_result?.[0] || {}),
+              ...t,
+            };
+          });
         }
-        const failed = data?.tasks?.find((t) => t?.task_status === "failed");
+        const failed = data?.tasks?.find(function (t) {
+          return t?.task_status === "failed";
+        });
         if (failed) throw new Error(`Task gagal di server: ${failed.task_status_msg || "Unknown"}`);
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       } catch (e) {
         throw e;
       }
@@ -311,13 +323,15 @@ class KazeAI {
       }
       let url, payload;
       console.log(`🛠️ [Setup] Menyiapkan mode: ${mode.toUpperCase()}`);
-      const fileList = fileIds.map((fid) => ({
-        image_file: {
-          file_id: fid,
-          width: rest.width || 1024,
-          height: rest.height || 1024,
-        },
-      }));
+      const fileList = fileIds.map(function (fid) {
+        return {
+          image_file: {
+            file_id: fid,
+            width: rest.width || 1024,
+            height: rest.height || 1024,
+          },
+        };
+      });
       switch (mode) {
         case "edit":
         case "generate":
@@ -350,28 +364,32 @@ class KazeAI {
         case "remove":
           url = `/toolkit/v1/batch_background_removal`;
           payload = {
-            file_list: fileList.map((f) => ({
-              ...f,
-              image_file: {
-                ...f.image_file,
-                width: 0,
-                height: 0,
-              },
-            })),
+            file_list: fileList.map(function (f) {
+              return {
+                ...f,
+                image_file: {
+                  ...f.image_file,
+                  width: 0,
+                  height: 0,
+                },
+              };
+            }),
             sub_module: "png_maker",
           };
           break;
         case "upscale":
           url = `/toolkit/v1/batch_upscale`;
           payload = {
-            file_list: fileList.map((f) => ({
-              ...f,
-              image_file: {
-                ...f.image_file,
-                width: 0,
-                height: 0,
-              },
-            })),
+            file_list: fileList.map(function (f) {
+              return {
+                ...f,
+                image_file: {
+                  ...f.image_file,
+                  width: 0,
+                  height: 0,
+                },
+              };
+            }),
           };
           break;
         case "restore":
@@ -382,7 +400,7 @@ class KazeAI {
           };
           break;
       }
-      const taskIds = await this.executeTaskRequest(url, payload);
+      const taskIds = await this.runTaskRqst(url, payload);
       const results = await this.wait(taskIds);
       return {
         status: true,

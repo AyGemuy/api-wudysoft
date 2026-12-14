@@ -250,14 +250,16 @@ export default {
             dir: "desc",
             limit: 50,
           })
-        ).map(({ _id, totalPlayers, bg, createdAt, state, updatedAt }) => ({
-          _id,
-          totalPlayers,
-          bg,
-          createdAt,
-          state,
-          updatedAt,
-        }));
+        ).map(function ({ _id, totalPlayers, bg, createdAt, state, updatedAt }) {
+          return {
+            _id,
+            totalPlayers,
+            bg,
+            createdAt,
+            state,
+            updatedAt,
+          };
+        });
         if (sessions.length === 0) {
           return res.status(200).json({
             success: true,
@@ -311,10 +313,10 @@ export default {
         newState.p3 = newState.p3 || null;
         newState.p4 = newState.p4 || null;
         const mm = body.meta || {};
-        const clampInt = (v, lo, hi, dflt) => {
+        function clampInt(v, lo, hi, dflt) {
           const n = parseInt(v);
           return isNaN(n) ? dflt : Math.min(hi, Math.max(lo, n));
-        };
+        }
         ludoGame.state = newState;
         ludoGame.meta = {
           rev: curRev + 1,
@@ -322,7 +324,9 @@ export default {
           dice: clampInt(mm.dice, 0, 6, 0),
           rolled: !!mm.rolled,
           winners: (Array.isArray(mm.winners) ? mm.winners : [])
-            .map((n) => clampInt(n, 1, 4, 0))
+            .map(function (n) {
+              return clampInt(n, 1, 4, 0);
+            })
             .filter(Boolean)
             .slice(0, 4),
           log: String(mm.log || "").slice(0, 140),

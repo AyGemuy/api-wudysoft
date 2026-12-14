@@ -25,174 +25,206 @@ class BloxFruit {
     };
   }
   async getStock() {
-    return new Promise(async (resolve, reject) => {
-      try {
-        const r = await axios
-          .get(`${this.base_url}/stock`, {
-            headers: {
-              ...this.base_header,
-            },
-          })
-          .then((v) => v.data)
-          .catch((e) => {
-            throw new Error("Failed to get blox fruit stock data");
-          });
-        const $ = cheerio.load(r);
-        const c = $('div.col-span-full div[class="grid grid-cols-1 lg:grid-cols-2 gap-4"]').children("div");
-        const d = {
-          normal: c
-            .eq(0)
-            .children("div")
-            .map((i, el) => {
-              return {
-                name: $(el).find("img").attr("alt"),
-                image: $(el).find("img").attr("src"),
-                price: $(el)
-                  .find("p")
-                  .map((i, el) => $(el).text().trim())
-                  .get(),
-                link: this.base_url + $(el).find("a").attr("href"),
-              };
-            })
-            .get(),
-          mirage: c
-            .eq(1)
-            .children("div")
-            .map((i, el) => {
-              return {
-                name: $(el).find("img").attr("alt"),
-                image: $(el).find("img").attr("src"),
-                price: $(el)
-                  .find("p")
-                  .map((i, el) => $(el).text().trim())
-                  .get(),
-                link: this.base_url + $(el).find("a").attr("href"),
-              };
-            })
-            .get(),
-        };
-        return resolve(d);
-      } catch (e) {
-        return reject(e);
-      }
-    });
-  }
-  async getFruitValue() {
-    return new Promise(async (resolve, reject) => {
-      try {
-        const r = await axios
-          .get(`${this.base_url}/blox-fruits-value-list`, {
-            headers: {
-              ...this.base_header,
-            },
-          })
-          .then((v) => v.data)
-          .catch((e) => {
-            throw new Error("Failed to get blox fruit value list data");
-          });
-        const $ = cheerio.load(r);
-        return resolve(
-          $("div.col-span-full")
-            .children("div")
-            .slice(1)
-            .map((i, el) => {
-              return {
-                name: $(el).find("div.items-center.mr-auto div p.font-bold.uppercase").text().trim(),
-                type: $(el).find("p.text-xs").text(),
-                image: $(el).find("img").attr("src"),
-                price: $(el)
-                  .find("div.items-center > p")
-                  .map((i, el) => $(el).text())
-                  .get(),
-                link: this.base_url + $(el).find("a").attr("href"),
-              };
-            })
-            .get()
-        );
-      } catch (e) {
-        return reject(e);
-      }
-    });
-  }
-  async getDetails(item) {
-    return new Promise(async (resolve, reject) => {
-      try {
-        if (!item) throw new Error("Enter valid item name!");
-        if (!item.includes(this.base_url + "/items/")) item = this.base_url + "/items/" + item.split("/").pop();
-        const r = await axios
-          .get(item, {
-            headers: {
-              ...this.base_header,
-            },
-          })
-          .then((v) => v.data)
-          .catch((e) => {
-            throw new Error("Failed to get blox fruit details!");
-          });
-        const $ = cheerio.load(r);
-        const c = $("div.p-4 div.grid div.col-span-full");
-        const d = {
-          title: $(c).find("h1").text().trim().split(" ")[0],
-          description: $(c).find('p[class="text-center sm:text-start"]').text().trim(),
-          image: $(c).find("img").attr("src"),
-          price: $(c)
-            .find("div.items-center > p.text-center")
-            .map((i, el) => $(el).text().split(":")[1].trim())
-            .get(),
-        };
-        console.log(d);
-        if (!d.title) throw new Error("Item not found!");
-        return resolve(d);
-      } catch (e) {
-        return reject(e);
-      }
-    });
-  }
-  async getTrades(item) {
-    return new Promise(async (resolve, reject) => {
-      try {
-        if (!item) throw new Error("Enter valid item name!");
-        if (item.includes(`${this.base_url}`)) item = item.split("/").pop();
-        const r = await axios
-          .get(
-            this.base_url +
-              "/api/trades?" +
-              new URLSearchParams({
-                limit: "10",
-                skip: "0",
-                item: item,
-              }),
-            {
+    return new Promise(
+      async function (resolve, reject) {
+        try {
+          const r = await axios
+            .get(`${this.base_url}/stock`, {
               headers: {
                 ...this.base_header,
               },
-            }
-          )
-          .then((v) => v.data)
-          .catch((e) => {
-            throw new Error("Failed to get latest blox fruit trades");
-          });
-        return resolve(
-          r.map((v) => {
-            return {
-              id: v._id,
-              timestamp: v.date,
-              offer: v.has_items,
-              want: v.wants_items,
-              complete: v.completed,
-              server: v.server,
-              creator: {
-                ...v.creator,
-                image: this.base_url + v.creator.image,
+            })
+            .then(function (v) {
+              return v.data;
+            })
+            .catch(function (e) {
+              throw new Error("Failed to get blox fruit stock data");
+            });
+          const $ = cheerio.load(r);
+          const c = $('div.col-span-full div[class="grid grid-cols-1 lg:grid-cols-2 gap-4"]').children("div");
+          const d = {
+            normal: c
+              .eq(0)
+              .children("div")
+              .map(
+                function (i, el) {
+                  return {
+                    name: $(el).find("img").attr("alt"),
+                    image: $(el).find("img").attr("src"),
+                    price: $(el)
+                      .find("p")
+                      .map(function (i, el) {
+                        return $(el).text().trim();
+                      })
+                      .get(),
+                    link: this.base_url + $(el).find("a").attr("href"),
+                  };
+                }.bind(this)
+              )
+              .get(),
+            mirage: c
+              .eq(1)
+              .children("div")
+              .map(
+                function (i, el) {
+                  return {
+                    name: $(el).find("img").attr("alt"),
+                    image: $(el).find("img").attr("src"),
+                    price: $(el)
+                      .find("p")
+                      .map(function (i, el) {
+                        return $(el).text().trim();
+                      })
+                      .get(),
+                    link: this.base_url + $(el).find("a").attr("href"),
+                  };
+                }.bind(this)
+              )
+              .get(),
+          };
+          return resolve(d);
+        } catch (e) {
+          return reject(e);
+        }
+      }.bind(this)
+    );
+  }
+  async getFruitValue() {
+    return new Promise(
+      async function (resolve, reject) {
+        try {
+          const r = await axios
+            .get(`${this.base_url}/blox-fruits-value-list`, {
+              headers: {
+                ...this.base_header,
               },
-              seconds: v.time_ago,
-            };
-          })
-        );
-      } catch (e) {
-        return reject(e);
-      }
-    });
+            })
+            .then(function (v) {
+              return v.data;
+            })
+            .catch(function (e) {
+              throw new Error("Failed to get blox fruit value list data");
+            });
+          const $ = cheerio.load(r);
+          return resolve(
+            $("div.col-span-full")
+              .children("div")
+              .slice(1)
+              .map(
+                function (i, el) {
+                  return {
+                    name: $(el).find("div.items-center.mr-auto div p.font-bold.uppercase").text().trim(),
+                    type: $(el).find("p.text-xs").text(),
+                    image: $(el).find("img").attr("src"),
+                    price: $(el)
+                      .find("div.items-center > p")
+                      .map(function (i, el) {
+                        return $(el).text();
+                      })
+                      .get(),
+                    link: this.base_url + $(el).find("a").attr("href"),
+                  };
+                }.bind(this)
+              )
+              .get()
+          );
+        } catch (e) {
+          return reject(e);
+        }
+      }.bind(this)
+    );
+  }
+  async getDetails(item) {
+    return new Promise(
+      async function (resolve, reject) {
+        try {
+          if (!item) throw new Error("Enter valid item name!");
+          if (!item.includes(this.base_url + "/items/")) item = this.base_url + "/items/" + item.split("/").pop();
+          const r = await axios
+            .get(item, {
+              headers: {
+                ...this.base_header,
+              },
+            })
+            .then(function (v) {
+              return v.data;
+            })
+            .catch(function (e) {
+              throw new Error("Failed to get blox fruit details!");
+            });
+          const $ = cheerio.load(r);
+          const c = $("div.p-4 div.grid div.col-span-full");
+          const d = {
+            title: $(c).find("h1").text().trim().split(" ")[0],
+            description: $(c).find('p[class="text-center sm:text-start"]').text().trim(),
+            image: $(c).find("img").attr("src"),
+            price: $(c)
+              .find("div.items-center > p.text-center")
+              .map(function (i, el) {
+                return $(el).text().split(":")[1].trim();
+              })
+              .get(),
+          };
+          console.log(d);
+          if (!d.title) throw new Error("Item not found!");
+          return resolve(d);
+        } catch (e) {
+          return reject(e);
+        }
+      }.bind(this)
+    );
+  }
+  async getTrades(item) {
+    return new Promise(
+      async function (resolve, reject) {
+        try {
+          if (!item) throw new Error("Enter valid item name!");
+          if (item.includes(`${this.base_url}`)) item = item.split("/").pop();
+          const r = await axios
+            .get(
+              this.base_url +
+                "/api/trades?" +
+                new URLSearchParams({
+                  limit: "10",
+                  skip: "0",
+                  item: item,
+                }),
+              {
+                headers: {
+                  ...this.base_header,
+                },
+              }
+            )
+            .then(function (v) {
+              return v.data;
+            })
+            .catch(function (e) {
+              throw new Error("Failed to get latest blox fruit trades");
+            });
+          return resolve(
+            r.map(
+              function (v) {
+                return {
+                  id: v._id,
+                  timestamp: v.date,
+                  offer: v.has_items,
+                  want: v.wants_items,
+                  complete: v.completed,
+                  server: v.server,
+                  creator: {
+                    ...v.creator,
+                    image: this.base_url + v.creator.image,
+                  },
+                  seconds: v.time_ago,
+                };
+              }.bind(this)
+            )
+          );
+        } catch (e) {
+          return reject(e);
+        }
+      }.bind(this)
+    );
   }
 }
 export default {

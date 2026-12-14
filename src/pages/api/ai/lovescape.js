@@ -25,28 +25,38 @@ class Lovescape {
         ...SpoofHead(),
       },
     });
-    this.client.interceptors.request.use(async (config) => {
-      const fullUrl =
-        config.baseURL && config.url
-          ? `${config.baseURL}${config.url.startsWith("/") ? config.url : `/${config.url}`}`
-          : "https://lovescape.com";
-      const cookies = await this.cookieJar.getCookieString(fullUrl);
-      if (cookies) config.headers.Cookie = cookies;
-      console.log(`Log: Mengirim request ke ${fullUrl}`);
-      return config;
-    });
-    this.client.interceptors.response.use(async (response) => {
-      const setCookie = response.headers["set-cookie"];
-      const fullUrl =
-        response.config.baseURL && response.config.url
-          ? `${response.config.baseURL}${response.config.url.startsWith("/") ? response.config.url : `/${response.config.url}`}`
-          : "https://lovescape.com";
-      if (setCookie) {
-        console.log("Log: Menyimpan cookie dari response");
-        await Promise.all(setCookie.map((cookie) => this.cookieJar.setCookie(cookie, fullUrl)));
-      }
-      return response;
-    });
+    this.client.interceptors.request.use(
+      async function (config) {
+        const fullUrl =
+          config.baseURL && config.url
+            ? `${config.baseURL}${config.url.startsWith("/") ? config.url : `/${config.url}`}`
+            : "https://lovescape.com";
+        const cookies = await this.cookieJar.getCookieString(fullUrl);
+        if (cookies) config.headers.Cookie = cookies;
+        console.log(`Log: Mengirim request ke ${fullUrl}`);
+        return config;
+      }.bind(this)
+    );
+    this.client.interceptors.response.use(
+      async function (response) {
+        const setCookie = response.headers["set-cookie"];
+        const fullUrl =
+          response.config.baseURL && response.config.url
+            ? `${response.config.baseURL}${response.config.url.startsWith("/") ? response.config.url : `/${response.config.url}`}`
+            : "https://lovescape.com";
+        if (setCookie) {
+          console.log("Log: Menyimpan cookie dari response");
+          await Promise.all(
+            setCookie.map(
+              function (cookie) {
+                return this.cookieJar.setCookie(cookie, fullUrl);
+              }.bind(this)
+            )
+          );
+        }
+        return response;
+      }.bind(this)
+    );
     this.guest = null;
     this.uniq = `${Date.now()}-${Math.random().toString(36).substring(2, 10)}`;
     console.log(`Log: Generated uniq value: ${this.uniq}`);
@@ -62,7 +72,9 @@ class Lovescape {
         }
         console.log(`Log: Polling attempt ${attempts + 1}/${maxAttempts}, kondisi belum terpenuhi`);
         attempts++;
-        await new Promise((resolve) => setTimeout(resolve, interval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, interval);
+        });
       } catch (err) {
         console.error(`Error pada polling attempt ${attempts + 1}:`, err.message);
         throw err;
@@ -114,7 +126,7 @@ class Lovescape {
       const sentMessageTime = chatRes.data?.message?.createdAt || new Date().toISOString();
       if (conversationId && userId && guestUuid) {
         console.log(`Log: Otomatis polling pesan untuk percakapan ${conversationId}`);
-        const convRes = await this.getConversationMessages({
+        const convRes = await this.getConveMessa({
           currentUserId: userId,
           generatedUuid: guestUuid,
           lastMessageTime: sentMessageTime,
@@ -175,13 +187,15 @@ class Lovescape {
   async getMediaList({ guestUuid, ...rest }) {
     console.log(`Log: Mengambil daftar media untuk guest ${guestUuid}`);
     try {
-      const fetchMediaList = async () => {
+      const fetchMediaList = async function () {
         const res = await this.client.get(`/guests/${guestUuid}/media/list?uniq=${this.uniq}`, {
           params: rest,
         });
         return res.data;
-      };
-      const checkMediaList = (response) => Array.isArray(response.urls) && response.urls.length > 0;
+      }.bind(this);
+      function checkMediaList(response) {
+        return Array.isArray(response.urls) && response.urls.length > 0;
+      }
       const response = await this.poll({
         fetchFn: fetchMediaList,
         checkCondition: checkMediaList,
@@ -195,23 +209,25 @@ class Lovescape {
       throw err;
     }
   }
-  async getConversationMessages({ currentUserId, generatedUuid, lastMessageTime, ...rest }) {
+  async getConveMessa({ currentUserId, generatedUuid, lastMessageTime, ...rest }) {
     console.log(`Log: Mengambil pesan untuk user ${currentUserId}`);
     try {
-      const fetchMessages = async () => {
+      const fetchMessages = async function () {
         const params = new URLSearchParams({
           uniq: this.uniq,
           ...rest,
         });
         const res = await this.client.get(`/guests/users/${currentUserId}/conversations/messages?${params.toString()}`);
         return res.data;
-      };
-      const checkNewMessages = (response) => {
+      }.bind(this);
+      function checkNewMessages(response) {
         if (!Array.isArray(response.messages)) return false;
         if (!lastMessageTime) return response.messages.length > 0;
         const lastTime = new Date(lastMessageTime).getTime();
-        return response.messages.some((msg) => new Date(msg.createdAt).getTime() > lastTime);
-      };
+        return response.messages.some(function (msg) {
+          return new Date(msg.createdAt).getTime() > lastTime;
+        });
+      }
       const response = await this.poll({
         fetchFn: fetchMessages,
         checkCondition: checkNewMessages,
@@ -235,7 +251,11 @@ class Lovescape {
         "excludes[0]": "intro",
         uniq: this.uniq,
         ...(rest.tags
-          ? Object.fromEntries(rest.tags.map((tag, i) => [`tags[${i}]`, tag]))
+          ? Object.fromEntries(
+              rest.tags.map(function (tag, i) {
+                return [`tags[${i}]`, tag];
+              })
+            )
           : {
               "tags[0]": "featured",
               "tags[1]": "female",
@@ -263,7 +283,11 @@ class Lovescape {
         boost: rest.boost === false ? false : true,
         uniq: this.uniq,
         ...(rest.tags
-          ? Object.fromEntries(rest.tags.map((tag, i) => [`tags[${i}]`, tag]))
+          ? Object.fromEntries(
+              rest.tags.map(function (tag, i) {
+                return [`tags[${i}]`, tag];
+              })
+            )
           : {
               "tags[0]": "exclusive",
             }),

@@ -3,7 +3,7 @@ const baseUrl = "https://iseehf-hf-llm-api.hf.space";
 const headers = {
   "Content-Type": "application/json",
 };
-async function getAvailableModels() {
+async function getAvailModels() {
   const url = `${baseUrl}/api/v1/models`;
   try {
     const response = await axios.get(url, {
@@ -94,7 +94,7 @@ export default {
           result: result,
         });
       } else if (action === "models") {
-        const models = await getAvailableModels();
+        const models = await getAvailModels();
         return res.status(200).json({
           models: models,
         });

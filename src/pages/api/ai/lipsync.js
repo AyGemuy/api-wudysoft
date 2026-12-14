@@ -122,7 +122,9 @@ class LipSync {
       };
     }
     const endpoint = this.config.endpoints[type];
-    const missing = endpoint.required.filter((field) => !eval(field));
+    const missing = endpoint.required.filter(function (field) {
+      return !eval(field);
+    });
     if (missing.length > 0) {
       return {
         error: `${missing.join(", ")} ${missing.length > 1 ? "are" : "is"} required`,

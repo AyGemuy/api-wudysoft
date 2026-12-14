@@ -3,27 +3,31 @@ import * as cheerio from "cheerio";
 const BASE = "https://apkmodct.com";
 const UA =
   "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36";
-const hdrs = (ref) => ({
-  "Accept-Language": "id-ID",
-  "Upgrade-Insecure-Requests": "1",
-  "User-Agent": UA,
-  "sec-ch-ua": '"Chromium";v="127", "Not)A;Brand";v="99"',
-  "sec-ch-ua-mobile": "?1",
-  "sec-ch-ua-platform": '"Android"',
-  ...(ref
-    ? {
-        Referer: ref,
-      }
-    : {}),
-});
+function hdrs(ref) {
+  return {
+    "Accept-Language": "id-ID",
+    "Upgrade-Insecure-Requests": "1",
+    "User-Agent": UA,
+    "sec-ch-ua": '"Chromium";v="127", "Not)A;Brand";v="99"',
+    "sec-ch-ua-mobile": "?1",
+    "sec-ch-ua-platform": '"Android"',
+    ...(ref
+      ? {
+          Referer: ref,
+        }
+      : {}),
+  };
+}
 const ax = axios.create({
   baseURL: BASE,
   headers: hdrs(),
 });
-const imgSrc = (el, $) => $(el).attr("data-src") || $(el).attr("src") || null;
-const parseItems = ($) =>
-  $(".post.item")
-    .map((_, el) => {
+function imgSrc(el, $) {
+  return $(el).attr("data-src") || $(el).attr("src") || null;
+}
+function parseItems($) {
+  return $(".post.item")
+    .map(function (_, el) {
       const a = $(el).closest("a");
       return {
         url: a.attr("href") || null,
@@ -36,16 +40,21 @@ const parseItems = ($) =>
       };
     })
     .get();
-const parsePaging = ($) => ({
-  current: parseInt($(".page-numbers.current").text().trim()) || 1,
-  next: $(".next.page-numbers").attr("href") || null,
-  pages: $(".page-numbers:not(.dots):not(.next):not(.prev)")
-    .map((_, el) => ({
-      num: parseInt($(el).text().trim()) || null,
-      url: $(el).attr("href") || null,
-    }))
-    .get(),
-});
+}
+function parsePaging($) {
+  return {
+    current: parseInt($(".page-numbers.current").text().trim()) || 1,
+    next: $(".next.page-numbers").attr("href") || null,
+    pages: $(".page-numbers:not(.dots):not(.next):not(.prev)")
+      .map(function (_, el) {
+        return {
+          num: parseInt($(el).text().trim()) || null,
+          url: $(el).attr("href") || null,
+        };
+      })
+      .get(),
+  };
+}
 class ApkModCT {
   async home({ ...rest } = {}) {
     console.log("[home] fetching...");
@@ -57,10 +66,12 @@ class ApkModCT {
       const items = parseItems($);
       const paging = parsePaging($);
       const cats = $("section.xz ul li a")
-        .map((_, el) => ({
-          title: $(el).text().trim() || null,
-          url: $(el).attr("href") || null,
-        }))
+        .map(function (_, el) {
+          return {
+            title: $(el).text().trim() || null,
+            url: $(el).attr("href") || null,
+          };
+        })
         .get();
       console.log(`[home] got ${items.length} items, ${cats.length} cats`);
       return {
@@ -113,19 +124,19 @@ class ApkModCT {
       });
       const $ = cheerio.load(data);
       const info = {};
-      $(".tbl-single table tr").each((_, tr) => {
+      $(".tbl-single table tr").each(function (_, tr) {
         const key = $(tr).find("th").text().trim().toLowerCase().replace(/\s+/g, "_");
         const val = $(tr).find("td").text().trim();
         if (key) info[key] = val || null;
       });
       const screenshots = [];
-      $(".content-single img").each((_, el) => {
+      $(".content-single img").each(function (_, el) {
         const src = $(el).attr("data-src") || $(el).attr("src") || "";
         if (!src || src.startsWith("data:") || src.includes("base64")) return;
         screenshots.push(src);
       });
       if (!screenshots.length) {
-        $(".album-container img").each((_, el) => {
+        $(".album-container img").each(function (_, el) {
           const src = $(el).attr("data-src") || $(el).attr("src") || "";
           if (src && !src.startsWith("data:")) screenshots.push(src);
         });
@@ -136,7 +147,7 @@ class ApkModCT {
       const version = updatedStrong.first().text().trim() || info?.version || null;
       const updatedOn = updatedStrong.last().text().trim() || info?.updated || null;
       const related = $("aside .item a, aside section.item a")
-        .map((_, el) => {
+        .map(function (_, el) {
           const img = $(el).find("img");
           const label = $(el).find(".relaetd").text().trim();
           return {
@@ -146,7 +157,9 @@ class ApkModCT {
           };
         })
         .get()
-        .filter((r) => r.url);
+        .filter(function (r) {
+          return r.url;
+        });
       const result = {
         title: $("h1.title-single").text().trim() || null,
         img: imgSrc($(".main-pic img").first(), $),
@@ -178,39 +191,55 @@ class ApkModCT {
       });
       const $ = cheerio.load(data);
       const links = $('a[rel="nofollow"]#dllink')
-        .map((_, el) => ({
-          label: $(el).find("button").text().trim() || null,
-          url: $(el).attr("href") || null,
-        }))
+        .map(function (_, el) {
+          return {
+            label: $(el).find("button").text().trim() || null,
+            url: $(el).attr("href") || null,
+          };
+        })
         .get()
-        .filter((l) => l.url);
+        .filter(function (l) {
+          return l.url;
+        });
       const infoItems = $(".infodl li")
-        .map((_, el) => $(el).text().trim())
+        .map(function (_, el) {
+          return $(el).text().trim();
+        })
         .get();
       const size =
         infoItems
-          .find((t) => t.includes("Size"))
+          .find(function (t) {
+            return t.includes("Size");
+          })
           ?.replace(/File Size:/i, "")
           .trim() || null;
       const requires =
         infoItems
-          .find((t) => t.includes("Requires"))
+          .find(function (t) {
+            return t.includes("Requires");
+          })
           ?.replace(/Requires Android:/i, "")
           .trim() || null;
       const modInfo = $(".modinfodl")
-        .map((_, el) => ({
-          label: $(el).find("summary").text().trim() || null,
-          content: $(el).find(".m").text().trim() || null,
-        }))
+        .map(function (_, el) {
+          return {
+            label: $(el).find("summary").text().trim() || null,
+            content: $(el).find(".m").text().trim() || null,
+          };
+        })
         .get();
       const recommended = $(".yarpp .item a, .yarpp section.item a")
-        .map((_, el) => ({
-          title: $(el).find(".relaetd").text().trim() || $(el).attr("title") || null,
-          url: $(el).attr("href") || null,
-          img: imgSrc($(el).find("img"), $),
-        }))
+        .map(function (_, el) {
+          return {
+            title: $(el).find(".relaetd").text().trim() || $(el).attr("title") || null,
+            url: $(el).attr("href") || null,
+            img: imgSrc($(el).find("img"), $),
+          };
+        })
         .get()
-        .filter((r) => r.url);
+        .filter(function (r) {
+          return r.url;
+        });
       const result = {
         title: $("h1.title-single").text().trim() || null,
         img: imgSrc($(".main-pic img").first(), $),

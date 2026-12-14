@@ -1,12 +1,14 @@
 import axios from "axios";
 class ChatService {
   constructor(baseURL = "https://tecuts-chat.hf.space") {
-    this.getRandomIp = () => {
+    this.getRandomIp = function () {
       return Array.from(
         {
           length: 4,
         },
-        () => Math.floor(Math.random() * 256)
+        function () {
+          return Math.floor(Math.random() * 256);
+        }
       ).join(".");
     };
     this.api = axios.create({
@@ -28,9 +30,9 @@ class ChatService {
       },
     });
   }
-  parseStreamData(streamData) {
+  prsStrmData(streamData) {
     const result = {};
-    streamData.split("\n").forEach((line) => {
+    streamData.split("\n").forEach(function (line) {
       if (!line.startsWith("data: ")) return;
       try {
         const { type, data: payload } = JSON.parse(line.slice(6));
@@ -71,7 +73,7 @@ class ChatService {
         ...rest,
       };
       const response = await this.api.post("/chat/stream", payload);
-      return this.parseStreamData(response.data);
+      return this.prsStrmData(response.data);
     } catch (error) {
       console.error("Internal Server Error:", error);
       throw error;

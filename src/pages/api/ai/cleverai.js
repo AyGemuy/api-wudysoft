@@ -3,9 +3,13 @@ import { wrapper } from "axios-cookiejar-support";
 import { CookieJar } from "tough-cookie";
 import FormData from "form-data";
 const logger = {
-  info: (message) => console.log(`[${new Date().toISOString()}] [INFO] ${message}`),
-  warn: (message) => console.warn(`[${new Date().toISOString()}] [WARN] ${message}`),
-  error: (context, error) => {
+  info(message) {
+    return console.log(`[${new Date().toISOString()}] [INFO] ${message}`);
+  },
+  warn(message) {
+    return console.warn(`[${new Date().toISOString()}] [WARN] ${message}`);
+  },
+  error(context, error) {
     const timestamp = `[${new Date().toISOString()}] [ERROR]`;
     const errorMessage = error.message || "Unknown error";
     const axiosResponse = error.response?.data?.toString() || "No additional response data";
@@ -45,7 +49,9 @@ class CleverAI {
     try {
       await this.client.get("https://mycleverai.com/chat");
       const cookies = await this.client.defaults.jar.getCookies("https://mycleverai.com");
-      const csrfCookie = cookies.find((c) => c.key === "csrftoken");
+      const csrfCookie = cookies.find(function (c) {
+        return c.key === "csrftoken";
+      });
       if (!csrfCookie?.value) {
         throw new Error('Gagal menemukan "csrftoken" di dalam cookie jar.');
       }
@@ -147,19 +153,27 @@ class CleverAI {
     const additionalTasks = [
       {
         name: "rank",
-        task: () => this.rank(),
+        task: function () {
+          return this.rank();
+        }.bind(this),
       },
       {
         name: "emoji",
-        task: () => this.emoji(prompt),
+        task: function () {
+          return this.emoji(prompt);
+        }.bind(this),
       },
       {
         name: "replies",
-        task: () => this.replies(mainResult.result),
+        task: function () {
+          return this.replies(mainResult.result);
+        }.bind(this),
       },
       {
         name: "fact",
-        task: () => this.fact(mainResult.result),
+        task: function () {
+          return this.fact(mainResult.result);
+        }.bind(this),
       },
     ];
     for (const { name, task } of additionalTasks) {

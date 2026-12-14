@@ -369,33 +369,37 @@ class NaturalReaders {
     });
 
     this.client.interceptors.request.use(
-      (req) => {
+      function (req) {
         console.log(`[PROSES] HTTP Request: ${req?.method?.toUpperCase()} ${req?.url}`);
         const ck = Object.entries(this.jar)
-          .map(([k, v]) => `${k}=${v}`)
+          .map(function ([k, v]) {
+            return `${k}=${v}`;
+          })
           .join("; ");
         if (ck) req.headers["Cookie"] = ck;
         return req;
-      },
-      (err) => {
+      }.bind(this),
+      function (err) {
         console.log(`[ERROR] Request Interceptor: ${err?.message}`);
         return Promise.reject(err);
       }
     );
 
     this.client.interceptors.response.use(
-      (res) => {
+      function (res) {
         console.log(`[PROSES] HTTP Response: ${res?.status} dari ${res?.config?.url}`);
         const raw = res.headers?.["set-cookie"] || [];
-        (Array.isArray(raw) ? raw : [raw]).forEach((c) => {
-          if (!c) return;
-          const [pair] = c.split(";");
-          const [k, ...v] = pair.split("=");
-          if (k?.trim()) this.jar[k.trim()] = v.join("=").trim();
-        });
+        (Array.isArray(raw) ? raw : [raw]).forEach(
+          function (c) {
+            if (!c) return;
+            const [pair] = c.split(";");
+            const [k, ...v] = pair.split("=");
+            if (k?.trim()) this.jar[k.trim()] = v.join("=").trim();
+          }.bind(this)
+        );
         return res;
-      },
-      (err) => {
+      }.bind(this),
+      function (err) {
         console.log(`[ERROR] Response Interceptor: ${err?.response?.status || err?.message}`);
         return Promise.reject(err);
       }
@@ -446,7 +450,9 @@ class NaturalReaders {
     try {
       return Object.keys(p || {})
         .sort()
-        .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(p[k])}`)
+        .map(function (k) {
+          return `${encodeURIComponent(k)}=${encodeURIComponent(p[k])}`;
+        })
         .join("&");
     } catch (err) {
       console.log(`[ERROR] q_str: ${err?.message}`);
@@ -524,14 +530,16 @@ class NaturalReaders {
       const scp = `${d_str}/${this.region}/${this.service}/aws4_request`;
 
       const l_hd = {};
-      Object.keys(hd || {}).forEach((k) => {
+      Object.keys(hd || {}).forEach(function (k) {
         l_hd[k.toLowerCase()] = String(hd[k]).trim();
       });
 
       const s_hds = Object.keys(l_hd).sort().join(";");
       const c_hds = Object.keys(l_hd)
         .sort()
-        .map((k) => `${k}:${l_hd[k]}\n`)
+        .map(function (k) {
+          return `${k}:${l_hd[k]}\n`;
+        })
         .join("");
       const cr = `${m}\n${p}\n${this.q_str(q)}\n${c_hds}\n${s_hds}\n${pl_h}`;
       const s2s = `AWS4-HMAC-SHA256\n${amz_dt}\n${scp}\n${this.sha(cr)}`;
@@ -553,26 +561,33 @@ class NaturalReaders {
       console.log("[PROSES] Mengambil voice_list NaturalReaders...");
       const target_lang = lang ? this.val_str(lang, "lang", !1) : "";
 
-      let voices = this.raw_voices.map((v) => ({
-        voice_id: v.id,
-        name: v.name,
-        locale: v.lang,
-        language: this.lang_map[v.lang] || v.lang,
-        engine: v.engine,
-      }));
+      let voices = this.raw_voices.map(
+        function (v) {
+          return {
+            voice_id: v.id,
+            name: v.name,
+            locale: v.lang,
+            language: this.lang_map[v.lang] || v.lang,
+            engine: v.engine,
+          };
+        }.bind(this)
+      );
 
       if (target_lang) {
-        voices = voices.filter(
-          (v) =>
+        voices = voices.filter(function (v) {
+          return (
             v.locale.toLowerCase() === target_lang.toLowerCase() ||
             v.language.toLowerCase().includes(target_lang.toLowerCase())
-        );
+          );
+        });
       }
 
-      const languages = Object.entries(this.lang_map).map(([code, name]) => ({
-        code: code,
-        name: name,
-      }));
+      const languages = Object.entries(this.lang_map).map(function ([code, name]) {
+        return {
+          code: code,
+          name: name,
+        };
+      });
 
       return {
         status: true,
@@ -610,13 +625,19 @@ class NaturalReaders {
       const speed_input = String(speed ?? "0").trim();
       const email_input = this.val_str(email, "email", !0);
 
-      const matched_by_id = this.raw_voices.find((v) => v.id === voice_input);
-      const matched_by_name = this.raw_voices.find((v) => v.name.toLowerCase() === voice_input.toLowerCase());
+      const matched_by_id = this.raw_voices.find(function (v) {
+        return v.id === voice_input;
+      });
+      const matched_by_name = this.raw_voices.find(function (v) {
+        return v.name.toLowerCase() === voice_input.toLowerCase();
+      });
       const selected_voice = matched_by_id || matched_by_name;
 
       if (!selected_voice) {
         const avail_voices = this.raw_voices
-          .map((v) => `${v.name} (ID: ${v.id})`)
+          .map(function (v) {
+            return `${v.name} (ID: ${v.id})`;
+          })
           .slice(0, 15)
           .join(", ");
         throw new Error(`Voice "${voice_input}" tidak valid. Tersedia: ${avail_voices}, dll.`);

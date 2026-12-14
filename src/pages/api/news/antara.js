@@ -9,7 +9,7 @@ class AntaraNews {
       const { data } = await axios.get(this.baseURL);
       const $ = cheerio.load(data);
       const hasil = [];
-      $(".card__post.card__post-list.card__post__transition.mt-30").each((i, el) => {
+      $(".card__post.card__post-list.card__post__transition.mt-30").each(function (i, el) {
         if (hasil.length >= limit) return false;
         const anchor = $(el).find(".card__post__title h2 a");
         const url = anchor.attr("href");
@@ -26,9 +26,13 @@ class AntaraNews {
           });
         }
       });
-      const detailPromises = hasil.map((item) => this.getDetail(item.url));
+      const detailPromises = hasil.map(
+        function (item) {
+          return this.getDetail(item.url);
+        }.bind(this)
+      );
       const details = await Promise.all(detailPromises);
-      details.forEach((detail, index) => {
+      details.forEach(function (detail, index) {
         if (detail && detail.status !== false) {
           hasil[index].detail = detail;
         } else {
@@ -58,7 +62,7 @@ class AntaraNews {
       const image = $('meta[property="og:image"]').attr("content") || "";
       const publishedAt = $(".wrap__article-detail-info .text-secondary").first().text().trim();
       const content = [];
-      $(".wrap__article-detail-content.post-content p").each((i, el) => {
+      $(".wrap__article-detail-content.post-content p").each(function (i, el) {
         const text = $(el).text().trim();
         if (text && !$(el).find("script").length) {
           content.push(text);

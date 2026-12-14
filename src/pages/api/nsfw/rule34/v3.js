@@ -27,31 +27,33 @@ class R34Scraper {
   parseList($, selector) {
     if (!$(selector).length) return [];
     return $(selector)
-      .map((i, el) => {
-        const $el = $(el);
-        const $a = $el.find("a").first();
-        const $img = $el.find("img").first();
-        const titleRaw = $img.attr("title") || "";
-        const scoreMatch = titleRaw.match(/score:(\d+)/);
-        const ratingMatch = titleRaw.match(/rating:([a-z]+)/);
-        const tags = titleRaw
-          .replace(/score:\d+/g, "")
-          .replace(/rating:[a-z]+/g, "")
-          .trim()
-          .split(" ");
-        return {
-          id: $a.attr("id")?.replace("p", "") || null,
-          preview_url: $img.attr("src"),
-          url: this.baseUrl + "/" + $a.attr("href"),
-          type: $img.hasClass("webm-thumb") ? "video" : "image",
-          stats: {
-            score: scoreMatch ? parseInt(scoreMatch[1]) : 0,
-            rating: ratingMatch ? ratingMatch[1] : "unknown",
-            tags_count: tags.length,
-          },
-          tags: tags.slice(0, 5),
-        };
-      })
+      .map(
+        function (i, el) {
+          const $el = $(el);
+          const $a = $el.find("a").first();
+          const $img = $el.find("img").first();
+          const titleRaw = $img.attr("title") || "";
+          const scoreMatch = titleRaw.match(/score:(\d+)/);
+          const ratingMatch = titleRaw.match(/rating:([a-z]+)/);
+          const tags = titleRaw
+            .replace(/score:\d+/g, "")
+            .replace(/rating:[a-z]+/g, "")
+            .trim()
+            .split(" ");
+          return {
+            id: $a.attr("id")?.replace("p", "") || null,
+            preview_url: $img.attr("src"),
+            url: this.baseUrl + "/" + $a.attr("href"),
+            type: $img.hasClass("webm-thumb") ? "video" : "image",
+            stats: {
+              score: scoreMatch ? parseInt(scoreMatch[1]) : 0,
+              rating: ratingMatch ? ratingMatch[1] : "unknown",
+              tags_count: tags.length,
+            },
+            tags: tags.slice(0, 5),
+          };
+        }.bind(this)
+      )
       .get();
   }
   parseTags($) {
@@ -62,7 +64,7 @@ class R34Scraper {
       general: [],
       metadata: [],
     };
-    $("#tag-sidebar li").each((i, el) => {
+    $("#tag-sidebar li").each(function (i, el) {
       const $el = $(el);
       const className = $el.attr("class") || "";
       const tagName = $el.find('a[href*="tags="]').text().trim();
@@ -138,9 +140,13 @@ class R34Scraper {
     let mediaInfo = {};
     let fileUrl = null;
     const scriptContent = $("script")
-      .map((i, el) => $(el).html())
+      .map(function (i, el) {
+        return $(el).html();
+      })
       .get()
-      .find((s) => s && s.includes("image = {") && s.includes("'domain'"));
+      .find(function (s) {
+        return s && s.includes("image = {") && s.includes("'domain'");
+      });
     if (scriptContent) {
       try {
         const match = scriptContent.match(/image\s*=\s*({.*?});/);
@@ -157,7 +163,9 @@ class R34Scraper {
     }
     let type = "image";
     let originalLink = $(".link-list li a")
-      .filter((i, el) => $(el).text().trim() === "Original image")
+      .filter(function (i, el) {
+        return $(el).text().trim() === "Original image";
+      })
       .attr("href");
     const videoElem = $("#gelcomVideoPlayer source");
     if (videoElem.length > 0) {
@@ -170,7 +178,7 @@ class R34Scraper {
       fileUrl = $("#image").attr("src");
     }
     const statsMap = {};
-    $("#stats ul li").each((i, el) => {
+    $("#stats ul li").each(function (i, el) {
       const text = $(el).text().trim();
       if (text.includes("Posted:")) {
         statsMap.posted = text.replace("Posted:", "").split("by")[0].trim();

@@ -112,67 +112,70 @@ class HuggingFace {
     };
   }
   async blueArchiveVoice(data) {
-    return new Promise(async (resolve, reject) => {
-      try {
-        let { text, model = "Airi", speed = 1.2 } = data;
-        if (!text || text.length >= 500) throw new Error(`Make sure to enter valid text, that's not exceed 500 words!`);
-        if (speed && (speed < 0.1 || speed > 2)) speed = 2;
-        model = "JP_" + model;
-        const url = this.base_url[this.url_ident.bAV];
-        const session_hash = this.generateSession();
-        const socket = new ws(url.replace("https", "wss") + "queue/join");
-        socket.on("message", (data) => {
-          const d = JSON.parse(data.toString("utf8"));
-          switch (d.msg) {
-            case "send_hash": {
-              socket.send(
-                JSON.stringify({
-                  fn_index: 0,
-                  session_hash: session_hash,
-                })
-              );
-              break;
+    return new Promise(
+      async function (resolve, reject) {
+        try {
+          let { text, model = "Airi", speed = 1.2 } = data;
+          if (!text || text.length >= 500)
+            throw new Error(`Make sure to enter valid text, that's not exceed 500 words!`);
+          if (speed && (speed < 0.1 || speed > 2)) speed = 2;
+          model = "JP_" + model;
+          const url = this.base_url[this.url_ident.bAV];
+          const session_hash = this.genSess();
+          const socket = new ws(url.replace("https", "wss") + "queue/join");
+          socket.on("message", function (data) {
+            const d = JSON.parse(data.toString("utf8"));
+            switch (d.msg) {
+              case "send_hash": {
+                socket.send(
+                  JSON.stringify({
+                    fn_index: 0,
+                    session_hash: session_hash,
+                  })
+                );
+                break;
+              }
+              case "send_data": {
+                socket.send(
+                  JSON.stringify({
+                    fn_index: 0,
+                    session_hash: session_hash,
+                    data: [text, model, speed],
+                  })
+                );
+                break;
+              }
+              case "estimation":
+              case "process_starts": {
+                break;
+              }
+              case "process_completed": {
+                if (!d.success) throw new Error(`Error failed generating : ${JSON.stringify(d, null, 2)}`);
+                const o = d.output;
+                const name = o.data[1]?.name;
+                socket.close();
+                return resolve({
+                  text: text,
+                  model: model,
+                  speed: speed,
+                  result: {
+                    duration: +o.duration.toFixed(2),
+                    path: name,
+                    url: url + "file=" + name,
+                  },
+                });
+              }
+              default: {
+                console.log(`Unexpected message type : ${data.toString("utf8")}`);
+                break;
+              }
             }
-            case "send_data": {
-              socket.send(
-                JSON.stringify({
-                  fn_index: 0,
-                  session_hash: session_hash,
-                  data: [text, model, speed],
-                })
-              );
-              break;
-            }
-            case "estimation":
-            case "process_starts": {
-              break;
-            }
-            case "process_completed": {
-              if (!d.success) throw new Error(`Error failed generating : ${JSON.stringify(d, null, 2)}`);
-              const o = d.output;
-              const name = o.data[1]?.name;
-              socket.close();
-              return resolve({
-                text: text,
-                model: model,
-                speed: speed,
-                result: {
-                  duration: +o.duration.toFixed(2),
-                  path: name,
-                  url: url + "file=" + name,
-                },
-              });
-            }
-            default: {
-              console.log(`Unexpected message type : ${data.toString("utf8")}`);
-              break;
-            }
-          }
-        });
-      } catch (e) {
-        return reject(`Error in voice ${data} ${e}`);
-      }
-    });
+          });
+        } catch (e) {
+          return reject(`Error in voice ${data} ${e}`);
+        }
+      }.bind(this)
+    );
   }
   pVitsModelVoiceLang = ["japanese", "chinese", "mix"];
   pVitsModelVoiceModelIdent = {
@@ -223,102 +226,116 @@ class HuggingFace {
     honkai3rd: 3,
   };
   async vitsModelVoice(data) {
-    return new Promise(async (resolve, reject) => {
-      try {
-        let { text, lang = "japanese", model = "kafka", game = null } = data;
-        if (!text || text.length >= 100)
-          throw new Error("Enter valid text! with length more than 0 and less than 100!");
-        lang = lang.toLowerCase().replace(/w^/gi, "");
-        model = model.toLowerCase().replace(/w^/gi, "");
-        game = game ? game.toLowerCase() : null;
-        if (!this.pVitsModelVoiceLang.includes(lang))
-          throw new Error(`Enter valid lang choice! : \n${this.pVitsModelVoiceLang.join("\n")}`);
-        lang =
-          lang !== "mix"
-            ? lang[0].toUpperCase() + lang.slice(1)
-            : "Mix（wrap the Chinese text with [ZH][ZH], wrap the Japanese text with [JA][JA]）";
-        if (
-          game
-            ? !Object.keys(this.pVitsModelVoiceModelIdent[game]).includes(model)
-            : !Object.keys(this.pVitsModelVoiceModelIdent.normal).includes(model)
-        )
-          throw new Error(
-            `Enter valid model choice based on game (i.e Kafka | Shiromi Iori) your choices are ${model} are available in ${
-              Object.keys(this.pVitsModelVoiceModelIdent)[
-                Object.keys(this.pVitsModelVoiceModelIdent)
-                  .map((v) => Object.keys(this.pVitsModelVoiceModelIdent[v]).find((v) => v === model))
-                  .findIndex((v) => v)
-              ]
-            } game choice : \n${Object.keys(this.pVitsModelVoiceModelIdent)
-              .map((v) => Object.keys(this.pVitsModelVoiceModelIdent[v]))
-              .flat()
-              .join("\n")}`
-          );
-        if (game && !Object.keys(this.pVitsModelVoiceGame).includes(game))
-          throw new Error(
-            `Enter valid game choice (i.e genshin | honkai3rd) : \n${Object.keys(this.pVitsModelVoiceGame).join("\n")}`
-          );
-        const url = this.base_url[game ? this.pVitsModelVoiceGame[game] : this.url_ident.vMV];
-        if (!url)
-          throw new Error(
-            `Enter valid game choice (i.e genshin | honkai3rd) : \n${Object.keys(this.pVitsModelVoiceGame).join("\n")}`
-          );
-        const s = new ws(url);
-        const session_hash = this.generateSession();
-        const fn_index = this.pVitsModelVoiceModelIdent[game ? game : "normal"][model];
-        s.on("message", (data) => {
-          const d = JSON.parse(data.toString("utf8"));
-          switch (d.msg) {
-            case "send_hash": {
-              s.send(
-                JSON.stringify({
-                  fn_index: fn_index,
-                  session_hash: session_hash,
-                })
-              );
-              break;
+    return new Promise(
+      async function (resolve, reject) {
+        try {
+          let { text, lang = "japanese", model = "kafka", game = null } = data;
+          if (!text || text.length >= 100)
+            throw new Error("Enter valid text! with length more than 0 and less than 100!");
+          lang = lang.toLowerCase().replace(/w^/gi, "");
+          model = model.toLowerCase().replace(/w^/gi, "");
+          game = game ? game.toLowerCase() : null;
+          if (!this.pVitsModelVoiceLang.includes(lang))
+            throw new Error(`Enter valid lang choice! : \n${this.pVitsModelVoiceLang.join("\n")}`);
+          lang =
+            lang !== "mix"
+              ? lang[0].toUpperCase() + lang.slice(1)
+              : "Mix（wrap the Chinese text with [ZH][ZH], wrap the Japanese text with [JA][JA]）";
+          if (
+            game
+              ? !Object.keys(this.pVitsModelVoiceModelIdent[game]).includes(model)
+              : !Object.keys(this.pVitsModelVoiceModelIdent.normal).includes(model)
+          )
+            throw new Error(
+              `Enter valid model choice based on game (i.e Kafka | Shiromi Iori) your choices are ${model} are available in ${
+                Object.keys(this.pVitsModelVoiceModelIdent)[
+                  Object.keys(this.pVitsModelVoiceModelIdent)
+                    .map(
+                      function (v) {
+                        return Object.keys(this.pVitsModelVoiceModelIdent[v]).find(function (v) {
+                          return v === model;
+                        });
+                      }.bind(this)
+                    )
+                    .findIndex(function (v) {
+                      return v;
+                    })
+                ]
+              } game choice : \n${Object.keys(this.pVitsModelVoiceModelIdent)
+                .map(
+                  function (v) {
+                    return Object.keys(this.pVitsModelVoiceModelIdent[v]);
+                  }.bind(this)
+                )
+                .flat()
+                .join("\n")}`
+            );
+          if (game && !Object.keys(this.pVitsModelVoiceGame).includes(game))
+            throw new Error(
+              `Enter valid game choice (i.e genshin | honkai3rd) : \n${Object.keys(this.pVitsModelVoiceGame).join("\n")}`
+            );
+          const url = this.base_url[game ? this.pVitsModelVoiceGame[game] : this.url_ident.vMV];
+          if (!url)
+            throw new Error(
+              `Enter valid game choice (i.e genshin | honkai3rd) : \n${Object.keys(this.pVitsModelVoiceGame).join("\n")}`
+            );
+          const s = new ws(url);
+          const session_hash = this.genSess();
+          const fn_index = this.pVitsModelVoiceModelIdent[game ? game : "normal"][model];
+          s.on("message", function (data) {
+            const d = JSON.parse(data.toString("utf8"));
+            switch (d.msg) {
+              case "send_hash": {
+                s.send(
+                  JSON.stringify({
+                    fn_index: fn_index,
+                    session_hash: session_hash,
+                  })
+                );
+                break;
+              }
+              case "send_data": {
+                s.send(
+                  JSON.stringify({
+                    fn_index: fn_index,
+                    session_hash: session_hash,
+                    data: [text, lang, 0.6, 0.668, 1, false],
+                  })
+                );
+                break;
+              }
+              case "estimation":
+              case "process_starts": {
+                break;
+              }
+              case "process_completed": {
+                if (!d.success) throw new Error(`Error failed generating : ${JSON.stringify(d, null, 2)}`);
+                const o = d.output;
+                s.close();
+                return resolve({
+                  text: text,
+                  lang: lang.includes("Mix") ? "Mix" : lang,
+                  model: model,
+                  game: game || null,
+                  result: {
+                    data: Buffer.from(o.data[1].split(",")[1], "base64"),
+                    duration: +o.duration.toFixed(2),
+                  },
+                });
+              }
+              default: {
+                console.log(`Unexpected message type : ${data.toString("utf8")}`);
+                break;
+              }
             }
-            case "send_data": {
-              s.send(
-                JSON.stringify({
-                  fn_index: fn_index,
-                  session_hash: session_hash,
-                  data: [text, lang, 0.6, 0.668, 1, false],
-                })
-              );
-              break;
-            }
-            case "estimation":
-            case "process_starts": {
-              break;
-            }
-            case "process_completed": {
-              if (!d.success) throw new Error(`Error failed generating : ${JSON.stringify(d, null, 2)}`);
-              const o = d.output;
-              s.close();
-              return resolve({
-                text: text,
-                lang: lang.includes("Mix") ? "Mix" : lang,
-                model: model,
-                game: game || null,
-                result: {
-                  data: Buffer.from(o.data[1].split(",")[1], "base64"),
-                  duration: +o.duration.toFixed(2),
-                },
-              });
-            }
-            default: {
-              console.log(`Unexpected message type : ${data.toString("utf8")}`);
-              break;
-            }
-          }
-        });
-      } catch (e) {
-        return reject(`Error in vitsModelVoice : ${e}`);
-      }
-    });
+          });
+        } catch (e) {
+          return reject(`Error in vitsModelVoice : ${e}`);
+        }
+      }.bind(this)
+    );
   }
-  generateSession() {
+  genSess() {
     return Math.random().toString(36).substring(2);
   }
 }

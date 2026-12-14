@@ -100,15 +100,17 @@ class Squibler {
     }
   }
   validate(mode, inputs) {
-    const getModeList = () => {
+    const getModeList = function () {
       const list = {};
       if (this.cfg && this.cfg.modes) {
-        Object.keys(this.cfg.modes).forEach((key) => {
-          list[key] = this.cfg.modes[key].req;
-        });
+        Object.keys(this.cfg.modes).forEach(
+          function (key) {
+            list[key] = this.cfg.modes[key].req;
+          }.bind(this)
+        );
       }
       return list;
-    };
+    }.bind(this);
     try {
       const config = this.cfg.modes[mode];
       if (!config) {
@@ -119,7 +121,9 @@ class Squibler {
         };
       }
       if (!inputs) inputs = {};
-      const missing = config.req.filter((key) => !inputs[key]);
+      const missing = config.req.filter(function (key) {
+        return !inputs[key];
+      });
       if (missing.length > 0) {
         return {
           valid: false,
@@ -288,10 +292,14 @@ class Squibler {
       );
       const rawData = res?.homePageAiGeneratedResponseText?.prompt_data;
       const parsed = Array.isArray(rawData)
-        ? rawData.map((item) => ({
-            ...item,
-            prompt: this.safeParse(item.prompt),
-          }))
+        ? rawData.map(
+            function (item) {
+              return {
+                ...item,
+                prompt: this.safeParse(item.prompt),
+              };
+            }.bind(this)
+          )
         : this.safeParse(rawData);
       return {
         result: parsed,
@@ -327,7 +335,9 @@ class Squibler {
       const maxAttempts = 60;
       while (attempts++ < maxAttempts) {
         try {
-          await new Promise((r) => setTimeout(r, 2e3));
+          await new Promise(function (r) {
+            return setTimeout(r, 2e3);
+          });
           const pollQuery = `query getTaskStatus($taskId: String!, $promptId: String!) {
                         getTaskStatus(taskId: $taskId, promptId: $promptId)
                     }`;
@@ -364,90 +374,110 @@ class Squibler {
     }
   }
   async wsHandler(mode, { suggestion, genre }, promptName) {
-    return new Promise((resolve, reject) => {
-      try {
-        this.log(`WS Connect: ${mode}`);
-        const ws = new WebSocket(this.cfg.wsUrl, {
-          headers: this.cfg.headers,
-        });
-        let lastValidResult = null;
-        let silenceTimer = null;
-        let isDone = false;
-        const resetSilenceTimer = () => {
-          if (silenceTimer) clearTimeout(silenceTimer);
-          silenceTimer = setTimeout(() => {
-            if (!isDone) {
-              this.log("Silence detected (3s). Terminating connection...");
-              ws.terminate();
-            }
-          }, 3e3);
-        };
-        const globalTimeout = setTimeout(() => {
-          if (!isDone) {
-            this.log("Global WS Timeout (60s). Terminating.");
-            ws.terminate();
-          }
-        }, 6e4);
-        ws.on("open", () => {
-          try {
-            this.log("WS Open. Sending payload...");
-            ws.send(
-              JSON.stringify({
-                kind: "onboarding:one-shot-sendable",
-                suggestion: suggestion || "undefined",
-                genre: genre || "",
-                prompt_name: promptName,
-              })
-            );
-            resetSilenceTimer();
-          } catch (e) {
-            reject(e);
-          }
-        });
-        ws.on("message", (data) => {
-          try {
-            resetSilenceTimer();
-            const msg = JSON.parse(data.toString());
-            if (msg.kind === "onboarding:one-shot-receivable" && msg.ai_title) {
-              if (msg.ai_title !== "Okay") {
-                this.log(`WS Data Received (${msg.ai_title.length} chars)`);
-                lastValidResult = msg.ai_title;
-              } else {
-                this.log("WS Ack: Okay");
-              }
-            }
-          } catch (e) {
-            this.log("WS Parse Error", "WARN");
-          }
-        });
-        ws.on("close", () => {
-          try {
-            isDone = true;
+    return new Promise(
+      function (resolve, reject) {
+        try {
+          this.log(`WS Connect: ${mode}`);
+          const ws = new WebSocket(this.cfg.wsUrl, {
+            headers: this.cfg.headers,
+          });
+          let lastValidResult = null;
+          let silenceTimer = null;
+          let isDone = false;
+          const resetSilenceTimer = function () {
             if (silenceTimer) clearTimeout(silenceTimer);
-            if (globalTimeout) clearTimeout(globalTimeout);
-            this.log("WS Closed.");
-            if (lastValidResult) {
-              resolve({
-                result: lastValidResult,
-              });
-            } else {
-              reject(new Error("Connection closed without result."));
-            }
-          } catch (e) {
-            reject(e);
-          }
-        });
-        ws.on("error", (err) => {
-          isDone = true;
-          if (silenceTimer) clearTimeout(silenceTimer);
-          if (globalTimeout) clearTimeout(globalTimeout);
-          this.log(`WS Error: ${err.message}`, "ERROR");
+            silenceTimer = setTimeout(
+              function () {
+                if (!isDone) {
+                  this.log("Silence detected (3s). Terminating connection...");
+                  ws.terminate();
+                }
+              }.bind(this),
+              3e3
+            );
+          }.bind(this);
+          const globalTimeout = setTimeout(
+            function () {
+              if (!isDone) {
+                this.log("Global WS Timeout (60s). Terminating.");
+                ws.terminate();
+              }
+            }.bind(this),
+            6e4
+          );
+          ws.on(
+            "open",
+            function () {
+              try {
+                this.log("WS Open. Sending payload...");
+                ws.send(
+                  JSON.stringify({
+                    kind: "onboarding:one-shot-sendable",
+                    suggestion: suggestion || "undefined",
+                    genre: genre || "",
+                    prompt_name: promptName,
+                  })
+                );
+                resetSilenceTimer();
+              } catch (e) {
+                reject(e);
+              }
+            }.bind(this)
+          );
+          ws.on(
+            "message",
+            function (data) {
+              try {
+                resetSilenceTimer();
+                const msg = JSON.parse(data.toString());
+                if (msg.kind === "onboarding:one-shot-receivable" && msg.ai_title) {
+                  if (msg.ai_title !== "Okay") {
+                    this.log(`WS Data Received (${msg.ai_title.length} chars)`);
+                    lastValidResult = msg.ai_title;
+                  } else {
+                    this.log("WS Ack: Okay");
+                  }
+                }
+              } catch (e) {
+                this.log("WS Parse Error", "WARN");
+              }
+            }.bind(this)
+          );
+          ws.on(
+            "close",
+            function () {
+              try {
+                isDone = true;
+                if (silenceTimer) clearTimeout(silenceTimer);
+                if (globalTimeout) clearTimeout(globalTimeout);
+                this.log("WS Closed.");
+                if (lastValidResult) {
+                  resolve({
+                    result: lastValidResult,
+                  });
+                } else {
+                  reject(new Error("Connection closed without result."));
+                }
+              } catch (e) {
+                reject(e);
+              }
+            }.bind(this)
+          );
+          ws.on(
+            "error",
+            function (err) {
+              isDone = true;
+              if (silenceTimer) clearTimeout(silenceTimer);
+              if (globalTimeout) clearTimeout(globalTimeout);
+              this.log(`WS Error: ${err.message}`, "ERROR");
+              reject(err);
+            }.bind(this)
+          );
+        } catch (err) {
           reject(err);
-        });
-      } catch (err) {
-        reject(err);
-      }
-    });
+        }
+      }.bind(this)
+    );
   }
 }
 export default {

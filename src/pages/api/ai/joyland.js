@@ -33,12 +33,12 @@ class JoylandAPI {
     };
     this.token = null;
     this.emailAddress = null;
-    this.password = this.generateRandomPassword(12);
+    this.password = this.genRndPwd(12);
     this.dialogueId = null;
     this.fingerprint = null;
-    this.initializeFingerprint();
+    this.initFingerprint();
   }
-  generateRandomPassword(length) {
+  genRndPwd(length) {
     const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()";
     let result = "";
     for (let i = 0; i < length; i++) {
@@ -46,17 +46,19 @@ class JoylandAPI {
     }
     return result;
   }
-  hashPasswordMD5(password) {
+  hashPwdMd5(password) {
     if (typeof crypto !== "undefined" && crypto.createHash) {
       return crypto.createHash("md5").update(password).digest("hex");
     } else {
       console.warn("crypto.createHash tidak tersedia. Menggunakan MD5 fallback yang tidak aman.");
       return Array.from(password)
-        .reduce((s, c) => (Math.imul(31, s) + c.charCodeAt(0)) | 0, 0)
+        .reduce(function (s, c) {
+          return (Math.imul(31, s) + c.charCodeAt(0)) | 0;
+        }, 0)
         .toString(16);
     }
   }
-  initializeFingerprint() {
+  initFingerprint() {
     try {
       if (typeof crypto !== "undefined" && crypto.randomUUID) {
         this.fingerprint = crypto.randomUUID().replace(/-/g, "");
@@ -90,7 +92,7 @@ class JoylandAPI {
       throw error;
     }
   }
-  async waitForEmailMessage(emailAddress, maxAttempts = 20, delay = 3e3) {
+  async waitForEmailMsg(emailAddress, maxAttempts = 20, delay = 3e3) {
     console.log(`Menunggu pesan untuk email: ${emailAddress}...`);
     try {
       let messageData = null;
@@ -104,7 +106,9 @@ class JoylandAPI {
           console.log("Pesan email diterima:", messageData);
         } else {
           console.log(`Belum ada pesan. Mencoba lagi dalam ${delay / 1e3} detik... (Percobaan ke-${attempts + 1})`);
-          await new Promise((resolve) => setTimeout(resolve, delay));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, delay);
+          });
           attempts++;
         }
       }
@@ -159,7 +163,7 @@ class JoylandAPI {
   }
   async login(email, passwordToUse) {
     console.log(`Mencoba login dengan email: ${email}...`);
-    const hashedPassword = this.hashPasswordMD5(passwordToUse);
+    const hashedPassword = this.hashPwdMd5(passwordToUse);
     try {
       const response = await this.axiosInstance.post(
         `${this.baseURL}/user/login`,
@@ -188,7 +192,7 @@ class JoylandAPI {
   async authenticate() {
     console.log("Memulai proses autentikasi otomatis...");
     if (!this.fingerprint) {
-      this.initializeFingerprint();
+      this.initFingerprint();
     }
     try {
       await this.createEmail();
@@ -201,7 +205,7 @@ class JoylandAPI {
         console.log("Login awal gagal, melanjutkan ke proses verifikasi/registrasi.");
       }
       await this.sendAuthCode();
-      const emailMessage = await this.waitForEmailMessage(this.emailAddress);
+      const emailMessage = await this.waitForEmailMsg(this.emailAddress);
       if (emailMessage) {
         const otpMatch = emailMessage.text_content.match(/\b\d{6}\b/);
         if (otpMatch) {
@@ -227,7 +231,9 @@ class JoylandAPI {
                 `Polling login gagal (Percobaan ke-${attempts}). Mencoba lagi dalam ${loginPollDelay / 1e3} detik...`
               );
               if (attempts < maxLoginAttempts) {
-                await new Promise((resolve) => setTimeout(resolve, loginPollDelay));
+                await new Promise(function (resolve) {
+                  return setTimeout(resolve, loginPollDelay);
+                });
               }
             }
           }

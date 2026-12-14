@@ -95,15 +95,17 @@ class TempMail {
           },
         };
       }
-      const emails = (data.emails || []).map((e) => ({
-        id: e.id || e._id,
-        from: e.from,
-        to: e.to,
-        subject: e.subject,
-        body: e.body,
-        createdAt: e.createdAt,
-        attachments: e.attachments || [],
-      }));
+      const emails = (data.emails || []).map(function (e) {
+        return {
+          id: e.id || e._id,
+          from: e.from,
+          to: e.to,
+          subject: e.subject,
+          body: e.body,
+          createdAt: e.createdAt,
+          attachments: e.attachments || [],
+        };
+      });
       return {
         success: true,
         code: 200,

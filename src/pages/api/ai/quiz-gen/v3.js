@@ -34,18 +34,20 @@ class QuizGenerator {
       console.log("Memulai generate quiz dari MakeForm.ai...");
       let finalMessages;
       if (Array.isArray(messages) && messages.length > 0) {
-        finalMessages = messages.map((msg, index) => ({
-          id: msg.id || `msg_${Date.now()}_${index}`,
-          role: msg.role || "user",
-          parts: Array.isArray(msg.parts)
-            ? msg.parts
-            : [
-                {
-                  type: "text",
-                  text: msg.text || msg.content || "",
-                },
-              ],
-        }));
+        finalMessages = messages.map(function (msg, index) {
+          return {
+            id: msg.id || `msg_${Date.now()}_${index}`,
+            role: msg.role || "user",
+            parts: Array.isArray(msg.parts)
+              ? msg.parts
+              : [
+                  {
+                    type: "text",
+                    text: msg.text || msg.content || "",
+                  },
+                ],
+          };
+        });
       } else if (prompt) {
         finalMessages = [
           {
@@ -78,10 +80,10 @@ class QuizGenerator {
       const stream = response.data;
       let fullText = "";
       const chunks = [];
-      return new Promise((resolve) => {
-        stream.on("data", (chunk) => {
+      return new Promise(function (resolve) {
+        stream.on("data", function (chunk) {
           const lines = chunk.toString().split("\n").filter(Boolean);
-          lines.forEach((line) => {
+          lines.forEach(function (line) {
             if (line.startsWith("data: ")) {
               const dataStr = line.slice(6).trim();
               if (dataStr === "[DONE]") return;
@@ -95,7 +97,7 @@ class QuizGenerator {
             }
           });
         });
-        stream.on("end", () => {
+        stream.on("end", function () {
           console.log("Generate quiz selesai");
           resolve({
             success: true,
@@ -104,7 +106,7 @@ class QuizGenerator {
             count: finalMessages.length,
           });
         });
-        stream.on("error", (err) => {
+        stream.on("error", function (err) {
           console.error("Stream error:", err.message);
           resolve({
             success: false,

@@ -9,7 +9,7 @@ async function searchApp(query) {
     const html = await response.text();
     const $ = cheerio.load(html);
     const results = [];
-    $(".sugg_row").each((index, element) => {
+    $(".sugg_row").each(function (index, element) {
       const $element = $(element);
       const app = {
         href: $element.find(".sugg_img").attr("href"),
@@ -32,7 +32,7 @@ async function getInfo(url) {
     const $ = cheerio.load(html);
     const appDetails = [];
     const promises = $("li.dwn_up")
-      .map(async (index, element) => {
+      .map(async function (index, element) {
         const downloadLink = $(element).find("a.dwn1").attr("href");
         if (downloadLink.includes("https://apk.cafe/download?file_id")) {
           const fileSize = $(element).find("a.dwn1 span").text().trim();
@@ -71,7 +71,7 @@ async function getDetails(url) {
     appDetails.downloadText = $(".text_up2 .text_up").text().trim();
     appDetails.directLink = $(".text_up2 .download_text a.dwnDirect").attr("href");
     const apkTechnicalInfo = {};
-    $(".dwn_params_wrap .dwn_params li").each((index, element) => {
+    $(".dwn_params_wrap .dwn_params li").each(function (index, element) {
       const key = $(element).find("b").text().trim().replace(":", "");
       const value = $(element).text().replace(key, "").trim();
       apkTechnicalInfo[key] = value;

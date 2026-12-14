@@ -168,7 +168,7 @@ class Picora {
       this.log(`Starting background polling for Task ID: ${taskId}`);
       await this.req("PUT", `/generation/${taskId}`, {
         seen: 1,
-      }).catch(() => {});
+      }).catch(function () {});
       let loopCount = 0;
       while (true) {
         const res = await this.req("GET", `/generation/${taskId}`);
@@ -200,7 +200,9 @@ class Picora {
           );
         }
         loopCount++;
-        await new Promise((resolve) => setTimeout(resolve, 3e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 3e3);
+        });
       }
     } catch (err) {
       this.log(`[ERROR] Exception caught during polling loop for Task ${taskId}:`, err.message);

@@ -71,21 +71,25 @@ class TextToImageGenerator {
       }
       details.related_images = $(".similar-gallery .gallery-item")
         .get()
-        .map((_el) => {
-          const item = $(_el);
-          const relatedImageSrc = item.find("img").eq(0).attr("src");
-          const relatedImageTitle = item.find(".image-title").eq(0).text().trim();
-          const relatedImageLink = item.eq(0).attr("href");
-          if (relatedImageSrc && relatedImageTitle && relatedImageLink) {
-            return {
-              title: relatedImageTitle,
-              link: this.client.defaults.baseURL + relatedImageLink,
-              image: this.client.defaults.baseURL + relatedImageSrc,
-            };
-          }
-          return null;
-        })
-        .filter((item) => item !== null);
+        .map(
+          function (_el) {
+            const item = $(_el);
+            const relatedImageSrc = item.find("img").eq(0).attr("src");
+            const relatedImageTitle = item.find(".image-title").eq(0).text().trim();
+            const relatedImageLink = item.eq(0).attr("href");
+            if (relatedImageSrc && relatedImageTitle && relatedImageLink) {
+              return {
+                title: relatedImageTitle,
+                link: this.client.defaults.baseURL + relatedImageLink,
+                image: this.client.defaults.baseURL + relatedImageSrc,
+              };
+            }
+            return null;
+          }.bind(this)
+        )
+        .filter(function (item) {
+          return item !== null;
+        });
       return {
         status: "success",
         data: details,

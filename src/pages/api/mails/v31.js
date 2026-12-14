@@ -24,10 +24,12 @@ class GuerrillaMail {
       const vars = script.match(/gm_init_vars\s*=\s*({[\s\S]*?});/)?.[1] || "{}";
       const parsed = eval(`(${vars})`);
       this.domains = [];
-      $("#gm-host-select option").each((i, el) => {
-        const domain = $(el).attr("value")?.trim();
-        domain && this.domains.push(domain);
-      });
+      $("#gm-host-select option").each(
+        function (i, el) {
+          const domain = $(el).attr("value")?.trim();
+          domain && this.domains.push(domain);
+        }.bind(this)
+      );
       this.state = {
         token: parsed?.api_token || "",
         session: parsed?.result?.sid_token || "",
@@ -103,9 +105,9 @@ class GuerrillaMail {
         }
       );
       this.state.session = data?.sid_token || this.state?.session;
-      const list = (data?.list || []).filter(
-        (msg) => msg?.mail_from !== "no-reply@guerrillamail.com" || msg?.mail_subject !== "Welcome to Guerrilla Mail"
-      );
+      const list = (data?.list || []).filter(function (msg) {
+        return msg?.mail_from !== "no-reply@guerrillamail.com" || msg?.mail_subject !== "Welcome to Guerrilla Mail";
+      });
       console.log(`OK: ${list.length} msg`);
       return {
         ...data,
@@ -165,7 +167,7 @@ class GuerrillaMail {
           state: Buffer.from(JSON.stringify(this.state)).toString("base64"),
         };
       }
-      const matches = list.filter((msg) => {
+      const matches = list.filter(function (msg) {
         const okFrom = !from || msg?.mail_from?.toLowerCase()?.includes(from?.toLowerCase());
         const okSubject = !subject || msg?.mail_subject?.toLowerCase()?.includes(subject?.toLowerCase());
         return okFrom && okSubject;

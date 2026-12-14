@@ -144,7 +144,9 @@ const CUSTOM_B64 = "ZYXABCDEFGHIJKLMNOPQRSTUVWzyxabcdefghijklmnopqrstuvw98765432
 function xorString(str, key = 90) {
   return str
     .split("")
-    .map((char) => String.fromCharCode(char.charCodeAt(0) ^ key))
+    .map(function (char) {
+      return String.fromCharCode(char.charCodeAt(0) ^ key);
+    })
     .join("");
 }
 
@@ -160,17 +162,17 @@ function blockReverse(str, blockSize = 8) {
   return result;
 }
 
-function base64CustomDecode(str) {
+function base64CustomDec(str) {
   return str
     .split("")
-    .map((char) => {
+    .map(function (char) {
       const index = CUSTOM_B64.indexOf(char);
       return index === -1 ? char : STANDARD_B64[index];
     })
     .join("");
 }
 
-function aesDecryptOriginal(encBase64, ivBase64, keyStr) {
+function aesDecOrig(encBase64, ivBase64, keyStr) {
   const key = CryptoJS.enc.Utf8.parse(keyStr);
   const iv = CryptoJS.enc.Base64.parse(ivBase64);
   const decrypted = CryptoJS.AES.decrypt(encBase64, key, {
@@ -186,9 +188,9 @@ function kukudemethod(encData, ivData, key) {
   let iv = xorString(ivData);
   data = blockReverse(data);
   iv = blockReverse(iv);
-  data = base64CustomDecode(data);
-  iv = base64CustomDecode(iv);
-  return aesDecryptOriginal(data, iv, key);
+  data = base64CustomDec(data);
+  iv = base64CustomDec(iv);
+  return aesDecOrig(data, iv, key);
 }
 class KukuClient {
   constructor() {
@@ -214,7 +216,11 @@ class KukuClient {
     const ts = Math.floor(Date.now() / 1e3);
     const salt = Math.random().toString(36).substring(2, 10);
     const sortedKeys = Object.keys(params).sort();
-    const paramString = sortedKeys.map((key) => `${key}=${params[key]}`).join("&");
+    const paramString = sortedKeys
+      .map(function (key) {
+        return `${key}=${params[key]}`;
+      })
+      .join("&");
     const signRaw = `${paramString}&salt=${salt}&ts=${ts}&secret=${this.secret}`;
     const md5Hash = originalMd5(signRaw);
     const sign = replaceBD(md5Hash);

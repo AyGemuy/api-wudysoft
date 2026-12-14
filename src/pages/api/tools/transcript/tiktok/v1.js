@@ -24,7 +24,9 @@ class TokAudit {
     }
   }
   isTiktokUrl(url) {
-    return this.patterns.some((p) => p.test(url));
+    return this.patterns.some(function (p) {
+      return p.test(url);
+    });
   }
   async getIP() {
     try {
@@ -84,10 +86,12 @@ class TokAudit {
         url: music.playUrl,
         author: music.authorName,
       },
-      challenges: challenges.map(({ id, title }) => ({
-        id: id,
-        title: title,
-      })),
+      challenges: challenges.map(function ({ id, title }) {
+        return {
+          id: id,
+          title: title,
+        };
+      }),
       subtitles: subtitles,
     };
   }

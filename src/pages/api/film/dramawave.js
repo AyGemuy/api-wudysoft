@@ -3,10 +3,16 @@ import { randomUUID, createHash, randomBytes } from "crypto";
 const BASE_URL = "https://api.mydramawave.com/dm-api";
 const SALT = "8IAcbWyCsVhYv82S2eofRqK1DF3nNDAv";
 const _rnd = {
-  hex: (size) => randomBytes(size).toString("hex"),
-  androidId: () => randomBytes(8).toString("hex"),
-  firebaseId: () => randomBytes(16).toString("hex"),
-  device: () => {
+  hex(size) {
+    return randomBytes(size).toString("hex");
+  },
+  androidId() {
+    return randomBytes(8).toString("hex");
+  },
+  firebaseId() {
+    return randomBytes(16).toString("hex");
+  },
+  device() {
     const devices = [
       {
         brand: "realme",
@@ -122,7 +128,11 @@ class DramaWave {
       }
     }
     if (Array.isArray(data)) {
-      return data.map((item) => this._deepParseJson(item));
+      return data.map(
+        function (item) {
+          return this._deepParseJson(item);
+        }.bind(this)
+      );
     }
     if (data !== null && typeof data === "object") {
       const parsedObject = {};
@@ -161,7 +171,7 @@ class DramaWave {
   }
   async init() {
     if (this._initializing) return this._initializing;
-    this._initializing = (async () => {
+    this._initializing = async function () {
       try {
         const sign = this._md5(SALT + this.state.deviceId);
         const res = await this._post("/anonymous/login", {
@@ -178,7 +188,7 @@ class DramaWave {
       } finally {
         this._initializing = null;
       }
-    })();
+    }.bind(this)();
     return this._initializing;
   }
   async login({ type, ...rest }) {
@@ -741,7 +751,9 @@ export default {
     const { action, ...params } = payload;
     const api = new DramaWave();
     const availableActions = Object.getOwnPropertyNames(Object.getPrototypeOf(api))
-      .filter((name) => typeof api[name] === "function" && name !== "constructor" && !name.startsWith("_"))
+      .filter(function (name) {
+        return typeof api[name] === "function" && name !== "constructor" && !name.startsWith("_");
+      })
       .sort();
     if (!action) {
       return res.status(400).json({

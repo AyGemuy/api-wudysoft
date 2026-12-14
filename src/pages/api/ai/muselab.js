@@ -31,7 +31,9 @@ class MuseLabAI {
       if (!buffer || !Buffer.isBuffer(buffer)) return "576:1280";
       const dim = sizeOf(buffer);
       if (dim?.width && dim?.height) {
-        const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
+        function gcd(a, b) {
+          return b === 0 ? a : gcd(b, a % b);
+        }
         const divisor = gcd(dim.width, dim.height);
         const rw = dim.width / divisor;
         const rh = dim.height / divisor;
@@ -71,7 +73,9 @@ class MuseLabAI {
       const searchParams = new URLSearchParams(urlObj.search);
       const sortedKeys = Array.from(searchParams.keys()).sort();
       const canonicalQuerystring = sortedKeys
-        .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(searchParams.get(k))}`)
+        .map(function (k) {
+          return `${encodeURIComponent(k)}=${encodeURIComponent(searchParams.get(k))}`;
+        })
         .join("&");
       const canonicalHeaders = `host:${host}\nx-amz-date:${amzDate}\n`;
       const signedHeaders = "host;x-amz-date";
@@ -232,10 +236,12 @@ class MuseLabAI {
         .post(url, buffer, {
           headers: signedHeaders,
         })
-        .catch((err) => {
-          this.log(`Upload Error: ${JSON.stringify(err?.response?.data || err?.message)}`);
-          return null;
-        });
+        .catch(
+          function (err) {
+            this.log(`Upload Error: ${JSON.stringify(err?.response?.data || err?.message)}`);
+            return null;
+          }.bind(this)
+        );
       return res?.data?.data || null;
     } catch (e) {
       return null;
@@ -251,7 +257,9 @@ class MuseLabAI {
         .get(url, {
           headers: signedHeaders,
         })
-        .catch(() => null);
+        .catch(function () {
+          return null;
+        });
       const decData = this.dec(res?.data?.data);
       if (decData?.service_model_infos) {
         this.modelsCache = decData.service_model_infos;
@@ -266,13 +274,21 @@ class MuseLabAI {
     try {
       const configs = (await this.getCfg(userId)) || [];
       const svc =
-        configs.find((s) => (s?.ai_name || "").toLowerCase() === (serviceType || "").toLowerCase()) ||
-        configs.find((s) => (s?.ai_name || "").toLowerCase() === "aigeneral");
+        configs.find(function (s) {
+          return (s?.ai_name || "").toLowerCase() === (serviceType || "").toLowerCase();
+        }) ||
+        configs.find(function (s) {
+          return (s?.ai_name || "").toLowerCase() === "aigeneral";
+        });
       const resolvedService = svc?.ai_name || serviceType || "aiGeneral";
       const modelList = svc?.ai_model_infos || [];
       let modelInfo =
-        modelList.find((m) => (m?.model_type || "").toLowerCase() === (modelType || "").toLowerCase()) ||
-        modelList.find((m) => (m?.free_model_type || "").toLowerCase() === (modelType || "").toLowerCase());
+        modelList.find(function (m) {
+          return (m?.model_type || "").toLowerCase() === (modelType || "").toLowerCase();
+        }) ||
+        modelList.find(function (m) {
+          return (m?.free_model_type || "").toLowerCase() === (modelType || "").toLowerCase();
+        });
       if (!modelInfo && modelList.length > 0) {
         modelInfo = modelList[0];
       }
@@ -282,8 +298,9 @@ class MuseLabAI {
         const reqDur = Number(extraParams?.duration) || 4;
         const reqRes = String(extraParams?.resolution || "540p").toLowerCase();
         const matchedTier =
-          modelInfo.credits_group.find((g) => g.duration === reqDur && String(g.resolution).toLowerCase() === reqRes) ||
-          modelInfo.credits_group[0];
+          modelInfo.credits_group.find(function (g) {
+            return g.duration === reqDur && String(g.resolution).toLowerCase() === reqRes;
+          }) || modelInfo.credits_group[0];
         if (matchedTier) {
           requiredCost = matchedTier.credits;
           extraParams.duration = String(matchedTier.duration);
@@ -335,7 +352,9 @@ class MuseLabAI {
           .post(rewardUrl, rewardBody, {
             headers: signedRewardHdrs,
           })
-          .catch(() => null);
+          .catch(function () {
+            return null;
+          });
       }
       this.log("Mengambil info saldo koin & voucher akun...");
       const infoUrl = `${this.base}/aibase-prod/v1/base/pvgbnf/info/get?app_name=${this.app}`;
@@ -357,11 +376,15 @@ class MuseLabAI {
         .post(infoUrl, infoBody, {
           headers: signedInfoHdrs,
         })
-        .catch(() => null);
+        .catch(function () {
+          return null;
+        });
       const decWin = this.dec(infoRes?.data?.data_win);
       if (Array.isArray(decWin) && decWin.length > 0) {
         codeId = decWin[0]?.code_id || codeId;
-        availablePoints = decWin.reduce((acc, cur) => acc + (cur?.points || 0), 0);
+        availablePoints = decWin.reduce(function (acc, cur) {
+          return acc + (cur?.points || 0);
+        }, 0);
       } else {
         codeId = codeId || `16type-checkin-${this.app}-${atUid}`;
         availablePoints = availablePoints || 30;
@@ -478,7 +501,9 @@ class MuseLabAI {
         .post(runUrl, body, {
           headers: signedHeaders,
         })
-        .catch((err) => err?.response || null);
+        .catch(function (err) {
+          return err?.response || null;
+        });
       const taskData = res?.data?.data;
       if (!taskData?.task_id) {
         return {
@@ -623,7 +648,9 @@ class MuseLabAI {
           .post(rewardUrl, rewardBody, {
             headers: signedHdrs,
           })
-          .catch((err) => err?.response || null);
+          .catch(function (err) {
+            return err?.response || null;
+          });
         const data = res?.data || {};
         const pts = data?.points || 0;
         totalClaimed += pts;
@@ -653,11 +680,15 @@ class MuseLabAI {
         .post(infoUrl, infoBody, {
           headers: signedInfoHdrs,
         })
-        .catch(() => null);
+        .catch(function () {
+          return null;
+        });
       const decWin = this.dec(infoRes?.data?.data_win);
       if (Array.isArray(decWin) && decWin.length > 0) {
         session.codeId = decWin[0]?.code_id || session.codeId;
-        session.points = decWin.reduce((acc, cur) => acc + (cur?.points || 0), 0);
+        session.points = decWin.reduce(function (acc, cur) {
+          return acc + (cur?.points || 0);
+        }, 0);
       } else {
         session.points += totalClaimed;
       }
@@ -715,7 +746,9 @@ class MuseLabAI {
         .post(resUrl, body, {
           headers: signedHeaders,
         })
-        .catch((err) => err?.response || null);
+        .catch(function (err) {
+          return err?.response || null;
+        });
       const data = res?.data || {};
       const isCompleted = data?.status === "completed" || data?.data_status === "completed";
       return {
@@ -765,7 +798,9 @@ class MuseLabAI {
         .get(url, {
           headers: signedHeaders,
         })
-        .catch((err) => err?.response || null);
+        .catch(function (err) {
+          return err?.response || null;
+        });
       const decData = this.dec(res?.data?.data) || res?.data?.data || res?.data || [];
       return {
         status: "success",
@@ -807,7 +842,9 @@ class MuseLabAI {
         .get(url, {
           headers: signedHeaders,
         })
-        .catch((err) => err?.response || null);
+        .catch(function (err) {
+          return err?.response || null;
+        });
       const decData = this.dec(res?.data?.data);
       if (!decData) {
         return {

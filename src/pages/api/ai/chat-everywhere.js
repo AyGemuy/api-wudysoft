@@ -327,12 +327,14 @@ xychart-beta
     const finalModel = target.type === "model" ? target.data : this.cfg.items["gpt-3.5-turbo"];
     const finalPluginId = target.type === "plugin" ? target.data.id : null;
     const payloadMessages = messages.length
-      ? messages.map((msg) => ({
-          pluginId: msg?.pluginId !== undefined ? msg.pluginId : finalPluginId,
-          content: msg?.content || "",
-          fileList: msg?.fileList || [],
-          role: msg?.role || "user",
-        }))
+      ? messages.map(function (msg) {
+          return {
+            pluginId: msg?.pluginId !== undefined ? msg.pluginId : finalPluginId,
+            content: msg?.content || "",
+            fileList: msg?.fileList || [],
+            role: msg?.role || "user",
+          };
+        })
       : [
           {
             pluginId: finalPluginId,

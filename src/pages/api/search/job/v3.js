@@ -20,7 +20,7 @@ class Scraper {
       const $ = cheerio.load(response.data);
       console.log("[LOG] Berhasil mengambil halaman hasil pencarian.");
       const jobLinks = [];
-      $('.card.shadoww.p-3.rounded a[href*="/lowongan/"]').each((i, el) => {
+      $('.card.shadoww.p-3.rounded a[href*="/lowongan/"]').each(function (i, el) {
         const link = $(el).attr("href");
         if (link && !jobLinks.includes(link)) {
           jobLinks.push(link);
@@ -82,8 +82,10 @@ class Scraper {
         "Tips Aman Cari Kerja",
       ];
       const positions = {};
-      keywords.forEach((kw) => (positions[kw] = fullText.indexOf(kw)));
-      const getBlockBetween = (startKeyword) => {
+      keywords.forEach(function (kw) {
+        return (positions[kw] = fullText.indexOf(kw));
+      });
+      function getBlockBetween(startKeyword) {
         const startIndex = positions[startKeyword];
         if (startIndex === -1) return "";
         let endIndex = fullText.length;
@@ -93,7 +95,7 @@ class Scraper {
           }
         }
         return fullText.substring(startIndex + startKeyword.length, endIndex).trim();
-      };
+      }
       const summaryBlock = getBlockBetween("Ringkasan");
       const descriptionBlock = getBlockBetween("Deskripsi Pekerjaan");
       const requirementsBlock = getBlockBetween("Syarat Pekerjaan");

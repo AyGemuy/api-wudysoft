@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 import { parseString } from "xml2js";
 class HtmlFetcher {
   constructor() {
@@ -25,8 +25,8 @@ class HtmlFetcher {
     }
   }
   decodeHTML(html) {
-    return new Promise((resolve, reject) => {
-      parseString(`<root>${html}</root>`, (err, result) => {
+    return new Promise(function (resolve, reject) {
+      parseString(`<root>${html}</root>`, function (err, result) {
         err ? reject(err) : resolve(result.root);
       });
     });

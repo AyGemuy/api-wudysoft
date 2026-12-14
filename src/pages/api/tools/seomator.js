@@ -43,7 +43,7 @@ class SeoScraper {
       const $ = cheerio.load(res?.data || "");
       const categories = {};
       const categoriesForList = {};
-      $("div.category").each((i, cat) => {
+      $("div.category").each(function (i, cat) {
         const title = $(cat).find("div.title h2").text()?.trim() || "Unknown";
         const categoryKey = title
           .toLowerCase()
@@ -53,7 +53,7 @@ class SeoScraper {
         categoriesForList[categoryKey] = [];
         $(cat)
           .find("div.tools a.tool")
-          .each((j, tool) => {
+          .each(function (j, tool) {
             const href = $(tool).attr("href") || "";
             const id = new URLSearchParams(href.split("?")[1] || "").get("id") || "";
             const name = $(tool).find("span").text()?.trim() || "";
@@ -90,22 +90,22 @@ class SeoScraper {
     const thead = $(el).find("thead");
     const hasThead = thead.length > 0;
     if (hasThead) {
-      thead.find("tr th").each((i, th) => {
+      thead.find("tr th").each(function (i, th) {
         headers.push($(th).text()?.trim() || `col${i + 1}`);
       });
     } else {
       const firstTr = $(el).find("tr").first();
-      firstTr.find("th, td").each((i, cell) => {
+      firstTr.find("th, td").each(function (i, cell) {
         headers.push($(cell).text()?.trim() || `col${i + 1}`);
       });
     }
     const bodyRows = $(el).find("tbody tr") || $(el).find("tr");
     const rows = hasThead ? bodyRows : bodyRows.slice(1);
-    rows.each((i, tr) => {
+    rows.each(function (i, tr) {
       const row = {};
       $(tr)
         .find("td, th")
-        .each((j, cell) => {
+        .each(function (j, cell) {
           let val = $(cell).text()?.trim().replace(/\s+/g, " ") || "";
           const cv = $(cell).find(".colored-value .value").text()?.trim() || "";
           val = cv || val;
@@ -135,7 +135,9 @@ class SeoScraper {
     let found = false;
     let tool_name = "";
     for (const cat in this.tl) {
-      const tool = this.tl[cat].find((t) => t.id === id);
+      const tool = this.tl[cat].find(function (t) {
+        return t.id === id;
+      });
       if (tool) {
         found = true;
         tool_name = tool.original_name;
@@ -184,17 +186,19 @@ class SeoScraper {
       }
       console.log("Parsing tables");
       const tables = [];
-      $("div.table-container, table").each((i, cont) => {
-        const h2 = $(cont).find("h2").text()?.trim() || "";
-        const tableEl = $(cont).is("table") ? cont : $(cont).find("table")[0];
-        if (tableEl) {
-          const parsed = this.pt($, tableEl);
-          tables.push({
-            title: h2 || parsed.id || `Table ${i + 1}`,
-            data: parsed.data,
-          });
-        }
-      });
+      $("div.table-container, table").each(
+        function (i, cont) {
+          const h2 = $(cont).find("h2").text()?.trim() || "";
+          const tableEl = $(cont).is("table") ? cont : $(cont).find("table")[0];
+          if (tableEl) {
+            const parsed = this.pt($, tableEl);
+            tables.push({
+              title: h2 || parsed.id || `Table ${i + 1}`,
+              data: parsed.data,
+            });
+          }
+        }.bind(this)
+      );
       return tables;
     } catch (e) {
       console.log("Error:", e?.message || e);

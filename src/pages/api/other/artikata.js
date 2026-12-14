@@ -16,7 +16,9 @@ async function ArtiKata(input) {
       source: $(".contents12").text().trim() || "Tidak ada",
       relatedWords:
         $(".related")
-          .map((_, el) => $(el).text().trim())
+          .map(function (_, el) {
+            return $(el).text().trim();
+          })
           .get()
           .join(", ") || "Tidak ada",
     };

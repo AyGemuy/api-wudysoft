@@ -74,7 +74,10 @@ class Nano {
   }
   async generate({ prompt, imageUrl, ratio, ...rest }) {
     const validRatios = ["1:1", "16:9", "9:16"];
-    const selectedRatio = validRatios.find((r) => r === ratio) || "1:1";
+    const selectedRatio =
+      validRatios.find(function (r) {
+        return r === ratio;
+      }) || "1:1";
     const payload = {
       prompt: prompt || "art",
       ratio: selectedRatio,

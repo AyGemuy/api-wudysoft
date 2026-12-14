@@ -11,14 +11,16 @@ class Uptodown {
       });
       const $ = cheerio.load(response.data);
       let result = [];
-      $(".content .name a").each((_, a) => {
-        let _slug = $(a).attr("href");
-        let _name = $(a).text().trim();
-        result.push({
-          name: _name,
-          slug: _slug.replace("." + this.baseUrl.replace("https://", "") + "/android", "").replace("https://", ""),
-        });
-      });
+      $(".content .name a").each(
+        function (_, a) {
+          let _slug = $(a).attr("href");
+          let _name = $(a).text().trim();
+          result.push({
+            name: _name,
+            slug: _slug.replace("." + this.baseUrl.replace("https://", "") + "/android", "").replace("https://", ""),
+          });
+        }.bind(this)
+      );
       return result;
     } catch (e) {
       console.error(e);
@@ -35,13 +37,13 @@ class Uptodown {
       obj.title = v.attr("alt").replace("Ikon ", "") || "None";
       let slug = $("a.button.last").attr("href");
       obj.version = $(".info .version").text().trim() || "None";
-      const downloadData = await this.getDownloadData(slug, obj.version);
+      const downloadData = await this.getDlData(slug, obj.version);
       obj.download = downloadData || "None";
       obj.author = $(".autor").text().trim() || "None";
       obj.score = $('span[id="rating-inner-text"]').text().trim() || "None";
       obj.unduhan = $(".dwstat").text().trim() || "None";
       obj.icon = v.attr("src") || "None";
-      $(".gallery picture img").each((_, a) => {
+      $(".gallery picture img").each(function (_, a) {
         image.push($(a).attr("src"));
       });
       obj.image = image || [];
@@ -52,7 +54,7 @@ class Uptodown {
       throw e;
     }
   }
-  async getDownloadData(slug, version) {
+  async getDlData(slug, version) {
     try {
       const response = await axios.get(slug);
       const downloadUrl = `https://dw.uptodown.net/dwn/${load(response.data)(".button-group.download button").attr("data-url")}${version}.apk`;

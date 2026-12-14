@@ -86,7 +86,7 @@ class AIImageEditor {
     }
     throw new Error("Format imageUrl tidak valid. Harus berupa URL publik atau Base64 data URI.");
   }
-  async getSignedUploadUrl(bucket, path) {
+  async getSignedUplUrl(bucket, path) {
     this.log(`Mendapatkan signed URL untuk upload: ${bucket}/${path}`);
     try {
       const response = await this.api.post("/trpc/uploads.signedUploadUrl?batch=1", {
@@ -108,7 +108,7 @@ class AIImageEditor {
       throw error;
     }
   }
-  async uploadImageToSignedUrl(signedUrl, imageData, contentType = "image/png") {
+  async uplImgToSignedUrl(signedUrl, imageData, contentType = "image/png") {
     this.log(`Mengupload gambar ke signed URL`);
     try {
       let imageBuffer;
@@ -145,7 +145,7 @@ class AIImageEditor {
       throw error;
     }
   }
-  getFileExtension(mimeType) {
+  getFileExt(mimeType) {
     const extensions = {
       "image/png": "png",
       "image/jpeg": "jpg",
@@ -157,11 +157,11 @@ class AIImageEditor {
   async uploadImage(imageData, mimeType = "image/png") {
     this.log(`Memulai proses upload gambar`);
     try {
-      const extension = this.getFileExtension(mimeType);
+      const extension = this.getFileExt(mimeType);
       const uuid = this.generateUUID();
       const path = `original/${uuid}.${extension}`;
-      const signedUrl = await this.getSignedUploadUrl(this.publicConfig.s3BucketName, path);
-      const fileUrl = await this.uploadImageToSignedUrl(signedUrl, imageData, mimeType);
+      const signedUrl = await this.getSignedUplUrl(this.publicConfig.s3BucketName, path);
+      const fileUrl = await this.uplImgToSignedUrl(signedUrl, imageData, mimeType);
       const urlObj = new URL(fileUrl);
       const pathParts = urlObj.pathname.split("/");
       const publicPath = pathParts.slice(2).join("/");

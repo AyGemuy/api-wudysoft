@@ -44,7 +44,7 @@ class LacakResiScraper {
     const expedisiList = [];
     const selectElement = $('select[name="courier"]');
     if (selectElement.length) {
-      selectElement.find("option").each((i, option) => {
+      selectElement.find("option").each(function (i, option) {
         const value = $(option).attr("value");
         const text = $(option).text().trim();
         if (value !== "") {
@@ -89,7 +89,7 @@ class LacakResiScraper {
     if (detailPaket.length) {
       result.expedisi = detailPaket.find("h4.text-dark").text().trim() || "";
       const rows = detailPaket.find("table tbody tr");
-      rows.each((i, row) => {
+      rows.each(function (i, row) {
         const label = $(row).find("td:first-child").text().trim();
         const value = $(row).find("td:last-child").text().trim();
         switch (label) {
@@ -112,7 +112,7 @@ class LacakResiScraper {
       });
     }
     const historyItems = $(".timeline-item");
-    historyItems.each((i, item) => {
+    historyItems.each(function (i, item) {
       const location = $(item).find(".timeline-header h6").text().trim();
       const timestamp = $(item).find(".timeline-header span.text-muted").text().trim();
       const description = $(item).find(".d-flex.align-items-center span").text().trim();

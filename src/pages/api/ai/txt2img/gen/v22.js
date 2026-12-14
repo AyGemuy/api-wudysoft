@@ -19,16 +19,18 @@ class ArtingAIClient {
       "sec-fetch-dest": "empty",
       "sec-fetch-mode": "cors",
       "sec-fetch-site": "same-site",
-      "X-Forwarded-For": this.generateRandomIp(),
-      "X-Client-IP": this.generateRandomIp(),
+      "X-Forwarded-For": this.genRndIp(),
+      "X-Client-IP": this.genRndIp(),
     };
   }
-  generateRandomIp() {
+  genRndIp() {
     return Array.from(
       {
         length: 4,
       },
-      () => Math.floor(Math.random() * 255) + 1
+      function () {
+        return Math.floor(Math.random() * 255) + 1;
+      }
     ).join(".");
   }
   async generate({
@@ -97,9 +99,9 @@ class ArtingAIClient {
         );
         if (response.data.code === 1e5) {
           if (response.data.data && Array.isArray(response.data.data.output) && response.data.data.output.length > 0) {
-            const hasValidLinks = response.data.data.output.every(
-              (link) => typeof link === "string" && link.startsWith("http")
-            );
+            const hasValidLinks = response.data.data.output.every(function (link) {
+              return typeof link === "string" && link.startsWith("http");
+            });
             if (hasValidLinks) {
               imageUrls = response.data.data.output;
               console.log("Gambar siap! URL hasil:", imageUrls);
@@ -120,7 +122,9 @@ class ArtingAIClient {
         return null;
       }
       if (imageUrls === null) {
-        await new Promise((resolve) => setTimeout(resolve, pollingInterval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, pollingInterval);
+        });
       }
     }
     return imageUrls;

@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
 class HtmlToImg {
@@ -81,7 +81,9 @@ class HtmlToImg {
         headers: headers,
         responseType: "arraybuffer",
         maxRedirects: 0,
-        validateStatus: (status) => status >= 200 && status < 300,
+        validateStatus(status) {
+          return status >= 200 && status < 300;
+        },
       });
       if (response.status === 200) {
         return Buffer.from(response.data, "binary");

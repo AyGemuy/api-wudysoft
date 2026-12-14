@@ -719,8 +719,12 @@ const ALL_MODELS = {
   ...IMG_MODELS,
   ...MUSIC_MODELS,
 };
-const b64e = (s) => Buffer.from(s).toString("base64");
-const b64d = (s) => Buffer.from(s, "base64").toString();
+function b64e(s) {
+  return Buffer.from(s).toString("base64");
+}
+function b64d(s) {
+  return Buffer.from(s, "base64").toString();
+}
 class Vosu {
   constructor() {
     this.http = axios.create({
@@ -736,23 +740,29 @@ class Vosu {
     });
     this._jar = {};
     this.state = null;
-    this.http.interceptors.request.use((cfg) => {
-      const c = Object.entries(this._jar)
-        .map(([k, v]) => `${k}=${v}`)
-        .join("; ");
-      if (c) cfg.headers["cookie"] = c;
-      return cfg;
-    });
+    this.http.interceptors.request.use(
+      function (cfg) {
+        const c = Object.entries(this._jar)
+          .map(function ([k, v]) {
+            return `${k}=${v}`;
+          })
+          .join("; ");
+        if (c) cfg.headers["cookie"] = c;
+        return cfg;
+      }.bind(this)
+    );
     this.http.interceptors.response.use(
-      (res) => {
+      function (res) {
         for (const raw of res.headers?.["set-cookie"] || []) {
           const [pair] = raw.split(";");
           const idx = pair.indexOf("=");
           if (idx > 0) this._jar[pair.slice(0, idx).trim()] = pair.slice(idx + 1).trim();
         }
         return res;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
   }
   validateModel(engine) {
@@ -793,10 +803,14 @@ class Vosu {
   async _waitMail(token, keyword = "verify", ms = 4e3, tries = 20) {
     for (let i = 0; i < tries; i++) {
       console.log(`[mail] polling inbox (${i + 1}/${tries})...`);
-      await new Promise((r) => setTimeout(r, ms));
+      await new Promise(function (r) {
+        return setTimeout(r, ms);
+      });
       const { data } = await axios.get(`${MAIL}?action=message&token=${token}`);
       const msgs = data?.result?.messages || [];
-      const hit = msgs.find((m) => (m.bodyHtml || m.subject || "").toLowerCase().includes(keyword));
+      const hit = msgs.find(function (m) {
+        return (m.bodyHtml || m.subject || "").toLowerCase().includes(keyword);
+      });
       if (hit) return hit;
     }
     throw new Error("mail: verification email not received");
@@ -1021,7 +1035,9 @@ class Vosu {
   }
   async _poll(actId, histType = "image") {
     for (let i = 0; i < POLL_MAX; i++) {
-      await new Promise((r) => setTimeout(r, POLL_MS));
+      await new Promise(function (r) {
+        return setTimeout(r, POLL_MS);
+      });
       console.log(`[poll] checking ${actId} (${i + 1}/${POLL_MAX})...`);
       try {
         const { data } = await this.http.get(`/api/user/history/${actId}?type=${histType}`);
@@ -1037,7 +1053,7 @@ class Vosu {
     }
     throw new Error("poll: timeout");
   }
-  _buildImgPayload(meta, imageUrls, prompt, opts) {
+  _buildImgPld(meta, imageUrls, prompt, opts) {
     const payload = {
       prompt: prompt,
       ...meta.params,
@@ -1058,7 +1074,7 @@ class Vosu {
     }
     return payload;
   }
-  _buildMusicPayload(meta, prompt, opts) {
+  _buildMusicPld(meta, prompt, opts) {
     const musicStyle = opts.musicStyle || opts.music_style || "pop, rock";
     const vocalGender = opts.vocalGender || opts.vocal_gender || "male";
     const outputFormat = opts.outputFormat || opts.output_format || "mp3_44100_128";
@@ -1127,7 +1143,7 @@ class Vosu {
       const referer = `${BASE}/generate/${isMusic ? "music" : "image"}/${resolvedEngine}`;
       let body;
       if (isMusic) {
-        const { payload, settings, musicSettings } = this._buildMusicPayload(meta, prompt, opts);
+        const { payload, settings, musicSettings } = this._buildMusicPld(meta, prompt, opts);
         body = {
           payload: payload,
           settings: settings,
@@ -1138,7 +1154,7 @@ class Vosu {
             : {}),
         };
       } else {
-        const payload = this._buildImgPayload(meta, imageUrls, prompt, opts);
+        const payload = this._buildImgPld(meta, imageUrls, prompt, opts);
         body = {
           payload: payload,
           settings: {

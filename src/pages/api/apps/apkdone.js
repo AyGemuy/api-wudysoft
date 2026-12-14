@@ -9,7 +9,7 @@ async function searchApkdone(q) {
     const html = await response.text();
     const $ = cheerio.load(html);
     const result = [];
-    $("a.column.app").each((index, element) => {
+    $("a.column.app").each(function (index, element) {
       const item = {
         href: $(element).attr("href"),
         title: $(element).attr("title"),
@@ -35,13 +35,23 @@ async function getApkdone(url) {
   const $ = cheerio.load(html);
   const imageLink = $("article.column.app.is-large img").attr("src");
   const links = $('script[type="text/javascript"]')
-    .map((index, element) => $(element).html())
+    .map(function (index, element) {
+      return $(element).html();
+    })
     .get()
-    .filter((scriptText) => scriptText.includes("hole.apkdone.download"))
-    .map((scriptText) => scriptText.match(/https?:\/\/hole\.apkdone\.download\/[^\s]+/g))
-    .filter((matches) => matches !== null)
+    .filter(function (scriptText) {
+      return scriptText.includes("hole.apkdone.download");
+    })
+    .map(function (scriptText) {
+      return scriptText.match(/https?:\/\/hole\.apkdone\.download\/[^\s]+/g);
+    })
+    .filter(function (matches) {
+      return matches !== null;
+    })
     .flat()
-    .map((link) => link.replace(/"$/, ""));
+    .map(function (link) {
+      return link.replace(/"$/, "");
+    });
   return {
     links: links,
     ogImageUrl: imageLink,

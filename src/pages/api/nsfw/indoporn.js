@@ -45,23 +45,27 @@ class IndoPorn {
       const max = limit ? parseInt(limit) : null;
       if (max) elements = elements.slice(0, max);
       const initialVideos = elements
-        .map((_, el) => {
-          const $el = $(el);
-          const rawLink = $el.find("a").attr("href") || null;
-          const finalLink = rawLink ? (rawLink.startsWith("http") ? rawLink : `${this.baseUrl}${rawLink}`) : null;
-          return {
-            title: $el.find(".title").text().trim() || null,
-            slug: this._slug(finalLink),
-            link: finalLink,
-            thumbnail: $el.find(".video-main-thumb").attr("src") || $el.attr("data-main-thumb") || null,
-            duration: $el.find(".duration").text().trim() || null,
-            rating: this._rate($el),
-            post_id: $el.attr("data-post-id") || $el.data("post-id") || null,
-            actors: this._actor($el.attr("class")),
-          };
-        })
+        .map(
+          function (_, el) {
+            const $el = $(el);
+            const rawLink = $el.find("a").attr("href") || null;
+            const finalLink = rawLink ? (rawLink.startsWith("http") ? rawLink : `${this.baseUrl}${rawLink}`) : null;
+            return {
+              title: $el.find(".title").text().trim() || null,
+              slug: this._slug(finalLink),
+              link: finalLink,
+              thumbnail: $el.find(".video-main-thumb").attr("src") || $el.attr("data-main-thumb") || null,
+              duration: $el.find(".duration").text().trim() || null,
+              rating: this._rate($el),
+              post_id: $el.attr("data-post-id") || $el.data("post-id") || null,
+              actors: this._actor($el.attr("class")),
+            };
+          }.bind(this)
+        )
         .get()
-        .filter((v) => v.title && v.link);
+        .filter(function (v) {
+          return v.title && v.link;
+        });
       let finalVideos = [];
       if (detail === true || detail === "true") {
         console.log(`[LOG] Mengambil rincian detail secara berurutan untuk ${initialVideos.length} video...`);
@@ -106,23 +110,27 @@ class IndoPorn {
       const max = limit ? parseInt(limit) : null;
       if (max) elements = elements.slice(0, max);
       const initialVideos = elements
-        .map((_, el) => {
-          const $el = $(el);
-          const rawLink = $el.find("a").attr("href") || null;
-          const finalLink = rawLink ? (rawLink.startsWith("http") ? rawLink : `${this.baseUrl}${rawLink}`) : null;
-          return {
-            title: $el.find(".title").text().trim() || null,
-            slug: this._slug(finalLink),
-            link: finalLink,
-            thumbnail: $el.find(".video-main-thumb").attr("src") || $el.attr("data-main-thumb") || null,
-            duration: $el.find(".duration").text().trim() || null,
-            rating: this._rate($el),
-            post_id: $el.attr("data-post-id") || $el.data("post-id") || null,
-            actors: this._actor($el.attr("class")),
-          };
-        })
+        .map(
+          function (_, el) {
+            const $el = $(el);
+            const rawLink = $el.find("a").attr("href") || null;
+            const finalLink = rawLink ? (rawLink.startsWith("http") ? rawLink : `${this.baseUrl}${rawLink}`) : null;
+            return {
+              title: $el.find(".title").text().trim() || null,
+              slug: this._slug(finalLink),
+              link: finalLink,
+              thumbnail: $el.find(".video-main-thumb").attr("src") || $el.attr("data-main-thumb") || null,
+              duration: $el.find(".duration").text().trim() || null,
+              rating: this._rate($el),
+              post_id: $el.attr("data-post-id") || $el.data("post-id") || null,
+              actors: this._actor($el.attr("class")),
+            };
+          }.bind(this)
+        )
         .get()
-        .filter((v) => v.title && v.link);
+        .filter(function (v) {
+          return v.title && v.link;
+        });
       let finalVideos = [];
       if (detail === true || detail === "true") {
         console.log(`[LOG] Mengambil rincian detail secara berurutan untuk ${initialVideos.length} video...`);
@@ -166,7 +174,7 @@ class IndoPorn {
       const $ = cheerio.load(response?.data || "");
       const categories = [];
       const actors = [];
-      $(".video-tags .tags-list a.label").each((_, el) => {
+      $(".video-tags .tags-list a.label").each(function (_, el) {
         const text = $(el).text().trim() || null;
         const href = $(el).attr("href") || "";
         if (text) {
@@ -174,23 +182,27 @@ class IndoPorn {
         }
       });
       const relatedVideos = $('.under-video-block .videos-list .thumb-block, .under-video-block [class*="thumb-block"]')
-        .map((_, el) => {
-          const $el = $(el);
-          const rawLink = $el.find("a").attr("href") || null;
-          const finalLink = rawLink ? (rawLink.startsWith("http") ? rawLink : `${this.baseUrl}${rawLink}`) : null;
-          return {
-            title: $el.find(".title").text().trim() || null,
-            slug: this._slug(finalLink),
-            link: finalLink,
-            thumbnail: $el.find(".video-main-thumb").attr("src") || $el.attr("data-main-thumb") || null,
-            duration: $el.find(".duration").text().trim() || null,
-            rating: this._rate($el),
-            post_id: $el.attr("data-post-id") || $el.data("post-id") || null,
-            actors: this._actor($el.attr("class")),
-          };
-        })
+        .map(
+          function (_, el) {
+            const $el = $(el);
+            const rawLink = $el.find("a").attr("href") || null;
+            const finalLink = rawLink ? (rawLink.startsWith("http") ? rawLink : `${this.baseUrl}${rawLink}`) : null;
+            return {
+              title: $el.find(".title").text().trim() || null,
+              slug: this._slug(finalLink),
+              link: finalLink,
+              thumbnail: $el.find(".video-main-thumb").attr("src") || $el.attr("data-main-thumb") || null,
+              duration: $el.find(".duration").text().trim() || null,
+              rating: this._rate($el),
+              post_id: $el.attr("data-post-id") || $el.data("post-id") || null,
+              actors: this._actor($el.attr("class")),
+            };
+          }.bind(this)
+        )
         .get()
-        .filter((v) => v.title && v.link);
+        .filter(function (v) {
+          return v.title && v.link;
+        });
       const details = {
         title: $('meta[itemprop="name"]').attr("content") || $("h1").text().trim() || null,
         slug: this._slug(fullUrl),

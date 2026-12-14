@@ -9,7 +9,7 @@ class KahootClient {
   }
   urlBuilder(baseUrl, params = {}) {
     const url = new URL(baseUrl);
-    Object.entries(params).forEach(([key, value]) => {
+    Object.entries(params).forEach(function ([key, value]) {
       if (value !== undefined && value !== null && value !== "") {
         const strValue = typeof value === "object" ? JSON.stringify(value) : String(value);
         url.searchParams.append(key, strValue);

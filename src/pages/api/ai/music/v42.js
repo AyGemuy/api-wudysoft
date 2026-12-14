@@ -15,7 +15,7 @@ const HDR = {
 const FORM = {
   "Content-Type": "application/x-www-form-urlencoded",
 };
-const mkId = () => {
+function mkId() {
   const b = crypto.randomBytes(16);
   return [
     "00000000",
@@ -24,7 +24,7 @@ const mkId = () => {
     "0000",
     b.slice(4, 10).toString("hex").toUpperCase(),
   ].join("-");
-};
+}
 class ChatMusic {
   constructor({ identityId } = {}) {
     this.iid = identityId || mkId();

@@ -25,7 +25,9 @@ class SfileDownloader {
         },
       });
       const cdn = this.p2(r2.data);
-      await new Promise((r) => setTimeout(r, 1e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 1e3);
+      });
       const targets = [cdn.cdnDirect, cdn.direct, cdn.base].filter(Boolean);
       console.log(`[RUN] Trying ${targets.length} links...`);
       const final = await this.run(targets, {
@@ -46,7 +48,9 @@ class SfileDownloader {
   }
   p1(h) {
     const $ = cheerio.load(h);
-    const d = (s) => $(s).text().trim();
+    function d(s) {
+      return $(s).text().trim();
+    }
     return {
       file: {
         name: d("h1.truncate") || d("h1"),
@@ -56,10 +60,12 @@ class SfileDownloader {
         dlCount: d(".divide-y div:nth-child(4) span.font-semibold") || "0",
       },
       trending: $(".grid .group")
-        .map((_, e) => ({
-          name: $(e).find("a").text().trim(),
-          link: $(e).find("a").attr("href"),
-        }))
+        .map(function (_, e) {
+          return {
+            name: $(e).find("a").text().trim(),
+            link: $(e).find("a").attr("href"),
+          };
+        })
         .get(),
       dwUrl: $("#download").attr("data-dw-url") || $("#download").attr("href"),
     };
@@ -67,10 +73,14 @@ class SfileDownloader {
   p2(h) {
     const $ = cheerio.load(h);
     const sc = $("script")
-      .map((_, e) => $(e).html())
+      .map(function (_, e) {
+        return $(e).html();
+      })
       .get()
       .join("\n");
-    const rx = (re) => (sc.match(re)?.[0] || "").replace(/\\\//g, "/");
+    function rx(re) {
+      return (sc.match(re)?.[0] || "").replace(/\\\//g, "/");
+    }
     return {
       size: $("p.text-lg.text-white\\/90").text().trim() || "0 MB",
       base: ($("#download").attr("data-direct-download") || "").replace(/^([^?]+)&/, "$1?"),

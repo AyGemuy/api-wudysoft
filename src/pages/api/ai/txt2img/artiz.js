@@ -3,7 +3,7 @@ import crypto from "crypto";
 import { wrapper } from "axios-cookiejar-support";
 import { CookieJar } from "tough-cookie";
 import * as cfg from "@/config/api";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 class ArtizGenerator {
   constructor() {
@@ -23,7 +23,7 @@ class ArtizGenerator {
       })
     );
   }
-  _generateCredentials() {
+  _genCredentials() {
     const randomString = crypto.randomBytes(6).toString("hex");
     const name = `user_${randomString}`;
     const password = `${crypto.randomBytes(8).toString("base64")}A1!`;
@@ -43,7 +43,7 @@ class ArtizGenerator {
       throw error;
     }
   }
-  async _registerAccount(email, name, password) {
+  async _regAcct(email, name, password) {
     try {
       console.log(`📝 Mencoba mendaftar dengan email: ${email}`);
       const data = new URLSearchParams({
@@ -64,7 +64,7 @@ class ArtizGenerator {
       throw error;
     }
   }
-  async _getVerificationLink(email) {
+  async _getVerifLink(email) {
     console.log("⏳ Mencari link verifikasi...");
     let retries = 0;
     const maxRetries = 60;
@@ -87,7 +87,7 @@ class ArtizGenerator {
       await sleep(3e3);
     }
   }
-  async _activateAccount(verificationLink) {
+  async _activateAcct(verificationLink) {
     try {
       console.log("🚀 Mengaktifkan akun...");
       await this.client.get(verificationLink);
@@ -139,14 +139,18 @@ class ArtizGenerator {
           const historyResponse = await this.client.get(
             `https://www.artiz.ai/api/ai/gethistorylist?page=1&aitype=free&uuid=${uuid}`
           );
-          const historyItem = historyResponse.data?.list?.find((item) => item.uuid === uuid);
+          const historyItem = historyResponse.data?.list?.find(function (item) {
+            return item.uuid === uuid;
+          });
           if (historyItem) {
             console.log("🎉 Gambar ditemukan di riwayat!");
             const baseUrl = "https://img.artiz.ai/ai/";
-            historyItem.imglist = historyItem.imglist.map((img) => ({
-              ...img,
-              full_url: `${baseUrl}${img.img}`,
-            }));
+            historyItem.imglist = historyItem.imglist.map(function (img) {
+              return {
+                ...img,
+                full_url: `${baseUrl}${img.img}`,
+              };
+            });
             return historyItem;
           }
         }
@@ -190,12 +194,12 @@ class ArtizGenerator {
     if (!finalImageParams.prompt) throw new Error("Paramenter `prompt` wajib diisi.");
     while (true) {
       try {
-        const { name, password } = this._generateCredentials();
+        const { name, password } = this._genCredentials();
         console.log(`🔑 Kredensial Acak Dibuat -> Nama: ${name}`);
         const email = await this._createTempEmail();
-        await this._registerAccount(email, name, password);
-        const verificationLink = await this._getVerificationLink(email);
-        await this._activateAccount(verificationLink);
+        await this._regAcct(email, name, password);
+        const verificationLink = await this._getVerifLink(email);
+        await this._activateAcct(verificationLink);
         await this._login(email, password);
         const uuid = await this._createImageTask(finalImageParams);
         return await this._getFinalImage(uuid);

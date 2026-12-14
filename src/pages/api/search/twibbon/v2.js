@@ -37,23 +37,27 @@ class Twibify {
       if (!data.success) {
         throw new Error("API Twibify mengembalikan status gagal.");
       }
-      const campaigns = data.campaigns.map((c) => ({
-        id: c.id,
-        title: c.judul,
-        url: c.link,
-        image: this.parseImageUrl(c.image),
-        thumbnail: this.parseImageUrl(c.image_thumbnail),
-        hashtags: c.hashtags,
-        createdAt: c.created_at,
-        stats: {
-          clicks: c.clicks_count,
-          downloads: c.downloads_count,
-        },
-        creator: {
-          name: c.user?.name,
-          avatar: c.user?.profile_photo_url ? this.parseImageUrl(c.user.profile_photo_url) : null,
-        },
-      }));
+      const campaigns = data.campaigns.map(
+        function (c) {
+          return {
+            id: c.id,
+            title: c.judul,
+            url: c.link,
+            image: this.parseImageUrl(c.image),
+            thumbnail: this.parseImageUrl(c.image_thumbnail),
+            hashtags: c.hashtags,
+            createdAt: c.created_at,
+            stats: {
+              clicks: c.clicks_count,
+              downloads: c.downloads_count,
+            },
+            creator: {
+              name: c.user?.name,
+              avatar: c.user?.profile_photo_url ? this.parseImageUrl(c.user.profile_photo_url) : null,
+            },
+          };
+        }.bind(this)
+      );
       return {
         total: data.total_count,
         currentPage: data.current_page,

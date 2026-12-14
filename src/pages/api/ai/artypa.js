@@ -25,7 +25,7 @@ class ArtypaAI {
     return Math.random().toString(36).slice(2, 18);
   }
   generateUUID() {
-    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
       const r = (Math.random() * 16) | 0;
       const v = c === "x" ? r : (r & 3) | 8;
       return v.toString(16);
@@ -61,7 +61,9 @@ class ArtypaAI {
       if (typeof res.data === "string") {
         const lines = res.data
           .split("\n")
-          .map((l) => l.trim())
+          .map(function (l) {
+            return l.trim();
+          })
           .filter(Boolean);
         for (const line of lines) {
           if (line.startsWith("f:")) {

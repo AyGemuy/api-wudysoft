@@ -32,7 +32,7 @@ class TikSave {
     const rawTitle = $(".content h3").text()?.trim();
     const cleanThumb = rawThumb ? new URL(rawThumb).href : null;
     return $(".dl-action a")
-      .map((em, el) => {
+      .map(function (em, el) {
         const scope = $(el);
         const rawUrl = scope.attr("href");
         const label = scope.text()?.trim() || "Download";

@@ -1,6 +1,6 @@
-import { runPlaywrightCode } from "@/utils/http";
+import { runPw } from "@/utils/helper/browser";
 
-const bingImageSearch = async (query) => {
+async function bingImageSearch(query) {
   const code = `
 const { chromium } = require('playwright');
 
@@ -36,9 +36,9 @@ async function createImage(query) {
 }
 
 createImage('${query}').then(a => console.log(a));`;
-  const { output } = await runPlaywrightCode(code.trim());
+  const { output } = await runPw(code.trim());
   return JSON.parse(output);
-};
+}
 export default {
   name: "bing-image-search",
   aliases: [],
@@ -59,10 +59,10 @@ export default {
     try {
       const result = await bingImageSearch(query);
       Promise.resolve(result)
-        .then(() => {
+        .then(function () {
           console.log("Query processing complete!");
         })
-        .catch((error) => {
+        .catch(function (error) {
           console.error("Error processing query:", error);
         });
       return res.status(200).json({

@@ -293,7 +293,9 @@ class Choizzy {
     if (credits < needed) {
       this._log("CREDIT", `Low (${credits} < ${needed}), claiming free pack…`);
       await this._claim();
-      await new Promise((r) => setTimeout(r, 1e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 1e3);
+      });
       balRes = await this._bal();
       credits = balRes.credits;
     }
@@ -309,7 +311,9 @@ class Choizzy {
     };
   }
   _find(type, id) {
-    return (MODELS[type] ?? []).find((m) => m.id === id);
+    return (MODELS[type] ?? []).find(function (m) {
+      return m.id === id;
+    });
   }
   _valModel(type, id) {
     const info = this._find(type, id);
@@ -371,7 +375,9 @@ class Choizzy {
             error: `Generation failed at server: ${data?.errorReason ?? "unknown"}`,
           };
         }
-        await new Promise((r) => setTimeout(r, INTERVAL));
+        await new Promise(function (r) {
+          return setTimeout(r, INTERVAL);
+        });
       }
       return {
         success: false,

@@ -6,9 +6,10 @@ import FormData from "form-data";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
 import PROMPT from "@/config/ai-prompt";
-import { sleep } from "@/utils/time";
-import { base64URLEncode } from "@/utils/hash";
-import { logCookies, followRedirects } from "@/utils/http";
+import { sleep } from "@/utils/helper/timer";
+import { b64url } from "@/utils/helper/hash";
+import { logCookies } from "@/utils/helper/cookie";
+import { follow } from "@/utils/helper/redirect";
 
 function sha256(buffer) {
   return createHash("sha256").update(buffer).digest();
@@ -174,8 +175,8 @@ class ZeroeditAPI {
     this.wudysoft = new WudysoftAPI();
   }
   _generatePKCE() {
-    const verifier = base64URLEncode(randomBytes(32));
-    const challenge = base64URLEncode(sha256(verifier));
+    const verifier = b64url(randomBytes(32));
+    const challenge = b64url(sha256(verifier));
     return {
       verifier: verifier,
       challenge: challenge,
@@ -197,7 +198,7 @@ class ZeroeditAPI {
       throw new Error(`Gagal memuat sesi: ${e.message}`);
     }
   }
-  async _performRegistration() {
+  async _performReg() {
     console.log("\n====== MEMULAI PROSES REGISTRASI ZEROEDIT ======");
     const email = await this.wudysoft.createEmail();
     if (!email) throw new Error("Gagal membuat email sementara.");
@@ -246,13 +247,13 @@ class ZeroeditAPI {
         "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
     };
     console.log("\n====== MENGIKUTI REDIRECT CHAIN ======");
-    await followRedirects(redirectClient, verificationLink, browserHeaders, 10);
+    await follow(redirectClient, verificationLink, browserHeaders, 10);
     console.log("\n====== EKSTRAKSI TOKEN ======");
     await logCookies(this.cookieJar, "https://zeroedit.me", "FINAL");
     const zeroeditCookies = await this.cookieJar.getCookies("https://zeroedit.me");
-    const authCookie = zeroeditCookies.find(
-      (cookie) => cookie.key.startsWith("sb-") && cookie.key.endsWith("-auth-token")
-    );
+    const authCookie = zeroeditCookies.find(function (cookie) {
+      return cookie.key.startsWith("sb-") && cookie.key.endsWith("-auth-token");
+    });
     if (!authCookie?.value) {
       throw new Error("Gagal mengekstrak cookie auth-token setelah semua redirect.");
     }
@@ -274,7 +275,7 @@ class ZeroeditAPI {
   async register() {
     try {
       console.log("Proses: Mendaftarkan sesi baru Zeroedit...");
-      const sessionData = await this._performRegistration();
+      const sessionData = await this._performReg();
       const sessionToSave = JSON.stringify(sessionData);
       const sessionTitle = `zeroedit-session-${this._random()}`;
       const newKey = await this.wudysoft.createPaste(sessionTitle, sessionToSave);
@@ -288,7 +289,7 @@ class ZeroeditAPI {
       throw error;
     }
   }
-  async _ensureValidSession({ key }) {
+  async _ensureValidSess({ key }) {
     let sessionData;
     let currentKey = key;
     if (key) {
@@ -318,7 +319,7 @@ class ZeroeditAPI {
   }
   async generate({ key, imageUrl, prompt = PROMPT.text }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       let imageBuffer;
@@ -387,7 +388,7 @@ class ZeroeditAPI {
   }
   async credit({ key }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log("Proses: Mengecek sisa kredit...");
@@ -408,8 +409,12 @@ class ZeroeditAPI {
       console.log("Proses: Mengambil daftar semua kunci sesi...");
       const allPastes = await this.wudysoft.listPastes();
       return allPastes
-        .filter((paste) => paste.title && paste.title.startsWith("zeroedit-session-"))
-        .map((paste) => paste.key);
+        .filter(function (paste) {
+          return paste.title && paste.title.startsWith("zeroedit-session-");
+        })
+        .map(function (paste) {
+          return paste.key;
+        });
     } catch (error) {
       console.error("Gagal mengambil daftar kunci:", error.message);
       throw error;

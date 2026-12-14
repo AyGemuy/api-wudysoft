@@ -17,7 +17,7 @@ class Downloader {
       });
       const $ = cheerio.load(html);
       const videos = [];
-      $("div.thumb-block").each((index, element) => {
+      $("div.thumb-block").each(function (index, element) {
         const video = {
           title: $(element).find(".thumb-under a").attr("title"),
           link: `https://www.xnxx.com${$(element).find(".thumb-under a").attr("href")}`,

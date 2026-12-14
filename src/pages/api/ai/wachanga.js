@@ -22,7 +22,9 @@ const MODELS = [
 
 function resolveModel(input) {
   if (!input) return MODELS[0];
-  const found = MODELS.find((m) => m.toLowerCase() === String(input).toLowerCase());
+  const found = MODELS.find(function (m) {
+    return m.toLowerCase() === String(input).toLowerCase();
+  });
   if (!found) {
     console.warn(`[model] "${input}" tidak ada di daftar. Fallback ke "${MODELS[0]}". Valid models:`, MODELS);
     return MODELS[0];
@@ -155,7 +157,9 @@ class WachangaAI {
       try {
         const json = typeof raw === "string" ? JSON.parse(raw) : raw;
         console.log("[parse] response keys:", Object.keys(json));
-        const imagesKey = Object.keys(json).find((k) => Array.isArray(json[k]));
+        const imagesKey = Object.keys(json).find(function (k) {
+          return Array.isArray(json[k]);
+        });
         const images = json[imagesKey] ?? [];
         console.log("[parse] images key:", imagesKey, "| count:", images.length);
         return {
@@ -175,12 +179,16 @@ class WachangaAI {
       for (const line of (raw ?? "")
         .toString()
         .split("\n")
-        .filter((l) => l.startsWith("data: "))) {
+        .filter(function (l) {
+          return l.startsWith("data: ");
+        })) {
         try {
           const { type, ...payload } = JSON.parse(line.slice(6));
           if (!type) continue;
           const val = Object.values(payload)
-            .filter((v) => typeof v === "string")
+            .filter(function (v) {
+              return typeof v === "string";
+            })
             .join("");
           if (val) acc[type] = (acc[type] ?? "") + val;
         } catch (e) {
@@ -193,7 +201,11 @@ class WachangaAI {
         "image.generate": "imageGenPrompt",
         "image.edit": "imageEditInstr",
       };
-      const output = Object.fromEntries(Object.entries(acc).map(([k, v]) => [TYPE_MAP[k] ?? k, v]));
+      const output = Object.fromEntries(
+        Object.entries(acc).map(function ([k, v]) {
+          return [TYPE_MAP[k] ?? k, v];
+        })
+      );
       output.result ??= "";
       return output;
     } catch (e) {
@@ -232,10 +244,12 @@ class WachangaAI {
         isProUser: false,
         prompt: prompt ?? "",
         count: count,
-        images: imgs.map((i) => ({
-          base64: i.base64,
-          ext: i.ext ?? "jpg",
-        })),
+        images: imgs.map(function (i) {
+          return {
+            base64: i.base64,
+            ext: i.ext ?? "jpg",
+          };
+        }),
       });
     } catch (e) {
       console.error("[body] image body error:", e?.message ?? e);

@@ -43,7 +43,7 @@ class TeraboxDownloader {
       const $ = cheerio.load(h.data);
       const t =
         $('meta[name="csrf-token"]').attr("content") ??
-        (() => {
+        (function () {
           throw new Error("no csrf");
         })();
       console.log("csrf:", t);

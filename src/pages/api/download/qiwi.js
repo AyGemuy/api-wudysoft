@@ -2,8 +2,10 @@ import axios from "axios";
 import * as cheerio from "cheerio";
 class Qiwi {
   async dl(link) {
-    const getFileId = (link) => link.split("/").pop();
-    const fetch = async (link) => {
+    function getFileId(link) {
+      return link.split("/").pop();
+    }
+    async function fetch(link) {
       const { data } = await axios.get(link);
       const $ = cheerio.load(data);
       const fileName = $("h1.page_TextHeading__VsM7r").text().trim();
@@ -17,7 +19,7 @@ class Qiwi {
         uploader: uploader,
         size: size,
       };
-    };
+    }
     const fileId = getFileId(link);
     if (fileId) {
       const { fileName, uploader, size } = await fetch(link);

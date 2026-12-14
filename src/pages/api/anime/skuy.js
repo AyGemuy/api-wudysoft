@@ -4,7 +4,7 @@ class SkuyAPI {
   constructor() {
     this.baseUrl = "https://api.skuy.co.id";
     this.playUrl = "https://play.skuy.co.id";
-    this.deviceId = this.generateDeviceId();
+    this.deviceId = this.genDevId();
     this.accessToken = null;
     this.qualityToken = null;
     this.headers = {
@@ -15,7 +15,7 @@ class SkuyAPI {
       "x-device-id": this.deviceId,
     };
   }
-  generateDeviceId() {
+  genDevId() {
     return crypto.randomBytes(8).toString("hex");
   }
   async req(endpoint, method = "GET", data = null, useAuth = true) {
@@ -306,7 +306,9 @@ class SkuyAPI {
       const episodesData = await this.animeEpisodes({
         animeId: animeId,
       });
-      const episode = episodesData.episodes.find((ep) => ep.episodeNumber === parseInt(episodeNumber));
+      const episode = episodesData.episodes.find(function (ep) {
+        return ep.episodeNumber === parseInt(episodeNumber);
+      });
       if (!episode) {
         throw new Error(`Episode ${episodeNumber} not found`);
       }

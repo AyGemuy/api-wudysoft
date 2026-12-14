@@ -130,7 +130,9 @@ class TemplateNetAI {
         if (status === "failed") {
           return null;
         }
-        await new Promise((resolve) => setTimeout(resolve, 3e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 3e3);
+        });
       }
       return null;
     } catch (err) {
@@ -140,10 +142,10 @@ class TemplateNetAI {
   }
   async _sse(stream) {
     try {
-      return new Promise((resolve) => {
+      return new Promise(function (resolve) {
         let buffer = "";
         let html = "";
-        stream.on("data", (chunk) => {
+        stream.on("data", function (chunk) {
           try {
             buffer += chunk.toString();
             const lines = buffer.split("\n");
@@ -160,7 +162,7 @@ class TemplateNetAI {
             console.log("[Error] Failed parsing stream chunk:", chunkErr?.message);
           }
         });
-        stream.on("end", () => {
+        stream.on("end", function () {
           try {
             if (buffer.startsWith("data:")) {
               html += buffer.slice(5).trim();
@@ -170,7 +172,7 @@ class TemplateNetAI {
           }
           resolve(html);
         });
-        stream.on("error", (err) => {
+        stream.on("error", function (err) {
           console.log("[Error] Stream interpretation interrupted:", err?.message);
           resolve(html);
         });
@@ -192,8 +194,20 @@ class TemplateNetAI {
         };
       }
       const modelsList = await this._getM();
-      const textModels = modelsList.filter((m) => m.type === "text").map((m) => m.value);
-      const imageModels = modelsList.filter((m) => m.type === "image" || m.type === "video").map((m) => m.value);
+      const textModels = modelsList
+        .filter(function (m) {
+          return m.type === "text";
+        })
+        .map(function (m) {
+          return m.value;
+        });
+      const imageModels = modelsList
+        .filter(function (m) {
+          return m.type === "image" || m.type === "video";
+        })
+        .map(function (m) {
+          return m.value;
+        });
       const defaultTextModel = "gpt-4o-mini";
       const defaultImageModel = "gemini-3.1-flash-lite-image";
       let selectedModel = model;
@@ -218,11 +232,13 @@ class TemplateNetAI {
           }
         }
       }
-      const formattedModels = modelsList.map((m) => ({
-        name: m.name,
-        value: m.value,
-        type: m.type,
-      }));
+      const formattedModels = modelsList.map(function (m) {
+        return {
+          name: m.name,
+          value: m.value,
+          type: m.type,
+        };
+      });
       let outputResult;
       switch (activeMode) {
         case "chat": {

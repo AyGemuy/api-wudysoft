@@ -118,28 +118,30 @@ class CrxTool {
       ratingCount: $(".xJEoWe").first().text().replace(/[()]/g, "").trim() || null,
       updated:
         $(".MqICNe")
-          .filter((_, el) =>
-            $(el)
+          .filter(function (_, el) {
+            return $(el)
               .text()
-              .match(/Update|Diupdate/)
-          )
+              .match(/Update|Diupdate/);
+          })
           .children()
           .last()
           .text()
           .trim() || null,
       size:
         $(".MqICNe")
-          .filter((_, el) =>
-            $(el)
+          .filter(function (_, el) {
+            return $(el)
               .text()
-              .match(/Size|Ukuran/)
-          )
+              .match(/Size|Ukuran/);
+          })
           .children()
           .last()
           .text()
           .trim() || null,
       screenshots: $('div[jsname="j8Rbke"]')
-        .map((_, el) => $(el).attr("data-media-url")?.replace(/=.*$/, "=s1280"))
+        .map(function (_, el) {
+          return $(el).attr("data-media-url")?.replace(/=.*$/, "=s1280");
+        })
         .get(),
       storeUrl: targetUrl,
     };
@@ -159,7 +161,9 @@ class CrxTool {
       updated: $(".AddonMoreInfo-last-updated").text().trim() || null,
       size: null,
       screenshots: $(".Screenshots-list img")
-        .map((_, el) => $(el).attr("src"))
+        .map(function (_, el) {
+          return $(el).attr("src");
+        })
         .get(),
       storeUrl: targetUrl,
     };
@@ -179,7 +183,9 @@ class CrxTool {
       updated: $(".opera-ext-updated, .updated").first().text().trim() || null,
       size: null,
       screenshots: $(".opera-screenshots img, .screenshots img")
-        .map((_, el) => $(el).attr("src"))
+        .map(function (_, el) {
+          return $(el).attr("src");
+        })
         .get(),
       storeUrl: targetUrl,
     };
@@ -205,7 +211,10 @@ class CrxTool {
         throw new Error("Empty result");
       } catch (e) {
         this.log(`${label} attempt ${i} failed: ${e?.message}`, "WARN");
-        if (i < max) await new Promise((r) => setTimeout(r, delay));
+        if (i < max)
+          await new Promise(function (r) {
+            return setTimeout(r, delay);
+          });
       }
     }
     return null;
@@ -219,14 +228,20 @@ class CrxTool {
       if (!info) throw new Error("URL/ID tidak dikenali");
       this.log(`Src: ${info.src} | Type: ${info.type}`, "DEBUG");
       this.log("Scraping meta...", "STEP 2");
-      const meta = await this.attempt(() => this.scrapeMeta(info), "scrape");
+      const meta = await this.attempt(
+        function () {
+          return this.scrapeMeta(info);
+        }.bind(this),
+        "scrape"
+      );
       const fileName = `${this.clean(meta?.name || info.slug || info.id || "extension")}.${info.type}`;
       this.log(`Downloading: ${fileName}`, "STEP 3");
       const dlRes = await this.attempt(
-        () =>
-          this.client.get(info.dlUrl, {
+        function () {
+          return this.client.get(info.dlUrl, {
             responseType: "arraybuffer",
-          }),
+          });
+        }.bind(this),
         "download"
       );
       if (!dlRes) throw new Error("Gagal download setelah 3 attempt");
@@ -239,10 +254,11 @@ class CrxTool {
           contentType: info.type === "crx" ? "application/x-chrome-extension" : "application/x-xpinstall",
         });
         const upRes = await this.attempt(
-          () =>
-            this.client.post("https://cdn.stylar.ai/api/v1/upload", form, {
+          function () {
+            return this.client.post("https://cdn.stylar.ai/api/v1/upload", form, {
               headers: form.getHeaders(),
-            }),
+            });
+          }.bind(this),
           "upload"
         );
         if (!upRes) throw new Error("Gagal upload setelah 3 attempt");

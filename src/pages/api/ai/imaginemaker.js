@@ -5,7 +5,7 @@ import PROMPT from "@/config/ai-prompt";
 class AIVideoScraper {
   constructor(token = null, userId = null) {
     this.baseURL = "https://api.imaginemaker.org";
-    this.deviceKey = this.generateDeviceKey();
+    this.deviceKey = this.genDevKey();
     this.encryptKey = "qwertyuiopasdfghzxcvbnmlkjhgfdsa";
     this.baseHeaders = {
       "User-Agent":
@@ -30,7 +30,7 @@ class AIVideoScraper {
           }
         : null;
   }
-  generateDeviceKey() {
+  genDevKey() {
     const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
     let key = "";
     for (let i = 0; i < 32; i++) {

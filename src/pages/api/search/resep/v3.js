@@ -74,12 +74,14 @@ class DapurUmamiScraper {
       if (descriptionEl.length > 0) {
         details.description = descriptionEl.text().trim();
       }
-      $(".dynamicContent .row-cols-md-4 .col.whiteBg").each((_, el) => {
+      $(".dynamicContent .row-cols-md-4 .col.whiteBg").each(function (_, el) {
         const categoryTitle = $(el).find("p.topTitle").eq(0).text().trim() || "General";
         const items = $(el)
           .find("table.tableCustomized td")
           .get()
-          .map((td_el) => $(td_el).text().trim());
+          .map(function (td_el) {
+            return $(td_el).text().trim();
+          });
         if (items.length > 0) {
           details.ingredients.push({
             category: categoryTitle,
@@ -87,7 +89,7 @@ class DapurUmamiScraper {
           });
         }
       });
-      $(".stepToMake .eachStep").each((_, el) => {
+      $(".stepToMake .eachStep").each(function (_, el) {
         const stepNum = $(el).find(".circle").eq(0).text().trim();
         const stepDesc = $(el).find("p").eq(0).text().trim();
         const stepImageEl = $(el).find("img.my-4.p-0").eq(0);
@@ -126,7 +128,7 @@ class DapurUmamiScraper {
       const $ = cheerio.load(html);
       const recipeCards = $("#tab_list-recipe .wrappedInfo.col");
       const initialRecipes = [];
-      recipeCards.each((index, el) => {
+      recipeCards.each(function (index, el) {
         if (initialRecipes.length >= limit) {
           return false;
         }

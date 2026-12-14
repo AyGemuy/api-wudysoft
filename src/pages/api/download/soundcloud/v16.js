@@ -22,10 +22,12 @@ class SCloud {
       });
       const setCookie = res.headers["set-cookie"];
       if (setCookie)
-        setCookie.forEach((c) => {
-          const [k, v] = c.split(";")[0].split("=");
-          this.cookieJar[k] = v;
-        });
+        setCookie.forEach(
+          function (c) {
+            const [k, v] = c.split(";")[0].split("=");
+            this.cookieJar[k] = v;
+          }.bind(this)
+        );
       return this.parseForm(res.data);
     } catch (e) {
       console.error("init error:", e.message);
@@ -57,11 +59,15 @@ class SCloud {
           "content-type": "application/x-www-form-urlencoded",
           referer: `${this.base}/en4E/`,
           cookie: Object.entries(this.cookieJar)
-            .map(([k, v]) => `${k}=${v}`)
+            .map(function ([k, v]) {
+              return `${k}=${v}`;
+            })
             .join("; "),
         },
         maxRedirects: 0,
-        validateStatus: (s) => s >= 200 && s < 400,
+        validateStatus(s) {
+          return s >= 200 && s < 400;
+        },
       });
       return this.parseInfo(res.data);
     } catch (e) {
@@ -97,11 +103,15 @@ class SCloud {
           "content-type": "application/x-www-form-urlencoded",
           referer: `${this.base}/download`,
           cookie: Object.entries(this.cookieJar)
-            .map(([k, v]) => `${k}=${v}`)
+            .map(function ([k, v]) {
+              return `${k}=${v}`;
+            })
             .join("; "),
         },
         maxRedirects: 0,
-        validateStatus: (s) => s >= 200 && s < 400,
+        validateStatus(s) {
+          return s >= 200 && s < 400;
+        },
       });
       return {
         title: info.title,
@@ -134,7 +144,9 @@ class SCloud {
     }
   }
   artist(title) {
-    const parts = title.split("-").map((s) => s.trim());
+    const parts = title.split("-").map(function (s) {
+      return s.trim();
+    });
     return parts[1] || "-";
   }
 }

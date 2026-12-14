@@ -34,7 +34,9 @@ class YouTubeGPT {
       });
       const data = response.data;
       if (data.progress === "job_finished") return data;
-      await new Promise((resolve) => setTimeout(resolve, 3e3));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, 3e3);
+      });
     }
   }
 }

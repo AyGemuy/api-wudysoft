@@ -13,7 +13,9 @@ class TeraboxDownloader {
     try {
       const { headers } = await this.client.get(url, {
         maxRedirects: 0,
-        validateStatus: (s) => s >= 300 && s < 400,
+        validateStatus(s) {
+          return s >= 300 && s < 400;
+        },
       });
       return new URL(headers.location).searchParams.get("surl") || url;
     } catch {
@@ -29,13 +31,18 @@ class TeraboxDownloader {
         /"jsToken":"function%20fn%28a%29%7Bwindow.jsToken%20%3D%20a%7D%3Bfn%28%22([^"]+)%22%29/
       );
       if (!jsTokenMatch) throw new Error("Gagal mengekstrak jsToken");
-      this.cookies = response.headers["set-cookie"]?.map((c) => c.split(";")[0]).join("; ") || "";
+      this.cookies =
+        response.headers["set-cookie"]
+          ?.map(function (c) {
+            return c.split(";")[0];
+          })
+          .join("; ") || "";
       return jsTokenMatch[1];
     } catch (error) {
       throw new Error(`Error di getJsToken: ${error.message}`);
     }
   }
-  async getDownloadLink({ id, shareid, uk, sign, timestamp, fs_id }) {
+  async getDlLink({ id, shareid, uk, sign, timestamp, fs_id }) {
     try {
       const jsToken = await this.getJsToken(id);
       const queryString = new URLSearchParams({
@@ -64,14 +71,16 @@ class TeraboxDownloader {
       throw new Error(`Error di getDownloadLink: ${error.message}`);
     }
   }
-  async getFinalDownloadUrl(dlink) {
+  async getFinalDlUrl(dlink) {
     try {
       const response = await this.client.get(dlink, {
         maxRedirects: 0,
         headers: {
           "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
         },
-        validateStatus: (status) => status === 302,
+        validateStatus(status) {
+          return status === 302;
+        },
       });
       return response.headers.location || dlink;
     } catch {
@@ -104,34 +113,36 @@ class TeraboxDownloader {
       const fileInfo = await this.getFileList(shortUrl);
       const { shareid, uk, sign, timestamp, list } = fileInfo;
       if (!list.length) throw new Error("Tidak ada file yang tersedia untuk diunduh.");
-      const downloadTasks = list.map(async (file) => {
-        if (!file.server_filename) return null;
-        console.log(`📥 Mengambil link download untuk ${file.server_filename}`);
-        let dlink;
-        try {
-          dlink = await this.getDownloadLink({
-            id: shortUrl,
-            shareid: shareid,
-            uk: uk,
-            sign: sign,
-            timestamp: timestamp,
+      const downloadTasks = list.map(
+        async function (file) {
+          if (!file.server_filename) return null;
+          console.log(`📥 Mengambil link download untuk ${file.server_filename}`);
+          let dlink;
+          try {
+            dlink = await this.getDlLink({
+              id: shortUrl,
+              shareid: shareid,
+              uk: uk,
+              sign: sign,
+              timestamp: timestamp,
+              fs_id: file.fs_id,
+            });
+          } catch {
+            console.warn(`⚠️ Gagal mendapatkan link untuk ${file.server_filename}`);
+            return null;
+          }
+          const finalUrl = await this.getFinalDlUrl(dlink);
+          const fileData = {
+            file_name: file.server_filename,
+            size: `${(file.size / 1024 / 1024).toFixed(2)} MB`,
             fs_id: file.fs_id,
-          });
-        } catch {
-          console.warn(`⚠️ Gagal mendapatkan link untuk ${file.server_filename}`);
-          return null;
-        }
-        const finalUrl = await this.getFinalDownloadUrl(dlink);
-        const fileData = {
-          file_name: file.server_filename,
-          size: `${(file.size / 1024 / 1024).toFixed(2)} MB`,
-          fs_id: file.fs_id,
-          download_url: this.urlFixer + dlink,
-          direct_link: this.urlFixer + finalUrl,
-        };
-        this.list.push(fileData);
-        return fileData;
-      });
+            download_url: this.urlFixer + dlink,
+            direct_link: this.urlFixer + finalUrl,
+          };
+          this.list.push(fileData);
+          return fileData;
+        }.bind(this)
+      );
       const allFiles = (await Promise.all(downloadTasks)).filter(Boolean);
       return {
         ok: true,

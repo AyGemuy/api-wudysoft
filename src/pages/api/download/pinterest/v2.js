@@ -8,7 +8,9 @@ class PinDownloader {
     try {
       const response = await axios.get(this.url, {
         maxRedirects: 0,
-        validateStatus: (status) => status >= 200 && status < 400,
+        validateStatus(status) {
+          return status >= 200 && status < 400;
+        },
       });
       this.url = response.headers.location || this.url;
     } catch (error) {
@@ -49,7 +51,7 @@ class PinDownloader {
     };
   }
   extractMedia(table, $, results) {
-    table.find("tr").each((_, element) => {
+    table.find("tr").each(function (_, element) {
       const quality = $(element).find(".video-quality").text();
       const format = $(element).find("td:nth-child(2)").text();
       const downloadLink = $(element).find("a").attr("href");

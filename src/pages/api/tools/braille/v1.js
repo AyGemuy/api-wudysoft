@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 class BrailleGenerator {
   constructor() {
     this.baseUrl = "https://lazesoftware.com/en/tool/brailleaagen";
@@ -50,7 +50,9 @@ class BrailleGenerator {
         }),
         "image.jpg"
       );
-      Object.entries(finalOptions).forEach(([key, value]) => form.append(key, value));
+      Object.entries(finalOptions).forEach(function ([key, value]) {
+        return form.append(key, value);
+      });
       const response = await axios.post(`${this.baseUrl}/imageexec`, form, {
         headers: {
           ...this.headers,

@@ -46,7 +46,9 @@ class AIGenerator {
     return crypto.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
   }
   _ms(t) {
-    return new Promise((r) => setTimeout(r, t));
+    return new Promise(function (r) {
+      return setTimeout(r, t);
+    });
   }
   async _up(img) {
     try {

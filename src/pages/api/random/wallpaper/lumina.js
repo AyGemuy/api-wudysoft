@@ -4,30 +4,32 @@ const headers = {
   "Content-Type": "application/json",
   "User-Agent": "Postify/1.0.0",
 };
-const formatResult = (wallpaper) => ({
-  id: wallpaper.id,
-  title: wallpaper.title,
-  description: wallpaper.description,
-  image: wallpaper.image,
-  thumbnail: wallpaper.thumbnail,
-  colors: wallpaper.colors,
-  tags: wallpaper.tags,
-  likes: wallpaper.likes,
-  views: wallpaper.views,
-  downloads: wallpaper.downloads,
-  resolution: wallpaper.resolution,
-  size: wallpaper.size,
-  categoryName: wallpaper.category_name,
-  isPremium: wallpaper.isPremium,
-  createdAt: wallpaper.created_at,
-});
-const request = async (endpoint, params) => {
+function formatResult(wallpaper) {
+  return {
+    id: wallpaper.id,
+    title: wallpaper.title,
+    description: wallpaper.description,
+    image: wallpaper.image,
+    thumbnail: wallpaper.thumbnail,
+    colors: wallpaper.colors,
+    tags: wallpaper.tags,
+    likes: wallpaper.likes,
+    views: wallpaper.views,
+    downloads: wallpaper.downloads,
+    resolution: wallpaper.resolution,
+    size: wallpaper.size,
+    categoryName: wallpaper.category_name,
+    isPremium: wallpaper.isPremium,
+    createdAt: wallpaper.created_at,
+  };
+}
+async function request(endpoint, params) {
   const { data } = await axios.get(`${api}/${endpoint}`, {
     params: params,
     headers: headers,
   });
   return data;
-};
+}
 export default {
   name: "wallpaper-lumina",
   aliases: [],

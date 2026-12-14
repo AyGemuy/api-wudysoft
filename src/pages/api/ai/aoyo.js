@@ -16,11 +16,11 @@ async function Aoyo(content) {
       throw new Error("Network response was not ok");
     }
     const data = await response.text();
-    const extractJson = (text) => {
+    function extractJson(text) {
       const startIndex = text.indexOf("[START]");
       if (startIndex === -1) throw new Error("[START] not found");
       return JSON.parse(text.substring(startIndex + 7).trim());
-    };
+    }
     return extractJson(data)?.data?.Response || "No response";
   } catch (error) {
     console.error("Error:", error);

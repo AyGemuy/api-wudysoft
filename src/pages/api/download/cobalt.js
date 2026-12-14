@@ -1,7 +1,7 @@
 import axios from "axios";
 async function cobalt(config) {
   try {
-    return await new Promise(async (resolve, reject) => {
+    return await new Promise(async function (resolve, reject) {
       if (!(typeof config === "object")) return reject("invalid config input, config must be json object!");
       config = {
         url: config?.url || null,
@@ -27,7 +27,7 @@ async function cobalt(config) {
             contentType: "application/json",
           },
         })
-        .then((res) => {
+        .then(function (res) {
           const data = res.data;
           if (data.status === "error") return reject("failed fetch content");
           resolve({
@@ -35,7 +35,7 @@ async function cobalt(config) {
             result: data,
           });
         })
-        .catch((e) => {
+        .catch(function (e) {
           if (e?.response?.data) return reject(e.response.data.error);
           else return reject(e);
         });

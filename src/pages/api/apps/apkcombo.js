@@ -12,15 +12,19 @@ class ApkCombo {
       const { data } = await axios.get(`${this.baseHtml}${url}`);
       const $ = cheerio.load(data);
       return $(".content-apps .l_item")
-        .map((_, el) => ({
-          title: $(el).find(".name").text().trim(),
-          developer: $(el).find(".author").text().trim(),
-          rating: $(el).find(".description span:nth-child(2)").text().trim(),
-          downloads: $(el).find(".description span:nth-child(1)").text().trim(),
-          size: $(el).find(".description span:nth-child(3)").text().trim(),
-          link: `${this.baseUrl}${$(el).attr("href")}`,
-          thumb: $(el).find("figure img").data("src"),
-        }))
+        .map(
+          function (_, el) {
+            return {
+              title: $(el).find(".name").text().trim(),
+              developer: $(el).find(".author").text().trim(),
+              rating: $(el).find(".description span:nth-child(2)").text().trim(),
+              downloads: $(el).find(".description span:nth-child(1)").text().trim(),
+              size: $(el).find(".description span:nth-child(3)").text().trim(),
+              link: `${this.baseUrl}${$(el).attr("href")}`,
+              thumb: $(el).find("figure img").data("src"),
+            };
+          }.bind(this)
+        )
         .get();
     } catch (error) {
       console.error("Error fetching search results:", error);
@@ -43,14 +47,18 @@ class ApkCombo {
       const apkSize = buttonGroup.find(".fsize span").text().trim() || null;
       const oldVersions = oldVersionsSection
         .find(".list-versions.content li")
-        .map((_, el) => ({
-          versionName: $(el).find(".vername").text().trim(),
-          fileType: $(el).find(".vtype span").text().trim(),
-          releaseDate: $(el).find(".description").text().split("·")[0].trim(),
-          minAndroid: $(el).find(".description").text().split("·")[1].trim(),
-          downloadLink: `${this.baseUrl}${$(el).find("a.ver-item").attr("href")}`,
-          iconUrl: $(el).find("figure img").attr("data-src"),
-        }))
+        .map(
+          function (_, el) {
+            return {
+              versionName: $(el).find(".vername").text().trim(),
+              fileType: $(el).find(".vtype span").text().trim(),
+              releaseDate: $(el).find(".description").text().split("·")[0].trim(),
+              minAndroid: $(el).find(".description").text().split("·")[1].trim(),
+              downloadLink: `${this.baseUrl}${$(el).find("a.ver-item").attr("href")}`,
+              iconUrl: $(el).find("figure img").attr("data-src"),
+            };
+          }.bind(this)
+        )
         .get();
       const oldLink = oldVersionsSection.find(".more a").attr("href")
         ? `${this.baseUrl}${oldVersionsSection.find(".more a").attr("href")}`
@@ -83,14 +91,18 @@ class ApkCombo {
       return {
         meta: infoMeta,
         version: $(".content-tab-latest-version .file-list li")
-          .map((_, el) => ({
-            version: $(el).find(".vername").text().trim(),
-            code: $(el).find(".vercode").text().trim(),
-            size: $(el).find(".spec.ltr").text().trim(),
-            minSdk: $(el).find(".spec").eq(1).text().trim(),
-            dpi: $(el).find(".spec").eq(2).text().trim(),
-            link: `${this.baseUrl}${$(el).find("a").attr("href")}`,
-          }))
+          .map(
+            function (_, el) {
+              return {
+                version: $(el).find(".vername").text().trim(),
+                code: $(el).find(".vercode").text().trim(),
+                size: $(el).find(".spec.ltr").text().trim(),
+                minSdk: $(el).find(".spec").eq(1).text().trim(),
+                dpi: $(el).find(".spec").eq(2).text().trim(),
+                link: `${this.baseUrl}${$(el).find("a").attr("href")}`,
+              };
+            }.bind(this)
+          )
           .get(),
       };
     } catch (error) {
@@ -100,7 +112,7 @@ class ApkCombo {
   }
   extractMeta($) {
     const meta = {};
-    $("meta").each((_, el) => {
+    $("meta").each(function (_, el) {
       const name = $(el).attr("name") || $(el).attr("property");
       if (name) {
         meta[name] = $(el).attr("content");

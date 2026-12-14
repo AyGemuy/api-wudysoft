@@ -32,23 +32,32 @@ class OhMyImg {
         },
       })
     );
-    this.ax.interceptors.request.use((config) => {
-      config.headers["X-Ohmy-Token"] = this.getToken();
-      config.headers["Priority"] = "u=1, i";
-      return config;
-    });
+    this.ax.interceptors.request.use(
+      function (config) {
+        config.headers["X-Ohmy-Token"] = this.getToken();
+        config.headers["Priority"] = "u=1, i";
+        return config;
+      }.bind(this)
+    );
     this.ax.interceptors.response.use(
-      async (res) => res,
-      async (err) => {
+      async function (res) {
+        return res;
+      },
+      async function (err) {
         const status = err.response?.status;
         if (status === 401 || status === 403) {
           console.log(`[API] ${status} - Auto refresh...`);
           await this.rToken();
         }
         return Promise.reject(err);
-      }
+      }.bind(this)
     );
-    this.interval = setInterval(() => this.rToken(), 15e3);
+    this.interval = setInterval(
+      function () {
+        return this.rToken();
+      }.bind(this),
+      15e3
+    );
   }
   getToken() {
     return this.window?.__OHMY_TOKEN__?.token || this.token;

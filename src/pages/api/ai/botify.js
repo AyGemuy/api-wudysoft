@@ -37,7 +37,7 @@ class BotifyAI {
       });
       const $ = load(mainPageResponse.data);
       let mainJsUrl = "";
-      $("script[src]").each((i, el) => {
+      $("script[src]").each(function (i, el) {
         const src = $(el).attr("src") || "";
         if (src.includes("/static/js/main")) {
           mainJsUrl = new URL(src, mainPageUrl).href;

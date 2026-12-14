@@ -28,7 +28,7 @@ class MovieSearch {
       const response = await this.client.get(url);
       const $ = cheerio.load(response.data);
       return $(".grid-item")
-        .map((i, el) => {
+        .map(function (i, el) {
           const link = $(el).find("h2 a").attr("href") || "#";
           if (!link.startsWith("https")) return null;
           const id = link.split("/").slice(-2, -1)[0];
@@ -41,7 +41,9 @@ class MovieSearch {
             duration: $(el).find(".duration").text().trim() || "No Duration",
             genres: $(el)
               .find(".cat-links a")
-              .map((j, em) => $(em).text())
+              .map(function (j, em) {
+                return $(em).text();
+              })
               .get() || ["No Genre"],
           };
         })
@@ -59,7 +61,7 @@ class MovieSearch {
       const $ = cheerio.load(response.data);
       const id = typeof urlOrId === "string" ? urlOrId.split("/").slice(-2, -1)[0] : urlOrId;
       const servers = $("div")
-        .map((i, el) => {
+        .map(function (i, el) {
           const link = $(el).find("a").attr("href");
           if (!link || !link.startsWith("https")) return null;
           const title = $(el).find("a").text().trim();
@@ -79,8 +81,10 @@ class MovieSearch {
       const verifyingData = verifyingResponse.data;
       const downloadLinks = $(verifyingData)
         .find("a")
-        .filter((i, el) => $(el).text().toLowerCase().includes("download"))
-        .map((i, el) => {
+        .filter(function (i, el) {
+          return $(el).text().toLowerCase().includes("download");
+        })
+        .map(function (i, el) {
           const href = $(el).attr("href");
           return href.startsWith("http") ? href : null;
         })
@@ -115,19 +119,21 @@ class MovieSearch {
       }
     }
     const results = await Promise.all(
-      redirectLinks.map(async (redirectLink) => {
-        const { size, headers, base64Data } = await this.getFileSizeAndHeaders(redirectLink);
-        return {
-          url: redirectLink,
-          size: size,
-          headers: headers,
-          base64Data: base64Data,
-        };
-      })
+      redirectLinks.map(
+        async function (redirectLink) {
+          const { size, headers, base64Data } = await this.getFileSizeAndHdrs(redirectLink);
+          return {
+            url: redirectLink,
+            size: size,
+            headers: headers,
+            base64Data: base64Data,
+          };
+        }.bind(this)
+      )
     );
     return results;
   }
-  async getFileSizeAndHeaders(url) {
+  async getFileSizeAndHdrs(url) {
     try {
       const response = await this.client.head(url, {
         headers: {

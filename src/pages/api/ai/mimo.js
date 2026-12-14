@@ -415,10 +415,9 @@ class MimoClient {
           },
         ]);
       }
-      const totalChars = history.reduce(
-        (acc, cur) => acc + (typeof cur.content === "string" ? cur.content.length : 0),
-        0
-      );
+      const totalChars = history.reduce(function (acc, cur) {
+        return acc + (typeof cur.content === "string" ? cur.content.length : 0);
+      }, 0);
       const currentTime = Date.now();
       const payload = {
         package: this._obfuscate(this.pkg),

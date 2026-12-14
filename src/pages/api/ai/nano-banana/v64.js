@@ -4,9 +4,13 @@ import { CookieJar } from "tough-cookie";
 import { randomBytes } from "crypto";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
-import { sleep } from "@/utils/time";
-const log = (t, ...a) => console.log(`[ZImage][${t}]`, ...a);
-const mkDeviceId = () => randomBytes(32).toString("hex");
+import { sleep } from "@/utils/helper/timer";
+function log(t, ...a) {
+  return console.log(`[ZImage][${t}]`, ...a);
+}
+function mkDeviceId() {
+  return randomBytes(32).toString("hex");
+}
 
 const BASE_API = "https://api.z-image.io";
 const BASE_WEB = "https://z-image.io";
@@ -552,11 +556,13 @@ class NanoBanana {
       const r = await this.http.post(
         `${BASE_API}/api/images/presigned-url`,
         {
-          files: files.map((f) => ({
-            name: f.name,
-            type: f.type,
-            size: f.size,
-          })),
+          files: files.map(function (f) {
+            return {
+              name: f.name,
+              type: f.type,
+              size: f.size,
+            };
+          }),
         },
         {
           headers: {

@@ -87,13 +87,13 @@ class InDown {
   extractMedia(html) {
     const $ = cheerio.load(html);
     const result = [];
-    $("#result .col-md-4").each((_, el) => {
+    $("#result .col-md-4").each(function (_, el) {
       const container = $(el);
       const isVideo = container.find("video").length > 0;
       const type = isVideo ? "video" : "image";
       const preview = isVideo ? container.find("video").attr("poster") : container.find("img").attr("src");
       const media = [];
-      container.find(".btn-group-vertical a").each((_, btn) => {
+      container.find(".btn-group-vertical a").each(function (_, btn) {
         media.push($(btn).attr("href"));
       });
       if (media.length > 0) {

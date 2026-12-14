@@ -19,13 +19,15 @@ class SfileSearch {
       const { data } = await this.h.get(`https://sfile.co/search?q=${encodeURIComponent(q)}&page=${page}`);
       const $ = cheerio.load(data);
       const results = $(".divide-y .group")
-        .map((_, el) => {
+        .map(function (_, el) {
           const a = $(el).find("a.search-result-link").first();
           const info = $(el)
             .find("p.text-xs")
             .text()
             .split("•")
-            .map((t) => t.trim());
+            .map(function (t) {
+              return t.trim();
+            });
           return {
             title: a.text().trim() || "Unknown",
             link: a.attr("href") || a.attr("data-file-url"),

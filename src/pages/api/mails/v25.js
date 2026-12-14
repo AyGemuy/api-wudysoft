@@ -26,10 +26,12 @@ class TempMail {
     try {
       const v = "aeiou";
       const c = "bcdfghjklmnpqrstvwxyz";
-      const rc = (str) =>
-        str.charAt(crypto.randomInt ? crypto.randomInt(0, str.length) : Math.floor(Math.random() * str.length));
-      const rn = (min, max) =>
-        crypto.randomInt ? crypto.randomInt(min, max) : Math.floor(Math.random() * (max - min)) + min;
+      function rc(str) {
+        return str.charAt(crypto.randomInt ? crypto.randomInt(0, str.length) : Math.floor(Math.random() * str.length));
+      }
+      function rn(min, max) {
+        return crypto.randomInt ? crypto.randomInt(min, max) : Math.floor(Math.random() * (max - min)) + min;
+      }
       if (type === "user") {
         let name = "";
         const syl = rn(3, 5);
@@ -49,13 +51,25 @@ class TempMail {
   }
   _s(obj) {
     try {
-      if (Array.isArray(obj)) return obj.map((v) => this._s(v));
+      if (Array.isArray(obj))
+        return obj.map(
+          function (v) {
+            return this._s(v);
+          }.bind(this)
+        );
       if (obj !== null && typeof obj === "object" && obj.constructor === Object) {
-        return Object.keys(obj).reduce((acc, key) => {
-          const sk = key.replace(/[A-Z]/g, (l) => `_${l.toLowerCase()}`).replace("@", "at_");
-          acc[sk] = this._s(obj[key]);
-          return acc;
-        }, {});
+        return Object.keys(obj).reduce(
+          function (acc, key) {
+            const sk = key
+              .replace(/[A-Z]/g, function (l) {
+                return `_${l.toLowerCase()}`;
+              })
+              .replace("@", "at_");
+            acc[sk] = this._s(obj[key]);
+            return acc;
+          }.bind(this),
+          {}
+        );
       }
       return obj;
     } catch (err) {

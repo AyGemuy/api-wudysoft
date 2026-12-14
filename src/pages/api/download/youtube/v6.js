@@ -4,7 +4,7 @@ class VideoDownloader {
   constructor() {
     this.apiKeys = ["4601f4fa84msh4d3ccc10e5945bbp1ada17jsna239b9ae3d0f", RAPIDAPI_KEY];
   }
-  getRandomApiKey() {
+  getRndApiKey() {
     const randomIndex = Math.floor(Math.random() * this.apiKeys.length);
     return this.apiKeys[randomIndex];
   }
@@ -19,7 +19,7 @@ class VideoDownloader {
     if (!videoId) throw new Error("Invalid YouTube URL");
     console.log(`Starting download process for video ID: ${videoId}`);
     try {
-      const apiKey = this.getRandomApiKey();
+      const apiKey = this.getRndApiKey();
       console.log(`Using API Key: ${apiKey}`);
       const response = await axios.get(`https://ytstream-download-youtube-videos.p.rapidapi.com/dl`, {
         params: {

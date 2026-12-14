@@ -91,7 +91,7 @@ class JadwalNonton {
       const $ = cheerio.load(response.data);
       console.log("Memproses data lokasi...");
       const locations = $(".ctlist.dfinder.wmal li")
-        .map((i, el) => {
+        .map(function (i, el) {
           const link = $(el).find("a");
           return {
             id: i + 1,
@@ -143,7 +143,9 @@ class JadwalNonton {
           locationName = locations.allCities.name;
         }
       } else if (typeof location === "string") {
-        const found = locations.cities.find((c) => c.name.toLowerCase().includes(location.toLowerCase()));
+        const found = locations.cities.find(function (c) {
+          return c.name.toLowerCase().includes(location.toLowerCase());
+        });
         url = found?.url || locations.allCities.url;
         locationName = found?.name || locations.allCities.name;
       } else {
@@ -154,7 +156,7 @@ class JadwalNonton {
       const response = await axios.get(url);
       const $ = cheerio.load(response.data);
       const theaters = $(".item.theater")
-        .map((i, el) => {
+        .map(function (i, el) {
           const theater = $(el);
           return {
             id: i + 1,
@@ -203,14 +205,18 @@ class JadwalNonton {
       const $ = cheerio.load(response.data);
       const addressText = $(".topdesc")
         .contents()
-        .filter((_, el) => el.nodeType === 3)
-        .map((_, el) => $(el).text().trim())
+        .filter(function (_, el) {
+          return el.nodeType === 3;
+        })
+        .map(function (_, el) {
+          return $(el).text().trim();
+        })
         .get()
         .join(" ")
         .replace(/\s+/g, " ")
         .trim();
       const movies = $(".thealist.mvx .item")
-        .map((i, el) => {
+        .map(function (i, el) {
           const movie = $(el);
           return {
             id: i + 1,
@@ -229,17 +235,19 @@ class JadwalNonton {
             type: movie.find(".showgroup").text().trim(),
             schedules: movie
               .find(".usch li")
-              .map((i, schEl) => ({
-                id: i + 1,
-                time: $(schEl).text().trim(),
-                available: $(schEl).hasClass("active"),
-              }))
+              .map(function (i, schEl) {
+                return {
+                  id: i + 1,
+                  time: $(schEl).text().trim(),
+                  available: $(schEl).hasClass("active"),
+                };
+              })
               .get(),
           };
         })
         .get();
       const comments = $(".comment-body")
-        .map((i, el) => {
+        .map(function (i, el) {
           const comment = $(el);
           return {
             id: i + 1,
@@ -261,18 +269,22 @@ class JadwalNonton {
           };
         })
         .get()
-        .filter((comment) => comment.user && comment.content && comment.rating > 0);
+        .filter(function (comment) {
+          return comment.user && comment.content && comment.rating > 0;
+        });
       const result = {
         title: $("h1").text().trim(),
         address: addressText,
         image: $(".imgt").attr("src"),
         mapUrl: $("#tmap").attr("src"),
         dates: $(".filterlist#tgl_ftab li")
-          .map((i, el) => ({
-            id: i + 1,
-            date: $(el).text().trim(),
-            url: $(el).find("a").data("ref"),
-          }))
+          .map(function (i, el) {
+            return {
+              id: i + 1,
+              date: $(el).text().trim(),
+              url: $(el).find("a").data("ref"),
+            };
+          })
           .get(),
         movies: movies,
         comments: comments,

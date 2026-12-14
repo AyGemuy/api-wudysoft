@@ -5,8 +5,9 @@ import { randomBytes } from "crypto";
 import FormData from "form-data";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
-import { sleep } from "@/utils/time";
-import { logCookies, followRedirects } from "@/utils/http";
+import { sleep } from "@/utils/helper/timer";
+import { logCookies } from "@/utils/helper/cookie";
+import { follow } from "@/utils/helper/redirect";
 
 class WudysoftAPI {
   constructor() {
@@ -142,7 +143,7 @@ class NanoBananaAPI {
     return Math.random().toString(36).substring(2, 12);
   }
   _generateUUID() {
-    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
       const r = (Math.random() * 16) | 0;
       const v = c === "x" ? r : (r & 3) | 8;
       return v.toString(16);
@@ -161,7 +162,7 @@ class NanoBananaAPI {
       throw new Error(`Gagal memuat sesi: ${e.message}`);
     }
   }
-  async _performRegistration() {
+  async _performReg() {
     console.log("\n====== MEMULAI PROSES REGISTRASI ======");
     const email = await this.wudysoft.createEmail();
     if (!email) throw new Error("Gagal membuat email sementara.");
@@ -209,7 +210,7 @@ class NanoBananaAPI {
       "user-agent":
         "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
     };
-    await followRedirects(verifyClient, verificationLink, browserHeaders, 10);
+    await follow(verifyClient, verificationLink, browserHeaders, 10);
     console.log("\n====== EKSTRAKSI SESI ======");
     await logCookies(this.cookieJar, this.baseURL, "AFTER VERIFY REDIRECTS");
     console.log("Proses: Mengambil sesi...");
@@ -238,10 +239,10 @@ class NanoBananaAPI {
   async register() {
     try {
       console.log("Proses: Mendaftarkan sesi baru...");
-      const sessionData = await this._performRegistration();
+      const sessionData = await this._performReg();
       const allCookies = await this.cookieJar.getCookies(this.baseURL);
       const cookiesMap = {};
-      allCookies.forEach((c) => {
+      allCookies.forEach(function (c) {
         cookiesMap[c.key] = c.value;
       });
       const sessionToSave = JSON.stringify({
@@ -266,7 +267,7 @@ class NanoBananaAPI {
       throw error;
     }
   }
-  async _restoreCookiesFromSession(sessionData) {
+  async _restoreCksFromSess(sessionData) {
     if (!sessionData.cookies) {
       console.log("[WARNING] Tidak ada cookies tersimpan di session.");
       return;
@@ -295,7 +296,7 @@ class NanoBananaAPI {
     }
     console.log(`Proses: ${cookieStrings.length} cookies berhasil dipulihkan: ${cookieStrings.join(", ")}`);
   }
-  async _ensureValidSession({ key }) {
+  async _ensureValidSess({ key }) {
     let sessionData;
     let currentKey = key;
     if (key) {
@@ -313,7 +314,7 @@ class NanoBananaAPI {
       currentKey = newSession.key;
       sessionData = await this._getTokenFromKey(currentKey);
     }
-    await this._restoreCookiesFromSession(sessionData);
+    await this._restoreCksFromSess(sessionData);
     await logCookies(this.cookieJar, this.baseURL, "AFTER RESTORE");
     return {
       sessionData: sessionData,
@@ -322,7 +323,7 @@ class NanoBananaAPI {
   }
   async getModels({ key, mode = "image_edit" }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Mengambil daftar model untuk mode ${mode}...`);
@@ -344,7 +345,7 @@ class NanoBananaAPI {
   }
   async uploadImage({ key, imageBuffer }) {
     try {
-      const { key: currentKey, sessionData } = await this._ensureValidSession({
+      const { key: currentKey, sessionData } = await this._ensureValidSess({
         key: key,
       });
       console.log("Proses: Mengunggah gambar...");
@@ -371,7 +372,7 @@ class NanoBananaAPI {
   }
   async generate({ key, prompt, imageUrl, modelId, mode, ...options }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       if (!mode && !modelId) {
@@ -455,7 +456,7 @@ class NanoBananaAPI {
   }
   async getTask({ key, taskId }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Mengecek status untuk taskId ${taskId}...`);
@@ -476,8 +477,12 @@ class NanoBananaAPI {
       console.log("Proses: Mengambil daftar semua kunci sesi...");
       const allPastes = await this.wudysoft.listPastes();
       return allPastes
-        .filter((paste) => paste.title && paste.title.startsWith("nanobananai-session-"))
-        .map((paste) => paste.key);
+        .filter(function (paste) {
+          return paste.title && paste.title.startsWith("nanobananai-session-");
+        })
+        .map(function (paste) {
+          return paste.key;
+        });
     } catch (error) {
       console.error("Gagal mengambil daftar kunci:", error.message);
       throw error;

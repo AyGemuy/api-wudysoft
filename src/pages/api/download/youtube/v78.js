@@ -37,7 +37,7 @@ class YouTubeSaveIo {
       headers: this.baseHeaders,
     });
     this.cli.interceptors.request.use(
-      (cfg) => {
+      function (cfg) {
         try {
           const base = (cfg?.baseURL || "").replace(/\/+$/, "");
           const endpoint = (cfg?.url || "").replace(/^\/+/, "");
@@ -45,7 +45,7 @@ class YouTubeSaveIo {
         } catch (_) {}
         return cfg;
       },
-      (err) => {
+      function (err) {
         try {
           console.log(`[REQ-ERR] > ${err?.message || "Request Failed"}`);
         } catch (_) {}
@@ -53,13 +53,13 @@ class YouTubeSaveIo {
       }
     );
     this.cli.interceptors.response.use(
-      (res) => {
+      function (res) {
         try {
           console.log(`[RES] < ${res?.status || 200} ${res?.config?.url}`);
         } catch (_) {}
         return res;
       },
-      (err) => {
+      function (err) {
         try {
           console.log(`[RES-ERR] < ${err?.response?.status || 500} - ${err?.message || "Response Error"}`);
         } catch (_) {}
@@ -85,7 +85,9 @@ class YouTubeSaveIo {
     }
   }
   delay(ms = 2e3) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   nUrl(u = "") {
     try {
@@ -142,7 +144,11 @@ class YouTubeSaveIo {
       });
       const html = res?.data || "";
       const setCookies = res?.headers?.["set-cookie"] || [];
-      const cookieHeader = setCookies.map((c) => c.split(";")[0]).join("; ");
+      const cookieHeader = setCookies
+        .map(function (c) {
+          return c.split(";")[0];
+        })
+        .join("; ");
       const $ = cheerio.load(html);
       let csrfToken = $('input[name="csrfmiddlewaretoken"]').val() || "";
       if (!csrfToken) {
@@ -221,7 +227,7 @@ class YouTubeSaveIo {
       return null;
     }
   }
-  parseHtmlTemplate(html = "") {
+  prsHtmlTpl(html = "") {
     try {
       if (!html) return null;
       const $ = cheerio.load(html);
@@ -233,7 +239,7 @@ class YouTubeSaveIo {
         .trim();
       const videos = [];
       const audios = [];
-      $("li.list-group-item").each((_, el) => {
+      $("li.list-group-item").each(function (_, el) {
         const item = $(el);
         const nameEl = item.find(".text-truncate");
         if (!nameEl.length) return;
@@ -306,7 +312,7 @@ class YouTubeSaveIo {
       if (!templateHtml) {
         return this.wrap(false, null, "Task extraction timed out or failed to render media list");
       }
-      const parsedData = this.parseHtmlTemplate(templateHtml);
+      const parsedData = this.prsHtmlTpl(templateHtml);
       if (!parsedData || (!parsedData.videos.length && !parsedData.audios.length)) {
         return this.wrap(false, null, "No playable media streams found in the parsed template");
       }
@@ -314,14 +320,24 @@ class YouTubeSaveIo {
       let pickedStream = null;
       if (params.fmt === "mp4") {
         pickedStream =
-          parsedData.videos.find((v) => v?.quality?.toLowerCase() === params.qual.toLowerCase()) ||
-          parsedData.videos.find((v) => v?.quality?.toLowerCase() === "720p") ||
-          parsedData.videos.find((v) => v?.quality?.toLowerCase() === "360p") ||
+          parsedData.videos.find(function (v) {
+            return v?.quality?.toLowerCase() === params.qual.toLowerCase();
+          }) ||
+          parsedData.videos.find(function (v) {
+            return v?.quality?.toLowerCase() === "720p";
+          }) ||
+          parsedData.videos.find(function (v) {
+            return v?.quality?.toLowerCase() === "360p";
+          }) ||
           parsedData.videos[0];
       } else {
         pickedStream =
-          parsedData.audios.find((a) => a?.format === "m4a") ||
-          parsedData.audios.find((a) => a?.format === "webm") ||
+          parsedData.audios.find(function (a) {
+            return a?.format === "m4a";
+          }) ||
+          parsedData.audios.find(function (a) {
+            return a?.format === "webm";
+          }) ||
           parsedData.audios[0];
       }
       return this.wrap(true, {

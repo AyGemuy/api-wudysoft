@@ -1,6 +1,6 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 async function ytdl(query) {
   const form = new FormData();
   form.append("query", query);
@@ -16,11 +16,11 @@ async function ytdl(query) {
       audio: [],
       other: [],
     };
-    $(".tab-item-data").each((index, tab) => {
+    $(".tab-item-data").each(function (index, tab) {
       const tabTitle = $(tab).attr("id");
       $(tab)
         .find("tbody tr")
-        .each((i, element) => {
+        .each(function (i, element) {
           const fileType = $(element).find("td").eq(0).text().trim();
           const fileSize = $(element).find("td").eq(1).text().trim();
           const downloadLink = $(element).find("a.dbtn").attr("href");

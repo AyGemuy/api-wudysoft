@@ -144,16 +144,18 @@ class MusicAI {
           text: prompt,
         });
       }
-      const contents = messages.map((m) => ({
-        role: m.role || "user",
-        parts: Array.isArray(m.parts)
-          ? m.parts
-          : [
-              {
-                text: m.content || m.text || "",
-              },
-            ],
-      }));
+      const contents = messages.map(function (m) {
+        return {
+          role: m.role || "user",
+          parts: Array.isArray(m.parts)
+            ? m.parts
+            : [
+                {
+                  text: m.content || m.text || "",
+                },
+              ],
+        };
+      });
       if (currentParts.length > 0) {
         contents.push({
           role: "user",
@@ -211,7 +213,7 @@ class MusicAI {
         fcm_token: fcm_token,
         ...rest,
       };
-      Object.entries(payload).forEach(([key, val]) => {
+      Object.entries(payload).forEach(function ([key, val]) {
         form.append(key, val);
       });
       this.log_proc("info", "Mengirimkan multipart form-data ke API Music Generation...");

@@ -107,10 +107,16 @@ class ChutesAI {
       });
       const result = res.data
         .split("\n")
-        .filter((line) => line.startsWith("data:"))
-        .map((line) => line.slice(5))
-        .filter((data) => data && data !== "[DONE]")
-        .map((data) => {
+        .filter(function (line) {
+          return line.startsWith("data:");
+        })
+        .map(function (line) {
+          return line.slice(5);
+        })
+        .filter(function (data) {
+          return data && data !== "[DONE]";
+        })
+        .map(function (data) {
           try {
             return JSON.parse(data).choices?.[0]?.delta?.content || "";
           } catch {

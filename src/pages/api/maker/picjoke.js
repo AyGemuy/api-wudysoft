@@ -1,6 +1,6 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import { fileTypeFromBuffer } from "file-type";
 class PicJoke {
   constructor(url, fileContent) {
@@ -31,9 +31,9 @@ class PicJoke {
       const html = await this.fetchHtml(this.url);
       const $ = cheerio.load(html);
       const formData = new FormData();
-      ["anonuserId", "piclang", "clipart_id"].forEach((name) =>
-        formData.append(name, $(`input[name="${name}"]`).val())
-      );
+      ["anonuserId", "piclang", "clipart_id"].forEach(function (name) {
+        return formData.append(name, $(`input[name="${name}"]`).val());
+      });
       formData.append("MAX_FILE_SIZE", "52428000");
       const { ext = "jpg", mime = "image/jpg" } = (await fileTypeFromBuffer(this.fileContent || Buffer.from([]))) || {};
       formData.append(
@@ -50,9 +50,13 @@ class PicJoke {
         const imgSrc = decodeURIComponent(section.find("img#resultpic").attr("src") || "").trim();
         const links = section
           .find("a")
-          .map((_, el) => decodeURIComponent($$(el).attr("href") || "").trim())
+          .map(function (_, el) {
+            return decodeURIComponent($$(el).attr("href") || "").trim();
+          })
           .get()
-          .filter((href) => !["https://picjoke.org/en/effect/", "//twitter.com/share"].includes(href));
+          .filter(function (href) {
+            return !["https://picjoke.org/en/effect/", "//twitter.com/share"].includes(href);
+          });
         return {
           imgSrc: imgSrc,
           links: links,
@@ -71,7 +75,7 @@ class PicJoke {
       const html = await this.fetchHtml(url);
       const $ = cheerio.load(html);
       return $(".w3-rest.w3-center.w3-padding a")
-        .map((_, el) => {
+        .map(function (_, el) {
           const $el = $(el);
           const img = $el.find(".w3-card-8.w3-margin").first();
           const link = decodeURIComponent($el.attr("href") || "").trim();
@@ -81,7 +85,11 @@ class PicJoke {
           };
         })
         .get()
-        .filter(({ link }) => link && this.filterUrl(link));
+        .filter(
+          function ({ link }) {
+            return link && this.filterUrl(link);
+          }.bind(this)
+        );
     } catch (error) {
       console.error("Error searching:", error.message);
       return [];
@@ -109,7 +117,11 @@ export default {
       const effectIndex = parseInt(index, 10);
       if (isNaN(effectIndex) || effectIndex < 1 || effectIndex > searchResults.length) {
         return res.status(400).json({
-          error: `❌ Invalid index. Choose a valid index.\n\nAvailable options:\n${searchResults.map((result, i) => `*${i + 1}.* ${new PicJoke().clnTitle(new PicJoke().getTitle(result.link))}`).join("\n")}\n\nUsage: /api/picjoke?input=<query>&index=<index>&page=<page>`,
+          error: `❌ Invalid index. Choose a valid index.\n\nAvailable options:\n${searchResults
+            .map(function (result, i) {
+              return `*${i + 1}.* ${new PicJoke().clnTitle(new PicJoke().getTitle(result.link))}`;
+            })
+            .join("\n")}\n\nUsage: /api/picjoke?input=<query>&index=<index>&page=<page>`,
         });
       }
       const selectedResult = searchResults[effectIndex - 1];

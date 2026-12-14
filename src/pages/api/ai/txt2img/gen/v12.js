@@ -1,4 +1,4 @@
-const AiArtGenerator = async (prompt, style = "3D Model", model = "sdxl-lightning") => {
+async function AiArtGenerator(prompt, style = "3D Model", model = "sdxl-lightning") {
   try {
     const response = await fetch("https://www.ai-art-generator.net/api/generate", {
       method: "POST",
@@ -25,7 +25,7 @@ const AiArtGenerator = async (prompt, style = "3D Model", model = "sdxl-lightnin
     console.error("Error in AiArtGenerator:", error);
     return null;
   }
-};
+}
 export default {
   name: "txt2img-gen-v12",
   aliases: [],
@@ -43,10 +43,10 @@ export default {
       });
     const result = await AiArtGenerator(prompt, style, model);
     Promise.resolve(result)
-      .then(() => {
+      .then(function () {
         console.log("Query processing complete!");
       })
-      .catch((error) => {
+      .catch(function (error) {
         console.error("Error processing query:", error);
       });
     return res.status(200).json(typeof result === "object" ? result : result);

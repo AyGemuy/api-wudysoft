@@ -71,9 +71,13 @@ class NanoBanana {
         console.log(`⏳ Polling ${i + 1}/${max}...`);
         const { data } = await this.ax.get(`${this.base}/api/protected/get-list`);
         console.log(data);
-        const task = data?.data?.find((t) => t.uuid === uuid);
+        const task = data?.data?.find(function (t) {
+          return t.uuid === uuid;
+        });
         if (!task) {
-          await new Promise((r) => setTimeout(r, 3e3));
+          await new Promise(function (r) {
+            return setTimeout(r, 3e3);
+          });
           continue;
         }
         if (task.status === 2) {
@@ -83,7 +87,9 @@ class NanoBanana {
         if (task.status === 3 || task.error) {
           throw new Error(task.error || "Task failed");
         }
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       } catch (e) {
         if (i === max - 1) throw e;
       }
@@ -112,7 +118,11 @@ class NanoBanana {
       if (!task?.uuid) throw new Error("No task UUID");
       const res = await this.poll(task.uuid);
       const urls = res?.result?.resultUrls || [];
-      const result = urls.map((u) => `${this.base}${u}`);
+      const result = urls.map(
+        function (u) {
+          return `${this.base}${u}`;
+        }.bind(this)
+      );
       return {
         result: result,
         uuid: res.uuid,

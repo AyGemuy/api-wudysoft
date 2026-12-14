@@ -29,8 +29,10 @@ class Meer {
       });
       const parsedData = response.data
         .split("\n")
-        .filter((line) => line.startsWith("1:"))
-        .map((line) => {
+        .filter(function (line) {
+          return line.startsWith("1:");
+        })
+        .map(function (line) {
           try {
             return JSON.parse(line.slice(2));
           } catch (error) {
@@ -38,7 +40,9 @@ class Meer {
             return null;
           }
         })
-        .filter((item) => item !== null)[0];
+        .filter(function (item) {
+          return item !== null;
+        })[0];
       return parsedData || null;
     } catch (error) {
       console.error("Error during chat:", error.message);

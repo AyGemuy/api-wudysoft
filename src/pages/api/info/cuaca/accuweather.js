@@ -23,18 +23,26 @@ class AccuWeather {
     }
   }
   _snake(obj) {
-    if (Array.isArray(obj)) return obj.map((v) => this._snake(v));
+    if (Array.isArray(obj))
+      return obj.map(
+        function (v) {
+          return this._snake(v);
+        }.bind(this)
+      );
     if (obj !== null && typeof obj === "object") {
-      return Object.keys(obj).reduce((acc, k) => {
-        const key = k
-          .replace(/([A-Z])/g, "_$1")
-          .toLowerCase()
-          .replace(/^_/, "");
-        return {
-          ...acc,
-          [key]: this._snake(obj[k]),
-        };
-      }, {});
+      return Object.keys(obj).reduce(
+        function (acc, k) {
+          const key = k
+            .replace(/([A-Z])/g, "_$1")
+            .toLowerCase()
+            .replace(/^_/, "");
+          return {
+            ...acc,
+            [key]: this._snake(obj[k]),
+          };
+        }.bind(this),
+        {}
+      );
     }
     return obj;
   }
@@ -141,7 +149,9 @@ class AccuWeather {
       if (query) {
         const type = this._matchQuery(query);
         if (type === "latlon") {
-          const [parsedLat, parsedLon] = query.split(",").map((v) => v.trim());
+          const [parsedLat, parsedLon] = query.split(",").map(function (v) {
+            return v.trim();
+          });
           _lat = parsedLat;
           _lon = parsedLon;
           locData = await this.geo(_lat, _lon);

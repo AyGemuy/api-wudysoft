@@ -104,7 +104,11 @@ class CoocentAI {
         cost = 5,
         utype = "ai",
       } = rest;
-      const queue = id ? [id] : [...USERS].sort(() => Math.random() - 0.5);
+      const queue = id
+        ? [id]
+        : [...USERS].sort(function () {
+            return Math.random() - 0.5;
+          });
       console.log(`[create] attempt queue:`, queue);
       let lastRes = null;
       for (const userId of queue) {
@@ -174,7 +178,11 @@ class CoocentAI {
       const list = res?.data ?? res?.result ?? [];
       const songs = Array.isArray(list) ? list : [list];
       const result = taskId
-        ? (songs.find((s) => s?.user_taskid === taskId || s?.id === taskId) ?? songs[0] ?? null)
+        ? (songs.find(function (s) {
+            return s?.user_taskid === taskId || s?.id === taskId;
+          }) ??
+          songs[0] ??
+          null)
         : (songs[0] ?? null);
       console.log(`[status] song found: ${result?.id ?? "none"} (task: ${result?.user_taskid ?? "-"})`);
       const { data, ...info } = res;

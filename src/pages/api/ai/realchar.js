@@ -8,17 +8,17 @@ class RealCharAI {
     language = "en",
     model = "gpt-3.5-turbo-0125",
   }) {
-    return new Promise((resolve, reject) => {
+    return new Promise(function (resolve, reject) {
       try {
         const ws = new WebSocket(
           `wss://api.realchar.ai/ws/${id}?llm_model=${model}&platform=web&journal_mode=false&character_id=${name}&language=${language}&token=${token}`
         );
         let finalResponse = "";
         let capture = false;
-        ws.on("open", () => {
+        ws.on("open", function () {
           ws.send(prompt);
         });
-        ws.on("message", (data) => {
+        ws.on("message", function (data) {
           const msg = data.toString();
           if (msg.startsWith("[end=")) {
             ws.close();
@@ -28,12 +28,12 @@ class RealCharAI {
             capture = true;
           }
         });
-        ws.on("close", () => {
+        ws.on("close", function () {
           resolve({
             result: finalResponse,
           });
         });
-        ws.on("error", (err) => {
+        ws.on("error", function (err) {
           console.error("WebSocket error:", err);
           reject(new Error("WebSocket connection error"));
         });

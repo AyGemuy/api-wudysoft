@@ -92,7 +92,7 @@ class Mediafire {
       const $ = cheerio.load(html);
       const folders = [];
       const files = [];
-      $("#main_list li.row_container").each((_, el) => {
+      $("#main_list li.row_container").each(function (_, el) {
         const $el = $(el);
         const key = $el.attr("data-key");
         const name = $el.find(".item-name").text().trim();
@@ -202,14 +202,16 @@ class Mediafire {
           console.error(`[MF] Scrape fallback warning: ${e.message}`);
         }
       }
-      const formattedFiles = files.map((f) => ({
-        quickkey: f.quickkey,
-        filename: f.filename || f.name,
-        size: f.size,
-        created: f.created,
-        url: f.url || `https://www.mediafire.com/file/${f.quickkey}`,
-        path: curPath,
-      }));
+      const formattedFiles = files.map(function (f) {
+        return {
+          quickkey: f.quickkey,
+          filename: f.filename || f.name,
+          size: f.size,
+          created: f.created,
+          url: f.url || `https://www.mediafire.com/file/${f.quickkey}`,
+          path: curPath,
+        };
+      });
       const subFolders = [];
       if (rec && folders.length > 0) {
         for (const sub of folders) {
@@ -225,7 +227,7 @@ class Mediafire {
           }
         }
       } else {
-        folders.forEach((sub) => {
+        folders.forEach(function (sub) {
           subFolders.push({
             folderkey: sub.folderkey,
             name: sub.name,

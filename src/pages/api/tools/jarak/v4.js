@@ -30,19 +30,21 @@ class JarakChecker {
         km: $(".headerRoute .directionsResultTotal .e2nd .value").eq(0).text().trim(),
       },
       extended: $(".extended-information.information-block .extended-step")
-        .map((_, el) => ({
-          step:
-            $(el)
-              .find(".step")
-              .text()
-              .match(/#(\d+)/)?.[1] || "N/A",
-          pointName: $(el).find(".point a").text() || "Unknown",
-          regionsInt: $(el).find(".regionsInt.prop").text() || "N/A",
-          regions: $(el).find(".regions.prop").text() || "N/A",
-          latitude: $(el).find(".coords.lat.prop").text().replace("Latitude: ", "") || "N/A",
-          longitude: $(el).find(".coords.lng.prop").text().replace("Longitude: ", "") || "N/A",
-          timezone: $(el).find(".timezone.prop").text() || "N/A",
-        }))
+        .map(function (_, el) {
+          return {
+            step:
+              $(el)
+                .find(".step")
+                .text()
+                .match(/#(\d+)/)?.[1] || "N/A",
+            pointName: $(el).find(".point a").text() || "Unknown",
+            regionsInt: $(el).find(".regionsInt.prop").text() || "N/A",
+            regions: $(el).find(".regions.prop").text() || "N/A",
+            latitude: $(el).find(".coords.lat.prop").text().replace("Latitude: ", "") || "N/A",
+            longitude: $(el).find(".coords.lng.prop").text().replace("Longitude: ", "") || "N/A",
+            timezone: $(el).find(".timezone.prop").text() || "N/A",
+          };
+        })
         .get(),
     };
   }

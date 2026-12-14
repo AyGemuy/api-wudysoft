@@ -57,7 +57,9 @@ class VideoDownloader {
     console.log(`Checking progress for task ID: ${taskId}`);
     try {
       while (true) {
-        await new Promise((res) => setTimeout(res, 3e3));
+        await new Promise(function (res) {
+          return setTimeout(res, 3e3);
+        });
         const { data } = await axios.get(BASE_URL + "progress", {
           params: {
             task_id: taskId,

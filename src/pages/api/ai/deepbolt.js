@@ -57,7 +57,7 @@ class DeepboltAI {
       );
       const lines = genRes.data.trim().split("\n");
       const result = lines
-        .map((line) => {
+        .map(function (line) {
           try {
             const json = JSON.parse(line);
             return json?.choices?.[0]?.delta?.content || "";

@@ -69,11 +69,11 @@ class Aiease {
       maxRetry: 40,
       retryDelay: 3e3,
     };
-    const { useEncrypt, useDecrypt } = this._setupEncryption();
+    const { useEncrypt, useDecrypt } = this._setupEnc();
     this.useEncrypt = useEncrypt;
     this.useDecrypt = useDecrypt;
   }
-  _setupEncryption() {
+  _setupEnc() {
     const encryptionKeyPhrase = [
       "Q",
       "@",
@@ -108,7 +108,7 @@ class Aiease {
       "e",
       "E",
     ]
-      .map((char) => {
+      .map(function (char) {
         const charCode = char.charCodeAt(0);
         return String.fromCharCode(charCode);
       })
@@ -205,7 +205,9 @@ class Aiease {
         throw new Error(`Invalid type: ${type}\nSupported types: ${Object.keys(this.default_payload).join(", ")}`);
       }
       const imgUrl = await this.uploadImage(input);
-      const dataKey = Object.keys(payload).find((key) => key.endsWith("_extra_data"));
+      const dataKey = Object.keys(payload).find(function (key) {
+        return key.endsWith("_extra_data");
+      });
       if (dataKey) {
         payload[dataKey].img_url = imgUrl;
       }
@@ -286,7 +288,11 @@ class Aiease {
         console.error("Task Status Check Error:", `Max retry limit reached (${maxRetry}) for task ${taskId}`);
         throw new Error(`Max retry limit reached (${maxRetry}) for task ${taskId}`);
       }
-      await new Promise((resolve) => setTimeout(resolve, this.constants.retryDelay));
+      await new Promise(
+        function (resolve) {
+          return setTimeout(resolve, this.constants.retryDelay);
+        }.bind(this)
+      );
     }
   }
   async getStyle({ type = "filter" }) {

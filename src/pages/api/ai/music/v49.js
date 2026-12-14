@@ -17,24 +17,28 @@ class AISongMaker {
         baseURL: this.base_url,
         timeout: 6e4,
       });
-      this.http.interceptors.response.use((res) => {
-        try {
-          const set_cookie = res?.headers?.["set-cookie"];
-          if (set_cookie) {
-            this.sav_ck(set_cookie);
+      this.http.interceptors.response.use(
+        function (res) {
+          try {
+            const set_cookie = res?.headers?.["set-cookie"];
+            if (set_cookie) {
+              this.sav_ck(set_cookie);
+            }
+          } catch (err) {
+            console.error("[ERR] Interceptor error:", err?.message);
           }
-        } catch (err) {
-          console.error("[ERR] Interceptor error:", err?.message);
-        }
-        return res;
-      });
+          return res;
+        }.bind(this)
+      );
     } catch (err) {
       console.error("[ERR] Constructor error:", err?.message);
     }
   }
   slp(ms = 1e3) {
     try {
-      return new Promise((resolve) => setTimeout(resolve, ms));
+      return new Promise(function (resolve) {
+        return setTimeout(resolve, ms);
+      });
     } catch (err) {
       console.error("[ERR] Sleep error:", err?.message);
       return Promise.resolve();
@@ -108,7 +112,9 @@ class AISongMaker {
   get_ck() {
     try {
       return Object.entries(this.cookies)
-        .map(([k, v]) => `${k}=${v}`)
+        .map(function ([k, v]) {
+          return `${k}=${v}`;
+        })
         .join("; ");
     } catch (err) {
       console.error("[ERR] Get cookie error:", err?.message);
@@ -243,7 +249,9 @@ class AISongMaker {
             "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
         },
         maxRedirects: 0,
-        validateStatus: (s) => s >= 200 && s < 400,
+        validateStatus(s) {
+          return s >= 200 && s < 400;
+        },
       });
       const redirect_url = verify_res?.headers?.["location"] || "";
       const auth_code_match = redirect_url.match(/code=([^&]+)/);
@@ -258,7 +266,9 @@ class AISongMaker {
           "upgrade-insecure-requests": "1",
         }),
         maxRedirects: 0,
-        validateStatus: (s) => s >= 200 && s < 400,
+        validateStatus(s) {
+          return s >= 200 && s < 400;
+        },
       });
       if (cb_res?.headers?.["set-cookie"]) {
         this.sav_ck(cb_res.headers["set-cookie"]);
@@ -476,32 +486,41 @@ class AISongMaker {
       }
       let matched = null;
       if (target_id) {
-        matched = songs.filter(
-          (s) => s?.uuid_ref === target_id || s?.id === target_id || s?.generation_id === target_id
-        );
+        matched = songs.filter(function (s) {
+          return s?.uuid_ref === target_id || s?.id === target_id || s?.generation_id === target_id;
+        });
       }
       if (!matched || matched.length === 0) {
         if (songs.length > 0) {
           const first_ref = songs[0]?.uuid_ref;
-          matched = first_ref ? songs.filter((s) => s?.uuid_ref === first_ref) : [songs[0]];
+          matched = first_ref
+            ? songs.filter(function (s) {
+                return s?.uuid_ref === first_ref;
+              })
+            : [songs[0]];
         }
       }
-      const formatted_items = (matched || []).map((item) => ({
-        id: item?.id || null,
-        task_id: item?.uuid_ref || target_id,
-        generation_id: item?.generation_id || null,
-        title: item?.title || null,
-        style: item?.style || null,
-        status: item?.status || "unknown",
-        audio_url: item?.url || null,
-        image_url: item?.img_url || null,
-        duration: item?.duration || null,
-        lyrics: item?.lyrics || null,
-        created_at: item?.created_at || null,
-        updated_at: item?.update_at || null,
-      }));
+      const formatted_items = (matched || []).map(function (item) {
+        return {
+          id: item?.id || null,
+          task_id: item?.uuid_ref || target_id,
+          generation_id: item?.generation_id || null,
+          title: item?.title || null,
+          style: item?.style || null,
+          status: item?.status || "unknown",
+          audio_url: item?.url || null,
+          image_url: item?.img_url || null,
+          duration: item?.duration || null,
+          lyrics: item?.lyrics || null,
+          created_at: item?.created_at || null,
+          updated_at: item?.update_at || null,
+        };
+      });
       const is_all_done =
-        formatted_items.length > 0 && formatted_items.every((i) => i.status === "succeeded" || i.status === "failed");
+        formatted_items.length > 0 &&
+        formatted_items.every(function (i) {
+          return i.status === "succeeded" || i.status === "failed";
+        });
       return {
         status: formatted_items.length > 0,
         result: {

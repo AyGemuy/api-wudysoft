@@ -232,7 +232,9 @@ class ImageGenerator {
     }
   }
   delay(ms) {
-    return new Promise((r) => setTimeout(r, ms || 1e3));
+    return new Promise(function (r) {
+      return setTimeout(r, ms || 1e3);
+    });
   }
 }
 export default {

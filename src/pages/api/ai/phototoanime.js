@@ -33,7 +33,9 @@ class PhotoToAnime {
   async hasCookie() {
     try {
       const cookies = await this.jar.getCookies(this.base);
-      const hasSession = cookies?.some((c) => c?.key?.includes("session_token"));
+      const hasSession = cookies?.some(function (c) {
+        return c?.key?.includes("session_token");
+      });
       return hasSession || false;
     } catch {
       return false;
@@ -72,7 +74,9 @@ class PhotoToAnime {
       } catch (e) {
         console.log("Sign up error:", e?.message);
       }
-      await new Promise((r) => setTimeout(r, 2e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 2e3);
+      });
       console.log("Checking session...");
       try {
         const { data } = await this.http.get(`${this.base}/api/auth/get-session`, {
@@ -153,7 +157,9 @@ class PhotoToAnime {
     try {
       console.log("Polling task:", id);
       for (let i = 0; i < max; i++) {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         try {
           const { data } = await this.http.post(
             `${this.base}/api/ai/query`,
@@ -229,7 +235,9 @@ class PhotoToAnime {
           "sec-fetch-mode": "cors",
           "sec-fetch-site": "same-origin",
         },
-        validateStatus: (status) => status < 500,
+        validateStatus(status) {
+          return status < 500;
+        },
       });
       if (data?.code !== 0 || !data?.data?.id) {
         console.log("Generate failed, response:", data);

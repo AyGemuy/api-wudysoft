@@ -92,7 +92,9 @@ class Prelulu {
                 },
                 headers: this.hdr(),
               })
-              .catch(() => null)
+              .catch(function () {
+                return null;
+              })
           );
         }
         const responses = await Promise.all(requests);
@@ -102,7 +104,7 @@ class Prelulu {
           }
         }
       }
-      const matchedItems = allItems.filter((item) => {
+      const matchedItems = allItems.filter(function (item) {
         const name = (item.name || "").toLowerCase();
         const handle = (item.handle || "").toLowerCase();
         const slug = (item.slug || "").toLowerCase();

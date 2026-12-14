@@ -1,6 +1,6 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 class TrackingPaket {
   constructor() {
     this.cek_url = "https://trackingpaket.com/cek-resi-xhr.php?__amp_source_origin=https%3A%2F%2Ftrackingpaket.com";
@@ -48,7 +48,7 @@ class TrackingPaket {
       });
       const $ = cheerio.load(data);
       const expedisiList = [];
-      $(".btnexp").each((_, el) => {
+      $(".btnexp").each(function (_, el) {
         const onAttr = $(el).attr("on") || "";
         const start = onAttr.indexOf("expvalueresi:'");
         if (start !== -1) {

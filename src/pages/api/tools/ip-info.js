@@ -30,27 +30,37 @@ class IPInfoFetcher {
     const codePoints = countryCode
       .toUpperCase()
       .split("")
-      .map((char) => 127397 + char.charCodeAt(0));
+      .map(function (char) {
+        return 127397 + char.charCodeAt(0);
+      });
     return {
       emoji: String.fromCodePoint(...codePoints),
-      unicode: codePoints.map((c) => `U+${c.toString(16).toUpperCase()}`).join(" "),
+      unicode: codePoints
+        .map(function (c) {
+          return `U+${c.toString(16).toUpperCase()}`;
+        })
+        .join(" "),
     };
   }
   getTimezoneData(timezoneId) {
     try {
       if (!timezoneId || timezoneId === "N/A") return null;
       const now = new Date();
-      const part = (style) =>
-        new Intl.DateTimeFormat("en-US", { timeZone: timezoneId, timeZoneName: style })
+      function part(style) {
+        return new Intl.DateTimeFormat("en-US", { timeZone: timezoneId, timeZoneName: style })
           .formatToParts(now)
-          .find((x) => x.type === "timeZoneName").value;
-      const offMin = (d) => {
+          .find(function (x) {
+            return x.type === "timeZoneName";
+          }).value;
+      }
+      function offMin(d) {
         const t = new Date(d.toLocaleString("en-US", { timeZone: timezoneId }));
         return Math.round((t - new Date(d.toLocaleString("en-US", { timeZone: "UTC" }))) / 6e4);
-      };
+      }
       const off = offMin(now);
-      const fmt = (o) =>
-        `${o < 0 ? "-" : "+"}${String(Math.floor(Math.abs(o) / 60)).padStart(2, "0")}:${String(Math.abs(o) % 60).padStart(2, "0")}`;
+      function fmt(o) {
+        return `${o < 0 ? "-" : "+"}${String(Math.floor(Math.abs(o) / 60)).padStart(2, "0")}:${String(Math.abs(o) % 60).padStart(2, "0")}`;
+      }
       const jan = offMin(new Date(now.getFullYear(), 0, 1)),
         jul = offMin(new Date(now.getFullYear(), 6, 1));
       const local = new Date(now.getTime() + off * 6e4).toISOString().slice(0, 19);
@@ -71,7 +81,7 @@ class IPInfoFetcher {
       };
     }
   }
-  getDeviceDetails() {
+  getDevDetails() {
     const result = this.uaParser.getResult();
     return {
       browser: {
@@ -222,7 +232,7 @@ class IPInfoFetcher {
     const reverseDns = await reverseDnsPromise;
     const flagInfo = this.getFlagInfo(apiData.country_code);
     const tzInfo = this.getTimezoneData(apiData.timezone);
-    const deviceInfo = this.getDeviceDetails();
+    const deviceInfo = this.getDevDetails();
     return {
       author: "IPInfo",
       status: true,

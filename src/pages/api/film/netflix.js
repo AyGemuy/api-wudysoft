@@ -385,7 +385,7 @@ class NetflixApi {
         }
       }
       const videoSources = [];
-      $("video source").each((i, element) => {
+      $("video source").each(function (i, element) {
         const src = $(element).attr("src");
         const type = $(element).attr("type");
         if (src) {
@@ -412,7 +412,7 @@ class NetflixApi {
         $('meta[name="description"]').attr("content") || $('meta[property="og:description"]').attr("content");
       const image = $('meta[property="og:image"]').attr("content") || $('meta[name="twitter:image"]').attr("content");
       const metaTags = {};
-      $("meta").each((i, element) => {
+      $("meta").each(function (i, element) {
         const name = $(element).attr("name") || $(element).attr("property");
         const content = $(element).attr("content");
         if (name && content) {
@@ -422,7 +422,7 @@ class NetflixApi {
       const contentRating =
         $('meta[property="og:contentRating"]').attr("content") || $('meta[name="rating"]').attr("content");
       const scriptContents = [];
-      $("script").each((i, element) => {
+      $("script").each(function (i, element) {
         const scriptContent = $(element).html();
         if ((scriptContent && scriptContent.includes("video")) || scriptContent.includes("playback")) {
           scriptContents.push({
@@ -435,7 +435,9 @@ class NetflixApi {
       const videoRegex = /"playbackUrl":"(.*?)"/g;
       const matches = html.match(videoRegex);
       if (matches) {
-        videoPlayerData.playbackUrls = matches.map((match) => match.replace('"playbackUrl":"', "").replace('"', ""));
+        videoPlayerData.playbackUrls = matches.map(function (match) {
+          return match.replace('"playbackUrl":"', "").replace('"', "");
+        });
       }
       const trailerRegex = /"trailer":\s*(\{.*?\})/s;
       const trailerMatch = html.match(trailerRegex);

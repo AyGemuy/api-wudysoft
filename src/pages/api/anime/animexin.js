@@ -6,7 +6,7 @@ class AnimeXIn {
       const { data } = await axios.get("https://animexin.dev/");
       const $ = cheerio.load(data);
       const animeList = [];
-      $(".listupd .bsx").each((index, element) => {
+      $(".listupd .bsx").each(function (index, element) {
         const title = $(element).find('h2[itemprop="headline"]').text();
         const url = $(element).find('a[itemprop="url"]').attr("href");
         const image = $(element).find('img[itemprop="image"]').attr("src");
@@ -46,18 +46,22 @@ class AnimeXIn {
         episodes: $('.spe span:contains("Episodes:")').text().replace("Episodes: ", ""),
         fansub: $('.spe span:contains("Fansub:")').text().replace("Fansub: ", ""),
         genres: $(".genxed a")
-          .map((i, el) => $(el).text())
+          .map(function (i, el) {
+            return $(el).text();
+          })
           .get(),
         description: $(".desc.mindes").text().trim(),
         downloadLinks: [],
       };
-      $(".mctnx .soraddlx").each((index, element) => {
+      $(".mctnx .soraddlx").each(function (index, element) {
         const subtitleType = $(element).find(".sorattlx h3").text();
         const links = $(element)
           .find(".soraurlx a")
-          .map((i, el) => ({
-            url: $(el).attr("href"),
-          }))
+          .map(function (i, el) {
+            return {
+              url: $(el).attr("href"),
+            };
+          })
           .get();
         episodeData.downloadLinks.push({
           subtitleType: subtitleType,
@@ -76,7 +80,7 @@ class AnimeXIn {
       const { data } = await axios.get(`https://animexin.dev/?s=${encodeURIComponent(keyword)}`);
       const $ = cheerio.load(data);
       const animeList = [];
-      $(".listupd article.bs").each((index, element) => {
+      $(".listupd article.bs").each(function (index, element) {
         const title = $(element).find('h2[itemprop="headline"]').text();
         const url = $(element).find('a[itemprop="url"]').attr("href");
         const image = $(element).find('img[itemprop="image"]').attr("src");

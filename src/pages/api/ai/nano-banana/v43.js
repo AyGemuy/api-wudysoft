@@ -80,7 +80,9 @@ class NanoBanana {
           if (match) return match[1];
         }
       } catch (e) {}
-      await new Promise((r) => setTimeout(r, 3e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 3e3);
+      });
       attempts++;
     }
     throw new Error("OTP Timeout (Tidak ada pesan masuk).");
@@ -149,7 +151,9 @@ class NanoBanana {
         } else if (data?.status === "failed") {
           throw new Error("Status Task: Failed");
         }
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       } catch (e) {
         throw e;
       }
@@ -158,7 +162,9 @@ class NanoBanana {
   async generate({ prompt, imageUrl, ...rest }) {
     try {
       const cookies = await this.jar.getCookies("https://nanobanana.org");
-      const hasSession = cookies.some((c) => c.key.includes("session-token"));
+      const hasSession = cookies.some(function (c) {
+        return c.key.includes("session-token");
+      });
       if (!hasSession) {
         await this.login();
       }
@@ -198,7 +204,10 @@ class NanoBanana {
       this.log("Generation Completed!");
       return {
         status: true,
-        result: finalRes.result?.images?.map((img) => img.url) || [],
+        result:
+          finalRes.result?.images?.map(function (img) {
+            return img.url;
+          }) || [],
         info: {
           type: payload.type,
           credits_remaining: finalRes.remaining_credits,

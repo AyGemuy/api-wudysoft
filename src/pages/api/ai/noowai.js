@@ -16,14 +16,16 @@ class NoowaiChat {
     return JSON.parse(
       input
         .split("\n")
-        .map((line) => {
+        .map(function (line) {
           try {
             return JSON.parse(line.slice(5));
           } catch (e) {
             return null;
           }
         })
-        .find((v) => v?.type === "end")
+        .find(function (v) {
+          return v?.type === "end";
+        })
     ).data;
   }
   async startSession() {

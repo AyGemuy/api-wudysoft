@@ -1,7 +1,11 @@
 import axios from "axios";
-const log = (...a) => console.log(`[${new Date().toISOString()}]`, ...a);
+function log(...a) {
+  return console.log(`[${new Date().toISOString()}]`, ...a);
+}
 const SPOTIFY_RE = /^https?:\/\/open\.spotify\.com\/(track|album|playlist|artist)\/[A-Za-z0-9]+/i;
-const is2xx = (s) => typeof s === "number" && s >= 200 && s < 300;
+function is2xx(s) {
+  return typeof s === "number" && s >= 200 && s < 300;
+}
 class Spotmate {
   constructor() {
     this.token = "pGLXoCsVu0hcstAecIDwlrlbcrUzv0e1cWBJ0yuB";
@@ -17,7 +21,9 @@ class Spotmate {
         Authorization: `Bearer ${this.token}`,
         "Content-Type": "application/json",
       },
-      validateStatus: () => true,
+      validateStatus() {
+        return true;
+      },
     });
   }
   validate(input) {
@@ -133,7 +139,11 @@ class Spotmate {
           return downloadUrl;
         }
         if (status === "failed") throw new Error(`poll: task ${id} failed`);
-        await new Promise((r) => setTimeout(r, this.pollMs));
+        await new Promise(
+          function (r) {
+            return setTimeout(r, this.pollMs);
+          }.bind(this)
+        );
       }
       throw new Error(`poll: timeout after ${this.pollMax} tries`);
     } catch (e) {
@@ -151,7 +161,7 @@ class Spotmate {
         ...rest,
       });
       const m = meta
-        ? await this.meta(v.url).catch((e) => {
+        ? await this.meta(v.url).catch(function (e) {
             log("meta skipped:", e?.message ?? "?");
             return null;
           })

@@ -19,7 +19,7 @@ class VoiceAI {
       throw new Error(`"${name}" is required`);
     }
   }
-  _validateEmotion(emotion) {
+  _chkEmotion(emotion) {
     if (!this.emotion.includes(emotion)) {
       throw new Error(`Invalid emotion: "${emotion}". Must be one of: ${this.emotion.join(", ")}`);
     }
@@ -104,7 +104,7 @@ class VoiceAI {
     });
     try {
       this._required(prompt, "prompt");
-      this._validateEmotion(emotion);
+      this._chkEmotion(emotion);
       const r = await this._req("POST", "/Voice/createVoiceV2", {
         params: {
           prompt: prompt,
@@ -139,7 +139,7 @@ class VoiceAI {
     });
     try {
       this._required(prompt, "prompt");
-      this._validateEmotion(emotion);
+      this._chkEmotion(emotion);
       const r = await this._req("POST", "/Voice/createVoiceOnBoarding", {
         params: {
           prompt: prompt,

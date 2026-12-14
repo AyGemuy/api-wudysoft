@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 import * as cheerio from "cheerio";
 class ChatRequest {
   constructor() {

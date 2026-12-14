@@ -9,11 +9,15 @@ class TextStudio {
       const body = await (await fetch(url)).text();
       const $ = cheerio.load(body);
       return $(".search-list a.item")
-        .map((i, elem) => ({
-          title: $(elem).find(".title").text() || "No Title",
-          link: `${this.baseURL}${$(elem).attr("href")}` || "No Link",
-          img: $(elem).find("img").attr("src") || "No Image",
-        }))
+        .map(
+          function (i, elem) {
+            return {
+              title: $(elem).find(".title").text() || "No Title",
+              link: `${this.baseURL}${$(elem).attr("href")}` || "No Link",
+              img: $(elem).find("img").attr("src") || "No Image",
+            };
+          }.bind(this)
+        )
         .get();
     } catch (error) {
       console.error("Error:", error);

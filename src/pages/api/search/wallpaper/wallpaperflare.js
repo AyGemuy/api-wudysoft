@@ -42,7 +42,9 @@ class WallpaperFlare {
       const filename = pathname.split("/").pop();
       if (!filename) return null;
       const baseName = filename.replace("-preview.jpg", "").replace(".jpg", "");
-      const pathParts = pathname.split("/").filter((part) => part && !part.includes("."));
+      const pathParts = pathname.split("/").filter(function (part) {
+        return part && !part.includes(".");
+      });
       if (pathParts.length >= 3) {
         return pathParts.slice(-3).join("-");
       }
@@ -96,7 +98,7 @@ class WallpaperFlare {
       };
     }
   }
-  _generateDirectUrl(previewUrl, imageId) {
+  _genDirectUrl(previewUrl, imageId) {
     if (!previewUrl || !imageId) {
       return null;
     }
@@ -125,26 +127,28 @@ class WallpaperFlare {
       });
       const $ = cheerio.load(data);
       const items = [];
-      $('a[href*="/download"]').each((i, el) => {
-        const resolution = $(el).text()?.trim();
-        const href = $(el).attr("href");
-        let category = "Unknown";
-        const parent = $(el).parent();
-        const prevHeader = parent.prevAll("h2, h3").first();
-        if (prevHeader.length) category = prevHeader.text().trim();
-        else {
-          const listHeader = $(el).closest("ul").prev("h2, h3");
-          if (listHeader.length) category = listHeader.text().trim();
-        }
-        if (resolution && href) {
-          const fullUrl = href.startsWith("http") ? href : `${this.base}${href}`;
-          items.push({
-            resolution: resolution,
-            url: fullUrl,
-            category: category,
-          });
-        }
-      });
+      $('a[href*="/download"]').each(
+        function (i, el) {
+          const resolution = $(el).text()?.trim();
+          const href = $(el).attr("href");
+          let category = "Unknown";
+          const parent = $(el).parent();
+          const prevHeader = parent.prevAll("h2, h3").first();
+          if (prevHeader.length) category = prevHeader.text().trim();
+          else {
+            const listHeader = $(el).closest("ul").prev("h2, h3");
+            if (listHeader.length) category = listHeader.text().trim();
+          }
+          if (resolution && href) {
+            const fullUrl = href.startsWith("http") ? href : `${this.base}${href}`;
+            items.push({
+              resolution: resolution,
+              url: fullUrl,
+              category: category,
+            });
+          }
+        }.bind(this)
+      );
       return items;
     } catch (e) {
       console.error("⚠️ Failed to fetch resolution list");
@@ -171,7 +175,7 @@ class WallpaperFlare {
         }
         return null;
       }
-      const directUrl = this._generateDirectUrl(previewUrl, imageId);
+      const directUrl = this._genDirectUrl(previewUrl, imageId);
       if (!directUrl) {
         return null;
       }
@@ -206,21 +210,23 @@ class WallpaperFlare {
       });
       const $ = cheerio.load(data);
       const items = [];
-      $("#gallery > li").each((i, el) => {
-        if (i >= limit) return false;
-        const $el = $(el);
-        const link = $el.find('a[itemprop="url"]').attr("href");
-        const img = $el.find("img.lazy").attr("data-src") || $el.find("img").attr("src");
-        const title = $el.find("figcaption").text()?.trim();
-        const res = $el.find(".res").text()?.trim();
-        const fullUrl = link ? (link.startsWith("http") ? link : `${this.base}${link}`) : null;
-        items.push({
-          title: title,
-          res: res,
-          img: img,
-          url: fullUrl,
-        });
-      });
+      $("#gallery > li").each(
+        function (i, el) {
+          if (i >= limit) return false;
+          const $el = $(el);
+          const link = $el.find('a[itemprop="url"]').attr("href");
+          const img = $el.find("img.lazy").attr("data-src") || $el.find("img").attr("src");
+          const title = $el.find("figcaption").text()?.trim();
+          const res = $el.find(".res").text()?.trim();
+          const fullUrl = link ? (link.startsWith("http") ? link : `${this.base}${link}`) : null;
+          items.push({
+            title: title,
+            res: res,
+            img: img,
+            url: fullUrl,
+          });
+        }.bind(this)
+      );
       if (detail) {
         for (let item of items) {
           if (item.url) {
@@ -264,7 +270,7 @@ class WallpaperFlare {
           ?.replace(/File size:\s*/i, "")
           .trim() || null;
       const tags = [];
-      $("#tagul a, .tag_it a").each((i, el) => {
+      $("#tagul a, .tag_it a").each(function (i, el) {
         tags.push($(el).text()?.trim());
       });
       const resolutions = await this._getResolutionList(id);
@@ -274,7 +280,9 @@ class WallpaperFlare {
         res: res,
         size: size,
         tags: tags,
-        available_resolutions: resolutions.map((r) => r.resolution),
+        available_resolutions: resolutions.map(function (r) {
+          return r.resolution;
+        }),
         resolutions: resolutions,
         url: full,
       };
@@ -294,7 +302,9 @@ class WallpaperFlare {
         };
       }
       if (ratio) {
-        const target = resolutions.find((r) => r.resolution === ratio);
+        const target = resolutions.find(function (r) {
+          return r.resolution === ratio;
+        });
         if (target) {
           const directLink = await this._getDirectLink(target.url);
           return {
@@ -302,7 +312,9 @@ class WallpaperFlare {
             category: target.category,
             download_page: target.url,
             direct_link: directLink,
-            all_resolutions: resolutions.map((r) => r.resolution),
+            all_resolutions: resolutions.map(function (r) {
+              return r.resolution;
+            }),
           };
         } else {
           console.log(`⚠️ Ratio ${ratio} not found, returning all resolutions`);
@@ -336,11 +348,13 @@ class WallpaperFlare {
       const resolutions = await this._getResolutionList(id);
       return {
         total_resolutions: resolutions.length,
-        resolutions: resolutions.map((res) => ({
-          resolution: res.resolution,
-          category: res.category,
-          download_page: res.url,
-        })),
+        resolutions: resolutions.map(function (res) {
+          return {
+            resolution: res.resolution,
+            category: res.category,
+            download_page: res.url,
+          };
+        }),
       };
     } catch (e) {
       console.error("❌ GetAllResolutions error:", e.message);

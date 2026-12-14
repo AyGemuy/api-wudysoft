@@ -37,7 +37,9 @@ export default {
     try {
       const payload = duckDns.createPayload(inputData);
       const data = await duckDns.sendRequest(payload);
-      const delTag = (teks) => (teks.startsWith("<p>") && teks.endsWith("</p>") ? teks.slice(3, -4) : teks);
+      function delTag(teks) {
+        return teks.startsWith("<p>") && teks.endsWith("</p>") ? teks.slice(3, -4) : teks;
+      }
       return res.status(200).json({
         success: true,
         result: delTag(data?.message) || "",

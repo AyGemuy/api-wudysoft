@@ -21,7 +21,9 @@ async function getRoleplaiAnswer(query, bid = 208) {
     const html = await response.text();
     const $ = cheerio.load(html);
     const answer = $(".bubble")
-      .map((_, el) => $(el).text())
+      .map(function (_, el) {
+        return $(el).text();
+      })
       .get()[0];
     return answer || "No answer found";
   } catch (error) {

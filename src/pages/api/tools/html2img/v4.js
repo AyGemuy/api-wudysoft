@@ -54,10 +54,12 @@ class HtmlToImg {
             Name: "DstFileFormat",
             Value: "jpg",
           },
-          ...Object.entries(params).map(([key, value]) => ({
-            Name: key,
-            Value: value,
-          })),
+          ...Object.entries(params).map(function ([key, value]) {
+            return {
+              Name: key,
+              Value: value,
+            };
+          }),
         ],
       };
       const response = await this.client.post(this.url, data, {

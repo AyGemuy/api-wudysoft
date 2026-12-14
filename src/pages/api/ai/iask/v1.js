@@ -1,6 +1,6 @@
-import { runPlaywrightCode } from "@/utils/http";
+import { runPw } from "@/utils/helper/browser";
 
-const iask = async (query) => {
+async function iask(query) {
   const code = `const { chromium } = require('playwright');
 
 async function iask(query) {
@@ -77,9 +77,9 @@ async function iask(query) {
 }
 
 iask(\`${query}\`).then(a => console.log(a));`;
-  const { output } = await runPlaywrightCode(code.trim());
+  const { output } = await runPw(code.trim());
   return JSON.parse(output);
-};
+}
 export default {
   name: "iask-v1",
   aliases: [],

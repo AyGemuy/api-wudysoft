@@ -18,11 +18,11 @@ class ItchIoScraper {
     const links = [];
     const authors = [];
     const titles = [];
-    $("div.game_title > a").each((_, element) => {
+    $("div.game_title > a").each(function (_, element) {
       links.push($(element).attr("href"));
       titles.push($(element).text().trim());
     });
-    $("div.game_author > a").each((_, element) => {
+    $("div.game_author > a").each(function (_, element) {
       authors.push($(element).attr("href"));
     });
     const genres = $("div.game_genre");

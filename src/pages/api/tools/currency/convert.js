@@ -170,17 +170,24 @@ class XeConverter {
         timestamp: data.timestamp,
         batch_count: data.batchList?.length || 0,
         batches:
-          data.batchList?.map((batch) => ({
-            start_time: batch.startTime,
-            start_date: new Date(batch.startTime).toISOString(),
-            interval: batch.interval,
-            interval_label: this.getIntervalLabel(batch.interval),
-            rates_count: batch.rates?.length || 0,
-            rates_min: Math.min(...(batch.rates || [0])),
-            rates_max: Math.max(...(batch.rates || [0])),
-            rates_avg: (batch.rates || []).reduce((a, b) => a + b, 0) / (batch.rates?.length || 1),
-            rates: batch.rates,
-          })) || [],
+          data.batchList?.map(
+            function (batch) {
+              return {
+                start_time: batch.startTime,
+                start_date: new Date(batch.startTime).toISOString(),
+                interval: batch.interval,
+                interval_label: this.getIntvLabel(batch.interval),
+                rates_count: batch.rates?.length || 0,
+                rates_min: Math.min(...(batch.rates || [0])),
+                rates_max: Math.max(...(batch.rates || [0])),
+                rates_avg:
+                  (batch.rates || []).reduce(function (a, b) {
+                    return a + b;
+                  }, 0) / (batch.rates?.length || 1),
+                rates: batch.rates,
+              };
+            }.bind(this)
+          ) || [],
       };
       this.cache.charts[key] = result;
       return result;
@@ -213,18 +220,20 @@ class XeConverter {
       const result = {
         success: true,
         count: data.length,
-        comparisons: data.map((item) => ({
-          bank: item.bank,
-          send_currency: item.sendCurrency,
-          receive_currency: item.receiveCurrency,
-          send_amount: item.sendAmount,
-          receive_amount: item.receiveAmount,
-          fee: item.fee,
-          exchange_rate: item.exchangeRate,
-          date: item.date,
-          total_cost: item.sendAmount + item.fee,
-          effective_rate: item.receiveAmount / (item.sendAmount + item.fee),
-        })),
+        comparisons: data.map(function (item) {
+          return {
+            bank: item.bank,
+            send_currency: item.sendCurrency,
+            receive_currency: item.receiveCurrency,
+            send_amount: item.sendAmount,
+            receive_amount: item.receiveAmount,
+            fee: item.fee,
+            exchange_rate: item.exchangeRate,
+            date: item.date,
+            total_cost: item.sendAmount + item.fee,
+            effective_rate: item.receiveAmount / (item.sendAmount + item.fee),
+          };
+        }),
       };
       this.cache.comparisons[key] = result;
       return result;
@@ -235,7 +244,7 @@ class XeConverter {
       };
     }
   }
-  getIntervalLabel(ms) {
+  getIntvLabel(ms) {
     const intervals = {
       6e4: "1 minute",
       6e5: "10 minutes",

@@ -25,10 +25,12 @@ export default {
         });
       }
       if (all === "true") {
-        const result = data.results.map((gif) => ({
-          title: gif.content_description || "Tidak ada judul",
-          url: gif.media_formats.mp4?.url || gif.media_formats.gif?.url || "",
-        }));
+        const result = data.results.map(function (gif) {
+          return {
+            title: gif.content_description || "Tidak ada judul",
+            url: gif.media_formats.mp4?.url || gif.media_formats.gif?.url || "",
+          };
+        });
         return res.status(200).json({
           gifs: result,
         });

@@ -94,19 +94,21 @@ class TempMailFish {
       });
       const list = Array.isArray(data) ? data : [];
       this.log(`Inbox count: ${list.length}`);
-      const parsed_list = list.map((item) => {
-        const raw_html = item?.htmlBody || item?.textBody || "";
-        return {
-          to: item?.to,
-          from: item?.from,
-          subject: item?.subject,
-          html_body: raw_html,
-          text_body: this.parse_html(raw_html),
-          attachments: item?.attachments || [],
-          timestamp: item?.timestamp,
-          date_formatted: item?.timestamp ? new Date(item.timestamp).toLocaleString("id-ID") : null,
-        };
-      });
+      const parsed_list = list.map(
+        function (item) {
+          const raw_html = item?.htmlBody || item?.textBody || "";
+          return {
+            to: item?.to,
+            from: item?.from,
+            subject: item?.subject,
+            html_body: raw_html,
+            text_body: this.parse_html(raw_html),
+            attachments: item?.attachments || [],
+            timestamp: item?.timestamp,
+            date_formatted: item?.timestamp ? new Date(item.timestamp).toLocaleString("id-ID") : null,
+          };
+        }.bind(this)
+      );
       return {
         result: parsed_list,
       };

@@ -31,10 +31,12 @@ class Downloader {
       const duration = $(".info .duration").text().replace("Duration:", "").trim() || "Unknown Duration";
       const thumbnail = $(".info img").attr("src") || "";
       const downloads = $(".downloadsTable tbody tr")
-        .map((i, el) => {
+        .map(function (i, el) {
           const [quality, format, size] = $(el)
             .find("td")
-            .map((_, td) => $(td).text().trim())
+            .map(function (_, td) {
+              return $(td).text().trim();
+            })
             .get();
           const link = $(el).find("td a.downloadBtn").attr("href") || "";
           return quality && format && link

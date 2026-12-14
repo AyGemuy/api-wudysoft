@@ -90,38 +90,40 @@ class NotLain {
         },
       });
       console.log("[LOG] Berhasil bergabung dengan antrian.");
-      return new Promise((resolve, reject) => {
-        console.log("[LOG] Mendengarkan hasil dari stream data...");
-        const dataUrl = `${this.config.notlain.baseUrl}/gradio_api/queue/data?session_hash=${session_hash}`;
-        const es = new EventSource(dataUrl);
-        es.onmessage = (event) => {
-          try {
-            const data = JSON.parse(event.data);
-            switch (data.msg) {
-              case "process_starts":
-                console.log("[LOG] Pemrosesan gambar dimulai...");
-                break;
-              case "process_completed":
-                console.log("[LOG] Pemrosesan selesai!");
-                es.close();
-                const resultData = data.output.data[0];
-                console.log(`[LOG] Data hasil diterima.`);
-                console.log("---------------------------------");
-                resolve(resultData);
-                break;
-              case "close_stream":
-                es.close();
-                reject(new Error("Stream ditutup sebelum proses selesai."));
-                break;
-            }
-          } catch (e) {}
-        };
-        es.onerror = (error) => {
-          console.error("[ERROR] Terjadi kesalahan pada EventSource:", error);
-          es.close();
-          reject(new Error("Gagal menerima data dari server."));
-        };
-      });
+      return new Promise(
+        function (resolve, reject) {
+          console.log("[LOG] Mendengarkan hasil dari stream data...");
+          const dataUrl = `${this.config.notlain.baseUrl}/gradio_api/queue/data?session_hash=${session_hash}`;
+          const es = new EventSource(dataUrl);
+          es.onmessage = function (event) {
+            try {
+              const data = JSON.parse(event.data);
+              switch (data.msg) {
+                case "process_starts":
+                  console.log("[LOG] Pemrosesan gambar dimulai...");
+                  break;
+                case "process_completed":
+                  console.log("[LOG] Pemrosesan selesai!");
+                  es.close();
+                  const resultData = data.output.data[0];
+                  console.log(`[LOG] Data hasil diterima.`);
+                  console.log("---------------------------------");
+                  resolve(resultData);
+                  break;
+                case "close_stream":
+                  es.close();
+                  reject(new Error("Stream ditutup sebelum proses selesai."));
+                  break;
+              }
+            } catch (e) {}
+          };
+          es.onerror = function (error) {
+            console.error("[ERROR] Terjadi kesalahan pada EventSource:", error);
+            es.close();
+            reject(new Error("Gagal menerima data dari server."));
+          };
+        }.bind(this)
+      );
     } catch (error) {
       console.error("\n[FATAL ERROR] Terjadi kesalahan fatal selama proses.");
       console.error(`[ERROR] Pesan: ${error.message}`);

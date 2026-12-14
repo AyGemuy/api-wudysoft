@@ -27,7 +27,9 @@ export default {
             gameId: id,
             board: Array(3)
               .fill()
-              .map(() => Array(3).fill(null)),
+              .map(function () {
+                return Array(3).fill(null);
+              }),
             currentPlayer: "X",
             winner: null,
           });
@@ -100,7 +102,9 @@ export default {
             });
           game.board = Array(3)
             .fill()
-            .map(() => Array(3).fill(null));
+            .map(function () {
+              return Array(3).fill(null);
+            });
           game.currentPlayer = "X";
           game.winner = null;
           await ticTacToe.save(game);
@@ -134,6 +138,11 @@ function checkWinner(board) {
   }
   if (board[0][0] && board[0][0] === board[1][1] && board[1][1] === board[2][2]) return board[0][0];
   if (board[0][2] && board[0][2] === board[1][1] && board[1][1] === board[2][0]) return board[0][2];
-  if (board.flat().every((cell) => cell)) return "draw";
+  if (
+    board.flat().every(function (cell) {
+      return cell;
+    })
+  )
+    return "draw";
   return null;
 }

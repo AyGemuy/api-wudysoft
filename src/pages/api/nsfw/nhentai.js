@@ -5,7 +5,9 @@ console.log("CORS proxy", proxy);
 class NHentai {
   constructor() {
     this.baseUrl = "https://nhentai.net";
-    this.proxy = (url) => `${proxy}${this.baseUrl}${url}`;
+    this.proxy = function (url) {
+      return `${proxy}${this.baseUrl}${url}`;
+    }.bind(this);
     this.client = axios.create({
       timeout: 6e4,
       headers: {

@@ -48,8 +48,8 @@ class AmpangPedia {
   }
   async prepaid() {
     return {
-      order: async (service, id, server) =>
-        service && id
+      order: async function (service, id, server) {
+        return service && id
           ? this.post(this.api.prepaid, {
               type: "order",
               service: service,
@@ -58,25 +58,28 @@ class AmpangPedia {
           : {
               status: false,
               message: `Missing ${service ? "data_no" : "service code"}`,
-            },
-      status: async (trxid, limit) =>
-        this.post(this.api.prepaid, {
+            };
+      }.bind(this),
+      status: async function (trxid, limit) {
+        return this.post(this.api.prepaid, {
           type: "status",
           trxid: trxid || "",
           limit: typeof limit === "number" ? limit : "",
-        }),
-      services: async (filter_type, filter_value) =>
-        this.post(this.api.prepaid, {
+        });
+      }.bind(this),
+      services: async function (filter_type, filter_value) {
+        return this.post(this.api.prepaid, {
           type: "services",
           filter_type: filter_type || "",
           filter_value: filter_value || "",
-        }),
+        });
+      }.bind(this),
     };
   }
   async media() {
     return {
-      order: async (service, id, server) =>
-        service && id
+      order: async function (service, id, server) {
+        return service && id
           ? this.post(this.api.social_media, {
               type: "order",
               service: service,
@@ -85,19 +88,22 @@ class AmpangPedia {
           : {
               status: false,
               message: `Missing ${service ? "data_no" : "service code"}`,
-            },
-      status: async (trxid, limit) =>
-        this.post(this.api.social_media, {
+            };
+      }.bind(this),
+      status: async function (trxid, limit) {
+        return this.post(this.api.social_media, {
           type: "status",
           trxid: trxid || "",
           limit: limit || "",
-        }),
-      services: async (filter_type, filter_value) =>
-        this.post(this.api.social_media, {
+        });
+      }.bind(this),
+      services: async function (filter_type, filter_value) {
+        return this.post(this.api.social_media, {
           type: "services",
           filter_type: filter_type || "",
           filter_value: filter_value || "",
-        }),
+        });
+      }.bind(this),
     };
   }
 }

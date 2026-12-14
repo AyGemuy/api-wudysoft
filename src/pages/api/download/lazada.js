@@ -17,11 +17,13 @@ class LazadaScraper {
       });
       const data = response?.data || {};
       const { images: rawImages, ...info } = data;
-      const result = (rawImages || []).map((img) => ({
-        ...img,
-        src: img.src?.startsWith("http") ? img.src : `https:${img.src}`,
-        poster: img.poster?.startsWith("http") ? img.poster : `https:${img.poster}`,
-      }));
+      const result = (rawImages || []).map(function (img) {
+        return {
+          ...img,
+          src: img.src?.startsWith("http") ? img.src : `https:${img.src}`,
+          poster: img.poster?.startsWith("http") ? img.poster : `https:${img.poster}`,
+        };
+      });
       console.log(`[Sukses] Berhasil mendapatkan ${result.length} gambar.`);
       return {
         result: result,

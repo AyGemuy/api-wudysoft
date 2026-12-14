@@ -19,23 +19,25 @@ class Genora {
           "Content-Type": "application/json",
         },
       });
-      this.axios.interceptors.request.use((config) => {
-        try {
-          const auth = this._sign();
-          if (auth && typeof auth === "object" && auth.status === false) {
-            return Promise.reject(new Error(auth.result));
+      this.axios.interceptors.request.use(
+        function (config) {
+          try {
+            const auth = this._sign();
+            if (auth && typeof auth === "object" && auth.status === false) {
+              return Promise.reject(new Error(auth.result));
+            }
+            config.headers["Authorization"] = auth;
+            config.headers["X-Device-ID"] = this._id();
+            config.headers["X-Premium-Status"] = "false";
+            config.headers["X-Daily-Text-Limit"] = this.cfg.limT;
+            config.headers["X-Daily-Image-Limit"] = this.cfg.limI;
+            return config;
+          } catch (err) {
+            console.error("[Interceptor Error]", err.message);
+            return Promise.reject(err);
           }
-          config.headers["Authorization"] = auth;
-          config.headers["X-Device-ID"] = this._id();
-          config.headers["X-Premium-Status"] = "false";
-          config.headers["X-Daily-Text-Limit"] = this.cfg.limT;
-          config.headers["X-Daily-Image-Limit"] = this.cfg.limI;
-          return config;
-        } catch (err) {
-          console.error("[Interceptor Error]", err.message);
-          return Promise.reject(err);
-        }
-      });
+        }.bind(this)
+      );
       console.log("[Genora] Axios instance initialized.");
     } catch (err) {
       console.error("[Constructor Error]", err.message);
@@ -92,11 +94,11 @@ class Genora {
     }
   }
   _parse(stream) {
-    return new Promise((resolve) => {
+    return new Promise(function (resolve) {
       try {
         let buffer = "";
         const jsonChunks = [];
-        stream.on("data", (chunk) => {
+        stream.on("data", function (chunk) {
           try {
             buffer += chunk.toString();
             const lines = buffer.split("\n");
@@ -115,7 +117,7 @@ class Genora {
             console.error("[Stream Chunk Process Error]", err.message);
           }
         });
-        stream.on("end", () => {
+        stream.on("end", function () {
           try {
             if (buffer.trim().startsWith("data:")) {
               const jsonStr = buffer.trim().slice(5).trim();
@@ -134,13 +136,17 @@ class Genora {
             const finalResponse = JSON.parse(JSON.stringify(jsonChunks[0]));
             if (finalResponse?.candidates?.[0]?.content?.parts?.[0]) {
               const fullText = jsonChunks
-                .map((c) => c?.candidates?.[0]?.content?.parts?.[0]?.text)
+                .map(function (c) {
+                  return c?.candidates?.[0]?.content?.parts?.[0]?.text;
+                })
                 .filter(Boolean)
                 .join("");
               finalResponse.candidates[0].content.parts[0].text = fullText;
             } else if (finalResponse?.choices?.[0]?.delta) {
               const fullContent = jsonChunks
-                .map((c) => c?.choices?.[0]?.delta?.content)
+                .map(function (c) {
+                  return c?.choices?.[0]?.delta?.content;
+                })
                 .filter(Boolean)
                 .join("");
               finalResponse.choices[0].message = {
@@ -150,7 +156,9 @@ class Genora {
               delete finalResponse.choices[0].delta;
             } else if (finalResponse?.text !== undefined) {
               finalResponse.text = jsonChunks
-                .map((c) => c.text)
+                .map(function (c) {
+                  return c.text;
+                })
                 .filter(Boolean)
                 .join("");
             }
@@ -173,7 +181,7 @@ class Genora {
             });
           }
         });
-        stream.on("error", (err) => {
+        stream.on("error", function (err) {
           return resolve({
             status: false,
             result: `Stream event error: ${err.message}`,

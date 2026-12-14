@@ -26,7 +26,7 @@ class ApiClient {
     };
     this.stylesCache = null;
   }
-  generateDeviceId() {
+  genDevId() {
     return `device_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
   }
   async getStyles({ lang = "", appname = "ai.headshot.generator.photo" } = {}) {
@@ -49,17 +49,21 @@ class ApiClient {
       });
       let styles = response?.data;
       if (styles?.styles && Array.isArray(styles.styles)) {
-        styles = styles.styles.map((style) => ({
-          name: style.name,
-          value: style.name,
-          short_info: style.short_info,
-          img: style.img,
-        }));
+        styles = styles.styles.map(function (style) {
+          return {
+            name: style.name,
+            value: style.name,
+            short_info: style.short_info,
+            img: style.img,
+          };
+        });
       } else if (Array.isArray(styles)) {
-        styles = styles.map((style) => ({
-          ...style,
-          value: style.value || style.name,
-        }));
+        styles = styles.map(function (style) {
+          return {
+            ...style,
+            value: style.value || style.name,
+          };
+        });
       } else {
         throw new Error("Invalid response format from styles API");
       }
@@ -258,13 +262,13 @@ class ApiClient {
       const form = new FormData();
       form.append("prompt", prompt);
       if (image) {
-        const buffer = await this.prepareImageBuffer(image);
+        const buffer = await this.prepareImgBuf(image);
         form.append("input_image", buffer, {
           filename: "input_image.jpg",
         });
       }
       form.append("appName", appname);
-      form.append("deviceId", deviceId || this.generateDeviceId());
+      form.append("deviceId", deviceId || this.genDevId());
       form.append("deeplink", deeplink);
       console.log("Raphael API: Uploading...");
       const res = await axios.post(this.cfg.endpoints.raphael, form, {
@@ -298,9 +302,9 @@ class ApiClient {
       const form = new FormData();
       let imageBuffer;
       if (Array.isArray(image) && image.length > 0) {
-        imageBuffer = await this.prepareImageBuffer(image[0]);
+        imageBuffer = await this.prepareImgBuf(image[0]);
       } else {
-        imageBuffer = await this.prepareImageBuffer(image);
+        imageBuffer = await this.prepareImgBuf(image);
       }
       form.append("main_face_image", imageBuffer, {
         filename: "source.jpg",
@@ -311,7 +315,7 @@ class ApiClient {
       form.append("language", language);
       form.append("generate_video", generateVideo ? "true" : "false");
       if (appname) form.append("appName", appname);
-      if (deviceId) form.append("deviceId", deviceId || this.generateDeviceId());
+      if (deviceId) form.append("deviceId", deviceId || this.genDevId());
       if (fcmid) form.append("fcmid", fcmid);
       if (deeplink) form.append("deeplink", deeplink);
       console.log("Age Portrait API: Sending request...");
@@ -342,12 +346,12 @@ class ApiClient {
         throw new Error("At least image1 is required for baby face API");
       }
       const form = new FormData();
-      const buffer1 = await this.prepareImageBuffer(image1);
+      const buffer1 = await this.prepareImgBuf(image1);
       form.append("main_face_image", buffer1, {
         filename: "parent1.jpg",
       });
       if (image2) {
-        const buffer2 = await this.prepareImageBuffer(image2);
+        const buffer2 = await this.prepareImgBuf(image2);
         form.append("auxiliary_face_image", buffer2, {
           filename: "parent2.jpg",
         });
@@ -361,7 +365,7 @@ class ApiClient {
       form.append("generate_video", generateVideo ? "true" : "false");
       form.append("deeplink", deeplink);
       if (appname) form.append("appName", appname);
-      if (deviceId) form.append("deviceId", deviceId || this.generateDeviceId());
+      if (deviceId) form.append("deviceId", deviceId || this.genDevId());
       if (fcmid) form.append("fcmid", fcmid);
       console.log("Baby Face API: Generating baby...");
       const res = await axios.post(this.cfg.endpoints.babyFace, form);
@@ -389,19 +393,19 @@ class ApiClient {
       }
       const form = new FormData();
       form.append("feature_type", "mu-transfer");
-      const refBuffer = await this.prepareImageBuffer(image);
+      const refBuffer = await this.prepareImgBuf(image);
       form.append("reference_image", refBuffer, {
         filename: "reference.jpg",
       });
       if (image1) {
-        const sourceBuffer = await this.prepareImageBuffer(image1);
+        const sourceBuffer = await this.prepareImgBuf(image1);
         form.append("source_image", sourceBuffer, {
           filename: "source.jpg",
         });
       }
       form.append("language", language);
       if (appname) form.append("appName", appname);
-      if (deviceId) form.append("deviceId", deviceId || this.generateDeviceId());
+      if (deviceId) form.append("deviceId", deviceId || this.genDevId());
       if (fcmid) form.append("fcmid", fcmid);
       if (deeplink) form.append("deeplink", deeplink);
       console.log("Hair Style API: Applying style...");
@@ -440,17 +444,17 @@ class ApiClient {
       if (gender) form.append("gender", gender);
       form.append("generate_video", generateVideo ? "true" : "false");
       form.append("optimise", optimise ? "true" : "false");
-      const buffer1 = await this.prepareImageBuffer(image1);
+      const buffer1 = await this.prepareImgBuf(image1);
       form.append("left_image", buffer1, {
         filename: "left_image.jpg",
       });
-      const buffer2 = await this.prepareImageBuffer(image2);
+      const buffer2 = await this.prepareImgBuf(image2);
       form.append("right_image", buffer2, {
         filename: "right_image.jpg",
       });
       if (language) form.append("language", language);
       if (appname) form.append("appName", appname);
-      if (deviceId) form.append("deviceId", deviceId || this.generateDeviceId());
+      if (deviceId) form.append("deviceId", deviceId || this.genDevId());
       if (fcmid) form.append("fcmid", fcmid);
       if (deeplink) form.append("deeplink", deeplink);
       if (imageurl) form.append("imageurl", imageurl);
@@ -477,7 +481,7 @@ class ApiClient {
       const images = [image, image1, image2, image3].filter(Boolean);
       for (let i = 0; i < images.length; i++) {
         const field = i === 0 ? "main_face_image" : `auxiliary_face_image${i}`;
-        const buffer = await this.prepareImageBuffer(images[i]);
+        const buffer = await this.prepareImgBuf(images[i]);
         form.append(field, buffer, {
           filename: `${field}.jpg`,
         });
@@ -564,7 +568,7 @@ class ApiClient {
       throw err;
     }
   }
-  async prepareImageBuffer(imageInput) {
+  async prepareImgBuf(imageInput) {
     try {
       if (Buffer.isBuffer(imageInput)) {
         return imageInput;
@@ -573,10 +577,10 @@ class ApiClient {
         return imageInput.buffer;
       }
       if (typeof imageInput === "object" && imageInput?.preview?.startsWith("data:")) {
-        return this.dataURLtoBuffer(imageInput.preview);
+        return this.dataUrLtoBuf(imageInput.preview);
       }
       if (typeof imageInput === "string" && imageInput.startsWith("data:")) {
-        return this.dataURLtoBuffer(imageInput);
+        return this.dataUrLtoBuf(imageInput);
       }
       if (typeof imageInput === "string" && !imageInput.startsWith("http")) {
         const base64Data = imageInput.includes(",") ? imageInput.split(",")[1] : imageInput;
@@ -594,7 +598,7 @@ class ApiClient {
       throw new Error(`Failed to prepare image: ${err.message}`);
     }
   }
-  dataURLtoBuffer(dataurl) {
+  dataUrLtoBuf(dataurl) {
     try {
       const base64Data = dataurl.split(",")[1];
       return Buffer.from(base64Data, "base64");

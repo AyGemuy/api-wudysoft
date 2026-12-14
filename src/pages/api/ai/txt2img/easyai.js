@@ -75,7 +75,9 @@ class AieasypicApi {
         console.log(
           `Status: ${status}. Prediction Images: ${jobStatus.prediction_images ? jobStatus.prediction_images.length : 0}. Mencoba lagi...`
         );
-        await new Promise((resolve) => setTimeout(resolve, 3e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 3e3);
+        });
       }
     } catch (error) {
       throw error;

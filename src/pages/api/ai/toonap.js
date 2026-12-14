@@ -188,7 +188,9 @@ class ToonApp {
     }
   }
   slp(ms) {
-    return new Promise((r) => setTimeout(r, ms || 3e3));
+    return new Promise(function (r) {
+      return setTimeout(r, ms || 3e3);
+    });
   }
   async toBuf(img) {
     try {
@@ -239,9 +241,9 @@ class ToonApp {
       const target = String(st || this.defStyle)
         .toLowerCase()
         .trim();
-      const found = (this.styleList || []).find(
-        (x) => x.id.toLowerCase() === target || x.name.toLowerCase() === target
-      );
+      const found = (this.styleList || []).find(function (x) {
+        return x.id.toLowerCase() === target || x.name.toLowerCase() === target;
+      });
       if (!found) {
         return {
           status: false,
@@ -339,9 +341,11 @@ class ToonApp {
             headers: this.hdrs,
           }
         )
-        .catch((err) => ({
-          error: err,
-        }));
+        .catch(function (err) {
+          return {
+            error: err,
+          };
+        });
       if (signRes?.error) {
         return {
           status: false,
@@ -362,9 +366,11 @@ class ToonApp {
             "Content-Type": "image/jpeg",
           },
         })
-        .catch((err) => ({
-          error: err,
-        }));
+        .catch(function (err) {
+          return {
+            error: err,
+          };
+        });
       if (uploadRes?.error) {
         return {
           status: false,
@@ -397,9 +403,11 @@ class ToonApp {
             headers: this.hdrs,
           }
         )
-        .catch((err) => ({
-          error: err,
-        }));
+        .catch(function (err) {
+          return {
+            error: err,
+          };
+        });
       if (applyRes?.error) {
         return {
           status: false,

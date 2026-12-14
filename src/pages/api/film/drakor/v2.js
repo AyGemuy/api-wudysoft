@@ -45,7 +45,9 @@ class DrakorKita {
         originalTitle: $("span.alter").text() || null,
         genres:
           $(".gnr p a")
-            .map((i, el) => $(el).text().trim())
+            .map(function (i, el) {
+              return $(el).text().trim();
+            })
             .get() || [],
         score: $(".rating strong").text().replace("Score : ", "") || null,
         ratings: $(".rating p small").text() || null,
@@ -61,14 +63,18 @@ class DrakorKita {
         postedOn: $('li:contains("Posted on")').text().replace("Posted on:", "").trim() || null,
         stars:
           $('li:contains("Stars") a')
-            .map((i, el) => $(el).text().trim())
+            .map(function (i, el) {
+              return $(el).text().trim();
+            })
             .get() || [],
       };
       return {
         title: $('h1[itemprop="headline"]').text().trim() ?? "No Title",
         genres:
           $(".gnr p a")
-            .map((_, el) => $(el).text().trim())
+            .map(function (_, el) {
+              return $(el).text().trim();
+            })
             .get() ?? [],
         rating: $(".rating strong").text().trim().replace("Score : ", "") ?? "N/A",
         views: $('.anf li:contains("Views") span').text().trim().replace("Views: ", "") ?? "0",
@@ -76,12 +82,14 @@ class DrakorKita {
         director: $('.anf li:contains("Director") a').text().trim() ?? "N/A",
         stars:
           $(".anf li.mv-description a")
-            .map((_, el) => $(el).text().trim())
+            .map(function (_, el) {
+              return $(el).text().trim();
+            })
             .get() ?? [],
         synopsis: $(".sinopsis p").text().trim() ?? "No Synopsis",
         links:
           $(".pagination a")
-            .map((_, el) => {
+            .map(function (_, el) {
               const match = $(el)
                 .attr("onclick")
                 ?.match(/loadEpisode\('([^']+)','([^']+)'\)/);
@@ -109,19 +117,21 @@ class DrakorKita {
       const $ = cheerio.load(data);
       return (
         $(".col-lg-3.col-md-3.col-sm-6.mb-3")
-          .map((_, element) => {
-            const container = $(element);
-            const link = container.find("a.poster").attr("href") ?? "";
-            return {
-              title: container.find("a.poster").attr("title") ?? "No Title",
-              link: `${this.baseUrl}${link.replace(/^\//, "")}` ?? "",
-              image: container.find("img.poster").attr("src") ?? "",
-              duration: container.find(".type").text().trim() ?? "N/A",
-              resolution: this.cleanResolution(container.find(".titit span").text().trim()) ?? "Unknown",
-              episodes: container.find(".rate").text().trim() ?? "0",
-              rating: container.find(".rat").text().trim() ?? "N/A",
-            };
-          })
+          .map(
+            function (_, element) {
+              const container = $(element);
+              const link = container.find("a.poster").attr("href") ?? "";
+              return {
+                title: container.find("a.poster").attr("title") ?? "No Title",
+                link: `${this.baseUrl}${link.replace(/^\//, "")}` ?? "",
+                image: container.find("img.poster").attr("src") ?? "",
+                duration: container.find(".type").text().trim() ?? "N/A",
+                resolution: this.cleanResolution(container.find(".titit span").text().trim()) ?? "Unknown",
+                episodes: container.find(".rate").text().trim() ?? "0",
+                rating: container.find(".rat").text().trim() ?? "N/A",
+              };
+            }.bind(this)
+          )
           .get() ?? []
       );
     } catch (error) {
@@ -136,18 +146,20 @@ class DrakorKita {
       const $ = cheerio.load(data);
       return (
         $(".row.item-list .col-6")
-          .map((_, el) => {
-            const link = $(el).find("a.poster").attr("href") ?? "";
-            return {
-              title: $(el).find("a.poster").attr("title") ?? "No Title",
-              link: link ? `${this.baseUrl}${link.replace(/^\//, "")}` : "",
-              image: $(el).find("img.poster").attr("src") ?? "",
-              duration: $(el).find(".type").text().trim() ?? "N/A",
-              resolution: this.cleanResolution($(el).find(".titit span").text().trim()) ?? "Unknown",
-              year: $(el).find(".titit span:last-child").text().trim() ?? "N/A",
-              rating: $(el).find(".rat").text().trim() ?? "N/A",
-            };
-          })
+          .map(
+            function (_, el) {
+              const link = $(el).find("a.poster").attr("href") ?? "";
+              return {
+                title: $(el).find("a.poster").attr("title") ?? "No Title",
+                link: link ? `${this.baseUrl}${link.replace(/^\//, "")}` : "",
+                image: $(el).find("img.poster").attr("src") ?? "",
+                duration: $(el).find(".type").text().trim() ?? "N/A",
+                resolution: this.cleanResolution($(el).find(".titit span").text().trim()) ?? "Unknown",
+                year: $(el).find(".titit span:last-child").text().trim() ?? "N/A",
+                rating: $(el).find(".rat").text().trim() ?? "N/A",
+              };
+            }.bind(this)
+          )
           .get() ?? []
       );
     } catch (error) {

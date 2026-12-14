@@ -126,7 +126,9 @@ class GainAIClient {
       {
         length: len,
       },
-      () => chars[Math.floor(Math.random() * chars.length)]
+      function () {
+        return chars[Math.floor(Math.random() * chars.length)];
+      }
     ).join("");
   }
   async init() {
@@ -151,7 +153,9 @@ class GainAIClient {
         ip: this.my_ip,
         client_token: this.client_token,
         ...fields,
-      }).forEach(([k, v]) => form.append(k, v));
+      }).forEach(function ([k, v]) {
+        return form.append(k, v);
+      });
       const res = await this.client.post(`${this.baseUrl}/api/?action=${action}`, form, {
         headers: form.getHeaders(),
       });
@@ -172,7 +176,9 @@ class GainAIClient {
         });
         if (res.status) return res;
         console.log("[Retry] Not ready, waiting 1 second...");
-        await new Promise((r) => setTimeout(r, 1e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 1e3);
+        });
         tries++;
         if (tries > 300) throw new Error("Timeout: Answer not available after 5 minutes");
       } catch (err) {

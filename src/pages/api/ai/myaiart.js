@@ -59,7 +59,9 @@ class MyAIArt {
     try {
       console.log("[Process] Getting OTP...");
       for (let i = 0; i < 60; i++) {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         const { data } = await this.mail.get(`?action=message&email=${email}`);
         const msg = data?.data?.[0]?.text_content || "";
         const code = msg.match(/(\d{6})/)?.[1];
@@ -251,7 +253,9 @@ class MyAIArt {
     try {
       console.log("[Process] Polling...");
       for (let i = 0; i < 60; i++) {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         const { data } = await this.api.get(`/task/getTaskStatus?taskNo=${taskNo}`);
         if (data?.code !== 0) continue;
         const status = data?.data?.taskStatus;
@@ -276,7 +280,9 @@ class MyAIArt {
       console.log("[Process] Get result...");
       const { data } = await this.api.get("/task/getTopTasks?taskType=OpenImageGenerate");
       if (data?.code !== 0) throw new Error(data?.msg || "Get failed");
-      const task = data?.data?.find((t) => t?.taskNo === taskNo);
+      const task = data?.data?.find(function (t) {
+        return t?.taskNo === taskNo;
+      });
       if (!task) throw new Error("Task not found");
       const imgs = task?.result?.images || [];
       console.log("[Success] Images:", imgs.length);

@@ -25,14 +25,14 @@ class NevLtShortener {
     this.handleToken = null;
     this.initialized = false;
     this.axiosInstance.interceptors.request.use(
-      (config) => {
+      function (config) {
         if (this.cookies) {
           config.headers["cookie"] = this.cookies;
         }
         config.headers["origin"] = "https://nev.lt";
         return config;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         console.error("Interceptor Error:", error.message);
         return Promise.reject(error);
       }
@@ -44,7 +44,12 @@ class NevLtShortener {
     try {
       const response = await this.axiosInstance.get("/");
       const setCookieHeader = response.headers["set-cookie"];
-      this.cookies = setCookieHeader?.map((c) => c.split(";")[0]).join("; ") || null;
+      this.cookies =
+        setCookieHeader
+          ?.map(function (c) {
+            return c.split(";")[0];
+          })
+          .join("; ") || null;
       console.log(`Inisialisasi: Cookie ${this.cookies ? "diambil" : "tidak ditemukan"}.`);
       const $ = cheerio.load(response.data);
       this.handleToken = $('input[name="handle"]').val() || null;

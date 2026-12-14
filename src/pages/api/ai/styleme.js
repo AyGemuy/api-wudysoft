@@ -1,7 +1,7 @@
 import axios from "axios";
 import crypto from "crypto";
 import FormData from "form-data";
-const filterFreeAuto = (input) => {
+function filterFreeAuto(input) {
   const seen = new Set();
   const freeItems = [];
   const stats = {
@@ -39,7 +39,7 @@ const filterFreeAuto = (input) => {
   if (!hasProductIdKey) return input;
   console.log(`[Log] Free: ${stats.free} | VIP: ${stats.vip} | Total Unique: ${stats.total}`);
   return freeItems;
-};
+}
 class RestyleAI {
   constructor() {
     this.apiEndpoint = "https://interface.stylemeapp.net/api/";
@@ -169,7 +169,7 @@ class RestyleAI {
       throw new Error(`Upload HTTP error: ${e.message}`);
     }
   }
-  async _resolveImageToBuffer(image) {
+  async _resolveImgToBuf(image) {
     try {
       if (Buffer.isBuffer(image)) {
         this.log("Image type: Buffer");
@@ -320,7 +320,7 @@ class RestyleAI {
       }
       const orderCode = orderRes.data.orderCode;
       this.log("Memproses gambar...");
-      const imageBuffer = await this._resolveImageToBuffer(image);
+      const imageBuffer = await this._resolveImgToBuf(image);
       this.log("Mengupload gambar (Pastikan ada wajah jelas)...");
       const uploadRes = await this.uploadRequest({
         endpoint: "/upload/CompositeImg",
@@ -337,7 +337,9 @@ class RestyleAI {
       }
       this.log("Upload sukses. Mulai polling...");
       try {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       } catch (e) {
         this.log(`Initial delay error: ${e.message}`);
       }
@@ -367,7 +369,9 @@ class RestyleAI {
           const desc = poll?.data?.queueDesc || poll?.data?.timeDesc || `Status: ${status}`;
           this.log(`[${i + 1}/${maxAttempts}] ${desc}`);
           try {
-            await new Promise((r) => setTimeout(r, 3e3));
+            await new Promise(function (r) {
+              return setTimeout(r, 3e3);
+            });
           } catch (e) {
             this.log(`Polling delay error: ${e.message}`);
           }
@@ -377,7 +381,9 @@ class RestyleAI {
           }
           this.log(`Polling iteration ${i + 1} error: ${e.message}, retrying...`);
           try {
-            await new Promise((r) => setTimeout(r, 3e3));
+            await new Promise(function (r) {
+              return setTimeout(r, 3e3);
+            });
           } catch (delayErr) {
             this.log(`Retry delay error: ${delayErr.message}`);
           }

@@ -32,7 +32,7 @@ const backgroundImages = [
   "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSpxJh2JpetuNcNxx89DrZXl9nHtJsQukPbxw&s",
   "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8q1eEXUr4C-DZKtIACtr_dgXImZNYwJiEmw&usqp=CAU",
 ];
-const detectLanguage = (code) => {
+function detectLanguage(code) {
   if (/^\s*import\s.*\sfrom\s'.*';/.test(code)) return "javascript";
   if (/^\s*def\s\w+\s*\(.*\):/.test(code)) return "python";
   if (/^\s*class\s\w+/.test(code)) return "java";
@@ -40,7 +40,7 @@ const detectLanguage = (code) => {
   if (/^\s*public\s+class\s+\w+/.test(code)) return "java";
   if (/^\s*<!DOCTYPE\shtml>/.test(code)) return "html";
   return "javascript";
-};
+}
 const defaultPreferences = {
   backgroundColor: "radial-gradient(circle, rgba(63,94,251,1) 0%, rgba(252,70,107,1) 100%)",
   showBackground: "true",
@@ -48,7 +48,7 @@ const defaultPreferences = {
   showLineNumbers: "false",
   backgroundPadding: 5,
 };
-const fetchImage = async (code, preferences = defaultPreferences) => {
+async function fetchImage(code, preferences = defaultPreferences) {
   const selectedLanguage = detectLanguage(code);
   const selectedTheme = themes[Math.floor(Math.random() * themes.length)];
   const randomBackgroundImage = backgroundImages[Math.floor(Math.random() * backgroundImages.length)];
@@ -83,7 +83,7 @@ const fetchImage = async (code, preferences = defaultPreferences) => {
     console.error("Error fetching image:", error);
     throw error;
   }
-};
+}
 export default {
   name: "codeimg",
   aliases: [],

@@ -50,7 +50,7 @@ class ImggenAi {
         colorDepth: [24, 30][Math.floor(Math.random() * 2)],
         deviceMemory: [4, 6, 8, 12][Math.floor(Math.random() * 4)],
         hardwareConcurrency: [4, 6, 8, 12][Math.floor(Math.random() * 4)],
-        ...(() => {
+        ...(function () {
           const res = [
             [1080, 1920],
             [1080, 2400],
@@ -206,7 +206,9 @@ class ImggenAi {
   async _tk() {
     try {
       const cookies = await this.jar.getCookies(this.base);
-      const token = cookies.find((c) => c.key === "XSRF-TOKEN");
+      const token = cookies.find(function (c) {
+        return c.key === "XSRF-TOKEN";
+      });
       if (token) {
         return decodeURIComponent(token.value);
       }

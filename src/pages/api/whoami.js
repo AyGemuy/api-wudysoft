@@ -26,7 +26,9 @@ export default {
       return res.status(405).json({ ok: false, message: "Method not allowed" });
     }
 
-    const session = await getServerSession(req, res, authOptions).catch(() => null);
+    const session = await getServerSession(req, res, authOptions).catch(function () {
+      return null;
+    });
     if (session?.user)
       return res.status(200).json({
         ok: true,

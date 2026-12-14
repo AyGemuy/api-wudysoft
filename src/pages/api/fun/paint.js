@@ -30,7 +30,9 @@ class PaintByText {
         if (!pollResponse.ok) throw new Error(`Polling error: ${pollResponse.status}`);
         const pollResult = await pollResponse.json();
         if (pollResult.status === "succeeded") return pollResult;
-        await new Promise((resolve) => setTimeout(resolve, 2e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 2e3);
+        });
       }
       throw new Error("Polling timed out after 1 minute");
     } catch (error) {

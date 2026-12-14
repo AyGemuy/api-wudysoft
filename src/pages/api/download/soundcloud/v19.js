@@ -37,12 +37,16 @@ class DownCloudMe {
       const $ = cheerio.load(html);
       const verify =
         $('input[name="downloader_verify"]')
-          .map((i, el) => $(el).val())
+          .map(function (i, el) {
+            return $(el).val();
+          })
           .get()
           .find(Boolean) || "";
       const referer =
         $("form")
-          .map((i, el) => $(el).attr("action"))
+          .map(function (i, el) {
+            return $(el).attr("action");
+          })
           .get()
           .find(Boolean) || "/";
       console.log(`[TOKEN] verify="${verify}" referer="${referer}"`);
@@ -61,47 +65,65 @@ class DownCloudMe {
       const $ = cheerio.load(html);
       const title =
         $("h3")
-          .map((i, el) => $(el).text()?.trim())
+          .map(function (i, el) {
+            return $(el).text()?.trim();
+          })
           .get()
           .find(Boolean) || "";
       const thumb =
         $("img")
-          .map((i, em) => $(em).attr("src"))
+          .map(function (i, em) {
+            return $(em).attr("src");
+          })
           .get()
-          .find((src) => src?.includes("sndcdn")) || "";
+          .find(function (src) {
+            return src?.includes("sndcdn");
+          }) || "";
       const direct =
         $("#fastDownloadBtn")
-          .map((i, el) => $(el).attr("data-direct"))
+          .map(function (i, el) {
+            return $(el).attr("data-direct");
+          })
           .get()
           .find(Boolean) || "";
       const filename =
         $("#fastDownloadBtn")
-          .map((i, el) => $(el).attr("data-filename"))
+          .map(function (i, el) {
+            return $(el).attr("data-filename");
+          })
           .get()
           .find(Boolean) || "";
       const form = $("#downloadForm");
       const backup = {
         action:
           form
-            .map((i, el) => $(el).attr("action"))
+            .map(function (i, el) {
+              return $(el).attr("action");
+            })
             .get()
             .find(Boolean) || "",
         nonce:
           form
             .find('input[name="_nonce"]')
-            .map((i, el) => $(el).val())
+            .map(function (i, el) {
+              return $(el).val();
+            })
             .get()
             .find(Boolean) || "",
         yt:
           form
             .find('input[name="yt"]')
-            .map((i, el) => $(el).val())
+            .map(function (i, el) {
+              return $(el).val();
+            })
             .get()
             .find(Boolean) || "",
         title:
           form
             .find('input[name="title"]')
-            .map((i, el) => $(el).val())
+            .map(function (i, el) {
+              return $(el).val();
+            })
             .get()
             .find(Boolean) || "",
       };
@@ -124,30 +146,36 @@ class DownCloudMe {
       console.log(`[PARSE:PLAYLIST] Parsing playlist tracks...`);
       const $ = cheerio.load(html);
       const tracks = $(".custom-track-container")
-        .map((i, el) => {
+        .map(function (i, el) {
           const em = $(el);
           const title =
             em
               .find(".custom-track-title")
-              .map((j, e) => $(e).text()?.trim())
+              .map(function (j, e) {
+                return $(e).text()?.trim();
+              })
               .get()
               .find(Boolean) || "";
           const thumb =
             em
               .find("img")
-              .map((j, e) => $(e).attr("src"))
+              .map(function (j, e) {
+                return $(e).attr("src");
+              })
               .get()
               .find(Boolean) || "";
           const href =
             em
               .find("a.custom-download-btn")
-              .map((j, e) => $(e).attr("href"))
+              .map(function (j, e) {
+                return $(e).attr("href");
+              })
               .get()
               .find(Boolean) || "";
           const duration =
             em
               .find(".custom-track-detail")
-              .map((j, e) => {
+              .map(function (j, e) {
                 const txt = $(e).text();
                 return txt?.includes("Duration") ? txt.replace("Duration:", "").trim() : null;
               })
@@ -156,7 +184,7 @@ class DownCloudMe {
           const likes =
             em
               .find(".custom-track-detail")
-              .map((j, e) => {
+              .map(function (j, e) {
                 const txt = $(e).text();
                 return txt?.includes("Likes") ? txt.replace("Likes:", "").trim() : null;
               })
@@ -222,7 +250,12 @@ class DownCloudMe {
         const { type, ...info } = parsed;
         console.log(`[DOWNLOAD] DONE playlist tracks=${info?.tracks?.length}`);
         return {
-          result: info?.tracks?.map((t) => t?.href).filter(Boolean) || [],
+          result:
+            info?.tracks
+              ?.map(function (t) {
+                return t?.href;
+              })
+              .filter(Boolean) || [],
           ...info,
           url: url,
         };

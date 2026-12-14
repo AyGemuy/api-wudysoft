@@ -10,13 +10,15 @@ class SearchScraper {
       const $ = cheerio.load(data);
       return $("#primary .app-block")
         .slice(0, limit)
-        .map((_, elem) => ({
-          title: $(elem).find(".app-title").text().trim(),
-          link: $(elem).find(".app-title").attr("href"),
-          img: $(elem).find("img").attr("src"),
-          stats: $(elem).find(".app-stats").text().trim() || "N/A",
-          date: $(elem).find(".app-posted-date").text().trim() || "N/A",
-        }))
+        .map(function (_, elem) {
+          return {
+            title: $(elem).find(".app-title").text().trim(),
+            link: $(elem).find(".app-title").attr("href"),
+            img: $(elem).find("img").attr("src"),
+            stats: $(elem).find(".app-stats").text().trim() || "N/A",
+            date: $(elem).find(".app-posted-date").text().trim() || "N/A",
+          };
+        })
         .get();
     } catch (error) {
       console.error("Error during search:", error.message);
@@ -31,7 +33,9 @@ class SearchScraper {
         title: $("h2").first().text() || "No Title Available",
         category:
           $(".cat-links a")
-            .map((i, el) => $(el).text())
+            .map(function (i, el) {
+              return $(el).text();
+            })
             .get()
             .join(", ") || "No Category Available",
         req: $(".app-info-box").eq(1).text().trim() || "No Requirements Available",

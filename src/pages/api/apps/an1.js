@@ -92,22 +92,28 @@ class An1Client {
   _pItems($, cSel = ".apk-grid .apk-item") {
     try {
       return $(cSel)
-        .map((i, el) => {
-          const $el = $(el);
-          const lnk = $el.find("h3 a").attr("href") || "";
-          return {
-            title: $el.find("h3 a").text().trim(),
-            url: lnk,
-            slug: this._getSlug(lnk),
-            category: $el
-              .find(".apk-category a")
-              .map((_, a) => $(a).text().trim())
-              .get(),
-            rating: parseFloat($el.find(".rating").data("stars")) || 0,
-            thumb:
-              $el.find(".apk-thumbnail img").attr("src") || $el.find(".apk-thumbnail img").attr("data-lazy-src") || "",
-          };
-        })
+        .map(
+          function (i, el) {
+            const $el = $(el);
+            const lnk = $el.find("h3 a").attr("href") || "";
+            return {
+              title: $el.find("h3 a").text().trim(),
+              url: lnk,
+              slug: this._getSlug(lnk),
+              category: $el
+                .find(".apk-category a")
+                .map(function (_, a) {
+                  return $(a).text().trim();
+                })
+                .get(),
+              rating: parseFloat($el.find(".rating").data("stars")) || 0,
+              thumb:
+                $el.find(".apk-thumbnail img").attr("src") ||
+                $el.find(".apk-thumbnail img").attr("data-lazy-src") ||
+                "",
+            };
+          }.bind(this)
+        )
         .get();
     } catch (err) {
       console.error(`[_pItems] Error:`, err.message);
@@ -130,25 +136,29 @@ class An1Client {
       const lGames = this._pItems($, gGrid.find(".apk-item"));
       const lApps = this._pItems($, aGrid.find(".apk-item"));
       const cats = $(".term-list a")
-        .map((i, el) => {
-          const lnk = $(el).attr("href") || "";
-          return {
-            name: $(el).text().trim(),
-            url: lnk,
-            slug: this._getSlug(lnk),
-          };
-        })
+        .map(
+          function (i, el) {
+            const lnk = $(el).attr("href") || "";
+            return {
+              name: $(el).text().trim(),
+              url: lnk,
+              slug: this._getSlug(lnk),
+            };
+          }.bind(this)
+        )
         .get();
       const news = $(".blog-grid-home .blog-item")
-        .map((i, el) => {
-          const lnk = $(el).find("h3 a").attr("href") || "";
-          return {
-            title: $(el).find("h3 a").text().trim(),
-            url: lnk,
-            slug: this._getSlug(lnk),
-            date: $(el).find(".post-date").text().trim(),
-          };
-        })
+        .map(
+          function (i, el) {
+            const lnk = $(el).find("h3 a").attr("href") || "";
+            return {
+              title: $(el).find("h3 a").text().trim(),
+              url: lnk,
+              slug: this._getSlug(lnk),
+              date: $(el).find(".post-date").text().trim(),
+            };
+          }.bind(this)
+        )
         .get();
       console.log("[home] Success");
       return {
@@ -295,17 +305,23 @@ class An1Client {
       const desc = $(".post-content p").first().text().trim() || "";
       const info = Object.fromEntries(
         $(".post-info-table tbody tr")
-          .map((i, tr) => {
-            const rLab = $(tr).find("td.label").text().trim();
-            if (!rLab) return null;
-            const key = this._toSnake(rLab);
-            const cLnk = $(tr).find("td:last-child .apk-cat a");
-            const val =
-              cLnk.length > 0
-                ? cLnk.map((_, a) => $(a).text().trim()).get()
-                : $(tr).find("td:last-child").text().trim();
-            return [[key, val]];
-          })
+          .map(
+            function (i, tr) {
+              const rLab = $(tr).find("td.label").text().trim();
+              if (!rLab) return null;
+              const key = this._toSnake(rLab);
+              const cLnk = $(tr).find("td:last-child .apk-cat a");
+              const val =
+                cLnk.length > 0
+                  ? cLnk
+                      .map(function (_, a) {
+                        return $(a).text().trim();
+                      })
+                      .get()
+                  : $(tr).find("td:last-child").text().trim();
+              return [[key, val]];
+            }.bind(this)
+          )
           .get()
           .filter(Boolean)
       );

@@ -7,9 +7,11 @@ const base = "https://photofunia.com";
 const baseM = "https://m.photofunia.com";
 const proxyUrls = [`https://${cfg.DOMAIN_URL}/api/tools/web/html/v1?url=`];
 const proxyBase = proxyUrls[Math.floor(Math.random() * proxyUrls.length)];
-const generateSlug = () => crypto.createHash("md5").update(`${Date.now()}-${uuidv4()}`).digest("hex").substring(0, 8);
+function generateSlug() {
+  return crypto.createHash("md5").update(`${Date.now()}-${uuidv4()}`).digest("hex").substring(0, 8);
+}
 
-function getCommonHeaders(cookie) {
+function getCommonHdrs(cookie) {
   return {
     "User-Agent":
       "Mozilla/5.0 (X11; Linux x86_64; Flow) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/359.0.0.288 Safari/537.36",
@@ -19,7 +21,7 @@ function getCommonHeaders(cookie) {
     "Accept-Language": "id-ID,id;q=0.9,en-GB;q=0.8,en;q=0.7,en-US;q=0.6",
   };
 }
-const createFormData = async (content, fieldName = "image") => {
+async function createFormData(content, fieldName = "image") {
   try {
     const fileType = await fileTypeFromBuffer(content);
     const { ext = "jpg", mime = "image/jpeg" } = fileType || {};
@@ -32,8 +34,8 @@ const createFormData = async (content, fieldName = "image") => {
   } catch {
     throw new Error("Failed to create FormData");
   }
-};
-const getCookies = async (url) => {
+}
+async function getCookies(url) {
   try {
     const response = await fetch(url, {
       headers: {
@@ -47,8 +49,8 @@ const getCookies = async (url) => {
   } catch {
     return "";
   }
-};
-const getImageKey = async (url, image) => {
+}
+async function getImageKey(url, image) {
   try {
     const formData = await createFormData(image);
     const cookies = await getCookies("https://photofunia.com/images?server=1");
@@ -56,7 +58,7 @@ const getImageKey = async (url, image) => {
       method: "POST",
       body: formData,
       headers: {
-        ...getCommonHeaders(cookies),
+        ...getCommonHdrs(cookies),
         Referer: `https://photofunia.com${new URL(url).pathname}`,
       },
     });
@@ -74,15 +76,15 @@ const getImageKey = async (url, image) => {
       msg: "Error fetching image key",
     };
   }
-};
-const search = async (teks) => {
+}
+async function search(teks) {
   try {
     const linke = `${baseM}/search?q=${encodeURIComponent(teks)}`;
     const response = await fetch(`${proxyBase}${encodeURIComponent(linke)}`);
     const html = await response.text();
     const $ = cheerio.load(html);
     const results = $(".effects-list li")
-      .map((_, element) => {
+      .map(function (_, element) {
         const title = $(element).find(".name").text().trim();
         const link = $(element).find("a").attr("href");
         const description = $(element).find(".description").text().trim();
@@ -102,8 +104,8 @@ const search = async (teks) => {
   } catch {
     return [];
   }
-};
-const info = async (url) => {
+}
+async function info(url) {
   try {
     if (!url.includes(baseM)) {
       return {
@@ -117,9 +119,11 @@ const info = async (url) => {
     const judul = $("div > h2").text().trim();
     const desc = $("div.description").text().trim();
     const inputs = $("form > div > input")
-      .map((_, b) => ({
-        input: $(b).attr("name"),
-      }))
+      .map(function (_, b) {
+        return {
+          input: $(b).attr("name"),
+        };
+      })
       .get();
     return {
       judul: judul,
@@ -130,8 +134,8 @@ const info = async (url) => {
   } catch {
     return {};
   }
-};
-const img = async (url, images = [], texts = []) => {
+}
+async function img(url, images = [], texts = []) {
   try {
     if (!/^https:\/\/.+\.photofunia.+$/g.test(url)) {
       return {
@@ -154,7 +158,7 @@ const img = async (url, images = [], texts = []) => {
       const fieldName = images.length === 1 ? "image" : `image${i + 1}`;
       formData.append(fieldName, key);
     }
-    texts.forEach((text, index) => {
+    texts.forEach(function (text, index) {
       if (text) {
         const fieldName = texts.length === 1 ? "text" : `text${index + 1}`;
         formData.append(fieldName, text);
@@ -167,7 +171,7 @@ const img = async (url, images = [], texts = []) => {
       method: "POST",
       body: formData,
       headers: {
-        ...getCommonHeaders(cookies),
+        ...getCommonHdrs(cookies),
         Referer: `https://photofunia.com${new URL(url).pathname}`,
       },
     });
@@ -178,10 +182,12 @@ const img = async (url, images = [], texts = []) => {
     const $ = cheerio.load(html);
     const imageUrl = $(".image-container img").attr("src") || "Gambar tidak ditemukan";
     const downloadLinks = $(".downloads-container ul.links li a")
-      .map((_, el) => ({
-        size: $(el).text().trim(),
-        url: $(el).attr("href"),
-      }))
+      .map(function (_, el) {
+        return {
+          size: $(el).text().trim(),
+          url: $(el).attr("href"),
+        };
+      })
       .get();
     return {
       status: "sukses",
@@ -194,8 +200,8 @@ const img = async (url, images = [], texts = []) => {
       msg: "error nih",
     };
   }
-};
-const txt = async (url, texts = []) => {
+}
+async function txt(url, texts = []) {
   try {
     if (!/https:\/\/.+\.photofunia.+/g.test(url)) {
       return {
@@ -205,7 +211,7 @@ const txt = async (url, texts = []) => {
     }
     const formData = new FormData();
     formData.append("current-category", "all_effect");
-    texts.forEach((text, index) => {
+    texts.forEach(function (text, index) {
       if (text) formData.append(texts.length === 1 ? "text" : `text${index + 1}`, text);
     });
     const cookies = await getCookies(`${base}/cookie-warning?server=1`);
@@ -213,7 +219,7 @@ const txt = async (url, texts = []) => {
       method: "POST",
       body: formData,
       headers: {
-        ...getCommonHeaders(cookies),
+        ...getCommonHdrs(cookies),
         Referer: `${base}${new URL(url).pathname}`,
       },
     });
@@ -221,10 +227,12 @@ const txt = async (url, texts = []) => {
     const $ = cheerio.load(html);
     const imageUrl = $(".image-container img").attr("src") || "Gambar tidak ditemukan";
     const downloadLinks = $(".downloads-container ul.links li a")
-      .map((_, el) => ({
-        size: $(el).text().trim(),
-        url: $(el).attr("href"),
-      }))
+      .map(function (_, el) {
+        return {
+          size: $(el).text().trim(),
+          url: $(el).attr("href"),
+        };
+      })
       .get();
     return {
       status: "sukses",
@@ -237,7 +245,7 @@ const txt = async (url, texts = []) => {
       msg: "error nih",
     };
   }
-};
+}
 export default {
   name: "photofunia",
   aliases: [],

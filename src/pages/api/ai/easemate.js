@@ -15,9 +15,9 @@ class EasemateAI {
       fatal: true,
     });
     this.encoder = new TextEncoder();
-    this._initFakeEnvironment();
+    this._initFakeEnv();
   }
-  _initFakeEnvironment() {
+  _initFakeEnv() {
     const appData = {
       visitorId: this.uuid,
       identityId: "",
@@ -152,49 +152,91 @@ class EasemateAI {
     const imp = {
       wbg: {},
     };
-    imp.wbg.__wbg_call_13410aac570ffff7 = (...a) => this.handleErr((fn, self) => fn.call(self), a);
-    imp.wbg.__wbg_getItem_9fc74b31b896f95a = (...a) =>
-      this.handleErr((retPtr, storage, keyPtr, keyLen) => {
-        const key = this.readStr(keyPtr, keyLen);
-        const val = storage.getItem(key);
-        const ptr = this.isNull(val) ? 0 : this.passStr(val, this.wasm.__wbindgen_malloc, this.wasm.__wbindgen_realloc);
-        const len = this.wasmLen;
-        this.getDV().setInt32(retPtr + 4, len, true);
-        this.getDV().setInt32(retPtr + 0, ptr, true);
+    imp.wbg.__wbg_call_13410aac570ffff7 = function (...a) {
+      return this.handleErr(function (fn, self) {
+        return fn.call(self);
       }, a);
-    imp.wbg.__wbg_instanceof_Window_12d20d558ef92592 = (v) => {
+    }.bind(this);
+    imp.wbg.__wbg_getItem_9fc74b31b896f95a = function (...a) {
+      return this.handleErr(
+        function (retPtr, storage, keyPtr, keyLen) {
+          const key = this.readStr(keyPtr, keyLen);
+          const val = storage.getItem(key);
+          const ptr = this.isNull(val)
+            ? 0
+            : this.passStr(val, this.wasm.__wbindgen_malloc, this.wasm.__wbindgen_realloc);
+          const len = this.wasmLen;
+          this.getDV().setInt32(retPtr + 4, len, true);
+          this.getDV().setInt32(retPtr + 0, ptr, true);
+        }.bind(this),
+        a
+      );
+    }.bind(this);
+    imp.wbg.__wbg_instanceof_Window_12d20d558ef92592 = function (v) {
       try {
         return v instanceof FakeWindow;
       } catch {
         return false;
       }
     };
-    imp.wbg.__wbg_localStorage_9330af8bf39365ba = (...a) =>
-      this.handleErr((v) => {
-        const ls = v.localStorage;
-        return this.isNull(ls) ? 0 : this.addRef(ls);
+    imp.wbg.__wbg_localStorage_9330af8bf39365ba = function (...a) {
+      return this.handleErr(
+        function (v) {
+          const ls = v.localStorage;
+          return this.isNull(ls) ? 0 : this.addRef(ls);
+        }.bind(this),
+        a
+      );
+    }.bind(this);
+    imp.wbg.__wbg_location_92d89c32ae076cab = function (v) {
+      return v.location;
+    };
+    imp.wbg.__wbg_log_6c7b5f4f00b8ce3f = function () {};
+    imp.wbg.__wbg_newnoargs_254190557c45b4ec = function (ptr, len) {
+      return new Function(this.readStr(ptr, len));
+    }.bind(this);
+    imp.wbg.__wbg_origin_00892013881c6e2b = function (...a) {
+      return this.handleErr(
+        function (retPtr, v) {
+          const origin = v.origin;
+          const ptr = this.passStr(origin, this.wasm.__wbindgen_malloc, this.wasm.__wbindgen_realloc);
+          const len = this.wasmLen;
+          this.getDV().setInt32(retPtr + 4, len, true);
+          this.getDV().setInt32(retPtr + 0, ptr, true);
+        }.bind(this),
+        a
+      );
+    }.bind(this);
+    imp.wbg.__wbg_static_accessor_GLOBAL_8921f820c2ce3f12 = function () {
+      return this.addRef(fakeWindow);
+    }.bind(this);
+    imp.wbg.__wbg_static_accessor_GLOBAL_THIS_f0a4409105898184 = function () {
+      return this.addRef(fakeWindow);
+    }.bind(this);
+    imp.wbg.__wbg_static_accessor_SELF_995b214ae681ff99 = function () {
+      return this.addRef(fakeWindow);
+    }.bind(this);
+    imp.wbg.__wbg_static_accessor_WINDOW_cde3890479c675ea = function () {
+      return this.addRef(fakeWindow);
+    }.bind(this);
+    imp.wbg.__wbg_stringify_b98c93d0a190446a = function (...a) {
+      return this.handleErr(function (v) {
+        return JSON.stringify(v);
       }, a);
-    imp.wbg.__wbg_location_92d89c32ae076cab = (v) => v.location;
-    imp.wbg.__wbg_log_6c7b5f4f00b8ce3f = () => {};
-    imp.wbg.__wbg_newnoargs_254190557c45b4ec = (ptr, len) => new Function(this.readStr(ptr, len));
-    imp.wbg.__wbg_origin_00892013881c6e2b = (...a) =>
-      this.handleErr((retPtr, v) => {
-        const origin = v.origin;
-        const ptr = this.passStr(origin, this.wasm.__wbindgen_malloc, this.wasm.__wbindgen_realloc);
-        const len = this.wasmLen;
-        this.getDV().setInt32(retPtr + 4, len, true);
-        this.getDV().setInt32(retPtr + 0, ptr, true);
-      }, a);
-    imp.wbg.__wbg_static_accessor_GLOBAL_8921f820c2ce3f12 = () => this.addRef(fakeWindow);
-    imp.wbg.__wbg_static_accessor_GLOBAL_THIS_f0a4409105898184 = () => this.addRef(fakeWindow);
-    imp.wbg.__wbg_static_accessor_SELF_995b214ae681ff99 = () => this.addRef(fakeWindow);
-    imp.wbg.__wbg_static_accessor_WINDOW_cde3890479c675ea = () => this.addRef(fakeWindow);
-    imp.wbg.__wbg_stringify_b98c93d0a190446a = (...a) => this.handleErr((v) => JSON.stringify(v), a);
-    imp.wbg.__wbg_wbindgenisnull_f3037694abe4d97a = (v) => v === null;
-    imp.wbg.__wbg_wbindgenisobject_307a53c6bd97fbf8 = (v) => typeof v === "object" && v !== null;
-    imp.wbg.__wbg_wbindgenisstring_d4fa939789f003b0 = (v) => typeof v === "string";
-    imp.wbg.__wbg_wbindgenisundefined_c4b71d073b92f3c5 = (v) => v === undefined;
-    imp.wbg.__wbg_wbindgenstringget_0f16a6ddddef376f = (retPtr, v) => {
+    }.bind(this);
+    imp.wbg.__wbg_wbindgenisnull_f3037694abe4d97a = function (v) {
+      return v === null;
+    };
+    imp.wbg.__wbg_wbindgenisobject_307a53c6bd97fbf8 = function (v) {
+      return typeof v === "object" && v !== null;
+    };
+    imp.wbg.__wbg_wbindgenisstring_d4fa939789f003b0 = function (v) {
+      return typeof v === "string";
+    };
+    imp.wbg.__wbg_wbindgenisundefined_c4b71d073b92f3c5 = function (v) {
+      return v === undefined;
+    };
+    imp.wbg.__wbg_wbindgenstringget_0f16a6ddddef376f = function (retPtr, v) {
       const txt = typeof v === "string" ? v : undefined;
       let ptr = 0,
         len = 0;
@@ -204,12 +246,14 @@ class EasemateAI {
       }
       this.getDV().setInt32(retPtr + 4, len, true);
       this.getDV().setInt32(retPtr + 0, ptr, true);
-    };
-    imp.wbg.__wbg_wbindgenthrow_451ec1a8469d7eb6 = (ptr, len) => {
+    }.bind(this);
+    imp.wbg.__wbg_wbindgenthrow_451ec1a8469d7eb6 = function (ptr, len) {
       throw new Error(this.readStr(ptr, len));
-    };
-    imp.wbg.__wbindgen_cast_2241b6af4c4b2941 = (ptr, len) => this.readStr(ptr, len);
-    imp.wbg.__wbindgen_init_externref_table = () => {
+    }.bind(this);
+    imp.wbg.__wbindgen_cast_2241b6af4c4b2941 = function (ptr, len) {
+      return this.readStr(ptr, len);
+    }.bind(this);
+    imp.wbg.__wbindgen_init_externref_table = function () {
       const tbl = this.wasm.__wbindgen_export_2;
       const off = tbl.grow(4);
       tbl.set(0, undefined);
@@ -217,7 +261,7 @@ class EasemateAI {
       tbl.set(off + 1, null);
       tbl.set(off + 2, true);
       tbl.set(off + 3, false);
-    };
+    }.bind(this);
     return imp;
   }
   async initWasm() {
@@ -451,7 +495,9 @@ class EasemateAI {
         throw new Error(msg);
       }
       console.log(`[waitTask] Not ready yet, sleeping ${delay}ms...`);
-      await new Promise((r) => setTimeout(r, delay));
+      await new Promise(function (r) {
+        return setTimeout(r, delay);
+      });
     }
     throw new Error(`[waitTask] Timeout after ${max} polls`);
   }
@@ -703,11 +749,11 @@ class EasemateAI {
       throw e;
     }
     console.log("[chat] [3/3] Reading SSE stream...");
-    const result = await new Promise((resolve, reject) => {
+    const result = await new Promise(function (resolve, reject) {
       let buffer = "";
       let fullText = "";
       const chunks = [];
-      streamResponse.data.on("data", (chunk) => {
+      streamResponse.data.on("data", function (chunk) {
         try {
           buffer += chunk.toString();
           const lines = buffer.split("\n");
@@ -751,7 +797,7 @@ class EasemateAI {
           console.error("[chat] [3/3] data handler error:", dataErr?.message || dataErr);
         }
       });
-      streamResponse.data.on("end", () => {
+      streamResponse.data.on("end", function () {
         const elapsed = Date.now() - startTime;
         console.log("[chat] [3/3] Stream ended. tokens:", chunks.length, "| elapsed:", elapsed, "ms");
         console.log("[chat] ── RESULT ─────────────────────────────────────");
@@ -766,7 +812,7 @@ class EasemateAI {
           elapsed: elapsed,
         });
       });
-      streamResponse.data.on("error", (err) => {
+      streamResponse.data.on("error", function (err) {
         console.error("[chat] [3/3] Stream error:", err?.message || err);
         reject(err);
       });

@@ -25,7 +25,12 @@ class On4tClient {
         headers: this.headers,
       });
       const setCookies = response.headers["set-cookie"];
-      this.cookies = setCookies?.map((c) => c.split(";")[0]).join("; ") || "";
+      this.cookies =
+        setCookies
+          ?.map(function (c) {
+            return c.split(";")[0];
+          })
+          .join("; ") || "";
       console.log(this.cookies);
       const $ = cheerio.load(response.data);
       this.csrfToken = $('meta[name="csrf-token"]').attr("content") || "";
@@ -54,7 +59,9 @@ class On4tClient {
         result = response.data;
         if (!result?.id) {
           console.log("ID belum ada, menunggu...");
-          await new Promise((r) => setTimeout(r, 2e3));
+          await new Promise(function (r) {
+            return setTimeout(r, 2e3);
+          });
         }
       }
       console.log("ID ditemukan:", result.id);
@@ -78,7 +85,9 @@ class On4tClient {
       }
       console.log(`Percobaan ke-${attempt} belum selesai. Status: ${result?.status}. Menunggu...`);
       attempt++;
-      await new Promise((r) => setTimeout(r, delayMs));
+      await new Promise(function (r) {
+        return setTimeout(r, delayMs);
+      });
     }
     console.warn("Polling berakhir tanpa hasil setelah 1 menit.");
     return null;

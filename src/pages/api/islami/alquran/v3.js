@@ -1,5 +1,5 @@
 import * as cheerio from "cheerio";
-const alquran = async (surah, ayat) => {
+async function alquran(surah, ayat) {
   try {
     const res = await fetch(`https://kalam.sindonews.com/ayat/${ayat}/${surah}`);
     if (!res.ok) throw new Error("Error, mungkin tidak ditemukan?");
@@ -10,7 +10,9 @@ const alquran = async (surah, ayat) => {
       latin: $("div.ayat-detail > div.ayat-latin").text(),
       terjemahan: $("div.ayat-detail > div.ayat-detail-text").text(),
       tafsir: $("div.tafsir-box > div")
-        .map((_, el) => $(el).text())
+        .map(function (_, el) {
+          return $(el).text();
+        })
         .get()
         .join("\n")
         .trim(),
@@ -20,7 +22,7 @@ const alquran = async (surah, ayat) => {
   } catch (error) {
     throw new Error(error.message);
   }
-};
+}
 const ayatCountData = {
   1: 7,
   2: 286,

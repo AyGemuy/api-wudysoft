@@ -17,34 +17,36 @@ class AnimeIndo {
     const { data } = await this.client.get(url);
     const $ = cheerio.load(data);
     const results = [];
-    $("table.otable").each((_, el) => {
-      const element = $(el);
-      const title = element.find(".videsc a").text().trim();
-      let link = element.find(".videsc a").attr("href");
-      if (link && !link.startsWith(this.baseUrl) && link.startsWith("/")) {
-        link = this.baseUrl + link;
-      } else if (link && !link.startsWith("http")) {
-        link = `${this.baseUrl}/${link.startsWith("/") ? "" : "/"}${link}`;
-      }
-      let image = element.find("img").attr("src");
-      if (image && !image.startsWith(this.baseUrl) && image.startsWith("/")) {
-        image = this.baseUrl + image;
-      } else if (image && !image.startsWith("http")) {
-        image = `${this.baseUrl}/${image.startsWith("/") ? "" : "/"}${image}`;
-      }
-      const description = element.find("p.des").text().trim();
-      const labelEls = element.find(".label");
-      const year = labelEls.last().text().trim();
-      if (title && link) {
-        results.push({
-          title: title,
-          link: link,
-          image: image,
-          year: year,
-          description: description,
-        });
-      }
-    });
+    $("table.otable").each(
+      function (_, el) {
+        const element = $(el);
+        const title = element.find(".videsc a").text().trim();
+        let link = element.find(".videsc a").attr("href");
+        if (link && !link.startsWith(this.baseUrl) && link.startsWith("/")) {
+          link = this.baseUrl + link;
+        } else if (link && !link.startsWith("http")) {
+          link = `${this.baseUrl}/${link.startsWith("/") ? "" : "/"}${link}`;
+        }
+        let image = element.find("img").attr("src");
+        if (image && !image.startsWith(this.baseUrl) && image.startsWith("/")) {
+          image = this.baseUrl + image;
+        } else if (image && !image.startsWith("http")) {
+          image = `${this.baseUrl}/${image.startsWith("/") ? "" : "/"}${image}`;
+        }
+        const description = element.find("p.des").text().trim();
+        const labelEls = element.find(".label");
+        const year = labelEls.last().text().trim();
+        if (title && link) {
+          results.push({
+            title: title,
+            link: link,
+            image: image,
+            year: year,
+            description: description,
+          });
+        }
+      }.bind(this)
+    );
     return results;
   }
   async detail(url = "") {
@@ -61,26 +63,28 @@ class AnimeIndo {
       imageSrc = `${this.baseUrl}/${imageSrc}`;
     }
     const genres = [];
-    $(".detail li a").each((_, el) => {
+    $(".detail li a").each(function (_, el) {
       genres.push($(el).text().trim());
     });
     const description = $(".detail p").text().trim();
     const episodes = [];
-    $(".ep a").each((_, el) => {
-      const episodeTitle = $(el).text().trim();
-      let epLink = $(el).attr("href");
-      if (epLink) {
-        if (epLink.startsWith("/")) {
-          epLink = this.baseUrl + epLink;
-        } else if (!epLink.startsWith("http")) {
-          epLink = `${this.baseUrl}/${epLink}`;
+    $(".ep a").each(
+      function (_, el) {
+        const episodeTitle = $(el).text().trim();
+        let epLink = $(el).attr("href");
+        if (epLink) {
+          if (epLink.startsWith("/")) {
+            epLink = this.baseUrl + epLink;
+          } else if (!epLink.startsWith("http")) {
+            epLink = `${this.baseUrl}/${epLink}`;
+          }
+          episodes.push({
+            episode: episodeTitle,
+            link: epLink,
+          });
         }
-        episodes.push({
-          episode: episodeTitle,
-          link: epLink,
-        });
-      }
-    });
+      }.bind(this)
+    );
     return {
       title: title,
       image: imageSrc,
@@ -98,7 +102,7 @@ class AnimeIndo {
     const title = $("h1.title").first().text().trim();
     const description = $(".detail p").text().trim();
     const videoLinks = [];
-    $(".servers a.server").each((_, el) => {
+    $(".servers a.server").each(function (_, el) {
       const label = $(el).text().trim();
       let videoUrl = $(el).attr("data-video");
       if (videoUrl && videoUrl.startsWith("//")) {
@@ -111,10 +115,12 @@ class AnimeIndo {
         });
       }
     });
-    const gdriveHdLinkObj = videoLinks.find(
-      (v) => v.label.toLowerCase().includes("gdrive") && v.label.toLowerCase().includes("hd")
-    );
-    const gdriveAnyLinkObj = videoLinks.find((v) => v.label.toLowerCase().includes("gdrive"));
+    const gdriveHdLinkObj = videoLinks.find(function (v) {
+      return v.label.toLowerCase().includes("gdrive") && v.label.toLowerCase().includes("hd");
+    });
+    const gdriveAnyLinkObj = videoLinks.find(function (v) {
+      return v.label.toLowerCase().includes("gdrive");
+    });
     let result = {
       title: title,
       description: description,

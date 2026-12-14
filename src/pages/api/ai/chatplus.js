@@ -73,7 +73,9 @@ class ChatPlusAPI {
       const response = await this.client.post("/chat", payload);
       console.log("Response diterima:", response?.status);
       const data = response?.data || "";
-      const lines = data.split("\n").filter((line) => line.trim() !== "");
+      const lines = data.split("\n").filter(function (line) {
+        return line.trim() !== "";
+      });
       let messageId = null;
       let resultText = "";
       let eventData = {};

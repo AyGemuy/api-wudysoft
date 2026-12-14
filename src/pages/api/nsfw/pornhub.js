@@ -16,7 +16,7 @@ class Downloader {
       });
       const $ = cheerio.load(html);
       const videos = $("li[data-video-segment]")
-        .map((i, el) => {
+        .map(function (i, el) {
           const $el = $(el);
           const link = $el.find(".title a").attr("href")?.trim();
           const title = $el.find(".title a").text().trim();
@@ -49,7 +49,7 @@ class Downloader {
           headers: this.headers,
         }
       );
-      const metaPayload = (() => {
+      const metaPayload = (function () {
         const startPattern = /var flashvars_\d{1,} = /;
         const startIndex = html.search(startPattern);
         if (startIndex === -1) return null;

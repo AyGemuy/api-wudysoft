@@ -47,7 +47,7 @@ class AiSongGenerator {
     });
     return decryptedJson.text;
   }
-  async getTemporaryEmail() {
+  async getTmpEmail() {
     try {
       console.log("🔗 [Proses]: Mengirim permintaan untuk mendapatkan email sementara...");
       const response = await this.malikApiClient.get("", {
@@ -103,7 +103,9 @@ class AiSongGenerator {
         throw new Error("Tidak ada cookie yang diterima. Verifikasi gagal.");
       }
       console.log("🍪 [Cookie Diterima]:", cookies);
-      const authCookie = cookies.find((c) => c.includes("sb-hjgeamyjogwwmvjydbfm-auth-token"));
+      const authCookie = cookies.find(function (c) {
+        return c.includes("sb-hjgeamyjogwwmvjydbfm-auth-token");
+      });
       if (!authCookie) {
         throw new Error("Cookie otorisasi tidak ditemukan.");
       }
@@ -141,7 +143,7 @@ class AiSongGenerator {
   }) {
     try {
       console.log("🚀 [Memulai]: Alur kerja pembuatan lagu...");
-      const email = await this.getTemporaryEmail();
+      const email = await this.getTmpEmail();
       await this.sendOtp(email);
       console.log("🔁 [Proses]: Mempolling email untuk kode verifikasi...");
       let verificationCode = null;
@@ -165,7 +167,9 @@ class AiSongGenerator {
         console.log(
           `⏳ [Status]: Kode verifikasi belum ditemukan, mencoba lagi dalam 5 detik... (${i + 1}/${maxAttempts})`
         );
-        await new Promise((resolve) => setTimeout(resolve, 3e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 3e3);
+        });
       }
       if (!verificationCode) {
         throw new Error("Gagal mendapatkan kode verifikasi setelah beberapa kali percobaan.");

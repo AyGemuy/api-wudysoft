@@ -98,13 +98,20 @@ class BritannicaClient {
       });
       const parsedData = this.parseData(response.data);
       console.log("\n--- Langkah-langkah Proses API ---");
-      parsedData.allSteps.forEach((step) => {
+      parsedData.allSteps.forEach(function (step) {
         console.log(`- ${step.name}:`, step.content);
       });
       console.log("\n--- Respon Akhir ---");
       console.log(parsedData.responseText);
       if (parsedData.suggestedQuestions.length > 0) {
-        console.log("\nSuggested questions:", parsedData.suggestedQuestions.map((q) => `"${q}"`).join(", "));
+        console.log(
+          "\nSuggested questions:",
+          parsedData.suggestedQuestions
+            .map(function (q) {
+              return `"${q}"`;
+            })
+            .join(", ")
+        );
       }
       return parsedData;
     } catch (error) {
@@ -115,7 +122,9 @@ class BritannicaClient {
     let fullResponseText = "";
     let suggestedQuestions = [];
     const allSteps = [];
-    const lines = rawData.split("\n").filter((line) => line.startsWith("data:"));
+    const lines = rawData.split("\n").filter(function (line) {
+      return line.startsWith("data:");
+    });
     for (const line of lines) {
       try {
         const data = JSON.parse(line.substring(5));

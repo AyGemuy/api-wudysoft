@@ -76,7 +76,9 @@ class SoundOfText {
           };
         } else {
           console.log(`[SoundOfText] Status: ${status}, waiting...`);
-          await new Promise((resolve) => setTimeout(resolve, interval));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, interval);
+          });
         }
       } catch (e) {
         console.error("[SoundOfText] Polling error:", e);

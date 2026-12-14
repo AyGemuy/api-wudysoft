@@ -101,8 +101,10 @@ class HyperAgiAgent {
       });
       const output = response.data
         .split("\n")
-        .filter((line) => line.startsWith("data:"))
-        .map((line) => {
+        .filter(function (line) {
+          return line.startsWith("data:");
+        })
+        .map(function (line) {
           try {
             return JSON.parse(line.slice(5))?.content || "";
           } catch (e) {

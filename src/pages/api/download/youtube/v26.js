@@ -23,7 +23,7 @@ class Cnvmp3Converter {
       referer: "https://cnvmp3.com/v25",
       "user-agent": "Postify/1.0.0",
     };
-    this.getQuality = (fmt, value) => {
+    this.getQuality = function (fmt, value) {
       if (fmt === 1) {
         const audios = {
           320: 0,
@@ -41,7 +41,7 @@ class Cnvmp3Converter {
       }
       return null;
     };
-    this.info = async (url) => {
+    this.info = async function (url) {
       try {
         const res = await this.client.post(
           `${this.api.base}${this.api.endpoints.info}`,
@@ -80,7 +80,7 @@ class Cnvmp3Converter {
           },
         };
       }
-    };
+    }.bind(this);
   }
   async download({ url, fmt = 1, quality = 128 }, maxTries = 10, delayMs = 2e3) {
     const q = this.getQuality(fmt, quality);
@@ -129,12 +129,16 @@ class Cnvmp3Converter {
         const res = await this.client.post(`${this.api.base}${this.api.endpoints.download}`, payload, {
           headers: this.headers,
           timeout: 2e4,
-          validateStatus: (s) => s === 200,
+          validateStatus(s) {
+            return s === 200;
+          },
         });
         const dlink = res.data?.download_link;
         if (!dlink || typeof dlink !== "string" || dlink.trim() === "") {
           if (attempt < maxTries) {
-            await new Promise((resolve) => setTimeout(resolve, delayMs));
+            await new Promise(function (resolve) {
+              return setTimeout(resolve, delayMs);
+            });
             continue;
           }
           return {
@@ -158,7 +162,9 @@ class Cnvmp3Converter {
         };
       } catch (err) {
         if (attempt < maxTries) {
-          await new Promise((resolve) => setTimeout(resolve, delayMs));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, delayMs);
+          });
         } else {
           return {
             success: false,

@@ -1,10 +1,14 @@
 import CryptoJS from "crypto-js";
 class Encryption {
   constructor() {
-    this.v = this.initializeDictionary();
-    this.invertedV = Object.fromEntries(Object.entries(this.v).map(([key, value]) => [value, key]));
+    this.v = this.initDictionary();
+    this.invertedV = Object.fromEntries(
+      Object.entries(this.v).map(function ([key, value]) {
+        return [value, key];
+      })
+    );
   }
-  initializeDictionary() {
+  initDictionary() {
     try {
       const jsonData = {
         30: "0x1F630",

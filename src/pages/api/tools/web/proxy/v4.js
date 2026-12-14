@@ -44,7 +44,9 @@ class Proxyium {
       let decoded = Buffer.from(match[1], "base64")
         .toString("utf-8")
         .match(/.{1,2}/g)
-        .map((h) => String.fromCharCode(parseInt(h, 16)))
+        .map(function (h) {
+          return String.fromCharCode(parseInt(h, 16));
+        })
         .join("");
       const extractedUrl = decoded.split(" ")[2]?.slice(1, -2)?.trim();
       if (!extractedUrl) return null;
@@ -61,7 +63,9 @@ class Proxyium {
             .get(modifiedUrl, {
               headers: this.headers,
             })
-            .catch((e) => e.response)
+            .catch(function (e) {
+              return e.response;
+            })
         )?.data || null
       );
     } catch {

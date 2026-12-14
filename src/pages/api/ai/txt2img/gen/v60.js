@@ -4,10 +4,11 @@ import { CookieJar } from "tough-cookie";
 import * as cheerio from "cheerio";
 import qs from "qs";
 import * as cfg from "@/config/api";
-const randStr = (len = 8) =>
-  Math.random()
+function randStr(len = 8) {
+  return Math.random()
     .toString(36)
     .substring(2, 2 + len);
+}
 const VALID_STYLES = [
   "default",
   "anime",
@@ -132,7 +133,9 @@ class DeviantDream {
     this.log("Polling inbox...", "WAIT");
     let link = null;
     for (let i = 0; i < 60; i++) {
-      await new Promise((r) => setTimeout(r, 3e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 3e3);
+      });
       try {
         const resp = await this.mailReq.get("", {
           params: {
@@ -159,7 +162,11 @@ class DeviantDream {
     this.log("Verifying link...", "AUTH");
     await this.req(link);
     const cookies = this.jar.getCookiesSync(this.base);
-    if (cookies.some((c) => c.key === "auth" || c.key === "userinfo")) {
+    if (
+      cookies.some(function (c) {
+        return c.key === "auth" || c.key === "userinfo";
+      })
+    ) {
       this.log("Verified! Refreshing Token...", "SUCCESS");
       await this.init("/dreamup");
       return true;
@@ -189,7 +196,9 @@ class DeviantDream {
     const id = resp?.data?.generationId;
     if (id) {
       this.log(`Job ID: ${id}. Waiting result...`, "OK");
-      await new Promise((r) => setTimeout(r, 3e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 3e3);
+      });
       return id;
     }
     return null;
@@ -204,7 +213,7 @@ class DeviantDream {
       const html = resp?.data || "";
       const $ = cheerio.load(html);
       const currentImages = [];
-      $('div[data-testid="grid-row"] img').each((_, el) => {
+      $('div[data-testid="grid-row"] img').each(function (_, el) {
         const src = $(el).attr("src");
         const srcset = $(el).attr("srcset");
         if (src && src.includes("wixmp")) {
@@ -227,7 +236,9 @@ class DeviantDream {
         break;
       }
       process.stdout.write(".");
-      await new Promise((r) => setTimeout(r, 3e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 3e3);
+      });
     }
     if (images.length === 0) {
       console.log("");

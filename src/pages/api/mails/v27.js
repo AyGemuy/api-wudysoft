@@ -48,7 +48,7 @@ class TempMail {
       throw error;
     }
   }
-  async _registerDevice(token) {
+  async _regDev(token) {
     try {
       const config = this._getConfig(token);
       const payload = {
@@ -62,7 +62,7 @@ class TempMail {
     try {
       const useToken = await this._resolveToken(token);
       const config = this._getConfig(useToken);
-      await this._registerDevice(useToken);
+      await this._regDev(useToken);
       console.log(" -> [3] Getting Domains...");
       const domainRes = await this.client.get("/api/domains", config);
       if (!domainRes.data || domainRes.data.length === 0) {

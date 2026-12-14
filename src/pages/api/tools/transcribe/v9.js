@@ -14,7 +14,9 @@ class AudioToText {
     };
   }
   async sleep(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   async resolve(media) {
     try {
@@ -143,7 +145,12 @@ class AudioToText {
       const orderId = await this.init(fileName);
       const result = await this.poll(orderId);
       return {
-        text: result?.blocks?.map((b) => b.text).join(" ") || "",
+        text:
+          result?.blocks
+            ?.map(function (b) {
+              return b.text;
+            })
+            .join(" ") || "",
         ...result,
       };
     } catch (error) {

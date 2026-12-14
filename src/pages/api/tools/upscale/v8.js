@@ -1,19 +1,21 @@
 import axios from "axios";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 import { EventSource } from "eventsource";
 class ImageProcessor {
   constructor() {
-    this.sessionHash = this.generateSessionHash();
+    this.sessionHash = this.genSessHash();
     this.uploadPath = "";
     this.eventId = "";
   }
-  generateSessionHash() {
+  genSessHash() {
     const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
     return Array.from(
       {
         length: 12,
       },
-      () => chars.charAt(Math.floor(Math.random() * chars.length))
+      function () {
+        return chars.charAt(Math.floor(Math.random() * chars.length));
+      }
     ).join("");
   }
   async fetchImageAsBlob(url) {
@@ -29,7 +31,7 @@ class ImageProcessor {
       throw error;
     }
   }
-  async fetchImageBuffer(url) {
+  async fetchImgBuf(url) {
     try {
       const response = await axios.get(url, {
         responseType: "arraybuffer",
@@ -87,30 +89,32 @@ class ImageProcessor {
     }
   }
   monitorProgress() {
-    return new Promise((resolve, reject) => {
-      const eventSource = new EventSource(
-        `https://sczhou-codeformer.hf.space/queue/data?session_hash=${this.sessionHash}`
-      );
-      eventSource.onmessage = (event) => {
-        const data = JSON.parse(event.data);
-        if (data.msg === "estimation") {
-          console.log(`Queue Position: ${data.rank}, Queue Size: ${data.queue_size}`);
-        } else if (data.msg === "process_starts") {
-          console.log("Processing started. ETA:", data.eta);
-        } else if (data.msg === "process_completed") {
-          const outputUrl = data.output.data[0].url;
+    return new Promise(
+      function (resolve, reject) {
+        const eventSource = new EventSource(
+          `https://sczhou-codeformer.hf.space/queue/data?session_hash=${this.sessionHash}`
+        );
+        eventSource.onmessage = function (event) {
+          const data = JSON.parse(event.data);
+          if (data.msg === "estimation") {
+            console.log(`Queue Position: ${data.rank}, Queue Size: ${data.queue_size}`);
+          } else if (data.msg === "process_starts") {
+            console.log("Processing started. ETA:", data.eta);
+          } else if (data.msg === "process_completed") {
+            const outputUrl = data.output.data[0].url;
+            eventSource.close();
+            resolve(outputUrl);
+          } else if (data.msg === "close_stream") {
+            eventSource.close();
+            resolve(null);
+          }
+        };
+        eventSource.onerror = function (error) {
           eventSource.close();
-          resolve(outputUrl);
-        } else if (data.msg === "close_stream") {
-          eventSource.close();
-          resolve(null);
-        }
-      };
-      eventSource.onerror = (error) => {
-        eventSource.close();
-        reject(error);
-      };
-    });
+          reject(error);
+        };
+      }.bind(this)
+    );
   }
   async process(
     url,
@@ -127,7 +131,7 @@ class ImageProcessor {
       await this.uploadFile(blob);
       await this.joinQueue(blob, Object.values(settings));
       const result = await this.monitorProgress();
-      return await this.fetchImageBuffer(result);
+      return await this.fetchImgBuf(result);
     } catch (error) {
       throw error;
     }

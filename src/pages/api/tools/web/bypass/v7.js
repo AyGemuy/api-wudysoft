@@ -12,7 +12,9 @@ class Bypass {
     };
   }
   _wait(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   async _tok() {
     try {

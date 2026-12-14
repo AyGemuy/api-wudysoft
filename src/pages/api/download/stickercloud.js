@@ -45,7 +45,7 @@ class StickerCloud {
     return await this.fetchData(`/slug/${slug}`);
   }
 }
-const search = async (query, page = 1) => {
+async function search(query, page = 1) {
   const stickerCloud = new StickerCloud();
   try {
     return await stickerCloud.search(query, page);
@@ -53,8 +53,8 @@ const search = async (query, page = 1) => {
     console.error("Error during search:", error);
     throw error;
   }
-};
-const pack = async (slug) => {
+}
+async function pack(slug) {
   const stickerCloud = new StickerCloud();
   try {
     return await stickerCloud.pack(slug);
@@ -62,7 +62,7 @@ const pack = async (slug) => {
     console.error("Error fetching pack:", error);
     throw error;
   }
-};
+}
 export default {
   name: "stickercloud",
   aliases: [],

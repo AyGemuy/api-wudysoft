@@ -158,11 +158,19 @@ class NanoBanana {
             urls: [],
           };
         }
-        await new Promise((r) => setTimeout(r, this.pollInt));
+        await new Promise(
+          function (r) {
+            return setTimeout(r, this.pollInt);
+          }.bind(this)
+        );
       } catch (err) {
         this.log("Poll err:", err?.message);
         if (i === this.maxPoll - 1) throw err;
-        await new Promise((r) => setTimeout(r, this.pollInt));
+        await new Promise(
+          function (r) {
+            return setTimeout(r, this.pollInt);
+          }.bind(this)
+        );
       }
     }
     throw new Error("Timeout");

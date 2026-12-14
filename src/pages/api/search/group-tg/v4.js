@@ -18,7 +18,7 @@ class TelegramChannelsScraper {
       const $ = cheerio.load(html);
       const results = [];
       const items = $(".columns.is-multiline.masonry > .column").slice(0, limit);
-      items.each((index, el) => {
+      items.each(function (index, el) {
         const $item = $(el);
         const cardContent = $item.find(".card.media-card");
         const title = cardContent.find(".card-content .two-line-text b").text().trim() || "";

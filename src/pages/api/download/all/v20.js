@@ -158,7 +158,9 @@ class MediaDownloader {
         }
         attempt++;
         if (attempt < maxRetries) {
-          await new Promise((resolve) => setTimeout(resolve, 2e3 * attempt));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, 2e3 * attempt);
+          });
         }
       } catch (error) {
         attempt++;
@@ -167,17 +169,21 @@ class MediaDownloader {
             error: `Failed after ${maxRetries} attempts: ${error.message}`,
           };
         }
-        await new Promise((resolve) => setTimeout(resolve, 2e3 * attempt));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 2e3 * attempt);
+        });
       }
     }
   }
-  getSupportedProviders() {
+  getSuppoProvi() {
     return Object.keys(this.providers);
   }
-  getProviderPatterns() {
+  getProvPatterns() {
     const patterns = {};
     for (const [provider, config] of Object.entries(this.providers)) {
-      patterns[provider] = config.patterns.map((p) => p.source);
+      patterns[provider] = config.patterns.map(function (p) {
+        return p.source;
+      });
     }
     return patterns;
   }

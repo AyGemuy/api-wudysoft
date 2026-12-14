@@ -169,12 +169,16 @@ class EasyMusicAPI {
     console.log("Mengambil daftar kunci...");
     const allPastes = await this.wudysoftClient.listPastes();
     const easymusicKeys = allPastes
-      .filter((paste) => paste?.title?.startsWith("easymusic-"))
-      .map((paste) => ({
-        key: paste.key,
-        title: paste.title,
-        created: paste.created,
-      }));
+      .filter(function (paste) {
+        return paste?.title?.startsWith("easymusic-");
+      })
+      .map(function (paste) {
+        return {
+          key: paste.key,
+          title: paste.title,
+          created: paste.created,
+        };
+      });
     console.log(`Ditemukan ${easymusicKeys.length} kunci easymusic.`);
     return easymusicKeys;
   }
@@ -195,10 +199,14 @@ class EasyMusicAPI {
         const result = await fn();
         if (result) return result;
         console.log("Polling: belum ada hasil, menunggu...");
-        await new Promise((resolve) => setTimeout(resolve, ms));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, ms);
+        });
       } catch (error) {
         console.log("Polling error:", error.message);
-        await new Promise((resolve) => setTimeout(resolve, ms));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, ms);
+        });
       }
     }
     throw new Error("Polling timeout");
@@ -232,7 +240,7 @@ class EasyMusicAPI {
       throw error;
     }
   }
-  async completeRegister(email, code) {
+  async completeReg(email, code) {
     try {
       console.log("Menyelesaikan registrasi...");
       const password = `${this.randomString(4, "alphabetic")}${this.randomString(2, "numeric")}${this.randomString(2, "password")}`;
@@ -286,10 +294,16 @@ class EasyMusicAPI {
       const email = await this.wudysoftClient.createEmail();
       if (!email) throw new Error("Gagal membuat email sementara.");
       await this.sendCode(email);
-      const code = await this.poll(() => this.wudysoftClient.checkMessages(email), 3e3, 12e4);
+      const code = await this.poll(
+        function () {
+          return this.wudysoftClient.checkMessages(email);
+        }.bind(this),
+        3e3,
+        12e4
+      );
       if (!code) throw new Error("Gagal mendapatkan OTP");
       await this.verifyCode(email, code);
-      const registerResult = await this.completeRegister(email, code);
+      const registerResult = await this.completeReg(email, code);
       await this.login(email, registerResult.password);
       await this.getSessionInfo();
       console.log("Registrasi dan autentikasi berhasil.");
@@ -405,7 +419,9 @@ class EasyMusicAPI {
           key: key,
           task_id: task_id,
         });
-        const task = status?.musics?.find((m) => m.id === task_id);
+        const task = status?.musics?.find(function (m) {
+          return m.id === task_id;
+        });
         if (!task) {
           throw new Error("Task tidak ditemukan");
         }
@@ -417,7 +433,9 @@ class EasyMusicAPI {
         if (task.state === "failed") {
           throw new Error(`Task gagal: ${task.failed_reason || "Unknown error"}`);
         }
-        await new Promise((resolve) => setTimeout(resolve, interval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, interval);
+        });
       }
       throw new Error("Timeout menunggu task selesai");
     } catch (error) {

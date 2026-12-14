@@ -37,11 +37,13 @@ class CosmicUpClient {
       headers: this.headers,
     });
     this.client.interceptors.request.use(
-      (cfg) => {
+      function (cfg) {
         if (this.token) cfg.headers["authorization"] = `${this.token}`;
         return cfg;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
   }
   _sKey(s) {
@@ -52,7 +54,12 @@ class CosmicUpClient {
   }
   _snk(o) {
     if (!o || typeof o !== "object") return o;
-    if (Array.isArray(o)) return o.map((v) => this._snk(v));
+    if (Array.isArray(o))
+      return o.map(
+        function (v) {
+          return this._snk(v);
+        }.bind(this)
+      );
     const res = {};
     for (const [k, v] of Object.entries(o)) res[this._sKey(k)] = this._snk(v);
     return res;
@@ -106,7 +113,12 @@ class CosmicUpClient {
     if ("bytesValue" in v) return v.bytesValue;
     if ("referenceValue" in v) return v.referenceValue;
     if ("geoPointValue" in v) return v.geoPointValue;
-    if ("arrayValue" in v) return (v.arrayValue?.values || []).map((x) => this._pfVal(x));
+    if ("arrayValue" in v)
+      return (v.arrayValue?.values || []).map(
+        function (x) {
+          return this._pfVal(x);
+        }.bind(this)
+      );
     if ("mapValue" in v) return this._pfFld(v.mapValue?.fields || {});
     return v;
   }
@@ -131,15 +143,19 @@ class CosmicUpClient {
         });
         const docs = res?.data?.documents || [];
         if (docs.length > 0) {
-          const chunks = docs.map((doc) => {
-            const parsed = this._pfDoc(doc) || {};
-            return {
-              message_id: doc.name.split("/").pop(),
-              ...this._snk(parsed),
-            };
+          const chunks = docs.map(
+            function (doc) {
+              const parsed = this._pfDoc(doc) || {};
+              return {
+                message_id: doc.name.split("/").pop(),
+                ...this._snk(parsed),
+              };
+            }.bind(this)
+          );
+          chunks.sort(function (a, b) {
+            return Number(b.timestamp || 0) - Number(a.timestamp || 0);
           });
-          chunks.sort((a, b) => Number(b.timestamp || 0) - Number(a.timestamp || 0));
-          const assistantMsg = chunks.find((c) => {
+          const assistantMsg = chunks.find(function (c) {
             if (c.role !== "assistant") return false;
             if (c.is_loading === true) return false;
             if (c.is_image_agent_working === true) return false;
@@ -156,7 +172,9 @@ class CosmicUpClient {
           }
         }
       } catch {}
-      await new Promise((r) => setTimeout(r, delay));
+      await new Promise(function (r) {
+        return setTimeout(r, delay);
+      });
     }
     return {
       success: false,
@@ -190,7 +208,9 @@ class CosmicUpClient {
           }
         }
       } catch {}
-      await new Promise((r) => setTimeout(r, 3e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 3e3);
+      });
     }
     return {
       success: false,

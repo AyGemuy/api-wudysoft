@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 import * as cheerio from "cheerio";
 class FacialAge {
   constructor() {}
@@ -54,7 +54,9 @@ class FacialAge {
       if ($(".title").text().trim().includes("The page has expired")) {
         throw new Error("Pagenya expired bree, coba lagi nanti yak 👍🏻");
       }
-      const parse = (selector) => $(selector).text().split(":")[1]?.trim() || "Kagak ada";
+      function parse(selector) {
+        return $(selector).text().split(":")[1]?.trim() || "Kagak ada";
+      }
       return {
         age: $(".entry__date-day").text() || "Kagak ada",
         gender: parse(".entry__meta-slack"),

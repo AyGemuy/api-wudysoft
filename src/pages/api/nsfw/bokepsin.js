@@ -16,7 +16,7 @@ class Downloader {
       });
       const $ = cheerio.load(html);
       const results = [];
-      $(".video-block").each((_, el) => {
+      $(".video-block").each(function (_, el) {
         const title = $(el).find(".title").text().trim();
         const views = $(el).find(".views-number").text().trim();
         const duration = $(el).find(".duration").text().trim();
@@ -56,7 +56,7 @@ class Downloader {
         uploadDate: $('meta[itemprop="uploadDate"]').attr("content"),
         embedUrl: [],
       };
-      $("a").each((index, el) => {
+      $("a").each(function (index, el) {
         const onclickAttr = $(el).attr("onclick");
         if (onclickAttr) {
           const urlMatch = onclickAttr.match(/go\('([^']+)'\)/);

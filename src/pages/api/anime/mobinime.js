@@ -38,7 +38,10 @@ class Mobinime {
       const typeId = animeTypes[type] || null;
       const genresData = await this.genres();
       const genreSlug = genre?.toLowerCase()?.replace(/\s+/g, "-");
-      const genreId = genresData?.find((x) => x?.title?.toLowerCase()?.replace(/\s+/g, "-") === genreSlug)?.id || "";
+      const genreId =
+        genresData?.find(function (x) {
+          return x?.title?.toLowerCase()?.replace(/\s+/g, "-") === genreSlug;
+        })?.id || "";
       const payload = {
         perpage: count?.toString(),
         startpage: page?.toString(),
@@ -121,7 +124,10 @@ class Mobinime {
         userId: "",
       });
       const list = res?.list || [];
-      let selected = list.find((x) => x?.quality?.toUpperCase() === quality?.toUpperCase()) || list[0];
+      let selected =
+        list.find(function (x) {
+          return x?.quality?.toUpperCase() === quality?.toUpperCase();
+        }) || list[0];
       if (selected) {
         console.log(`[stream] Get final URL for quality: ${selected.quality}`);
         const { data: video } = await this.instance.post("/anime/get-url-video", {

@@ -45,7 +45,11 @@ class TempMail {
   _snake(obj) {
     if (obj === null || obj === undefined) return obj;
     if (Array.isArray(obj)) {
-      return obj.map((item) => this._snake(item));
+      return obj.map(
+        function (item) {
+          return this._snake(item);
+        }.bind(this)
+      );
     }
     if (typeof obj === "object" && obj.constructor === Object) {
       const result = {};
@@ -129,7 +133,9 @@ class TempMail {
           workspaceSlug: "vkrm-mobile",
         },
         {
-          validateStatus: () => true,
+          validateStatus() {
+            return true;
+          },
         }
       );
       if (this._isChal(res)) {
@@ -185,7 +191,9 @@ class TempMail {
         url: url,
         data: data,
         headers: reqHeaders,
-        validateStatus: () => true,
+        validateStatus() {
+          return true;
+        },
       });
       if (this._isChal(res)) {
         await this._solve(res.data);
@@ -268,7 +276,9 @@ class TempMail {
           url: "/mobile/domains",
         });
         if (domRes.status && Array.isArray(domRes.result) && domRes.result.length > 0) {
-          const actives = domRes.result.filter((d) => d.isActive);
+          const actives = domRes.result.filter(function (d) {
+            return d.isActive;
+          });
           const target = actives.length > 0 ? actives : domRes.result;
           const random = target[Math.floor(Math.random() * target.length)];
           domId = random.id;

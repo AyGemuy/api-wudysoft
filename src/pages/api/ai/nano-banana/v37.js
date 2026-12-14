@@ -85,7 +85,9 @@ class Aina {
           }
         }
       } catch {}
-      await new Promise((r) => setTimeout(r, 3e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 3e3);
+      });
     }
     throw new Error("OTP Timeout");
   }
@@ -144,7 +146,11 @@ class Aina {
   async generate({ prompt, imageUrl, ...rest }) {
     const responses = [];
     const cookies = await this.jar.getCookies("https://ainanobanana.org");
-    if (!cookies.some((x) => x.key.includes("session-token"))) {
+    if (
+      !cookies.some(function (x) {
+        return x.key.includes("session-token");
+      })
+    ) {
       if (!(await this.login()))
         return {
           status: false,

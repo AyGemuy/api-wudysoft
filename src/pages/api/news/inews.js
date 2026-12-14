@@ -9,7 +9,7 @@ class iNews {
       const { data } = await axios.get(this.baseURL);
       const $ = cheerio.load(data);
       const hasil = [];
-      $("article.cardArticle").each((i, el) => {
+      $("article.cardArticle").each(function (i, el) {
         const anchor = $(el).find("a");
         const beritaUrl = anchor.attr("href");
         const beritaImg = $(el).find("img.thumbCard").attr("src");
@@ -27,11 +27,17 @@ class iNews {
         hasil.push(result);
       });
       const filteredResults = hasil
-        .filter((v) => v.title !== "No Title" && v.url !== "No URL" && v.thumb !== "No Image")
+        .filter(function (v) {
+          return v.title !== "No Title" && v.url !== "No URL" && v.thumb !== "No Image";
+        })
         .slice(0, limit);
-      const detailPromises = filteredResults.map((item) => this.getDetail(item.url));
+      const detailPromises = filteredResults.map(
+        function (item) {
+          return this.getDetail(item.url);
+        }.bind(this)
+      );
       const details = await Promise.all(detailPromises);
-      details.forEach((detail, index) => {
+      details.forEach(function (detail, index) {
         filteredResults[index].detail = detail;
       });
       return filteredResults;
@@ -51,7 +57,7 @@ class iNews {
       const image = $('meta[property="og:image"]').attr("content") || "";
       const publishedAt = $('meta[property="article:published_time"]').attr("content") || "";
       const content = [];
-      $("p").each((i, el) => {
+      $("p").each(function (i, el) {
         const text = $(el).text().trim();
         if (text) content.push(text);
       });

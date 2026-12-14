@@ -43,7 +43,9 @@ class SoundCloud {
         return {
           error: "media.not_found",
         };
-      const streamInfo = info.media.transcodings.find((x) => x.format.protocol === "progressive");
+      const streamInfo = info.media.transcodings.find(function (x) {
+        return x.format.protocol === "progressive";
+      });
       if (!streamInfo)
         return {
           error: "no_downloadable_audio",

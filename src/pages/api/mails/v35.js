@@ -7,12 +7,18 @@ class EmailTick {
     this.cookies = [];
   }
   sleep(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
   normCookie(h) {
     if (!h) return [];
     const arr = Array.isArray(h) ? h : [h];
-    return arr.map((v) => String(v).split(";")[0]).filter(Boolean);
+    return arr
+      .map(function (v) {
+        return String(v).split(";")[0];
+      })
+      .filter(Boolean);
   }
   mergeCookie(old, next) {
     const map = new Map();
@@ -42,8 +48,14 @@ class EmailTick {
         },
         data: data,
         timeout: 3e4,
-        validateStatus: () => true,
-        transformResponse: [(d) => d],
+        validateStatus() {
+          return true;
+        },
+        transformResponse: [
+          function (d) {
+            return d;
+          },
+        ],
       });
       const text = typeof res.data === "string" ? res.data : String(res.data ?? "");
       const setCookie = this.normCookie(res.headers["set-cookie"]);
@@ -68,7 +80,7 @@ class EmailTick {
   parseInbox(html) {
     const $ = cheerio.load(html);
     const msgs = [];
-    $("table tbody tr").each((_, tr) => {
+    $("table tbody tr").each(function (_, tr) {
       const tds = $(tr).find("td");
       if (tds.length < 3) return;
       const sender = $(tds[0]).text().trim();

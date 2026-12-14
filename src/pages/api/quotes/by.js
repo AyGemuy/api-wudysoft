@@ -6,14 +6,14 @@ const urls = {
   renungan: "https://raw.githubusercontent.com/BochilTeam/database/master/kata-kata/renungan.json",
 };
 const cache = {};
-const getRandom = async (type) => {
+async function getRandom(type) {
   if (!cache[type]) {
     const response = await fetch(urls[type]);
     if (!response.ok) throw new Error(`Failed to fetch ${type}: ${response.status}`);
     cache[type] = await response.json();
   }
   return cache[type][Math.floor(Math.random() * cache[type].length)];
-};
+}
 export default {
   name: "by",
   aliases: [],

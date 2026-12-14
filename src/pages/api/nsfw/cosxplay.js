@@ -22,15 +22,15 @@ class CosxplayScraper {
       const htmlContent = response.data;
       const $ = cheerio.load(htmlContent);
       const videos = $("div.video-block.video-with-trailer")
-        .map((index, el) => {
+        .map(function (index, el) {
           const videoElement = $(el);
           const linkElement = videoElement.find("a.thumb.ppopp");
           const imgElement = videoElement.find("a.thumb.ppopp img.video-img").first();
           const infosElement = videoElement.find("a.infos.ppopp");
-          const getTextFromInfo = (selector) => {
+          function getTextFromInfo(selector) {
             const foundElement = infosElement.find(selector);
             return foundElement.length ? foundElement.clone().children().remove().end().text().trim() : null;
-          };
+          }
           return {
             postId: videoElement.attr("data-post-id") || null,
             trailerUrl: videoElement.attr("data-trailer-url") || null,
@@ -93,7 +93,9 @@ class CosxplayScraper {
         try {
           let jsonData = JSON.parse(jsonLdScript);
           const videoObject = Array.isArray(jsonData)
-            ? jsonData.find((item) => item && item["@type"] === "VideoObject")
+            ? jsonData.find(function (item) {
+                return item && item["@type"] === "VideoObject";
+              })
             : jsonData && jsonData["@type"] === "VideoObject"
               ? jsonData
               : null;
@@ -112,11 +114,13 @@ class CosxplayScraper {
               videoInfo.keywords = videoInfo.keywords.join(", ");
             }
             if (videoObject.interactionStatistic) {
-              const findStat = (type) =>
-                videoObject.interactionStatistic.find(
-                  (stat) =>
+              function findStat(type) {
+                return videoObject.interactionStatistic.find(function (stat) {
+                  return (
                     stat && (stat.interactionType === type || stat.interactionType === `http://schema.org/${type}`)
-                );
+                  );
+                });
+              }
               const watchAction = findStat("WatchAction");
               const likeAction = findStat("LikeAction");
               const commentAction = findStat("CommentAction");
@@ -164,7 +168,9 @@ class CosxplayScraper {
         if (metaKeywords) {
           videoInfo.keywords = metaKeywords
             .split(",")
-            .map((k) => k.trim())
+            .map(function (k) {
+              return k.trim();
+            })
             .filter(Boolean)
             .join(", ");
         }
@@ -220,7 +226,7 @@ class CosxplayScraper {
           if (!videoInfo.thumbnailUrl) videoInfo.thumbnailUrl = videoInfo.posterUrl;
         }
       }
-      $("a.label-cat-video.ppopp").each((index, el) => {
+      $("a.label-cat-video.ppopp").each(function (index, el) {
         const catEl = $(el);
         categories.push({
           name: catEl.text().trim(),
@@ -228,7 +234,7 @@ class CosxplayScraper {
           title: catEl.attr("title"),
         });
       });
-      $("a.label-tag-video.ppopp").each((index, el) => {
+      $("a.label-tag-video.ppopp").each(function (index, el) {
         const tagEl = $(el);
         const tagName = tagEl.text().trim();
         const tagUrl = tagEl.attr("href");
@@ -242,14 +248,16 @@ class CosxplayScraper {
             ? videoInfo.keywords
                 .toLowerCase()
                 .split(",")
-                .map((k) => k.trim())
+                .map(function (k) {
+                  return k.trim();
+                })
             : [];
           if (!currentKeywords.includes(tagName.toLowerCase())) {
             videoInfo.keywords = videoInfo.keywords ? `${videoInfo.keywords}, ${tagName}` : tagName;
           }
         }
       });
-      $("video.xp-Player-video source").each((index, el) => {
+      $("video.xp-Player-video source").each(function (index, el) {
         const sourceEl = $(el);
         const src = sourceEl.attr("src");
         let quality = sourceEl.attr("title");
@@ -264,7 +272,7 @@ class CosxplayScraper {
           downloadLinks[quality.toLowerCase().replace(/\s+/g, "")] = src;
         }
       });
-      $(".related-videos .video-block.video-with-trailer").each((index, el) => {
+      $(".related-videos .video-block.video-with-trailer").each(function (index, el) {
         const vidEl = $(el);
         const linkEl = vidEl.find("a.thumb.ppopp");
         const imgEl = vidEl.find("img.video-img");
@@ -319,7 +327,7 @@ class CosxplayScraper {
       }
       if (Object.keys(downloadLinks).length === 0) {
         let playerScriptContent = null;
-        $("script").each((i, scriptTag) => {
+        $("script").each(function (i, scriptTag) {
           const scriptText = $(scriptTag).html();
           if (
             scriptText &&
@@ -332,12 +340,12 @@ class CosxplayScraper {
           }
         });
         if (playerScriptContent) {
-          const extractVar = (regex) => {
+          function extractVar(regex) {
             const match = playerScriptContent.match(regex);
             return match && match[1] ? match[1] : null;
-          };
+          }
           const qualities = ["high", "low", "normal", "sd", "hd"];
-          qualities.forEach((q) => {
+          qualities.forEach(function (q) {
             if (!downloadLinks[q]) {
               const link = extractVar(
                 new RegExp(
@@ -347,7 +355,7 @@ class CosxplayScraper {
               if (link) downloadLinks[q] = link;
             }
           });
-          Object.keys(downloadLinks).forEach((key) => {
+          Object.keys(downloadLinks).forEach(function (key) {
             if (!downloadLinks[key]) delete downloadLinks[key];
           });
           if (!videoInfo.posterUrl) {

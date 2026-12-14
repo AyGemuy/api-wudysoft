@@ -50,11 +50,13 @@ class VoiceAiClient {
         uploadedBy: "Sypher_98a",
       },
     ];
-    this.voices = pe.map((item) => ({
-      id: item?.id,
-      avatar_url: `https://voice.ai${item?.avatarUrl || ""}`,
-      uploaded_by: item?.uploadedBy,
-    }));
+    this.voices = pe.map(function (item) {
+      return {
+        id: item?.id,
+        avatar_url: `https://voice.ai${item?.avatarUrl || ""}`,
+        uploaded_by: item?.uploadedBy,
+      };
+    });
     this.baseHeaders = {
       "accept-language": "id-ID",
       "cache-control": "no-cache",
@@ -75,10 +77,12 @@ class VoiceAiClient {
       },
     });
     this.client.interceptors.request.use(
-      (config) => {
+      function (config) {
         try {
           const cookieStr = Object.entries(this.cookies)
-            .map(([key, val]) => `${key}=${val}`)
+            .map(function ([key, val]) {
+              return `${key}=${val}`;
+            })
             .join("; ");
           config.headers["cookie"] = cookieStr || undefined;
           if (this.xsrfToken) {
@@ -89,40 +93,48 @@ class VoiceAiClient {
           console.error("[Interceptor Error] Error preparing request headers:", err?.message);
           return config;
         }
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
     this.client.interceptors.response.use(
-      (response) => {
+      function (response) {
         try {
           const setCookies = response?.headers?.["set-cookie"];
           if (setCookies) {
-            setCookies.forEach((cookie) => {
-              const rawPart = cookie.split(";")[0] || "";
-              const eqIndex = rawPart.indexOf("=");
-              if (eqIndex !== -1) {
-                const key = rawPart.substring(0, eqIndex).trim();
-                const val = rawPart.substring(eqIndex + 1).trim();
-                this.cookies[key] = val;
-                if (key === "XSRF-TOKEN") {
-                  this.xsrfToken = val;
+            setCookies.forEach(
+              function (cookie) {
+                const rawPart = cookie.split(";")[0] || "";
+                const eqIndex = rawPart.indexOf("=");
+                if (eqIndex !== -1) {
+                  const key = rawPart.substring(0, eqIndex).trim();
+                  const val = rawPart.substring(eqIndex + 1).trim();
+                  this.cookies[key] = val;
+                  if (key === "XSRF-TOKEN") {
+                    this.xsrfToken = val;
+                  }
                 }
-              }
-            });
+              }.bind(this)
+            );
           }
         } catch (err) {
           console.error("[Interceptor Error] Failed parsing cookies:", err?.message);
         }
         return response;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
   }
   async _val_voc(voiceId) {
     try {
       console.log(`[Process] Validating voice ID input: ${voiceId}`);
       const normalizedId = String(voiceId || "");
-      const voiceExists = this.voices.some((v) => v.id === normalizedId);
+      const voiceExists = this.voices.some(function (v) {
+        return v.id === normalizedId;
+      });
       if (!voiceExists) {
         console.error(`[Error] Voice ID "${voiceId}" is invalid or not found in registry`);
         return false;
@@ -283,7 +295,11 @@ class VoiceAiClient {
           status: "error",
           result: {
             success: false,
-            error_message: `Voice ID "${voiceId}" is invalid. Available IDs: ${this.voices.map((v) => v.id).join(", ")}`,
+            error_message: `Voice ID "${voiceId}" is invalid. Available IDs: ${this.voices
+              .map(function (v) {
+                return v.id;
+              })
+              .join(", ")}`,
           },
         };
       }

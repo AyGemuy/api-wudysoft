@@ -19,7 +19,9 @@ class MetirAI {
         "Content-Type": "application/json",
         apikey: CFG.KEY,
       },
-      validateStatus: () => true,
+      validateStatus() {
+        return true;
+      },
     });
   }
   _id() {
@@ -29,7 +31,9 @@ class MetirAI {
     return crypto.randomBytes(l).toString("hex") + "A1!";
   }
   _wait(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
   async _getMail() {
     try {
@@ -124,10 +128,10 @@ class MetirAI {
           srcs: [],
         };
       }
-      return new Promise((resolve) => {
+      return new Promise(function (resolve) {
         let result = {};
         process.stdout.write("🤖 ");
-        data.on("data", (c) => {
+        data.on("data", function (c) {
           const lines = c.toString().split("\n");
           for (const l of lines) {
             const idx = l.indexOf(":");
@@ -139,7 +143,7 @@ class MetirAI {
                 process.stdout.write(d);
               } else if (typeof d === "object" && d !== null) {
                 const item = Array.isArray(d) ? d[0] : d;
-                Object.keys(item).forEach((key) => {
+                Object.keys(item).forEach(function (key) {
                   if (typeof item[key] === "string") {
                     result[key] = (result[key] || "") + item[key];
                   } else {
@@ -150,7 +154,7 @@ class MetirAI {
             } catch (e) {}
           }
         });
-        data.on("end", () => {
+        data.on("end", function () {
           console.log();
           resolve(result);
         });

@@ -25,12 +25,12 @@ class SaveTik {
       const result = await response.json();
       const $ = cheerio.load(result.data);
       return $(".video-data")
-        .map((i, el) => {
+        .map(function (i, el) {
           const thumbnail = $(el).find(".image-tik img").attr("src") || "No thumbnail";
           const title = $(el).find(".content h3").text().trim() || "No title";
           const downloadLinks = $(el)
             .find(".dl-action a")
-            .map((i, em) => {
+            .map(function (i, em) {
               const link = $(em).attr("href") || "";
               if (!link) return null;
               return {

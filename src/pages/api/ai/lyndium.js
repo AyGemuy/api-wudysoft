@@ -14,19 +14,21 @@ class LyndiumAPI {
     this.api = axios.create({
       baseURL: this.baseURL,
     });
-    this.api.interceptors.request.use((config) => {
-      this.logRequest(config.method, config.url, config.headers, config.data);
-      return config;
-    });
+    this.api.interceptors.request.use(
+      function (config) {
+        this.logRequest(config.method, config.url, config.headers, config.data);
+        return config;
+      }.bind(this)
+    );
     this.api.interceptors.response.use(
-      (response) => {
+      function (response) {
         this.logResponse(response);
         return response;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         this.logError(error);
         return Promise.reject(error);
-      }
+      }.bind(this)
     );
   }
   _buildHeaders(isPrivate = false) {
@@ -148,7 +150,9 @@ class LyndiumAPI {
         console.log(`Following redirect ${redirectCount + 1}: ${currentUrl}`);
         const response = await axios.head(currentUrl, {
           maxRedirects: 0,
-          validateStatus: (status) => status >= 200 && status < 400,
+          validateStatus(status) {
+            return status >= 200 && status < 400;
+          },
         });
         if (response.headers && response.headers.location) {
           const newLocation = response.headers.location;
@@ -164,7 +168,9 @@ class LyndiumAPI {
         try {
           const response = await axios.get(currentUrl, {
             maxRedirects: 0,
-            validateStatus: (status) => status >= 200 && status < 400,
+            validateStatus(status) {
+              return status >= 200 && status < 400;
+            },
           });
           if (response.headers && response.headers.location) {
             const newLocation = response.headers.location;
@@ -301,7 +307,9 @@ class LyndiumAPI {
           console.log("No verification email yet, waiting...");
         }
         if (attempt < maxAttempts) {
-          await new Promise((resolve) => setTimeout(resolve, interval));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, interval);
+          });
         }
       }
       throw new Error("Verification email not found after multiple attempts");
@@ -459,10 +467,12 @@ class LyndiumAPI {
       if (response.data?.data?.getVideoJobStatus?.result) {
         const results = response.data.data.getVideoJobStatus.result;
         let parsedResults;
-        const parseItem = (item) => ({
-          ...item,
-          videoUrl: item.videoId ? `https://dx2r83o8wtjjw.cloudfront.net/${encodeURIComponent(item.videoId)}` : null,
-        });
+        function parseItem(item) {
+          return {
+            ...item,
+            videoUrl: item.videoId ? `https://dx2r83o8wtjjw.cloudfront.net/${encodeURIComponent(item.videoId)}` : null,
+          };
+        }
         if (Array.isArray(results)) {
           parsedResults = results.map(parseItem);
         } else if (results && typeof results === "object") {
@@ -515,10 +525,12 @@ class LyndiumAPI {
       if (response.data?.data?.getImageJobStatus?.result) {
         const results = response.data.data.getImageJobStatus.result;
         let parsedResults;
-        const parseImageItem = (item) => ({
-          ...item,
-          imageUrl: item.imageId ? `https://dx2r83o8wtjjw.cloudfront.net/${encodeURIComponent(item.imageId)}` : null,
-        });
+        function parseImageItem(item) {
+          return {
+            ...item,
+            imageUrl: item.imageId ? `https://dx2r83o8wtjjw.cloudfront.net/${encodeURIComponent(item.imageId)}` : null,
+          };
+        }
         if (Array.isArray(results)) {
           parsedResults = results.map(parseImageItem);
         } else if (results && typeof results === "object") {

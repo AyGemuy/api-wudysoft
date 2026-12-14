@@ -22,13 +22,20 @@ class ScribdApi {
   }
   _snake(obj) {
     if (Array.isArray(obj)) {
-      return obj.map((v) => this._snake(v));
+      return obj.map(
+        function (v) {
+          return this._snake(v);
+        }.bind(this)
+      );
     } else if (obj !== null && obj !== undefined && obj.constructor === Object) {
-      return Object.keys(obj).reduce((acc, key) => {
-        const snakeKey = key.replace(/([A-Z])/g, "_$1").toLowerCase();
-        acc[snakeKey] = this._snake(obj[key]);
-        return acc;
-      }, {});
+      return Object.keys(obj).reduce(
+        function (acc, key) {
+          const snakeKey = key.replace(/([A-Z])/g, "_$1").toLowerCase();
+          acc[snakeKey] = this._snake(obj[key]);
+          return acc;
+        }.bind(this),
+        {}
+      );
     }
     return obj;
   }
@@ -47,7 +54,11 @@ class ScribdApi {
       const sorted_keys = Object.keys(sign_params).sort();
       const clean_path = path.replace(/^\//, "");
       const path_for_sign = `/api/v2/${clean_path}`;
-      const param_str = sorted_keys.map((k) => k + sign_params[k]).join("");
+      const param_str = sorted_keys
+        .map(function (k) {
+          return k + sign_params[k];
+        })
+        .join("");
       const base = `${path_for_sign}/${param_str}${this.suffix}`;
       const hex = crypto.createHmac("sha1", this.hmac).update(base).digest("hex");
       return Buffer.from(hex, "utf8").toString("base64");

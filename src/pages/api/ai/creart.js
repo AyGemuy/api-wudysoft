@@ -1,5 +1,5 @@
 import axios from "axios";
-import { Blob, FormData } from "@/utils/form";
+import { Blob, FormData } from "@/utils/helper/formdata";
 import crypto from "crypto";
 import qs from "qs";
 import * as cfg from "@/config/api";

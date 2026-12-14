@@ -115,7 +115,9 @@ class AdpexAIClient {
         }
         if (attempt < maxAttempts) {
           console.log(`[OTP] Waiting ${delay / 1e3} seconds before next attempt...`);
-          await new Promise((resolve) => setTimeout(resolve, delay));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, delay);
+          });
         }
       }
       throw new Error("OTP not found after maximum attempts");
@@ -219,7 +221,7 @@ class AdpexAIClient {
       throw error;
     }
   }
-  async uploadImageFromUrl(imageUrl) {
+  async uplImgFromUrl(imageUrl) {
     try {
       await this.ensureAuth();
       console.log("[Upload] Starting upload from URL:", imageUrl);
@@ -287,7 +289,7 @@ class AdpexAIClient {
     try {
       await this.ensureAuth();
       console.log("[Img2Vid] Starting image to video conversion...");
-      const { fileId, fileUrl } = await this.uploadImageFromUrl(imageUrl);
+      const { fileId, fileUrl } = await this.uplImgFromUrl(imageUrl);
       console.log("[Img2Vid] Using file:", {
         fileId: fileId,
         fileUrl: fileUrl,
@@ -430,7 +432,7 @@ class AdpexAIClient {
         ? {
             fileId: fileId,
           }
-        : await this.uploadImageFromUrl(imageUrl);
+        : await this.uplImgFromUrl(imageUrl);
       console.log("[Img2Img] Using file:", uploadedImage);
       const payload = {
         agentRoute: model,

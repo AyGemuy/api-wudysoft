@@ -9,14 +9,17 @@ import * as site from "@/config/site";
  * Aksi yang mengubah data (create/update/delete/clear) TIDAK dijalankan untuk preview.
  */
 const UNSAFE = /(^|[&?])action=(create|update|delete|clear)\b/i;
-const esc = (s) =>
-  String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const clip = (s, n) => {
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function clip(s, n) {
   const t = String(s ?? "")
     .replace(/\s+/g, " ")
     .trim();
   return t.length > n ? `${t.slice(0, n - 1)}…` : t;
-};
+}
 
 function specInfo(pathname) {
   const ops = oa.getSpec().paths?.[pathname];
@@ -41,9 +44,13 @@ function summarize(pathname, data, status) {
       };
     }
     const pairs = Object.entries(data)
-      .filter(([, v]) => v === null || ["string", "number", "boolean"].includes(typeof v))
+      .filter(function ([, v]) {
+        return v === null || ["string", "number", "boolean"].includes(typeof v);
+      })
       .slice(0, 6)
-      .map(([k, v]) => `${k}: ${v}`);
+      .map(function ([k, v]) {
+        return `${k}: ${v}`;
+      });
     if (pairs.length) return { title: `GET ${pathname}`, desc: pairs.join(" · "), label: `HTTP ${status}` };
   }
   if (Array.isArray(data)) {
@@ -58,7 +65,7 @@ function summarize(pathname, data, status) {
 }
 
 export default async function handler(req, res) {
-  const origin = (() => {
+  const origin = (function () {
     const host = req.headers["x-forwarded-host"] || req.headers.host;
     const proto =
       String(req.headers["x-forwarded-proto"] || "").split(",")[0] ||
@@ -80,7 +87,9 @@ export default async function handler(req, res) {
   if (!UNSAFE.test(target)) {
     try {
       const ctl = new AbortController();
-      const t = setTimeout(() => ctl.abort(), 4000);
+      const t = setTimeout(function () {
+        return ctl.abort();
+      }, 4000);
       const r = await fetch(`${origin}${target}`, {
         headers: { "user-agent": "WudysoftPreview/1.0", accept: "application/json" },
         signal: ctl.signal,

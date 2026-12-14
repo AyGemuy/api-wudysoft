@@ -34,7 +34,9 @@ class PlaygroundAI {
       {
         length: 15,
       },
-      () => chars[Math.floor(Math.random() * chars.length)]
+      function () {
+        return chars[Math.floor(Math.random() * chars.length)];
+      }
     ).join("");
   }
   sig(method, path, payload) {
@@ -154,14 +156,19 @@ class PlaygroundAI {
       let cap = null;
       let finalModel = rest?.model;
       if (finalModel) {
-        capModel = this.mdls?.find((m) => m?.capabilities?.[mode]?.sources?.includes(finalModel));
+        capModel = this.mdls?.find(function (m) {
+          return m?.capabilities?.[mode]?.sources?.includes(finalModel);
+        });
         cap = capModel?.capabilities?.[mode];
       } else {
         let lowestCredit = Infinity;
         let selectedModel = null;
         let selectedCapModel = null;
         let selectedCap = null;
-        const availableModels = this.mdls?.filter((m) => m?.capabilities?.[mode]?.available === true) || [];
+        const availableModels =
+          this.mdls?.filter(function (m) {
+            return m?.capabilities?.[mode]?.available === true;
+          }) || [];
         for (const m of availableModels) {
           const c = m?.capabilities?.[mode];
           const sourceCaps = c?.source_capabilities || {};
@@ -293,10 +300,12 @@ class PlaygroundAI {
       if (image) {
         if (Array.isArray(image)) {
           imageList.push(
-            ...image.map((img) => ({
-              type: "single",
-              value: img,
-            }))
+            ...image.map(function (img) {
+              return {
+                type: "single",
+                value: img,
+              };
+            })
           );
         } else {
           imageList.push({
@@ -307,10 +316,12 @@ class PlaygroundAI {
       }
       if (Array.isArray(images)) {
         imageList.push(
-          ...images.map((img) => ({
-            type: "multi",
-            value: img,
-          }))
+          ...images.map(function (img) {
+            return {
+              type: "multi",
+              value: img,
+            };
+          })
         );
       }
       let multiIdx = 0;

@@ -2,15 +2,17 @@ import axios from "axios";
 import * as cheerio from "cheerio";
 import FormData from "form-data";
 class Tools {
-  elevenModel = (name) => {
-    return new Promise(async (resolve, reject) => {
+  elevenModel = function (name) {
+    return new Promise(async function (resolve, reject) {
       const { data } = await axios.get("https://api.elevenlabs.io/v1/voices");
-      const voice = data.voices.find((v) => v.name === name);
+      const voice = data.voices.find(function (v) {
+        return v.name === name;
+      });
       if (!voice)
         resolve({
           status: false,
           msg: "Voive Not Found",
-          voive: data.voices.map((x) => {
+          voive: data.voices.map(function (x) {
             return x.name;
           }),
         });
@@ -21,8 +23,8 @@ class Tools {
         });
     });
   };
-  soundText = (text, voice) => {
-    return new Promise((resolve, reject) => {
+  soundText = function (text, voice) {
+    return new Promise(function (resolve, reject) {
       axios
         .post(
           "https://api.soundoftext.com/sounds",
@@ -43,7 +45,7 @@ class Tools {
             compress: true,
           }
         )
-        .then((response) => {
+        .then(function (response) {
           const { id } = response.data;
           axios
             .get("https://api.soundoftext.com/sounds/" + id, {
@@ -54,18 +56,18 @@ class Tools {
                 Referer: "https://soundoftext.com/",
               },
             })
-            .then((data) => {
+            .then(function (data) {
               console.log(data.data);
             });
         })
-        .catch((error) => {
+        .catch(function (error) {
           console.error("Error:", error);
           reject(new Eror(error));
         });
     });
   };
-  detectLang = (text) => {
-    return new Promise(async (resolve, reject) => {
+  detectLang = function (text) {
+    return new Promise(async function (resolve, reject) {
       try {
         const response = await axios.post(
           "https://detectlanguage.com/demo",
@@ -83,7 +85,7 @@ class Tools {
         );
         const $ = cheerio.load(response.data);
         const result = {};
-        $("table.table tr th").each((index, el) => {
+        $("table.table tr th").each(function (index, el) {
           const param = $(el).text().toLowerCase();
           const value = $("table.table td").eq(index).text();
           result[param] = value;
@@ -95,36 +97,40 @@ class Tools {
       }
     });
   };
-  elevenlabs = (text, model) => {
-    return new Promise(async (resolve, reject) => {
-      const voice = await this.elevenModel(model);
-      if (!voice.status) resolve(voice);
-      const response = await axios
-        .post(
-          "https://api.elevenlabs.io/v1/text-to-speech/" + voice.id + "/stream",
-          {
-            text: text,
-            model_id: "eleven_multilingual_v2",
-          },
-          {
-            headers: {
-              authority: "api.elevenlabs.io",
-              "content-type": "application/json",
-              origin: "https://elevenlabs.io",
-              referer: "https://elevenlabs.io/",
-              "user-agent":
-                "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+  elevenlabs = function (text, model) {
+    return new Promise(
+      async function (resolve, reject) {
+        const voice = await this.elevenModel(model);
+        if (!voice.status) resolve(voice);
+        const response = await axios
+          .post(
+            "https://api.elevenlabs.io/v1/text-to-speech/" + voice.id + "/stream",
+            {
+              text: text,
+              model_id: "eleven_multilingual_v2",
             },
-            responseType: "ArrayBuffer",
-          }
-        )
-        .catch((e) => resolve(new Error(e)));
-      const buffer = Buffer.from(response.data, "base64");
-      resolve(buffer);
-    });
-  };
-  detectText = (text) => {
-    return new Promise(async (resolve, reject) => {
+            {
+              headers: {
+                authority: "api.elevenlabs.io",
+                "content-type": "application/json",
+                origin: "https://elevenlabs.io",
+                referer: "https://elevenlabs.io/",
+                "user-agent":
+                  "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+              },
+              responseType: "ArrayBuffer",
+            }
+          )
+          .catch(function (e) {
+            return resolve(new Error(e));
+          });
+        const buffer = Buffer.from(response.data, "base64");
+        resolve(buffer);
+      }.bind(this)
+    );
+  }.bind(this);
+  detectText = function (text) {
+    return new Promise(async function (resolve, reject) {
       axios
         .post(
           "https://api.gptzero.me/v2/predict/text",
@@ -141,16 +147,16 @@ class Tools {
             },
           }
         )
-        .then((response) => {
+        .then(function (response) {
           resolve(response.data);
         })
-        .catch((error) => {
+        .catch(function (error) {
           reject(error);
         });
     });
   };
-  rangkum = (text) => {
-    return new Promise(async (resolve, reject) => {
+  rangkum = function (text) {
+    return new Promise(async function (resolve, reject) {
       axios("https://www.editpad.org/tool/tool/summarizingTool", {
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
@@ -160,13 +166,13 @@ class Tools {
         },
         data: "text=" + text + "&percnt=50&modd=1&min_length=84.75&max_length=135.6&captcha=0",
         method: "POST",
-      }).then((yanz) => {
+      }).then(function (yanz) {
         resolve(yanz.data);
       });
     });
   };
-  SimSimi = (teks) => {
-    return new Promise(async (resolve, reject) => {
+  SimSimi = function (teks) {
+    return new Promise(async function (resolve, reject) {
       try {
         const response = await axios.post(
           "https://api.simsimi.vn/v2/simtalk",
@@ -178,8 +184,8 @@ class Tools {
       }
     });
   };
-  blacbox = (query) => {
-    return new Promise(async (resolve, reject) => {
+  blacbox = function (query) {
+    return new Promise(async function (resolve, reject) {
       try {
         const response = await axios.post("https://www.useblackbox.io/chat-request-v4", {
           textInput: query,
@@ -198,8 +204,8 @@ class Tools {
       }
     });
   };
-  code = (text, input, code) => {
-    return new Promise(async (resolve, reject) => {
+  code = function (text, input, code) {
+    return new Promise(async function (resolve, reject) {
       try {
         const { data } = axios("https://codepal.ai/api/code-generator", {
           headers: {
@@ -222,8 +228,8 @@ class Tools {
       }
     });
   };
-  webpage = (text) => {
-    return new Promise(async (resolve, reject) => {
+  webpage = function (text) {
+    return new Promise(async function (resolve, reject) {
       try {
         const response = await axios.post(
           "https://codepal.ai/api/live-webpage-generator",
@@ -245,8 +251,8 @@ class Tools {
       }
     });
   };
-  speech = (text, type) => {
-    return new Promise(async (resolve, reject) => {
+  speech = function (text, type) {
+    return new Promise(async function (resolve, reject) {
       let data = new FormData();
       data.append("locale", "jv-ID");
       data.append("content", '<voice name="' + type + '"> ' + text + " </voice>");
@@ -258,17 +264,17 @@ class Tools {
         headers: {
           ...data.getHeaders(),
         },
-      }).catch(() =>
-        reject({
+      }).catch(function () {
+        return reject({
           err: true,
-        })
-      );
+        });
+      });
       let res = vyos.data;
       resolve(res || "err");
     });
   };
-  ssweb = (url, device = "desktop") => {
-    return new Promise((resolve, reject) => {
+  ssweb = function (url, device = "desktop") {
+    return new Promise(function (resolve, reject) {
       const base = "https://www.screenshotmachine.com";
       const param = {
         url: url,
@@ -283,7 +289,7 @@ class Tools {
           "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
         },
       })
-        .then((data) => {
+        .then(function (data) {
           const cookies = data.headers["set-cookie"];
           if (data.data.status == "success") {
             axios
@@ -293,7 +299,7 @@ class Tools {
                 },
                 responseType: "arraybuffer",
               })
-              .then(({ data }) => {
+              .then(function ({ data }) {
                 let result = {
                   status: 200,
                   data: data,

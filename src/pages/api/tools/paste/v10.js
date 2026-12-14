@@ -8,7 +8,9 @@ class PrivateBin {
   getRandomBytes(length) {
     const bytes = crypto.randomBytes(length);
     return Array.from(bytes)
-      .map((b) => String.fromCharCode(b))
+      .map(function (b) {
+        return String.fromCharCode(b);
+      })
       .join("");
   }
   generateKey() {
@@ -41,17 +43,19 @@ class PrivateBin {
     const hex = num.toString(16);
     const buffer = Buffer.from(hex.padStart(64, "0"), "hex");
     return Array.from(buffer)
-      .map((b) => String.fromCharCode(b))
+      .map(function (b) {
+        return String.fromCharCode(b);
+      })
       .join("");
   }
-  stringToArraybuffer(message) {
+  strToArraybuffer(message) {
     const messageArray = new Uint8Array(message.length);
     for (let i = 0; i < message.length; i++) {
       messageArray[i] = message.charCodeAt(i);
     }
     return messageArray;
   }
-  arraybufferToString(messageArray) {
+  arraybufferToStr(messageArray) {
     const array = new Uint8Array(messageArray);
     let message = "";
     for (let i = 0; i < array.length; i++) {
@@ -61,7 +65,9 @@ class PrivateBin {
   }
   utf16To8(message) {
     return Buffer.from(
-      encodeURIComponent(message).replace(/%([0-9A-F]{2})/g, (match, hex) => String.fromCharCode(parseInt(hex, 16))),
+      encodeURIComponent(message).replace(/%([0-9A-F]{2})/g, function (match, hex) {
+        return String.fromCharCode(parseInt(hex, 16));
+      }),
       "binary"
     ).toString("binary");
   }
@@ -69,15 +75,17 @@ class PrivateBin {
     return decodeURIComponent(
       message
         .split("")
-        .map((char) => "%" + ("00" + char.charCodeAt(0).toString(16)).slice(-2))
+        .map(function (char) {
+          return "%" + ("00" + char.charCodeAt(0).toString(16)).slice(-2);
+        })
         .join("")
     );
   }
   async deriveKey(key, password, spec) {
-    const keyArray = this.stringToArraybuffer(key);
+    const keyArray = this.strToArraybuffer(key);
     let combinedKey = keyArray;
     if (password.length > 0) {
-      const passwordArray = this.stringToArraybuffer(password);
+      const passwordArray = this.strToArraybuffer(password);
       const newKeyArray = new Uint8Array(keyArray.length + passwordArray.length);
       newKeyArray.set(keyArray, 0);
       newKeyArray.set(passwordArray, keyArray.length);
@@ -85,7 +93,7 @@ class PrivateBin {
     }
     return crypto.pbkdf2Sync(
       Buffer.from(combinedKey),
-      Buffer.from(this.stringToArraybuffer(spec[1])),
+      Buffer.from(this.strToArraybuffer(spec[1])),
       spec[2],
       spec[3] / 8,
       "sha256"

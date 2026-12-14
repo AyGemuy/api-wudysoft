@@ -2,7 +2,9 @@ import axios from "axios";
 import * as cheerio from "cheerio";
 class Bilibili {
   constructor() {
-    this.log = (m) => console.log(`[Bili-Log] ${new Date().toLocaleTimeString()}: ${m}`);
+    this.log = function (m) {
+      return console.log(`[Bili-Log] ${new Date().toLocaleTimeString()}: ${m}`);
+    };
   }
   async buf(url) {
     try {
@@ -36,10 +38,12 @@ class Bilibili {
       this.log(`Memulai proses: ${url}`);
       const aid = /\/video\/(\d+)/.exec(url)?.[1];
       if (!aid) throw new Error("ID Video tidak ditemukan dalam URL");
-      const html = await axios.get(url).then((res) => res.data || "");
+      const html = await axios.get(url).then(function (res) {
+        return res.data || "";
+      });
       const $ = cheerio.load(html);
       const metaTags = {};
-      $("meta").each((_, el) => {
+      $("meta").each(function (_, el) {
         const name = $(el).attr("name") || $(el).attr("property");
         if (name) metaTags[name] = $(el).attr("content") || "";
       });
@@ -73,26 +77,40 @@ class Bilibili {
             fnver: "0",
           },
         })
-        .then((res) => res.data?.data || {});
+        .then(function (res) {
+          return res.data?.data || {};
+        });
       const videoList =
         api.playurl?.video
-          ?.map((v) => ({
-            quality: v.stream_info?.desc_words?.toLowerCase() || "",
-            codecs: v.video_resource?.codecs,
-            size: v.video_resource?.size,
-            mime: v.video_resource?.mime_type,
-            url: v.video_resource?.url || v.video_resource?.backup_url?.[0] || "",
-          }))
-          .filter((v) => v.url) || [];
+          ?.map(function (v) {
+            return {
+              quality: v.stream_info?.desc_words?.toLowerCase() || "",
+              codecs: v.video_resource?.codecs,
+              size: v.video_resource?.size,
+              mime: v.video_resource?.mime_type,
+              url: v.video_resource?.url || v.video_resource?.backup_url?.[0] || "",
+            };
+          })
+          .filter(function (v) {
+            return v.url;
+          }) || [];
       const audioList =
         api.playurl?.audio_resource
-          ?.map((a) => ({
-            size: a.size,
-            url: a.url || a.backup_url?.[0] || "",
-          }))
-          .filter((a) => a.url) || [];
-      const availableQualities = videoList.map((v) => v.quality);
-      const selectedVideo = videoList.find((v) => v.quality.includes(quality.toLowerCase()));
+          ?.map(function (a) {
+            return {
+              size: a.size,
+              url: a.url || a.backup_url?.[0] || "",
+            };
+          })
+          .filter(function (a) {
+            return a.url;
+          }) || [];
+      const availableQualities = videoList.map(function (v) {
+        return v.quality;
+      });
+      const selectedVideo = videoList.find(function (v) {
+        return v.quality.includes(quality.toLowerCase());
+      });
       if (!selectedVideo) {
         this.log("Kualitas tidak ditemukan, membatalkan...");
         return {

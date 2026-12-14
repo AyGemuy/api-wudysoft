@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import SpoofHead from "@/lib/spoof-head";
 class PhotoStyleLab {
   constructor() {
@@ -15,7 +15,7 @@ class PhotoStyleLab {
       "Reimagine this image in Studio Ghibli style, preserving the composition and adding magical lighting, soft colors, and painterly textures for a whimsical look.",
     ];
   }
-  getRandomPrompt() {
+  getRndPrompt() {
     const randomIndex = Math.floor(Math.random() * this.prompts.length);
     return this.prompts[randomIndex];
   }
@@ -41,7 +41,7 @@ class PhotoStyleLab {
     imageUrl,
     type = "creative",
     style = "Turn My Photo Into Studio Ghibli",
-    prompt = this.getRandomPrompt(),
+    prompt = this.getRndPrompt(),
   }) {
     try {
       const { buffer, contentType, filename } = await this.getImageData(imageUrl);

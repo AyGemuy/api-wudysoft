@@ -8,13 +8,15 @@ class Sokuja {
     const { data } = await axios.get(randomProxyUrl + encodeURIComponent("https://x1.sokuja.uk"));
     const $ = cheerio.load(data);
     return $(".seventh")
-      .map((_, el) => ({
-        title: $(el).find(".main-seven a").attr("title") || "N/A",
-        type: $(el).find(".main-seven .limit .bt .type").text() || "Unknown",
-        thumbnail: $(el).find(".main-seven .limit img").attr("src") || "N/A",
-        episode: $(el).find(".main-seven .limit .epin").text() || "N/A",
-        url: $(el).find(".main-seven a").attr("href") || "#",
-      }))
+      .map(function (_, el) {
+        return {
+          title: $(el).find(".main-seven a").attr("title") || "N/A",
+          type: $(el).find(".main-seven .limit .bt .type").text() || "Unknown",
+          thumbnail: $(el).find(".main-seven .limit img").attr("src") || "N/A",
+          episode: $(el).find(".main-seven .limit .epin").text() || "N/A",
+          url: $(el).find(".main-seven a").attr("href") || "#",
+        };
+      })
       .get();
   }
   async search(q) {
@@ -23,13 +25,15 @@ class Sokuja {
     );
     const $ = cheerio.load(data);
     return $(".listupd .bs .bsx")
-      .map((_, el) => ({
-        title: $(el).find("a").attr("title") || "N/A",
-        type: $(el).find("a .limit .typez").text() || "Unknown",
-        thumbnail: $(el).find("a .limit img").attr("src") || "N/A",
-        status: $(el).find("a .limit .status").text() || "N/A",
-        url: $(el).find("a").attr("href") || "#",
-      }))
+      .map(function (_, el) {
+        return {
+          title: $(el).find("a").attr("title") || "N/A",
+          type: $(el).find("a .limit .typez").text() || "Unknown",
+          thumbnail: $(el).find("a .limit img").attr("src") || "N/A",
+          status: $(el).find("a .limit .status").text() || "N/A",
+          url: $(el).find("a").attr("href") || "#",
+        };
+      })
       .get();
   }
   async detail(url) {
@@ -37,11 +41,11 @@ class Sokuja {
     const $ = cheerio.load(data);
     const metadata = {};
     const episode = [];
-    $(".infox").each((_, el) => {
+    $(".infox").each(function (_, el) {
       metadata.title = $(el).find("h1").text() || "N/A";
       $(el)
         .find(".info-content .spe span")
-        .each((_, em) => {
+        .each(function (_, em) {
           const name = $(em).find("span b").text();
           const key = $(em).text().replace(name, "").trim();
           metadata[name.toLowerCase().split(":")[0].split(" ").join("_")] = key || "N/A";
@@ -49,7 +53,7 @@ class Sokuja {
       metadata.thumbnail = $(".thumb img").attr("src") || "N/A";
       metadata.sinopsis = $(".entry-content p").eq(1).text().trim() || "N/A";
     });
-    $(".eplister ul li").each((_, el) => {
+    $(".eplister ul li").each(function (_, el) {
       episode.push({
         title: $(el).find(".epl-title").text() || "N/A",
         release: $(el).find(".epl-date").text() || "Unknown",
@@ -70,7 +74,7 @@ class Sokuja {
       updated: $(".lm .updated").text() || "Unknown",
     };
     const downloads = {};
-    $(".mirror option").each((_, el) => {
+    $(".mirror option").each(function (_, el) {
       const base64Decoded = Buffer.from($(el).attr("value") || "", "base64").toString("utf-8");
       const $decoded = cheerio.load(base64Decoded);
       const mimetype = $decoded("source").attr("type") || "N/A";

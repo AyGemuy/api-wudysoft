@@ -20,7 +20,7 @@ class NekoPoi {
     if (!tooltip) return {};
     const info = {};
     const $tooltip = cheerio.load(tooltip);
-    $tooltip("p").each((_, p) => {
+    $tooltip("p").each(function (_, p) {
       const text = $tooltip(p).text().trim();
       if (text.includes("Nama Jepang")) {
         info.japanName = text.replace(/Nama Jepang\s*:\s*/i, "").trim();
@@ -43,7 +43,7 @@ class NekoPoi {
       }
     });
     const genres = [];
-    $tooltip("a[href*='/genres/']").each((_, a) => {
+    $tooltip("a[href*='/genres/']").each(function (_, a) {
       genres.push($tooltip(a).text().trim());
     });
     if (genres.length > 0) info.genres = genres;
@@ -57,11 +57,11 @@ class NekoPoi {
         timeout: 6e4,
       });
       const $ = cheerio.load(data);
-      const extractBgImage = (style) => {
+      function extractBgImage(style) {
         const match = style.match(/url\(['"]?(.*?)['"]?\)/);
         return match ? match[1] : "";
-      };
-      const parseTooltip = (el) => {
+      }
+      function parseTooltip(el) {
         const tooltipHtml = $(el).attr("original-title") || "";
         if (!tooltipHtml)
           return {
@@ -71,7 +71,7 @@ class NekoPoi {
         const $tooltip = cheerio.load(tooltipHtml);
         const image = $tooltip("img").attr("src") || "";
         const info = {};
-        $tooltip("p").each((_, p) => {
+        $tooltip("p").each(function (_, p) {
           const text = $tooltip(p).text().trim();
           if (text.includes("Nama Jepang")) info.japanName = text.replace(/Nama Jepang\s*:\s*/i, "").trim();
           if (text.includes("Produser")) info.producers = text.replace(/Produser\s*:\s*/i, "").trim();
@@ -84,7 +84,7 @@ class NekoPoi {
           }
         });
         const genres = [];
-        $tooltip("a[href*='/genres/']").each((_, a) => {
+        $tooltip("a[href*='/genres/']").each(function (_, a) {
           genres.push($tooltip(a).text().trim());
         });
         if (genres.length > 0) info.genres = genres;
@@ -92,100 +92,108 @@ class NekoPoi {
           image: image,
           info: info,
         };
-      };
+      }
       const recommended = [];
-      $(".nk-recommended .nk-ticker ul li a.nk-series-link").each((_, el) => {
-        const $el = $(el);
-        const link = $el.attr("href") || "";
-        const id = this.extractId(link);
-        const title = $el.text().trim();
-        const { image, info } = parseTooltip(el);
-        if (id && title) {
-          recommended.push({
-            id: id,
-            source: this.source,
-            title: title,
-            coverImage: image,
-            link: link,
-            ...info,
-          });
-        }
-      });
+      $(".nk-recommended .nk-ticker ul li a.nk-series-link").each(
+        function (_, el) {
+          const $el = $(el);
+          const link = $el.attr("href") || "";
+          const id = this.extractId(link);
+          const title = $el.text().trim();
+          const { image, info } = parseTooltip(el);
+          if (id && title) {
+            recommended.push({
+              id: id,
+              source: this.source,
+              title: title,
+              coverImage: image,
+              link: link,
+              ...info,
+            });
+          }
+        }.bind(this)
+      );
       const episodes = [];
-      $("#nk-episode-grid .nk-post-card").each((_, el) => {
-        const $el = $(el);
-        const linkEl = $el.find(".nk-post-meta h2 a");
-        const link = linkEl.attr("href") || "";
-        const id = this.extractId(link);
-        const title = linkEl.text().trim() || "Untitled";
-        const thumbStyle = $el.find(".nk-post-thumb .nk-thumb-crop").attr("style") || "";
-        const image = extractBgImage(thumbStyle);
-        const dateSpan = $el.find(".nk-post-meta span:has(.dashicons-calendar-alt)");
-        const date = dateSpan.text().trim() || "";
-        const seriesLink = $el.find(".nk-post-meta span a").attr("href") || "";
-        const seriesTitle = $el.find(".nk-post-meta span a").text().trim() || "";
-        const seriesId = seriesLink ? this.extractId(seriesLink) : "";
-        if (id) {
-          episodes.push({
-            id: id,
-            source: this.source,
-            title: title,
-            coverImage: image,
-            date: date,
-            series: seriesTitle
-              ? {
-                  id: seriesId,
-                  title: seriesTitle,
-                  link: seriesLink,
-                }
-              : null,
-            link: link,
-          });
-        }
-      });
+      $("#nk-episode-grid .nk-post-card").each(
+        function (_, el) {
+          const $el = $(el);
+          const linkEl = $el.find(".nk-post-meta h2 a");
+          const link = linkEl.attr("href") || "";
+          const id = this.extractId(link);
+          const title = linkEl.text().trim() || "Untitled";
+          const thumbStyle = $el.find(".nk-post-thumb .nk-thumb-crop").attr("style") || "";
+          const image = extractBgImage(thumbStyle);
+          const dateSpan = $el.find(".nk-post-meta span:has(.dashicons-calendar-alt)");
+          const date = dateSpan.text().trim() || "";
+          const seriesLink = $el.find(".nk-post-meta span a").attr("href") || "";
+          const seriesTitle = $el.find(".nk-post-meta span a").text().trim() || "";
+          const seriesId = seriesLink ? this.extractId(seriesLink) : "";
+          if (id) {
+            episodes.push({
+              id: id,
+              source: this.source,
+              title: title,
+              coverImage: image,
+              date: date,
+              series: seriesTitle
+                ? {
+                    id: seriesId,
+                    title: seriesTitle,
+                    link: seriesLink,
+                  }
+                : null,
+              link: link,
+            });
+          }
+        }.bind(this)
+      );
       const latestHentai = [];
-      $(".nk-hentai-grid ul li").each((_, el) => {
-        const $el = $(el);
-        const $link = $el.find("a.nk-series-link");
-        const link = $link.attr("href") || "";
-        const id = this.extractId(link);
-        const title = $el.find(".title").text().trim();
-        const thumbStyle = $el.find(".nk-hentai-thumb").attr("style") || "";
-        const image = extractBgImage(thumbStyle);
-        const { info } = parseTooltip($link[0]);
-        if (id && title) {
-          latestHentai.push({
-            id: id,
-            source: this.source,
-            title: title,
-            coverImage: image,
-            link: link,
-            ...info,
-          });
-        }
-      });
+      $(".nk-hentai-grid ul li").each(
+        function (_, el) {
+          const $el = $(el);
+          const $link = $el.find("a.nk-series-link");
+          const link = $link.attr("href") || "";
+          const id = this.extractId(link);
+          const title = $el.find(".title").text().trim();
+          const thumbStyle = $el.find(".nk-hentai-thumb").attr("style") || "";
+          const image = extractBgImage(thumbStyle);
+          const { info } = parseTooltip($link[0]);
+          if (id && title) {
+            latestHentai.push({
+              id: id,
+              source: this.source,
+              title: title,
+              coverImage: image,
+              link: link,
+              ...info,
+            });
+          }
+        }.bind(this)
+      );
       const jav = [];
-      $(".nk-jav-grid ul li").each((_, el) => {
-        const $el = $(el);
-        const $metaLink = $el.find(".nk-jav-meta a");
-        const link = $metaLink.attr("href") || "";
-        const id = this.extractId(link);
-        const title = $metaLink.find("h2").text().trim() || "Untitled";
-        const thumbStyle = $el.find(".nk-grid-thumb").attr("style") || "";
-        const image = extractBgImage(thumbStyle);
-        const dateSpan = $el.find(".nk-jav-meta span:has(.dashicons-calendar-alt)");
-        const date = dateSpan.text().trim() || "";
-        if (id && title) {
-          jav.push({
-            id: id,
-            source: this.source,
-            title: title,
-            coverImage: image,
-            link: link,
-            date: date,
-          });
-        }
-      });
+      $(".nk-jav-grid ul li").each(
+        function (_, el) {
+          const $el = $(el);
+          const $metaLink = $el.find(".nk-jav-meta a");
+          const link = $metaLink.attr("href") || "";
+          const id = this.extractId(link);
+          const title = $metaLink.find("h2").text().trim() || "Untitled";
+          const thumbStyle = $el.find(".nk-grid-thumb").attr("style") || "";
+          const image = extractBgImage(thumbStyle);
+          const dateSpan = $el.find(".nk-jav-meta span:has(.dashicons-calendar-alt)");
+          const date = dateSpan.text().trim() || "";
+          if (id && title) {
+            jav.push({
+              id: id,
+              source: this.source,
+              title: title,
+              coverImage: image,
+              link: link,
+              date: date,
+            });
+          }
+        }.bind(this)
+      );
       const hasNext = $(".pagination .next").length > 0;
       const hasPrev = $(".pagination .prev").length > 0;
       const currentPage = parseInt($(".pagination .current").text()) || page;
@@ -228,7 +236,7 @@ class NekoPoi {
       });
       const $ = cheerio.load(data);
       const categories = [];
-      $("#menu-menu-1 li").each((_, li) => {
+      $("#menu-menu-1 li").each(function (_, li) {
         const $li = $(li);
         const link = $li.find("a").attr("href") || "";
         const title = $li.find("a").text().trim();
@@ -265,52 +273,54 @@ class NekoPoi {
         timeout: 6e4,
       });
       const $ = cheerio.load(data);
-      const extractBgImage = (style) => {
+      function extractBgImage(style) {
         const match = style.match(/url\(['"]?(.*?)['"]?\)/);
         return match ? match[1] : "";
-      };
+      }
       const items = [];
-      $(".nk-search-results ul li").each((_, el) => {
-        const $li = $(el);
-        const $link = $li.find("a.nk-search-item");
-        const link = $link.attr("href") || "";
-        const id = this.extractId(link);
-        const thumbStyle = $link.find(".nk-search-thumb").attr("style") || "";
-        const coverImage = extractBgImage(thumbStyle);
-        const title = $link.find(".nk-search-info h2").text().trim() || "Untitled";
-        const genreText = $link.find(".nk-search-info .nk-search-genres").text().trim() || "";
-        const desc = $link.find(".nk-search-info .nk-search-desc").text().trim() || "";
-        const info = {};
-        const descLines = desc.split(/\s*[;,]\s*/);
-        descLines.forEach((line) => {
-          const trimmed = line.trim();
-          if (trimmed.startsWith("Original Title")) {
-            info.originalTitle = trimmed.replace(/Original Title\s*:\s*/i, "").trim();
-          } else if (trimmed.startsWith("Parody")) {
-            info.parody = trimmed.replace(/Parody\s*:\s*/i, "").trim();
-          } else if (trimmed.startsWith("Producers")) {
-            info.producers = trimmed.replace(/Producers?\s*:\s*/i, "").trim();
-          } else if (trimmed.startsWith("Duration")) {
-            info.duration = trimmed.replace(/Duration\s*:\s*/i, "").trim();
-          } else if (trimmed.startsWith("Genre")) {
-            info.genres = trimmed.replace(/Genre\s*:\s*/i, "").trim();
-          }
-        });
-        const genre = genreText || (info.genres ? info.genres : "");
-        if (id && title) {
-          items.push({
-            id: id,
-            source: this.source,
-            title: title,
-            coverImage: coverImage,
-            genre: genre,
-            description: desc,
-            info: info,
-            link: link,
-            type: "post",
+      $(".nk-search-results ul li").each(
+        function (_, el) {
+          const $li = $(el);
+          const $link = $li.find("a.nk-search-item");
+          const link = $link.attr("href") || "";
+          const id = this.extractId(link);
+          const thumbStyle = $link.find(".nk-search-thumb").attr("style") || "";
+          const coverImage = extractBgImage(thumbStyle);
+          const title = $link.find(".nk-search-info h2").text().trim() || "Untitled";
+          const genreText = $link.find(".nk-search-info .nk-search-genres").text().trim() || "";
+          const desc = $link.find(".nk-search-info .nk-search-desc").text().trim() || "";
+          const info = {};
+          const descLines = desc.split(/\s*[;,]\s*/);
+          descLines.forEach(function (line) {
+            const trimmed = line.trim();
+            if (trimmed.startsWith("Original Title")) {
+              info.originalTitle = trimmed.replace(/Original Title\s*:\s*/i, "").trim();
+            } else if (trimmed.startsWith("Parody")) {
+              info.parody = trimmed.replace(/Parody\s*:\s*/i, "").trim();
+            } else if (trimmed.startsWith("Producers")) {
+              info.producers = trimmed.replace(/Producers?\s*:\s*/i, "").trim();
+            } else if (trimmed.startsWith("Duration")) {
+              info.duration = trimmed.replace(/Duration\s*:\s*/i, "").trim();
+            } else if (trimmed.startsWith("Genre")) {
+              info.genres = trimmed.replace(/Genre\s*:\s*/i, "").trim();
+            }
           });
-        }
-      });
+          const genre = genreText || (info.genres ? info.genres : "");
+          if (id && title) {
+            items.push({
+              id: id,
+              source: this.source,
+              title: title,
+              coverImage: coverImage,
+              genre: genre,
+              description: desc,
+              info: info,
+              link: link,
+              type: "post",
+            });
+          }
+        }.bind(this)
+      );
       const hasNext = $(".pagination .next").length > 0;
       const hasPrev = $(".pagination .prev").length > 0;
       const currentPage = parseInt($(".pagination .current").text()) || page;
@@ -349,51 +359,53 @@ class NekoPoi {
         timeout: 6e4,
       });
       const $ = cheerio.load(data);
-      const extractBgImage = (style) => {
+      function extractBgImage(style) {
         const match = style.match(/url\(['"]?(.*?)['"]?\)/);
         return match ? match[1] : "";
-      };
+      }
       const items = [];
-      $(".nk-search-results ul li").each((_, el) => {
-        const $li = $(el);
-        const $link = $li.find("a.nk-search-item");
-        const link = $link.attr("href") || "";
-        const id = this.extractId(link);
-        const thumbStyle = $link.find(".nk-search-thumb").attr("style") || "";
-        const coverImage = extractBgImage(thumbStyle);
-        const title = $link.find(".nk-search-info h2").text().trim() || "Untitled";
-        const genreText = $link.find(".nk-search-info .nk-search-genres").text().trim() || "";
-        const desc = $link.find(".nk-search-info .nk-search-desc").text().trim() || "";
-        const info = {};
-        const descLines = desc.split(/\s*[;,]\s*/);
-        descLines.forEach((line) => {
-          const trimmed = line.trim();
-          if (trimmed.startsWith("Original Title")) {
-            info.originalTitle = trimmed.replace(/Original Title\s*:\s*/i, "").trim();
-          } else if (trimmed.startsWith("Parody")) {
-            info.parody = trimmed.replace(/Parody\s*:\s*/i, "").trim();
-          } else if (trimmed.startsWith("Producers")) {
-            info.producers = trimmed.replace(/Producers?\s*:\s*/i, "").trim();
-          } else if (trimmed.startsWith("Duration")) {
-            info.duration = trimmed.replace(/Duration\s*:\s*/i, "").trim();
-          } else if (trimmed.startsWith("Genre")) {
-            info.genres = trimmed.replace(/Genre\s*:\s*/i, "").trim();
-          }
-        });
-        const genre = genreText || (info.genres ? info.genres : "");
-        if (id && title) {
-          items.push({
-            id: id,
-            source: this.source,
-            title: title,
-            coverImage: coverImage,
-            genre: genre,
-            description: desc,
-            info: info,
-            link: link,
+      $(".nk-search-results ul li").each(
+        function (_, el) {
+          const $li = $(el);
+          const $link = $li.find("a.nk-search-item");
+          const link = $link.attr("href") || "";
+          const id = this.extractId(link);
+          const thumbStyle = $link.find(".nk-search-thumb").attr("style") || "";
+          const coverImage = extractBgImage(thumbStyle);
+          const title = $link.find(".nk-search-info h2").text().trim() || "Untitled";
+          const genreText = $link.find(".nk-search-info .nk-search-genres").text().trim() || "";
+          const desc = $link.find(".nk-search-info .nk-search-desc").text().trim() || "";
+          const info = {};
+          const descLines = desc.split(/\s*[;,]\s*/);
+          descLines.forEach(function (line) {
+            const trimmed = line.trim();
+            if (trimmed.startsWith("Original Title")) {
+              info.originalTitle = trimmed.replace(/Original Title\s*:\s*/i, "").trim();
+            } else if (trimmed.startsWith("Parody")) {
+              info.parody = trimmed.replace(/Parody\s*:\s*/i, "").trim();
+            } else if (trimmed.startsWith("Producers")) {
+              info.producers = trimmed.replace(/Producers?\s*:\s*/i, "").trim();
+            } else if (trimmed.startsWith("Duration")) {
+              info.duration = trimmed.replace(/Duration\s*:\s*/i, "").trim();
+            } else if (trimmed.startsWith("Genre")) {
+              info.genres = trimmed.replace(/Genre\s*:\s*/i, "").trim();
+            }
           });
-        }
-      });
+          const genre = genreText || (info.genres ? info.genres : "");
+          if (id && title) {
+            items.push({
+              id: id,
+              source: this.source,
+              title: title,
+              coverImage: coverImage,
+              genre: genre,
+              description: desc,
+              info: info,
+              link: link,
+            });
+          }
+        }.bind(this)
+      );
       const hasNext = $(".pagination .next").length > 0;
       const hasPrev = $(".pagination .prev").length > 0;
       const currentPage = parseInt($(".pagination .current").text()) || page;
@@ -431,16 +443,16 @@ class NekoPoi {
         timeout: 6e4,
       });
       const $ = cheerio.load(data);
-      const extractBgImage = (style) => {
+      function extractBgImage(style) {
         const match = style.match(/url\(['"]?(.*?)['"]?\)/);
         return match ? match[1] : "";
-      };
+      }
       const title = $(".nk-post-header h1").text().trim() || "Untitled";
       const image = $(".nk-featured-img img").attr("src") || "";
       const metaSpans = $(".nk-post-header-meta span");
       let views = 0;
       let date = "";
-      metaSpans.each((_, span) => {
+      metaSpans.each(function (_, span) {
         const text = $(span).text().trim();
         if (text.includes("kali")) {
           const match = text.match(/(\d+)\s*kali/i);
@@ -450,7 +462,7 @@ class NekoPoi {
         }
       });
       const info = {};
-      $(".konten p").each((_, el) => {
+      $(".konten p").each(function (_, el) {
         const text = $(el).text().trim();
         const patterns = [
           {
@@ -482,13 +494,15 @@ class NekoPoi {
             label: "Size",
           },
         ];
-        patterns.forEach(({ key, label }) => {
+        patterns.forEach(function ({ key, label }) {
           const strong = $(el).find(`strong:contains("${label}:")`);
           if (strong.length) {
             const value = strong
               .parent()
               .contents()
-              .filter((_, node) => node.type === "text")
+              .filter(function (_, node) {
+                return node.type === "text";
+              })
               .text()
               .trim();
             if (value) info[key] = value;
@@ -502,12 +516,14 @@ class NekoPoi {
       const notes = $(".konten h3").text().trim() || "";
       const streams = [];
       const streamIds = [];
-      $("[id^='nk-stream-']").each((_, el) => {
+      $("[id^='nk-stream-']").each(function (_, el) {
         const idAttr = $(el).attr("id");
         if (idAttr) streamIds.push(idAttr);
       });
-      streamIds.sort((a, b) => parseInt(a.split("-")[2]) - parseInt(b.split("-")[2]));
-      streamIds.forEach((sid, idx) => {
+      streamIds.sort(function (a, b) {
+        return parseInt(a.split("-")[2]) - parseInt(b.split("-")[2]);
+      });
+      streamIds.forEach(function (sid, idx) {
         const $container = $(`#${sid}`);
         const iframe = $container.find("iframe");
         const src = iframe.attr("src") || "";
@@ -533,13 +549,13 @@ class NekoPoi {
         }
       });
       const downloads = [];
-      $(".nk-download-box .nk-download-row").each((_, row) => {
+      $(".nk-download-box .nk-download-row").each(function (_, row) {
         const $row = $(row);
         const qualityText = $row.find(".nk-download-name").text().trim();
         const resMatch = qualityText.match(/\[(\d+p)\]/i);
         const resolution = resMatch ? resMatch[1] : "";
         const links = [];
-        $row.find(".nk-download-links p a").each((_, linkEl) => {
+        $row.find(".nk-download-links p a").each(function (_, linkEl) {
           const $link = $(linkEl);
           const href = $link.attr("href") || "";
           const text = $link.text().trim();
@@ -567,44 +583,48 @@ class NekoPoi {
         }
       });
       const related = [];
-      $(".nk-related-list--info li").each((_, el) => {
-        const $li = $(el);
-        const link = $li.find(".nf h2 a").attr("href") || "";
-        const relatedId = this.extractId(link);
-        const relatedTitle = $li.find(".nf h2 a").text().trim() || "";
-        const bgStyle = $li.find(".img .ltd").attr("style") || "";
-        const coverImage = extractBgImage(bgStyle);
-        if (relatedId && relatedTitle) {
-          related.push({
-            id: relatedId,
-            title: relatedTitle,
-            coverImage: coverImage,
-            link: link,
-            type: "related",
-          });
-        }
-      });
+      $(".nk-related-list--info li").each(
+        function (_, el) {
+          const $li = $(el);
+          const link = $li.find(".nf h2 a").attr("href") || "";
+          const relatedId = this.extractId(link);
+          const relatedTitle = $li.find(".nf h2 a").text().trim() || "";
+          const bgStyle = $li.find(".img .ltd").attr("style") || "";
+          const coverImage = extractBgImage(bgStyle);
+          if (relatedId && relatedTitle) {
+            related.push({
+              id: relatedId,
+              title: relatedTitle,
+              coverImage: coverImage,
+              link: link,
+              type: "related",
+            });
+          }
+        }.bind(this)
+      );
       const similarSeries = [];
-      $(".nk-related-section .nk-related-list li").each((_, el) => {
-        const $li = $(el);
-        const $link = $li.find(".nk-related-info .nk-related-title a.nk-series-link");
-        const link = $link.attr("href") || "";
-        const seriesId = this.extractId(link);
-        const seriesTitle = $link.text().trim() || "";
-        const bgStyle = $li.find(".nk-related-thumb-crop").attr("style") || "";
-        const coverImage = extractBgImage(bgStyle);
-        const tooltipInfo = this.extractTooltipInfo($link);
-        if (seriesId && seriesTitle) {
-          similarSeries.push({
-            id: seriesId,
-            title: seriesTitle,
-            coverImage: coverImage,
-            link: link,
-            type: "series",
-            ...tooltipInfo,
-          });
-        }
-      });
+      $(".nk-related-section .nk-related-list li").each(
+        function (_, el) {
+          const $li = $(el);
+          const $link = $li.find(".nk-related-info .nk-related-title a.nk-series-link");
+          const link = $link.attr("href") || "";
+          const seriesId = this.extractId(link);
+          const seriesTitle = $link.text().trim() || "";
+          const bgStyle = $li.find(".nk-related-thumb-crop").attr("style") || "";
+          const coverImage = extractBgImage(bgStyle);
+          const tooltipInfo = this.extractTooltipInfo($link);
+          if (seriesId && seriesTitle) {
+            similarSeries.push({
+              id: seriesId,
+              title: seriesTitle,
+              coverImage: coverImage,
+              link: link,
+              type: "series",
+              ...tooltipInfo,
+            });
+          }
+        }.bind(this)
+      );
       const recommended = [];
       const navigation = {
         prev: null,

@@ -9,21 +9,23 @@ class FreeSound {
       const response = await axios.get(`${this.baseUrl}/search/?q=${keys}`);
       const $ = cheerio.load(response.data);
       const sounds = [];
-      $(".bw-player").each((index, element) => {
-        sounds.push({
-          soundId: $(element).data("sound-id"),
-          title: $(element).data("title"),
-          mp3: $(element).data("mp3"),
-          ogg: $(element).data("ogg"),
-          duration: $(element).data("duration"),
-          samplerate: $(element).data("samplerate"),
-          numComments: $(element).data("num-comments"),
-          numDownloads: $(element).data("num-downloads"),
-          favorite: $(element).data("favorite"),
-          creator: $(element).closest(".row").find("a").last().text().trim(),
-          link: `${this.baseUrl}${$(element).closest(".row").find("h5 a.bw-link--black").attr("href")}`,
-        });
-      });
+      $(".bw-player").each(
+        function (index, element) {
+          sounds.push({
+            soundId: $(element).data("sound-id"),
+            title: $(element).data("title"),
+            mp3: $(element).data("mp3"),
+            ogg: $(element).data("ogg"),
+            duration: $(element).data("duration"),
+            samplerate: $(element).data("samplerate"),
+            numComments: $(element).data("num-comments"),
+            numDownloads: $(element).data("num-downloads"),
+            favorite: $(element).data("favorite"),
+            creator: $(element).closest(".row").find("a").last().text().trim(),
+            link: `${this.baseUrl}${$(element).closest(".row").find("h5 a.bw-link--black").attr("href")}`,
+          });
+        }.bind(this)
+      );
       return sounds;
     } catch (error) {
       return {
@@ -57,7 +59,7 @@ class FreeSound {
         channels: $(".col-2.text-center").eq(5).find("p").last().text().trim(),
         tags: [],
       };
-      $(".display-inline-block a").each((i, element) => {
+      $(".display-inline-block a").each(function (i, element) {
         sound.tags.push($(element).text().trim());
       });
       return sound;

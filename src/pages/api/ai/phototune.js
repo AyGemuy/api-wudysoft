@@ -63,8 +63,14 @@ class Phototune {
         },
       });
       const cookies = await this.jar.getCookies("https://phototune.ai");
-      this.csrf = cookies.find((c) => c.key === "csrf_token")?.value || null;
-      this.session = cookies.find((c) => c.key === "phototune_session")?.value || null;
+      this.csrf =
+        cookies.find(function (c) {
+          return c.key === "csrf_token";
+        })?.value || null;
+      this.session =
+        cookies.find(function (c) {
+          return c.key === "phototune_session";
+        })?.value || null;
       if (!this.csrf || !this.session) {
         throw new Error(`Gagal mendapatkan credentials dari Cookie. CSRF: ${!!this.csrf}, Session: ${!!this.session}`);
       }
@@ -143,37 +149,42 @@ class Phototune {
     let attempts = 0;
     const maxAttempts = 60;
     console.log(`[Process] Polling task status for: ${taskId}`);
-    return new Promise((resolve) => {
-      const interval = setInterval(async () => {
-        try {
-          attempts++;
-          const res = await this.client.get(`/api/tasks/${taskId}`);
-          const data = res?.data || {};
-          const status = data.status || "failed";
-          console.log(`[Polling] Attempt ${attempts}: Status -> ${status}`);
-          if (status === "completed") {
-            clearInterval(interval);
-            const resultUrl = `https://phototune.ai/api/tasks/${taskId}/result`;
-            resolve({
-              ...data,
-              result: resultUrl,
-            });
-          } else if (status === "failed" || attempts >= maxAttempts) {
-            clearInterval(interval);
-            resolve({
-              status: status === "failed" ? "failed" : "timeout",
-              result: null,
-            });
-          }
-        } catch (e) {
-          clearInterval(interval);
-          resolve({
-            status: "failed",
-            result: e.message,
-          });
-        }
-      }, 3e3);
-    });
+    return new Promise(
+      function (resolve) {
+        const interval = setInterval(
+          async function () {
+            try {
+              attempts++;
+              const res = await this.client.get(`/api/tasks/${taskId}`);
+              const data = res?.data || {};
+              const status = data.status || "failed";
+              console.log(`[Polling] Attempt ${attempts}: Status -> ${status}`);
+              if (status === "completed") {
+                clearInterval(interval);
+                const resultUrl = `https://phototune.ai/api/tasks/${taskId}/result`;
+                resolve({
+                  ...data,
+                  result: resultUrl,
+                });
+              } else if (status === "failed" || attempts >= maxAttempts) {
+                clearInterval(interval);
+                resolve({
+                  status: status === "failed" ? "failed" : "timeout",
+                  result: null,
+                });
+              }
+            } catch (e) {
+              clearInterval(interval);
+              resolve({
+                status: "failed",
+                result: e.message,
+              });
+            }
+          }.bind(this),
+          3e3
+        );
+      }.bind(this)
+    );
   }
   async generate({ mode, image, ...rest }) {
     try {

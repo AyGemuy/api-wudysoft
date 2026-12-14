@@ -6,11 +6,15 @@ class VersusGame {
       themes: {
         anime: {
           api: "https://rickandmortyapi.com/api/character",
-          path: (r) => r?.data?.results || [],
+          path(r) {
+            return r?.data?.results || [];
+          },
         },
         monsters: {
           api: "https://pokeapi.co/api/v2/pokemon?limit=100",
-          path: (r) => r?.data?.results || [],
+          path(r) {
+            return r?.data?.results || [];
+          },
         },
       },
       upUrl: `https://${cfg.DOMAIN_URL}/api/tools/html2img`,
@@ -27,7 +31,7 @@ class VersusGame {
       const res = await axios.get(t.api);
       const raw = t.path(res);
       this.pool = await Promise.all(
-        raw.slice(0, 60).map(async (v) => {
+        raw.slice(0, 60).map(async function (v) {
           const isPkm = v?.url?.includes("pokemon");
           const img = isPkm
             ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${v.url.split("/").filter(Boolean).pop()}.png`
@@ -45,7 +49,11 @@ class VersusGame {
     }
   }
   pick(query) {
-    const found = query ? this.pool.find((v) => v.name.toLowerCase().includes(query.toLowerCase())) : null;
+    const found = query
+      ? this.pool.find(function (v) {
+          return v.name.toLowerCase().includes(query.toLowerCase());
+        })
+      : null;
     const base = found || this.pool[Math.floor(Math.random() * this.pool.length)];
     return {
       ...base,
@@ -71,7 +79,8 @@ class VersusGame {
       gold = "#f1c40f";
     const colorP1 = res.win === "p1" ? green : res.win === "draw" ? gold : red;
     const colorP2 = res.win === "p2" ? green : res.win === "draw" ? gold : red;
-    const drawCard = (p, clr, isWin) => `
+    function drawCard(p, clr, isWin) {
+      return `
       <div style="width:420px; background:#0a0a0a; border:1px solid ${clr}; border-radius:20px; padding:35px; text-align:center; box-shadow:${isWin ? "0 0 40px " + clr + "22" : "none"};">
         <img src="${p.img}" style="width:320px; height:320px; border-radius:15px; object-fit:contain; filter:${isWin ? "none" : "grayscale(1) opacity(0.3)"};">
         <h1 style="color:${clr}; font-family:sans-serif; margin:25px 0 15px 0; font-size:28px;">${p.name.toUpperCase()}</h1>
@@ -80,6 +89,7 @@ class VersusGame {
           <div style="grid-column: span 2; color:#333;">SPEED: ${p.spd}</div>
         </div>
       </div>`;
+    }
     return `
       <div style="width:1280px; height:800px; background:#020202; display:flex; align-items:center; justify-content:center; gap:60px; margin:0 auto; overflow:hidden; border:2px solid #111; border-radius:30px; box-sizing:border-box;">
         ${drawCard(p1, colorP1, res.win === "p1" || res.win === "draw")}

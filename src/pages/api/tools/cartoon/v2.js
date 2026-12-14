@@ -12,15 +12,15 @@ class AirbrushService {
       },
     });
     this.instance.interceptors.response.use(
-      (response) => {
+      function (response) {
         const setCookie = response.headers["set-cookie"];
         if (setCookie) {
           this.headers["set-cookie"] = setCookie;
           this.instance.defaults.headers.common["cookie"] = this.headers["set-cookie"].join("; ");
         }
         return response;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         if (
           error.response &&
           error.response.data &&
@@ -34,17 +34,21 @@ class AirbrushService {
       }
     );
   }
-  generateAnonymousUid() {
+  genAnonymousUid() {
     const randomString = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
     return `ab-${randomString.substring(0, 32)}`;
   }
-  generateSentryTrace() {
-    const hex = (n) => n.toString(16).padStart(2, "0");
+  genSentryTrace() {
+    function hex(n) {
+      return n.toString(16).padStart(2, "0");
+    }
     const randomBytes = Array.from(
       {
         length: 16,
       },
-      () => Math.floor(Math.random() * 256)
+      function () {
+        return Math.floor(Math.random() * 256);
+      }
     );
     const traceIdBytes = randomBytes.slice(0, 16);
     const spanIdBytes = randomBytes.slice(0, 8);
@@ -82,11 +86,11 @@ class AirbrushService {
       throw error;
     }
   }
-  async requestUploadUrl(mimeType = "image/jpeg") {
+  async rqstUplUrl(mimeType = "image/jpeg") {
     try {
       const csrfData = await this.getCsrfToken();
       const csrfToken = csrfData;
-      const sentryTrace = this.generateSentryTrace();
+      const sentryTrace = this.genSentryTrace();
       const response = await this.instance.get(`/core-api/v1/upload/sas?mimetype=${encodeURIComponent(mimeType)}`, {
         headers: {
           accept: "application/json, text/plain, */*",
@@ -94,7 +98,7 @@ class AirbrushService {
           referer: "https://airbrush.com/photo-to-cartoon",
           "user-agent":
             "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
-          "x-anonymous-uid": this.generateAnonymousUid(),
+          "x-anonymous-uid": this.genAnonymousUid(),
           "x-csrf-token": csrfToken,
           "x-tenant": "ab",
           baggage: `sentry-environment=production,sentry-release=lye2GcirR3MXm3BMjNqPw,sentry-public_key=abcd491e990f6b7131e31a895634fd74,sentry-trace_id=${sentryTrace},sentry-sample_rate=0.1,sentry-transaction=%2Fphoto-to-cartoon,sentry-sampled=false`,
@@ -139,13 +143,13 @@ class AirbrushService {
   async createCartoon({ imageUrl }) {
     try {
       const imageFile = await this.getImageFileFromUrl(imageUrl);
-      const uploadResponse = await this.requestUploadUrl(imageFile.type);
+      const uploadResponse = await this.rqstUplUrl(imageFile.type);
       const { uploadUrl, accessUrl } = uploadResponse;
       await this.uploadImage(uploadUrl, imageFile.data, imageFile.type);
       const csrfData = await this.getCsrfToken();
       const csrfToken = csrfData;
-      const anonymousUid = this.generateAnonymousUid();
-      const sentryTrace = this.generateSentryTrace();
+      const anonymousUid = this.genAnonymousUid();
+      const sentryTrace = this.genSentryTrace();
       const response = await this.instance.post(
         "/core-api/v1/cartoon/create",
         {
@@ -189,11 +193,11 @@ class AirbrushService {
           referer: "https://airbrush.com/photo-to-cartoon/result?rp=res9n8v4",
           "user-agent":
             "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
-          "x-anonymous-uid": this.generateAnonymousUid(),
+          "x-anonymous-uid": this.genAnonymousUid(),
           "x-csrf-token": csrfToken,
           "x-tenant": "ab",
-          baggage: `sentry-environment=production,sentry-release=lye2GcirR3MXm3BMjNqPw,sentry-public_key=abcd491e990f6b7131e31a895634fd74,sentry-trace_id=${this.generateSentryTrace()},sentry-sample_rate=0.1,sentry-transaction=%2Fphoto-to-cartoon%2Fresult,sentry-sampled=false`,
-          "sentry-trace": this.generateSentryTrace(),
+          baggage: `sentry-environment=production,sentry-release=lye2GcirR3MXm3BMjNqPw,sentry-public_key=abcd491e990f6b7131e31a895634fd74,sentry-trace_id=${this.genSentryTrace()},sentry-sample_rate=0.1,sentry-transaction=%2Fphoto-to-cartoon%2Fresult,sentry-sampled=false`,
+          "sentry-trace": this.genSentryTrace(),
           cookie: this.instance.defaults.headers.common["cookie"],
         },
       });
@@ -215,7 +219,9 @@ class AirbrushService {
           console.error("Task Gagal:", taskInfo);
           throw new Error(`Pembuatan kartun gagal. Task ID: ${taskId}`);
         }
-        await new Promise((resolve) => setTimeout(resolve, 3e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 3e3);
+        });
       } catch (error) {
         console.error("Error saat polling task:", error);
         throw error;

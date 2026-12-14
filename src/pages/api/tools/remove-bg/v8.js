@@ -1,9 +1,9 @@
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import SpoofHead from "@/lib/spoof-head";
 class BackgroundRemover {
   constructor() {}
-  async fetchImageBuffer(imageUrl) {
+  async fetchImgBuf(imageUrl) {
     try {
       console.log("Fetching image buffer...");
       const response = await axios.get(imageUrl, {
@@ -26,7 +26,7 @@ class BackgroundRemover {
   async removeBackground({ imageUrl }) {
     try {
       console.log("Starting background removal process...");
-      const { buffer, type, ext } = await this.fetchImageBuffer(imageUrl);
+      const { buffer, type, ext } = await this.fetchImgBuf(imageUrl);
       const form = new FormData();
       const blob = new Blob([buffer], {
         type: type,

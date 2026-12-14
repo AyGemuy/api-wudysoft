@@ -13,8 +13,12 @@ class DeepFake {
     const { prompt, style = "024" } = params;
     const styleIndices = style
       .split("")
-      .map((num) => parseInt(num))
-      .filter((num) => !isNaN(num));
+      .map(function (num) {
+        return parseInt(num);
+      })
+      .filter(function (num) {
+        return !isNaN(num);
+      });
     const payload = {
       code: `
         const { chromium } = require('playwright');

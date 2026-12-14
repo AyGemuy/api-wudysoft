@@ -32,7 +32,7 @@ class FashionPhoto {
     try {
       this.log("Memulai proses generate...");
       if (!this.token) await this.login();
-      const imageBuffer = await this.processImageInput(imageUrl);
+      const imageBuffer = await this.procImgInput(imageUrl);
       const uploadedUrl = await this.uploadFile(imageBuffer);
       const taskId = await this.submitTask(uploadedUrl, prompt);
       const result = await this.pollTask(taskId);
@@ -90,7 +90,7 @@ class FashionPhoto {
       throw new Error(`Gagal Login: ${e.response?.data?.msg || e.message}`);
     }
   }
-  async processImageInput(input) {
+  async procImgInput(input) {
     this.log("Memproses input gambar...");
     try {
       if (Buffer.isBuffer(input)) return input;
@@ -188,11 +188,15 @@ class FashionPhoto {
         if (status !== 0 && status !== 2) {
           this.log(`Task belum selesai dengan status: ${status}`);
         }
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         attempts++;
       } catch (e) {
         this.log(`Polling retry... (${e.message})`);
-        await new Promise((r) => setTimeout(r, 2e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 2e3);
+        });
         attempts++;
       }
     }

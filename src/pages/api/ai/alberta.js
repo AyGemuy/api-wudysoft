@@ -10,10 +10,10 @@ class SearchAI {
       Referer: "https://searchai.alberta.ca/#",
     };
   }
-  parseData = (streamData) => {
+  parseData = function (streamData) {
     let result = "",
       related = [];
-    streamData.split("\n").forEach((v) => {
+    streamData.split("\n").forEach(function (v) {
       try {
         let {
           choices: [

@@ -1,5 +1,5 @@
 import axios from "axios";
-const fetchData = async (url) => {
+async function fetchData(url) {
   try {
     const referer = new URL(url).origin;
     const response = await axios.get(url, {
@@ -13,7 +13,7 @@ const fetchData = async (url) => {
   } catch (error) {
     throw new Error("Error fetching data: " + error.message);
   }
-};
+}
 export default {
   name: "cut-video",
   aliases: [],

@@ -88,15 +88,17 @@ class PixelcutAPI {
       ...def,
       ...rest,
     };
-    Object.entries(payload).forEach(([k, v]) => {
+    Object.entries(payload).forEach(function ([k, v]) {
       if (v == null) return;
       if (k === "prompts" && Array.isArray(v)) {
         form.append(
           "prompts",
           JSON.stringify(
-            v.map((p) => ({
-              prompt: p,
-            }))
+            v.map(function (p) {
+              return {
+                prompt: p,
+              };
+            })
           )
         );
       } else if (k !== "prompt") {

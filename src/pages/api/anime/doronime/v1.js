@@ -60,7 +60,7 @@ class DoronimeScraper {
     const $ = cheerio.load(html);
     try {
       const carousel = $(".Content__tabs:eq(0) .owl-carousel a.Card")
-        .map((em, el) => {
+        .map(function (em, el) {
           const $el = $(el);
           const title = $el.attr("title")?.trim() || "No Title";
           const url = $el.attr("href") || "#";
@@ -68,7 +68,9 @@ class DoronimeScraper {
           const status = $el.find(".Card__badge:eq(0) .Badge").text()?.trim() || "Unknown";
           const type = $el
             .find(".Card__badge--bottom .Badge")
-            .map((i, badge_el) => $(badge_el).text().trim())
+            .map(function (i, badge_el) {
+              return $(badge_el).text().trim();
+            })
             .get();
           const score_raw = $el.find(".Card__badge--right .Badge").text()?.trim().replace("★", "").trim();
           const score = score_raw || "N/A";
@@ -83,7 +85,7 @@ class DoronimeScraper {
         })
         .get();
       const latest_episodes = $(".Content__tabs:eq(1) .Card")
-        .map((em, el) => {
+        .map(function (em, el) {
           const $el = $(el);
           const link = $el.find(".Card__image a");
           const title = link.attr("title")?.trim() || "No Title";
@@ -104,7 +106,7 @@ class DoronimeScraper {
         })
         .get();
       const latest_ost = $(".Content__tabs:eq(2) .Card")
-        .map((em, el) => {
+        .map(function (em, el) {
           const $el = $(el);
           const link = $el.find(".Card__image a");
           const title = link.attr("title")?.trim() || "No Title";
@@ -147,7 +149,7 @@ class DoronimeScraper {
     const $ = cheerio.load(html);
     try {
       const anime_list_data = $(".List__item a")
-        .map((em, el) => {
+        .map(function (em, el) {
           const $el = $(el);
           const title = $el.find("small").text()?.trim() || "No Title";
           const url = $el.attr("href") || "#";
@@ -165,13 +167,17 @@ class DoronimeScraper {
       const has_next = $('.Pagination__page-item a[rel="next"]').length > 0;
       const pagination = $(".Pagination__page-link")
         .not('.Pagination__page-item.active .Pagination__page-link, [rel="prev"], [rel="next"]')
-        .map((i, el) => $(el).attr("href"))
+        .map(function (i, el) {
+          return $(el).attr("href");
+        })
         .get();
       const alphabet_index = $(".List__top-item a")
-        .map((i, el) => ({
-          letter: $(el).text().trim(),
-          target: $(el).attr("href") || "#",
-        }))
+        .map(function (i, el) {
+          return {
+            letter: $(el).text().trim(),
+            target: $(el).attr("href") || "#",
+          };
+        })
         .get();
       console.log(`[LOG] Selesai parse data anime_list.`);
       return {
@@ -207,7 +213,7 @@ class DoronimeScraper {
     const $ = cheerio.load(html);
     try {
       const search_results = $(".Content__tabs-body.Card__container a.Card--column")
-        .map((em, el) => {
+        .map(function (em, el) {
           const $el = $(el);
           const title = $el.attr("title")?.trim() || "No Title";
           const url = $el.attr("href") || "#";
@@ -215,7 +221,9 @@ class DoronimeScraper {
           const status = $el.find(".Card__badge:eq(0) .Badge").text()?.trim() || "Unknown";
           const type = $el
             .find(".Card__badge--bottom .Badge")
-            .map((i, badge_el) => $(badge_el).text().trim())
+            .map(function (i, badge_el) {
+              return $(badge_el).text().trim();
+            })
             .get();
           const score_raw = $el.find(".Card__badge--right .Badge").text()?.trim().replace("★", "").trim();
           const score = score_raw || "N/A";
@@ -275,7 +283,9 @@ class DoronimeScraper {
           "No Image";
         result.description = $(".Content__description-caption-synopsis p").text()?.trim() || "N/A";
         result.source_anime_genre = $('.Content__description-caption div:contains("Genre") a')
-          .map((i, el) => $(el).text().trim())
+          .map(function (i, el) {
+            return $(el).text().trim();
+          })
           .get();
         result.anime_season = $('.Content__description-caption div:contains("Anime Winter") a').text()?.trim() || "N/A";
         result.tags =
@@ -283,15 +293,19 @@ class DoronimeScraper {
             .text()
             ?.trim()
             .split(",")
-            .map((t) => t.trim())
-            .filter((t) => t) || [];
+            .map(function (t) {
+              return t.trim();
+            })
+            .filter(function (t) {
+              return t;
+            }) || [];
         result.downloads = $(".Download__container .Download__group")
-          .map((em, el) => {
+          .map(function (em, el) {
             const $el = $(el);
             const quality = $el.find(".Download__group-title").text()?.trim() || "Unknown Quality";
             const links_by_server = $el
               .find(".Download__link span a")
-              .map((e, link_el) => {
+              .map(function (e, link_el) {
                 const $link = $(link_el);
                 const server =
                   $link.find(".d-none.d-md-block").text()?.trim() ||
@@ -311,7 +325,7 @@ class DoronimeScraper {
           })
           .get();
         result.related_episodes = $(".Content__table-body")
-          .map((em, el) => {
+          .map(function (em, el) {
             const $el = $(el);
             const ep_number = $el.find(".col:eq(0) a").text()?.trim() || "N/A";
             const ep_title = $el.find(".col-9 a").text()?.trim() || "N/A";
@@ -328,7 +342,7 @@ class DoronimeScraper {
       } else {
         result.type = "anime_details";
         const anime_info = {};
-        $(".Content__header-caption-item").each((em, el) => {
+        $(".Content__header-caption-item").each(function (em, el) {
           const $el = $(el);
           const raw_text = $el.text().trim();
           const parts = raw_text.split(/:\s*/);
@@ -342,10 +356,14 @@ class DoronimeScraper {
           anime_info[key] = value_raw;
         });
         anime_info.genre = $('.Content__header-caption-item:contains("Genre") a')
-          .map((i, el) => $(el).text().trim())
+          .map(function (i, el) {
+            return $(el).text().trim();
+          })
           .get();
         anime_info.studio = $('.Content__header-caption-item:contains("Studio") a')
-          .map((i, el) => $(el).text().trim())
+          .map(function (i, el) {
+            return $(el).text().trim();
+          })
           .get();
         anime_info.season_link = $('.Content__header-caption-item:contains("Season") a').attr("href") || "N/A";
         result.synopsis =
@@ -358,7 +376,7 @@ class DoronimeScraper {
           "No Image";
         result.mal_score = anime_info.skor_mal || "N/A";
         result.episodes = $(".Content__table-body")
-          .map((em, el) => {
+          .map(function (em, el) {
             const $el = $(el);
             const ep_number = $el.find(".col:eq(0) a").text()?.trim() || "N/A";
             const ep_title = $el.find(".col-9 a").text()?.trim() || "N/A";
@@ -396,7 +414,7 @@ class DoronimeScraper {
     const $ = cheerio.load(html);
     try {
       const batch_list = $(".Content__tabs-body.Card__container .Card")
-        .map((em, el) => {
+        .map(function (em, el) {
           const $el = $(el);
           const link = $el.find(".Card__image a");
           const title = link.attr("title")?.trim() || "No Title";
@@ -404,7 +422,9 @@ class DoronimeScraper {
           const image = $el.find("picture source:eq(0)").attr("srcset") || $el.find("img").attr("src") || "No Image";
           const badges = $el
             .find(".Card__badge .Badge")
-            .map((i, badge_el) => $(badge_el).text().trim())
+            .map(function (i, badge_el) {
+              return $(badge_el).text().trim();
+            })
             .get();
           const uploader = $el.find("small author").text()?.trim() || "N/A";
           const release = $el.find("small:last-child").text()?.trim().replace("Rilis:", "").trim() || "N/A";
@@ -444,7 +464,7 @@ class DoronimeScraper {
     const $ = cheerio.load(html);
     try {
       const movie_list = $(".Content__tabs-body.Card__container .Card")
-        .map((em, el) => {
+        .map(function (em, el) {
           const $el = $(el);
           const link = $el.find(".Card__image a");
           const title = link.attr("title")?.trim() || "No Title";
@@ -489,7 +509,7 @@ class DoronimeScraper {
     const $ = cheerio.load(html);
     try {
       const ost_list = $(".Content__tabs-body.Card__container .Card")
-        .map((em, el) => {
+        .map(function (em, el) {
           const $el = $(el);
           const link = $el.find(".Card__image a");
           const title = link.attr("title")?.trim() || "No Title";
@@ -531,7 +551,7 @@ class DoronimeScraper {
     const $ = cheerio.load(html);
     try {
       const genre_list = $(".Content__tabs-body.Content__pills a")
-        .map((em, el) => {
+        .map(function (em, el) {
           const $el = $(el);
           const name = $el.find("span").text()?.trim() || "N/A";
           const url = $el.attr("href") || "#";
@@ -566,7 +586,7 @@ class DoronimeScraper {
     const $ = cheerio.load(html);
     try {
       const season_list = $(".Content__tabs-body.Content__pills a")
-        .map((em, el) => {
+        .map(function (em, el) {
           const $el = $(el);
           const name = $el.find("span:eq(0)").text()?.trim() || "N/A";
           const count = $el.find("span:eq(1)").text()?.trim() || "0";
@@ -603,7 +623,7 @@ class DoronimeScraper {
     const $ = cheerio.load(html);
     try {
       const schedule_list = $(".Schedule__item a")
-        .map((em, el) => {
+        .map(function (em, el) {
           const $el = $(el);
           const uploader = $el.find(".text-danger").text()?.trim() || "N/A";
           const title_span = $el.find("span:not(.text-danger)");
@@ -622,7 +642,9 @@ class DoronimeScraper {
         })
         .get();
       const note_items = $(".Download__note-item span")
-        .map((i, el) => $(el).text().trim())
+        .map(function (i, el) {
+          return $(el).text().trim();
+        })
         .get();
       console.log(`[LOG] Selesai parse data schedule. Total: ${schedule_list.length}`);
       return {

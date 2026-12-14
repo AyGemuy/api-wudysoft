@@ -31,12 +31,14 @@ class SpotiDownMe {
     try {
       const raw = res?.headers?.["set-cookie"] || [];
       const list = Array.isArray(raw) ? raw : [raw];
-      list.forEach((c) => {
-        if (!c) return;
-        const [pair] = c.split(";");
-        const [k, ...v] = pair.split("=");
-        if (k) this.cookies[k.trim()] = v.join("=").trim();
-      });
+      list.forEach(
+        function (c) {
+          if (!c) return;
+          const [pair] = c.split(";");
+          const [k, ...v] = pair.split("=");
+          if (k) this.cookies[k.trim()] = v.join("=").trim();
+        }.bind(this)
+      );
     } catch (e) {
       console.error("Save Cookie Error:", e?.message || e);
     }
@@ -44,7 +46,9 @@ class SpotiDownMe {
   jar() {
     try {
       return Object.entries(this.cookies)
-        .map(([k, v]) => `${k}=${v}`)
+        .map(function ([k, v]) {
+          return `${k}=${v}`;
+        })
         .join("; ");
     } catch (e) {
       return "";

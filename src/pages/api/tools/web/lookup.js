@@ -48,7 +48,9 @@ async function whois(domain) {
     const data = $("pre.df-raw").text().trim();
     return data
       .split("\n")
-      .map((line) => line.replace(":", ": "))
+      .map(function (line) {
+        return line.replace(":", ": ");
+      })
       .join("\n");
   } catch (error) {
     throw new Error("Failed to fetch WHOIS data: " + error.message);
@@ -62,8 +64,16 @@ async function dnsRecords(domain) {
     const data = $(".tabdata");
     const headDns = data.find(".dnshead");
     const dataDns = data.find(".dnsdata");
-    const headTexts = headDns.map((i, el) => $(el).text()).get();
-    const dataTexts = dataDns.map((i, el) => $(el).text()).get();
+    const headTexts = headDns
+      .map(function (i, el) {
+        return $(el).text();
+      })
+      .get();
+    const dataTexts = dataDns
+      .map(function (i, el) {
+        return $(el).text();
+      })
+      .get();
     let result = "";
     for (let i = 0; i < headTexts.length; i++) {
       result += `${headTexts[i]}: ${dataTexts[i]}\n`;

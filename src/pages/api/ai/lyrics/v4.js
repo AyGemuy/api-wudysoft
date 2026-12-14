@@ -66,7 +66,7 @@ class MusicAI {
       });
       console.log(`✅ GET ${endpoint} success`);
       if (endpoint.includes("lyric") && typeof response.data === "string") {
-        return this._parseStreamingResponse(response.data);
+        return this._prsStreamingResp(response.data);
       }
       return response.data;
     } catch (error) {
@@ -110,10 +110,12 @@ class MusicAI {
       throw error;
     }
   }
-  _parseStreamingResponse(data) {
+  _prsStreamingResp(data) {
     try {
       if (typeof data !== "string") return data;
-      const lines = data.split("\n").filter((line) => line.trim());
+      const lines = data.split("\n").filter(function (line) {
+        return line.trim();
+      });
       const results = [];
       for (const line of lines) {
         try {

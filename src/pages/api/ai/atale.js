@@ -31,34 +31,42 @@ class AtaleAI {
           "x-version": "999.0.0",
         },
       });
-      this.cli.interceptors.request.use((cfg) => {
-        try {
-          const c = Object.entries(this.jar)
-            .map(([k, v]) => `${k}=${v}`)
-            .join("; ");
-          if (c) cfg.headers.cookie = c;
-          if (this.token) cfg.headers["x-auth-token"] = this.token;
-        } catch (e) {
-          this._lg(`Req Interceptor Error: ${e?.message}`);
-        }
-        return cfg;
-      });
-      this.cli.interceptors.response.use((res) => {
-        try {
-          const sc = res.headers?.["set-cookie"] || res.headers?.["Set-Cookie"];
-          if (sc) {
-            const arr = Array.isArray(sc) ? sc : [sc];
-            arr.forEach((item) => {
-              const [kv] = item.split(";");
-              const [k, ...v] = kv.split("=");
-              if (k) this.jar[k.trim()] = v.join("=").trim();
-            });
+      this.cli.interceptors.request.use(
+        function (cfg) {
+          try {
+            const c = Object.entries(this.jar)
+              .map(function ([k, v]) {
+                return `${k}=${v}`;
+              })
+              .join("; ");
+            if (c) cfg.headers.cookie = c;
+            if (this.token) cfg.headers["x-auth-token"] = this.token;
+          } catch (e) {
+            this._lg(`Req Interceptor Error: ${e?.message}`);
           }
-        } catch (e) {
-          this._lg(`Res Interceptor Error: ${e?.message}`);
-        }
-        return res;
-      });
+          return cfg;
+        }.bind(this)
+      );
+      this.cli.interceptors.response.use(
+        function (res) {
+          try {
+            const sc = res.headers?.["set-cookie"] || res.headers?.["Set-Cookie"];
+            if (sc) {
+              const arr = Array.isArray(sc) ? sc : [sc];
+              arr.forEach(
+                function (item) {
+                  const [kv] = item.split(";");
+                  const [k, ...v] = kv.split("=");
+                  if (k) this.jar[k.trim()] = v.join("=").trim();
+                }.bind(this)
+              );
+            }
+          } catch (e) {
+            this._lg(`Res Interceptor Error: ${e?.message}`);
+          }
+          return res;
+        }.bind(this)
+      );
     } catch (err) {
       console.error("[Atale] Class Init Error:", err?.message);
     }
@@ -278,10 +286,12 @@ class AtaleAI {
         size: 50,
       });
       const records = resHist?.data?.data?.records || [];
-      const conversationHistory = records.map((r) => ({
-        role: r?.sendUserType === 1 ? "assistant" : "user",
-        content: r?.content || "",
-      }));
+      const conversationHistory = records.map(function (r) {
+        return {
+          role: r?.sendUserType === 1 ? "assistant" : "user",
+          content: r?.content || "",
+        };
+      });
       this._lg("Sending user message...");
       await this.cli.post("/api/msg/send", {
         sessionId: Number(sessionId),
@@ -301,42 +311,26 @@ class AtaleAI {
           responseType: "stream",
         }
       );
-      return new Promise((resolve) => {
-        try {
-          let result = "";
-          const chunks = [];
-          let bufferStr = "";
-          streamRes.data.on("data", (chunk) => {
-            try {
-              bufferStr += chunk.toString("utf-8");
-              const lines = bufferStr.split("\n");
-              bufferStr = lines.pop() || "";
-              for (const line of lines) {
-                const trimmed = line.trim();
-                if (!trimmed) continue;
-                const dataIdx = trimmed.indexOf("data:");
-                if (dataIdx === -1) continue;
-                const rawData = trimmed.slice(dataIdx + 5).trim();
-                if (!rawData) continue;
+      return new Promise(
+        function (resolve) {
+          try {
+            let result = "";
+            const chunks = [];
+            let bufferStr = "";
+            streamRes.data.on(
+              "data",
+              function (chunk) {
                 try {
-                  const json = JSON.parse(rawData);
-                  chunks.push(json);
-                  if (json?.type === "content" && typeof json?.content === "string") {
-                    result += json.content;
-                  }
-                } catch {}
-              }
-            } catch (err) {
-              this._lg(`Stream chunk error: ${err?.message}`);
-            }
-          });
-          streamRes.data.on("end", async () => {
-            try {
-              if (bufferStr.trim()) {
-                const dataIdx = bufferStr.indexOf("data:");
-                if (dataIdx !== -1) {
-                  const rawData = bufferStr.slice(dataIdx + 5).trim();
-                  if (rawData) {
+                  bufferStr += chunk.toString("utf-8");
+                  const lines = bufferStr.split("\n");
+                  bufferStr = lines.pop() || "";
+                  for (const line of lines) {
+                    const trimmed = line.trim();
+                    if (!trimmed) continue;
+                    const dataIdx = trimmed.indexOf("data:");
+                    if (dataIdx === -1) continue;
+                    const rawData = trimmed.slice(dataIdx + 5).trim();
+                    if (!rawData) continue;
                     try {
                       const json = JSON.parse(rawData);
                       chunks.push(json);
@@ -345,40 +339,79 @@ class AtaleAI {
                       }
                     } catch {}
                   }
+                } catch (err) {
+                  this._lg(`Stream chunk error: ${err?.message}`);
                 }
-              }
-              this._lg("Stream end reached, sending callback...");
-              await this.cli.post("/api/msg/callback", {
-                sessionId: Number(sessionId),
-                msg: result,
-                generateType: "1",
-              });
-              resolve({
-                status: true,
-                result: result,
-                chunks: chunks,
-                state: this._se({
-                  jar: this.jar,
-                  token: this.token,
-                  user: this.user,
-                }),
-              });
-            } catch (err) {
-              this._lg(`Callback warning: ${err?.message}`);
-              resolve({
-                status: true,
-                result: result,
-                chunks: chunks,
-                state: this._se({
-                  jar: this.jar,
-                  token: this.token,
-                  user: this.user,
-                }),
-              });
-            }
-          });
-          streamRes.data.on("error", (err) => {
-            this._lg(`Stream response error: ${err?.message}`);
+              }.bind(this)
+            );
+            streamRes.data.on(
+              "end",
+              async function () {
+                try {
+                  if (bufferStr.trim()) {
+                    const dataIdx = bufferStr.indexOf("data:");
+                    if (dataIdx !== -1) {
+                      const rawData = bufferStr.slice(dataIdx + 5).trim();
+                      if (rawData) {
+                        try {
+                          const json = JSON.parse(rawData);
+                          chunks.push(json);
+                          if (json?.type === "content" && typeof json?.content === "string") {
+                            result += json.content;
+                          }
+                        } catch {}
+                      }
+                    }
+                  }
+                  this._lg("Stream end reached, sending callback...");
+                  await this.cli.post("/api/msg/callback", {
+                    sessionId: Number(sessionId),
+                    msg: result,
+                    generateType: "1",
+                  });
+                  resolve({
+                    status: true,
+                    result: result,
+                    chunks: chunks,
+                    state: this._se({
+                      jar: this.jar,
+                      token: this.token,
+                      user: this.user,
+                    }),
+                  });
+                } catch (err) {
+                  this._lg(`Callback warning: ${err?.message}`);
+                  resolve({
+                    status: true,
+                    result: result,
+                    chunks: chunks,
+                    state: this._se({
+                      jar: this.jar,
+                      token: this.token,
+                      user: this.user,
+                    }),
+                  });
+                }
+              }.bind(this)
+            );
+            streamRes.data.on(
+              "error",
+              function (err) {
+                this._lg(`Stream response error: ${err?.message}`);
+                resolve({
+                  status: false,
+                  result: null,
+                  chunks: [],
+                  state: this._se({
+                    jar: this.jar,
+                    token: this.token,
+                    user: this.user,
+                  }),
+                });
+              }.bind(this)
+            );
+          } catch (e) {
+            this._lg(`Stream setup error: ${e?.message}`);
             resolve({
               status: false,
               result: null,
@@ -389,21 +422,9 @@ class AtaleAI {
                 user: this.user,
               }),
             });
-          });
-        } catch (e) {
-          this._lg(`Stream setup error: ${e?.message}`);
-          resolve({
-            status: false,
-            result: null,
-            chunks: [],
-            state: this._se({
-              jar: this.jar,
-              token: this.token,
-              user: this.user,
-            }),
-          });
-        }
-      });
+          }
+        }.bind(this)
+      );
     } catch (e) {
       this._lg(`Chat error: ${e?.message}`);
       return {

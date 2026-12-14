@@ -18,11 +18,15 @@ class DesoraClient {
   format_uuid(arr) {
     const lengths = [4, 2, 2, 2, 6];
     return lengths
-      .map((len, i, a) => {
-        const start = a.slice(0, i).reduce((s, n) => s + n, 0);
+      .map(function (len, i, a) {
+        const start = a.slice(0, i).reduce(function (s, n) {
+          return s + n;
+        }, 0);
         return arr
           .slice(start, start + len)
-          .map((b) => b.toString(16).padStart(2, "0"))
+          .map(function (b) {
+            return b.toString(16).padStart(2, "0");
+          })
           .join("");
       })
       .join("-");

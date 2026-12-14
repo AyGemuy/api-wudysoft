@@ -115,7 +115,11 @@ class GeminiService {
     }
   }
   extractImg(res) {
-    return res?.candidates?.[0]?.content?.parts?.find((p) => p?.inlineData?.data)?.inlineData?.data || null;
+    return (
+      res?.candidates?.[0]?.content?.parts?.find(function (p) {
+        return p?.inlineData?.data;
+      })?.inlineData?.data || null
+    );
   }
   resStruct(obj) {
     if (!obj || typeof obj !== "object") return String(obj);

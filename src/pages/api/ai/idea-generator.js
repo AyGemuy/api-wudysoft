@@ -1,4 +1,4 @@
-const IdeaGenerator = async (prompt) => {
+async function IdeaGenerator(prompt) {
   try {
     const response = await fetch("https://www.ideagenerator.ai/api/generate", {
       method: "POST",
@@ -17,7 +17,7 @@ const IdeaGenerator = async (prompt) => {
     return responseText
       .split('{"ideasContent":"')
       .slice(1)
-      .map((part) => {
+      .map(function (part) {
         try {
           return JSON.parse(`{"ideasContent":"${part.slice(0, -2)}"}`).ideasContent;
         } catch {
@@ -29,7 +29,7 @@ const IdeaGenerator = async (prompt) => {
     console.error("Error in IdeaGenerator:", error);
     return "";
   }
-};
+}
 export default {
   name: "idea-generator",
   aliases: [],

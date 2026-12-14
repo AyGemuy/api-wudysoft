@@ -57,7 +57,7 @@ class SaveIg {
       const container = $(".visolix-multi-content").eq(0);
       const links = container
         .find(".visolix-download-content")
-        .map((em, el) => {
+        .map(function (em, el) {
           const item = $(el);
           const previewImg = item.find(".visolix-media-box img").eq(1);
           const thumbnail = previewImg.attr("src") || "";

@@ -6,7 +6,7 @@ async function Calendar() {
     const $ = cheerio.load(html);
     const nextLibur = $("div.row.row-alert > div").text().split("Hari libur")[1]?.trim() || "Tidak Diketahui";
     const libnas_content = $("tbody > tr")
-      .map((_, row) => {
+      .map(function (_, row) {
         const summary = $(row).find("span > strong > a").text().trim() || "Tidak Diketahui";
         const days = $(row).find("div.libnas-calendar-holiday-weekday").text().trim() || "Tidak Diketahui";
         const dateMonth = $(row).find("time.libnas-calendar-holiday-datemonth").text().trim() || "Tidak Diketahui";

@@ -17,102 +17,126 @@ class OneMoreShot {
         url: `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${this.API_KEY}`,
         method: "POST",
         req: [],
-        build: () => ({
-          returnSecureToken: true,
-        }),
+        build() {
+          return {
+            returnSecureToken: true,
+          };
+        },
       },
       text_speech: {
         type: "CLOUD",
         call: "TextSpeechCall",
         req: ["text", "voiceId"],
-        build: (a) => ({
-          text: a.text,
-          voiceId: a.voiceId,
-        }),
+        build(a) {
+          return {
+            text: a.text,
+            voiceId: a.voiceId,
+          };
+        },
       },
       check_text_speech: {
         type: "CLOUD",
         call: "CheckTextSpeechCall",
         req: ["requestId"],
-        build: (a) => ({
-          requestId: a.requestId,
-        }),
+        build(a) {
+          return {
+            requestId: a.requestId,
+          };
+        },
       },
       clone_voice: {
         type: "CLOUD",
         call: "CloneVoiceCall",
         req: ["audioUrl"],
-        build: (a) => ({
-          audioUrl: a.audioUrl,
-        }),
+        build(a) {
+          return {
+            audioUrl: a.audioUrl,
+          };
+        },
       },
       check_clone_voice: {
         type: "CLOUD",
         call: "CheckCloneVoiceCall",
         req: ["requestId"],
-        build: (a) => ({
-          requestId: a.requestId,
-        }),
+        build(a) {
+          return {
+            requestId: a.requestId,
+          };
+        },
       },
       edit_image: {
         type: "CLOUD",
         call: "EditImageCall",
         req: ["prompt", "imageUrl"],
-        build: (a) => ({
-          prompt: a.prompt,
-          imageUrl: a.imageUrl,
-        }),
+        build(a) {
+          return {
+            prompt: a.prompt,
+            imageUrl: a.imageUrl,
+          };
+        },
       },
       check_edit_image: {
         type: "CLOUD",
         call: "CheckEditImageCall",
         req: ["requestId"],
-        build: (a) => ({
-          requestId: a.requestId,
-        }),
+        build(a) {
+          return {
+            requestId: a.requestId,
+          };
+        },
       },
       change_outfit: {
         type: "CLOUD",
         call: "ChangeOutfitCall",
         req: ["humanImageUrl", "garmentImageUrl"],
-        build: (a) => ({
-          humanImageUrl: a.humanImageUrl,
-          garmentImageUrl: a.garmentImageUrl,
-        }),
+        build(a) {
+          return {
+            humanImageUrl: a.humanImageUrl,
+            garmentImageUrl: a.garmentImageUrl,
+          };
+        },
       },
       check_change_outfit: {
         type: "CLOUD",
         call: "CheckChangeOutfitCall",
         req: ["requestId"],
-        build: (a) => ({
-          requestId: a.requestId,
-        }),
+        build(a) {
+          return {
+            requestId: a.requestId,
+          };
+        },
       },
       upscale: {
         type: "CLOUD",
         call: "UpscaleCall",
         req: ["imageUrl"],
-        build: (a) => ({
-          imageUrl: a.imageUrl,
-        }),
+        build(a) {
+          return {
+            imageUrl: a.imageUrl,
+          };
+        },
       },
       check_upscale: {
         type: "CLOUD",
         call: "CheckUpscaleCall",
         req: ["requestId"],
-        build: (a) => ({
-          requestId: a.requestId,
-        }),
+        build(a) {
+          return {
+            requestId: a.requestId,
+          };
+        },
       },
       generate_scenes: {
         type: "CLOUD",
         call: "GenerateScenesCall",
         req: ["songTitle", "songDescription", "songGenre"],
-        build: (a) => ({
-          songTitle: a.songTitle,
-          songDescription: a.songDescription,
-          songGenre: a.songGenre,
-        }),
+        build(a) {
+          return {
+            songTitle: a.songTitle,
+            songDescription: a.songDescription,
+            songGenre: a.songGenre,
+          };
+        },
       },
     };
   }
@@ -171,7 +195,9 @@ class OneMoreShot {
         method: method,
         data: data,
         headers: this._head(useAuth),
-        validateStatus: () => true,
+        validateStatus() {
+          return true;
+        },
       });
       return res.data;
     } catch (e) {

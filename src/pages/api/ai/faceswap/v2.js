@@ -90,7 +90,7 @@ class FaceSwapClient {
       return null;
     }
   }
-  async performPutUpload(signedUrl, imageBuffer) {
+  async performPutUpl(signedUrl, imageBuffer) {
     try {
       const res = await fetch(signedUrl, {
         method: "PUT",
@@ -141,7 +141,7 @@ class FaceSwapClient {
         };
       if (result.url && !result.exists) {
         const imageBuffer = Buffer.from(b64, "base64");
-        const uploadSuccess = await this.performPutUpload(result.url, imageBuffer);
+        const uploadSuccess = await this.performPutUpl(result.url, imageBuffer);
         return uploadSuccess
           ? {
               exists: true,
@@ -171,7 +171,7 @@ class FaceSwapClient {
         }
       : null;
   }
-  async processMultipleImages(images, baseName = "source") {
+  async procMultipleImgs(images, baseName = "source") {
     const results = [];
     for (const image of images) {
       const result = await this.processImg(image, `${baseName}${results.length}.png`);
@@ -184,7 +184,9 @@ class FaceSwapClient {
     for (let i = 0; i < max; i++) {
       const response = await this.get(`${this.statusUrl}?id=${jobId}&type=${type}`);
       if (!response) {
-        await new Promise((r) => setTimeout(r, interval));
+        await new Promise(function (r) {
+          return setTimeout(r, interval);
+        });
         continue;
       }
       let decryptedResult = null;
@@ -217,7 +219,9 @@ class FaceSwapClient {
           message: response.message || "Unknown error",
         };
       }
-      await new Promise((r) => setTimeout(r, interval));
+      await new Promise(function (r) {
+        return setTimeout(r, interval);
+      });
     }
     return {
       status: "timeout",
@@ -233,7 +237,7 @@ class FaceSwapClient {
       let payload;
       if (multi) {
         const sources = Array.isArray(source) ? source : [source];
-        const srcs = await this.processMultipleImages(sources, "source");
+        const srcs = await this.procMultipleImgs(sources, "source");
         if (!srcs) return null;
         payload = {
           image_resource: srcs,

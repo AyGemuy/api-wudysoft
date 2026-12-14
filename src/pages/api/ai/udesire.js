@@ -88,7 +88,9 @@ class UDESIRE {
       const modelData = await this.model({
         type: type,
       });
-      const _ = modelData.find((item) => item.id === char_id);
+      const _ = modelData.find(function (item) {
+        return item.id === char_id;
+      });
       if (!_) {
         const errorMessage = `Character with id ${char_id} not found in ${type}`;
         console.error(`[UDESIRE] Chat error: ${errorMessage}`);
@@ -127,7 +129,9 @@ class UDESIRE {
       const modelData = await this.model({
         type: type,
       });
-      const _ = modelData.find((item) => item.id === char_id);
+      const _ = modelData.find(function (item) {
+        return item.id === char_id;
+      });
       if (!_) {
         const errorMessage = `Character with id ${char_id} not found in ${type}`;
         console.error(`[UDESIRE] Image generation error: ${errorMessage}`);

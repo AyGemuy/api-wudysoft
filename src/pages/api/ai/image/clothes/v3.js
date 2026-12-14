@@ -82,30 +82,32 @@ class FrogLeo {
     }
   }
   async listen(hash) {
-    return new Promise((resolve, reject) => {
-      this.log("Waiting for EventSource...");
-      const url = `${this.host}/queue/data?session_hash=${hash}`;
-      const es = new EventSource(url, {
-        headers: this.hdr,
-      });
-      es.onmessage = (event) => {
-        try {
-          const data = JSON.parse(event.data);
-          if (data.msg === "process_completed") {
-            this.log("Process completed");
-            es.close();
-            resolve(data?.output);
-          } else if (data.msg === "close_stream") {
-            es.close();
-            resolve(null);
-          }
-        } catch (e) {}
-      };
-      es.onerror = (err) => {
-        es.close();
-        reject(new Error("EventSource Error"));
-      };
-    });
+    return new Promise(
+      function (resolve, reject) {
+        this.log("Waiting for EventSource...");
+        const url = `${this.host}/queue/data?session_hash=${hash}`;
+        const es = new EventSource(url, {
+          headers: this.hdr,
+        });
+        es.onmessage = function (event) {
+          try {
+            const data = JSON.parse(event.data);
+            if (data.msg === "process_completed") {
+              this.log("Process completed");
+              es.close();
+              resolve(data?.output);
+            } else if (data.msg === "close_stream") {
+              es.close();
+              resolve(null);
+            }
+          } catch (e) {}
+        }.bind(this);
+        es.onerror = function (err) {
+          es.close();
+          reject(new Error("EventSource Error"));
+        };
+      }.bind(this)
+    );
   }
   async generate({ source, target, ...rest }) {
     try {

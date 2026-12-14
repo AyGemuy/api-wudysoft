@@ -49,7 +49,7 @@ class AIClient {
         ...baseParams,
         ...rest.payload,
       };
-      Object.keys(finalParams).forEach((key) => {
+      Object.keys(finalParams).forEach(function (key) {
         if (finalParams[key] === undefined || finalParams[key] === null) {
           delete finalParams[key];
         }
@@ -87,74 +87,83 @@ class AIClient {
           chatMsgUuid: chatMsgUuid,
         },
       };
-      return new Promise((resolve, reject) => {
-        let eventCount = 0;
-        const eventHandler = (event) => {
-          eventCount++;
-          try {
-            const eventData = this.parseEventData(event.data);
-            const eventInfo = {
-              type: event.type,
-              data: eventData,
-              timestamp: new Date().toISOString(),
-              sequence: eventCount,
-            };
-            result.events.push(eventInfo);
-            this.handleEvent(event.type, eventData, result);
-            console.log(
-              `Event [${eventCount}] ${event.type}:`,
-              eventData?.content?.substring?.(0, 50) ||
-                eventData?.delta?.substring?.(0, 50) ||
-                eventData?.status?.substring?.(0, 50) ||
-                JSON.stringify(eventData).substring(0, 100)
-            );
-          } catch (error) {
-            console.log(`Error parsing event [${eventCount}]:`, error?.message);
-            result.events.push({
-              type: event.type,
-              data: event.data,
-              error: error?.message,
-              timestamp: new Date().toISOString(),
-              sequence: eventCount,
-            });
-          }
-        };
-        eventSource.onmessage = eventHandler;
-        [
-          "status",
-          "provider_info",
-          "chat_msg_uuid",
-          "message",
-          "chat_db_id",
-          "chat_title",
-          "fullResponse",
-          "done",
-          "error",
-        ].forEach((eventType) => {
-          eventSource.addEventListener(eventType, eventHandler);
-        });
-        eventSource.onerror = (error) => {
-          console.log("EventSource error:", error);
-          result.lastError = error?.message || "Unknown error";
-          eventSource.close();
-          reject(new Error(`EventSource error: ${result.lastError}`));
-        };
-        eventSource.addEventListener("done", (event) => {
-          console.log("Stream selesai. Total events:", eventCount);
-          this.finalizeResult(result);
-          eventSource.close();
-          resolve(result);
-        });
-        const timeout = setTimeout(() => {
-          if (!result.content && eventCount === 0) {
-            console.log("Timeout - tidak ada event diterima");
+      return new Promise(
+        function (resolve, reject) {
+          let eventCount = 0;
+          const eventHandler = function (event) {
+            eventCount++;
+            try {
+              const eventData = this.parseEventData(event.data);
+              const eventInfo = {
+                type: event.type,
+                data: eventData,
+                timestamp: new Date().toISOString(),
+                sequence: eventCount,
+              };
+              result.events.push(eventInfo);
+              this.handleEvent(event.type, eventData, result);
+              console.log(
+                `Event [${eventCount}] ${event.type}:`,
+                eventData?.content?.substring?.(0, 50) ||
+                  eventData?.delta?.substring?.(0, 50) ||
+                  eventData?.status?.substring?.(0, 50) ||
+                  JSON.stringify(eventData).substring(0, 100)
+              );
+            } catch (error) {
+              console.log(`Error parsing event [${eventCount}]:`, error?.message);
+              result.events.push({
+                type: event.type,
+                data: event.data,
+                error: error?.message,
+                timestamp: new Date().toISOString(),
+                sequence: eventCount,
+              });
+            }
+          }.bind(this);
+          eventSource.onmessage = eventHandler;
+          [
+            "status",
+            "provider_info",
+            "chat_msg_uuid",
+            "message",
+            "chat_db_id",
+            "chat_title",
+            "fullResponse",
+            "done",
+            "error",
+          ].forEach(function (eventType) {
+            eventSource.addEventListener(eventType, eventHandler);
+          });
+          eventSource.onerror = function (error) {
+            console.log("EventSource error:", error);
+            result.lastError = error?.message || "Unknown error";
             eventSource.close();
-            reject(new Error("Timeout: Tidak ada response dari server"));
-          }
-        }, rest.timeout || 3e4);
-        eventSource.addEventListener("done", () => clearTimeout(timeout));
-        eventSource.onerror = () => clearTimeout(timeout);
-      });
+            reject(new Error(`EventSource error: ${result.lastError}`));
+          };
+          eventSource.addEventListener(
+            "done",
+            function (event) {
+              console.log("Stream selesai. Total events:", eventCount);
+              this.finalizeResult(result);
+              eventSource.close();
+              resolve(result);
+            }.bind(this)
+          );
+          const timeout = setTimeout(function () {
+            if (!result.content && eventCount === 0) {
+              console.log("Timeout - tidak ada event diterima");
+              eventSource.close();
+              reject(new Error("Timeout: Tidak ada response dari server"));
+            }
+          }, rest.timeout || 3e4);
+          eventSource.addEventListener("done", function () {
+            return clearTimeout(timeout);
+          });
+          eventSource.onerror = function () {
+            return clearTimeout(timeout);
+          };
+        }.bind(this)
+      );
     } catch (error) {
       console.log("Error dalam chat:", error?.message);
       throw error;
@@ -190,7 +199,7 @@ class AIClient {
         result.messageUuid = data?.msgUuid || result.messageUuid;
         break;
       case "message":
-        this.handleMessageEvent(data, result);
+        this.handleMsgEvt(data, result);
         break;
       case "chat_db_id":
         result.chatDbId = data?.chatDbId?.toString() || result.chatDbId;
@@ -215,7 +224,7 @@ class AIClient {
         }
     }
   }
-  handleMessageEvent(data, result) {
+  handleMsgEvt(data, result) {
     if (data?.content && data?.action === "append") {
       result.content += data.content;
       return;

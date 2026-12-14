@@ -14,87 +14,91 @@ class Liputan6Scraper {
       const { data } = await axios.get(searchUrl);
       const $ = cheerio.load(data);
       const initialArticles = [];
-      $(".articles--iridescent-list--text-item, .article-snippet").each((_idx, el) => {
-        const $el = $(el);
-        const id = $el.attr("data-article-id") || $el.attr("data-id") || $el.attr("id") || "No ID Found";
-        const title =
-          $el.attr("data-title") ||
-          $el.find("h4.article-snippet--numbered__title a.article-snippet__link").text().trim() ||
-          $el.find("a.article-snippet__title-link span.article-snippet__title-text").text().trim() ||
-          $el.find(".articles--iridescent-list--text-item__title-link").text().trim() ||
-          "No Title";
-        const type = $el.attr("data-type") || "Unknown Type";
-        const channel =
-          $el.attr("data-channel") ||
-          $el.find("span.article-snippet--numbered__category").text().trim() ||
-          $el.find("span.article-snippet__channel").text().trim() ||
-          "No Category";
-        const category = $el.attr("data-category") || channel;
-        const link =
-          $el.find("a.article-snippet__link").attr("href") ||
-          $el.find("a.article-snippet__title-link").attr("href") ||
-          $el.find(".articles--iridescent-list--text-item__title-link").attr("href");
-        const fullLink = link ? (link.startsWith("http") ? link : this.baseURL + link) : "No URL";
-        const thumb =
-          $el.find("picture.big img.js-lazyload").attr("data-src") ||
-          $el.find("img.article-snippet--media-figure__picture-img").attr("src") ||
-          $el.find("img").attr("data-src") ||
-          $el.find("img").attr("src") ||
-          "No Image";
-        const publishedDate = $el.find(".article-snippet__date time.timeago").attr("datetime") || "No Date";
-        initialArticles.push({
-          status: 200,
-          id: id,
-          title: title,
-          url: fullLink,
-          category: category,
-          date: publishedDate,
-          image: thumb,
-          type: type,
-        });
-      });
+      $(".articles--iridescent-list--text-item, .article-snippet").each(
+        function (_idx, el) {
+          const $el = $(el);
+          const id = $el.attr("data-article-id") || $el.attr("data-id") || $el.attr("id") || "No ID Found";
+          const title =
+            $el.attr("data-title") ||
+            $el.find("h4.article-snippet--numbered__title a.article-snippet__link").text().trim() ||
+            $el.find("a.article-snippet__title-link span.article-snippet__title-text").text().trim() ||
+            $el.find(".articles--iridescent-list--text-item__title-link").text().trim() ||
+            "No Title";
+          const type = $el.attr("data-type") || "Unknown Type";
+          const channel =
+            $el.attr("data-channel") ||
+            $el.find("span.article-snippet--numbered__category").text().trim() ||
+            $el.find("span.article-snippet__channel").text().trim() ||
+            "No Category";
+          const category = $el.attr("data-category") || channel;
+          const link =
+            $el.find("a.article-snippet__link").attr("href") ||
+            $el.find("a.article-snippet__title-link").attr("href") ||
+            $el.find(".articles--iridescent-list--text-item__title-link").attr("href");
+          const fullLink = link ? (link.startsWith("http") ? link : this.baseURL + link) : "No URL";
+          const thumb =
+            $el.find("picture.big img.js-lazyload").attr("data-src") ||
+            $el.find("img.article-snippet--media-figure__picture-img").attr("src") ||
+            $el.find("img").attr("data-src") ||
+            $el.find("img").attr("src") ||
+            "No Image";
+          const publishedDate = $el.find(".article-snippet__date time.timeago").attr("datetime") || "No Date";
+          initialArticles.push({
+            status: 200,
+            id: id,
+            title: title,
+            url: fullLink,
+            category: category,
+            date: publishedDate,
+            image: thumb,
+            type: type,
+          });
+        }.bind(this)
+      );
       const filteredAndLimitedArticles = initialArticles.slice(0, limit);
       console.log(`Found ${filteredAndLimitedArticles.length} articles after initial parsing and limiting.`);
-      const detailPromises = filteredAndLimitedArticles.map(async (item) => {
-        if (item.url && item.url !== "No URL") {
-          const detail = await this.getDetail(item.url);
-          if (detail.status === false) {
-            console.warn(`Could not get full detail for ${item.url}. Returning partial info.`);
+      const detailPromises = filteredAndLimitedArticles.map(
+        async function (item) {
+          if (item.url && item.url !== "No URL") {
+            const detail = await this.getDetail(item.url);
+            if (detail.status === false) {
+              console.warn(`Could not get full detail for ${item.url}. Returning partial info.`);
+              return {
+                ...item,
+                detail: {
+                  status: false,
+                  title: detail.title || item.title,
+                  description: detail.description || "Could not retrieve full description.",
+                  image: detail.image || item.image,
+                  published: detail.published || item.date,
+                  author: detail.author || "N/A",
+                  content: detail.content || "Content not available.",
+                  message: detail.message,
+                  error: detail.error,
+                },
+              };
+            }
             return {
               ...item,
-              detail: {
-                status: false,
-                title: detail.title || item.title,
-                description: detail.description || "Could not retrieve full description.",
-                image: detail.image || item.image,
-                published: detail.published || item.date,
-                author: detail.author || "N/A",
-                content: detail.content || "Content not available.",
-                message: detail.message,
-                error: detail.error,
-              },
+              detail: detail,
             };
           }
+          console.warn(`Article "${item.title}" has no valid URL. Skipping detail fetch.`);
           return {
             ...item,
-            detail: detail,
+            detail: {
+              status: false,
+              title: item.title,
+              description: "No valid URL for detail.",
+              image: item.image,
+              published: item.date,
+              author: "N/A",
+              content: "Content not available.",
+              message: "No valid URL for detail",
+            },
           };
-        }
-        console.warn(`Article "${item.title}" has no valid URL. Skipping detail fetch.`);
-        return {
-          ...item,
-          detail: {
-            status: false,
-            title: item.title,
-            description: "No valid URL for detail.",
-            image: item.image,
-            published: item.date,
-            author: "N/A",
-            content: "Content not available.",
-            message: "No valid URL for detail",
-          },
-        };
-      });
+        }.bind(this)
+      );
       const resultsWithDetails = await Promise.all(detailPromises);
       console.log("Successfully fetched details for all articles within limit.");
       return resultsWithDetails;
@@ -148,7 +152,9 @@ class Liputan6Scraper {
         "No Author";
       const content =
         $(".article-content-body__item-page p")
-          .map((_idx, el) => $(el).text().trim())
+          .map(function (_idx, el) {
+            return $(el).text().trim();
+          })
           .get()
           .filter(Boolean)
           .join("\n\n") || "No Content";

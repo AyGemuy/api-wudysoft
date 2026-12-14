@@ -13,32 +13,36 @@ class TikTokDownloader {
   }
   setupInterceptors() {
     this.axiosInstance.interceptors.response.use(
-      (response) => {
+      function (response) {
         const setCookieHeader = response.headers["set-cookie"];
         if (setCookieHeader) {
-          setCookieHeader.forEach((cookie) => {
-            const parsedCookie = cookie.split(";")[0];
-            const [name, value] = parsedCookie.split("=");
-            this.cookies.set(name, value);
-          });
+          setCookieHeader.forEach(
+            function (cookie) {
+              const parsedCookie = cookie.split(";")[0];
+              const [name, value] = parsedCookie.split("=");
+              this.cookies.set(name, value);
+            }.bind(this)
+          );
         }
         return response;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         return Promise.reject(error);
       }
     );
     this.axiosInstance.interceptors.request.use(
-      (config) => {
+      function (config) {
         if (this.cookies.size > 0) {
           const cookieString = Array.from(this.cookies.entries())
-            .map(([name, value]) => `${name}=${value}`)
+            .map(function ([name, value]) {
+              return `${name}=${value}`;
+            })
             .join("; ");
           config.headers["Cookie"] = cookieString;
         }
         return config;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         return Promise.reject(error);
       }
     );
@@ -87,10 +91,14 @@ class TikTokDownloader {
     const msgBuffer = new TextEncoder().encode(message);
     const hashBuffer = await crypto.subtle.digest("SHA-256", msgBuffer);
     const hashArray = Array.from(new Uint8Array(hashBuffer));
-    const hexHash = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+    const hexHash = hashArray
+      .map(function (b) {
+        return b.toString(16).padStart(2, "0");
+      })
+      .join("");
     return hexHash;
   }
-  async generateChallenge(seed) {
+  async genChallenge(seed) {
     if (!seed) {
       return {
         hash: "",
@@ -115,7 +123,7 @@ class TikTokDownloader {
   }
   async getToken(url) {
     try {
-      const challengeData = await this.generateChallenge(this.seed);
+      const challengeData = await this.genChallenge(this.seed);
       const headers = {
         Accept: "*/*",
         "Accept-Language": "id-ID,id;q=0.9",

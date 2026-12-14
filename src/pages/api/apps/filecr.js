@@ -44,10 +44,17 @@ class FileCR {
   _snk(obj) {
     try {
       if (!obj || typeof obj !== "object") return obj;
-      if (Array.isArray(obj)) return obj.map((v) => this._snk(v));
+      if (Array.isArray(obj))
+        return obj.map(
+          function (v) {
+            return this._snk(v);
+          }.bind(this)
+        );
       const newObj = {};
       for (const [key, val] of Object.entries(obj)) {
-        const snake = key.replace(/[A-Z]/g, (m) => `_${m.toLowerCase()}`);
+        const snake = key.replace(/[A-Z]/g, function (m) {
+          return `_${m.toLowerCase()}`;
+        });
         newObj[snake] = this._snk(val);
       }
       return newObj;
@@ -124,16 +131,20 @@ class FileCR {
           screenshots: media_files?.screenshots || [],
         },
         downloads:
-          downloads?.map((d) => ({
-            ...d,
-            links: d.links?.map((l) => ({
-              id: l.id,
-              type: l.type,
-              title: l.title,
-              newTab: l.new_tab,
-              size: l.size,
-            })),
-          })) || [],
+          downloads?.map(function (d) {
+            return {
+              ...d,
+              links: d.links?.map(function (l) {
+                return {
+                  id: l.id,
+                  type: l.type,
+                  title: l.title,
+                  newTab: l.new_tab,
+                  size: l.size,
+                };
+              }),
+            };
+          }) || [],
         url: url,
       };
     } catch (err) {
@@ -206,10 +217,12 @@ class FileCR {
       const $ = cheerio.load(html);
       const products = $(".card_wrap__S35wt, .card_card__Ik6jQ")
         .get()
-        .map((el) => {
-          const prod = this._card($, el);
-          return prod.title ? prod : null;
-        })
+        .map(
+          function (el) {
+            const prod = this._card($, el);
+            return prod.title ? prod : null;
+          }.bind(this)
+        )
         .filter(Boolean);
       return {
         status: true,
@@ -250,10 +263,12 @@ class FileCR {
       const $ = cheerio.load(html);
       let products = $(".card_wrap__S35wt, .card_card__Ik6jQ")
         .get()
-        .map((el) => {
-          const prod = this._card($, el);
-          return prod.title ? prod : null;
-        })
+        .map(
+          function (el) {
+            const prod = this._card($, el);
+            return prod.title ? prod : null;
+          }.bind(this)
+        )
         .filter(Boolean);
       if (limit) products = products.slice(0, limit);
       if (detail || download) {

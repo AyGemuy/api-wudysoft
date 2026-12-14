@@ -41,7 +41,7 @@ class GlobalPrayerTime {
       hour12: false,
     });
   }
-  async getCityCoordinates(city, country = "") {
+  async getCityCoord(city, country = "") {
     try {
       const normalizedCity = this.toSnakeCase(city);
       const normalizedCountry = this.toSnakeCase(country);
@@ -75,7 +75,7 @@ class GlobalPrayerTime {
       throw new Error(`Gagal mendapatkan koordinat kota: ${error.message}`);
     }
   }
-  async getPrayerTimesByCoordinates(lat, lon, method = 1) {
+  async getPrayerTimesByCoord(lat, lon, method = 1) {
     try {
       const today = new Date();
       const year = today.getFullYear();
@@ -198,7 +198,7 @@ class GlobalPrayerTime {
     };
     return methods[method] || "Standard";
   }
-  getCalculationMethod(country) {
+  getCalcuMethod(country) {
     const normalizedCountry = this.toSnakeCase(country);
     const countryMethods = {
       indonesia: 1,
@@ -281,10 +281,10 @@ class GlobalPrayerTime {
       console.log(
         `📍 Mencari koordinat: ${city}${country ? ", " + country : ""} (normalized: ${normalizedCity}${normalizedCountry ? ", " + normalizedCountry : ""})`
       );
-      const coordinates = await this.getCityCoordinates(city, country);
-      const method = this.getCalculationMethod(country || "indonesia");
+      const coordinates = await this.getCityCoord(city, country);
+      const method = this.getCalcuMethod(country || "indonesia");
       console.log(`🕌 Mendapatkan jadwal sholat...`);
-      const prayerTimes = await this.getPrayerTimesByCoordinates(coordinates.lat, coordinates.lon, method);
+      const prayerTimes = await this.getPrayerTimesByCoord(coordinates.lat, coordinates.lon, method);
       const nextPrayer = this.getNextPrayer(prayerTimes);
       return {
         success: true,

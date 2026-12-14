@@ -15,7 +15,7 @@ class AudioScraper {
       const $ = cheerio.load(html);
       const scriptTags = $('script[type="application/ld+json"]');
       let audioDetails = null;
-      scriptTags.each((i, element) => {
+      scriptTags.each(function (i, element) {
         const scriptContent = $(element).html();
         if (scriptContent) {
           try {
@@ -64,7 +64,9 @@ class AudioScraper {
           duration: $element.find(".duration--bLi2C").text().trim() || "00:00",
           tags: $element
             .find(".tags--sWF4K a")
-            .map((i, el) => $(el).text().trim())
+            .map(function (i, el) {
+              return $(el).text().trim();
+            })
             .get(),
           likes: $element.find(".counter--jXsIb").text().trim() || "0",
           thumbnailURL: $element.find(".thumbnail--TvKkc img").attr("src") || "no_thumbnail.jpg",

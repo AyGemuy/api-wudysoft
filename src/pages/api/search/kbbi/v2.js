@@ -30,7 +30,9 @@ class KbbiKemdikbud {
     return await axios.get(url, {
       headers: this.heads,
       maxRedirects: 5,
-      validateStatus: (s) => s < 500,
+      validateStatus(s) {
+        return s < 500;
+      },
     });
   }
   proc(htmlRaw) {
@@ -40,27 +42,29 @@ class KbbiKemdikbud {
     if (!h2Raw || h2Raw.includes("Entri tidak ditemukan")) return null;
     const lemaBersih = h2Raw.replace(/\./g, "");
     const definitions = [];
-    $("ol li, ul li").each((i, el) => {
-      const $el = $(el);
-      const listKelas = $el
-        .find('font[color="red"]')
-        .map((_, f) => {
-          return $(f).find("span").text().trim() || $(f).text().trim();
-        })
-        .get();
-      const contohRaw = $el.find('font[color="grey"]').text();
-      const contohClean = this.clean(contohRaw);
-      const $clone = $el.clone();
-      $clone.find('font[color="red"]').remove();
-      $clone.find('font[color="grey"]').remove();
-      let artiClean = this.clean($clone.text());
-      artiClean = artiClean.replace(/^[:;]\s*/, "");
-      definitions.push({
-        kelas_kata: listKelas.join(", ") || "umum",
-        deskripsi: artiClean,
-        contoh: contohClean || null,
-      });
-    });
+    $("ol li, ul li").each(
+      function (i, el) {
+        const $el = $(el);
+        const listKelas = $el
+          .find('font[color="red"]')
+          .map(function (_, f) {
+            return $(f).find("span").text().trim() || $(f).text().trim();
+          })
+          .get();
+        const contohRaw = $el.find('font[color="grey"]').text();
+        const contohClean = this.clean(contohRaw);
+        const $clone = $el.clone();
+        $clone.find('font[color="red"]').remove();
+        $clone.find('font[color="grey"]').remove();
+        let artiClean = this.clean($clone.text());
+        artiClean = artiClean.replace(/^[:;]\s*/, "");
+        definitions.push({
+          kelas_kata: listKelas.join(", ") || "umum",
+          deskripsi: artiClean,
+          contoh: contohClean || null,
+        });
+      }.bind(this)
+    );
     return {
       lema: lemaBersih,
       ejaan_suku_kata: h2Raw,

@@ -35,19 +35,23 @@ class CharacterCafe {
       const { data } = await axios.get(url, {
         headers: this.shdr,
       });
-      const mapped = (data || []).map((char) => ({
-        ...char,
-        state: this.enc({
-          uid: null,
-          cid: null,
-          char: {
-            id: char.id,
-            name: char.name,
-            bg: char.background,
-            greet: char.greeting,
-          },
-        }),
-      }));
+      const mapped = (data || []).map(
+        function (char) {
+          return {
+            ...char,
+            state: this.enc({
+              uid: null,
+              cid: null,
+              char: {
+                id: char.id,
+                name: char.name,
+                bg: char.background,
+                greet: char.greeting,
+              },
+            }),
+          };
+        }.bind(this)
+      );
       return {
         status: true,
         result: mapped,

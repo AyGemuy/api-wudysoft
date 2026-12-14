@@ -105,7 +105,7 @@ class VondyAPI {
         },
         true
       );
-      return await this._parseStreamResponse(response);
+      return await this._prsStrmResp(response);
     } catch (error) {
       console.error("[VondyAPI] Chat error:", error);
       throw error;
@@ -155,10 +155,10 @@ class VondyAPI {
       throw error;
     }
   }
-  async _parseStreamResponse(stream) {
-    return new Promise((resolve, reject) => {
+  async _prsStrmResp(stream) {
+    return new Promise(function (resolve, reject) {
       let result = "";
-      stream.on("data", (chunk) => {
+      stream.on("data", function (chunk) {
         const lines = chunk.toString().split("\n");
         for (const line of lines) {
           if (line.startsWith("data:")) {
@@ -175,12 +175,12 @@ class VondyAPI {
           }
         }
       });
-      stream.on("end", () => {
+      stream.on("end", function () {
         resolve({
           result: result.trim(),
         });
       });
-      stream.on("error", (error) => {
+      stream.on("error", function (error) {
         reject(error);
       });
     });

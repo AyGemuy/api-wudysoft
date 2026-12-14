@@ -55,8 +55,14 @@ class AiMu {
           },
         };
       }
-      const moods = [...(data?.mood?.default || []), ...(data?.mood?.more || [])].map((m) => m.text) || [];
-      const genres = [...(data?.genre?.default || []), ...(data?.genre?.more || [])].map((g) => g.text) || [];
+      const moods =
+        [...(data?.mood?.default || []), ...(data?.mood?.more || [])].map(function (m) {
+          return m.text;
+        }) || [];
+      const genres =
+        [...(data?.genre?.default || []), ...(data?.genre?.more || [])].map(function (g) {
+          return g.text;
+        }) || [];
       const voices = ["female", "male", "random"];
       console.log("Options fetched successfully");
       return {
@@ -307,10 +313,11 @@ class AiMu {
           },
         };
       }
-      const tracks = listRes.result.results.filter(
-        (r) =>
+      const tracks = listRes.result.results.filter(function (r) {
+        return (
           String(r.taskId) === String(task_id) && (r.mp3?.includes("vocal-remover.s3.us-west-2.amazonaws.com") ?? false)
-      );
+        );
+      });
       console.log("Tracks filtered:", tracks.length);
       return {
         success: true,
@@ -319,15 +326,17 @@ class AiMu {
           status: statusVal,
           taskId: String(task_id),
           count: tracks.length,
-          tracks: tracks.map((t) => ({
-            title: t.title,
-            duration: t.duration,
-            audio: t.mp3,
-            cover: t.cover,
-            [input_type ?? "lyrics"]: t.input ?? "",
-            created_at: t.created_at,
-            updated_at: t.updated_at,
-          })),
+          tracks: tracks.map(function (t) {
+            return {
+              title: t.title,
+              duration: t.duration,
+              audio: t.mp3,
+              cover: t.cover,
+              [input_type ?? "lyrics"]: t.input ?? "",
+              created_at: t.created_at,
+              updated_at: t.updated_at,
+            };
+          }),
           inputValue: input_value ?? "",
         },
       };
@@ -362,16 +371,18 @@ class AiMu {
           },
         };
       }
-      const results = (data || []).map((item) => ({
-        taskId: item.task_id ?? null,
-        title: item.title ?? "",
-        duration: item.duration ?? 0,
-        mp3: item.conversion_path ?? "",
-        cover: item.album_cover_path ?? "",
-        input: item.lyrics ?? "",
-        created_at: item.created_at ?? "",
-        updated_at: item.updated_at ?? "",
-      }));
+      const results = (data || []).map(function (item) {
+        return {
+          taskId: item.task_id ?? null,
+          title: item.title ?? "",
+          duration: item.duration ?? 0,
+          mp3: item.conversion_path ?? "",
+          cover: item.album_cover_path ?? "",
+          input: item.lyrics ?? "",
+          created_at: item.created_at ?? "",
+          updated_at: item.updated_at ?? "",
+        };
+      });
       console.log("List fetched successfully, count:", results.length);
       return {
         success: true,

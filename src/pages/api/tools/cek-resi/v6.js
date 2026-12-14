@@ -70,10 +70,12 @@ class ResiChecker {
       nomorResi: $(".summary div:nth-child(2) span:nth-child(2)").text().trim() || "-",
       status: $(".summary div:nth-child(3) span:nth-child(2)").text().trim() || "-",
       history: $("table tbody tr")
-        .map((_, row) => ({
-          tanggal: $(row).find('td[data-label="Tanggal"]').text().trim() || "-",
-          keterangan: $(row).find('td[data-label="Keterangan"]').text().trim() || "-",
-        }))
+        .map(function (_, row) {
+          return {
+            tanggal: $(row).find('td[data-label="Tanggal"]').text().trim() || "-",
+            keterangan: $(row).find('td[data-label="Keterangan"]').text().trim() || "-",
+          };
+        })
         .get(),
       shareLink: $(".copy-link .value-to-copy").attr("value") || "-",
     };

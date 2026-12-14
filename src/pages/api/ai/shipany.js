@@ -25,9 +25,15 @@ class ShipAny {
       });
       const cookies = response.headers["set-cookie"];
       if (!cookies) throw new Error("Header Set-Cookie tidak ditemukan dari ShipAny.");
-      const csrfCookie = cookies.find((c) => c.startsWith("__Host-authjs.csrf-token"));
+      const csrfCookie = cookies.find(function (c) {
+        return c.startsWith("__Host-authjs.csrf-token");
+      });
       if (!csrfCookie) throw new Error("Cookie CSRF Auth.js tidak ditemukan dari ShipAny.");
-      this.cookie = cookies.map((c) => c.split(";")[0]).join("; ");
+      this.cookie = cookies
+        .map(function (c) {
+          return c.split(";")[0];
+        })
+        .join("; ");
       console.log("Proses: Inisialisasi ShipAny berhasil. Cookie sesi telah disimpan.");
       return true;
     } catch (error) {

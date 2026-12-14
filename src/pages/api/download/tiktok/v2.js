@@ -43,17 +43,21 @@ class TikVideo {
       });
       const $ = cheerio.load(response.data.data);
       return $(".video-data .tik-video")
-        .map((_, el) => ({
-          thumbnail: $(el).find(".thumbnail img").attr("src") || "",
-          title: $(el).find(".content h3").text() || "No Title",
-          download: $(el)
-            .find(".dl-action a")
-            .map((_, em) => ({
-              title: $(em).text().trim() || "No Label",
-              link: $(em).attr("href") || "#",
-            }))
-            .get(),
-        }))
+        .map(function (_, el) {
+          return {
+            thumbnail: $(el).find(".thumbnail img").attr("src") || "",
+            title: $(el).find(".content h3").text() || "No Title",
+            download: $(el)
+              .find(".dl-action a")
+              .map(function (_, em) {
+                return {
+                  title: $(em).text().trim() || "No Label",
+                  link: $(em).attr("href") || "#",
+                };
+              })
+              .get(),
+          };
+        })
         .get()[0];
     } catch (error) {
       console.error("Error fetching TikVideo:", error.message);

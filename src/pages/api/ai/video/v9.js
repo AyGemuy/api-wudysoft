@@ -52,7 +52,7 @@ class RTLIT {
         },
       });
       console.log(`[UPLOAD] File uploaded → ${res.data[0]}`);
-      await this.listenUploadProgress();
+      await this.listenUplProgress();
       return {
         path: res.data[0],
         mime: mime,
@@ -62,27 +62,29 @@ class RTLIT {
       throw err;
     }
   }
-  listenUploadProgress() {
-    return new Promise((resolve, reject) => {
-      const es = new EventSource(`${this.baseURL}/upload_progress?upload_id=${this.uploadId}`, {
-        headers: this.headers,
-      });
-      es.onmessage = (e) => {
-        if (e.data && e.data !== "[DONE]") {
-          const data = JSON.parse(e.data);
-          console.log(`[UPLOAD PROGRESS]`, data);
-          if (data.msg === "done") {
-            es.close();
-            resolve();
+  listenUplProgress() {
+    return new Promise(
+      function (resolve, reject) {
+        const es = new EventSource(`${this.baseURL}/upload_progress?upload_id=${this.uploadId}`, {
+          headers: this.headers,
+        });
+        es.onmessage = function (e) {
+          if (e.data && e.data !== "[DONE]") {
+            const data = JSON.parse(e.data);
+            console.log(`[UPLOAD PROGRESS]`, data);
+            if (data.msg === "done") {
+              es.close();
+              resolve();
+            }
           }
-        }
-      };
-      es.onerror = (err) => {
-        console.error(`[UPLOAD PROGRESS] Error`, err);
-        es.close();
-        reject(err);
-      };
-    });
+        };
+        es.onerror = function (err) {
+          console.error(`[UPLOAD PROGRESS] Error`, err);
+          es.close();
+          reject(err);
+        };
+      }.bind(this)
+    );
   }
   async img2vid({
     imageUrl,
@@ -174,28 +176,30 @@ class RTLIT {
     if (!session_hash) {
       throw new Error("Invalid task_id: Missing videoId after decryption.");
     }
-    return new Promise((resolve, reject) => {
-      console.log(`[QUEUE] Listening for results...`);
-      const es = new EventSource(`${this.baseURL}/queue/data?session_hash=${session_hash}`, {
-        headers: this.headers,
-      });
-      es.onmessage = (e) => {
-        if (e.data && e.data !== "[DONE]") {
-          const data = JSON.parse(e.data);
-          console.log(`[QUEUE] ${data.msg}`);
-          if (data.msg === "process_completed") {
-            es.close();
-            console.log(`[QUEUE] Process completed.`);
-            resolve(data.output);
+    return new Promise(
+      function (resolve, reject) {
+        console.log(`[QUEUE] Listening for results...`);
+        const es = new EventSource(`${this.baseURL}/queue/data?session_hash=${session_hash}`, {
+          headers: this.headers,
+        });
+        es.onmessage = function (e) {
+          if (e.data && e.data !== "[DONE]") {
+            const data = JSON.parse(e.data);
+            console.log(`[QUEUE] ${data.msg}`);
+            if (data.msg === "process_completed") {
+              es.close();
+              console.log(`[QUEUE] Process completed.`);
+              resolve(data.output);
+            }
           }
-        }
-      };
-      es.onerror = (err) => {
-        console.error(`[QUEUE] Error`, err);
-        es.close();
-        reject(err);
-      };
-    });
+        };
+        es.onerror = function (err) {
+          console.error(`[QUEUE] Error`, err);
+          es.close();
+          reject(err);
+        };
+      }.bind(this)
+    );
   }
 }
 export default {

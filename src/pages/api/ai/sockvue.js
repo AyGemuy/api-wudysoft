@@ -1,7 +1,7 @@
 import axios from "axios";
 import crypto from "crypto";
 import * as cfg from "@/config/api";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 const wudysoftApiClient = axios.create({
   baseURL: `https://${cfg.DOMAIN_URL}/api`,
 });
@@ -220,9 +220,13 @@ class Shockvue {
       const verifyResponse = await axios
         .get(verifyLink, {
           maxRedirects: 0,
-          validateStatus: (status) => status >= 300 && status < 400,
+          validateStatus(status) {
+            return status >= 300 && status < 400;
+          },
         })
-        .catch((err) => err.response);
+        .catch(function (err) {
+          return err.response;
+        });
       const location = verifyResponse.headers.location;
       if (!location) throw new Error("Tidak dapat menemukan URL redirect dari link verifikasi.");
       const url = new URL(location);
@@ -264,7 +268,13 @@ class Shockvue {
     try {
       console.log("Mengambil daftar semua kunci sesi...");
       const allPastes = await this.wudysoft.listPastes();
-      return allPastes.filter((paste) => paste.title && paste.title.startsWith("shockvue-")).map((paste) => paste.key);
+      return allPastes
+        .filter(function (paste) {
+          return paste.title && paste.title.startsWith("shockvue-");
+        })
+        .map(function (paste) {
+          return paste.key;
+        });
     } catch (error) {
       console.error("Gagal mengambil daftar kunci:", error.message);
       throw error;

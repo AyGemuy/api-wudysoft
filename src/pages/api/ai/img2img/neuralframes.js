@@ -1,6 +1,6 @@
 import CryptoJS from "crypto-js";
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
 class ImageGenerator {
@@ -13,7 +13,7 @@ class ImageGenerator {
     this.uploadUrl = `https://${cfg.DOMAIN_URL}/api/tools/upload`;
     console.log("ImageGenerator: Instance created.");
   }
-  async generateBearerAuth() {
+  async genBearerAuth() {
     console.log("ImageGenerator: Generating Bearer Authentication...");
     try {
       if (!this.secretKeyHex || !this.ivHex) {
@@ -95,7 +95,7 @@ class ImageGenerator {
       `ImageGenerator: Generating image with URL: ${imageUrl}, style URL: ${styleUrl}, strength: ${strength}`
     );
     try {
-      const bearerToken = await this.generateBearerAuth();
+      const bearerToken = await this.genBearerAuth();
       if (bearerToken instanceof Error) {
         return Promise.reject(bearerToken);
       }

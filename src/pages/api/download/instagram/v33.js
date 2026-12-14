@@ -57,7 +57,7 @@ class ReelsVideo {
       const avatar = profileContainer.find("img.w-10").eq(0).attr("src") || "";
       const thumbnail = profileContainer.find(".h-\\[368px\\]").eq(0).attr("data-bg") || "";
       const links = $(".px-4.absolute.bottom-4.w-full.left-0 a")
-        .map((em, el) => {
+        .map(function (em, el) {
           const item = $(el);
           const text = item.text().replace(/\s+/g, " ").trim();
           const url = item.attr("href") || "";

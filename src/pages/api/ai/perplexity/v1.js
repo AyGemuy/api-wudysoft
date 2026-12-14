@@ -64,7 +64,9 @@ class Perplexity {
     };
   }
   async delay(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   getKey() {
     return this.api.keys[Math.floor(Math.random() * this.api.keys.length)];
@@ -82,7 +84,7 @@ class Perplexity {
       return await this.retry(operation, attempt + 1);
     }
   }
-  createAxiosInstance() {
+  createAxiosInst() {
     return axios.create({
       baseURL: this.api.base,
       timeout: this.api.retry.timeoutMs,
@@ -104,7 +106,7 @@ class Perplexity {
         error: "Minimal ada satu pesan dalam input.",
       });
     }
-    messages.forEach((msg, i) => {
+    messages.forEach(function (msg, i) {
       if (!msg.role || !msg.content) {
         errors.push({
           param: `messages[${i}]`,
@@ -129,11 +131,13 @@ class Perplexity {
     return errors;
   }
   getAvailableModels() {
-    return Object.entries(this.api.models).map(([key, value]) => ({
-      name: key,
-      description: value.description,
-      context: value.context,
-    }));
+    return Object.entries(this.api.models).map(function ([key, value]) {
+      return {
+        name: key,
+        description: value.description,
+        context: value.context,
+      };
+    });
   }
   async chat(messages, model = "sonar", temperature = 0.7) {
     const errors = this.validateParams(messages, model, temperature);
@@ -147,45 +151,47 @@ class Perplexity {
         },
       };
     }
-    return await this.retry(async () => {
-      const axiosInstance = this.createAxiosInstance();
-      const apiKey = this.getKey();
-      try {
-        const response = await axiosInstance.post(
-          "",
-          {
-            model: model,
-            messages: messages,
-            temperature: temperature,
-            max_tokens: 4096,
-            stream: false,
-          },
-          {
-            headers: this.getHeaders(apiKey),
-          }
-        );
-        return {
-          status: true,
-          code: 200,
-          result: {
-            response: response.data.choices[0].message.content,
-            model: {
-              name: model,
-              ...this.api.models[model],
+    return await this.retry(
+      async function () {
+        const axiosInstance = this.createAxiosInst();
+        const apiKey = this.getKey();
+        try {
+          const response = await axiosInstance.post(
+            "",
+            {
+              model: model,
+              messages: messages,
+              temperature: temperature,
+              max_tokens: 4096,
+              stream: false,
             },
-          },
-        };
-      } catch (error) {
-        throw {
-          status: false,
-          code: error.response?.status || 500,
-          result: {
-            error: "Terjadi kesalahan.",
-            details: error.message,
-          },
-        };
-      }
-    });
+            {
+              headers: this.getHeaders(apiKey),
+            }
+          );
+          return {
+            status: true,
+            code: 200,
+            result: {
+              response: response.data.choices[0].message.content,
+              model: {
+                name: model,
+                ...this.api.models[model],
+              },
+            },
+          };
+        } catch (error) {
+          throw {
+            status: false,
+            code: error.response?.status || 500,
+            result: {
+              error: "Terjadi kesalahan.",
+              details: error.message,
+            },
+          };
+        }
+      }.bind(this)
+    );
   }
   async stream(messages, model = "sonar", temperature = 0.7, onChunk) {
     const errors = this.validateParams(messages, model, temperature);
@@ -209,64 +215,66 @@ class Perplexity {
         },
       };
     }
-    return await this.retry(async () => {
-      const axiosInstance = this.createAxiosInstance();
-      const apiKey = this.getKey();
-      try {
-        const response = await axiosInstance.post(
-          "",
-          {
-            model: model,
-            messages: messages,
-            temperature: temperature,
-            max_tokens: 4096,
-            stream: true,
-          },
-          {
-            headers: this.getHeaders(apiKey),
-            responseType: "stream",
-          }
-        );
-        let fullResponse = "";
-        for await (const chunk of response.data) {
-          const lines = chunk.toString().split("\n");
-          for (const line of lines) {
-            if (line.startsWith("data: ")) {
-              try {
-                const result = JSON.parse(line.slice(5));
-                if (result.choices?.[0]?.delta?.content) {
-                  const content = result.choices[0].delta.content;
-                  fullResponse += content;
-                  onChunk(content);
+    return await this.retry(
+      async function () {
+        const axiosInstance = this.createAxiosInst();
+        const apiKey = this.getKey();
+        try {
+          const response = await axiosInstance.post(
+            "",
+            {
+              model: model,
+              messages: messages,
+              temperature: temperature,
+              max_tokens: 4096,
+              stream: true,
+            },
+            {
+              headers: this.getHeaders(apiKey),
+              responseType: "stream",
+            }
+          );
+          let fullResponse = "";
+          for await (const chunk of response.data) {
+            const lines = chunk.toString().split("\n");
+            for (const line of lines) {
+              if (line.startsWith("data: ")) {
+                try {
+                  const result = JSON.parse(line.slice(5));
+                  if (result.choices?.[0]?.delta?.content) {
+                    const content = result.choices[0].delta.content;
+                    fullResponse += content;
+                    onChunk(content);
+                  }
+                } catch (e) {
+                  if (!line.includes("[DONE]")) console.warn("❌ Parsing chunk gagal:", e);
                 }
-              } catch (e) {
-                if (!line.includes("[DONE]")) console.warn("❌ Parsing chunk gagal:", e);
               }
             }
           }
-        }
-        return {
-          status: true,
-          code: 200,
-          result: {
-            response: fullResponse,
-            model: {
-              name: model,
-              ...this.api.models[model],
+          return {
+            status: true,
+            code: 200,
+            result: {
+              response: fullResponse,
+              model: {
+                name: model,
+                ...this.api.models[model],
+              },
             },
-          },
-        };
-      } catch (error) {
-        throw {
-          status: false,
-          code: error.response?.status || 500,
-          result: {
-            error: "Streaming error.",
-            details: error.message,
-          },
-        };
-      }
-    });
+          };
+        } catch (error) {
+          throw {
+            status: false,
+            code: error.response?.status || 500,
+            result: {
+              error: "Streaming error.",
+              details: error.message,
+            },
+          };
+        }
+      }.bind(this)
+    );
   }
 }
 export default {
@@ -301,7 +309,7 @@ export default {
             res.setHeader("Content-Type", "text/event-stream");
             res.setHeader("Cache-Control", "no-cache");
             res.setHeader("Connection", "keep-alive");
-            await perplexity.stream(chatMessages, model, temperature, (chunk) => {
+            await perplexity.stream(chatMessages, model, temperature, function (chunk) {
               res.write(
                 `data: ${JSON.stringify({
                   chunk: chunk,

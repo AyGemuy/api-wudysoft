@@ -122,7 +122,7 @@ class EzEnhancer {
   bl(e) {
     try {
       return [3735928559, 1103547991, 2654435769, 2246822507]
-        .map((n, r) => {
+        .map(function (n, r) {
           let o = n;
           for (let i = 0; i < e.length; i++) {
             o = Math.imul(o ^ e.charCodeAt(i), 2654435761 + r * 374761393);
@@ -255,7 +255,9 @@ class EzEnhancer {
     }
   }
   delay(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   async generate({ mode, prompt, image, ...rest }) {
     try {

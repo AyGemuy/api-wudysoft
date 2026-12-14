@@ -2446,28 +2446,25 @@ function convert_text(text, keys, values) {
     (values = [...values]),
     (merged =
       186 === values.length
-        ? keys.reduce(
-            (obj, key, index) => ({
+        ? keys.reduce(function (obj, key, index) {
+            return {
               ...obj,
               [key]: values[3 * index] + values[3 * index + 1] + values[3 * index + 2],
-            }),
-            {}
-          )
+            };
+          }, {})
         : 124 === values.length
-          ? keys.reduce(
-              (obj, key, index) => ({
+          ? keys.reduce(function (obj, key, index) {
+              return {
                 ...obj,
                 [key]: values[2 * index] + values[2 * index + 1],
-              }),
-              {}
-            )
-          : keys.reduce(
-              (obj, key, index) => ({
+              };
+            }, {})
+          : keys.reduce(function (obj, key, index) {
+              return {
                 ...obj,
                 [key]: values[index],
-              }),
-              {}
-            )),
+              };
+            }, {})),
     text
       .split(linkRegex)
       .map(function (part) {

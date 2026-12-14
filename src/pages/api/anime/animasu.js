@@ -6,7 +6,7 @@ class Animasu {
     const { data } = await axios.get(url);
     const $ = cheerio.load(data);
     const results = $(".listupd .bsx")
-      .map((_, el) => {
+      .map(function (_, el) {
         const a = $(el).find("a");
         const href = a.attr("href") || "";
         const title = a.attr("title") || "";
@@ -47,7 +47,9 @@ class Animasu {
         description: $(".sepele").text().trim() || "No description",
         synopsis: $(".sinopsis .desc").text().trim() || "No synopsis",
         genres: $('.spe a[href*="/genre/"]')
-          .map((i, el) => $(el).text().trim())
+          .map(function (i, el) {
+            return $(el).text().trim();
+          })
           .get() || ["No genres"],
         status: $('.spe b:contains("Status:")').parent().text().replace("Status:", "").trim() || "No status",
         release:
@@ -59,13 +61,17 @@ class Animasu {
         image:
           $(".bixbox.animefull .bigcover .ime img").attr("data-lazy-src")?.replace(/^\/\//, "https://") || "No image",
         download: $(".soraurlx")
-          .map((_, elem) => ({
-            quality: $(elem).find("strong").text().trim(),
-            url: $(elem)
-              .find("a")
-              .map((__, link) => $(link).attr("href"))
-              .get() || ["No download links"],
-          }))
+          .map(function (_, elem) {
+            return {
+              quality: $(elem).find("strong").text().trim(),
+              url: $(elem)
+                .find("a")
+                .map(function (__, link) {
+                  return $(link).attr("href");
+                })
+                .get() || ["No download links"],
+            };
+          })
           .get(),
         trailer: $(".bixbox.trailer iframe").attr("src") || "No trailer",
         playData: playData,
@@ -91,20 +97,28 @@ class Animasu {
       const { data } = await axios.get(url);
       const $ = cheerio.load(data);
       const meta = $(".item.meta");
-      const get = (sel) => meta.find(sel);
-      const text = (sel) => get(sel).text().trim();
-      const attr = (sel, val) => get(sel).attr(val);
+      function get(sel) {
+        return meta.find(sel);
+      }
+      function text(sel) {
+        return get(sel).text().trim();
+      }
+      function attr(sel, val) {
+        return get(sel).attr(val);
+      }
       const imgSrc = get("img").attr("data-lazy-src");
       const image = imgSrc?.startsWith("//") ? "https:" + imgSrc : imgSrc || "";
       const mirrors = [];
-      $("select.mirror option").each((_, el) => {
-        const src = this.decodeBase64($(el).attr("value"));
-        if (src)
-          mirrors.push({
-            quality: $(el).text().trim(),
-            src: src,
-          });
-      });
+      $("select.mirror option").each(
+        function (_, el) {
+          const src = this.decodeBase64($(el).attr("value"));
+          if (src)
+            mirrors.push({
+              quality: $(el).text().trim(),
+              src: src,
+            });
+        }.bind(this)
+      );
       return {
         title: text('h1[itemprop="name"]'),
         animeName: text(".epx a"),

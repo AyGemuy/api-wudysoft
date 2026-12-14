@@ -46,7 +46,9 @@ class ShapesChatClient {
   randomIP() {
     return Array(4)
       .fill(0)
-      .map(() => Math.floor(Math.random() * 256))
+      .map(function () {
+        return Math.floor(Math.random() * 256);
+      })
       .join(".");
   }
   log(...args) {
@@ -64,7 +66,7 @@ class ShapesChatClient {
       chat_id: data.chatId,
       time: data.timestamp,
     };
-    data?.data?.split?.("\n")?.forEach((line) => {
+    data?.data?.split?.("\n")?.forEach(function (line) {
       const colonIndex = line.indexOf(":");
       const prefix = colonIndex !== -1 ? line.substring(0, colonIndex) : "";
       const content = colonIndex !== -1 ? line.substring(colonIndex + 1) : "";
@@ -83,7 +85,7 @@ class ShapesChatClient {
           result.reason = [...(result.reason || []), parsedContent];
           break;
         case "2":
-          parsedContent?.forEach?.((item) => {
+          parsedContent?.forEach?.(function (item) {
             const typeKey = item.type?.replaceAll("-", "_");
             const value = {
               ...item,
@@ -97,8 +99,10 @@ class ShapesChatClient {
             } else if (item.textParts) {
               result.part = item.textParts[0]?.text || "";
             } else {
-              result[typeKey] = Object.entries(value).reduce((acc, [k, v]) => {
-                const snakeKey = k.replace(/[A-Z]/g, (l) => `_${l.toLowerCase()}`);
+              result[typeKey] = Object.entries(value).reduce(function (acc, [k, v]) {
+                const snakeKey = k.replace(/[A-Z]/g, function (l) {
+                  return `_${l.toLowerCase()}`;
+                });
                 return {
                   ...acc,
                   [snakeKey]: v,

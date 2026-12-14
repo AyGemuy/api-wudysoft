@@ -121,16 +121,16 @@ class JeevesAI {
         case "prompts": {
           console.log("[INFO] Mode 'prompts': Mengambil semua prompt.");
           const response = await this.apiClient.get("/api/assistant-ai/data/prompts", authHeader);
-          const processedData = response.data.flatMap((item) =>
-            item.id
+          const processedData = response.data.flatMap(function (item) {
+            return item.id
               ? [item]
               : [
                   {
                     ...item,
                     id: item.name.toLowerCase().replace(/ /g, "+"),
                   },
-                ]
-          );
+                ];
+          });
           console.log("[SUCCESS] Prompt berhasil diambil dan diproses.");
           return processedData;
         }
@@ -143,15 +143,17 @@ class JeevesAI {
     }
   }
   _parseStream(stream) {
-    return new Promise((resolve, reject) => {
+    return new Promise(function (resolve, reject) {
       let events = [],
         messageId = null,
         finalText = null;
-      stream.on("data", (chunk) => {
+      stream.on("data", function (chunk) {
         const lines = chunk
           .toString()
           .split("\n")
-          .filter((line) => line.startsWith("data: "));
+          .filter(function (line) {
+            return line.startsWith("data: ");
+          });
         for (const line of lines) {
           const dataStr = line.slice(6).trim();
           if (dataStr === "[DONE]") {
@@ -170,8 +172,10 @@ class JeevesAI {
           } catch (e) {}
         }
       });
-      stream.on("error", (err) => reject(err));
-      stream.on("end", () => {
+      stream.on("error", function (err) {
+        return reject(err);
+      });
+      stream.on("end", function () {
         if (finalText)
           resolve({
             finalText: finalText,

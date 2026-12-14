@@ -19,20 +19,40 @@ class UmaVoiceSynth {
       if (match && match[1]) {
         const config = JSON.parse(match[1]);
         const components = config.components;
-        const voice1 = components.find((item) => item.id === 16)?.props?.choices;
-        const lang1 = components.find((item) => item.id === 17)?.props?.choices;
-        const voice2 = components.find((item) => item.id === 38)?.props?.choices;
-        const lang2 = components.find((item) => item.id === 39)?.props?.choices;
-        const voices = [voice1, voice2].filter((v) => v).sort();
-        const langs = [lang1, lang2].filter((l) => l).sort();
-        const indexedVoices = voices.map((voice, index) => ({
-          index: index,
-          voice: voice,
-        }));
-        const indexedLangs = langs.map((lang, index) => ({
-          index: index,
-          lang: lang,
-        }));
+        const voice1 = components.find(function (item) {
+          return item.id === 16;
+        })?.props?.choices;
+        const lang1 = components.find(function (item) {
+          return item.id === 17;
+        })?.props?.choices;
+        const voice2 = components.find(function (item) {
+          return item.id === 38;
+        })?.props?.choices;
+        const lang2 = components.find(function (item) {
+          return item.id === 39;
+        })?.props?.choices;
+        const voices = [voice1, voice2]
+          .filter(function (v) {
+            return v;
+          })
+          .sort();
+        const langs = [lang1, lang2]
+          .filter(function (l) {
+            return l;
+          })
+          .sort();
+        const indexedVoices = voices.map(function (voice, index) {
+          return {
+            index: index,
+            voice: voice,
+          };
+        });
+        const indexedLangs = langs.map(function (lang, index) {
+          return {
+            index: index,
+            lang: lang,
+          };
+        });
         return {
           voice: indexedVoices,
           lang: indexedLangs,
@@ -49,39 +69,46 @@ class UmaVoiceSynth {
     this.voice = voice;
     this.lang = lang;
     this.speed = speed;
-    return new Promise((resolve, reject) => {
-      this.resolve = resolve;
-      this.reject = reject;
-      try {
-        console.log("[Synth] Connecting to WebSocket...");
-        this.ws = new WebSocket(`wss://${this.baseUrl}/queue/join`, {
-          headers: {
-            Origin: `https://${this.baseUrl}`,
-            "Cache-Control": "no-cache",
-            "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
-            Pragma: "no-cache",
-            "User-Agent":
-              "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
-            "Sec-WebSocket-Version": "13",
-            "Sec-WebSocket-Extensions": "permessage-deflate; client_max_window_bits",
-          },
-        });
-        this.ws.on("open", () => {
-          console.log("[Synth] WebSocket connection opened.");
-        });
-        this.ws.on("error", (err) => {
-          console.error("[Synth] WebSocket error:", err);
-          reject(err);
-        });
-        this.ws.on("close", () => {
-          console.log("[Synth] WebSocket connection closed.");
-        });
-        this.ws.on("message", (data) => this.handleMessage(data));
-      } catch (error) {
-        console.error("[Synth] Unexpected error:", error);
-        reject(error);
-      }
-    });
+    return new Promise(
+      function (resolve, reject) {
+        this.resolve = resolve;
+        this.reject = reject;
+        try {
+          console.log("[Synth] Connecting to WebSocket...");
+          this.ws = new WebSocket(`wss://${this.baseUrl}/queue/join`, {
+            headers: {
+              Origin: `https://${this.baseUrl}`,
+              "Cache-Control": "no-cache",
+              "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
+              Pragma: "no-cache",
+              "User-Agent":
+                "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+              "Sec-WebSocket-Version": "13",
+              "Sec-WebSocket-Extensions": "permessage-deflate; client_max_window_bits",
+            },
+          });
+          this.ws.on("open", function () {
+            console.log("[Synth] WebSocket connection opened.");
+          });
+          this.ws.on("error", function (err) {
+            console.error("[Synth] WebSocket error:", err);
+            reject(err);
+          });
+          this.ws.on("close", function () {
+            console.log("[Synth] WebSocket connection closed.");
+          });
+          this.ws.on(
+            "message",
+            function (data) {
+              return this.handleMessage(data);
+            }.bind(this)
+          );
+        } catch (error) {
+          console.error("[Synth] Unexpected error:", error);
+          reject(error);
+        }
+      }.bind(this)
+    );
   }
   handleMessage(raw) {
     try {

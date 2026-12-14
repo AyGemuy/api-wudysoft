@@ -2,7 +2,7 @@ import axios from "axios";
 import * as $db from "@/db";
 import * as gm from "@/db/repos/games";
 const Deck = gm.deck;
-const getValue = (value, currentHandValue = 0) => {
+function getValue(value, currentHandValue = 0) {
   if (value === "ACE") {
     if (currentHandValue + 11 <= 21) {
       return 11;
@@ -14,8 +14,8 @@ const getValue = (value, currentHandValue = 0) => {
     return 10;
   }
   return parseInt(value);
-};
-const calculateHandValue = (hand) => {
+}
+function calcHandValue(hand) {
   let value = 0;
   let aceCount = 0;
   for (const card of hand) {
@@ -31,8 +31,8 @@ const calculateHandValue = (hand) => {
     aceCount--;
   }
   return value;
-};
-const determineWinner = (playerScore, dealerScore) => {
+}
+function determineWinner(playerScore, dealerScore) {
   if (playerScore > 21) {
     return "Player busts! Dealer wins.";
   }
@@ -47,8 +47,8 @@ const determineWinner = (playerScore, dealerScore) => {
   } else {
     return "Dealer wins!";
   }
-};
-const drawCard = async (deckApiId) => {
+}
+async function drawCard(deckApiId) {
   try {
     const response = await axios.get(`https://deckofcardsapi.com/api/deck/${deckApiId}/draw/?count=1`);
     const data = response.data;
@@ -66,7 +66,7 @@ const drawCard = async (deckApiId) => {
       error: "Failed to draw card from external API.",
     };
   }
-};
+}
 export default {
   name: "deck",
   aliases: [],
@@ -121,8 +121,8 @@ export default {
         deckApiId: newDeckApiId,
         playerHand: initialPlayerHand,
         dealerHand: initialDealerHand,
-        playerScore: calculateHandValue(initialPlayerHand),
-        dealerScore: calculateHandValue(initialDealerHand),
+        playerScore: calcHandValue(initialPlayerHand),
+        dealerScore: calcHandValue(initialDealerHand),
       });
       return res.status(201).json({
         gameId: newDeckDocument._id,
@@ -188,7 +188,7 @@ export default {
         });
       }
       currentDeckDocument.playerHand.push(newCard.card);
-      currentDeckDocument.playerScore = calculateHandValue(currentDeckDocument.playerHand);
+      currentDeckDocument.playerScore = calcHandValue(currentDeckDocument.playerHand);
       currentDeckDocument.message = "Player hits. Current hand:";
       if (currentDeckDocument.playerScore > 21) {
         currentDeckDocument.status = "player_bust";
@@ -221,7 +221,7 @@ export default {
         });
       }
       let dealerTurnMessage = "Dealer's turn...";
-      let dealerHandValue = calculateHandValue(currentDeckDocument.dealerHand);
+      let dealerHandValue = calcHandValue(currentDeckDocument.dealerHand);
       while (dealerHandValue < 17) {
         const newCard = await drawCard(currentDeckDocument.deckApiId);
         if (newCard.error) {
@@ -230,7 +230,7 @@ export default {
           });
         }
         currentDeckDocument.dealerHand.push(newCard.card);
-        dealerHandValue = calculateHandValue(currentDeckDocument.dealerHand);
+        dealerHandValue = calcHandValue(currentDeckDocument.dealerHand);
         dealerTurnMessage += ` Dealer draws ${newCard.card.value} of ${newCard.card.suit}.`;
       }
       currentDeckDocument.dealerScore = dealerHandValue;

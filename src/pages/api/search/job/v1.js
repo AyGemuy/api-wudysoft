@@ -2,13 +2,13 @@ import axios from "axios";
 import * as cheerio from "cheerio";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
-const uuidv4 = () => {
-  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+function uuidv4() {
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
     const r = (Math.random() * 16) | 0,
       v = c === "x" ? r : (r & 3) | 8;
     return v.toString(16);
   });
-};
+}
 class JobstreetClient {
   constructor(options) {
     console.log("Proses: Menginisialisasi client...");
@@ -124,7 +124,7 @@ class JobstreetClient {
       const html = response.data;
       const $ = cheerio.load(html);
       const jobs = $("article")
-        .map((_, article) => {
+        .map(function (_, article) {
           const $article = $(article);
           return {
             title: $article.find("h3 a").text().trim() || "Tidak diketahui",
@@ -132,7 +132,9 @@ class JobstreetClient {
             location:
               $article
                 .find("span[data-automation='jobCardLocation']")
-                .map((_, el) => $(el).text().trim())
+                .map(function (_, el) {
+                  return $(el).text().trim();
+                })
                 .get()
                 .join(", ") || "Tidak diketahui",
             detailLink: new URL($article.find("h3 a").attr("href"), url).href || "Tidak diketahui",
@@ -180,7 +182,7 @@ class JobstreetClient {
       }
       const secondPart = parts[1].split("window.SEEK_APP_CONFIG")[0];
       const jsonObjects = this.extractJSON(secondPart);
-      const result = jsonObjects.reduce((acc, obj) => {
+      const result = jsonObjects.reduce(function (acc, obj) {
         switch (obj.__typename) {
           case "JobTrackingClassificationInfo":
             acc.classification = obj.classification;
@@ -253,7 +255,7 @@ class JobstreetClient {
     const regex = /{(?:[^{}]|(R))*}/g;
     const matches = str.match(regex) || [];
     return matches
-      .map((match) => {
+      .map(function (match) {
         try {
           return JSON.parse(match);
         } catch (e) {

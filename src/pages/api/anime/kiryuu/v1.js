@@ -9,7 +9,7 @@ class KiryuuSearch {
       const { data } = await axios.get(`${this.baseURL}${encodeURIComponent(query)}`);
       const $ = cheerio.load(data);
       return $(".bsx")
-        .map((_, el) => {
+        .map(function (_, el) {
           const element = $(el);
           const title = element.find("a").attr("title")?.trim();
           const url = element.find("a").attr("href");
@@ -49,12 +49,14 @@ class KiryuuSearch {
         rating: $(".rating .num").text().trim(),
         image: $(".thumb img").attr("src"),
         chapters: $("#chapterlist .chbox")
-          .map((_, el) => ({
-            num: $(el).find(".chapternum").text().trim(),
-            dateL: $(el).find(".chapterdate").text().trim(),
-            link: $(el).find(".eph-num a").attr("href"),
-            dl: $(el).find(".dload").attr("href"),
-          }))
+          .map(function (_, el) {
+            return {
+              num: $(el).find(".chapternum").text().trim(),
+              dateL: $(el).find(".chapterdate").text().trim(),
+              link: $(el).find(".eph-num a").attr("href"),
+              dl: $(el).find(".dload").attr("href"),
+            };
+          })
           .get(),
       };
     } catch (error) {

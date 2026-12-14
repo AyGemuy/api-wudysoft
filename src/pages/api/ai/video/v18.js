@@ -1,7 +1,7 @@
 import axios from "axios";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 const wudysoftApiClient = axios.create({
   baseURL: `https://${cfg.DOMAIN_URL}/api`,
@@ -132,7 +132,7 @@ class AiVideoMakerAPI {
   _random() {
     return Math.random().toString(36).substring(2, 12);
   }
-  async _getSessionFromKey(key) {
+  async _getSessFromKey(key) {
     console.log(`Proses: Memuat sesi dari kunci paste: ${key}`);
     const savedSession = await this.wudysoft.getPaste(key);
     if (!savedSession) {
@@ -148,7 +148,7 @@ class AiVideoMakerAPI {
       throw new Error(`Gagal memuat sesi dari kunci paste "${key}": ${e.message}`);
     }
   }
-  async _performRegistration() {
+  async _performReg() {
     console.log("Proses: Memulai registrasi akun baru di aivideomaker.ai...");
     const email = await this.wudysoft.createEmail();
     const password = `${this._random()}aA1!`;
@@ -183,7 +183,9 @@ class AiVideoMakerAPI {
       },
     });
     const setCookieHeader = verifyResponse.headers["set-cookie"];
-    const sessionCookie = setCookieHeader?.find((c) => c.startsWith("auth_session="));
+    const sessionCookie = setCookieHeader?.find(function (c) {
+      return c.startsWith("auth_session=");
+    });
     const authSession = sessionCookie?.split(";")[0]?.split("=")[1] || null;
     if (!authSession) throw new Error("Gagal mendapatkan 'auth_session' setelah verifikasi.");
     console.log("Proses: Aktivasi akun berhasil. Session didapatkan.");
@@ -192,7 +194,7 @@ class AiVideoMakerAPI {
   async register() {
     try {
       console.log("Proses: Mendaftarkan sesi baru dan menyimpannya...");
-      const authSession = await this._performRegistration();
+      const authSession = await this._performReg();
       const sessionToSave = JSON.stringify({
         auth_session: authSession,
       });
@@ -209,10 +211,10 @@ class AiVideoMakerAPI {
       throw new Error(errorMessage);
     }
   }
-  async _ensureValidSession({ key }) {
+  async _ensureValidSess({ key }) {
     if (key) {
       try {
-        const session = await this._getSessionFromKey(key);
+        const session = await this._getSessFromKey(key);
         return {
           session: session,
           key: key,
@@ -228,7 +230,7 @@ class AiVideoMakerAPI {
       throw new Error("Gagal mendaftarkan sesi baru secara otomatis.");
     }
     console.log(`-> PENTING: Simpan kunci paste baru ini untuk penggunaan selanjutnya: ${newSessionData.key}`);
-    const newSession = await this._getSessionFromKey(newSessionData.key);
+    const newSession = await this._getSessFromKey(newSessionData.key);
     return {
       session: newSession,
       key: newSessionData.key,
@@ -254,8 +256,12 @@ class AiVideoMakerAPI {
       console.log("Proses: Mengambil daftar semua kunci sesi...");
       const allPastes = await this.wudysoft.listPastes();
       return allPastes
-        .filter((paste) => paste.title && paste.title.startsWith("aivideomaker-key-"))
-        .map((paste) => paste.key);
+        .filter(function (paste) {
+          return paste.title && paste.title.startsWith("aivideomaker-key-");
+        })
+        .map(function (paste) {
+          return paste.key;
+        });
     } catch (error) {
       console.error("Gagal mengambil daftar kunci:", error.message);
       throw error;
@@ -275,7 +281,7 @@ class AiVideoMakerAPI {
   }
   async txt2vid({ key, prompt, ...rest }) {
     try {
-      const { session, key: currentKey } = await this._ensureValidSession({
+      const { session, key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       const cfToken = await this._getCfToken();
@@ -314,7 +320,7 @@ class AiVideoMakerAPI {
   }
   async img2vid({ key, prompt, imageUrl, ...rest }) {
     try {
-      const { session, key: currentKey } = await this._ensureValidSession({
+      const { session, key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       const cfToken = await this._getCfToken();
@@ -353,7 +359,7 @@ class AiVideoMakerAPI {
   }
   async status({ key, task_id }) {
     try {
-      const { session, key: currentKey } = await this._ensureValidSession({
+      const { session, key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Mengecek status untuk task_id ${task_id}...`);

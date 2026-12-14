@@ -42,15 +42,17 @@ class iAsk {
       const sources = sourcesText
         ? sourcesText
             .split("\n")
-            .map((s) => s.trim())
+            .map(function (s) {
+              return s.trim();
+            })
             .filter(Boolean)
         : [];
       const images = [];
-      outputDiv.find("img").each((_, img) => {
+      outputDiv.find("img").each(function (_, img) {
         images.push($(img).attr("src"));
       });
       const videoSources = [];
-      $("#related-videos a").each((_, el) => {
+      $("#related-videos a").each(function (_, el) {
         const videoElement = $(el);
         const videoTitle = videoElement.find("h3").text().trim() || "No title found";
         const videoThumbnail = videoElement.find("img").attr("src") || "No thumbnail found";
@@ -64,7 +66,7 @@ class iAsk {
         }
       });
       const webSearchResults = [];
-      $("#related-links a").each((_, el) => {
+      $("#related-links a").each(function (_, el) {
         const linkElement = $(el);
         const linkTitle = linkElement.text().trim();
         const linkUrl = linkElement.attr("href");

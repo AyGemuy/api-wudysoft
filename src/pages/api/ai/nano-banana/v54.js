@@ -39,7 +39,9 @@ class NanoBanana {
     console.log(`[${new Date().toLocaleTimeString()}] [${type}] ${msg}`);
   }
   async sleep(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   async createMail() {
     try {
@@ -60,7 +62,9 @@ class NanoBanana {
     if (retry > 60) throw new Error("OTP Timeout");
     try {
       const { data } = await this.wudy.get(`?action=inbox&id=${this.emailData?.id}`);
-      const target = (data?.messages || []).find((m) => m.subject?.includes("verification code"));
+      const target = (data?.messages || []).find(function (m) {
+        return m.subject?.includes("verification code");
+      });
       const code = target?.subject?.match(/(\d{6})/)?.[1];
       if (code) {
         this.log(`OTP Found: ${code}`, "MAIL");
@@ -223,7 +227,10 @@ class NanoBanana {
           this.log("Task Completed", "SUCCESS");
           return {
             success: true,
-            result: data?.result?.images?.map((i) => i?.url) || [],
+            result:
+              data?.result?.images?.map(function (i) {
+                return i?.url;
+              }) || [],
             meta: data?.result?._kieData || {},
             credits: data?.credits_used,
           };

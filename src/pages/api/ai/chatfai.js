@@ -50,7 +50,7 @@ class ChatfaiAPI {
       throw new Error("Gagal mendapatkan pesan.");
     }
   }
-  async waitForLatestMessage(conversationId = "ZzsWq8XaiS0nJVbfTocM", currentMessageId, timeout = 1e4) {
+  async waitForLatestMsg(conversationId = "ZzsWq8XaiS0nJVbfTocM", currentMessageId, timeout = 1e4) {
     try {
       const start = Date.now();
       while (Date.now() - start < timeout) {
@@ -58,7 +58,9 @@ class ChatfaiAPI {
         if (messages?.length && messages[0].id !== currentMessageId) {
           return messages[0];
         }
-        await new Promise((resolve) => setTimeout(resolve, 500));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 500);
+        });
       }
       throw new Error(`Pesan baru tidak ditemukan dalam batas waktu.`);
     } catch (error) {
@@ -70,7 +72,7 @@ class ChatfaiAPI {
     try {
       const conversationId = await this.getConversationId(characterId);
       const currentMessageId = await this.sendMessage(conversationId, prompt);
-      const latestMessage = await this.waitForLatestMessage(conversationId, currentMessageId, timeout);
+      const latestMessage = await this.waitForLatestMsg(conversationId, currentMessageId, timeout);
       return latestMessage;
     } catch (error) {
       console.error("Error dalam sendAndRetrieve:", error);

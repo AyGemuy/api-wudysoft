@@ -39,36 +39,42 @@ class Komiku {
         popular: [],
         latest: [],
       };
-      $("#Rekomendasi_Komik .ls2").each((i, el) => {
-        const title = $(el).find("h3 a").text().trim();
-        const link = $(el).find("h3 a").attr("href");
-        const thumb = $(el).find("img").attr("src")?.split("?")[0] || $(el).find("img").attr("data-src")?.split("?")[0];
-        const genre = $(el).find(".ls2t").text().trim();
-        const up = $(el).find(".ls2l").text().trim();
-        result.popular.push({
-          title: title || "Tanpa Judul",
-          link: link ? `${this.baseURL}${link}` : null,
-          thumb: thumb || "",
-          genre: genre || "Unknown",
-          latest_chapter: up,
-        });
-      });
-      $("#Terbaru .ls4").each((i, el) => {
-        const title = $(el).find("h3 a").text().trim();
-        const link = $(el).find("h3 a").attr("href");
-        const thumb = $(el).find("img").attr("data-src")?.split("?")[0] || $(el).find("img").attr("src")?.split("?")[0];
-        const info = $(el).find(".ls4s").text().trim();
-        const up_chapter = $(el).find(".ls24").text().trim();
-        const is_colored = $(el).find(".warna").length > 0;
-        result.latest.push({
-          title: title || "Tanpa Judul",
-          link: link ? `${this.baseURL}${link}` : null,
-          thumb: thumb || "",
-          info: info,
-          chapter: up_chapter,
-          is_colored: is_colored,
-        });
-      });
+      $("#Rekomendasi_Komik .ls2").each(
+        function (i, el) {
+          const title = $(el).find("h3 a").text().trim();
+          const link = $(el).find("h3 a").attr("href");
+          const thumb =
+            $(el).find("img").attr("src")?.split("?")[0] || $(el).find("img").attr("data-src")?.split("?")[0];
+          const genre = $(el).find(".ls2t").text().trim();
+          const up = $(el).find(".ls2l").text().trim();
+          result.popular.push({
+            title: title || "Tanpa Judul",
+            link: link ? `${this.baseURL}${link}` : null,
+            thumb: thumb || "",
+            genre: genre || "Unknown",
+            latest_chapter: up,
+          });
+        }.bind(this)
+      );
+      $("#Terbaru .ls4").each(
+        function (i, el) {
+          const title = $(el).find("h3 a").text().trim();
+          const link = $(el).find("h3 a").attr("href");
+          const thumb =
+            $(el).find("img").attr("data-src")?.split("?")[0] || $(el).find("img").attr("src")?.split("?")[0];
+          const info = $(el).find(".ls4s").text().trim();
+          const up_chapter = $(el).find(".ls24").text().trim();
+          const is_colored = $(el).find(".warna").length > 0;
+          result.latest.push({
+            title: title || "Tanpa Judul",
+            link: link ? `${this.baseURL}${link}` : null,
+            thumb: thumb || "",
+            info: info,
+            chapter: up_chapter,
+            is_colored: is_colored,
+          });
+        }.bind(this)
+      );
       console.log(`[LOG] Home selesai. Populer: ${result.popular.length}, Terbaru: ${result.latest.length}`);
       return result;
     } catch (e) {
@@ -83,27 +89,29 @@ class Komiku {
       const html = await this.req(url, rest);
       const $ = cheerio.load(html);
       const data = [];
-      $(".daftar .bge, .daftar .kan, .list-update .bge, .bge").each((i, el) => {
-        const title = $(el).find(".judul2 a, h3 a, .kan h3").text().trim();
-        let link = $(el).find(".judul2 a, h3 a, .kan a").attr("href");
-        const thumb = $(el).find("img").attr("src")?.split("?")[0] || $(el).find("img").attr("data-src");
-        const type = $(el).find(".tipe, .type, .tpe1_inf b").text().trim();
-        const desc = $(el).find("p, .kan p").text().trim();
-        const latest = $(el).find(".new1").last().find("span").last().text().trim();
-        if (link && !link.startsWith("http")) {
-          link = `${this.baseURL}${link}`;
-        }
-        if (title) {
-          data.push({
-            title: title,
-            link: link || "",
-            thumb: thumb,
-            type: type || "Manga",
-            description: desc || "No description",
-            latest_chapter: latest,
-          });
-        }
-      });
+      $(".daftar .bge, .daftar .kan, .list-update .bge, .bge").each(
+        function (i, el) {
+          const title = $(el).find(".judul2 a, h3 a, .kan h3").text().trim();
+          let link = $(el).find(".judul2 a, h3 a, .kan a").attr("href");
+          const thumb = $(el).find("img").attr("src")?.split("?")[0] || $(el).find("img").attr("data-src");
+          const type = $(el).find(".tipe, .type, .tpe1_inf b").text().trim();
+          const desc = $(el).find("p, .kan p").text().trim();
+          const latest = $(el).find(".new1").last().find("span").last().text().trim();
+          if (link && !link.startsWith("http")) {
+            link = `${this.baseURL}${link}`;
+          }
+          if (title) {
+            data.push({
+              title: title,
+              link: link || "",
+              thumb: thumb,
+              type: type || "Manga",
+              description: desc || "No description",
+              latest_chapter: latest,
+            });
+          }
+        }.bind(this)
+      );
       console.log(`[LOG] Pencarian selesai. Ditemukan: ${data.length}`);
       return data;
     } catch (e) {
@@ -131,31 +139,33 @@ class Komiku {
         .text()
         .trim();
       const genres = [];
-      $(".genre li a, .genres a").each((i, el) => {
+      $(".genre li a, .genres a").each(function (i, el) {
         const g = $(el).text().trim();
         if (g && !g.includes("Genre")) genres.push(g);
       });
       const chapters = [];
-      $("#Daftar_Chapter tbody tr, #daftarChapter tr, .chapter-list li").each((i, el) => {
-        if ($(el).is("tr") && $(el).find("th").length > 0) return;
-        const chEl = $(el).find(".judulseries a, .chapter-title a, a");
-        const chTitle = chEl.text().trim();
-        let chLink = chEl.attr("href");
-        const chDate = $(el).find(".tanggalseries, .date").text().trim();
-        const chView = $(el).find(".pembaca i, .views").text().trim();
-        if (chLink && !chLink.startsWith("http")) {
-          chLink = `${this.baseURL}${chLink}`;
-        }
-        if (chTitle && chLink) {
-          chapters.push({
-            title: chTitle,
-            url: chLink,
-            date: chDate || "Unknown",
-            views: chView ? parseInt(chView.replace(/[^0-9]/g, "")) || 0 : 0,
-          });
-        }
-      });
-      chapters.sort((a, b) => {
+      $("#Daftar_Chapter tbody tr, #daftarChapter tr, .chapter-list li").each(
+        function (i, el) {
+          if ($(el).is("tr") && $(el).find("th").length > 0) return;
+          const chEl = $(el).find(".judulseries a, .chapter-title a, a");
+          const chTitle = chEl.text().trim();
+          let chLink = chEl.attr("href");
+          const chDate = $(el).find(".tanggalseries, .date").text().trim();
+          const chView = $(el).find(".pembaca i, .views").text().trim();
+          if (chLink && !chLink.startsWith("http")) {
+            chLink = `${this.baseURL}${chLink}`;
+          }
+          if (chTitle && chLink) {
+            chapters.push({
+              title: chTitle,
+              url: chLink,
+              date: chDate || "Unknown",
+              views: chView ? parseInt(chView.replace(/[^0-9]/g, "")) || 0 : 0,
+            });
+          }
+        }.bind(this)
+      );
+      chapters.sort(function (a, b) {
         const numA = parseFloat(a.title.replace(/[^0-9.]/g, "")) || 0;
         const numB = parseFloat(b.title.replace(/[^0-9.]/g, "")) || 0;
         return numB - numA;
@@ -192,7 +202,7 @@ class Komiku {
       let seriesUrl = $('a[rel="tag"]').first().attr("href") || $(".series a").first().attr("href");
       if (seriesUrl && !seriesUrl.startsWith("http")) seriesUrl = `${this.baseURL}${seriesUrl}`;
       const images = [];
-      $("#Baca_Komik img, .chapter-image img, .reader-area img").each((i, el) => {
+      $("#Baca_Komik img, .chapter-image img, .reader-area img").each(function (i, el) {
         const src = $(el).attr("src") || $(el).attr("data-src") || $(el).attr("data-lazy-src");
         const alt = $(el).attr("alt") || `Page ${i + 1}`;
         const id = $(el).attr("id");

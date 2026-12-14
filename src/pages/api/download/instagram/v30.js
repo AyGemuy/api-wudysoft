@@ -29,7 +29,7 @@ class SaveIg {
   par(html) {
     const $ = cheerio.load(html || "");
     return $(".visolix-download-content")
-      .map((em, el) => {
+      .map(function (em, el) {
         const scope = $(el);
         const btn = scope.find("a.visolix-download-media");
         const rawUrl = btn.attr("href");

@@ -20,21 +20,29 @@ class PixaraAPI {
   }
   setupInterceptors() {
     this.api.interceptors.response.use(
-      (response) => {
+      function (response) {
         const setCookieHeader = response.headers["set-cookie"];
         if (setCookieHeader) {
-          this.cookies = setCookieHeader.map((c) => c.split(";")[0]).join("; ");
+          this.cookies = setCookieHeader
+            .map(function (c) {
+              return c.split(";")[0];
+            })
+            .join("; ");
         }
         return response;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
     this.api.interceptors.request.use(
-      (config) => {
+      function (config) {
         if (this.cookies) config.headers["cookie"] = this.cookies;
         return config;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
   }
   async enc(data) {
@@ -584,7 +592,7 @@ class PixaraAPI {
     }
   }
   genUUID() {
-    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
       const r = (Math.random() * 16) | 0;
       const v = c == "x" ? r : (r & 3) | 8;
       return v.toString(16);
@@ -625,11 +633,15 @@ class PixaraAPI {
     }
     return password
       .split("")
-      .sort(() => Math.random() - 0.5)
+      .sort(function () {
+        return Math.random() - 0.5;
+      })
       .join("");
   }
   sleep(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
 }
 export default {

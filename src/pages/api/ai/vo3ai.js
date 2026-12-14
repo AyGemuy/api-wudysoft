@@ -21,7 +21,7 @@ class Vo3aiChat {
       ...SpoofHead(),
     };
   }
-  getDynamicGreeting() {
+  getDynamicGreet() {
     const greetings = [
       "Halo! Ada yang bisa saya bantu dengan video Anda hari ini?",
       "Selamat datang! Siap untuk membuat video yang luar biasa?",
@@ -37,7 +37,7 @@ class Vo3aiChat {
       } else {
         conversationHistory.push({
           id: "greeting",
-          content: this.getDynamicGreeting(),
+          content: this.getDynamicGreet(),
           role: "assistant",
           timestamp: new Date().toISOString(),
         });

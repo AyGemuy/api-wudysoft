@@ -22,18 +22,22 @@ class FaceSwapClient {
           "Accept-Language": "id,en;q=0.9",
         },
         maxRedirects: 0,
-        validateStatus: () => true,
+        validateStatus() {
+          return true;
+        },
       })
     );
     client.interceptors.response.use(
-      (r) => r,
-      async (err) => {
+      function (r) {
+        return r;
+      },
+      async function (err) {
         if (err?.response?.status === 302) {
           this.log("302 detected → refresh session", "warn");
-          await this.gTok().catch(() => {});
+          await this.gTok().catch(function () {});
         }
         return Promise.reject(err);
-      }
+      }.bind(this)
     );
     return client;
   }
@@ -104,7 +108,12 @@ class FaceSwapClient {
       if (e.response?.status === 302) {
         res = e.response;
         this.log("302 pada upload → lanjut parse");
-        setTimeout(() => this.gTok().catch(() => {}), 500);
+        setTimeout(
+          function () {
+            return this.gTok().catch(function () {});
+          }.bind(this),
+          500
+        );
       } else throw e;
     }
     const $ = cheerio.load(res.data);
@@ -116,11 +125,13 @@ class FaceSwapClient {
   }
   async poll(jobId) {
     this.log(`Polling ${jobId}...`);
-    const getXsrf = async () => {
+    const getXsrf = async function () {
       const cookies = await this.jar.getCookies(this.baseURL);
-      const c = cookies.find((x) => x.key === "XSRF-TOKEN");
+      const c = cookies.find(function (x) {
+        return x.key === "XSRF-TOKEN";
+      });
       return c ? decodeURIComponent(c.value) : "";
-    };
+    }.bind(this);
     while (true) {
       const xsrf = await getXsrf();
       let res;
@@ -138,7 +149,9 @@ class FaceSwapClient {
               Referer: `${this.baseURL}/result_image/${jobId}`,
             },
             maxRedirects: 0,
-            validateStatus: () => true,
+            validateStatus() {
+              return true;
+            },
           }
         );
       } catch (e) {
@@ -146,19 +159,25 @@ class FaceSwapClient {
       }
       if (res.status === 302) {
         this.log("302 saat polling → refresh token");
-        await this.gTok().catch(() => {});
-        await new Promise((r) => setTimeout(r, 1e3));
+        await this.gTok().catch(function () {});
+        await new Promise(function (r) {
+          return setTimeout(r, 1e3);
+        });
         continue;
       }
       if (res.status !== 200) {
-        await new Promise((r) => setTimeout(r, POLLING_INTERVAL));
+        await new Promise(function (r) {
+          return setTimeout(r, POLLING_INTERVAL);
+        });
         continue;
       }
       let data;
       try {
         data = typeof res.data === "string" ? JSON.parse(res.data) : res.data;
       } catch {
-        await new Promise((r) => setTimeout(r, POLLING_INTERVAL));
+        await new Promise(function (r) {
+          return setTimeout(r, POLLING_INTERVAL);
+        });
         continue;
       }
       const done = data.done,
@@ -168,7 +187,9 @@ class FaceSwapClient {
         return `${this.baseURL}/download-image/${jobId}`;
       }
       this.log(gen === 1 ? `Antrian: ${data.queuePosition || "?"}` : gen === 2 ? "Sedang diproses..." : `Menunggu...`);
-      await new Promise((r) => setTimeout(r, POLLING_INTERVAL));
+      await new Promise(function (r) {
+        return setTimeout(r, POLLING_INTERVAL);
+      });
     }
   }
   async dwnImg(url) {

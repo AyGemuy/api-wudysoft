@@ -34,7 +34,9 @@ class MusicGenerator {
         }),
       });
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
+        const errorData = await response.json().catch(function () {
+          return {};
+        });
         throw new Error(`Gagal mendapatkan token Firebase: ${errorData.error?.message || response.statusText}`);
       }
       const data = await response.json();
@@ -115,7 +117,9 @@ class MusicGenerator {
         console.error(`Error Body: ${errorBody}`);
         throw new Error(`Request gagal: ${response.status} ${response.statusText}`);
       }
-      const responseData = await response.json().catch(() => null);
+      const responseData = await response.json().catch(function () {
+        return null;
+      });
       console.log("Proses: Request berhasil.");
       return responseData?.response?.body || responseData;
     } catch (error) {

@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 class BigJPG {
   constructor() {
     this.api = {
@@ -174,7 +174,9 @@ class BigJPG {
             },
           };
         }
-        await new Promise((resolve) => setTimeout(resolve, 15e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 15e3);
+        });
         attempts++;
       }
       return {

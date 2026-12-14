@@ -42,7 +42,9 @@ class QuizAPI {
     if (typeof answer !== "string") return [String(answer)];
     return answer
       .split("|||")
-      .map((a) => a?.trim())
+      .map(function (a) {
+        return a?.trim();
+      })
       .filter(Boolean);
   }
   async category({ ...rest }) {
@@ -108,12 +110,14 @@ class QuizAPI {
           result: null,
         };
       }
-      const results = data.map((item) => {
-        return {
-          ...item,
-          answer: this.parse(item?.answer),
-        };
-      });
+      const results = data.map(
+        function (item) {
+          return {
+            ...item,
+            answer: this.parse(item?.answer),
+          };
+        }.bind(this)
+      );
       return {
         error: false,
         message: "Questions generated successfully",

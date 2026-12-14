@@ -21,90 +21,97 @@ class ColorifyAI {
     }
   }
   async start(options) {
-    return new Promise((resolve, reject) => {
-      let wsUrl = "";
-      if (options.type === "img2color") {
-        wsUrl = "wss://colorifyai.art/demo-auto-coloring/queue/join";
-      } else if (options.type === "txt2img") {
-        wsUrl = "wss://colorifyai.art/demo-colorify-text2img/queue/join";
-      } else if (options.type === "img2img") {
-        wsUrl = "wss://colorifyai.art/demo-colorify-img2img/queue/join";
-      } else {
-        return reject(new Error("Tipe tidak valid. Gunakan 'image-to-color', 'text-to-image', atau 'image-to-image'."));
-      }
-      this.ws = new WebSocket(wsUrl, {
-        headers: {
-          Upgrade: "websocket",
-          Origin: "https://colorifyai.art",
-          "Cache-Control": "no-cache",
-          "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
-          Pragma: "no-cache",
-          Connection: "Upgrade",
-          "Sec-WebSocket-Key": crypto.randomBytes(16).toString("base64"),
-          "User-Agent":
-            "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
-          "Sec-WebSocket-Version": "13",
-          "Sec-WebSocket-Extensions": "permessage-deflate; client_max_window_bits",
-        },
-      });
-      this.ws.on("open", () => {
-        console.log("Terhubung ke WebSocket, menunggu pesan send_hash...");
-      });
-      this.ws.on("message", async (data) => {
-        const response = JSON.parse(data.toString());
-        if (response.msg === "send_hash") {
-          console.log("Mengirim session_hash...");
-          this.ws.send(
-            JSON.stringify({
-              session_hash: this.sessionHash,
-            })
+    return new Promise(
+      function (resolve, reject) {
+        let wsUrl = "";
+        if (options.type === "img2color") {
+          wsUrl = "wss://colorifyai.art/demo-auto-coloring/queue/join";
+        } else if (options.type === "txt2img") {
+          wsUrl = "wss://colorifyai.art/demo-colorify-text2img/queue/join";
+        } else if (options.type === "img2img") {
+          wsUrl = "wss://colorifyai.art/demo-colorify-img2img/queue/join";
+        } else {
+          return reject(
+            new Error("Tipe tidak valid. Gunakan 'image-to-color', 'text-to-image', atau 'image-to-image'.")
           );
         }
-        if (response.msg === "send_data") {
-          console.log("Mengirim data...");
-          try {
-            let requestData = {};
-            if (options.type === "image-to-color" || options.type === "image-to-image") {
-              const base64Image = await this.imageToBase64(options.imageUrl);
-              requestData = {
-                data: {
-                  source_image: base64Image,
-                  prompt: options.prompt || "(masterpiece), best quality",
-                  request_from: 10,
-                },
-              };
-            } else {
-              requestData = {
-                data: {
-                  prompt: options.prompt,
-                  style: options.style || "default",
-                  aspect_ratio: options.aspectRatio || "9:16",
-                  request_from: 10,
-                },
-              };
+        this.ws = new WebSocket(wsUrl, {
+          headers: {
+            Upgrade: "websocket",
+            Origin: "https://colorifyai.art",
+            "Cache-Control": "no-cache",
+            "Accept-Language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
+            Pragma: "no-cache",
+            Connection: "Upgrade",
+            "Sec-WebSocket-Key": crypto.randomBytes(16).toString("base64"),
+            "User-Agent":
+              "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+            "Sec-WebSocket-Version": "13",
+            "Sec-WebSocket-Extensions": "permessage-deflate; client_max_window_bits",
+          },
+        });
+        this.ws.on("open", function () {
+          console.log("Terhubung ke WebSocket, menunggu pesan send_hash...");
+        });
+        this.ws.on(
+          "message",
+          async function (data) {
+            const response = JSON.parse(data.toString());
+            if (response.msg === "send_hash") {
+              console.log("Mengirim session_hash...");
+              this.ws.send(
+                JSON.stringify({
+                  session_hash: this.sessionHash,
+                })
+              );
             }
-            this.ws.send(JSON.stringify(requestData));
-          } catch (err) {
-            reject(err);
-          }
-        }
-        if (response.msg === "process_completed") {
-          console.log("Proses selesai:", response);
-          resolve({
-            baseUrl: "https://temp.colorifyai.art",
-            ...(typeof response.output === "object" && response.output !== null ? response.output : {}),
-          });
-          this.ws.close();
-        }
-      });
-      this.ws.on("error", (error) => {
-        console.error("WebSocket Error:", error);
-        reject(error);
-      });
-      this.ws.on("close", () => {
-        console.log("WebSocket ditutup");
-      });
-    });
+            if (response.msg === "send_data") {
+              console.log("Mengirim data...");
+              try {
+                let requestData = {};
+                if (options.type === "image-to-color" || options.type === "image-to-image") {
+                  const base64Image = await this.imageToBase64(options.imageUrl);
+                  requestData = {
+                    data: {
+                      source_image: base64Image,
+                      prompt: options.prompt || "(masterpiece), best quality",
+                      request_from: 10,
+                    },
+                  };
+                } else {
+                  requestData = {
+                    data: {
+                      prompt: options.prompt,
+                      style: options.style || "default",
+                      aspect_ratio: options.aspectRatio || "9:16",
+                      request_from: 10,
+                    },
+                  };
+                }
+                this.ws.send(JSON.stringify(requestData));
+              } catch (err) {
+                reject(err);
+              }
+            }
+            if (response.msg === "process_completed") {
+              console.log("Proses selesai:", response);
+              resolve({
+                baseUrl: "https://temp.colorifyai.art",
+                ...(typeof response.output === "object" && response.output !== null ? response.output : {}),
+              });
+              this.ws.close();
+            }
+          }.bind(this)
+        );
+        this.ws.on("error", function (error) {
+          console.error("WebSocket Error:", error);
+          reject(error);
+        });
+        this.ws.on("close", function () {
+          console.log("WebSocket ditutup");
+        });
+      }.bind(this)
+    );
   }
 }
 export default {

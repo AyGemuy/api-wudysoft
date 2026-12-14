@@ -6,15 +6,17 @@ async function searchApp(query) {
     const html = await response.text();
     const $ = cheerio.load(html);
     return $("article")
-      .map((index, element) => ({
-        articleId: $(element).attr("id"),
-        articleClass: $(element).attr("class"),
-        headline: $(element).find("h2.entry-title a").text().trim(),
-        headlineLink: $(element).find("h2.entry-title a").attr("href"),
-        dateModified: $(element).find("time.updated").attr("datetime"),
-        datePublished: $(element).find("time.entry-date.published").attr("datetime"),
-        author: $(element).find(".author-name").text().trim(),
-      }))
+      .map(function (index, element) {
+        return {
+          articleId: $(element).attr("id"),
+          articleClass: $(element).attr("class"),
+          headline: $(element).find("h2.entry-title a").text().trim(),
+          headlineLink: $(element).find("h2.entry-title a").attr("href"),
+          dateModified: $(element).find("time.updated").attr("datetime"),
+          datePublished: $(element).find("time.entry-date.published").attr("datetime"),
+          author: $(element).find(".author-name").text().trim(),
+        };
+      })
       .get();
   } catch (error) {
     console.error("Error:", error);
@@ -31,14 +33,14 @@ async function getApp(url) {
     const description = $(".entry-content p").first().text();
     const versionInfoTable = $("table").first();
     const versionInfo = {};
-    versionInfoTable.find("tr").each((index, element) => {
+    versionInfoTable.find("tr").each(function (index, element) {
       const key = $(element).find("td").first().text();
       const value = $(element).find("td").last().text();
       versionInfo[key] = ": " + value;
     });
     const downloadSection = $('h2:contains("Download")').parent();
     const downloadInfo = {};
-    downloadSection.find("p").each((index, element) => {
+    downloadSection.find("p").each(function (index, element) {
       const key = $(element).find("strong").text().replace(":", "");
       const value = $(element).find("a").attr("href");
       downloadInfo[key] = value;
@@ -66,13 +68,13 @@ async function getAppDown(url) {
     const image = downloadSection.find(".wp-block-image img").attr("src");
     const versionInfoTable = downloadSection.find(".wp-block-table");
     const versionInfo = {};
-    versionInfoTable.find("tr").each((index, element) => {
+    versionInfoTable.find("tr").each(function (index, element) {
       const key = $(element).find("td").eq(0).text();
       const value = $(element).find("td").eq(1).text();
       versionInfo[key] = value;
     });
     const downloadInfo = {};
-    downloadSection.find(".wp-block-button a").each((index, element) => {
+    downloadSection.find(".wp-block-button a").each(function (index, element) {
       const key = `${index + 1}`;
       const value = $(element).attr("href");
       downloadInfo[key] = value;

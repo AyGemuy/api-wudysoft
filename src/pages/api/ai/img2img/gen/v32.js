@@ -87,7 +87,11 @@ class QwenManipulator {
         headers: form.getHeaders(),
       });
       const remotePath =
-        (Array.isArray(uploadRes?.data) ? uploadRes.data.find((p) => typeof p === "string") : null) || "";
+        (Array.isArray(uploadRes?.data)
+          ? uploadRes.data.find(function (p) {
+              return typeof p === "string";
+            })
+          : null) || "";
       if (!remotePath) throw new Error("Upload failed to retrieve tmp path");
       this._log("Upload", `File stored at: ${remotePath}`);
       this._log("Queue", "Joining task configuration pipeline...");
@@ -127,26 +131,31 @@ class QwenManipulator {
         },
       });
       this._log("Stream", `Listening for process results [Session: ${sessionHash}]`);
-      const streamResult = await new Promise((resolve, reject) => {
-        es = new EventSource(`${this.host}/gradio_api/queue/data?session_hash=${sessionHash}`, {
-          headers: this.client.defaults.headers,
-        });
-        es.onmessage = (event) => {
-          try {
-            const parsed = JSON.parse(event.data);
-            if (parsed?.msg === "process_completed") {
-              es.close();
-              resolve(parsed);
-            }
-          } catch (_) {}
-        };
-        es.onerror = (err) => {
-          es.close();
-          reject(err);
-        };
-      });
+      const streamResult = await new Promise(
+        function (resolve, reject) {
+          es = new EventSource(`${this.host}/gradio_api/queue/data?session_hash=${sessionHash}`, {
+            headers: this.client.defaults.headers,
+          });
+          es.onmessage = function (event) {
+            try {
+              const parsed = JSON.parse(event.data);
+              if (parsed?.msg === "process_completed") {
+                es.close();
+                resolve(parsed);
+              }
+            } catch (_) {}
+          };
+          es.onerror = function (err) {
+            es.close();
+            reject(err);
+          };
+        }.bind(this)
+      );
       const responseDataArray = streamResult?.output?.data || [];
-      const outputData = responseDataArray.find((item) => item && (item.url || item.path)) || {};
+      const outputData =
+        responseDataArray.find(function (item) {
+          return item && (item.url || item.path);
+        }) || {};
       const status = streamResult?.success || false;
       return {
         status: status,

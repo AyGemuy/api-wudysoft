@@ -20,7 +20,9 @@ class ViuApi {
     };
     this.axios = axios.create({
       timeout: 3e4,
-      validateStatus: (status) => status < 500,
+      validateStatus(status) {
+        return status < 500;
+      },
     });
   }
   id() {

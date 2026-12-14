@@ -77,7 +77,9 @@ class ScribdDownloader {
     }
   }
   async download({ url, ...rest }) {
-    const log = (msg) => console.log(`[LOG] ${new Date().toLocaleTimeString()} -> ${msg}`);
+    function log(msg) {
+      return console.log(`[LOG] ${new Date().toLocaleTimeString()} -> ${msg}`);
+    }
     try {
       log("Memulai proses Menoap...");
       const targetUrl = url || rest?.link;
@@ -90,7 +92,9 @@ class ScribdDownloader {
       await this.client.get(triggerUrl, {
         headers: this.heads(targetUrl),
       });
-      await new Promise((r) => setTimeout(r, 1500));
+      await new Promise(function (r) {
+        return setTimeout(r, 1500);
+      });
       const finalEndpoint = "https://compress.menoap.info/download/compresspdf";
       log("Mengunduh buffer PDF...");
       const response = await this.client.get(finalEndpoint, {

@@ -400,7 +400,9 @@ class BoredHumans {
     const res = await fetch(this.BASE_URL, {
       method: "POST",
       body: formData,
-    }).then((v) => v.json() || v.text());
+    }).then(function (v) {
+      return v.json() || v.text();
+    });
     if (res.status !== "success") {
       this.sesh_id[this.num] = "none";
       throw new Error("Failed to get session ID.");
@@ -424,7 +426,9 @@ class BoredHumans {
       const res = await fetch(this.BASE_URL, {
         method: "POST",
         body: formData,
-      }).then((v) => v.json() || v.text());
+      }).then(function (v) {
+        return v.json() || v.text();
+      });
       if (res.status !== "success") {
         await this.getSeshId(tool, options);
         return await this.executeTool(tool, {
@@ -433,7 +437,7 @@ class BoredHumans {
         });
       }
       return res.output
-        ? ((output) => {
+        ? (function (output) {
             const $ = cheerio.load(output);
             const imgSrc = $("img").attr("src");
             return imgSrc ? imgSrc : output;

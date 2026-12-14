@@ -39,9 +39,15 @@ class GroupScraper {
           break;
         }
       }
-      const detailedList = await Promise.all(limitedRawList.map((item) => this.info(item.link)));
+      const detailedList = await Promise.all(
+        limitedRawList.map(
+          function (item) {
+            return this.info(item.link);
+          }.bind(this)
+        )
+      );
       const processedList = limitedRawList
-        .map((item, index) => {
+        .map(function (item, index) {
           const details = detailedList[index] || {};
           return {
             nama_grup: details.group_name || item.title || null,
@@ -52,7 +58,9 @@ class GroupScraper {
             gambar: details.avatar || item.image || null,
           };
         })
-        .filter((item) => item.nama_grup && item.link_invite);
+        .filter(function (item) {
+          return item.nama_grup && item.link_invite;
+        });
       return {
         total: total,
         limit: limit,
@@ -69,20 +77,22 @@ class GroupScraper {
   parseGroupList(html) {
     const $ = cheerio.load(html);
     const results = [];
-    $(".maindiv#results > div").each((_, element) => {
-      const inviteLinkElement = $(element).find('a[target="_blank"][href*="/group/invite/"]');
-      const link = inviteLinkElement.attr("href");
-      const title = inviteLinkElement.find(".gtitle").text().trim();
-      const image = inviteLinkElement.find("img.image").attr("src");
-      const category = $(element).find(".post-basic-info span:first-child a").text().trim() || null;
-      results.push({
-        link: link,
-        invite: this.genLink(link),
-        title: title,
-        image: image,
-        category: category,
-      });
-    });
+    $(".maindiv#results > div").each(
+      function (_, element) {
+        const inviteLinkElement = $(element).find('a[target="_blank"][href*="/group/invite/"]');
+        const link = inviteLinkElement.attr("href");
+        const title = inviteLinkElement.find(".gtitle").text().trim();
+        const image = inviteLinkElement.find("img.image").attr("src");
+        const category = $(element).find(".post-basic-info span:first-child a").text().trim() || null;
+        results.push({
+          link: link,
+          invite: this.genLink(link),
+          title: title,
+          image: image,
+          category: category,
+        });
+      }.bind(this)
+    );
     return results;
   }
   async info(url) {

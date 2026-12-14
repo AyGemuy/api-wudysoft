@@ -58,7 +58,9 @@ class GeningAPI {
       {
         length: length,
       },
-      () => characters.charAt(Math.floor(Math.random() * characters.length))
+      function () {
+        return characters.charAt(Math.floor(Math.random() * characters.length));
+      }
     ).join("");
   }
   async chat({
@@ -128,9 +130,13 @@ class GeningAPI {
       const input = response.data;
       const result = input
         .split("\n")
-        .filter((line) => line.startsWith("data:"))
-        .map((line) => line.slice(6))
-        .map((jsonString) => {
+        .filter(function (line) {
+          return line.startsWith("data:");
+        })
+        .map(function (line) {
+          return line.slice(6);
+        })
+        .map(function (jsonString) {
           try {
             return JSON.parse(jsonString).answer || "";
           } catch {
@@ -213,7 +219,9 @@ class GeningAPI {
           if (statusData.data.result !== null) {
             return statusData.data.result;
           }
-          await new Promise((resolve) => setTimeout(resolve, 2e3));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, 2e3);
+          });
         }
       }
       return response.data;

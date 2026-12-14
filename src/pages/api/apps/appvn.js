@@ -11,7 +11,7 @@ async function searchAppVn(query) {
     const body = await response.text();
     const $ = cheerio.load(body);
     const resultArray = [];
-    $("div.section-content li.item").each((index, element) => {
+    $("div.section-content li.item").each(function (index, element) {
       const item = {
         title: $(element).find("div.info > a").text().trim(),
         url: link + $(element).find("div.info > a").attr("href"),
@@ -44,7 +44,9 @@ async function infoAppVn(url) {
       descriptionShort: $("#des span._without_desc").text().trim(),
       descriptionFull: $("#des span._full_desc div").text().trim(),
       screenshots: $("#screenshots img")
-        .map((_, element) => $(element).attr("src"))
+        .map(function (_, element) {
+          return $(element).attr("src");
+        })
         .get(),
       ogTitle: $('meta[property="og:title"]').attr("content"),
       ogImage: $('meta[property="og:image"]').attr("content"),

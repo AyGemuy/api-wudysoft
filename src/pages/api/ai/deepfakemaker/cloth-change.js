@@ -74,7 +74,7 @@ class DeepFakeAPI {
       ...SpoofHead(),
     };
   }
-  generateApiHeaders() {
+  genApiHdrs() {
     const aesSecret = this.signatureGenerator.generateRandomString(16);
     const secret_key = this.signatureGenerator.rsaEncrypt(aesSecret);
     const fp1Text = `${this.appId}:${this.fingerprint}`;
@@ -89,7 +89,7 @@ class DeepFakeAPI {
       "theme-version": this.themeVersion,
     };
   }
-  generateUploadHeaders(boundary) {
+  genUplHdrs(boundary) {
     const nonce = crypto.randomUUID();
     const aesSecret = this.signatureGenerator.generateRandomString(16);
     const secret_key = this.signatureGenerator.rsaEncrypt(aesSecret);
@@ -140,7 +140,7 @@ class DeepFakeAPI {
     form.append("fn_name", fnName);
     form.append("request_from", "4");
     form.append("origin_from", this.originFrom);
-    const headers = this.generateUploadHeaders(form.getBoundary());
+    const headers = this.genUplHdrs(form.getBoundary());
     try {
       const { data: result } = await this.client.post(`/aitools/upload-img`, form, {
         headers: headers,
@@ -167,7 +167,7 @@ class DeepFakeAPI {
       request_from: 4,
       origin_from: this.originFrom,
     };
-    const headers = this.generateApiHeaders();
+    const headers = this.genApiHdrs();
     console.log(headers);
     try {
       const { data: result } = await this.client.post(`/aitools/of/create`, payload, {
@@ -190,7 +190,7 @@ class DeepFakeAPI {
       request_from: 4,
       origin_from: this.originFrom,
     };
-    const headers = this.generateApiHeaders();
+    const headers = this.genApiHdrs();
     try {
       const { data: result } = await this.client.post(`/aitools/of/check-status`, payload, {
         headers: headers,
@@ -203,34 +203,39 @@ class DeepFakeAPI {
     }
   }
   async pollStatus(taskId, fnName) {
-    return new Promise((resolve, reject) => {
-      let attempts = 0;
-      const intervalId = setInterval(async () => {
-        attempts++;
-        console.log(`🔎 Memeriksa status... (Percobaan ${attempts}/${this.maxPollAttempts})`);
-        if (attempts > this.maxPollAttempts) {
-          clearInterval(intervalId);
-          return reject(new Error("Batas waktu polling status tercapai."));
-        }
-        try {
-          const statusResult = await this.status({
-            task_id: taskId,
-            fnName: fnName,
-          });
-          if (statusResult?.status === 2 && statusResult?.result_image) {
-            console.log("✅ Tugas selesai!");
-            clearInterval(intervalId);
-            resolve(statusResult);
-          } else if (statusResult?.status === 3) {
-            clearInterval(intervalId);
-            reject(new Error("Pemrosesan tugas gagal di server."));
-          }
-        } catch (error) {
-          clearInterval(intervalId);
-          reject(error);
-        }
-      }, this.pollInterval);
-    });
+    return new Promise(
+      function (resolve, reject) {
+        let attempts = 0;
+        const intervalId = setInterval(
+          async function () {
+            attempts++;
+            console.log(`🔎 Memeriksa status... (Percobaan ${attempts}/${this.maxPollAttempts})`);
+            if (attempts > this.maxPollAttempts) {
+              clearInterval(intervalId);
+              return reject(new Error("Batas waktu polling status tercapai."));
+            }
+            try {
+              const statusResult = await this.status({
+                task_id: taskId,
+                fnName: fnName,
+              });
+              if (statusResult?.status === 2 && statusResult?.result_image) {
+                console.log("✅ Tugas selesai!");
+                clearInterval(intervalId);
+                resolve(statusResult);
+              } else if (statusResult?.status === 3) {
+                clearInterval(intervalId);
+                reject(new Error("Pemrosesan tugas gagal di server."));
+              }
+            } catch (error) {
+              clearInterval(intervalId);
+              reject(error);
+            }
+          }.bind(this),
+          this.pollInterval
+        );
+      }.bind(this)
+    );
   }
   async generate({ prompt = PROMPT.text, imageUrl, clothType = "full_outfits" }) {
     console.log("🎨 Memulai proses pembuatan lengkap...");

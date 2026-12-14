@@ -122,14 +122,14 @@ class AritekVG {
       }
       const rawData = res.data?.data || {};
       const items = [];
-      const findItemsRecursive = (obj) => {
+      function findItemsRecur(obj) {
         if (!obj || typeof obj !== "object") return;
         if (Array.isArray(obj)) {
           for (const item of obj) {
             if (item && typeof item === "object" && item.code) {
               items.push(item);
             } else {
-              findItemsRecursive(item);
+              findItemsRecur(item);
             }
           }
         } else {
@@ -141,16 +141,16 @@ class AritekVG {
                 }
               }
             } else {
-              findItemsRecursive(obj[key]);
+              findItemsRecur(obj[key]);
             }
           }
         }
-      };
-      findItemsRecursive(rawData);
+      }
+      findItemsRecur(rawData);
       let result = items;
       if (filter && filter !== "all") {
         const queryFilter = filter.toLowerCase();
-        result = items.filter((item) => {
+        result = items.filter(function (item) {
           const type = (item.type || "").toLowerCase();
           return type.includes(queryFilter);
         });
@@ -200,11 +200,15 @@ class AritekVG {
           }
         }
         attempts++;
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       } catch (error) {
         console.error(`[POLL ERR] Error during polling iteration: ${error.message}`);
         attempts++;
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       }
     }
     return {

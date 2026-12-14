@@ -83,7 +83,9 @@ class HtmlToImg {
     console.log(`[PROSES] Memulai Polling untuk memeriksa status Job ID: ${jobId}`);
     for (let i = 0; i < maxRetry; i++) {
       try {
-        await new Promise((resolve) => setTimeout(resolve, 3e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 3e3);
+        });
         const res = await axios.get(`${this.apiJob}/${jobId}`, {
           headers: this.hdrs,
         });

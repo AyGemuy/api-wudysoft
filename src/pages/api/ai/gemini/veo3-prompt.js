@@ -27,8 +27,10 @@ class GeminiService {
     this.custKey = customKey;
     this.attempts = 0;
     this.log = {
-      info: (msg, data = {}) => console.log(`[GeminiService INFO] ${new Date().toISOString()}: ${msg}`, data),
-      error: (msg, error = null, data = {}) => {
+      info(msg, data = {}) {
+        return console.log(`[GeminiService INFO] ${new Date().toISOString()}: ${msg}`, data);
+      },
+      error(msg, error = null, data = {}) {
         const errorDetails = error
           ? {
               message: error.message,
@@ -46,7 +48,9 @@ class GeminiService {
           data: data,
         });
       },
-      debug: (msg, data = {}) => console.log(`[GeminiService DEBUG] ${new Date().toISOString()}: ${msg}`, data),
+      debug(msg, data = {}) {
+        return console.log(`[GeminiService DEBUG] ${new Date().toISOString()}: ${msg}`, data);
+      },
     };
   }
   getActiveKey() {
@@ -109,53 +113,57 @@ class GeminiService {
     }
   }
   delay(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   async generate({ mode = "basic", sugFlds = false, ...params } = {}) {
     try {
-      return await this.withRetry(async () => {
-        this.log.info("Starting generate", {
-          mode: mode,
-          sugFlds: sugFlds,
-          params: params,
-        });
-        const key = this.getActiveKey();
-        const url = `${this.buildUrl()}?key=${key}`;
-        let finalParams = params;
-        if (sugFlds) {
-          this.log.info("Step 1: Generating fields automatically");
-          const autoFields = await this.generateFieldsInternal();
-          finalParams = {
-            ...autoFields,
-            ...params,
-          };
-          this.log.info("Step 1 complete", {
-            fields: Object.keys(finalParams),
+      return await this.withRetry(
+        async function () {
+          this.log.info("Starting generate", {
+            mode: mode,
+            sugFlds: sugFlds,
+            params: params,
           });
-        }
-        const generationConfig = this.getGenerationConfig(mode);
-        const contents = this.buildContents(mode, finalParams);
-        this.log.debug("Step 2: Sending request", {
-          url: url.substring(0, 50) + "...",
-          contentsLength: contents.length,
-          sugFlds: sugFlds,
-          subject: finalParams.subject,
-        });
-        const response = await axios.post(url, {
-          contents: contents,
-          generationConfig: generationConfig,
-        });
-        const text = this.extractText(response.data);
-        this.log.info("Generation successful", {
-          mode: mode,
-          sugFlds: sugFlds,
-          length: text.length,
-        });
-        return {
-          result: text,
-          error: null,
-        };
-      });
+          const key = this.getActiveKey();
+          const url = `${this.buildUrl()}?key=${key}`;
+          let finalParams = params;
+          if (sugFlds) {
+            this.log.info("Step 1: Generating fields automatically");
+            const autoFields = await this.genFieldsInternal();
+            finalParams = {
+              ...autoFields,
+              ...params,
+            };
+            this.log.info("Step 1 complete", {
+              fields: Object.keys(finalParams),
+            });
+          }
+          const generationConfig = this.getGenerConfig(mode);
+          const contents = this.buildContents(mode, finalParams);
+          this.log.debug("Step 2: Sending request", {
+            url: url.substring(0, 50) + "...",
+            contentsLength: contents.length,
+            sugFlds: sugFlds,
+            subject: finalParams.subject,
+          });
+          const response = await axios.post(url, {
+            contents: contents,
+            generationConfig: generationConfig,
+          });
+          const text = this.extractText(response.data);
+          this.log.info("Generation successful", {
+            mode: mode,
+            sugFlds: sugFlds,
+            length: text.length,
+          });
+          return {
+            result: text,
+            error: null,
+          };
+        }.bind(this)
+      );
     } catch (error) {
       this.log.error("Generate method failed after all retries", error, {
         mode: mode,
@@ -168,11 +176,11 @@ class GeminiService {
       };
     }
   }
-  async generateFieldsInternal() {
+  async genFieldsInternal() {
     try {
       const key = this.getActiveKey();
       const url = `${this.buildUrl()}?key=${key}`;
-      const contents = this.buildSuggestContents();
+      const contents = this.buildSuggestConte();
       const response = await axios.post(url, {
         contents: contents,
         generationConfig: {
@@ -180,14 +188,14 @@ class GeminiService {
           temperature: 0.8,
         },
       });
-      const json = this.processSuggestResponse(response.data);
+      const json = this.procSuggestResp(response.data);
       return json;
     } catch (error) {
       this.log.error("Failed to generate fields internally", error);
       throw new Error("Field generation failed");
     }
   }
-  getGenerationConfig(mode) {
+  getGenerConfig(mode) {
     const baseConfig = {
       ...this.config.generation,
     };
@@ -220,7 +228,7 @@ class GeminiService {
       },
     ];
   }
-  buildSuggestContents() {
+  buildSuggestConte() {
     const system =
       "You are a creative assistant specializing in video content creation. Return valid JSON only. No explanations, no markdown formatting, no code blocks.";
     const user = `Generate creative suggestions for a video prompt with these exact field names as JSON keys:
@@ -278,14 +286,14 @@ Guidelines:
   }
   createUserPrompt(params, mode) {
     const builders = {
-      advanced: this.buildAdvancedPrompt,
-      automatic: this.buildAutomaticPrompt,
+      advanced: this.buildAdvanPrompt,
+      automatic: this.buildAutomPrompt,
       basic: this.buildBasicPrompt,
     };
     const builder = builders[mode] || builders.basic;
     return builder.call(this, params);
   }
-  buildAdvancedPrompt(params) {
+  buildAdvanPrompt(params) {
     const {
       category = "video",
       subject = "",
@@ -317,7 +325,7 @@ Guidelines:
 
 Create a flowing, natural-sounding prompt that incorporates all these elements.`;
   }
-  buildAutomaticPrompt(params) {
+  buildAutomPrompt(params) {
     const { category = "", topic = "", subcategory = "", style = "" } = params;
     return `Generate ${category} style video prompts about "${topic}" with ${subcategory} elements in ${style} style.
 Make the prompts highly detailed, creative and ready to use for video creation.`;
@@ -335,9 +343,9 @@ Make the prompts highly detailed, creative and ready to use for video creation.`
       return "Unable to generate prompt. Please try again.";
     }
   }
-  processSuggestResponse(data) {
+  procSuggestResp(data) {
     let text = this.extractText(data);
-    text = this.cleanJsonResponse(text);
+    text = this.cleanJsonResp(text);
     try {
       const json = JSON.parse(text);
       return this.normalizeFields(json);
@@ -348,7 +356,7 @@ Make the prompts highly detailed, creative and ready to use for video creation.`
       return this.extractKeyValue(text);
     }
   }
-  cleanJsonResponse(text) {
+  cleanJsonResp(text) {
     return text.replace(/```(?:json)?\s*|\s*```/g, "").trim();
   }
   normalizeFields(json) {
@@ -361,7 +369,11 @@ Make the prompts highly detailed, creative and ready to use for video creation.`
   normalizeTime(value) {
     const times = ["Dawn", "Morning", "Noon", "Afternoon", "Sunset", "Dusk", "Night", "Midnight"];
     const normalized = value?.trim()?.toLowerCase() || "";
-    return times.find((t) => normalized.includes(t.toLowerCase())) ?? "Sunset";
+    return (
+      times.find(function (t) {
+        return normalized.includes(t.toLowerCase());
+      }) ?? "Sunset"
+    );
   }
   normalizeCamera(value) {
     const movements = [
@@ -378,7 +390,11 @@ Make the prompts highly detailed, creative and ready to use for video creation.`
       "Establishing Shot",
     ];
     const normalized = value?.trim()?.toLowerCase() || "";
-    return movements.find((m) => normalized.includes(m.toLowerCase())) ?? "Wide Shot";
+    return (
+      movements.find(function (m) {
+        return normalized.includes(m.toLowerCase());
+      }) ?? "Wide Shot"
+    );
   }
   extractKeyValue(text) {
     this.log.debug("Manual extraction from", {
@@ -410,7 +426,9 @@ Make the prompts highly detailed, creative and ready to use for video creation.`
       const lines = text.split(/\n/);
       for (const line of lines) {
         if (line.includes(":")) {
-          const [key, value] = line.split(":").map((s) => s?.trim()?.replace(/["']/g, "") || "");
+          const [key, value] = line.split(":").map(function (s) {
+            return s?.trim()?.replace(/["']/g, "") || "";
+          });
           if (fields.includes(key)) map[key] = value;
         }
       }

@@ -33,34 +33,38 @@ class VlipsyClient {
       const $ = cheerio.load(html);
       return $(".grid-clip-item")
         .get()
-        .map((el) => {
-          const $el = $(el);
-          const href = $el.find('a[href^="/clips/"]').first().attr("href") || "";
-          const titleLinks = $el.find('h3 a[href^="/clips/"]');
-          let [source, title] = ["", ""];
-          if (titleLinks.length === 1) title = titleLinks.first().text().trim();
-          else if (titleLinks.length >= 2) {
-            source = titleLinks.first().text().trim();
-            title = titleLinks.last().text().trim();
-          } else {
-            const parts = $el
-              .find("h3")
-              .text()
-              .trim()
-              .split(":")
-              .map((s) => s.trim());
-            parts.length === 2 ? ([source, title] = parts) : (title = parts[0]);
-          }
-          const match = $el.find(".vlip-thumb-duration-badge").first().text().trim().match(/(\d+)/);
-          return {
-            slug: href.split("/").pop() || "",
-            title: title || "",
-            source: source || "",
-            duration: match ? parseInt(match[1], 10) : 0,
-            thumbnail: $el.find('img[src*="/clips/"]').first().attr("src") || "",
-            url: href ? `${this.baseURL.replace(/\/$/, "")}/${href.replace(/^\//, "")}` : null,
-          };
-        });
+        .map(
+          function (el) {
+            const $el = $(el);
+            const href = $el.find('a[href^="/clips/"]').first().attr("href") || "";
+            const titleLinks = $el.find('h3 a[href^="/clips/"]');
+            let [source, title] = ["", ""];
+            if (titleLinks.length === 1) title = titleLinks.first().text().trim();
+            else if (titleLinks.length >= 2) {
+              source = titleLinks.first().text().trim();
+              title = titleLinks.last().text().trim();
+            } else {
+              const parts = $el
+                .find("h3")
+                .text()
+                .trim()
+                .split(":")
+                .map(function (s) {
+                  return s.trim();
+                });
+              parts.length === 2 ? ([source, title] = parts) : (title = parts[0]);
+            }
+            const match = $el.find(".vlip-thumb-duration-badge").first().text().trim().match(/(\d+)/);
+            return {
+              slug: href.split("/").pop() || "",
+              title: title || "",
+              source: source || "",
+              duration: match ? parseInt(match[1], 10) : 0,
+              thumbnail: $el.find('img[src*="/clips/"]').first().attr("src") || "",
+              url: href ? `${this.baseURL.replace(/\/$/, "")}/${href.replace(/^\//, "")}` : null,
+            };
+          }.bind(this)
+        );
     } catch (error) {
       console.error("[_parseList] Error:", error.message);
       return [];
@@ -69,15 +73,19 @@ class VlipsyClient {
   _extractCats($) {
     const res = $('a[href^="/category/"], button[role="radio"] a[href^="/category/"]')
       .get()
-      .map((el) => {
-        const href = $(el).attr("href") || "";
-        return {
-          name: $(el).text().trim() || href.split("/").pop(),
-          type: href.split("/").pop(),
-          url: href ? `${this.baseURL.replace(/\/$/, "")}/${href.replace(/^\//, "")}` : null,
-        };
-      })
-      .filter((c) => c.type && c.name);
+      .map(
+        function (el) {
+          const href = $(el).attr("href") || "";
+          return {
+            name: $(el).text().trim() || href.split("/").pop(),
+            type: href.split("/").pop(),
+            url: href ? `${this.baseURL.replace(/\/$/, "")}/${href.replace(/^\//, "")}` : null,
+          };
+        }.bind(this)
+      )
+      .filter(function (c) {
+        return c.type && c.name;
+      });
     return Array.from(
       new Map(
         (res.length
@@ -111,11 +119,17 @@ class VlipsyClient {
                 name: "Sports",
                 type: "sports",
               },
-            ].map((c) => ({
-              ...c,
-              url: `${this.baseURL}/category/${c.type}`,
-            }))
-        ).map((i) => [i.type, i])
+            ].map(
+              function (c) {
+                return {
+                  ...c,
+                  url: `${this.baseURL}/category/${c.type}`,
+                };
+              }.bind(this)
+            )
+        ).map(function (i) {
+          return [i.type, i];
+        })
       ).values()
     );
   }
@@ -148,10 +162,12 @@ class VlipsyClient {
         );
       const keywords = (jsonData?.keywords || $('meta[name="keywords"]').attr("content") || "")
         .split(",")
-        .map((k) => k.trim())
+        .map(function (k) {
+          return k.trim();
+        })
         .filter(Boolean);
       const video_sources = [];
-      $("video source").each((_, el) => {
+      $("video source").each(function (_, el) {
         const src = $(el).attr("src");
         if (src)
           video_sources.push({
@@ -188,16 +204,22 @@ class VlipsyClient {
     if (detail && clips.length > 0) {
       console.log(`[loop] Fetching ${clips.length} details for ${label}...`);
       const details = await Promise.all(
-        clips.map((c) =>
-          this.detail({
-            url: c.slug,
-          }).catch(() => null)
+        clips.map(
+          function (c) {
+            return this.detail({
+              url: c.slug,
+            }).catch(function () {
+              return null;
+            });
+          }.bind(this)
         )
       );
-      clips = clips.map((c, idx) => ({
-        ...c,
-        detail: details[idx],
-      }));
+      clips = clips.map(function (c, idx) {
+        return {
+          ...c,
+          detail: details[idx],
+        };
+      });
     }
     return {
       total: clips.length,
@@ -260,7 +282,14 @@ class VlipsyClient {
       const $ = cheerio.load(html);
       const available = this._extractCats($);
       const clips = this._parseList(html);
-      if (clips.length === 0 && !available.map((c) => c.type).includes(type)) {
+      if (
+        clips.length === 0 &&
+        !available
+          .map(function (c) {
+            return c.type;
+          })
+          .includes(type)
+      ) {
         console.warn(`[WARN] category() type "${type}" salah/tidak valid.`);
         return {
           total: 0,

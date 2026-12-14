@@ -54,7 +54,9 @@ class WormGPT {
     try {
       this.log(`Waiting for link in ${email}...`);
       for (let i = 0; i < 60; i++) {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         const { data } = await this.wudy.get(`/mails/v9?action=message&email=${email}`);
         const text = data?.data?.[0]?.text_content || "";
         const link = text.match(/https:\/\/chat\.wrmgpt\.com\/verify-email\?token=([^\s\r\n]+)/)?.[0];

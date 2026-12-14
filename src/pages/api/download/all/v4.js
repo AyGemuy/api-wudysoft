@@ -1,6 +1,6 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
-const getToken = async () => {
+async function getToken() {
   try {
     const { data: api } = await axios.get("https://hddownloaders.com");
     const token = cheerio.load(api)("#token").val();
@@ -9,8 +9,8 @@ const getToken = async () => {
   } catch (error) {
     throw new Error(`Gagal mendapatkan token: ${error.message}`);
   }
-};
-const downloadVideoData = async (link, token) => {
+}
+async function dlVidData(link, token) {
   try {
     const { data } = await axios.post(
       "https://hddownloaders.com/wp-json/aio-dl/video-data/",
@@ -29,7 +29,7 @@ const downloadVideoData = async (link, token) => {
   } catch (error) {
     throw new Error(`Gagal mengunduh data video: ${error.response?.data || error.message}`);
   }
-};
+}
 export default {
   name: "all-v4",
   aliases: [],
@@ -48,7 +48,7 @@ export default {
         });
       }
       const token = await getToken();
-      const videoData = await downloadVideoData(link, token);
+      const videoData = await dlVidData(link, token);
       return res.status(200).json({
         success: true,
         data: videoData,

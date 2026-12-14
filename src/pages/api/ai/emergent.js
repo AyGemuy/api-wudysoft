@@ -4,39 +4,43 @@ import { wrapper } from "axios-cookiejar-support";
 import crypto from "crypto";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
-const apiHead = () => ({
-  accept: "application/json, text/plain, */*",
-  "accept-language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
-  origin: "https://app.emergent.sh",
-  referer: "https://app.emergent.sh/",
-  "user-agent":
-    "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
-  apikey:
-    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNua3N4d2t5dW1oZHlreXJoaGNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MjQ3NzI2NDYsImV4cCI6MjA0MDM0ODY0Nn0.3unO6zdz2NilPL2xdxt7OjvZA19copj3Q7ulIjPVDLQ",
-  "x-client-info": "supabase-js-web/2.57.4",
-  "x-supabase-api-version": "2024-01-01",
-  ...SpoofHead(),
-});
-const streamHead = () => ({
-  accept: "text/event-stream",
-  "accept-language": "id-ID",
-  "cache-control": "no-cache",
-  "content-type": "application/json",
-  origin: "https://app.emergent.sh",
-  priority: "u=1, i",
-  referer: "https://app.emergent.sh/chat",
-  "sec-ch-ua": '"Chromium";v="127", "Not)A;Brand";v="99", "Microsoft Edge Simulate";v="127", "Lemur";v="127"',
-  "sec-ch-ua-mobile": "?1",
-  "sec-ch-ua-platform": '"Android"',
-  "sec-fetch-dest": "empty",
-  "sec-fetch-mode": "cors",
-  "sec-fetch-site": "same-site",
-  "user-agent":
-    "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
-  ...SpoofHead(),
-});
+function apiHead() {
+  return {
+    accept: "application/json, text/plain, */*",
+    "accept-language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
+    origin: "https://app.emergent.sh",
+    referer: "https://app.emergent.sh/",
+    "user-agent":
+      "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
+    apikey:
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNua3N4d2t5dW1oZHlreXJoaGNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MjQ3NzI2NDYsImV4cCI6MjA0MDM0ODY0Nn0.3unO6zdz2NilPL2xdxt7OjvZA19copj3Q7ulIjPVDLQ",
+    "x-client-info": "supabase-js-web/2.57.4",
+    "x-supabase-api-version": "2024-01-01",
+    ...SpoofHead(),
+  };
+}
+function streamHead() {
+  return {
+    accept: "text/event-stream",
+    "accept-language": "id-ID",
+    "cache-control": "no-cache",
+    "content-type": "application/json",
+    origin: "https://app.emergent.sh",
+    priority: "u=1, i",
+    referer: "https://app.emergent.sh/chat",
+    "sec-ch-ua": '"Chromium";v="127", "Not)A;Brand";v="99", "Microsoft Edge Simulate";v="127", "Lemur";v="127"',
+    "sec-ch-ua-mobile": "?1",
+    "sec-ch-ua-platform": '"Android"',
+    "sec-fetch-dest": "empty",
+    "sec-fetch-mode": "cors",
+    "sec-fetch-site": "same-site",
+    "user-agent":
+      "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
+    ...SpoofHead(),
+  };
+}
 const cookieJar = new CookieJar();
 const axiosWithCookies = wrapper(
   axios.create({
@@ -198,7 +202,7 @@ class EmergentAPI {
       throw new Error(`Gagal mem-parsing data sesi dari kunci "${key}".`);
     }
   }
-  async _performPostActivationSteps(token, user) {
+  async _performPostActivSteps(token, user) {
     console.log("LOG PROSES: Menjalankan langkah-langkah pasca-aktivasi...");
     const authHeader = {
       headers: {
@@ -235,7 +239,7 @@ class EmergentAPI {
       console.warn(`[LOG WARNING] Terjadi error pada langkah pasca-aktivasi: ${error.message}. Melanjutkan proses...`);
     }
   }
-  async _performRegistration() {
+  async _performReg() {
     console.log("LOG PROSES: Memulai pendaftaran akun baru...");
     const email = await this.wudysoft.createMail();
     console.log(`LOG PROSES: Email dibuat: ${email}`);
@@ -275,12 +279,12 @@ class EmergentAPI {
         authorization: `Bearer ${accessToken}`,
       },
     });
-    await this._performPostActivationSteps(accessToken, user.data);
+    await this._performPostActivSteps(accessToken, user.data);
     return accessToken;
   }
   async register() {
     try {
-      const token = await this._performRegistration();
+      const token = await this._performReg();
       const newKey = await this.wudysoft.createPaste(
         `emergent-token-${this._random()}`,
         JSON.stringify({
@@ -389,7 +393,9 @@ class EmergentAPI {
     }
   }
   _parseSSEData(data) {
-    const lines = data.split("\n").filter((line) => line.trim() !== "");
+    const lines = data.split("\n").filter(function (line) {
+      return line.trim() !== "";
+    });
     const events = [];
     for (const line of lines) {
       if (line.startsWith("data: ")) {
@@ -483,7 +489,7 @@ class EmergentAPI {
       ]);
       console.log("=== STREAM EVENTS ===");
       console.log("Stream events count:", streamEvents.length);
-      streamEvents.forEach((event, idx) => {
+      streamEvents.forEach(function (event, idx) {
         console.log(`Event ${idx + 1}:`, event);
       });
       console.log("\n=== PREVIEW DATA ===");
@@ -519,8 +525,12 @@ class EmergentAPI {
       console.log("LOG PROSES: Mengambil daftar semua kunci sesi...");
       const allPastes = await this.wudysoft.listPastes();
       return allPastes
-        .filter((paste) => paste.title && paste.title.startsWith("emergent-token-"))
-        .map((paste) => paste.key);
+        .filter(function (paste) {
+          return paste.title && paste.title.startsWith("emergent-token-");
+        })
+        .map(function (paste) {
+          return paste.key;
+        });
     } catch (error) {
       console.error(`[ERROR] Gagal mengambil daftar kunci: ${error.message}`);
       throw error;

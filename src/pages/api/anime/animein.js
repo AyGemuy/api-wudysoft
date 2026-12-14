@@ -5,15 +5,23 @@ class AnimeIn {
       base: "https://xyz-api.animein.net",
       image: "https://api.animein.net",
       endpoint: {
-        home: (include) => `/3/2/home/${include}`,
+        home(include) {
+          return `/3/2/home/${include}`;
+        },
         popular: "/3/2/home/popular",
         explore: "/3/2/explore/data",
         search: "/3/2/explore/movie",
         fyp: "/data/home/fyp",
         schedule: "/3/2/schedule/data",
-        details: (id) => `/3/2/movie/detail/${id}`,
-        episodeList: (id) => `/3/2/movie/episode/${id}`,
-        streams: (id) => `/3/2/episode/streamnew/${id}`,
+        details(id) {
+          return `/3/2/movie/detail/${id}`;
+        },
+        episodeList(id) {
+          return `/3/2/movie/episode/${id}`;
+        },
+        streams(id) {
+          return `/3/2/episode/streamnew/${id}`;
+        },
       },
     };
     this.headers = {
@@ -28,11 +36,13 @@ class AnimeIn {
       ...item,
     };
     const fields = ["image", "image_poster", "image_cover"];
-    fields.forEach((field) => {
-      if (clone[field] && !clone[field].startsWith("http")) {
-        clone[field] = `${this.api.image}${clone[field]}`;
-      }
-    });
+    fields.forEach(
+      function (field) {
+        if (clone[field] && !clone[field].startsWith("http")) {
+          clone[field] = `${this.api.image}${clone[field]}`;
+        }
+      }.bind(this)
+    );
     return clone;
   }
   async home({ include = "", day, limit, id_user = 0, key_client = "null" } = {}) {
@@ -107,12 +117,20 @@ class AnimeIn {
       });
       const keyx = ["popular", "random"].includes(include.toLowerCase())
         ? {
-            movie: (data.data?.movie ?? []).map((m) => this.imgex(m)),
+            movie: (data.data?.movie ?? []).map(
+              function (m) {
+                return this.imgex(m);
+              }.bind(this)
+            ),
           }
         : Array.isArray(data.data?.movie)
           ? {
               ...data.data,
-              movie: data.data.movie.map((m) => this.imgex(m)),
+              movie: data.data.movie.map(
+                function (m) {
+                  return this.imgex(m);
+                }.bind(this)
+              ),
             }
           : (data.data ?? {});
       console.log("Home request successful");
@@ -159,7 +177,11 @@ class AnimeIn {
         result: {
           genre: data.data?.genre ?? [],
           year: data.data?.year ?? [],
-          trailer: (data.data?.trailer ?? []).map((t) => this.imgex(t)),
+          trailer: (data.data?.trailer ?? []).map(
+            function (t) {
+              return this.imgex(t);
+            }.bind(this)
+          ),
         },
       };
     } catch (error) {
@@ -202,7 +224,11 @@ class AnimeIn {
         success: true,
         code: 200,
         result: {
-          movie: (data.data?.movie ?? []).map((m) => this.imgex(m)),
+          movie: (data.data?.movie ?? []).map(
+            function (m) {
+              return this.imgex(m);
+            }.bind(this)
+          ),
         },
       };
     } catch (error) {
@@ -231,7 +257,11 @@ class AnimeIn {
       });
       const result = data.data ?? {};
       if (Array.isArray(result.movie)) {
-        result.movie = result.movie.map((m) => this.imgex(m));
+        result.movie = result.movie.map(
+          function (m) {
+            return this.imgex(m);
+          }.bind(this)
+        );
       }
       console.log("FYP request successful");
       return {
@@ -286,7 +316,11 @@ class AnimeIn {
         success: true,
         code: 200,
         result: {
-          movie: (data.data?.movie ?? []).map((m) => this.imgex(m)),
+          movie: (data.data?.movie ?? []).map(
+            function (m) {
+              return this.imgex(m);
+            }.bind(this)
+          ),
         },
       };
     } catch (error) {
@@ -324,7 +358,11 @@ class AnimeIn {
       });
       const movie = this.imgex(data.data?.movie ?? {});
       const episode_first = this.imgex(data.data?.episode ?? {});
-      const season = (data.data?.season ?? []).map((m) => this.imgex(m));
+      const season = (data.data?.season ?? []).map(
+        function (m) {
+          return this.imgex(m);
+        }.bind(this)
+      );
       let episodes = [];
       if (movie.type === "SERIES") {
         console.log(`Fetching episodes for series: ${ids}`);
@@ -338,7 +376,11 @@ class AnimeIn {
           },
           timeout: 1e4,
         });
-        episodes = (eps.data?.data?.episode ?? []).map((e) => this.imgex(e));
+        episodes = (eps.data?.data?.episode ?? []).map(
+          function (e) {
+            return this.imgex(e);
+          }.bind(this)
+        );
       }
       console.log("Info request successful");
       return {
@@ -387,7 +429,11 @@ class AnimeIn {
         result: {
           episode: this.imgex(data.data?.episode ?? {}),
           episode_next: this.imgex(data.data?.episode_next ?? null),
-          server: (data.data?.server ?? []).map((s) => this.imgex(s)),
+          server: (data.data?.server ?? []).map(
+            function (s) {
+              return this.imgex(s);
+            }.bind(this)
+          ),
         },
       };
     } catch (error) {

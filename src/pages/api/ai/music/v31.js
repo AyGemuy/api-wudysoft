@@ -16,8 +16,10 @@ class MusicGenerator {
       }),
     });
     this.httpClient.interceptors.response.use(
-      (response) => response,
-      (error) => {
+      function (response) {
+        return response;
+      },
+      function (error) {
         const message = error.response?.data?.message || error.message;
         return Promise.reject(new Error(`API Error: ${message}`));
       }

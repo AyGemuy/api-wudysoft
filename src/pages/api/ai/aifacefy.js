@@ -311,7 +311,9 @@ class AifacefyClient {
           const { otp } = await this.getMsg(msg?.storage?.region, msg?.storage?.key);
           if (otp) return otp;
         }
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       } catch (e) {
         console.error("[waitOTP]", e?.message || e);
       }
@@ -337,7 +339,9 @@ class AifacefyClient {
           },
         }
       );
-      const p = data?.split("\n")?.find((l) => l.includes('"msg"'));
+      const p = data?.split("\n")?.find(function (l) {
+        return l.includes('"msg"');
+      });
       console.log(`[reg] ${p || data}`);
       return JSON.parse(p?.match(/\{.*\}/)?.[0] || "{}");
     } catch (e) {
@@ -363,7 +367,9 @@ class AifacefyClient {
           },
         }
       );
-      const p = data?.split("\n")?.find((l) => l.includes('"msg"'));
+      const p = data?.split("\n")?.find(function (l) {
+        return l.includes('"msg"');
+      });
       console.log(`[verify] ${p || data}`);
       return JSON.parse(p?.match(/\{.*\}/)?.[0] || "{}");
     } catch (e) {
@@ -554,7 +560,9 @@ class AifacefyClient {
           console.log("[poll] Done!");
           return data.data.imageResponseVo;
         }
-        await new Promise((r) => setTimeout(r, int));
+        await new Promise(function (r) {
+          return setTimeout(r, int);
+        });
       } catch (e) {
         console.error("[poll]", e?.message || e);
       }

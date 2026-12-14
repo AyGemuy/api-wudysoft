@@ -161,15 +161,21 @@ class VoiceCloneAI {
       else if (rest?.category === "all") list = [...(raw_data?.free || []), ...(raw_data?.cloned || [])];
       if (rest?.language || rest?.lang) {
         const lang = String(rest.language || rest.lang).toLowerCase();
-        list = list.filter((v) => v?.language?.toLowerCase().includes(lang));
+        list = list.filter(function (v) {
+          return v?.language?.toLowerCase().includes(lang);
+        });
       }
       if (rest?.gender) {
         const g = String(rest.gender).toLowerCase();
-        list = list.filter((v) => v?.gender?.toLowerCase() === g);
+        list = list.filter(function (v) {
+          return v?.gender?.toLowerCase() === g;
+        });
       }
       if (rest?.search || rest?.q) {
         const q = String(rest.search || rest.q).toLowerCase();
-        list = list.filter((v) => v?.name?.toLowerCase().includes(q) || v?.id?.toLowerCase().includes(q));
+        list = list.filter(function (v) {
+          return v?.name?.toLowerCase().includes(q) || v?.id?.toLowerCase().includes(q);
+        });
       }
       this.log(`✓ Data voice berhasil dimuat (${list.length} suara ditemukan)`);
       return {
@@ -249,7 +255,9 @@ class VoiceCloneAI {
               .post(`${this.base_url}/tts/generate`, payload, {
                 headers: this.hdr(s.token),
               })
-              .catch(() => null);
+              .catch(function () {
+                return null;
+              });
           }
         } else {
           this.log("Request generate ditolak server:", err_data || post_err?.message);

@@ -9,7 +9,7 @@ class BBCIndonesia {
       const { data } = await axios.get(this.baseURL);
       const $ = cheerio.load(data);
       const hasil = [];
-      $('ul[data-testid="topic-promos"] > li').each((i, el) => {
+      $('ul[data-testid="topic-promos"] > li').each(function (i, el) {
         if (hasil.length >= limit) return false;
         const elLink = $(el).find("a");
         const elImg = $(el).find("img");
@@ -33,9 +33,13 @@ class BBCIndonesia {
           });
         }
       });
-      const detailPromises = hasil.map((item) => this.getDetail(item.url));
+      const detailPromises = hasil.map(
+        function (item) {
+          return this.getDetail(item.url);
+        }.bind(this)
+      );
       const details = await Promise.all(detailPromises);
-      details.forEach((detail, index) => {
+      details.forEach(function (detail, index) {
         hasil[index].detail = detail;
       });
       return hasil;
@@ -54,7 +58,7 @@ class BBCIndonesia {
       const image = $('meta[property="og:image"]').attr("content") || "";
       const description = $('meta[property="og:description"]').attr("content") || "";
       const content = [];
-      $('p[dir="ltr"]').each((i, el) => {
+      $('p[dir="ltr"]').each(function (i, el) {
         const txt = $(el).text().trim();
         if (txt) content.push(txt);
       });

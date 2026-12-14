@@ -6,9 +6,9 @@ class SeaArtAI {
     this.baseURL = "https://www.seaart.ai";
     this.apiBaseURL = "https://www.seaart.ai/api/v1";
     this.token = null;
-    this.deviceData = this.generateDeviceData();
+    this.deviceData = this.genDevData();
   }
-  generateDeviceData() {
+  genDevData() {
     return {
       device_id: randomUUID(),
       browser_id: randomUUID(),
@@ -155,7 +155,9 @@ class SeaArtAI {
   }
   async pollTask(taskId, interval = 3e3) {
     while (true) {
-      await new Promise((res) => setTimeout(res, interval));
+      await new Promise(function (res) {
+        return setTimeout(res, interval);
+      });
       const { data } = await axios.post(
         `${this.apiBaseURL}/task/batch-progress`,
         {

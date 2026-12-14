@@ -27,8 +27,12 @@ class CleverAI {
     console.log(`[${time}] ${icons[type] || ""} [${type}] ${msg}`);
   }
   genHead() {
-    const ri = (a, b) => crypto.randomInt(a, b + 1);
-    const rb = (n) => crypto.randomBytes(n).toString("hex").toUpperCase();
+    function ri(a, b) {
+      return crypto.randomInt(a, b + 1);
+    }
+    function rb(n) {
+      return crypto.randomBytes(n).toString("hex").toUpperCase();
+    }
     const brands = ["realme", "Xiaomi", "Samsung", "Oppo", "vivo"];
     const models = {
       realme: ["RMX3890", "RMX3710", "RMX3511"],
@@ -232,7 +236,9 @@ class CleverAI {
             throw new Error("Proses remote gagal.");
           }
         }
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       } catch (e) {
         this.log(`Polling error: ${e.message}`, "WARN");
       }
@@ -301,66 +307,76 @@ class CleverAI {
         text: "",
         mediaIds: [],
       };
-      res.data.on("data", (chunk) => {
-        const lines = chunk.toString().split("\n");
-        for (const line of lines) {
-          const trimmed = line.trim();
-          if (!trimmed) continue;
-          if (trimmed.startsWith("data:")) {
-            try {
-              const jsonStr = trimmed.slice(5).trim();
-              console.log(jsonStr);
-              if (jsonStr === "[DONE]") return;
-              const data = JSON.parse(jsonStr);
-              if (data.delta) {
-                const content = data.delta.content;
-                if (typeof content === "string") {
-                  accumulatedData.text += content;
-                  process.stdout.write(content);
-                } else if (Array.isArray(content)) {
-                  for (const item of content) {
-                    if (item.type === "text" && item.text) {
-                      accumulatedData.text += item.text;
-                      process.stdout.write(item.text);
-                    } else if (item.type && item[item.type] && item[item.type].id) {
-                      const id = item[item.type].id;
-                      this.log(`\nDiterima Media ID (${item.type}): ${id}`, "STREAM");
-                      accumulatedData.mediaIds.push({
-                        type: item.type,
-                        id: id,
-                      });
-                    } else if (item.image_url?.url || item.video_url?.url) {
-                      this.log("\nDiterima Direct URL", "STREAM");
+      res.data.on(
+        "data",
+        function (chunk) {
+          const lines = chunk.toString().split("\n");
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed) continue;
+            if (trimmed.startsWith("data:")) {
+              try {
+                const jsonStr = trimmed.slice(5).trim();
+                console.log(jsonStr);
+                if (jsonStr === "[DONE]") return;
+                const data = JSON.parse(jsonStr);
+                if (data.delta) {
+                  const content = data.delta.content;
+                  if (typeof content === "string") {
+                    accumulatedData.text += content;
+                    process.stdout.write(content);
+                  } else if (Array.isArray(content)) {
+                    for (const item of content) {
+                      if (item.type === "text" && item.text) {
+                        accumulatedData.text += item.text;
+                        process.stdout.write(item.text);
+                      } else if (item.type && item[item.type] && item[item.type].id) {
+                        const id = item[item.type].id;
+                        this.log(`\nDiterima Media ID (${item.type}): ${id}`, "STREAM");
+                        accumulatedData.mediaIds.push({
+                          type: item.type,
+                          id: id,
+                        });
+                      } else if (item.image_url?.url || item.video_url?.url) {
+                        this.log("\nDiterima Direct URL", "STREAM");
+                      }
                     }
                   }
                 }
-              }
-            } catch (err) {}
-          }
-        }
-      });
-      return new Promise((resolve, reject) => {
-        res.data.on("end", async () => {
-          console.log("");
-          this.log("Stream selesai.", "SUCCESS");
-          const finalResult = {
-            text: accumulatedData.text,
-            files: [],
-          };
-          if (accumulatedData.mediaIds.length > 0) {
-            for (const media of accumulatedData.mediaIds) {
-              try {
-                const pollResult = await this.poll(media.id);
-                finalResult.files.push(pollResult);
-              } catch (e) {
-                this.log(`Gagal retrieve media ${media.id}`, "ERROR");
-              }
+              } catch (err) {}
             }
           }
-          resolve(finalResult);
-        });
-        res.data.on("error", (e) => reject(e));
-      });
+        }.bind(this)
+      );
+      return new Promise(
+        function (resolve, reject) {
+          res.data.on(
+            "end",
+            async function () {
+              console.log("");
+              this.log("Stream selesai.", "SUCCESS");
+              const finalResult = {
+                text: accumulatedData.text,
+                files: [],
+              };
+              if (accumulatedData.mediaIds.length > 0) {
+                for (const media of accumulatedData.mediaIds) {
+                  try {
+                    const pollResult = await this.poll(media.id);
+                    finalResult.files.push(pollResult);
+                  } catch (e) {
+                    this.log(`Gagal retrieve media ${media.id}`, "ERROR");
+                  }
+                }
+              }
+              resolve(finalResult);
+            }.bind(this)
+          );
+          res.data.on("error", function (e) {
+            return reject(e);
+          });
+        }.bind(this)
+      );
     } catch (e) {
       this.log(`Generation Error: ${e.message}`, "ERROR");
       if (e.response) this.log(JSON.stringify(e.response.data), "ERROR");

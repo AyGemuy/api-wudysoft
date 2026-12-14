@@ -2,7 +2,7 @@ import axios from "axios";
 import FormData from "form-data";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 const wudysoftApiClient = axios.create({
   baseURL: `https://${cfg.DOMAIN_URL}/api`,
@@ -128,7 +128,7 @@ class NanoBananaAPI {
   _random() {
     return Math.random().toString(36).substring(2, 12);
   }
-  async _getSessionFromKey(key) {
+  async _getSessFromKey(key) {
     console.log(`Proses: Memuat sesi dari kunci: ${key}`);
     const savedSession = await this.wudysoft.getPaste(key);
     if (!savedSession) {
@@ -220,10 +220,10 @@ class NanoBananaAPI {
       throw new Error(errorMsg);
     }
   }
-  async _ensureValidSession({ key }) {
+  async _ensureValidSess({ key }) {
     if (key) {
       try {
-        const session = await this._getSessionFromKey(key);
+        const session = await this._getSessFromKey(key);
         return {
           ...session,
           key: key,
@@ -235,7 +235,7 @@ class NanoBananaAPI {
     console.log("Proses: Kunci tidak valid, mendaftarkan sesi baru...");
     const newSession = await this.register();
     if (!newSession?.key) throw new Error("Gagal mendaftarkan sesi baru");
-    const session = await this._getSessionFromKey(newSession.key);
+    const session = await this._getSessFromKey(newSession.key);
     return {
       ...session,
       key: newSession.key,
@@ -243,7 +243,7 @@ class NanoBananaAPI {
   }
   async generate({ key, prompt, imageUrl, ...rest }) {
     try {
-      const { sessionToken, key: currentKey } = await this._ensureValidSession({
+      const { sessionToken, key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log("Proses: Membuat gambar...");
@@ -334,7 +334,7 @@ class NanoBananaAPI {
   }
   async status({ key, task_id, ...rest }) {
     try {
-      const { sessionToken, key: currentKey } = await this._ensureValidSession({
+      const { sessionToken, key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Mengecek status task ${task_id}...`);
@@ -363,7 +363,7 @@ class NanoBananaAPI {
   }
   async checkin({ key, ...rest }) {
     try {
-      const { sessionToken, key: currentKey } = await this._ensureValidSession({
+      const { sessionToken, key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log("Proses: Melakukan checkin...");
@@ -389,7 +389,7 @@ class NanoBananaAPI {
   }
   async del_user({ key, ...rest }) {
     try {
-      const { sessionToken } = await this._ensureValidSession({
+      const { sessionToken } = await this._ensureValidSess({
         key: key,
       });
       console.log("Proses: Menghapus user...");
@@ -414,7 +414,13 @@ class NanoBananaAPI {
     try {
       console.log("Proses: Mengambil daftar kunci...");
       const allPastes = await this.wudysoft.listPastes();
-      return allPastes.filter((paste) => paste.title?.startsWith("nanobanana-")).map((paste) => paste.key);
+      return allPastes
+        .filter(function (paste) {
+          return paste.title?.startsWith("nanobanana-");
+        })
+        .map(function (paste) {
+          return paste.key;
+        });
     } catch (error) {
       console.error(`Gagal mengambil daftar kunci: ${error.message}`);
       throw error;

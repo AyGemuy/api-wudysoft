@@ -2,7 +2,7 @@ import axios from "axios";
 import FormData from "form-data";
 import { wrapper } from "axios-cookiejar-support";
 import { CookieJar } from "tough-cookie";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 class Converter {
   constructor() {
@@ -122,7 +122,9 @@ class Converter {
       if (!uploadUrl) throw new Error("Failed to get upload URL");
       if (params) {
         const form = new FormData();
-        Object.entries(params).forEach(([key, value]) => form.append(key, value));
+        Object.entries(params).forEach(function ([key, value]) {
+          return form.append(key, value);
+        });
         form.append("file", finalBuffer, {
           filename: filename,
           contentType: mimeType,
@@ -186,7 +188,9 @@ class Converter {
         const status = data?.status;
         if (status === "completed") {
           console.log("✅ Job Completed");
-          const exportResult = data?.tasks?.find((t) => t.name === "export")?.result;
+          const exportResult = data?.tasks?.find(function (t) {
+            return t.name === "export";
+          })?.result;
           if (exportResult?.url) {
             return exportResult;
           }

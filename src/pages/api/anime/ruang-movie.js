@@ -9,13 +9,15 @@ class AnimeScraper {
     const searchUrl = new URL(this.baseUrl);
     searchUrl.searchParams.append("s", query);
     Array.isArray(post_type)
-      ? post_type.forEach((type) => searchUrl.searchParams.append("post_type[]", type))
+      ? post_type.forEach(function (type) {
+          return searchUrl.searchParams.append("post_type[]", type);
+        })
       : searchUrl.searchParams.append("post_type[]", post_type);
     for (const key in rest) searchUrl.searchParams.append(key, rest[key]);
     try {
       const $ = cheerio.load((await axios.get(searchUrl.toString())).data);
       return $("#main .grid-container article")
-        .map((em, el) => {
+        .map(function (em, el) {
           const $el = $(el);
           const ratingText = $el.find(".gmr-rating-item span").eq(1).text().trim();
           const durationText = $el.find(".gmr-duration-item").text().trim().replace("min", "").replace(" ", "");
@@ -28,7 +30,9 @@ class AnimeScraper {
             episodes: $el.find(".gmr-numbeps span").text().trim() || "N/A",
             genres: $el
               .find('.gmr-movie-on a[rel="category tag"]')
-              .map((i, genreEl) => $(genreEl).text())
+              .map(function (i, genreEl) {
+                return $(genreEl).text();
+              })
               .get(),
             country: $el.find('.gmr-movie-on span[itemprop="contentLocation"] a[rel="tag"]').text().trim() || "N/A",
           };
@@ -46,7 +50,7 @@ class AnimeScraper {
       const ratingValue = $('div.gmr-meta-rating span[itemprop="ratingValue"]').text().trim();
       const ratingCount = $('div.gmr-meta-rating span[itemprop="ratingCount"]').text().trim();
       const details = {};
-      $(".gmr-moviedata").each((em, el) => {
+      $(".gmr-moviedata").each(function (em, el) {
         const $el = $(el);
         const key = $el.find("strong").text().trim().replace(":", "");
         let value;
@@ -63,7 +67,9 @@ class AnimeScraper {
           case "Genre":
             value = $el
               .find('a[rel="category tag"]')
-              .map((i, genreEl) => $(genreEl).text())
+              .map(function (i, genreEl) {
+                return $(genreEl).text();
+              })
               .get();
             break;
           case "Year":
@@ -87,13 +93,17 @@ class AnimeScraper {
           case "Network":
             value = $el
               .find("span a")
-              .map((i, networkEl) => $(networkEl).text())
+              .map(function (i, networkEl) {
+                return $(networkEl).text();
+              })
               .get();
             break;
           case "Cast":
             value = $el
               .find('span[itemprop="actors"] a')
-              .map((i, castEl) => $(castEl).text())
+              .map(function (i, castEl) {
+                return $(castEl).text();
+              })
               .get();
             break;
           default:
@@ -102,7 +112,9 @@ class AnimeScraper {
         details[key] = value === "" || (Array.isArray(value) && value.length === 0) ? "N/A" : value;
       });
       const tags = $('div.tags-links-content a[rel="tag"]')
-        .map((i, tagEl) => $(tagEl).text())
+        .map(function (i, tagEl) {
+          return $(tagEl).text();
+        })
         .get();
       return {
         title: $("h1.entry-title").text().trim() || "Tidak Ada Judul",
@@ -113,11 +125,13 @@ class AnimeScraper {
           count: parseInt(ratingCount) || null,
         },
         episodeLinks: $(".gmr-listseries a")
-          .map((em, el) => ({
-            text: $(el).text().trim(),
-            url: $(el).attr("href") || "N/A",
-            isActive: $(el).hasClass("active"),
-          }))
+          .map(function (em, el) {
+            return {
+              text: $(el).text().trim(),
+              url: $(el).attr("href") || "N/A",
+              isActive: $(el).hasClass("active"),
+            };
+          })
           .get(),
         details: {
           by: details.By || "N/A",
@@ -146,7 +160,7 @@ class AnimeScraper {
       const ratingValue = $('div.gmr-meta-rating span[itemprop="ratingValue"]').text().trim();
       const ratingCount = $('div.gmr-meta-rating span[itemprop="ratingCount"]').text().trim();
       const details = {};
-      $(".gmr-moviedata").each((em, el) => {
+      $(".gmr-moviedata").each(function (em, el) {
         const $el = $(el);
         const key = $el.find("strong").text().trim().replace(":", "");
         let value = $el.contents().not($el.children("strong, time")).text().trim();
@@ -177,12 +191,14 @@ class AnimeScraper {
           release: details.Release || "N/A",
         },
         downloadLinks: $("#download .gmr-download-list li a")
-          .map((em, el) => {
+          .map(function (em, el) {
             const $el = $(el);
             const fullLinkTitle = $el.attr("title") || "N/A";
             const visibleLinkText = $el.text().trim();
             const linkUrl = $el.attr("href") || "N/A";
-            const parts = visibleLinkText.split("|").map((p) => p.trim());
+            const parts = visibleLinkText.split("|").map(function (p) {
+              return p.trim();
+            });
             const quality = parts[0] || "N/A";
             const hoster = parts[1] || "N/A";
             return {

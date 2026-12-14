@@ -79,11 +79,11 @@ class CloudChat {
         headers: headers,
         responseType: "stream",
       });
-      return new Promise((resolve, reject) => {
+      return new Promise(function (resolve, reject) {
         let result = "";
         const chunks = [];
         let buffer = "";
-        response.data.on("data", (chunk) => {
+        response.data.on("data", function (chunk) {
           buffer += chunk.toString("utf8");
           const lines = buffer.split("\n");
           buffer = lines.pop() || "";
@@ -99,7 +99,7 @@ class CloudChat {
             } catch (_) {}
           }
         });
-        response.data.on("end", () => {
+        response.data.on("end", function () {
           const trimmedBuffer = buffer.trim();
           if (trimmedBuffer.startsWith("data: ")) {
             const dataStr = trimmedBuffer.slice(6).trim();
@@ -122,7 +122,7 @@ class CloudChat {
             chunks: chunks,
           });
         });
-        response.data.on("error", (err) => {
+        response.data.on("error", function (err) {
           console.error(`[ERROR] Gagal baca stream: ${err.message}`);
           reject(err);
         });

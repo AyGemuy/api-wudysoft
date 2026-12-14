@@ -13,22 +13,30 @@ class OcrService {
   }
   bld(data) {
     const form = new FormData();
-    Object.entries(data).forEach(([k, v]) => {
+    Object.entries(data).forEach(function ([k, v]) {
       if (v !== undefined && v !== null) form.append(k, v);
     });
     return form;
   }
   snk(obj) {
     if (obj === null || typeof obj !== "object") return obj;
-    if (Array.isArray(obj)) return obj.map((item) => this.snk(item));
-    return Object.keys(obj).reduce((acc, key) => {
-      const snakeKey = key
-        .replace(/([A-Z]+)([A-Z][a-z])/g, "$1_$2")
-        .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
-        .toLowerCase();
-      acc[snakeKey] = this.snk(obj[key]);
-      return acc;
-    }, {});
+    if (Array.isArray(obj))
+      return obj.map(
+        function (item) {
+          return this.snk(item);
+        }.bind(this)
+      );
+    return Object.keys(obj).reduce(
+      function (acc, key) {
+        const snakeKey = key
+          .replace(/([A-Z]+)([A-Z][a-z])/g, "$1_$2")
+          .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+          .toLowerCase();
+        acc[snakeKey] = this.snk(obj[key]);
+        return acc;
+      }.bind(this),
+      {}
+    );
   }
   async generate({ image, ...rest }) {
     let attempts = 0;

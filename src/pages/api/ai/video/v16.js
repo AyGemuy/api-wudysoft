@@ -121,10 +121,10 @@ class GradioVideo {
     }
     const config = this.config[type];
     console.log(`Memantau status untuk task_id: ${task_id} dengan type: ${type}...`);
-    return new Promise((resolve, reject) => {
+    return new Promise(function (resolve, reject) {
       const eventSourceUrl = `${config.baseUrl}${config.statusEndpoint}?session_hash=${task_id}`;
       const eventSource = new EventSource(eventSourceUrl);
-      eventSource.onmessage = (event) => {
+      eventSource.onmessage = function (event) {
         try {
           const data = JSON.parse(event.data);
           switch (data.msg) {
@@ -153,7 +153,7 @@ class GradioVideo {
           reject(error);
         }
       };
-      eventSource.onerror = (error) => {
+      eventSource.onerror = function (error) {
         console.error(`[${task_id}] Terjadi kesalahan pada EventSource:`, error);
         eventSource.close();
         reject(error);

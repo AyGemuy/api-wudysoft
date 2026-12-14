@@ -25,7 +25,9 @@ class NanaBanana {
     };
   }
   async wait(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
   async getBuf(src) {
     try {
@@ -88,7 +90,9 @@ class NanaBanana {
         model: model || "nano-banana",
         ...rest,
       };
-      Object.keys(pl).forEach((k) => form.append(k, pl[k]));
+      Object.keys(pl).forEach(function (k) {
+        return form.append(k, pl[k]);
+      });
       for (const src of imgs) {
         const buf = await this.getBuf(src);
         if (buf) {

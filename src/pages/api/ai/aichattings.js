@@ -124,12 +124,14 @@ class AiChattings {
       const res = await this.req(this.cfg.ep.search, payload);
       if (res?.code === 1) {
         const results =
-          res.data?.data?.map((item) => ({
-            id: item.attributes.rawId,
-            name: item.attributes.name,
-            desc: item.attributes.desc,
-            avatar: item.attributes.avatar?.data?.attributes?.url,
-          })) || [];
+          res.data?.data?.map(function (item) {
+            return {
+              id: item.attributes.rawId,
+              name: item.attributes.name,
+              desc: item.attributes.desc,
+              avatar: item.attributes.avatar?.data?.attributes?.url,
+            };
+          }) || [];
         return {
           status: "success",
           data: results,

@@ -51,7 +51,11 @@ class SmallDevTools {
       });
       const setCookie = headRes.headers["set-cookie"];
       if (setCookie) {
-        this.cookies = setCookie.map((c) => c.split(";")[0]).join("; ");
+        this.cookies = setCookie
+          .map(function (c) {
+            return c.split(";")[0];
+          })
+          .join("; ");
       }
       const res = await axios.get(`${this.origin}/share-bin/${id}`, {
         headers: {

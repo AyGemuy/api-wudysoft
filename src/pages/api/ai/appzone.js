@@ -47,7 +47,11 @@ class AIClient {
   }
   buildMsg({ prompt, messages, imageUrl }) {
     const msgArr = messages?.length ? messages : [];
-    const formatted = msgArr.map((msg) => this.fmtMsg(msg));
+    const formatted = msgArr.map(
+      function (msg) {
+        return this.fmtMsg(msg);
+      }.bind(this)
+    );
     if (prompt) {
       formatted.push(this.userMsg(prompt, imageUrl));
     }
@@ -131,7 +135,7 @@ class AIClient {
     };
   }
   handleStream(stream) {
-    return new Promise((resolve, reject) => {
+    return new Promise(function (resolve, reject) {
       const data = {
         result: "",
         model: "",
@@ -139,11 +143,13 @@ class AIClient {
         chunk: [],
       };
       console.log("[Stream] Processing...");
-      stream.on("data", (chunk) => {
+      stream.on("data", function (chunk) {
         const lines = chunk
           .toString()
           .split("\n")
-          .filter((l) => l?.trim());
+          .filter(function (l) {
+            return l?.trim();
+          });
         for (const line of lines) {
           if (line === "data: [DONE]") continue;
           if (!line.startsWith("data: ")) continue;
@@ -162,11 +168,11 @@ class AIClient {
           }
         }
       });
-      stream.on("end", () => {
+      stream.on("end", function () {
         console.log(`\n[Stream] Done - chunks: ${data.chunk.length}`);
         resolve(data);
       });
-      stream.on("error", (error) => {
+      stream.on("error", function (error) {
         console.error("[Stream] Error:", error?.message);
         reject(error);
       });

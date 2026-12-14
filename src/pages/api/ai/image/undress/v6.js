@@ -104,7 +104,9 @@ class EaseHow {
     const maxAttempts = 60;
     while (attempts < maxAttempts) {
       try {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         const res = await axios.post(
           "https://tool-api.easehow.com/ai/tool/get-task",
           {

@@ -20,13 +20,17 @@ class Genius {
         headers: this.headers,
       });
       return response.data.response.hits
-        .filter((e) => e.type === "song")
-        .map(({ result }) => ({
-          title: result.full_title,
-          image: result.song_art_image_url,
-          url: result.url,
-          ...result,
-        }));
+        .filter(function (e) {
+          return e.type === "song";
+        })
+        .map(function ({ result }) {
+          return {
+            title: result.full_title,
+            image: result.song_art_image_url,
+            url: result.url,
+            ...result,
+          };
+        });
     } catch (error) {
       console.error("Error fetching song list:", error);
       return [];
@@ -42,7 +46,7 @@ class Genius {
       const lyricsRoot = $("#lyrics-root");
       const lyrics = lyricsRoot
         .find("[data-lyrics-container='true']")
-        .map((index, element) => {
+        .map(function (index, element) {
           $(element).find("br").replaceWith("\n");
           return $(element).text();
         })

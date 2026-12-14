@@ -6,10 +6,12 @@ async function ttsModel() {
       $ = cheerio.load(response.data);
     return $('select#voice option[value*="_"]')
       .get()
-      .map((option) => ({
-        title: $(option).text().trim(),
-        id: $(option).attr("value"),
-      }));
+      .map(function (option) {
+        return {
+          title: $(option).text().trim(),
+          id: $(option).attr("value"),
+        };
+      });
   } catch (error) {
     return (console.error("Terjadi kesalahan:", error), []);
   }
@@ -72,12 +74,14 @@ async function cekResi(kurir, resi) {
   return data;
 }
 const baseCerpen = "http://cerpenmu.com/100-cerpen-kiriman-terbaru",
-  pickRandom = (ext) => ext[Math.floor(Math.random() * ext.length)],
-  fetchURL = async (url) => {
+  pickRandom = function (ext) {
+    return ext[Math.floor(Math.random() * ext.length)];
+  },
+  fetchURL = async function (url) {
     const { data } = await axios.get(url);
     return cheerio.load(data);
   },
-  listCerpen = async () => {
+  listCerpen = async function () {
     const $ = await fetchURL(baseCerpen),
       result = [];
     return (
@@ -87,7 +91,7 @@ const baseCerpen = "http://cerpenmu.com/100-cerpen-kiriman-terbaru",
       pickRandom(result)
     );
   },
-  getUrlCerpenHorror = async () => {
+  getUrlCerpenHorror = async function () {
     const randomNumber = Math.floor(127 * Math.random()),
       $ = await fetchURL(`https://cerpenmu.com/category/cerpen-horor-hantu/page/${randomNumber}`),
       result = [];
@@ -98,7 +102,7 @@ const baseCerpen = "http://cerpenmu.com/100-cerpen-kiriman-terbaru",
       pickRandom(result)
     );
   },
-  getCerpenData = async (url) => {
+  getCerpenData = async function (url) {
     const $ = await fetchURL(url);
     return {
       title: $("#content > article > h1").text(),
@@ -108,11 +112,17 @@ const baseCerpen = "http://cerpenmu.com/100-cerpen-kiriman-terbaru",
     };
   },
   anime = {
-    neko: async () => axios.get("https://api.waifu.pics/sfw/neko"),
-    waifu: async () => axios.get("https://api.waifu.pics/sfw/waifu"),
-    shinobu: async () => axios.get("https://api.waifu.pics/sfw/shinobu"),
+    async neko() {
+      return axios.get("https://api.waifu.pics/sfw/neko");
+    },
+    async waifu() {
+      return axios.get("https://api.waifu.pics/sfw/waifu");
+    },
+    async shinobu() {
+      return axios.get("https://api.waifu.pics/sfw/shinobu");
+    },
   },
-  truthOrDare = async (language = "id") => {
+  truthOrDare = async function (language = "id") {
     try {
       const [dareResponse, truthResponse] = await Promise.all([
           axios.post(
@@ -160,7 +170,7 @@ const baseCerpen = "http://cerpenmu.com/100-cerpen-kiriman-terbaru",
       );
     }
   },
-  getCerpen = async () => {
+  getCerpen = async function () {
     try {
       const url = await listCerpen();
       return {
@@ -174,7 +184,7 @@ const baseCerpen = "http://cerpenmu.com/100-cerpen-kiriman-terbaru",
       };
     }
   },
-  getCerpenHorror = async () => {
+  getCerpenHorror = async function () {
     try {
       const url = await getUrlCerpenHorror();
       return {
@@ -194,13 +204,15 @@ const baseCerpen = "http://cerpenmu.com/100-cerpen-kiriman-terbaru",
   baseOtakudesu = "https://otakudesu.wiki/",
   baseFilmApik = "https://film-apik.online/",
   baseSSS = "https://instasupersave.com/",
-  convertMs = (duration) => {
+  convertMs = function (duration) {
     const seconds = parseInt((duration / 1e3) % 60),
       minutes = parseInt((duration / 6e4) % 60),
-      formatNumber = (value) => (value < 10 ? "0" + value : value);
+      formatNumber = function (value) {
+        return value < 10 ? "0" + value : value;
+      };
     return `${formatNumber(parseInt((duration / 36e5) % 24))}:${formatNumber(minutes)}:${formatNumber(seconds)}`;
   },
-  otakuDesuSearch = async (query) => {
+  otakuDesuSearch = async function (query) {
     try {
       const { data } = await axios.get(`${baseOtakudesu}?s=${query}&post_type=anime`),
         $ = cheerio.load(data),
@@ -236,7 +248,7 @@ const baseCerpen = "http://cerpenmu.com/100-cerpen-kiriman-terbaru",
       );
     }
   },
-  filmApikS = async (query) => {
+  filmApikS = async function (query) {
     try {
       const { data } = await axios.get(`${baseFilmApik}?s=${query}`),
         $ = cheerio.load(data),
@@ -276,7 +288,7 @@ const baseCerpen = "http://cerpenmu.com/100-cerpen-kiriman-terbaru",
       );
     }
   },
-  filmApikDl = async (url) => {
+  filmApikDl = async function (url) {
     try {
       const { data } = await axios.get(`${url}/play`),
         result = {

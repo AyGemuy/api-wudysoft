@@ -6,7 +6,7 @@ class Kusonime {
       const { data } = await axios.get(`https://kusonime.com/?s=${encodeURIComponent(query)}&post_type=post`);
       const $ = cheerio.load(data);
       const result = $(".kover")
-        .map((_, element) => {
+        .map(function (_, element) {
           const $element = $(element);
           return {
             title: $element.find(".episodeye a").text().trim(),
@@ -18,7 +18,9 @@ class Kusonime {
               .find(".fa-tag")
               .parent()
               .find("a")
-              .map((_, genre) => $(genre).text().trim())
+              .map(function (_, genre) {
+                return $(genre).text().trim();
+              })
               .get(),
           };
         })
@@ -40,15 +42,17 @@ class Kusonime {
       const title = $(".jdlz").text().trim();
       const views = $(".viewoy").text().trim();
       const info = {};
-      $(".info p").each((_, element) => {
+      $(".info p").each(function (_, element) {
         const text = $(element).text().trim();
         if (text.includes(":")) {
-          const [key, value] = text.split(":").map((item) => item.trim());
+          const [key, value] = text.split(":").map(function (item) {
+            return item.trim();
+          });
           info[key] = value;
         }
       });
       const synopsis = $(".lexot p")
-        .map((_, element) => {
+        .map(function (_, element) {
           const text = $(element).text().trim();
           return !text.includes("Released on") && !text.includes("Credit") && text.length > 0 && !text.includes(":")
             ? text
@@ -57,11 +61,11 @@ class Kusonime {
         .get()
         .filter(Boolean);
       const dlink = {};
-      $(".smokeurlrh").each((_, element) => {
+      $(".smokeurlrh").each(function (_, element) {
         const $element = $(element);
         const quality = $element.find("strong").text().trim();
         const links = {};
-        $element.find("a").each((_, link) => {
+        $element.find("a").each(function (_, link) {
           const $link = $(link);
           links[$link.text().trim()] = $link.attr("href");
         });

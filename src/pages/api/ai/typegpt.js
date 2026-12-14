@@ -85,10 +85,12 @@ export default {
         });
       }
       let fullResponse = "";
-      response.data.on("data", (chunk) => {
+      response.data.on("data", function (chunk) {
         const chunkString = chunk.toString();
-        const messages = chunkString.split("\n").filter((line) => line.startsWith("data: "));
-        messages.forEach((message) => {
+        const messages = chunkString.split("\n").filter(function (line) {
+          return line.startsWith("data: ");
+        });
+        messages.forEach(function (message) {
           const jsonData = message.replace("data: ", "").trim();
           if (jsonData === "[DONE]") {
             return res.status(200).json({
@@ -105,7 +107,7 @@ export default {
           }
         });
       });
-      response.data.on("end", () => {
+      response.data.on("end", function () {
         if (fullResponse) {
           return res.status(200).json({
             response: fullResponse,

@@ -25,18 +25,25 @@ class MathfulAutomatedClient {
         referer: `${this.BASE_URL}/`,
         ...SpoofHead(),
       },
-      validateStatus: (status) => true,
+      validateStatus(status) {
+        return true;
+      },
     });
     this.cookies = {};
     this.csrfToken = "";
-    this.deviceId = this._generateDeviceId();
-    this.dId = this._generateRandomHex(32);
+    this.deviceId = this._genDevId();
+    this.dId = this._genRndHex(32);
     this.sessionData = null;
     this._setupInterceptors();
   }
   _toSnakeCase(obj) {
     if (obj === null || typeof obj !== "object") return obj;
-    if (Array.isArray(obj)) return obj.map((item) => this._toSnakeCase(item));
+    if (Array.isArray(obj))
+      return obj.map(
+        function (item) {
+          return this._toSnakeCase(item);
+        }.bind(this)
+      );
     const newObj = {};
     for (const key in obj) {
       if (Object.prototype.hasOwnProperty.call(obj, key)) {
@@ -46,7 +53,7 @@ class MathfulAutomatedClient {
     }
     return newObj;
   }
-  _parseStreamedDirectAnswer(directAnswerString) {
+  _prsStreaDirectAnswer(directAnswerString) {
     if (!directAnswerString || typeof directAnswerString !== "string") {
       return {
         id: null,
@@ -55,9 +62,13 @@ class MathfulAutomatedClient {
     }
     let aiAnswerId = null;
     let reasoningContent = [];
-    const eventBlocks = directAnswerString.split("\n\n").filter((block) => block.trim() !== "");
+    const eventBlocks = directAnswerString.split("\n\n").filter(function (block) {
+      return block.trim() !== "";
+    });
     for (const block of eventBlocks) {
-      const lines = block.split("\n").map((line) => line.trim());
+      const lines = block.split("\n").map(function (line) {
+        return line.trim();
+      });
       let eventType = null;
       let dataContent = null;
       for (const line of lines) {
@@ -90,38 +101,39 @@ class MathfulAutomatedClient {
       return [];
     }
     return aiAnswerArray
-      .filter(
-        (item) =>
-          item && item.result && item.result.data && item.result.data.json && Array.isArray(item.result.data.json)
-      )
-      .flatMap((item) =>
-        item.result.data.json.map((answer) => ({
-          answer_id: answer.answer_id || null,
-          answer: answer.answer || "",
-          question: answer.question || "",
-          reason_content: answer.reason_content || "",
-        }))
-      );
+      .filter(function (item) {
+        return item && item.result && item.result.data && item.result.data.json && Array.isArray(item.result.data.json);
+      })
+      .flatMap(function (item) {
+        return item.result.data.json.map(function (answer) {
+          return {
+            answer_id: answer.answer_id || null,
+            answer: answer.answer || "",
+            question: answer.question || "",
+            reason_content: answer.reason_content || "",
+          };
+        });
+      });
   }
   _setupInterceptors() {
     this.client.interceptors.request.use(
-      (config) => {
+      function (config) {
         if (Object.keys(this.cookies).length > 0) {
           config.headers["Cookie"] = this._formatCookies();
         }
         return config;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         console.error("Request Interceptor Error:", error.message);
         return Promise.reject(error);
       }
     );
     this.client.interceptors.response.use(
-      (response) => {
+      function (response) {
         this._updateCookies(response);
         return response;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         console.error("Response Interceptor Error:", error.message);
         if (error.response) {
           console.error("Response data:", error.response.data);
@@ -134,25 +146,29 @@ class MathfulAutomatedClient {
   _updateCookies(response) {
     const setCookieHeaders = response.headers["set-cookie"];
     if (setCookieHeaders) {
-      setCookieHeaders.forEach((cookieString) => {
-        const parts = cookieString.split(";")[0].split("=");
-        if (parts.length === 2) {
-          this.cookies[parts[0].trim()] = parts[1].trim();
-        }
-      });
+      setCookieHeaders.forEach(
+        function (cookieString) {
+          const parts = cookieString.split(";")[0].split("=");
+          if (parts.length === 2) {
+            this.cookies[parts[0].trim()] = parts[1].trim();
+          }
+        }.bind(this)
+      );
     }
   }
   _formatCookies() {
     return Object.entries(this.cookies)
-      .map(([key, value]) => `${key}=${value}`)
+      .map(function ([key, value]) {
+        return `${key}=${value}`;
+      })
       .join("; ");
   }
-  _generateDeviceId() {
-    const hex = this._generateRandomHex(32);
+  _genDevId() {
+    const hex = this._genRndHex(32);
     const uuid = `${hex.substring(0, 8)}-${hex.substring(8, 12)}-4${hex.substring(13, 16)}-${hex.substring(16, 20)}-${hex.substring(20, 32)}`;
     return `anon-${uuid}`;
   }
-  _generateRandomHex(length) {
+  _genRndHex(length) {
     let result = "";
     const characters = "0123456789abcdef";
     for (let i = 0; i < length; i++) {
@@ -176,7 +192,7 @@ class MathfulAutomatedClient {
       throw new Error(`Failed to get CSRF token: ${error.message}`);
     }
   }
-  async _anonymousLoginCallback() {
+  async _anonymousLoginCb() {
     try {
       console.log("Initiating anonymous login callback...");
       const data = new URLSearchParams({
@@ -298,14 +314,14 @@ class MathfulAutomatedClient {
     try {
       console.log("🔄 Initiating authentication...");
       result.csrfToken = await this._getCsrfToken();
-      await this._anonymousLoginCallback();
+      await this._anonymousLoginCb();
       const sessionRaw = await this._getSession();
       result.sessionData = sessionRaw ? this._toSnakeCase(sessionRaw) : null;
       result.sessionId = this.cookies["__Secure-next-auth.session-token"] || result.sessionId;
       console.log("✅ Authentication successful.");
       console.log(`🔄 Fetching direct answer for "${prompt}"...`);
       const directAnswerRaw = await this._getDirectAnswer(prompt, image);
-      result.directAnswer = this._parseStreamedDirectAnswer(directAnswerRaw);
+      result.directAnswer = this._prsStreaDirectAnswer(directAnswerRaw);
       console.log("✅ Direct answer obtained.");
       console.log(`🔄 Fetching AI answer (tRPC) for "${prompt}"...`);
       const aiAnswerRaw = await this._getAIAnswer(prompt, image);

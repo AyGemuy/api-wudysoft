@@ -45,7 +45,7 @@ class Downloader {
         thumbnail: null,
       };
       console.log("Proses: Memproses link download...");
-      resultContainer.find(".download-container a").each((i, elem) => {
+      resultContainer.find(".download-container a").each(function (i, elem) {
         const buttonText = $(elem).text().trim().toLowerCase();
         let downloadUrl = $(elem).attr("href");
         if (!downloadUrl) {

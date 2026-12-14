@@ -52,7 +52,7 @@ class LitMediaAPI {
   _decData(jsonData) {
     const Fi = CryptoJS.enc.Utf8.parse("147258369topmeidia96385topmeidia");
     const Di = CryptoJS.enc.Utf8.parse("1597531topmeidia");
-    const decryptString = (encryptedText) => {
+    function decryptString(encryptedText) {
       try {
         const decrypted = CryptoJS.AES.decrypt(encryptedText, Fi, {
           iv: Di,
@@ -63,11 +63,11 @@ class LitMediaAPI {
       } catch (error) {
         return "Decryption failed.";
       }
-    };
+    }
     if (!jsonData || !jsonData.data || !Array.isArray(jsonData.data.result)) {
       return jsonData;
     }
-    jsonData.data.result.forEach((item) => {
+    jsonData.data.result.forEach(function (item) {
       if (item.audio_url) {
         item.audio_url = decryptString(item.audio_url);
       }

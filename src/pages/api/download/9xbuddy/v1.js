@@ -171,14 +171,16 @@ class XBuddy {
     try {
       const k = `${this.cfg.keys.dec}${this.cfg.home.length}${this.state.css}${json.response.token}`;
       if (json.response.formats) {
-        json.response.formats = json.response.formats.map((v) => {
-          if (!/^http|\/\/|\/convert/.test(v.url)) {
-            try {
-              v.url = this._crypt(this._hex2bin(v.url).split("").reverse().join(""), k, "dec");
-            } catch (e) {}
-          }
-          return v;
-        });
+        json.response.formats = json.response.formats.map(
+          function (v) {
+            if (!/^http|\/\/|\/convert/.test(v.url)) {
+              try {
+                v.url = this._crypt(this._hex2bin(v.url).split("").reverse().join(""), k, "dec");
+              } catch (e) {}
+            }
+            return v;
+          }.bind(this)
+        );
       }
       return json;
     } catch (e) {
@@ -197,11 +199,15 @@ class XBuddy {
     return this._fixJson(res);
   }
   async _pick(formats, qual, convert) {
-    let vids = formats.filter((f) => f.type === "video");
+    let vids = formats.filter(function (f) {
+      return f.type === "video";
+    });
     if (!vids.length) vids = formats;
     if (!convert) {
       console.log("[PICK] Filtering Direct HTTPS links only...");
-      const direct = vids.filter((v) => v.url && v.url.startsWith("https"));
+      const direct = vids.filter(function (v) {
+        return v.url && v.url.startsWith("https");
+      });
       if (direct.length > 0) vids = direct;
       else console.warn("[PICK] No direct HTTPS links found! Falling back to raw list.");
     }
@@ -209,7 +215,9 @@ class XBuddy {
     if (qual) {
       if (!isNaN(qual) && vids[parseInt(qual)]) sel = vids[parseInt(qual)];
       else {
-        const byName = vids.find((v) => v.quality === qual);
+        const byName = vids.find(function (v) {
+          return v.quality === qual;
+        });
         if (byName) sel = byName;
       }
     }
@@ -234,7 +242,9 @@ class XBuddy {
           uid: parts[0],
         });
         if (p.response?.url) return p.response.url;
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       }
       throw new Error("Conversion Timeout");
     }

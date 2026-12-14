@@ -19,10 +19,10 @@ class SamehadakuScraper {
       const { data } = await axios.get(proxyUrl);
       const $ = cheerio.load(data);
       return $("#main article.animpost")
-        .map((index, element) => {
+        .map(function (index, element) {
           const $el = $(element);
           const genres = [];
-          $el.find(".stooltip.left .genres .mta a").each((i, genreEl) => {
+          $el.find(".stooltip.left .genres .mta a").each(function (i, genreEl) {
             genres.push($(genreEl).text().trim());
           });
           return {
@@ -55,11 +55,11 @@ class SamehadakuScraper {
       const imageUrl = $(".infoanime .thumb img.anmsa").attr("src");
       const score = $('.infoanime .thumb .rt .rating-area .rtg span[itemprop="ratingValue"]').text().trim();
       const genres = [];
-      $(".infoanime .infox .genre-info a").each((index, element) => {
+      $(".infoanime .infox .genre-info a").each(function (index, element) {
         genres.push($(element).text().trim());
       });
       const episodes = [];
-      $(".lstepsiode.listeps ul li").each((index, element) => {
+      $(".lstepsiode.listeps ul li").each(function (index, element) {
         const $el = $(element);
         episodes.push({
           episode_number: $el.find(".epsright .eps a").text().trim(),
@@ -98,11 +98,11 @@ class SamehadakuScraper {
         .trim()
         .replace(" years yang lalu", " lalu");
       const downloadLinks = [];
-      $("#downloadb ul li").each((index, element) => {
+      $("#downloadb ul li").each(function (index, element) {
         const $li = $(element);
         const quality = $li.find("strong").text().trim();
         const links = [];
-        $li.find("span a").each((i, linkEl) => {
+        $li.find("span a").each(function (i, linkEl) {
           links.push({
             host: $(linkEl).text().trim(),
             url: $(linkEl).attr("href"),
@@ -116,7 +116,7 @@ class SamehadakuScraper {
         }
       });
       const playerOptions = [];
-      $("#server ul li").each((index, element) => {
+      $("#server ul li").each(function (index, element) {
         const $li = $(element);
         const optionDiv = $li.find(".east_player_option");
         if (optionDiv.length) {

@@ -28,7 +28,9 @@ class TranslationService {
       t +
       new Array(16 - t.length)
         .fill(null)
-        .map(() => Math.floor(16 * Math.random()).toString(16))
+        .map(function () {
+          return Math.floor(16 * Math.random()).toString(16);
+        })
         .join("")
     );
   }

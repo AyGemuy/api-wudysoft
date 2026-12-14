@@ -46,7 +46,7 @@ class GridPlus {
   }
   form(dt) {
     const f = new FormData();
-    Object.entries(dt ?? {}).forEach(([k, v]) => {
+    Object.entries(dt ?? {}).forEach(function ([k, v]) {
       if (v != null) f.append(k, String(v));
     });
     return f;
@@ -79,8 +79,10 @@ class GridPlus {
             method: mtd,
           })
         )
-        .then((r) => r?.data)
-        .catch((err) => {
+        .then(function (r) {
+          return r?.data;
+        })
+        .catch(function (err) {
           throw new Error(`Gagal ambil URL: ${err.message}`);
         });
       console.log("[UP] Upload ke:", d?.data?.upload_url?.slice(0, 60) + "...");
@@ -90,7 +92,7 @@ class GridPlus {
             "content-type": mime,
           },
         })
-        .catch((err) => {
+        .catch(function (err) {
           throw new Error(`Upload gagal: ${err.message}`);
         });
       const imgUrl = d?.data?.img_url;
@@ -101,47 +103,55 @@ class GridPlus {
       throw err;
     }
   }
-  async poll({ path, data, sl = () => false }) {
+  async poll({
+    path,
+    data,
+    sl = function () {
+      return false;
+    },
+  }) {
     console.log("[POLL] Mulai polling:", path);
     const start = Date.now(),
       interval = 3e3,
       timeout = 6e4;
-    return new Promise((resolve, reject) => {
-      const check = async () => {
-        if (Date.now() - start > timeout) {
-          console.error("[POLL] Timeout setelah 60 detik");
-          return reject(new Error("Polling timeout"));
-        }
-        try {
-          const r = await this.ins({
-            url: path,
-            method: data ? "POST" : "GET",
-            ...(data
-              ? {
-                  data: data,
-                }
-              : {}),
-          }).catch((err) => {
-            throw new Error(`Request gagal: ${err.message}`);
-          });
-          const errMsg = r?.data?.errmsg?.trim();
-          if (errMsg) {
-            console.error("[POLL] API error:", errMsg);
-            return reject(new Error(errMsg));
+    return new Promise(
+      function (resolve, reject) {
+        const check = async function () {
+          if (Date.now() - start > timeout) {
+            console.error("[POLL] Timeout setelah 60 detik");
+            return reject(new Error("Polling timeout"));
           }
-          if (sl(r.data)) {
-            console.log("[POLL] Selesai, hasil ditemukan");
-            return resolve(r.data);
+          try {
+            const r = await this.ins({
+              url: path,
+              method: data ? "POST" : "GET",
+              ...(data
+                ? {
+                    data: data,
+                  }
+                : {}),
+            }).catch(function (err) {
+              throw new Error(`Request gagal: ${err.message}`);
+            });
+            const errMsg = r?.data?.errmsg?.trim();
+            if (errMsg) {
+              console.error("[POLL] API error:", errMsg);
+              return reject(new Error(errMsg));
+            }
+            if (sl(r.data)) {
+              console.log("[POLL] Selesai, hasil ditemukan");
+              return resolve(r.data);
+            }
+            console.log("[POLL] Belum selesai, cek lagi dalam 3 detik...");
+            setTimeout(check, interval);
+          } catch (err) {
+            console.error("[POLL] Exception:", err.message);
+            reject(err);
           }
-          console.log("[POLL] Belum selesai, cek lagi dalam 3 detik...");
-          setTimeout(check, interval);
-        } catch (err) {
-          console.error("[POLL] Exception:", err.message);
-          reject(err);
-        }
-      };
-      check();
-    });
+        }.bind(this);
+        check();
+      }.bind(this)
+    );
   }
   async generate({ prompt = PROMPT.text, imageUrl, ...rest }) {
     console.log("[GEN] Proses dimulai", {
@@ -160,7 +170,7 @@ class GridPlus {
               timeout: 15e3,
               maxRedirects: 5,
             })
-            .catch((err) => {
+            .catch(function (err) {
               throw new Error(`Download gagal: ${err.response?.status || err.message}`);
             });
           buf = Buffer.from(res.data);
@@ -187,8 +197,10 @@ class GridPlus {
             ...rest,
           })
         )
-        .then((r) => r?.data)
-        .catch((err) => {
+        .then(function (r) {
+          return r?.data;
+        })
+        .catch(function (err) {
           throw new Error(`Submit task gagal: ${err.message}`);
         });
       const taskId = taskRes?.task_id;
@@ -196,7 +208,9 @@ class GridPlus {
       console.log("[GEN] Task ID:", taskId);
       const result = await this.poll({
         path: `/ai/nano/get_result/${taskId}`,
-        sl: (d) => d?.code === 0 && !!d?.image_url,
+        sl(d) {
+          return d?.code === 0 && !!d?.image_url;
+        },
       });
       const finalUrl = result?.image_url;
       console.log("[GEN] Sukses! URL hasil:", finalUrl);

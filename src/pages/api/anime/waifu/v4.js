@@ -134,10 +134,14 @@ class CodeBeautify {
       if (!list.length) {
         throw new Error("Data tidak ditemukan atau respon kosong.");
       }
-      const items = list.map((item) => ({
-        name: typeof item === "string" ? item : item?.name || "Unknown",
-        image: item?.image ? this.uri(item.image) : null,
-      }));
+      const items = list.map(
+        function (item) {
+          return {
+            name: typeof item === "string" ? item : item?.name || "Unknown",
+            image: item?.image ? this.uri(item.image) : null,
+          };
+        }.bind(this)
+      );
       if (isAll) {
         console.log("[LOG] Mode list aktif (all: true), mengembalikan JSON.");
         return {

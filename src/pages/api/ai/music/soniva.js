@@ -184,7 +184,9 @@ class SonivaMusic {
   }
 
   slp(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
 
   b64e(obj) {
@@ -224,7 +226,11 @@ class SonivaMusic {
   resolveOption(value, list, aliases, name) {
     const target = this.normalizeLabel(value);
     if (aliases[target]) return aliases[target];
-    const found = list.find((item) => this.normalizeLabel(item) === target);
+    const found = list.find(
+      function (item) {
+        return this.normalizeLabel(item) === target;
+      }.bind(this)
+    );
     if (found) return found;
     throw new Error(`Invalid ${name} "${value}". Valid values: ${list.join(", ")}`);
   }
@@ -257,7 +263,9 @@ class SonivaMusic {
       {
         headers: { "Content-Type": "application/json" },
         timeout: 30000,
-        validateStatus: () => true,
+        validateStatus() {
+          return true;
+        },
       }
     );
     if (response.status >= 400) {
@@ -283,7 +291,9 @@ class SonivaMusic {
     const response = await axios.post(this.firebaseRefreshUrl, body, {
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       timeout: 30000,
-      validateStatus: () => true,
+      validateStatus() {
+        return true;
+      },
     });
     if (response.status >= 400) {
       const message = response.data?.error?.message || JSON.stringify(response.data);
@@ -328,7 +338,9 @@ class SonivaMusic {
       data: body,
       headers: this.buildHeaders(c, messageId, timestamp, signature),
       timeout: this.requestTimeout,
-      validateStatus: () => true,
+      validateStatus() {
+        return true;
+      },
     });
 
     if (response.status === 401 && retry) {
@@ -405,7 +417,7 @@ class SonivaMusic {
     }
   }
 
-  buildSongPayload(options = {}) {
+  buildSongPld(options = {}) {
     const isInstrumental =
       options.instrumental === true ||
       options.instrumental === "true" ||
@@ -440,7 +452,7 @@ class SonivaMusic {
     return { page, limit };
   }
 
-  async waitForJobInternal(c, jobId, options = {}) {
+  async waitForJobInter(c, jobId, options = {}) {
     const intervalMs = Number(options.intervalMs || options.interval) || this.defaultPollIntervalMs;
     const timeoutMs = Number(options.timeoutMs || options.timeout) || this.defaultPollTimeoutMs;
     const startedAt = Date.now();
@@ -612,7 +624,7 @@ class SonivaMusic {
             State: b64,
           };
         }
-        const payload = this.buildSongPayload(rest);
+        const payload = this.buildSongPld(rest);
         payload.lyrics = cleanLyrics;
         payload.title = cleanTitle;
         job = await this.apiRequest(c, "POST", `v2/users/${c.user_id}/songs/lyrics`, payload);
@@ -626,12 +638,12 @@ class SonivaMusic {
             State: b64,
           };
         }
-        const payload = this.buildSongPayload(rest);
+        const payload = this.buildSongPld(rest);
         payload.prompt = cleanDesc;
         job = await this.apiRequest(c, "POST", `v2/users/${c.user_id}/songs/prompt`, payload);
       }
 
-      const result = shouldWait ? await this.waitForJobInternal(c, job.job_id, rest) : job;
+      const result = shouldWait ? await this.waitForJobInter(c, job.job_id, rest) : job;
 
       const b64 = this.b64e(c);
       return {
@@ -664,16 +676,18 @@ class SonivaMusic {
       if (rawType === "all") {
         result = {};
         await Promise.all(
-          ["popular", "recent", "trending", "clips"].map(async (kind) => {
-            const params = new URLSearchParams({
-              page: String(query.page),
-              limit: String(query.limit),
-            });
-            if (kind === "popular" || kind === "trending") {
-              params.set("range", range || "week");
-            }
-            result[kind] = await this.apiRequest(c, "GET", `v2/explore/${kind}?${params.toString()}`);
-          })
+          ["popular", "recent", "trending", "clips"].map(
+            async function (kind) {
+              const params = new URLSearchParams({
+                page: String(query.page),
+                limit: String(query.limit),
+              });
+              if (kind === "popular" || kind === "trending") {
+                params.set("range", range || "week");
+              }
+              result[kind] = await this.apiRequest(c, "GET", `v2/explore/${kind}?${params.toString()}`);
+            }.bind(this)
+          )
         );
       } else {
         const kind = SEARCH_TYPES[rawType];
@@ -826,7 +840,7 @@ class SonivaMusic {
           State: b64,
         };
       }
-      const result = await this.waitForJobInternal(c, targetId, {
+      const result = await this.waitForJobInter(c, targetId, {
         intervalMs: intervalMs || interval,
         timeoutMs: timeoutMs || timeout,
       });

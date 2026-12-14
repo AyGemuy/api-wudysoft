@@ -121,11 +121,15 @@ class Ismartta {
           return info;
         }
         attempt++;
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       } catch (e) {
         this.log(`Polling error: ${e.message}, retrying...`);
         attempt++;
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       }
     }
     throw new Error("Timeout waiting for task result");

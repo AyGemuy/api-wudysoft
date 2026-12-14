@@ -6,7 +6,7 @@ import { randomBytes } from "crypto";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
 import * as cx from "@/lib/encoder";
-import { delay } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 class SoundverseAPI {
   constructor() {
@@ -55,7 +55,7 @@ class SoundverseAPI {
         prompt: prompt,
         ...rest,
       };
-      const generateResponse = await this._internalGenerateMusic(projectId, generationParams);
+      const generateResponse = await this._internalGenMusic(projectId, generationParams);
       const messageId = generateResponse.messageId;
       if (!messageId) {
         throw new Error("Gagal mendapatkan messageId dari respons /generate.");
@@ -89,7 +89,9 @@ class SoundverseAPI {
         userId: userId,
       });
       const response = await this.api.get(`https://api.soundverse.ai/studio/getAllMessages/?projectId=${projectId}`);
-      const message = response.data.data.find((m) => m._id === messageId);
+      const message = response.data.data.find(function (m) {
+        return m._id === messageId;
+      });
       if (!message) {
         throw new Error(`Pesan dengan messageId: ${messageId} tidak ditemukan.`);
       }
@@ -122,18 +124,20 @@ class SoundverseAPI {
   }
   _setupInterceptors() {
     this.api.interceptors.request.use(
-      (config) => {
+      function (config) {
         console.log(`--> ${config.method.toUpperCase()} ${config.url}`);
         return config;
       },
-      (error) => Promise.reject(error)
+      function (error) {
+        return Promise.reject(error);
+      }
     );
     this.api.interceptors.response.use(
-      (response) => {
+      function (response) {
         console.log(`<-- ${response.status} ${response.config.url}`);
         return response;
       },
-      (error) => {
+      function (error) {
         if (error.response) {
           console.error(`<-- ${error.response.status} ${error.config.url}`, error.response.data || "");
         } else {
@@ -144,7 +148,7 @@ class SoundverseAPI {
     );
   }
   setupInterceptors = this._setupInterceptors;
-  _generateRandomPassword(length = 12) {
+  _genRndPwd(length = 12) {
     return randomBytes(Math.ceil(length / 2))
       .toString("hex")
       .slice(0, length);
@@ -215,7 +219,7 @@ class SoundverseAPI {
       throw new Error("Proses login gagal.");
     }
   }
-  async _checkVerificationLink() {
+  async _checkVerifLink() {
     console.log("Memantau email masuk untuk link verifikasi...");
     const maxAttempts = 20;
     let attempt = 0;
@@ -233,11 +237,11 @@ class SoundverseAPI {
           }
         }
       } catch (error) {}
-      if (attempt < maxAttempts) await delay(3e3);
+      if (attempt < maxAttempts) await sleep(3e3);
     }
     return null;
   }
-  async _visitVerificationLink(link) {
+  async _visitVerifLink(link) {
     try {
       await this.api.get(link);
       console.log("Verifikasi email berhasil diproses.");
@@ -249,7 +253,7 @@ class SoundverseAPI {
       throw new Error("Gagal mengunjungi link verifikasi.");
     }
   }
-  async _getApiSessionData() {
+  async _getApiSessData() {
     try {
       const response = await this.api.get("https://www.soundverse.ai/api/auth/session");
       const userId = response.data?.user?.id;
@@ -282,7 +286,7 @@ class SoundverseAPI {
       throw new Error("Gagal saat memanggil API pembuatan proyek.");
     }
   }
-  async _internalGenerateMusic(projectId, params) {
+  async _internalGenMusic(projectId, params) {
     try {
       const payload = {
         userId: this.userId,
@@ -311,7 +315,7 @@ class SoundverseAPI {
   }
   async _fullAuthFlow() {
     await this._createMail();
-    const randomPassword = this._generateRandomPassword(16);
+    const randomPassword = this._genRndPwd(16);
     console.log(`[LOG] Password Acak Disiapkan.`);
     await this._getCsrfToken();
     const signupStatus = await this._signup(randomPassword);
@@ -321,14 +325,14 @@ class SoundverseAPI {
     } else {
       console.log("Pendaftaran baru berhasil. Melakukan login untuk membuat sesi...");
       await this._login(randomPassword);
-      const verificationLink = await this._checkVerificationLink();
+      const verificationLink = await this._checkVerifLink();
       if (verificationLink) {
-        await this._visitVerificationLink(verificationLink);
+        await this._visitVerifLink(verificationLink);
       } else {
         console.log("Link verifikasi tidak ditemukan, melanjutkan karena sesi sudah aktif dari login.");
       }
     }
-    await this._getApiSessionData();
+    await this._getApiSessData();
   }
 }
 export default {

@@ -8,12 +8,22 @@ class AuraCompanion {
   }
   _snake(obj) {
     if (obj === null || typeof obj !== "object") return obj;
-    if (Array.isArray(obj)) return obj.map((v) => this._snake(v));
-    return Object.keys(obj).reduce((acc, key) => {
-      const snakeKey = key.replace(/[A-Z]/g, (l) => `_${l.toLowerCase()}`);
-      acc[snakeKey] = this._snake(obj[key]);
-      return acc;
-    }, {});
+    if (Array.isArray(obj))
+      return obj.map(
+        function (v) {
+          return this._snake(v);
+        }.bind(this)
+      );
+    return Object.keys(obj).reduce(
+      function (acc, key) {
+        const snakeKey = key.replace(/[A-Z]/g, function (l) {
+          return `_${l.toLowerCase()}`;
+        });
+        acc[snakeKey] = this._snake(obj[key]);
+        return acc;
+      }.bind(this),
+      {}
+    );
   }
   _genId() {
     return `guest_${crypto.randomBytes(8).toString("hex")}`;

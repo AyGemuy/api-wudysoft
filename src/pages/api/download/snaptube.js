@@ -132,10 +132,16 @@ class SnaptubeAPI {
     };
   }
   _id(label) {
-    return [...this.FORMATS.audio, ...this.FORMATS.video].find((f) => f.label === label)?.searchId || null;
+    return (
+      [...this.FORMATS.audio, ...this.FORMATS.video].find(function (f) {
+        return f.label === label;
+      })?.searchId || null
+    );
   }
   _labels() {
-    return [...this.FORMATS.audio, ...this.FORMATS.video].map((f) => f.label);
+    return [...this.FORMATS.audio, ...this.FORMATS.video].map(function (f) {
+      return f.label;
+    });
   }
   _url(urlString) {
     try {
@@ -241,9 +247,11 @@ class SnaptubeAPI {
           result: "ID required",
         };
       const ids = Array.isArray(id) ? id : [id];
-      const payload = ids.map((ytId) => ({
-        youtubeId: ytId,
-      }));
+      const payload = ids.map(function (ytId) {
+        return {
+          youtubeId: ytId,
+        };
+      });
       const baseConfig = this._buildHead(
         "POST",
         "/st-music-app-server/v1/lyrics/batch",
@@ -372,10 +380,18 @@ class SnaptubeAPI {
           id: youtubeId,
           title: videoData.songName || "",
           album: videoData.album?.albumName || "",
-          artist: videoData.artists?.map((a) => a.artistName).join(", ") || "",
+          artist:
+            videoData.artists
+              ?.map(function (a) {
+                return a.artistName;
+              })
+              .join(", ") || "",
           playUrl: videoData.playUrl || formattedUrl,
           format: format,
-          ext: [...this.FORMATS.audio, ...this.FORMATS.video].find((f) => f.label === format)?.ext || "",
+          ext:
+            [...this.FORMATS.audio, ...this.FORMATS.video].find(function (f) {
+              return f.label === format;
+            })?.ext || "",
           backgrounds: videoData.backgrounds || [],
           lyrics: lyricsData,
           subtitles: subtitleData,

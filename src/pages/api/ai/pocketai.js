@@ -54,7 +54,9 @@ class PocketAI {
         let buffer = img instanceof ArrayBuffer ? new Uint8Array(img) : img;
         const base64 = btoa(
           Array.from(buffer)
-            .map((b) => String.fromCharCode(b))
+            .map(function (b) {
+              return String.fromCharCode(b);
+            })
             .join("")
         );
         return `data:image/jpeg;base64,${base64}`;
@@ -72,7 +74,9 @@ class PocketAI {
         });
         const base64 = btoa(
           Array.from(new Uint8Array(res.data))
-            .map((b) => String.fromCharCode(b))
+            .map(function (b) {
+              return String.fromCharCode(b);
+            })
             .join("")
         );
         const mime = res.headers["content-type"] || "image/jpeg";
@@ -97,18 +101,22 @@ class PocketAI {
     }
   }
   _fmtArray(msgs) {
-    return msgs.map((m) => ({
-      role: m.role,
-      content: [
-        {
-          type: "text",
-          text: m.content || "",
-        },
-      ],
-    }));
+    return msgs.map(function (m) {
+      return {
+        role: m.role,
+        content: [
+          {
+            type: "text",
+            text: m.content || "",
+          },
+        ],
+      };
+    });
   }
   _fmtSimple(msgs) {
-    const last = [...msgs].reverse().find((m) => m.role === "user");
+    const last = [...msgs].reverse().find(function (m) {
+      return m.role === "user";
+    });
     return last ? (typeof last.content === "string" ? last.content : last.content) : "";
   }
   async _fmtVision(msgs) {
@@ -192,10 +200,14 @@ class PocketAI {
         });
       let fmtMsgs;
       if (model === "gpt") {
-        const last = [...history].reverse().find((m) => m.role === "user");
+        const last = [...history].reverse().find(function (m) {
+          return m.role === "user";
+        });
         fmtMsgs = last ? (typeof last.content === "string" ? last.content : last.content) : "";
       } else if (model === "imgGen" || model === "imgEdit") {
-        const last = [...history].reverse().find((m) => m.role === "user");
+        const last = [...history].reverse().find(function (m) {
+          return m.role === "user";
+        });
         fmtMsgs = last ? (typeof last.content === "string" ? last.content : last.content) : "";
       } else if (model.toLowerCase().includes("vision") || model === "grokVision") {
         fmtMsgs = await this._fmtVision(history);

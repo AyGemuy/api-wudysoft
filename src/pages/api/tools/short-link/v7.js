@@ -45,7 +45,9 @@ class TinubeShortener {
       });
       const responseText = response.data || "";
       const lines = responseText.split("\n");
-      const dataLine = lines.find((line) => line.startsWith("1:"));
+      const dataLine = lines.find(function (line) {
+        return line.startsWith("1:");
+      });
       const jsonData = dataLine ? JSON.parse(dataLine.substring(2)) : null;
       const urlCode = jsonData?.data?.urlCode;
       if (urlCode) {

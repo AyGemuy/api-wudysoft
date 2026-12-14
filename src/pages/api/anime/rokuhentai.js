@@ -4,7 +4,7 @@ async function rokuSearch(q) {
   try {
     const response = await fetch(`https://rokuhentai.com/_search?q=${encodeURIComponent(q)}`);
     const data = await response.json();
-    return data["manga-cards"].map((html) => {
+    return data["manga-cards"].map(function (html) {
       const $ = cheerio.load(html);
       const title = $(".mdc-typography--body1.site-manga-card__title--primary")
         .text()
@@ -18,17 +18,16 @@ async function rokuSearch(q) {
       const numImages = parseInt(numImagesMatch ?? 0, 10);
       const timestampText = captionElement
         .contents()
-        .filter((i, el) => el.nodeType === 3)
+        .filter(function (i, el) {
+          return el.nodeType === 3;
+        })
         .text()
         .trim()
         .replace(/\s+/g, " ");
       const mangaLink = $("a").attr("href") || "";
-      const allImageUrls = new Array(numImages)
-        .fill()
-        .map(
-          (_, i) =>
-            `${mangaLink.replace("https://rokuhentai.com/", "https://rokuhentai.com/_images/pages/")}${i === 0 ? "0" : i}.jpg`
-        );
+      const allImageUrls = new Array(numImages).fill().map(function (_, i) {
+        return `${mangaLink.replace("https://rokuhentai.com/", "https://rokuhentai.com/_images/pages/")}${i === 0 ? "0" : i}.jpg`;
+      });
       return {
         title: title,
         numImages: numImages,
@@ -42,8 +41,8 @@ async function rokuSearch(q) {
     return null;
   }
 }
-async function createPDFBuffer(imageUrls) {
-  return new Promise(async (resolve, reject) => {
+async function createPdfBuf(imageUrls) {
+  return new Promise(async function (resolve, reject) {
     try {
       const pdfDoc = new PDFDocument();
       const buffers = [];
@@ -57,8 +56,12 @@ async function createPDFBuffer(imageUrls) {
         } catch {}
       }
       pdfDoc.end();
-      pdfDoc.on("data", (buffer) => buffers.push(buffer));
-      pdfDoc.on("end", () => resolve(Buffer.concat(buffers)));
+      pdfDoc.on("data", function (buffer) {
+        return buffers.push(buffer);
+      });
+      pdfDoc.on("end", function () {
+        return resolve(Buffer.concat(buffers));
+      });
     } catch (error) {
       reject(error);
     }
@@ -91,7 +94,7 @@ export default {
       });
     const selectedResult = results[idx];
     if (pdf) {
-      const pdfBuffer = await createPDFBuffer(selectedResult.allImageUrls);
+      const pdfBuffer = await createPdfBuf(selectedResult.allImageUrls);
       res.setHeader("Content-Type", "application/pdf");
       res.setHeader("Content-Disposition", `attachment; filename=Rokuhentai.pdf`);
       return res.status(200).send(pdfBuffer);

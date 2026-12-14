@@ -260,7 +260,9 @@ class GeniGPTClient {
           console.log(`[GeniGPT] Polling ke-${attempt + 1}/${maxAttempts} - Gambar masih diproses oleh server...`);
         }
         attempt++;
-        await new Promise((resolve) => setTimeout(resolve, delay));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, delay);
+        });
       }
       console.warn("[GeniGPT] Batas waktu polling habis. Mengembalikan alamat url mentah.");
       return targetUrl;

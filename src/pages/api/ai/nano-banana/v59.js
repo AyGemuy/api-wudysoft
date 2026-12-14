@@ -95,7 +95,9 @@ class NanoBanana {
       } catch (e) {
         console.error(`[BananoAI] Poll Error: ${e.message}`);
       }
-      await new Promise((r) => setTimeout(r, interval));
+      await new Promise(function (r) {
+        return setTimeout(r, interval);
+      });
     }
     throw new Error("Polling timeout");
   }

@@ -47,7 +47,7 @@ class JadwalSholat {
       const $ = cheerio.load(response.data);
       const cityLinks = $('a[href*="jadwalsholat.arina.id/"]');
       this.cities = Array.from(cityLinks)
-        .map((link) => {
+        .map(function (link) {
           const href = $(link).attr("href") || "";
           const name = $(link).text()?.trim() || "";
           const slug = href.split("/").pop() || "";
@@ -57,7 +57,9 @@ class JadwalSholat {
             href: href,
           };
         })
-        .filter((city) => city.name && city.slug);
+        .filter(function (city) {
+          return city.name && city.slug;
+        });
       console.log(`Proses: Ditemukan ${this.cities?.length || 0} kota.`);
       return this.cities;
     } catch (error) {
@@ -113,7 +115,7 @@ class JadwalSholat {
         }),
       });
       const $ = cheerio.load(response.data);
-      const snapshotData = this.extractSnapshotData($);
+      const snapshotData = this.extractSnapsData($);
       if (!snapshotData) {
         throw new Error("Gagal mengekstrak data jadwal (snapshot tidak ditemukan).");
       }
@@ -125,7 +127,7 @@ class JadwalSholat {
         date: prayerData?.today || "N/A",
         hijriDate: prayerData?.hijriDate || "N/A",
         timezone: prayerData?.zonawaktu || "WIB",
-        todayTimes: this.formatTodayTimes(prayerData?.todayTimes),
+        todayTimes: this.fmtTodayTimes(prayerData?.todayTimes),
         nextPrayer: prayerData?.waktuSholat || "N/A",
         nextPrayerTime: prayerData?.lanjut || "N/A",
         monthlyTimes: this.getMonthlyTimes(prayerData),
@@ -135,7 +137,7 @@ class JadwalSholat {
       throw error;
     }
   }
-  extractSnapshotData($) {
+  extractSnapsData($) {
     try {
       const snapshotAttr = $("div[wire\\:snapshot]").attr("wire:snapshot");
       if (!snapshotAttr) {
@@ -153,7 +155,7 @@ class JadwalSholat {
   parsePrayerData(snapshot) {
     return snapshot || {};
   }
-  formatTodayTimes(todayTimesArray) {
+  fmtTodayTimes(todayTimesArray) {
     if (!todayTimesArray || !Array.isArray(todayTimesArray)) {
       return {};
     }
@@ -201,15 +203,20 @@ class JadwalSholat {
     if (!this.cities) return null;
     normalizedQuery = normalizedQuery || this.toSnakeCase(query);
     return this.cities.find(
-      (city) => this.toSnakeCase(city.slug) === normalizedQuery || this.toSnakeCase(city.name) === normalizedQuery
+      function (city) {
+        return this.toSnakeCase(city.slug) === normalizedQuery || this.toSnakeCase(city.name) === normalizedQuery;
+      }.bind(this)
     );
   }
   findSimilarCities(query, normalizedQuery) {
     if (!this.cities) return [];
     normalizedQuery = normalizedQuery || this.toSnakeCase(query);
     return this.cities.filter(
-      (city) =>
-        this.toSnakeCase(city.name).includes(normalizedQuery) || this.toSnakeCase(city.slug).includes(normalizedQuery)
+      function (city) {
+        return (
+          this.toSnakeCase(city.name).includes(normalizedQuery) || this.toSnakeCase(city.slug).includes(normalizedQuery)
+        );
+      }.bind(this)
     );
   }
   getHeaders(additional = {}) {

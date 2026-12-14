@@ -204,7 +204,9 @@ class MusicGenerator {
         const result = await this.checkSingleStatus(id, auth);
         results.push(result);
       }
-      const completed = results.filter((r) => r.audio_url && r.audio_url.trim() !== "");
+      const completed = results.filter(function (r) {
+        return r.audio_url && r.audio_url.trim() !== "";
+      });
       console.log(`[STATUS] Done: ${completed.length}/${results.length} completed.`);
       return {
         results: results,

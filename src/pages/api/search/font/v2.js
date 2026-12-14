@@ -35,7 +35,9 @@ class DafontHandler {
       const response = await fetch(link);
       const html = await response.text();
       const $ = cheerio.load(html);
-      const getValue = (selector) => $(selector).text().trim();
+      function getValue(selector) {
+        return $(selector).text().trim();
+      }
       return {
         title: getValue(".lv1left.dfbg strong"),
         author: getValue(".lv1left.dfbg a"),
@@ -43,7 +45,9 @@ class DafontHandler {
         totalDownloads: getValue(".lv2right .light").replace(/\D/g, ""),
         filename: $(".filename")
           .toArray()
-          .map((el) => $(el).text().trim()),
+          .map(function (el) {
+            return $(el).text().trim();
+          }),
         image:
           "https://www.dafont.com" +
           $(".preview")

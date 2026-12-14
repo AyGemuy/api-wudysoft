@@ -37,29 +37,35 @@ class MagicHourAPI {
     }
   }
   setup_interceptors() {
-    this.axios.interceptors.request.use((config) => {
-      if (Object.keys(this.cookies).length) {
-        config.headers.Cookie = Object.entries(this.cookies)
-          .map(([k, v]) => `${k}=${v}`)
-          .join("; ");
-      }
-      config.headers.newrelic = this.gen_new_relic();
-      config.headers.traceparent = this.gen_trace_parent();
-      config.headers.tracestate = this.gen_trace_state();
-      return config;
-    });
+    this.axios.interceptors.request.use(
+      function (config) {
+        if (Object.keys(this.cookies).length) {
+          config.headers.Cookie = Object.entries(this.cookies)
+            .map(function ([k, v]) {
+              return `${k}=${v}`;
+            })
+            .join("; ");
+        }
+        config.headers.newrelic = this.gen_new_relic();
+        config.headers.traceparent = this.gen_trace_parent();
+        config.headers.tracestate = this.gen_trace_state();
+        return config;
+      }.bind(this)
+    );
     this.axios.interceptors.response.use(
-      (res) => {
+      function (res) {
         const cookies = res.headers["set-cookie"];
         if (cookies)
-          cookies.forEach((c) => {
-            const [cookie] = c.split(";");
-            const [name, val] = cookie.split("=");
-            this.cookies[name] = val;
-          });
+          cookies.forEach(
+            function (c) {
+              const [cookie] = c.split(";");
+              const [name, val] = cookie.split("=");
+              this.cookies[name] = val;
+            }.bind(this)
+          );
         return res;
-      },
-      (err) => {
+      }.bind(this),
+      function (err) {
         console.error("Request failed:", err.message);
         throw err;
       }
@@ -91,11 +97,13 @@ class MagicHourAPI {
       {
         length: length,
       },
-      () => Math.floor(Math.random() * 16).toString(16)
+      function () {
+        return Math.floor(Math.random() * 16).toString(16);
+      }
     ).join("");
   }
   gen_uuid() {
-    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
       const r = (Math.random() * 16) | 0;
       return (c === "x" ? r : (r & 3) | 8).toString(16);
     });

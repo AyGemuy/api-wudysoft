@@ -12,7 +12,9 @@ class TengrAI {
       axios.create({
         jar: this.jar,
         timeout: 12e4,
-        validateStatus: () => true,
+        validateStatus() {
+          return true;
+        },
       })
     );
     this.apiKey =
@@ -77,7 +79,9 @@ class TengrAI {
             return m[1];
           }
         }
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       }
       throw new Error("OTP timeout");
     } catch (e) {
@@ -104,13 +108,17 @@ class TengrAI {
         this.userId = r1.data.id;
         this.log("👤 Tengr.ai User ID:", this.userId);
       }
-      await new Promise((r) => setTimeout(r, 500));
+      await new Promise(function (r) {
+        return setTimeout(r, 500);
+      });
       const r2 = await this.ax.get("https://tengr.ai/api/user/credits", {
         headers: headers,
       });
       this.log(`💰 Credits API (${r2.status}):`, r2.data);
       if (r2.status >= 400) throw new Error(`Credits API failed: ${r2.status}`);
-      await new Promise((r) => setTimeout(r, 500));
+      await new Promise(function (r) {
+        return setTimeout(r, 500);
+      });
       const r3 = await this.ax.get("https://tengr.ai/api/user/stats", {
         headers: headers,
       });
@@ -215,7 +223,9 @@ class TengrAI {
       console.log("✅ Signup complete");
       this.log("🔑 Token:", this.token.substring(0, 30) + "...");
       this.log("👤 User ID:", this.userId);
-      await new Promise((r) => setTimeout(r, 1e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 1e3);
+      });
       await this.initUser();
       return {
         token: this.token,
@@ -305,7 +315,9 @@ class TengrAI {
       if (s2 >= 400) throw new Error(`Upload failed: ${s2}`);
       const url = up?.assembly_ssl_url;
       for (let i = 0; i < 60; i++) {
-        await new Promise((r) => setTimeout(r, 1e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 1e3);
+        });
         const { data: st } = await this.ax.get(url, {
           headers: {
             origin: "https://tengr.ai",
@@ -330,7 +342,9 @@ class TengrAI {
     const adj = ["late", "common", "rich", "brown", "some", "soft", "true", "curvy", "breezy", "afraid"];
     const noun = ["bars", "pianos", "results", "houses", "ears", "build", "hope", "warn", "walk", "fix"];
     const verb = ["politely", "freely", "slowly", "brightly", "knowingly"];
-    const r = () => Math.floor(Math.random() * 10);
+    function r() {
+      return Math.floor(Math.random() * 10);
+    }
     return `${adj[r()]}-${adj[r()]}-${noun[r()]}-${verb[Math.floor(Math.random() * 5)]}-${verb[Math.floor(Math.random() * 5)]}`;
   }
   async createTask(p) {
@@ -409,78 +423,89 @@ class TengrAI {
     }
   }
   async pollWs(uid) {
-    return new Promise((res, rej) => {
-      try {
-        const userId = uid || this.userId;
-        if (!userId) {
-          rej(new Error("No userId available for WebSocket"));
-          return;
-        }
-        console.log("🔌 Connecting to WebSocket...");
-        this.log("📡 Using userId for channel:", userId);
-        const ws = new WebSocket(`wss://ws-eu.pusher.com/app/${this.wsKey}?protocol=7&client=js&version=8.4.0-rc2`, {
-          headers: {
-            Origin: "https://tengr.ai",
-            "User-Agent":
-              "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
-          },
-        });
-        let to = setTimeout(() => {
-          ws.close();
-          rej(new Error("WS timeout"));
-        }, 12e4);
-        ws.on("open", () => {
-          console.log("✅ WebSocket connected");
-        });
-        ws.on("message", (d) => {
-          const msg = JSON.parse(d.toString());
-          console.log("📨 WS event:", msg.event);
-          if (msg.event === "pusher:connection_established") {
-            const channel = `tengrai-artworks-v2-channel-user-${userId}`;
-            console.log("📡 Subscribing to:", channel);
-            ws.send(
-              JSON.stringify({
-                event: "pusher:subscribe",
-                data: {
-                  auth: "",
-                  channel: channel,
-                },
-              })
-            );
+    return new Promise(
+      function (res, rej) {
+        try {
+          const userId = uid || this.userId;
+          if (!userId) {
+            rej(new Error("No userId available for WebSocket"));
+            return;
           }
-          if (msg.event === "pusher_internal:subscription_succeeded") {
-            console.log("✅ Subscribed, waiting for generation...");
-          }
-          if (msg.event === "artwork-generated") {
-            const dt = JSON.parse(msg.data);
-            const tasks = dt?.tasks || [];
-            const allDone = tasks.every((t) => t.status === "done");
-            const pendingTasks = tasks.filter((t) => t.status !== "done").length;
-            if (allDone) {
-              clearTimeout(to);
-              const imgs = tasks.flatMap((t) => t.images || []);
-              console.log(`✅ Generated ${imgs.length} images`);
-              this.log("🖼️ Images:", imgs);
-              ws.close();
-              res({
-                images: imgs,
-                tasks: tasks,
-                webId: dt.webId,
-              });
-            } else {
-              console.log(`⏳ Waiting... ${pendingTasks} task(s) still pending`);
-            }
-          }
-        });
-        ws.on("error", (e) => {
-          clearTimeout(to);
-          console.error("❌ WS error:", e.message);
+          console.log("🔌 Connecting to WebSocket...");
+          this.log("📡 Using userId for channel:", userId);
+          const ws = new WebSocket(`wss://ws-eu.pusher.com/app/${this.wsKey}?protocol=7&client=js&version=8.4.0-rc2`, {
+            headers: {
+              Origin: "https://tengr.ai",
+              "User-Agent":
+                "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
+            },
+          });
+          let to = setTimeout(function () {
+            ws.close();
+            rej(new Error("WS timeout"));
+          }, 12e4);
+          ws.on("open", function () {
+            console.log("✅ WebSocket connected");
+          });
+          ws.on(
+            "message",
+            function (d) {
+              const msg = JSON.parse(d.toString());
+              console.log("📨 WS event:", msg.event);
+              if (msg.event === "pusher:connection_established") {
+                const channel = `tengrai-artworks-v2-channel-user-${userId}`;
+                console.log("📡 Subscribing to:", channel);
+                ws.send(
+                  JSON.stringify({
+                    event: "pusher:subscribe",
+                    data: {
+                      auth: "",
+                      channel: channel,
+                    },
+                  })
+                );
+              }
+              if (msg.event === "pusher_internal:subscription_succeeded") {
+                console.log("✅ Subscribed, waiting for generation...");
+              }
+              if (msg.event === "artwork-generated") {
+                const dt = JSON.parse(msg.data);
+                const tasks = dt?.tasks || [];
+                const allDone = tasks.every(function (t) {
+                  return t.status === "done";
+                });
+                const pendingTasks = tasks.filter(function (t) {
+                  return t.status !== "done";
+                }).length;
+                if (allDone) {
+                  clearTimeout(to);
+                  const imgs = tasks.flatMap(function (t) {
+                    return t.images || [];
+                  });
+                  console.log(`✅ Generated ${imgs.length} images`);
+                  this.log("🖼️ Images:", imgs);
+                  ws.close();
+                  res({
+                    images: imgs,
+                    tasks: tasks,
+                    webId: dt.webId,
+                  });
+                } else {
+                  console.log(`⏳ Waiting... ${pendingTasks} task(s) still pending`);
+                }
+              }
+            }.bind(this)
+          );
+          ws.on("error", function (e) {
+            clearTimeout(to);
+            console.error("❌ WS error:", e.message);
+            rej(e);
+          });
+        } catch (e) {
           rej(e);
-        });
-      } catch (e) {
-        rej(e);
-      }
-    });
+        }
+      }.bind(this)
+    );
   }
   async generate({ token, prompt, imageUrl, ...rest }) {
     try {

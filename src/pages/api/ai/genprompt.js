@@ -36,7 +36,7 @@ class JFtechzoneClient {
       });
       console.log("Search request successful, processing results...");
       const parsed_data =
-        response?.data?.map((item) => {
+        response?.data?.map(function (item) {
           const { id, title, thumb, prompt, category, tags, isonhome, in_app } = item;
           return {
             id: id,

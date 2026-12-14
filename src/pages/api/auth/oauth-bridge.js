@@ -16,7 +16,7 @@ function parseCookies(header = "") {
   const out = {};
   String(header || "")
     .split(/;\s*/)
-    .forEach((p) => {
+    .forEach(function (p) {
       const i = p.indexOf("=");
       if (i > 0) {
         const k = p.slice(0, i).trim();
@@ -40,7 +40,7 @@ function isValidHttpOrigin(v) {
   }
 }
 
-function appendSetCookie(res, value) {
+function appendSetCk(res, value) {
   const prev = res.getHeader("Set-Cookie");
   if (!prev) res.setHeader("Set-Cookie", [value]);
   else if (Array.isArray(prev)) res.setHeader("Set-Cookie", [...prev, value]);
@@ -102,9 +102,11 @@ function renderAutoOAuthPage(res, { provider, callbackUrl }) {
 </html>`);
 }
 
-async function isCanonicalBridgeOnline(canonicalOrigin) {
+async function isCanonBridgeOnline(canonicalOrigin) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 2500);
+  const timer = setTimeout(function () {
+    return controller.abort();
+  }, 2500);
   try {
     const resp = await fetch(`${canonicalOrigin}/api/auth/oauth-bridge?action=ping`, {
       method: "GET",
@@ -112,7 +114,9 @@ async function isCanonicalBridgeOnline(canonicalOrigin) {
       headers: { Accept: "application/json" },
     });
     if (!resp.ok) return false;
-    const data = await resp.json().catch(() => null);
+    const data = await resp.json().catch(function () {
+      return null;
+    });
     return Boolean(data && data.ok && data.bridge);
   } catch {
     return false;
@@ -179,7 +183,7 @@ export default {
         });
       }
 
-      const online = await isCanonicalBridgeOnline(canonicalOrigin);
+      const online = await isCanonBridgeOnline(canonicalOrigin);
       if (!online) {
         return renderAutoOAuthPage(res, {
           provider,
@@ -235,7 +239,7 @@ export default {
         "Max-Age=300",
         ...(isHttps ? ["Secure"] : []),
       ].join("; ");
-      appendSetCookie(res, flags);
+      appendSetCk(res, flags);
 
       return renderAutoOAuthPage(res, {
         provider,
@@ -246,7 +250,7 @@ export default {
     if (action === "complete") {
       const cookies = parseCookies(req.headers?.cookie);
       const rawCookie = cookies[BRIDGE_COOKIE];
-      appendSetCookie(res, `${BRIDGE_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${isHttps ? "; Secure" : ""}`);
+      appendSetCk(res, `${BRIDGE_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${isHttps ? "; Secure" : ""}`);
 
       if (!rawCookie) return res.redirect(302, "/");
 
@@ -336,7 +340,7 @@ export default {
         `Max-Age=${SESSION_MAX_AGE}`,
         ...(isHttps ? ["Secure"] : []),
       ].join("; ");
-      appendSetCookie(res, sessionCookie);
+      appendSetCk(res, sessionCookie);
 
       return res.redirect(302, `${actualOrigin}${nextPath}`);
     }

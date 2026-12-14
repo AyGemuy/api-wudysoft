@@ -41,7 +41,7 @@ class WSChat {
   _genId() {
     return (
       crypto.randomUUID() ||
-      "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+      "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
         const r = (Math.random() * 16) | 0;
         return (c === "x" ? r : (r & 3) | 8).toString(16);
       })
@@ -62,7 +62,7 @@ class WSChat {
       throw err;
     }
   }
-  async _verifyAndGetSession() {
+  async _verifyAndGetSess() {
     try {
       const response = await this.axios.post(this.rpcUrl, JSON.stringify(["create_chat_session", null]), {
         headers: {
@@ -87,42 +87,44 @@ class WSChat {
       throw err;
     }
   }
-  async _getAuthCookies() {
+  async _getAuthCks() {
     try {
       await this._getCSRFToken();
-      await this._verifyAndGetSession();
+      await this._verifyAndGetSess();
       this._log("Authentication completed");
     } catch (err) {
       this._logError("Failed to get auth cookies:", err);
       throw new Error(`Authentication failed: ${err.message}`);
     }
   }
-  _getCookieHeader() {
+  _getCkHdr() {
     return this.cookieJar.getCookieStringSync(this.homeUrl);
   }
   async _connect() {
     if (this.ws?.readyState === WebSocket.OPEN) return;
     try {
-      await this._getAuthCookies();
+      await this._getAuthCks();
       const wsUrl = `${this.baseUrl}?currentSessionID=${this.currentSessionID}`;
       const headers = {
-        Cookie: this._getCookieHeader(),
+        Cookie: this._getCkHdr(),
         "User-Agent": this.userAgent,
       };
-      this._log("Connecting to WebSocket with cookies:", this._getCookieHeader());
+      this._log("Connecting to WebSocket with cookies:", this._getCkHdr());
       this.ws = new WebSocket(wsUrl, {
         headers: headers,
       });
-      await new Promise((resolve, reject) => {
-        this.ws.onopen = () => {
-          this._log("WS connected");
-          resolve();
-        };
-        this.ws.onerror = (err) => {
-          this._logError("Connection error:", err);
-          reject(err);
-        };
-      });
+      await new Promise(
+        function (resolve, reject) {
+          this.ws.onopen = function () {
+            this._log("WS connected");
+            resolve();
+          }.bind(this);
+          this.ws.onerror = function (err) {
+            this._logError("Connection error:", err);
+            reject(err);
+          }.bind(this);
+        }.bind(this)
+      );
     } catch (err) {
       this._logError("Connection failed:", err);
       throw err;
@@ -221,31 +223,41 @@ class WSChat {
     };
   }
   async _waitResponse() {
-    return new Promise((resolve, reject) => {
-      let done = false;
-      const finish = (fn, val) => {
-        if (done) return;
-        done = true;
-        this.close();
-        fn(val);
-      };
-      this.ws.on("message", (data) => {
-        if (done) return;
-        try {
-          const res = JSON.parse(data.toString());
-          this._log("Received:", res);
-          if (res.t.includes("ca")) {
-            return finish(resolve, res);
-          }
-        } catch (err) {
+    return new Promise(
+      function (resolve, reject) {
+        let done = false;
+        const finish = function (fn, val) {
+          if (done) return;
+          done = true;
+          this.close();
+          fn(val);
+        }.bind(this);
+        this.ws.on(
+          "message",
+          function (data) {
+            if (done) return;
+            try {
+              const res = JSON.parse(data.toString());
+              this._log("Received:", res);
+              if (res.t.includes("ca")) {
+                return finish(resolve, res);
+              }
+            } catch (err) {
+              return finish(reject, err);
+            }
+          }.bind(this)
+        );
+        this.ws.on("error", function (err) {
           return finish(reject, err);
-        }
-      });
-      this.ws.on("error", (err) => finish(reject, err));
-      this.ws.on("close", () => {
-        if (!done) this._log("WebSocket closed before result");
-      });
-    });
+        });
+        this.ws.on(
+          "close",
+          function () {
+            if (!done) this._log("WebSocket closed before result");
+          }.bind(this)
+        );
+      }.bind(this)
+    );
   }
   close() {
     if (this.ws) {

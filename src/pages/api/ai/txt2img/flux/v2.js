@@ -8,7 +8,7 @@ const endpoints = [
   "realtime_generation_2",
   "realtime_generation_3",
 ];
-const buildPayload = (endpoint, prompt, width, height) => {
+function buildPayload(endpoint, prompt, width, height) {
   const basePayloads = {
     generate_image: [prompt, 3, width, height],
     RealtimeFlux: [prompt, 3, width, height, true, 1],
@@ -19,8 +19,8 @@ const buildPayload = (endpoint, prompt, width, height) => {
     realtime_generation_3: [true, prompt, 3, width, height, true, 1],
   };
   return basePayloads[endpoint];
-};
-const fetchResult = async (endpoint, prompt, width, height) => {
+}
+async function fetchResult(endpoint, prompt, width, height) {
   try {
     const url = `https://kingnish-realtime-flux.hf.space/call/${endpoint}`;
     const payload = buildPayload(endpoint, prompt, width, height);
@@ -48,7 +48,10 @@ const fetchResult = async (endpoint, prompt, width, height) => {
       const { data: pollResponse } = await axios.get(`${url}/${eventId}`);
       status = pollResponse.status || "pending";
       result = pollResponse.data || null;
-      if (status === "pending") await new Promise((r) => setTimeout(r, 2e3));
+      if (status === "pending")
+        await new Promise(function (r) {
+          return setTimeout(r, 2e3);
+        });
     }
     return status === "completed"
       ? {
@@ -68,7 +71,7 @@ const fetchResult = async (endpoint, prompt, width, height) => {
       message: error.message || "An unexpected error occurred",
     };
   }
-};
+}
 export default {
   name: "txt2img-flux-v2",
   aliases: [],

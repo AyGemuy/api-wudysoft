@@ -1,12 +1,12 @@
 import * as cheerio from "cheerio";
-const stylizeText = async (query) => {
+async function stylizeText(query) {
   try {
     const response = await fetch(`http://qaz.wtf/u/convert.cgi?text=${encodeURIComponent(query)}`);
     const html = await response.text();
     const $ = cheerio.load(html);
     return $("table tr")
       .toArray()
-      .map((row) => {
+      .map(function (row) {
         const cells = $(row).find("td");
         return cells.length > 1
           ? {
@@ -20,7 +20,7 @@ const stylizeText = async (query) => {
     console.error("Error fetching data:", error);
     throw new Error("Failed to fetch and process data");
   }
-};
+}
 export default {
   name: "styletext",
   aliases: [],

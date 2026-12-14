@@ -1,6 +1,6 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
-import { delay } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 class LK21 {
   constructor() {
@@ -52,35 +52,42 @@ class LK21 {
       });
       const $ = cheerio.load(response.data);
       const results = [];
-      $(".search-item").each((_, el) => {
-        const $el = $(el);
-        const $content = $el.find(".search-content");
-        const $poster = $el.find(".search-poster");
-        const $link = $content.find("h3 a");
-        if (!$link.length) return;
-        const mv = $link.attr("href") || "";
-        const title = this.cleanTitle($link.text().trim());
-        if (!mv || mv.includes("/director/") || title.toLowerCase().includes("series") || mv.includes("/series/"))
-          return;
-        let thumbnail = this.fixUrl($poster.find("img").attr("src") || "");
-        const link = mv.startsWith("http") ? mv : this.api.base + mv;
-        const metadata = {};
-        $content.find("p").each((_, p) => {
-          const text = $(p).text().trim();
-          if (text.includes("Genres")) metadata.genres = text.replace("Genres:", "").trim();
-          if (text.includes("Negara")) metadata.country = text.replace("Negara:", "").trim();
-          if (text.includes("Rating")) metadata.rating = text.replace("Rating:", "").trim();
-          if (text.includes("Kualitas")) metadata.quality = text.replace("Kualitas:", "").trim();
-          if (text.includes("Tahun")) metadata.year = text.replace("Tahun:", "").trim();
-        });
-        if (Object.values(metadata).some((val) => val.toLowerCase().includes("series"))) return;
-        results.push({
-          title: title,
-          url: link,
-          thumbnail: thumbnail,
-          ...metadata,
-        });
-      });
+      $(".search-item").each(
+        function (_, el) {
+          const $el = $(el);
+          const $content = $el.find(".search-content");
+          const $poster = $el.find(".search-poster");
+          const $link = $content.find("h3 a");
+          if (!$link.length) return;
+          const mv = $link.attr("href") || "";
+          const title = this.cleanTitle($link.text().trim());
+          if (!mv || mv.includes("/director/") || title.toLowerCase().includes("series") || mv.includes("/series/"))
+            return;
+          let thumbnail = this.fixUrl($poster.find("img").attr("src") || "");
+          const link = mv.startsWith("http") ? mv : this.api.base + mv;
+          const metadata = {};
+          $content.find("p").each(function (_, p) {
+            const text = $(p).text().trim();
+            if (text.includes("Genres")) metadata.genres = text.replace("Genres:", "").trim();
+            if (text.includes("Negara")) metadata.country = text.replace("Negara:", "").trim();
+            if (text.includes("Rating")) metadata.rating = text.replace("Rating:", "").trim();
+            if (text.includes("Kualitas")) metadata.quality = text.replace("Kualitas:", "").trim();
+            if (text.includes("Tahun")) metadata.year = text.replace("Tahun:", "").trim();
+          });
+          if (
+            Object.values(metadata).some(function (val) {
+              return val.toLowerCase().includes("series");
+            })
+          )
+            return;
+          results.push({
+            title: title,
+            url: link,
+            thumbnail: thumbnail,
+            ...metadata,
+          });
+        }.bind(this)
+      );
       return results.length
         ? {
             status: true,
@@ -137,11 +144,11 @@ class LK21 {
         releaseDate: "",
         synopsis: "",
       };
-      $(".toggle-more .content div").each((_, el) => {
+      $(".toggle-more .content div").each(function (_, el) {
         const label = $(el).find("h2").text().trim().toLowerCase();
         $(el)
           .find("h3 a")
-          .each((_, a) => {
+          .each(function (_, a) {
             const text = $(a).text().trim();
             if (label === "bintang film") movieInfo.cast.push(text);
             if (label === "sutradara") movieInfo.director.push(text);
@@ -155,7 +162,7 @@ class LK21 {
         .text()
         .replace(/Synopsis|Budget:.*$/, "")
         .trim();
-      await delay(1e3);
+      await sleep(1e3);
       const links = await this.getDlink(slug);
       if (links.status) {
         movieInfo.streaming = links.result.streaming;
@@ -195,14 +202,14 @@ class LK21 {
       });
       const $ = cheerio.load(response.data);
       let validateToken = null;
-      $("script").each((_, script) => {
+      $("script").each(function (_, script) {
         const match = $(script)
           .html()
           .match(/setCookie\('validate',\s*'([^']+)'/);
         if (match) validateToken = match[1];
       });
       if (!validateToken) throw new Error("Token validasi tidak ditemukan.");
-      await delay(1e3);
+      await sleep(1e3);
       const verifyResponse = await axios.post(
         this.api.download + this.api.endpoints.download.verify.replace("{slug}", slug),
         new URLSearchParams({
@@ -220,7 +227,7 @@ class LK21 {
       const $verify = cheerio.load(verifyResponse.data);
       const dlink = [],
         streaming = [];
-      $verify('a[href*="//"]').each((_, el) => {
+      $verify('a[href*="//"]').each(function (_, el) {
         const url = $verify(el).attr("href");
         if (!url) return;
         const provider = new URL(url).hostname.split(".")[0].toUpperCase();

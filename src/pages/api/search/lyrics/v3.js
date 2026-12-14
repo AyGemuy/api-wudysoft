@@ -13,12 +13,14 @@ class Lirik {
       );
       const $ = cheerio.load(data);
       return $(".blog-posts .hentry")
-        .map((_, el) => ({
-          title: $(el).find(".post-title a").text().trim(),
-          url: $(el).find(".post-title a").attr("href"),
-          snippet: $(el).find(".post-snippet").text().trim(),
-          thumbnail: $(el).find(".post-thumbnail img, .post-thumbnail amp-img").attr("src") || "No image",
-        }))
+        .map(function (_, el) {
+          return {
+            title: $(el).find(".post-title a").text().trim(),
+            url: $(el).find(".post-title a").attr("href"),
+            snippet: $(el).find(".post-snippet").text().trim(),
+            thumbnail: $(el).find(".post-thumbnail img, .post-thumbnail amp-img").attr("src") || "No image",
+          };
+        })
         .get();
     } catch (error) {
       console.error("Error fetching song list:", error);
@@ -33,7 +35,9 @@ class Lirik {
       const meaning = $("#arti-makna-lagu").next().text().trim();
       const lyricsSection = $("#lirik-lagu-dan-terjemahan")
         .nextAll("p")
-        .map((_, el) => $(el).text().trim())
+        .map(function (_, el) {
+          return $(el).text().trim();
+        })
         .get();
       const lyrics = lyricsSection.join("\n");
       return {

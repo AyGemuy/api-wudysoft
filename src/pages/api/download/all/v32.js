@@ -55,14 +55,14 @@ class FBSParser {
       const title = $(".text-sm.wrap-break-word").first().text()?.trim() || "No Title Found";
       const thumbnail = $(".aio-thumbnail").attr("src") || null;
       const metaInfo = $(".text-gray-600")
-        .map((i, em) => {
+        .map(function (i, em) {
           return $(em).text()?.trim();
         })
         .get();
       const ownerInfo = $(".text-gray-600").eq(0).text()?.replace("Owner:", "")?.trim() || "Unknown";
       console.log("[LOG] Extracting media links...");
       const media = $(".download-btn")
-        .map((i, el) => {
+        .map(function (i, el) {
           const node = $(el);
           const href = node.attr("href");
           const label = node.text()?.trim();
@@ -79,7 +79,9 @@ class FBSParser {
             : null;
         })
         .get()
-        .filter((x) => x !== null);
+        .filter(function (x) {
+          return x !== null;
+        });
       const result = {
         success: true,
         source: url,

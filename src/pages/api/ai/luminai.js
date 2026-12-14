@@ -231,7 +231,7 @@ export default {
     const luminAI = new LuminAI();
 
     try {
-      const result = await (async () => {
+      const result = await (async function () {
         switch (action) {
           case "imgGen":
             return luminAI.imgGen(content);

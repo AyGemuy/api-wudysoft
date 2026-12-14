@@ -40,22 +40,34 @@ class Videodropper {
     return `https://mp3.videodropper.app/api?url=${encodeURIComponent(u)}`;
   }
   fmt(d) {
-    const video = (d?.video || []).map((v) => ({
-      ...v,
-      dlVideo: this.dlUrl(v.video),
-      dlThumb: this.dlUrl(v.thumbnail),
-    }));
-    const media = (d?.media || []).map((m) => ({
-      ...m,
-      title: m?.title || "Instagram Audio",
-      reels: m?.reels || "MP3",
-      dlAudio: this.mp3Url(m.url),
-      dlPoster: this.dlUrl(m?.poster || ""),
-    }));
-    const image = (d?.image || []).map((i) => ({
-      src: this.dlUrl(i),
-      dl: `${this.dlUrl(i)}&dl=1`,
-    }));
+    const video = (d?.video || []).map(
+      function (v) {
+        return {
+          ...v,
+          dlVideo: this.dlUrl(v.video),
+          dlThumb: this.dlUrl(v.thumbnail),
+        };
+      }.bind(this)
+    );
+    const media = (d?.media || []).map(
+      function (m) {
+        return {
+          ...m,
+          title: m?.title || "Instagram Audio",
+          reels: m?.reels || "MP3",
+          dlAudio: this.mp3Url(m.url),
+          dlPoster: this.dlUrl(m?.poster || ""),
+        };
+      }.bind(this)
+    );
+    const image = (d?.image || []).map(
+      function (i) {
+        return {
+          src: this.dlUrl(i),
+          dl: `${this.dlUrl(i)}&dl=1`,
+        };
+      }.bind(this)
+    );
     return {
       video: video,
       media: media,

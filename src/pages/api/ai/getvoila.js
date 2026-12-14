@@ -21,7 +21,13 @@ class VoilaClient {
     try {
       const res = await this.axiosInstance.get("/");
       const setCookies = res.headers["set-cookie"];
-      this.cookies = setCookies ? setCookies.map((c) => c.split(";")[0]).join("; ") : "";
+      this.cookies = setCookies
+        ? setCookies
+            .map(function (c) {
+              return c.split(";")[0];
+            })
+            .join("; ")
+        : "";
       const $ = cheerio.load(res.data);
       this.authToken = $('input[name="authenticity_token"]').val() || "";
       this.csrfToken = $('meta[name="csrf-token"]').attr("content") || "";

@@ -1,12 +1,12 @@
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import crypto from "crypto";
 class OpenLTranslate {
   constructor() {
     this.apiSecret = "6VRWYJLMAPAR9KX2UJ";
     this.secret = "IEODE9aBhM";
   }
-  generateSignature() {
+  genSig() {
     const e = new Date().getTime().toString();
     const a = Math.random().toString();
     const t = ["TGDBU9zCgM", e, a].sort().join("");
@@ -30,7 +30,7 @@ class OpenLTranslate {
           ? await this.processBase64(input)
           : isUrl
             ? await this.processUrl(input)
-            : (() => {
+            : (function () {
                 throw new Error("Unsupported input type");
               })();
       const formData = new FormData();
@@ -41,7 +41,7 @@ class OpenLTranslate {
         }),
         imageData.filename
       );
-      const signatureData = this.generateSignature();
+      const signatureData = this.genSig();
       const response = await axios.post("https://api.openl.io/translate/img", formData, {
         headers: {
           ...signatureData,

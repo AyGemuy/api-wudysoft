@@ -7,11 +7,13 @@ const url = {
     schedule: "jadwal-rilis/",
     genreList: "genre-list/",
   },
-  requestFailed = (err) => ({
-    status: !1,
-    message: err.message,
-  });
-const home = async () => {
+  requestFailed = function (err) {
+    return {
+      status: !1,
+      message: err.message,
+    };
+  };
+async function home() {
   let home = {},
     on_going = [],
     complete = [];
@@ -84,8 +86,8 @@ const home = async () => {
   } catch (e) {
     return (console.log(e.message), requestFailed(e));
   }
-};
-const completeAnimeList = async (page) => {
+}
+async function completeAnimeList(page) {
   const fullUrl = `${url.baseUrl}${url.completeAnime}${page ? `page/${page}` : ""}`;
   try {
     const response = await axios.get(fullUrl),
@@ -135,8 +137,8 @@ const completeAnimeList = async (page) => {
   } catch (err) {
     return (console.log(err.message), requestFailed(err));
   }
-};
-const onGoingAnimeList = async (page) => {
+}
+async function onGoingAnimeList(page) {
   const fullUrl = `${url.baseUrl}${url.onGoingAnime}${page ? `page/${page}` : ""}`;
   try {
     const response = await axios.get(fullUrl),
@@ -186,8 +188,8 @@ const onGoingAnimeList = async (page) => {
   } catch (err) {
     return (console.log(err.message), requestFailed(err));
   }
-};
-const schedule = async () => {
+}
+async function schedule() {
   try {
     const response = await axios.get(url.baseUrl + url.schedule),
       $ = cheerio.load(response.data),
@@ -226,8 +228,8 @@ const schedule = async () => {
   } catch (err) {
     return (console.log(err.message), requestFailed(err));
   }
-};
-const genre = async () => {
+}
+async function genre() {
   const fullUrl = url.baseUrl + url.genreList;
   try {
     const response = await axios.get(fullUrl),
@@ -250,8 +252,8 @@ const genre = async () => {
   } catch (err) {
     return (console.log(err.message), requestFailed(err));
   }
-};
-const animeByGenre = async (pageNumber, id) => {
+}
+async function animeByGenre(pageNumber, id) {
   const fullUrl = url.baseUrl + `genres/${id}/page/${pageNumber}`;
   try {
     const response = await axios.get(fullUrl),
@@ -299,8 +301,8 @@ const animeByGenre = async (pageNumber, id) => {
   } catch (err) {
     requestFailed(err);
   }
-};
-const search = async (query) => {
+}
+async function search(query) {
   const fullUrl = `${url.baseUrl}?s=${encodeURIComponent(query)}&post_type=anime`;
   try {
     const response = await axios.get(fullUrl),
@@ -342,8 +344,8 @@ const search = async (query) => {
   } catch (err) {
     return (console.log(err.message), requestFailed(err));
   }
-};
-const get = async (url) => {
+}
+async function get(url) {
   try {
     const response = await axios.get(url),
       $ = cheerio.load(response.data);
@@ -361,8 +363,8 @@ const get = async (url) => {
   } catch (error) {
     return "-";
   }
-};
-const detailAnime = async (id) => {
+}
+async function detailAnime(id) {
   const fullUrl = url.baseUrl + `anime/${id}`;
   try {
     const response = await axios.get(fullUrl),
@@ -405,7 +407,7 @@ const detailAnime = async (id) => {
                 (object.genre_list = genreList));
             }));
       }),
-      $("#venkonten > div.venser > div:nth-child(8) > ul > li").each((i, element) => {
+      $("#venkonten > div.venser > div:nth-child(8) > ul > li").each(function (i, element) {
         const dataList = {
           title: $(element).find("span > a").text(),
           id: $(element).find("span > a").attr("href").replace("https://otakudesu.cloud/", ""),
@@ -441,19 +443,19 @@ const detailAnime = async (id) => {
   } catch (err) {
     (console.log(err), requestFailed(err));
   }
-};
-const batchAnime = async (id) => {
+}
+async function batchAnime(id) {
   const fullUrl = `${url.baseUrl}batch/${id}`;
   (console.log(fullUrl),
     axios
       .get(fullUrl)
-      .then((response) => {
+      .then(function (response) {
         const $ = cheerio.load(response.data),
           obj = {};
         ((obj.title = $(".batchlink > h4").text()), (obj.status = "success"), (obj.baseUrl = fullUrl));
-        let low_quality = _batchQualityFunction(0, response.data),
-          medium_quality = _batchQualityFunction(1, response.data),
-          high_quality = _batchQualityFunction(2, response.data);
+        let low_quality = _batchQualityFn(0, response.data),
+          medium_quality = _batchQualityFn(1, response.data),
+          high_quality = _batchQualityFn(2, response.data);
         return (
           (obj.download_list = {
             low_quality: low_quality,
@@ -463,11 +465,11 @@ const batchAnime = async (id) => {
           obj
         );
       })
-      .catch((err) => {
+      .catch(function (err) {
         requestFailed(err);
       }));
-};
-const epsAnime = async (id) => {
+}
+async function epsAnime(id) {
   const fullUrl = `${url.baseUrl}${id}`;
   try {
     const response = await axios.get(fullUrl),
@@ -482,19 +484,19 @@ const epsAnime = async (id) => {
       mirror2 = [],
       mirror3 = [];
     return (
-      $("#embed_holder > div.mirrorstream > ul.m360p > li").each((idx, el) => {
+      $("#embed_holder > div.mirrorstream > ul.m360p > li").each(function (idx, el) {
         mirror1.push({
           host: $(el).find("a").text().trim(),
           id: $(el).find("a").attr("href"),
         });
       }),
-      $("#embed_holder > div.mirrorstream > ul.m480p > li").each((idx, el) => {
+      $("#embed_holder > div.mirrorstream > ul.m480p > li").each(function (idx, el) {
         mirror2.push({
           host: $(el).find("a").text().trim(),
           id: $(el).find("a").attr("href"),
         });
       }),
-      $("#embed_holder > div.mirrorstream > ul.m720p > li").each((idx, el) => {
+      $("#embed_holder > div.mirrorstream > ul.m720p > li").each(function (idx, el) {
         mirror3.push({
           host: $(el).find("a").text().trim(),
           id: $(el).find("a").attr("href"),
@@ -518,9 +520,9 @@ const epsAnime = async (id) => {
           (medium_quality = _notFoundQualityHandler(response.data, 1)),
           (high_quality = _notFoundQualityHandler(response.data, 2)))
         : (console.log("ul is not empty"),
-          (low_quality = _epsQualityFunction(0, response.data)),
-          (medium_quality = _epsQualityFunction(1, response.data)),
-          (high_quality = _epsQualityFunction(2, response.data))),
+          (low_quality = _epsQualityFn(0, response.data)),
+          (medium_quality = _epsQualityFn(1, response.data)),
+          (high_quality = _epsQualityFn(2, response.data))),
       (obj.quality = {
         low_quality: low_quality,
         medium_quality: medium_quality,
@@ -531,8 +533,8 @@ const epsAnime = async (id) => {
   } catch (err) {
     (console.log(err), requestFailed(err));
   }
-};
-const epsMirror = async (mirrorId, animeId) => {
+}
+async function epsMirror(mirrorId, animeId) {
   const fullUrl = `${url.baseUrl}${animeId}/${mirrorId}`;
   try {
     const response = await axios.get(fullUrl),
@@ -544,9 +546,9 @@ const epsMirror = async (mirrorId, animeId) => {
   } catch (error) {
     (console.log(error), requestFailed(err));
   }
-};
+}
 
-function _batchQualityFunction(num, res) {
+function _batchQualityFn(num, res) {
   const $ = cheerio.load(res),
     element = $(".download").find(".batchlink"),
     download_links = [];
@@ -576,7 +578,7 @@ function _batchQualityFunction(num, res) {
   );
 }
 
-function _epsQualityFunction(num, res) {
+function _epsQualityFn(num, res) {
   const $ = cheerio.load(res),
     element = $(".download"),
     download_links = [];
@@ -622,7 +624,7 @@ function _notFoundQualityHandler(res, num) {
                 .find(".yondarkness-item")
                 .eq(num)
                 .find("a")
-                .each((idx, el) => {
+                .each(function (idx, el) {
                   const _list = {
                     host: $(el).text(),
                     link: $(el).attr("href"),
@@ -644,7 +646,7 @@ function _notFoundQualityHandler(res, num) {
                 .find(".anime-item")
                 .eq(num)
                 .find("a")
-                .each((idx, el) => {
+                .each(function (idx, el) {
                   const _list = {
                     host: $(el).text(),
                     link: $(el).attr("href"),

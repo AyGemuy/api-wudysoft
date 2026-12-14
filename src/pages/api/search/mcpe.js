@@ -7,11 +7,13 @@ class McpedlScraper {
       const { data } = await axios.get(`https://mcpedl.org/downloading/page/${page}`);
       const $ = cheerio.load(data);
       return $("article.tease.tease-post > section.entry-header-category")
-        .map((_, el) => ({
-          thumbnail: $(el).find("a.post-thumbnail > picture > img").attr("data-src") || "",
-          title: $(el).find("h2.entry-title").text().trim() || "No title",
-          id: $(el).find("h2.entry-title > a").attr("href")?.split("/").at(-2) || "No ID",
-        }))
+        .map(function (_, el) {
+          return {
+            thumbnail: $(el).find("a.post-thumbnail > picture > img").attr("data-src") || "",
+            title: $(el).find("h2.entry-title").text().trim() || "No title",
+            id: $(el).find("h2.entry-title > a").attr("href")?.split("/").at(-2) || "No ID",
+          };
+        })
         .get();
     } catch (error) {
       return error?.response?.status === 404
@@ -49,8 +51,8 @@ class McpedlScraper {
       return {
         success: true,
         result: $(".g-block.size-20 article")
-          .map((i, el) =>
-            i >= max
+          .map(function (i, el) {
+            return i >= max
               ? null
               : {
                   title: $(el).find(".entry-title a").text().trim() || "No title",
@@ -60,8 +62,8 @@ class McpedlScraper {
                     $(el).find(".post-thumbnail img").attr("src") ||
                     "No image",
                   rating: $(el).find(".rating-wrapper span").text().trim() || "No rating",
-                }
-          )
+                };
+          })
           .get(),
       };
     } catch (error) {

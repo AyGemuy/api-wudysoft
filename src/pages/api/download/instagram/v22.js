@@ -45,38 +45,44 @@ class IgDL {
         htmlContent.replace(/\\"/g, '"').replace(/\\\\/g, "\\").replace(/\\n/g, "\n").replace(/\\t/g, "\t")
       );
       const media = [];
-      $("video source").each((_idx, el) => {
-        const videoUrl = this.cleanUrl($(el).attr("src"));
-        const poster = this.cleanUrl($("video").attr("poster"));
-        if (videoUrl)
-          media.push({
-            type: "video",
-            url: videoUrl,
-            poster: poster,
-          });
-      });
+      $("video source").each(
+        function (_idx, el) {
+          const videoUrl = this.cleanUrl($(el).attr("src"));
+          const poster = this.cleanUrl($("video").attr("poster"));
+          if (videoUrl)
+            media.push({
+              type: "video",
+              url: videoUrl,
+              poster: poster,
+            });
+        }.bind(this)
+      );
       const downloadItems = $("a[download]")
-        .map((_idx, el) => {
-          const url = this.cleanUrl($(el).attr("href"));
-          return url
-            ? {
-                type: "download",
-                url: url,
-                filename: this.getFilenameFromUrl(url),
-              }
-            : null;
-        })
+        .map(
+          function (_idx, el) {
+            const url = this.cleanUrl($(el).attr("href"));
+            return url
+              ? {
+                  type: "download",
+                  url: url,
+                  filename: this.getFnameFromUrl(url),
+                }
+              : null;
+          }.bind(this)
+        )
         .get();
       media.push(...downloadItems.filter(Boolean));
-      $("img").each((_idx, el) => {
-        const url = this.cleanUrl($(el).attr("src"));
-        if (url?.includes("cdn.downloadgram.org")) {
-          media.push({
-            type: "image",
-            url: url,
-          });
-        }
-      });
+      $("img").each(
+        function (_idx, el) {
+          const url = this.cleanUrl($(el).attr("src"));
+          if (url?.includes("cdn.downloadgram.org")) {
+            media.push({
+              type: "image",
+              url: url,
+            });
+          }
+        }.bind(this)
+      );
       return {
         success: true,
         media: media,
@@ -99,7 +105,7 @@ class IgDL {
         .trim() || null
     );
   }
-  getFilenameFromUrl(url) {
+  getFnameFromUrl(url) {
     try {
       const token = url?.match(/token=([^&]+)/)?.[1];
       return token ? JSON.parse(atob(token.split(".")[1])).filename || "download" : "download";

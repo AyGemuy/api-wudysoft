@@ -61,7 +61,9 @@ class VheerEncryption {
       combined.set(iv);
       combined.set(new Uint8Array(encrypted), iv.length);
       const binaryString = Array.from(combined)
-        .map((byte) => String.fromCharCode(byte))
+        .map(function (byte) {
+          return String.fromCharCode(byte);
+        })
         .join("");
       const result = btoa(binaryString);
       console.log("✅ Encryption successful, length:", result.length);

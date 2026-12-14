@@ -1,7 +1,7 @@
 import axios from "axios";
 import { wrapper } from "axios-cookiejar-support";
 import { CookieJar } from "tough-cookie";
-import { Blob, FormData } from "@/utils/form";
+import { Blob, FormData } from "@/utils/helper/formdata";
 import * as cfg from "@/config/api";
 class AiGreemAutomator {
   constructor() {
@@ -25,25 +25,31 @@ class AiGreemAutomator {
       "Mozilla/5.0 (Linux; Android 12; Pixel 6) AppleWebKit=537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Mobile Safari/533.36",
     ];
     this.defaultHeaders = {};
-    this.updateRandomHeaders();
+    this.updateRndHdrs();
     this.client.interceptors.response.use(
-      (response) => response,
-      (error) => Promise.reject(error)
+      function (response) {
+        return response;
+      },
+      function (error) {
+        return Promise.reject(error);
+      }
     );
   }
-  getRandomUserAgent() {
+  getRndUsrAgent() {
     const randomIndex = Math.floor(Math.random() * this.userAgents.length);
     return this.userAgents[randomIndex];
   }
-  getRandomIpAddress() {
+  getRndIpAddr() {
     return Array(4)
       .fill(0)
-      .map(() => Math.floor(Math.random() * 255))
+      .map(function () {
+        return Math.floor(Math.random() * 255);
+      })
       .join(".");
   }
-  updateRandomHeaders() {
-    const userAgent = this.getRandomUserAgent();
-    const randomIp = this.getRandomIpAddress();
+  updateRndHdrs() {
+    const userAgent = this.getRndUsrAgent();
+    const randomIp = this.getRndIpAddr();
     this.defaultHeaders = {
       "accept-language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
       "user-agent": userAgent,
@@ -65,9 +71,11 @@ class AiGreemAutomator {
       "Cache-Control": "no-cache",
     };
   }
-  async _getAndSetSessionToken() {
+  async _getAndSetSessToken() {
     const cookies = await this.jar.getCookies("https://aigreem.com");
-    const sessionCookie = cookies.find((c) => c.key === "__Secure-next-auth.session-token");
+    const sessionCookie = cookies.find(function (c) {
+      return c.key === "__Secure-next-auth.session-token";
+    });
     if (sessionCookie) {
       this.sessionToken = sessionCookie.value;
       return true;
@@ -81,8 +89,8 @@ class AiGreemAutomator {
     console.error(`[❌ GAGAL] ${stepName}: ${errorMessage}`);
     throw error;
   }
-  async createDisposableEmail() {
-    this.updateRandomHeaders();
+  async createDispoEmail() {
+    this.updateRndHdrs();
     console.log("[🌀 LANGKAH 1] Membuat email sementara...");
     try {
       const response = await this.client.get(`https://${cfg.DOMAIN_URL}/api/mails/v9?action=create`, {
@@ -105,7 +113,7 @@ class AiGreemAutomator {
   }
   async signup() {
     if (!this.email || !this.password) throw new Error("Email atau password belum ada.");
-    this.updateRandomHeaders();
+    this.updateRndHdrs();
     console.log("[🌀 LANGKAH 2] Mendaftar akun AI Greem...");
     try {
       const response = await this.client.post(
@@ -137,7 +145,7 @@ class AiGreemAutomator {
     }
   }
   async getCsrfToken() {
-    this.updateRandomHeaders();
+    this.updateRndHdrs();
     console.log("[🌀 LANGKAH 3] Mengambil CSRF token...");
     try {
       const response = await this.client.get("https://aigreem.com/api/auth/csrf", {
@@ -160,7 +168,7 @@ class AiGreemAutomator {
   async login() {
     if (!this.email || !this.password) throw new Error("Email atau password belum ada.");
     if (!this.csrfToken) await this.getCsrfToken();
-    this.updateRandomHeaders();
+    this.updateRndHdrs();
     console.log("[🌀 LANGKAH 4] Mencoba login...");
     try {
       const response = await this.client.post(
@@ -180,7 +188,9 @@ class AiGreemAutomator {
             origin: "https://aigreem.com",
             referer: "https://aigreem.com/en/signup",
           },
-          validateStatus: (status) => status >= 200 && status < 300,
+          validateStatus(status) {
+            return status >= 200 && status < 300;
+          },
         }
       );
       if (response.data?.url === "https://aigreem.com/en/signup" || response.data?.error === "CredentialsSignin") {
@@ -188,7 +198,7 @@ class AiGreemAutomator {
         return false;
       } else if (response.data?.url === "http://localhost:3000") {
         console.log("[✅ BERHASIL] Login.");
-        await this._getAndSetSessionToken();
+        await this._getAndSetSessToken();
         return true;
       } else {
         throw new Error("Login gagal atau respons tidak seperti yang diharapkan.");
@@ -197,8 +207,8 @@ class AiGreemAutomator {
       this._handleError("Login", error);
     }
   }
-  async getSessionStatus() {
-    this.updateRandomHeaders();
+  async getSessStatus() {
+    this.updateRndHdrs();
     console.log("[🌀 LANGKAH 5] Memeriksa status sesi...");
     try {
       const response = await this.client.get("https://aigreem.com/api/auth/session", {
@@ -208,7 +218,7 @@ class AiGreemAutomator {
         },
       });
       console.log("[✅ BERHASIL] Status sesi diperiksa.");
-      await this._getAndSetSessionToken();
+      await this._getAndSetSessToken();
       return response.data;
     } catch (error) {
       this._handleError("Memeriksa status sesi", error);
@@ -236,7 +246,7 @@ class AiGreemAutomator {
   async fetchSignupConfirmData() {
     if (!this.memberId || !this.email) throw new Error("ID member atau email belum tersedia.");
     await this._fetchBuildId();
-    this.updateRandomHeaders();
+    this.updateRndHdrs();
     console.log("[🌀 LANGKAH 6] Mengambil data konfirmasi pendaftaran...");
     try {
       const encodedEmail = encodeURIComponent(this.email);
@@ -258,9 +268,9 @@ class AiGreemAutomator {
       this._handleError("Mengambil data konfirmasi pendaftaran", error);
     }
   }
-  async sendVerificationMail() {
+  async sendVerifMail() {
     if (!this.memberId) throw new Error("ID member tidak ditemukan.");
-    this.updateRandomHeaders();
+    this.updateRndHdrs();
     console.log("[🌀 LANGKAH 7] Mengirim permintaan verifikasi email...");
     try {
       const response = await this.client.post(
@@ -283,11 +293,11 @@ class AiGreemAutomator {
       this._handleError("Mengirim verifikasi email", error);
     }
   }
-  async checkVerificationEmail(maxRetries = 60, delay = 3e3) {
+  async checkVerifEmail(maxRetries = 60, delay = 3e3) {
     if (!this.email) throw new Error("Email belum dibuat.");
     console.log(`[🌀 LANGKAH 8] Mencari link verifikasi untuk ${this.email}...`);
     for (let i = 0; i < maxRetries; i++) {
-      this.updateRandomHeaders();
+      this.updateRndHdrs();
       try {
         const response = await this.client.get(
           `https://${cfg.DOMAIN_URL}/api/mails/v9?action=message&email=${this.email}`,
@@ -311,14 +321,16 @@ class AiGreemAutomator {
       }
       if (i < maxRetries - 1) {
         console.log(`[ℹ️ INFO] Link belum ditemukan. Mengulang dalam ${delay / 1e3} detik...`);
-        await new Promise((resolve) => setTimeout(resolve, delay));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, delay);
+        });
       }
     }
     throw new Error("Gagal menemukan link verifikasi setelah banyak percobaan.");
   }
-  async activateAccount() {
+  async activateAcct() {
     if (!this.verificationLink) throw new Error("Link verifikasi belum ditemukan.");
-    this.updateRandomHeaders();
+    this.updateRndHdrs();
     console.log(`[🌀 LANGKAH 9] Mengaktifkan akun...`);
     try {
       const response = await this.client.get(this.verificationLink, {
@@ -333,7 +345,9 @@ class AiGreemAutomator {
           "upgrade-insecure-requests": "1",
         },
         maxRedirects: 0,
-        validateStatus: (status) => status >= 200 && status < 400,
+        validateStatus(status) {
+          return status >= 200 && status < 400;
+        },
       });
       if (response.status === 200 && typeof response.data === "string") {
         const scriptDataRegex = /<script id="__NEXT_DATA__" type="application\/json">\s*({.*?})\s*<\/script>/s;
@@ -343,7 +357,7 @@ class AiGreemAutomator {
             const nextData = JSON.parse(match[1]);
             if (nextData.props?.pageProps?.userInfo?.is_verified === true) {
               console.log("[✅ BERHASIL] Akun diaktifkan via __NEXT_DATA__.");
-              await this._getAndSetSessionToken();
+              await this._getAndSetSessToken();
               return true;
             }
           } catch (parseError) {
@@ -353,15 +367,15 @@ class AiGreemAutomator {
       }
       if (response.status === 302 || response.status === 303) {
         console.log("[✅ BERHASIL] Akun kemungkinan besar diaktifkan (redirect terdeteksi).");
-        await this._getAndSetSessionToken();
+        await this._getAndSetSessToken();
         return true;
       } else if (response.status === 200 && response.data.includes("Account verified successfully")) {
         console.log("[✅ BERHASIL] Akun diaktifkan (pesan sukses terdeteksi).");
-        await this._getAndSetSessionToken();
+        await this._getAndSetSessToken();
         return true;
       } else if (response.status === 200 && response.data.includes("You are already signed in.")) {
         console.log("[ℹ️ INFO] Akun sudah aktif/login.");
-        await this._getAndSetSessionToken();
+        await this._getAndSetSessToken();
         return true;
       }
       throw new Error("Respons aktivasi tidak seperti yang diharapkan.");
@@ -415,11 +429,11 @@ class AiGreemAutomator {
     uploadImage = "",
     denoising = ""
   ) {
-    await this._getAndSetSessionToken();
+    await this._getAndSetSessToken();
     if (!this.sessionToken) {
       throw new Error("Anda harus login dan memiliki session token untuk membuat gambar.");
     }
-    this.updateRandomHeaders();
+    this.updateRndHdrs();
     console.log("[🌀 LANGKAH 10] Mengirim permintaan pembuatan gambar...");
     try {
       if (!this.memberId) {
@@ -497,20 +511,20 @@ class AiGreemAutomator {
   async generate(options = {}) {
     try {
       console.log("\n--- Memulai Otomatisasi AI Greem ---");
-      await this.createDisposableEmail();
+      await this.createDispoEmail();
       await this.signup();
       await this.getCsrfToken();
       let loggedIn = await this.login();
       if (!loggedIn) {
-        await this.getSessionStatus();
+        await this.getSessStatus();
         await this.fetchSignupConfirmData();
-        await this.sendVerificationMail();
-        const verificationLink = await this.checkVerificationEmail();
-        await this.activateAccount();
+        await this.sendVerifMail();
+        const verificationLink = await this.checkVerifEmail();
+        await this.activateAcct();
         console.log("[ℹ️ INFO] Akun telah diverifikasi dan diaktifkan. Lanjut ke pembuatan gambar.");
       } else {
         console.log("[ℹ️ INFO] Login berhasil. Lanjut ke pembuatan gambar.");
-        await this.getSessionStatus();
+        await this.getSessStatus();
       }
       const imageGenerationResult = await this.createImage(
         options.prompt,

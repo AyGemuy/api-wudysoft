@@ -934,10 +934,18 @@ class CartesiaTTS {
 
       let voices = this.voices_catalog;
       if (target_lang) {
-        voices = voices.filter((v) => v.language.toLowerCase() === target_lang);
+        voices = voices.filter(function (v) {
+          return v.language.toLowerCase() === target_lang;
+        });
       }
 
-      const available_languages = [...new Set(this.voices_catalog.map((v) => v.language))].sort();
+      const available_languages = [
+        ...new Set(
+          this.voices_catalog.map(function (v) {
+            return v.language;
+          })
+        ),
+      ].sort();
 
       return {
         status: true,
@@ -969,15 +977,17 @@ class CartesiaTTS {
       let voice_id = "";
       if (voice) {
         const v_str = String(voice).trim().toLowerCase();
-        const found = this.voices_catalog.find(
-          (v) => v.id.toLowerCase() === v_str || v.name.toLowerCase().includes(v_str)
-        );
+        const found = this.voices_catalog.find(function (v) {
+          return v.id.toLowerCase() === v_str || v.name.toLowerCase().includes(v_str);
+        });
         voice_id = found ? found.id : String(voice).trim();
       } else {
         voice_id = this.default_voices[chosen_lang] || this.default_voices["id"];
       }
 
-      const matched_info = this.voices_catalog.find((v) => v.id.toLowerCase() === voice_id.toLowerCase());
+      const matched_info = this.voices_catalog.find(function (v) {
+        return v.id.toLowerCase() === voice_id.toLowerCase();
+      });
 
       const token = await this.ini();
       const context_id = `ctx_${Math.random().toString(36).substring(2, 12)}`;
@@ -990,8 +1000,8 @@ class CartesiaTTS {
 
       const audio_chunks = [];
 
-      await new Promise((resolve, reject) => {
-        const timeout = setTimeout(() => {
+      await new Promise(function (resolve, reject) {
+        const timeout = setTimeout(function () {
           if (ws?.readyState === WebSocket.OPEN) ws.close();
           reject(new Error("Timeout streaming audio dari Cartesia WebSocket (45 detik)"));
         }, 45e3);
@@ -1004,7 +1014,7 @@ class CartesiaTTS {
           },
         });
 
-        ws.on("open", () => {
+        ws.on("open", function () {
           console.log("[PROSES] WebSocket terkoneksi, mengirim payload sintesis...");
           const payload = {
             model_id: chosen_model,
@@ -1024,7 +1034,7 @@ class CartesiaTTS {
           ws.send(JSON.stringify(payload));
         });
 
-        ws.on("message", (msg) => {
+        ws.on("message", function (msg) {
           try {
             const data = JSON.parse(msg.toString());
             if (data?.type === "chunk" && data?.data) {
@@ -1046,12 +1056,12 @@ class CartesiaTTS {
           }
         });
 
-        ws.on("error", (err) => {
+        ws.on("error", function (err) {
           clearTimeout(timeout);
           reject(err);
         });
 
-        ws.on("close", (code) => {
+        ws.on("close", function (code) {
           clearTimeout(timeout);
           if (audio_chunks.length > 0) {
             resolve();

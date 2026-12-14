@@ -127,8 +127,10 @@ class UnlimAI {
       if (typeof raw !== "string") return raw;
       return raw
         .split("\n")
-        .filter((l) => l.startsWith("data: ") && !l.includes("[DONE]"))
-        .map((l) => {
+        .filter(function (l) {
+          return l.startsWith("data: ") && !l.includes("[DONE]");
+        })
+        .map(function (l) {
           try {
             return JSON.parse(l.slice(6)).choices[0]?.delta?.content || "";
           } catch {

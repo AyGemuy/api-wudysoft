@@ -1,13 +1,13 @@
 import axios from "axios";
 import { Parser } from "xml2js";
-const htmlToJson = async (html) => {
+async function htmlToJson(html) {
   const parser = new Parser({
     explicitArray: false,
     mergeAttrs: true,
   });
   try {
-    const result = await new Promise((resolve, reject) => {
-      parser.parseString(html, (err, result) => {
+    const result = await new Promise(function (resolve, reject) {
+      parser.parseString(html, function (err, result) {
         err ? reject(err) : resolve(result);
       });
     });
@@ -15,7 +15,7 @@ const htmlToJson = async (html) => {
   } catch (error) {
     throw new Error(`Failed to parse HTML: ${error.message}`);
   }
-};
+}
 class YouTubeDownloader {
   constructor(provider = 1) {
     this.providers = [

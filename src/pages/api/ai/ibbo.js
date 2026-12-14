@@ -95,39 +95,47 @@ class IbboAI {
         baseURL: this.base,
         timeout: 12e4,
         headers: this.headers,
-        validateStatus: () => true,
+        validateStatus() {
+          return true;
+        },
       });
-      this.http.interceptors.request.use((cfg) => {
-        try {
-          const cookieHeader = Object.entries(this.cookies)
-            .map(([k, v]) => `${k}=${v}`)
-            .join("; ");
-          if (cookieHeader) {
-            cfg.headers["cookie"] = cookieHeader;
-            cfg.headers["Cookie"] = cookieHeader;
-          }
-        } catch (e) {
-          console.error(`[INTERCEPTOR_REQ_ERR] ${e.message}`);
-        }
-        return cfg;
-      });
-      this.http.interceptors.response.use((res) => {
-        try {
-          const setCookies = res.headers?.["set-cookie"] || [];
-          for (const cookie of setCookies) {
-            const raw = cookie.split(";")[0];
-            const firstEqual = raw.indexOf("=");
-            if (firstEqual > -1) {
-              const key = raw.slice(0, firstEqual).trim();
-              const val = raw.slice(firstEqual + 1).trim();
-              if (key && val) this.cookies[key] = val;
+      this.http.interceptors.request.use(
+        function (cfg) {
+          try {
+            const cookieHeader = Object.entries(this.cookies)
+              .map(function ([k, v]) {
+                return `${k}=${v}`;
+              })
+              .join("; ");
+            if (cookieHeader) {
+              cfg.headers["cookie"] = cookieHeader;
+              cfg.headers["Cookie"] = cookieHeader;
             }
+          } catch (e) {
+            console.error(`[INTERCEPTOR_REQ_ERR] ${e.message}`);
           }
-        } catch (e) {
-          console.error(`[INTERCEPTOR_RES_ERR] ${e.message}`);
-        }
-        return res;
-      });
+          return cfg;
+        }.bind(this)
+      );
+      this.http.interceptors.response.use(
+        function (res) {
+          try {
+            const setCookies = res.headers?.["set-cookie"] || [];
+            for (const cookie of setCookies) {
+              const raw = cookie.split(";")[0];
+              const firstEqual = raw.indexOf("=");
+              if (firstEqual > -1) {
+                const key = raw.slice(0, firstEqual).trim();
+                const val = raw.slice(firstEqual + 1).trim();
+                if (key && val) this.cookies[key] = val;
+              }
+            }
+          } catch (e) {
+            console.error(`[INTERCEPTOR_RES_ERR] ${e.message}`);
+          }
+          return res;
+        }.bind(this)
+      );
       console.log("[INIT] IbboAI client berhasil diinisialisasi.");
     } catch (err) {
       console.error(`[CONSTRUCTOR_ERR] ${err.message}`);
@@ -157,7 +165,9 @@ class IbboAI {
     }
   }
   slp(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   async slvImg(input) {
     try {

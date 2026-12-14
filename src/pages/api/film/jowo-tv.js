@@ -123,7 +123,9 @@ class JowoDramaAPI {
         {
           length: 16,
         },
-        () => Math.random().toString(36).charAt(2)
+        function () {
+          return Math.random().toString(36).charAt(2);
+        }
       ).join(""),
       gaid: crypto.randomUUID(),
       systemversion: `${device.brand}|${device.model}|${device.android}`,

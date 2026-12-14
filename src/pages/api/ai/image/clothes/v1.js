@@ -87,7 +87,9 @@ class FashionAPI {
             sourceImage: sourceImage,
           };
         }
-        await new Promise((r) => setTimeout(r, 2e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 2e3);
+        });
       }
       throw new Error("Poll timeout");
     } catch (error) {
@@ -166,7 +168,9 @@ class FashionAPI {
         } else if (result?.data?.status === "FAILED") {
           throw new Error(result?.data?.error || "Swap job failed");
         }
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       }
       throw new Error("Swap poll timeout");
     } catch (error) {

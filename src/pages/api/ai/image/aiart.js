@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 class AiArtGenerator {
   constructor() {
     this.api = axios.create({
@@ -20,20 +20,22 @@ class AiArtGenerator {
         "Sec-Fetch-Site": "same-origin",
         "User-Agent":
           "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Mobile Safari/537.36",
-        "X-Forwarded-For": this._generateRandomIp(),
-        "X-Real-IP": this._generateRandomIp(),
+        "X-Forwarded-For": this._genRndIp(),
+        "X-Real-IP": this._genRndIp(),
       },
     });
   }
-  _generateRandomIp() {
+  _genRndIp() {
     return Array.from(
       {
         length: 4,
       },
-      () => Math.floor(Math.random() * 255) + 1
+      function () {
+        return Math.floor(Math.random() * 255) + 1;
+      }
     ).join(".");
   }
-  async _fetchImageAndConvertToBase64(imageUrl) {
+  async _fetchImgAndCvtToBase64(imageUrl) {
     try {
       console.log(`Fetching image from: ${imageUrl}`);
       const response = await this.api.get(imageUrl, {
@@ -132,7 +134,7 @@ class AiArtGenerator {
   }) {
     console.log("Starting image-to-image generation process...");
     const formData = new FormData();
-    const imageProcessed = await this._fetchImageAndConvertToBase64(imageUrl);
+    const imageProcessed = await this._fetchImgAndCvtToBase64(imageUrl);
     if (!imageProcessed) {
       console.error("Failed to process image from URL. Aborting img2img.");
       return null;

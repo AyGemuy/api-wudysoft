@@ -6,7 +6,7 @@ class ImageGenerator {
     this.baseUrlDalle = "https://ehristoforu-dalle-3-xl-lora-v2.hf.space";
     this.baseUrlOpenDalle = "https://mrfakename-opendallev1-1-gpu-demo.hf.space";
   }
-  createSessionHash() {
+  createSessHash() {
     const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
     let result = "";
     for (let i = 0; i < 11; i++) {
@@ -16,7 +16,7 @@ class ImageGenerator {
   }
   async process(baseUrl, headers, data) {
     console.log("Memulai proses join...");
-    const sessionHash = this.createSessionHash();
+    const sessionHash = this.createSessHash();
     data.session_hash = sessionHash;
     try {
       const response = await axios.post(`${baseUrl}/queue/join`, data, {
@@ -27,10 +27,10 @@ class ImageGenerator {
         throw new Error("Gagal mendapatkan event_id dari respons API.");
       }
       console.log(`Proses join berhasil dengan event_id: ${eventId}`);
-      return new Promise((resolve, reject) => {
+      return new Promise(function (resolve, reject) {
         const eventSourceUrl = `${baseUrl}/queue/data?session_hash=${sessionHash}`;
         const eventSource = new EventSource(eventSourceUrl);
-        eventSource.onmessage = (event) => {
+        eventSource.onmessage = function (event) {
           const eventData = JSON.parse(event.data);
           const msg = eventData.msg || "status_update";
           console.log(`Menerima stream: ${msg}`);
@@ -41,7 +41,7 @@ class ImageGenerator {
             resolve(eventData.output);
           }
         };
-        eventSource.onerror = (error) => {
+        eventSource.onerror = function (error) {
           console.error("Terjadi error pada EventSource:", error);
           eventSource.close();
           reject(new Error("Koneksi stream gagal atau terputus."));

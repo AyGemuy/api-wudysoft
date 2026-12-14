@@ -40,24 +40,28 @@ class WallpapersWide {
       });
       const $ = cheerio.load(data);
       const resolutions = [];
-      $(".wallpaper-resolutions").each((i, section) => {
-        const $section = $(section);
-        const category = $section.find("h3").text()?.trim() || "Unknown";
-        $section.find("a[target='_self']").each((j, el) => {
-          const resolution = $(el).text()?.trim();
-          const href = $(el).attr("href");
-          const title = $(el).attr("title");
-          if (resolution && href) {
-            const fullUrl = href.startsWith("http") ? href : `${this.base}${href}`;
-            resolutions.push({
-              resolution: resolution,
-              url: fullUrl,
-              category: category,
-              title: title,
-            });
-          }
-        });
-      });
+      $(".wallpaper-resolutions").each(
+        function (i, section) {
+          const $section = $(section);
+          const category = $section.find("h3").text()?.trim() || "Unknown";
+          $section.find("a[target='_self']").each(
+            function (j, el) {
+              const resolution = $(el).text()?.trim();
+              const href = $(el).attr("href");
+              const title = $(el).attr("title");
+              if (resolution && href) {
+                const fullUrl = href.startsWith("http") ? href : `${this.base}${href}`;
+                resolutions.push({
+                  resolution: resolution,
+                  url: fullUrl,
+                  category: category,
+                  title: title,
+                });
+              }
+            }.bind(this)
+          );
+        }.bind(this)
+      );
       return resolutions;
     } catch (e) {
       console.error("⚠️ Failed to fetch resolution list:", e.message);
@@ -79,28 +83,30 @@ class WallpapersWide {
       });
       const $ = cheerio.load(data);
       const items = [];
-      $("ul.wallpapers li.wall").each((i, el) => {
-        if (i >= limit) return false;
-        const $el = $(el);
-        const link = $el.find('.mini-hud a[href*="-wallpapers.html"]').attr("href");
-        const img = $el.find("img.thumb_img").attr("src");
-        const title = $el.find(".mini-hud h1").text()?.trim();
-        const downloads = $el.find("#hudvisits em").text()?.trim();
-        const rating = $el.find(".current-rating").text()?.trim();
-        const tags = [];
-        $el.find(".mini-tags-text").each((j, tagEl) => {
-          tags.push($(tagEl).text()?.trim());
-        });
-        const fullUrl = link ? (link.startsWith("http") ? link : `${this.base}${link}`) : null;
-        items.push({
-          title: title,
-          downloads: downloads,
-          rating: rating,
-          tags: tags,
-          thumbnail: img,
-          url: fullUrl,
-        });
-      });
+      $("ul.wallpapers li.wall").each(
+        function (i, el) {
+          if (i >= limit) return false;
+          const $el = $(el);
+          const link = $el.find('.mini-hud a[href*="-wallpapers.html"]').attr("href");
+          const img = $el.find("img.thumb_img").attr("src");
+          const title = $el.find(".mini-hud h1").text()?.trim();
+          const downloads = $el.find("#hudvisits em").text()?.trim();
+          const rating = $el.find(".current-rating").text()?.trim();
+          const tags = [];
+          $el.find(".mini-tags-text").each(function (j, tagEl) {
+            tags.push($(tagEl).text()?.trim());
+          });
+          const fullUrl = link ? (link.startsWith("http") ? link : `${this.base}${link}`) : null;
+          items.push({
+            title: title,
+            downloads: downloads,
+            rating: rating,
+            tags: tags,
+            thumbnail: img,
+            url: fullUrl,
+          });
+        }.bind(this)
+      );
       if (detail) {
         for (let item of items) {
           if (item.url) {
@@ -136,7 +142,9 @@ class WallpapersWide {
         title: title,
         preview: preview,
         favorites: favorites,
-        available_resolutions: resolutions.map((r) => r.resolution),
+        available_resolutions: resolutions.map(function (r) {
+          return r.resolution;
+        }),
         resolutions: resolutions,
         total_resolutions: resolutions.length,
         url: full,
@@ -155,13 +163,15 @@ class WallpapersWide {
           resolutions: [],
         };
       }
-      const allResolutions = resolutions.map((res) => ({
-        resolution: res.resolution,
-        category: res.category,
-        title: res.title,
-        download_url: res.url,
-        direct_link: res.url,
-      }));
+      const allResolutions = resolutions.map(function (res) {
+        return {
+          resolution: res.resolution,
+          category: res.category,
+          title: res.title,
+          download_url: res.url,
+          direct_link: res.url,
+        };
+      });
       return {
         total_resolutions: allResolutions.length,
         resolutions: allResolutions,
@@ -180,12 +190,14 @@ class WallpapersWide {
       if (resolutions.length > 0) {
         return {
           total_resolutions: resolutions.length,
-          available_resolutions: resolutions.map((r) => ({
-            resolution: r.resolution,
-            category: r.category,
-            title: r.title,
-            direct_url: r.url,
-          })),
+          available_resolutions: resolutions.map(function (r) {
+            return {
+              resolution: r.resolution,
+              category: r.category,
+              title: r.title,
+              direct_url: r.url,
+            };
+          }),
         };
       }
       return {
@@ -205,20 +217,24 @@ class WallpapersWide {
     try {
       const resolutions = await this._getAllResolutions(url);
       if (categoryFilter) {
-        const filtered = resolutions.filter((res) => res.category.toLowerCase().includes(categoryFilter.toLowerCase()));
+        const filtered = resolutions.filter(function (res) {
+          return res.category.toLowerCase().includes(categoryFilter.toLowerCase());
+        });
         return {
           category: categoryFilter,
           total_resolutions: filtered.length,
-          resolutions: filtered.map((res) => ({
-            resolution: res.resolution,
-            category: res.category,
-            title: res.title,
-            direct_url: res.url,
-          })),
+          resolutions: filtered.map(function (res) {
+            return {
+              resolution: res.resolution,
+              category: res.category,
+              title: res.title,
+              direct_url: res.url,
+            };
+          }),
         };
       }
       const grouped = {};
-      resolutions.forEach((res) => {
+      resolutions.forEach(function (res) {
         if (!grouped[res.category]) {
           grouped[res.category] = [];
         }

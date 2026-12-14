@@ -386,7 +386,9 @@ class SnappyitAI {
   }
   _sleep(ms) {
     try {
-      return new Promise((res) => setTimeout(res, ms));
+      return new Promise(function (res) {
+        return setTimeout(res, ms);
+      });
     } catch (err) {
       return Promise.resolve();
     }
@@ -668,10 +670,18 @@ class SnappyitAI {
         });
         const data = res?.data?.data || res?.data || {};
         const records = Array.isArray(data?.records) ? data.records : [];
-        const isDone = records.length > 0 && records.every((r) => r?.status === 2);
+        const isDone =
+          records.length > 0 &&
+          records.every(function (r) {
+            return r?.status === 2;
+          });
         const completedUrls = records
-          .filter((r) => r?.status === 2)
-          .map((r) => r?.url)
+          .filter(function (r) {
+            return r?.status === 2;
+          })
+          .map(function (r) {
+            return r?.url;
+          })
           .filter(Boolean);
         console.log(
           `[LOG] Status Polling [${attempt}/${maxRetries}] => status: ${isDone ? "2 (Completed)" : (records[0]?.status ?? 1)} | urls: ${completedUrls.length}/${records.length}`
@@ -681,27 +691,31 @@ class SnappyitAI {
           return {
             url: completedUrls[0] || null,
             urls: completedUrls,
-            records: records.map((r) => ({
-              id: r?.id,
-              url: r?.url,
-              status: r?.status,
-              like: r?.like ?? 0,
-              failure_code: r?.failureCode ?? 0,
-              create_at: r?.createAt,
-              setting: r?.setting
-                ? {
-                    image_count: r.setting.imageCount || "1",
-                    undress_vibe: r.setting.undressVibe || "soft",
-                  }
-                : null,
-            })),
+            records: records.map(function (r) {
+              return {
+                id: r?.id,
+                url: r?.url,
+                status: r?.status,
+                like: r?.like ?? 0,
+                failure_code: r?.failureCode ?? 0,
+                create_at: r?.createAt,
+                setting: r?.setting
+                  ? {
+                      image_count: r.setting.imageCount || "1",
+                      undress_vibe: r.setting.undressVibe || "soft",
+                    }
+                  : null,
+              };
+            }),
             original_image: {
               key: data?.originalImage?.key || null,
               url: data?.originalImage?.url || null,
             },
           };
         }
-        const failed = records.find((r) => r?.failureCode && r.failureCode !== 0);
+        const failed = records.find(function (r) {
+          return r?.failureCode && r.failureCode !== 0;
+        });
         if (failed) {
           console.log(`[ERR] Task gagal diproses dengan failureCode: ${failed.failureCode}`);
           return null;
@@ -765,7 +779,11 @@ class SnappyitAI {
       });
       const hist = submitRes?.data?.data?.history || submitRes?.data?.history || {};
       const recs = Array.isArray(hist?.records) ? hist.records : [];
-      const recordIds = recs.map((r) => r?.id).filter(Boolean);
+      const recordIds = recs
+        .map(function (r) {
+          return r?.id;
+        })
+        .filter(Boolean);
       if (!recordIds.length && hist?.id) {
         recordIds.push(hist.id);
       }

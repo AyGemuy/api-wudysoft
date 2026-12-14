@@ -43,7 +43,7 @@ class BmkgGempa {
     }
   }
   formatData(data, type) {
-    const formatGempa = (gempa) => {
+    const formatGempa = function (gempa) {
       const formatted = {};
       for (const key in gempa) {
         formatted[key.toLowerCase()] = gempa[key];
@@ -52,7 +52,7 @@ class BmkgGempa {
         formatted.shakemap = `${this.baseImageUrl}${formatted.shakemap}`;
       }
       return formatted;
-    };
+    }.bind(this);
     if (type === "auto" && data.Infogempa?.gempa) {
       return formatGempa(data.Infogempa.gempa);
     } else if (["terkini", "dirasakan"].includes(type) && Array.isArray(data.Infogempa?.gempa)) {

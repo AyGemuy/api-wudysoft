@@ -24,11 +24,23 @@ class YTDownloader {
   }
   snake(obj) {
     if (!obj || typeof obj !== "object") return obj;
-    if (Array.isArray(obj)) return obj.map((v) => this.snake(v));
-    return Object.keys(obj).reduce((acc, k) => {
-      acc[k.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)] = this.snake(obj[k]);
-      return acc;
-    }, {});
+    if (Array.isArray(obj))
+      return obj.map(
+        function (v) {
+          return this.snake(v);
+        }.bind(this)
+      );
+    return Object.keys(obj).reduce(
+      function (acc, k) {
+        acc[
+          k.replace(/[A-Z]/g, function (c) {
+            return `_${c.toLowerCase()}`;
+          })
+        ] = this.snake(obj[k]);
+        return acc;
+      }.bind(this),
+      {}
+    );
   }
   async get(url) {
     console.log(`[Req] ${url?.substring(0, 60)}...`);
@@ -51,7 +63,9 @@ class YTDownloader {
         const s = d?.api?.status;
         console.log(`[${i}/${max}] ${s}`);
         if (s === "completed") return d;
-        await new Promise((r) => setTimeout(r, delay));
+        await new Promise(function (r) {
+          return setTimeout(r, delay);
+        });
       } catch (e) {
         if (i === max) throw e;
       }
@@ -73,10 +87,12 @@ class YTDownloader {
       const poll = await this.wait(murl, delay, max);
       const pa = poll?.api || {};
       const list =
-        items?.map((v, i) => ({
-          index: i + 1,
-          ...v,
-        })) || [];
+        items?.map(function (v, i) {
+          return {
+            index: i + 1,
+            ...v,
+          };
+        }) || [];
       const info = {
         index: idx + 1,
         ...sel,

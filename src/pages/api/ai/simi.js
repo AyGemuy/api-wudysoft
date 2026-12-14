@@ -6,7 +6,9 @@ function blake3(input, key) {
   const CHUNK = 1024;
   const IV = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
   const PERM = [2, 6, 3, 10, 7, 0, 4, 13, 1, 11, 12, 5, 9, 14, 15, 8];
-  const rotr = (x, n) => ((x >>> n) | (x << (32 - n))) >>> 0;
+  function rotr(x, n) {
+    return ((x >>> n) | (x << (32 - n))) >>> 0;
+  }
 
   function g(s, a, b, c, d, mx, my) {
     s[a] = (s[a] + s[b] + mx) >>> 0;
@@ -61,13 +63,13 @@ function blake3(input, key) {
     return out;
   }
 
-  const wordsFromLE = (bytes, nWords) => {
+  function wordsFromLE(bytes, nWords) {
     const w = new Array(nWords).fill(0);
     for (let i = 0; i < bytes.length && i < nWords * 4; i++) {
       w[i >> 2] |= bytes[i] << ((i & 3) * 8);
     }
     return w;
-  };
+  }
 
   const CHUNK_START = 1;
   const CHUNK_END = 2;
@@ -88,7 +90,9 @@ function blake3(input, key) {
     baseCv = IV.slice();
   }
 
-  const compressCv = (cv, words, counter, blockLen, flags) => compress(cv, words, counter, blockLen, flags).slice(0, 8);
+  function compressCv(cv, words, counter, blockLen, flags) {
+    return compress(cv, words, counter, blockLen, flags).slice(0, 8);
+  }
 
   function cvBytes(cv) {
     const b = new Uint8Array(32);
@@ -147,7 +151,9 @@ function blake3(input, key) {
   } else if (chunks.length === 1) {
     out = hashChunk(chunks[0], 0);
   } else {
-    const leafCv = chunks.map((c, i) => hashChunk(c, i).cv);
+    const leafCv = chunks.map(function (c, i) {
+      return hashChunk(c, i).cv;
+    });
     let lvl = leafCv;
     let lastPair = null;
     while (lvl.length > 1) {
@@ -251,12 +257,14 @@ class SimsimiClient {
     const uid = body?.uid ?? c?.uid ?? 0;
     const r = await axios.post(`${this.base}/${p}`, body, {
       headers: { ...this.headers(uid, c?.uuid), Referer: `${this.base}/` },
-      validateStatus: () => true,
+      validateStatus() {
+        return true;
+      },
     });
     return { status: r.status, data: r.data };
   }
 
-  async registerSession(c, customUuid = null) {
+  async regSess(c, customUuid = null) {
     const uuid = customUuid || this.genUuid();
     const body = {
       lc: "id",
@@ -269,7 +277,9 @@ class SimsimiClient {
     };
     const r = await axios.post(`${this.base}/user/user_register`, body, {
       headers: { ...this.headers(0, uuid), Referer: `${this.base}/` },
-      validateStatus: () => true,
+      validateStatus() {
+        return true;
+      },
     });
     const d = r.data;
     if (!d?.uid) {
@@ -292,13 +302,13 @@ class SimsimiClient {
   async ensure_c(state, params = {}, forceNew = false) {
     const c = this.ctx(forceNew ? null : state, forceNew ? {} : params);
     if (!c.uuid) {
-      await this.registerSession(c, this.genUuid());
+      await this.regSess(c, this.genUuid());
       return c;
     }
     if (!c.uid) {
       const uRes = await this.api(c, "user/get_uid", { uuid: c.uuid, os: "a" });
       if (!uRes.data?.uid) {
-        await this.registerSession(c, c.uuid);
+        await this.regSess(c, c.uuid);
         return c;
       }
       c.uid = Number(uRes.data.uid);
@@ -332,7 +342,7 @@ class SimsimiClient {
 
       if (action === "register") {
         c = this.ctx(null);
-        const reg = await this.registerSession(c, params.uuid || this.genUuid());
+        const reg = await this.regSess(c, params.uuid || this.genUuid());
         return this.ok(c, reg);
       }
 

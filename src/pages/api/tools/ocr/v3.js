@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import * as cheerio from "cheerio";
 class NewOCR {
   constructor() {
@@ -22,7 +22,7 @@ class NewOCR {
           ? await this.processBase64(input)
           : isUrl
             ? await this.processUrl(input)
-            : (() => {
+            : (function () {
                 throw new Error("Unsupported input type");
               })();
       const form = new FormData();
@@ -40,12 +40,14 @@ class NewOCR {
           ...form.headers,
         },
       });
-      const ocrPayload = await this.extractOCRPayload(uploadHTML);
+      const ocrPayload = await this.extractOcrPld(uploadHTML);
       Object.assign(ocrPayload, options, {
         ocr: "1",
       });
       const ocrForm = new FormData();
-      Object.entries(ocrPayload).forEach(([key, value]) => ocrForm.append(key, value));
+      Object.entries(ocrPayload).forEach(function ([key, value]) {
+        return ocrForm.append(key, value);
+      });
       const { data: resultHTML } = await axios.post(this.url, ocrForm, {
         headers: {
           ...this.headers,
@@ -92,11 +94,11 @@ class NewOCR {
       filename: options.filename || "file.jpg",
     };
   }
-  async extractOCRPayload(html) {
+  async extractOcrPld(html) {
     try {
       const $ = cheerio.load(html);
       const payload = {};
-      $("#form-ocr input, #form-ocr select").each((_, el) => {
+      $("#form-ocr input, #form-ocr select").each(function (_, el) {
         const name = $(el).attr("name");
         name && (payload[name] = $(el).val() || "");
       });

@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import https from "https";
 class UnblurAI {
   constructor() {
@@ -23,7 +23,7 @@ class UnblurAI {
       "product-serial": `device-${Date.now()}-${Math.random().toString(36).slice(7)}`,
       accept: "*/*",
       "user-agent": "Postify/1.0.0",
-      "X-Forwarded-For": this.generateRandomIp(),
+      "X-Forwarded-For": this.genRndIp(),
     };
     this.operationMap = {
       unblur: "UNBLUR",
@@ -42,19 +42,21 @@ class UnblurAI {
       imagedenoise: "IMAGE_DENOISE",
     };
   }
-  generateRandomIp() {
+  genRndIp() {
     return Array.from(
       {
         length: 4,
       },
-      () => Math.floor(Math.random() * 255) + 1
+      function () {
+        return Math.floor(Math.random() * 255) + 1;
+      }
     ).join(".");
   }
-  getAvailableOperations() {
+  getAvailOpera() {
     const uniqueOperations = new Set(Object.values(this.operationMap));
     return [...uniqueOperations].sort();
   }
-  async fetchMediaBuffer(mediaURL, type = "image") {
+  async fetchMediaBuf(mediaURL, type = "image") {
     console.log(`[INFO] Mengunduh ${type} dari: ${mediaURL}`);
     try {
       const { data } = await axios.get(mediaURL, {
@@ -62,7 +64,7 @@ class UnblurAI {
         headers: {
           "user-agent": "Postify/1.0.0",
           accept: type === "image" ? "image/*" : "video/*",
-          "X-Forwarded-For": this.generateRandomIp(),
+          "X-Forwarded-For": this.genRndIp(),
         },
         httpsAgent: new https.Agent({
           rejectUnauthorized: false,
@@ -82,7 +84,7 @@ class UnblurAI {
   async processMedia({ url: mediaURL, mode, scaleFactor = "2", resolution = "2k", upscaleRestore = "2" }) {
     const normalizedMode = this.operationMap[mode?.toLowerCase()];
     if (!normalizedMode) {
-      const availableOps = this.getAvailableOperations();
+      const availableOps = this.getAvailOpera();
       const errorMessage = `Mode operasi tidak valid atau tidak ada: '${mode}'.\nMode yang tersedia: ${availableOps.join(", ")}`;
       console.warn(`[WARNING] ${errorMessage}`);
       return {
@@ -111,7 +113,7 @@ class UnblurAI {
     const mediaType = isVideoOperation ? "video" : "image";
     try {
       console.log(`[INFO] Memproses ${mediaType}...`);
-      mediaBlob = await this.fetchMediaBuffer(mediaURL, mediaType);
+      mediaBlob = await this.fetchMediaBuf(mediaURL, mediaType);
     } catch {
       console.error(`[ERROR] Timeout saat mengunduh ${mediaType}.`);
       return {
@@ -159,7 +161,7 @@ class UnblurAI {
         createEndpointKey = "MILD_UNBLUR_CREATE";
         break;
       default:
-        const availableOps = this.getAvailableOperations();
+        const availableOps = this.getAvailOpera();
         const errorMessage = `Mode operasi tidak valid: '${mode}'.\nMode yang tersedia: ${availableOps.join(", ")}`;
         console.error(`[ERROR] ${errorMessage}`);
         return {
@@ -179,7 +181,7 @@ class UnblurAI {
           headers: {
             ...this.headers,
             ...formData.headers,
-            "X-Forwarded-For": this.generateRandomIp(),
+            "X-Forwarded-For": this.genRndIp(),
           },
           httpsAgent: new https.Agent({
             rejectUnauthorized: false,
@@ -200,7 +202,9 @@ class UnblurAI {
               error: `Gagal memproses ${mediaType}.`,
             },
           };
-        await new Promise((resolve) => setTimeout(resolve, 1e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 1e3);
+        });
       }
     }
     if (response?.data?.result?.job_id) {
@@ -249,7 +253,7 @@ class UnblurAI {
         statusEndpointKey = "IMAGE_STATUS";
         break;
       default:
-        const availableOps = this.getAvailableOperations();
+        const availableOps = this.getAvailOpera();
         const errorMessage = `Mode operasi tidak valid saat memeriksa status: '${normalizedOperation}'.\nMode yang tersedia: ${availableOps.join(", ")}`;
         console.error(`[ERROR] ${errorMessage}`);
         return {
@@ -266,7 +270,7 @@ class UnblurAI {
         const response = await axios.get(statusUrl, {
           headers: {
             ...this.headers,
-            "X-Forwarded-For": this.generateRandomIp(),
+            "X-Forwarded-For": this.genRndIp(),
           },
           timeout: 1e4,
           httpsAgent: new https.Agent({
@@ -315,10 +319,14 @@ class UnblurAI {
                 ? "Denoise Gambar"
                 : "Job";
         console.log(`[INFO] ${currentOperationText} masih diproses... Menunggu 5 detik sebelum cek ulang.`);
-        await new Promise((resolve) => setTimeout(resolve, 5e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 5e3);
+        });
       } catch (error) {
         console.warn(`[WARNING] Gagal mengambil status job: ${error.message}. Retrying...`);
-        await new Promise((resolve) => setTimeout(resolve, 3e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 3e3);
+        });
       }
     }
     const timeoutOperationText = isVideoOperation

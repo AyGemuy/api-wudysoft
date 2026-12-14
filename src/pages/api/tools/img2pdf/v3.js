@@ -1,5 +1,5 @@
 import axios from "axios";
-import { Blob, FormData } from "@/utils/form";
+import { Blob, FormData } from "@/utils/helper/formdata";
 class ImageConverterMkII {
   constructor(orbitalAddress = "https://imagetopdf.com/") {
     this.orbitalAddress = orbitalAddress;
@@ -44,13 +44,15 @@ class ImageConverterMkII {
     return prefix + id.substring(0, length);
   }
   updateSession(response) {
-    (response.headers["set-cookie"] || []).forEach((cookieString) => {
-      const [name, value] = cookieString.split(";")[0].split("=");
-      this.sessionProtocol[name] = value;
-    });
+    (response.headers["set-cookie"] || []).forEach(
+      function (cookieString) {
+        const [name, value] = cookieString.split(";")[0].split("=");
+        this.sessionProtocol[name] = value;
+      }.bind(this)
+    );
     return response;
   }
-  async establishConnection() {
+  async establishConn() {
     try {
       const response = await this.networkInterface.get("/");
       this.networkInterface.interceptors.response.handlers[0].fulfilled(response);
@@ -77,7 +79,9 @@ class ImageConverterMkII {
         headers: {
           "Content-Type": `multipart/form-data; boundary=${payload._boundary}`,
           Cookie: Object.entries(this.sessionProtocol)
-            .map(([key, value]) => `${key}=${value}`)
+            .map(function ([key, value]) {
+              return `${key}=${value}`;
+            })
             .join("; "),
         },
       });
@@ -93,7 +97,7 @@ class ImageConverterMkII {
       throw error;
     }
   }
-  async requestConversion(fileId) {
+  async rqstConversion(fileId) {
     if (!this.sessionId || !fileId) throw new Error("Session/File ID missing");
     const conversionEndpoint = `/convert/${this.sessionId}/${fileId}/?rnd=${Math.random()}`;
     try {
@@ -101,7 +105,9 @@ class ImageConverterMkII {
         headers: {
           ...this.networkInterface.defaults.headers.get,
           Cookie: Object.entries(this.sessionProtocol)
-            .map(([key, value]) => `${key}=${value}`)
+            .map(function ([key, value]) {
+              return `${key}=${value}`;
+            })
             .join("; "),
         },
       });
@@ -125,7 +131,9 @@ class ImageConverterMkII {
         headers: {
           ...this.networkInterface.defaults.headers.get,
           Cookie: Object.entries(this.sessionProtocol)
-            .map(([key, value]) => `${key}=${value}`)
+            .map(function ([key, value]) {
+              return `${key}=${value}`;
+            })
             .join("; "),
         },
       });
@@ -152,10 +160,12 @@ class ImageConverterMkII {
       const imageBlob = new Blob([imageResponse.data]);
       const uploadedId = await this.sendImage(imageBlob, filename, localFileId);
       if (uploadedId) {
-        const conversionData = await this.requestConversion(uploadedId);
+        const conversionData = await this.rqstConversion(uploadedId);
         if (conversionData?.status === "success") {
           for (let attempt = 0; attempt < 5; attempt++) {
-            await new Promise((resolve) => setTimeout(resolve, 2e3));
+            await new Promise(function (resolve) {
+              return setTimeout(resolve, 2e3);
+            });
             const statusData = await this.checkStatus(uploadedId);
             if (statusData?.status === "success" && statusData?.convert_result) {
               this.processedFiles[uploadedId] = statusData.convert_result;
@@ -178,7 +188,7 @@ class ImageConverterMkII {
   }
   async buildPdf(imageURLs) {
     try {
-      await this.establishConnection();
+      await this.establishConn();
       this.processedFiles = {};
       this.sessionId = this.generateId();
       this.log("Assemble", "Start Build", this.sessionId, imageURLs.length + " images");
@@ -220,7 +230,9 @@ export default {
           error: "No image URLs provided",
         });
       }
-      imageUrls = images.split(",").map((url) => url.trim());
+      imageUrls = images.split(",").map(function (url) {
+        return url.trim();
+      });
     } else if (req.method === "POST") {
       imageUrls = Array.isArray(req.body?.images) ? req.body.images : [req.body?.images];
     }

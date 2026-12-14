@@ -2,7 +2,7 @@ import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
 import crypto from "crypto";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 const PUB = `-----BEGIN PUBLIC KEY-----
 MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCwlO+boC6cwRo3UfXVBadaYwcX
 0zKS2fuVNY2qZ0dgwb1NJ+/Q9FeAosL4ONiosD71on3PVYqRUlL5045mvH2K9i8b
@@ -24,7 +24,7 @@ A brand-new map to guide me here.
 I'll carry the roots, but let go of the ground,
 A new chapter's calling, a new voice I've found.`;
 
-const attempt = async (fn, tries = 3, ms = 2e3) => {
+async function attempt(fn, tries = 3, ms = 2e3) {
   let last;
   for (let i = 0; i < tries; i++) {
     try {
@@ -38,7 +38,7 @@ const attempt = async (fn, tries = 3, ms = 2e3) => {
     }
   }
   throw last;
-};
+}
 class Text2Music {
   constructor() {
     this.fp = crypto.randomBytes(16).toString("hex");
@@ -64,7 +64,9 @@ class Text2Music {
           "Sec-Fetch-Mode": "cors",
           "Sec-Fetch-Site": "same-origin",
         },
-        validateStatus: () => true,
+        validateStatus() {
+          return true;
+        },
       })
     );
   }
@@ -126,33 +128,35 @@ class Text2Music {
     try {
       console.log("[mk] task musik, tags:", tags);
       const { input: ri, ...rr } = rest;
-      return await attempt(async () => {
-        const sg = await this.sig();
-        const payload = {
-          fn_name: "demo-text2music",
-          call_type: 1,
-          input: {
-            tags: tags,
-            lyrics: lyrics,
-            duration: duration,
-            ...ri,
-          },
-          request_from: 1,
-          origin_from: "4b06e7fa483b761a",
-          ...rr,
-        };
-        console.log("[mk] payload keys:", Object.keys(payload));
-        const response = await this.ax.post("/api/aikit/create", payload, {
-          headers: sg,
-        });
-        if (response.status !== 200) {
-          throw new Error(`HTTP ${response.status}: ${JSON.stringify(response.data)}`);
-        }
-        const taskId = response.data?.data?.task_id;
-        if (!taskId) throw new Error("task_id kosong");
-        console.log("[mk] task_id:", taskId);
-        return taskId;
-      });
+      return await attempt(
+        async function () {
+          const sg = await this.sig();
+          const payload = {
+            fn_name: "demo-text2music",
+            call_type: 1,
+            input: {
+              tags: tags,
+              lyrics: lyrics,
+              duration: duration,
+              ...ri,
+            },
+            request_from: 1,
+            origin_from: "4b06e7fa483b761a",
+            ...rr,
+          };
+          console.log("[mk] payload keys:", Object.keys(payload));
+          const response = await this.ax.post("/api/aikit/create", payload, {
+            headers: sg,
+          });
+          if (response.status !== 200) {
+            throw new Error(`HTTP ${response.status}: ${JSON.stringify(response.data)}`);
+          }
+          const taskId = response.data?.data?.task_id;
+          if (!taskId) throw new Error("task_id kosong");
+          console.log("[mk] task_id:", taskId);
+          return taskId;
+        }.bind(this)
+      );
     } catch (e) {
       console.error("[mk] error:", e.message);
       throw e;
@@ -161,7 +165,7 @@ class Text2Music {
   async ck(taskId) {
     try {
       return await attempt(
-        async () => {
+        async function () {
           const sg = await this.sig();
           const response = await this.ax.post(
             "/api/aikit/check_status",
@@ -182,7 +186,7 @@ class Text2Music {
           const d = response.data?.data;
           if (!d) throw new Error("response kosong");
           return d;
-        },
+        }.bind(this),
         5,
         3e3
       );

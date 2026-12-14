@@ -24,35 +24,39 @@ class SeeGore {
     return parts[parts.length - 1] || "";
   }
   _mapCards($, selector) {
-    return [...$(selector)].map((el) => {
-      const item = $(el);
-      const url = item.find("a.mm-card__media").attr("href") || "";
-      const slug = this._getSlug(url);
-      const title = item.find("h2.mm-card__title a").text()?.trim() || "";
-      const thumbnail = item.find("img").attr("src") || "";
-      const thumbnailSrcset = item.find("img").attr("srcset") || "";
-      const category = item.find("a.mm-card__badge").text()?.trim() || "";
-      const categoryUrl = item.find("a.mm-card__badge").attr("href") || "";
-      const views = item.find('span[title="Views"] strong').text()?.trim() || "0";
-      const upvotes = item.find('span[title="Upvotes"] strong').text()?.trim() || "0";
-      const date = item.find(".mm-card__date").attr("datetime") || "";
-      const reactions = [...item.find(".mm-card__reaction-badge")].map((badge) => $(badge).attr("title") || "");
-      const isFeatured = item.hasClass("mm-card--featured") || item.find(".mm-card__featured-ribbon").length > 0;
-      return {
-        title: title,
-        slug: slug,
-        url: url,
-        thumbnail: thumbnail,
-        thumbnail_srcset: thumbnailSrcset,
-        category: category,
-        category_url: categoryUrl,
-        views: views,
-        upvotes: upvotes,
-        uploaded_date: date,
-        reactions: reactions || [],
-        is_featured: isFeatured,
-      };
-    });
+    return [...$(selector)].map(
+      function (el) {
+        const item = $(el);
+        const url = item.find("a.mm-card__media").attr("href") || "";
+        const slug = this._getSlug(url);
+        const title = item.find("h2.mm-card__title a").text()?.trim() || "";
+        const thumbnail = item.find("img").attr("src") || "";
+        const thumbnailSrcset = item.find("img").attr("srcset") || "";
+        const category = item.find("a.mm-card__badge").text()?.trim() || "";
+        const categoryUrl = item.find("a.mm-card__badge").attr("href") || "";
+        const views = item.find('span[title="Views"] strong').text()?.trim() || "0";
+        const upvotes = item.find('span[title="Upvotes"] strong').text()?.trim() || "0";
+        const date = item.find(".mm-card__date").attr("datetime") || "";
+        const reactions = [...item.find(".mm-card__reaction-badge")].map(function (badge) {
+          return $(badge).attr("title") || "";
+        });
+        const isFeatured = item.hasClass("mm-card--featured") || item.find(".mm-card__featured-ribbon").length > 0;
+        return {
+          title: title,
+          slug: slug,
+          url: url,
+          thumbnail: thumbnail,
+          thumbnail_srcset: thumbnailSrcset,
+          category: category,
+          category_url: categoryUrl,
+          views: views,
+          upvotes: upvotes,
+          uploaded_date: date,
+          reactions: reactions || [],
+          is_featured: isFeatured,
+        };
+      }.bind(this)
+    );
   }
   async home({ page = 1, ...rest } = {}) {
     console.log(`[INFO] Memulai proses pengambilan halaman utama (Halaman: ${page})`);
@@ -137,12 +141,16 @@ class SeeGore {
       const poster = $("video").attr("poster") || "";
       const commentsCount = $('.mm-single-summary__item[href="#comments"] span').text()?.trim() || "0";
       const upvotes = $('span[data-mm-vote-count="up"]').text()?.trim() || "0";
-      const tags = [...$(".mm-post-tags__list li a")].map((el) => $(el).text()?.replace("#", "")?.trim() || "");
-      const breadcrumbs = [...$(".mm-breadcrumb ol li")].map((el) => $(el).text()?.trim() || "");
+      const tags = [...$(".mm-post-tags__list li a")].map(function (el) {
+        return $(el).text()?.replace("#", "")?.trim() || "";
+      });
+      const breadcrumbs = [...$(".mm-breadcrumb ol li")].map(function (el) {
+        return $(el).text()?.trim() || "";
+      });
       const ratingScore = $(".wpd-rating-value .wpdrv").text()?.trim() || "";
       const ratingVotes = $(".wpd-rating-value .wpdrc").text()?.trim() || "";
       const reactions = {};
-      [...$(".mm-reaction-item")].map((el) => {
+      [...$(".mm-reaction-item")].map(function (el) {
         const rEl = $(el);
         const name = rEl.find(".reaction-stat-count").attr("data-mm-reaction-count") || "";
         const count = rEl.find(".reaction-stat-count").text()?.trim() || "0";
@@ -151,7 +159,7 @@ class SeeGore {
         }
       });
       const meta = {};
-      [...$("head meta")].map((el) => {
+      [...$("head meta")].map(function (el) {
         const m = $(el);
         const name = m.attr("name") || m.attr("property") || m.attr("itemprop") || m.attr("charset") || "";
         const content = m.attr("content") || "";

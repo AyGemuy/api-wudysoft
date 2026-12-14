@@ -1,6 +1,6 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 class TubeRipper {
   constructor({ debug = true }) {
     this.baseUrl = "https://tuberipper.com";
@@ -40,14 +40,18 @@ class TubeRipper {
         url: this.baseUrl,
         method: "HEAD",
         maxRedirects: 0,
-        validateStatus: (status) => status < 500,
+        validateStatus(status) {
+          return status < 500;
+        },
       });
       this.redirectUrl = response.headers["location"];
       const responseCookie = await this.axiosRequest({
         url: this.redirectUrl,
         method: "HEAD",
         maxRedirects: 0,
-        validateStatus: (status) => status < 500,
+        validateStatus(status) {
+          return status < 500;
+        },
       });
       this.headers["cookie"] = responseCookie.headers["set-cookie"][0];
       return {
@@ -98,19 +102,23 @@ class TubeRipper {
       };
     }
   }
-  async generateSignature(payload) {
+  async genSig(payload) {
     global.document = {
-      innerHTML: () => {},
+      innerHTML() {},
       currentScript: {
-        remove: () => {},
+        remove() {},
       },
     };
-    global.atob = (str) => Buffer.from(str, "base64").toString("utf-8");
-    global.btoa = (str) => Buffer.from(str, "utf-8").toString("base64");
-    return new Promise((resolve) => {
-      const __tr_app_cb = (data) => {
+    global.atob = function (str) {
+      return Buffer.from(str, "base64").toString("utf-8");
+    };
+    global.btoa = function (str) {
+      return Buffer.from(str, "utf-8").toString("base64");
+    };
+    return new Promise(function (resolve) {
+      function __tr_app_cb(data) {
         resolve(data);
-      };
+      }
       const dec = Buffer.from(payload, "base64").toString("utf-8");
       const repl = dec.replace("{callback}", "__tr_app_cb").replace(/window/g, "global");
       eval(repl);
@@ -159,7 +167,7 @@ class TubeRipper {
       if (this.debug) {
         console.log("[ LOG ] Mendapatkan payload info...");
       }
-      const tokenSign = await this.generateSignature(payload.result.message.payload);
+      const tokenSign = await this.genSig(payload.result.message.payload);
       const data = new FormData();
       data.append("payload", tokenSign);
       this.headers["content-type"] = "application/x-www-form-urlencoded";
@@ -203,10 +211,12 @@ class TubeRipper {
         download:
           $(".btn-group .js-download")
             .get()
-            .map((el) => ({
-              format: $(el).text(),
-              url: $(el).attr("href"),
-            })) || "No Downloads",
+            .map(function (el) {
+              return {
+                format: $(el).text(),
+                url: $(el).attr("href"),
+              };
+            }) || "No Downloads",
       };
     } catch (error) {
       return {

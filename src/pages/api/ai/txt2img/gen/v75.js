@@ -5349,9 +5349,13 @@ class KalonAI {
   findCharacter(identifier) {
     if (!identifier) return null;
     const target = identifier.toString().toLowerCase().trim();
-    return this.characters.find((c) => c.id.toLowerCase() === target || c.name.toLowerCase() === target) || null;
+    return (
+      this.characters.find(function (c) {
+        return c.id.toLowerCase() === target || c.name.toLowerCase() === target;
+      }) || null
+    );
   }
-  buildCharacterPrompt(charObj, userPrompt) {
+  buildChrPrompt(charObj, userPrompt) {
     const attr = this.characterAttributes[charObj.id];
     const basePromptParts = [];
     if (attr) {
@@ -5376,7 +5380,9 @@ class KalonAI {
     console.log(`[KalonAI] Menunggu hasil render (ID: ${generationId})...`);
     for (let i = 0; i < maxRetries; i++) {
       try {
-        await new Promise((resolve) => setTimeout(resolve, interval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, interval);
+        });
         const res = await this.client.get(`/free-generate/${generationId}`);
         const data = res?.data;
         if (data?.status === "completed" || (data?.imageUrls && data.imageUrls.length > 0)) {
@@ -5423,7 +5429,7 @@ class KalonAI {
       let finalEnhancement = this.valEnhancement(enhancement || promptEnhancementLevel);
       const charObj = this.findCharacter(character || rest?.characterId);
       if (charObj) {
-        const charData = this.buildCharacterPrompt(charObj, cleanPrompt);
+        const charData = this.buildChrPrompt(charObj, cleanPrompt);
         finalPrompt = charData.fullPrompt;
         originalPrompt = charData.fullPrompt;
         basePromptParts = charData.basePromptParts;

@@ -13,7 +13,9 @@ class TgStickerDL {
       axios.create({
         baseURL: BASE,
         timeout: 3e4,
-        validateStatus: (s) => s < 500,
+        validateStatus(s) {
+          return s < 500;
+        },
         jar: this.jar,
         withCredentials: true,
       })
@@ -59,11 +61,15 @@ class TgStickerDL {
   }
   parse(data) {
     const { stickers = [], ...info } = data?.data || data;
-    const result = stickers.map((s) => ({
-      ...s,
-      file_url: this.resolve(s.file_url),
-      thumbnail: s.thumbnail ?? s.thumb ?? null,
-    }));
+    const result = stickers.map(
+      function (s) {
+        return {
+          ...s,
+          file_url: this.resolve(s.file_url),
+          thumbnail: s.thumbnail ?? s.thumb ?? null,
+        };
+      }.bind(this)
+    );
     return {
       result: result,
       ...info,
@@ -82,7 +88,14 @@ class TgStickerDL {
         }),
       });
       const cookies = await this.jar.getCookies(BASE);
-      console.log("[init] cookies:", cookies.map((c) => `${c.key}=${c.value.slice(0, 16)}...`).join(", ") || "(none)");
+      console.log(
+        "[init] cookies:",
+        cookies
+          .map(function (c) {
+            return `${c.key}=${c.value.slice(0, 16)}...`;
+          })
+          .join(", ") || "(none)"
+      );
       this.ready = true;
     } catch (err) {
       console.error("[init] error:", err?.message);

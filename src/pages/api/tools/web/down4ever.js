@@ -5,7 +5,7 @@ const DEFAULT_HEADERS = {
   accept: "*/*",
   "user-agent": "WebsiteStatusChecker/1.0.0",
 };
-const checkWebsite = async (websiteUrl) => {
+async function checkWebsite(websiteUrl) {
   const apiUrl = new URL(websiteUrl, BASE_URL);
   DEFAULT_HEADERS.referer = `https://downforeveryoneorjustme.com/${websiteUrl}`;
   try {
@@ -40,7 +40,7 @@ const checkWebsite = async (websiteUrl) => {
   } catch (error) {
     throw new Error(`Gagal memeriksa status website: ${error.message}`);
   }
-};
+}
 export default {
   name: "web-down4ever",
   aliases: [],

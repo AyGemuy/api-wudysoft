@@ -116,7 +116,9 @@ class PhoTo {
       const status = $("status").text();
       const resultUrl = $("result_url").text();
       if (status === "InProgress" || status === "Queued") {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         return await this._res(reqId);
       }
       if (status === "Error") throw new Error($("description").text() || "Render Error");

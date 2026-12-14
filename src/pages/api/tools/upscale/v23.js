@@ -120,7 +120,9 @@ class AirMoreEnhancer {
         name = `image-${Date.now()}.jpg`;
       } else if (typeof input === "string") {
         if (input.startsWith("http")) {
-          const head = await this.ax.head(input).catch(() => ({}));
+          const head = await this.ax.head(input).catch(function () {
+            return {};
+          });
           const urlPath = new URL(input).pathname;
           name = decodeURIComponent(urlPath.split("/").pop()) || `image-${Date.now()}.jpg`;
           mime = head.headers?.["content-type"]?.split(";")[0] ?? mime;
@@ -193,9 +195,13 @@ class AirMoreEnhancer {
       while (Date.now() < end) {
         const { data } = await this.ax
           .get(`/wp-json/airmore/v1/image-enhance/status/${id}?_=${Date.now()}`)
-          .catch(() => ({}));
+          .catch(function () {
+            return {};
+          });
         const d = data ?? {};
-        const clean = (s) => (s ? s.replace(/\\/g, "") : s);
+        function clean(s) {
+          return s ? s.replace(/\\/g, "") : s;
+        }
         const image = clean(d.image) || clean(d.raw_data?.image);
         this.log(
           "poll:status",
@@ -217,7 +223,9 @@ class AirMoreEnhancer {
             },
           };
         }
-        await new Promise((r) => setTimeout(r, int));
+        await new Promise(function (r) {
+          return setTimeout(r, int);
+        });
       }
       throw new Error("poll timeout");
     } catch (e) {

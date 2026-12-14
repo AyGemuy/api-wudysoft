@@ -53,13 +53,19 @@ class NetflixParser {
   }
   _clean(o) {
     try {
-      if (Array.isArray(o)) return o.map((i) => this._clean(i));
+      if (Array.isArray(o))
+        return o.map(
+          function (i) {
+            return this._clean(i);
+          }.bind(this)
+        );
       if (o && typeof o === "object" && o.constructor === Object) {
         return Object.fromEntries(
-          Object.entries(o).map(([k, v]) => [
-            this._snake(k),
-            typeof v === "string" && v.includes("%") ? this._decode(v) : this._clean(v),
-          ])
+          Object.entries(o).map(
+            function ([k, v]) {
+              return [this._snake(k), typeof v === "string" && v.includes("%") ? this._decode(v) : this._clean(v)];
+            }.bind(this)
+          )
         );
       }
       return o;
@@ -78,7 +84,13 @@ class NetflixParser {
     } catch (err) {
       console.error("[Fetch Error]", err.message);
       if (retries > 0)
-        return await new Promise((r) => setTimeout(r, 1e3)).then(() => this._fetch(url, opt, retries - 1));
+        return await new Promise(function (r) {
+          return setTimeout(r, 1e3);
+        }).then(
+          function () {
+            return this._fetch(url, opt, retries - 1);
+          }.bind(this)
+        );
       return {
         error: err.message,
       };
@@ -91,24 +103,32 @@ class NetflixParser {
       const metaObj = Object.fromEntries(
         $("meta")
           .get()
-          .map((el) => [$(el).attr("property") || $(el).attr("name"), $(el).attr("content")])
-          .filter(([k, v]) => k && v)
+          .map(function (el) {
+            return [$(el).attr("property") || $(el).attr("name"), $(el).attr("content")];
+          })
+          .filter(function ([k, v]) {
+            return k && v;
+          })
       );
       const jsonLd =
         $('script[type="application/ld+json"]')
           .get()
-          .map((el) => {
+          .map(function (el) {
             try {
               return JSON.parse($(el).html());
             } catch (_) {
               return null;
             }
           })
-          .find((d) => d?.["@type"] === "Movie") || {};
+          .find(function (d) {
+            return d?.["@type"] === "Movie";
+          }) || {};
       let react = {};
       const scripts = $("script")
         .get()
-        .map((el) => $(el).html() || "")
+        .map(function (el) {
+          return $(el).html() || "";
+        })
         .join("\n");
       const contextMatch = [...scripts.matchAll(/netflix\.reactContext\s*=\s*({.+?});/g)][0];
       if (contextMatch) {
@@ -133,8 +153,12 @@ class NetflixParser {
         $(".default-ltr-iqcdef-cache-wulkos")
           .find("div")
           .get()
-          .map((div) => [$(div).find("h4").text().trim(), $(div).find("span").text().trim()])
-          .filter(([k, v]) => k && v)
+          .map(function (div) {
+            return [$(div).find("h4").text().trim(), $(div).find("span").text().trim()];
+          })
+          .filter(function ([k, v]) {
+            return k && v;
+          })
       );
       const direct = {
         title: $("h2.default-ltr-iqcdef-cache-1bve57t, h2.e1cwop5t0").first().text().trim(),

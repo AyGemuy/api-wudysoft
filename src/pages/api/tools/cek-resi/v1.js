@@ -35,7 +35,13 @@ class ResiService {
       const { headers } = await axios.get(this.baseUrl, {
         headers: this.headers,
       });
-      return headers["set-cookie"]?.map((cookie) => cookie.split(";")[0]).join("; ") || "";
+      return (
+        headers["set-cookie"]
+          ?.map(function (cookie) {
+            return cookie.split(";")[0];
+          })
+          .join("; ") || ""
+      );
     } catch {
       throw new Error("Failed to fetch cookies");
     }
@@ -60,7 +66,7 @@ class ResiService {
   async cekResi({ nomor }) {
     const $ = await this.fetchData("check", `${this.baseUrl}/?noresi=${nomor}`);
     const formData = {};
-    $("#form_cek input").each((_, element) => {
+    $("#form_cek input").each(function (_, element) {
       const name = $(element).attr("name");
       const value = $(element).val();
       if (name) formData[name] = value;
@@ -75,7 +81,7 @@ class ResiService {
       w: w,
     });
     const list = $("a")
-      .map((_, element) => {
+      .map(function (_, element) {
         const name = $(element).text().trim();
         const onclickAttr = $(element).attr("onclick");
         return onclickAttr?.includes("setExp(")
@@ -125,18 +131,21 @@ class ResiService {
         status: $("#status_resi b").text() || "N/A",
         lastPosition: $("#last_position").text().trim() || "N/A",
         history: $("table.table-striped tbody tr:gt(0)")
-          .map((_, element) => ({
-            date: $(element).find("td:nth-child(1)").text(),
-            description: $(element).find("td:nth-child(2)").text(),
-          }))
+          .map(function (_, element) {
+            return {
+              date: $(element).find("td:nth-child(1)").text(),
+              description: $(element).find("td:nth-child(2)").text(),
+            };
+          })
           .get()
-          .filter(
-            ({ date, description }) =>
+          .filter(function ({ date, description }) {
+            return (
               typeof date === "string" &&
               date.trim().length > 5 &&
               typeof description === "string" &&
               description.trim().length > 5
-          ),
+            );
+          }),
       };
       return result;
     } catch (error) {

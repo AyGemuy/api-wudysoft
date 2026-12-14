@@ -22,7 +22,9 @@ class HeartSyncImageGenerator {
         console.log("Downloading image from URL...");
         const response = await axios.get(imageUrl, {
           responseType: "arraybuffer",
-          validateStatus: (status) => status === 200,
+          validateStatus(status) {
+            return status === 200;
+          },
         });
         const buffer = Buffer.from(response.data);
         const contentType = response.headers["content-type"] || "image/jpeg";
@@ -98,38 +100,40 @@ class HeartSyncImageGenerator {
   }
   async _monitorUpload() {
     console.log("Waiting for upload to complete...");
-    return new Promise((resolve, reject) => {
-      const url = `${this.baseUrl}/upload_progress?upload_id=${this.sessionHash}`;
-      const es = new EventSource(url);
-      let hasResolved = false;
-      const cleanup = () => {
-        if (!hasResolved) {
-          hasResolved = true;
-          es.close();
-        }
-      };
-      es.onmessage = (event) => {
-        try {
-          const data = JSON.parse(event.data);
-          console.log("Upload progress:", data?.msg || "pending");
-          if (data?.msg === "done") {
-            cleanup();
-            resolve();
+    return new Promise(
+      function (resolve, reject) {
+        const url = `${this.baseUrl}/upload_progress?upload_id=${this.sessionHash}`;
+        const es = new EventSource(url);
+        let hasResolved = false;
+        function cleanup() {
+          if (!hasResolved) {
+            hasResolved = true;
+            es.close();
           }
-        } catch (error) {
-          console.error("Error parsing upload progress:", error);
         }
-      };
-      es.onerror = (err) => {
-        console.error("EventSource error during upload monitoring:", err);
-        cleanup();
-        reject(err);
-      };
-      setTimeout(() => {
-        cleanup();
-        reject(new Error("Upload timeout"));
-      }, 12e4);
-    });
+        es.onmessage = function (event) {
+          try {
+            const data = JSON.parse(event.data);
+            console.log("Upload progress:", data?.msg || "pending");
+            if (data?.msg === "done") {
+              cleanup();
+              resolve();
+            }
+          } catch (error) {
+            console.error("Error parsing upload progress:", error);
+          }
+        };
+        es.onerror = function (err) {
+          console.error("EventSource error during upload monitoring:", err);
+          cleanup();
+          reject(err);
+        };
+        setTimeout(function () {
+          cleanup();
+          reject(new Error("Upload timeout"));
+        }, 12e4);
+      }.bind(this)
+    );
   }
   async _joinQueueTxt2Img(prompt, rest) {
     console.log("Joining txt2img queue...");
@@ -206,43 +210,45 @@ class HeartSyncImageGenerator {
   }
   _listenForResult() {
     console.log("Waiting for result...");
-    return new Promise((resolve, reject) => {
-      const url = `${this.baseUrl}/queue/data?session_hash=${this.sessionHash}`;
-      const es = new EventSource(url);
-      let hasResolved = false;
-      const cleanup = () => {
-        if (!hasResolved) {
-          hasResolved = true;
-          es.close();
-        }
-      };
-      es.onmessage = (event) => {
-        try {
-          const data = JSON.parse(event.data);
-          console.log("Processing status:", data?.msg || "pending");
-          if (data?.msg === "process_completed") {
-            cleanup();
-            console.log("Processing complete.");
-            resolve(data.output?.data || data.output);
+    return new Promise(
+      function (resolve, reject) {
+        const url = `${this.baseUrl}/queue/data?session_hash=${this.sessionHash}`;
+        const es = new EventSource(url);
+        let hasResolved = false;
+        function cleanup() {
+          if (!hasResolved) {
+            hasResolved = true;
+            es.close();
           }
-          if (data?.msg === "process_failed" || data?.msg === "error") {
-            cleanup();
-            reject(new Error(data?.output?.error || "Processing failed"));
-          }
-        } catch (error) {
-          console.error("Error parsing event data:", error);
         }
-      };
-      es.onerror = (err) => {
-        console.error("EventSource error while listening for result:", err);
-        cleanup();
-        reject(err);
-      };
-      setTimeout(() => {
-        cleanup();
-        reject(new Error("Generation timeout"));
-      }, 3e5);
-    });
+        es.onmessage = function (event) {
+          try {
+            const data = JSON.parse(event.data);
+            console.log("Processing status:", data?.msg || "pending");
+            if (data?.msg === "process_completed") {
+              cleanup();
+              console.log("Processing complete.");
+              resolve(data.output?.data || data.output);
+            }
+            if (data?.msg === "process_failed" || data?.msg === "error") {
+              cleanup();
+              reject(new Error(data?.output?.error || "Processing failed"));
+            }
+          } catch (error) {
+            console.error("Error parsing event data:", error);
+          }
+        };
+        es.onerror = function (err) {
+          console.error("EventSource error while listening for result:", err);
+          cleanup();
+          reject(err);
+        };
+        setTimeout(function () {
+          cleanup();
+          reject(new Error("Generation timeout"));
+        }, 3e5);
+      }.bind(this)
+    );
   }
   async txt2img({ prompt, ...rest }) {
     try {

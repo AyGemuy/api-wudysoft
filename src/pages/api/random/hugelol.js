@@ -8,20 +8,24 @@ class HugelolScraper {
       const { data } = await axios.get(url);
       const $ = cheerio.load(data);
       return $(".post-container")
-        .map((_, el) => ({
-          title: $(el).find(".title").text().trim() || "No title",
-          link: $(el).find("a").attr("href") || null,
-          image: $(el).find("img").attr("src") || null,
-          videos:
-            $(el)
-              .find("video source")
-              .map((_, vid) => $(vid).attr("src"))
-              .get() || [],
-          points: $(el).find(".score-info").text().trim() || "0 points",
-          comments: $(el).find(".link-grey2").eq(1).text().trim() || "0 comments",
-          author: $(el).find(".link-").text().trim() || "Unknown",
-          time: $(el).find(".timeago").attr("title") || "Unknown",
-        }))
+        .map(function (_, el) {
+          return {
+            title: $(el).find(".title").text().trim() || "No title",
+            link: $(el).find("a").attr("href") || null,
+            image: $(el).find("img").attr("src") || null,
+            videos:
+              $(el)
+                .find("video source")
+                .map(function (_, vid) {
+                  return $(vid).attr("src");
+                })
+                .get() || [],
+            points: $(el).find(".score-info").text().trim() || "0 points",
+            comments: $(el).find(".link-grey2").eq(1).text().trim() || "0 comments",
+            author: $(el).find(".link-").text().trim() || "Unknown",
+            time: $(el).find(".timeago").attr("title") || "Unknown",
+          };
+        })
         .get();
     } catch (err) {
       return {
@@ -34,32 +38,40 @@ class HugelolScraper {
       const { data } = await axios.get(url);
       const $ = cheerio.load(data);
       const posts = $("#content-container .post")
-        .map((_, el) => ({
-          title: $(el).find(".title").text().trim(),
-          link: $(el).find("a").attr("href"),
-          videoSources: $(el)
-            .find("video source")
-            .map((_, v) => $(v).attr("src"))
-            .get(),
-          points: $(el).find(".score-info").text().trim(),
-          comments: $(el).find(".link-grey2").eq(1).text().trim(),
-          time: $(el).find(".timeago").attr("title"),
-        }))
+        .map(function (_, el) {
+          return {
+            title: $(el).find(".title").text().trim(),
+            link: $(el).find("a").attr("href"),
+            videoSources: $(el)
+              .find("video source")
+              .map(function (_, v) {
+                return $(v).attr("src");
+              })
+              .get(),
+            points: $(el).find(".score-info").text().trim(),
+            comments: $(el).find(".link-grey2").eq(1).text().trim(),
+            time: $(el).find(".timeago").attr("title"),
+          };
+        })
         .get();
       const profiles = $(".content-side.right .profile")
-        .map((_, el) => ({
-          username: $(el).find(".username").text().trim(),
-          avatar: $(el).find("img.avatar").attr("src"),
-          karma: $(el).find(".karma-badge").text().trim(),
-          badge: $(el).find(".badge").text().trim(),
-        }))
+        .map(function (_, el) {
+          return {
+            username: $(el).find(".username").text().trim(),
+            avatar: $(el).find("img.avatar").attr("src"),
+            karma: $(el).find(".karma-badge").text().trim(),
+            badge: $(el).find(".badge").text().trim(),
+          };
+        })
         .get();
       const nextPosts = $("#next-posts .next_box")
-        .map((_, el) => ({
-          title: $(el).find(".next_title").text().trim(),
-          link: $(el).find("a").attr("href"),
-          thumbnail: $(el).find("img").attr("data-original"),
-        }))
+        .map(function (_, el) {
+          return {
+            title: $(el).find(".next_title").text().trim(),
+            link: $(el).find("a").attr("href"),
+            thumbnail: $(el).find("img").attr("data-original"),
+          };
+        })
         .get();
       return {
         posts: posts,

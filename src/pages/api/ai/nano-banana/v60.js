@@ -2,7 +2,7 @@ import axios from "axios";
 import FormData from "form-data";
 import crypto from "crypto";
 import * as cfg from "@/config/api";
-import { wait } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 const UA =
   "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36";
@@ -155,7 +155,7 @@ class NanoBanana {
     try {
       console.log("[otp] polling...");
       for (let i = 0; i < n; i++) {
-        await wait(ms);
+        await sleep(ms);
         try {
           const { data } = await this.mhttp.get(`/api/mails/v9?action=message&email=${email}`);
           const m = (data?.data?.[0]?.text_content || "").match(/\b(\d{6})\b/);
@@ -352,7 +352,7 @@ class NanoBanana {
     try {
       console.log(`[poll] ${type} ${rid}`);
       for (let i = 0; i < max; i++) {
-        await wait(ms);
+        await sleep(ms);
         try {
           const res = await this.http.post(
             "/api/get-result",

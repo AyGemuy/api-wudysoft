@@ -23,7 +23,7 @@ class TikTokIO {
       const html = await response.text();
       const $ = cheerio.load(html);
       const results = $(".tk-down-link a")
-        .map((_, el) => {
+        .map(function (_, el) {
           const $el = $(el);
           return {
             text: $el.text(),
@@ -32,7 +32,9 @@ class TikTokIO {
           };
         })
         .get()
-        .filter((v) => v.url.startsWith("https"));
+        .filter(function (v) {
+          return v.url.startsWith("https");
+        });
       return {
         medias: results,
       };

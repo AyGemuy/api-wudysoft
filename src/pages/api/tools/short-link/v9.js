@@ -17,8 +17,14 @@ class ShortUrl {
   }
   parse(raw) {
     try {
-      const lines = raw?.split("\n")?.filter((l) => l?.trim()) || [];
-      const jsonLine = lines.find((l) => l?.includes('{"success"')) || lines[lines.length - 1];
+      const lines =
+        raw?.split("\n")?.filter(function (l) {
+          return l?.trim();
+        }) || [];
+      const jsonLine =
+        lines.find(function (l) {
+          return l?.includes('{"success"');
+        }) || lines[lines.length - 1];
       const jsonStr = jsonLine?.split(":")?.slice(1)?.join(":") || jsonLine;
       return JSON.parse(jsonStr);
     } catch (e) {

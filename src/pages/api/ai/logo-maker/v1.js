@@ -41,7 +41,7 @@ class AICreate {
       if (response.data.success && response.data.data) {
         if (output === "url") {
           console.log("[INFO] Mengirim HTML ke API html2img untuk mendapatkan URL...");
-          return await this.convertHtmlToImageUrl(response.data.data, apiVersion);
+          return await this.cvtHtmlToImgUrl(response.data.data, apiVersion);
         } else if (output === "html") {
           console.log("[INFO] Kembaliakan HTML...");
           return {
@@ -68,7 +68,7 @@ class AICreate {
       };
     }
   }
-  async convertHtmlToImageUrl(htmlContent, apiVersion) {
+  async cvtHtmlToImgUrl(htmlContent, apiVersion) {
     const html2imgUrl = `https://${cfg.DOMAIN_URL}/api/tools/html2img/${apiVersion}`;
     try {
       const response = await axios.post(

@@ -23,7 +23,11 @@ class TikTokCalculator {
       const { headers } = await axios.get(this.baseUrl, {
         headers: this.headers,
       });
-      const cookie = headers["set-cookie"]?.find((c) => c.includes("session_data"))?.split(";")[0];
+      const cookie = headers["set-cookie"]
+        ?.find(function (c) {
+          return c.includes("session_data");
+        })
+        ?.split(";")[0];
       if (cookie) this.cookie = cookie;
     } catch (error) {
       console.error("Error getting cookies:", error);

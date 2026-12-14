@@ -156,13 +156,18 @@ class GeminiService {
     };
     const url = `${this.baseUrl}/${model}:generateContent`;
     console.log(`[Gemini:Chat] POST to ${url}`);
-    return await this._req(async (key, headers) => {
+    return await this._req(async function (key, headers) {
       const response = await axios.post(url, payload, {
         headers: headers,
       });
       const candidate = response.data.candidates?.[0];
       if (!candidate) throw new Error("No candidates returned from API.");
-      const textPart = candidate.content?.parts?.map((p) => p.text).join("") || "No text content";
+      const textPart =
+        candidate.content?.parts
+          ?.map(function (p) {
+            return p.text;
+          })
+          .join("") || "No text content";
       const grounding = candidate.groundingMetadata;
       console.log(`[Gemini:Chat] Success. Text length: ${textPart.length}`);
       return {
@@ -204,25 +209,29 @@ class GeminiService {
     };
     const url = `${this.baseUrl}/${model}:generateContent`;
     console.log(`[Gemini:Image] POST to ${url}`);
-    return await this._req(async (key, headers) => {
-      const response = await axios.post(url, payload, {
-        headers: headers,
-      });
-      const candidate = response.data.candidates?.[0];
-      const imgPart = candidate?.content?.parts?.find((p) => p.inline_data || p.inlineData);
-      if (!imgPart) {
-        console.error("[Gemini:Image] No image part found in response:", JSON.stringify(response.data));
-        throw new Error("API returned success but no image data found.");
-      }
-      const rawData = imgPart.inline_data ? imgPart.inline_data.data : imgPart.inlineData.data;
-      const mime = imgPart.inline_data ? imgPart.inline_data.mime_type : imgPart.inlineData.mimeType;
-      const uploadedUrl = await this._upload(rawData, mime);
-      return {
-        url: uploadedUrl,
-        prompt: prompt,
-        mime: mime,
-      };
-    });
+    return await this._req(
+      async function (key, headers) {
+        const response = await axios.post(url, payload, {
+          headers: headers,
+        });
+        const candidate = response.data.candidates?.[0];
+        const imgPart = candidate?.content?.parts?.find(function (p) {
+          return p.inline_data || p.inlineData;
+        });
+        if (!imgPart) {
+          console.error("[Gemini:Image] No image part found in response:", JSON.stringify(response.data));
+          throw new Error("API returned success but no image data found.");
+        }
+        const rawData = imgPart.inline_data ? imgPart.inline_data.data : imgPart.inlineData.data;
+        const mime = imgPart.inline_data ? imgPart.inline_data.mime_type : imgPart.inlineData.mimeType;
+        const uploadedUrl = await this._upload(rawData, mime);
+        return {
+          url: uploadedUrl,
+          prompt: prompt,
+          mime: mime,
+        };
+      }.bind(this)
+    );
   }
   async audio({ prompt, conversation, voice = "Kore", model = "gemini-2.5-flash-preview-tts" }) {
     console.log(`[Gemini:Audio] Init - Model: ${model}, Voice: ${voice}`);
@@ -231,14 +240,14 @@ class GeminiService {
       console.log(`[Gemini:Audio] Processing Multi-Speaker conversation (${conversation.length} turns)`);
       let dialogText = "TTS the following conversation:\n";
       const speakers = new Set();
-      conversation.forEach((c) => {
+      conversation.forEach(function (c) {
         dialogText += `${c.speaker}: ${c.text}\n`;
         speakers.add(c.speaker);
       });
       const voicesList = ["Kore", "Puck", "Fenrir", "Leda"];
       let i = 0;
       const speakerConfigs = [];
-      speakers.forEach((s) => {
+      speakers.forEach(function (s) {
         speakerConfigs.push({
           speaker: s,
           voiceConfig: {
@@ -293,27 +302,31 @@ class GeminiService {
     }
     const url = `${this.baseUrl}/${model}:generateContent`;
     console.log(`[Gemini:Audio] POST to ${url}`);
-    return await this._req(async (key, headers) => {
-      const response = await axios.post(url, payload, {
-        headers: headers,
-      });
-      const candidate = response.data.candidates?.[0];
-      const audioPart = candidate?.content?.parts?.find((p) => p.inlineData || p.inline_data);
-      if (!audioPart) {
-        console.error("[Gemini:Audio] No audio data in response:", JSON.stringify(response.data));
-        throw new Error("API returned success but no audio data.");
-      }
-      const rawBase64 = audioPart.inlineData ? audioPart.inlineData.data : audioPart.inline_data.data;
-      console.log(`[Gemini:Audio] Converting PCM to WAV...`);
-      const pcmBuffer = Buffer.from(rawBase64, "base64");
-      const wavBuffer = _toWav(pcmBuffer);
-      const uploadedUrl = await this._upload(wavBuffer.toString("base64"), "audio/wav");
-      return {
-        url: uploadedUrl,
-        type: conversation ? "conversation" : "tts",
-        original_text: prompt || "Conversation Dialog",
-      };
-    });
+    return await this._req(
+      async function (key, headers) {
+        const response = await axios.post(url, payload, {
+          headers: headers,
+        });
+        const candidate = response.data.candidates?.[0];
+        const audioPart = candidate?.content?.parts?.find(function (p) {
+          return p.inlineData || p.inline_data;
+        });
+        if (!audioPart) {
+          console.error("[Gemini:Audio] No audio data in response:", JSON.stringify(response.data));
+          throw new Error("API returned success but no audio data.");
+        }
+        const rawBase64 = audioPart.inlineData ? audioPart.inlineData.data : audioPart.inline_data.data;
+        console.log(`[Gemini:Audio] Converting PCM to WAV...`);
+        const pcmBuffer = Buffer.from(rawBase64, "base64");
+        const wavBuffer = _toWav(pcmBuffer);
+        const uploadedUrl = await this._upload(wavBuffer.toString("base64"), "audio/wav");
+        return {
+          url: uploadedUrl,
+          type: conversation ? "conversation" : "tts",
+          original_text: prompt || "Conversation Dialog",
+        };
+      }.bind(this)
+    );
   }
 }
 export default {

@@ -33,7 +33,7 @@ class CapCutDL {
       });
       const $ = cheerio.load(data);
       let metaData = null;
-      $("script").each((_, el) => {
+      $("script").each(function (_, el) {
         const scriptText = $(el).html();
         if (scriptText?.includes("window._ROUTER_DATA")) {
           const jsonStr = scriptText.substring(scriptText.indexOf("{"), scriptText.lastIndexOf("}") + 1);
@@ -74,7 +74,7 @@ class CapCutDL {
       });
       const $ = cheerio.load(response.data);
       let videoData = null;
-      $('script[type="application/ld+json"]').each((_, el) => {
+      $('script[type="application/ld+json"]').each(function (_, el) {
         const scriptText = $(el).html();
         try {
           videoData = JSON.parse(scriptText);

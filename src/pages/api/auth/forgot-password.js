@@ -36,7 +36,7 @@ export default {
 
     const rawBody =
       typeof req.body === "string"
-        ? (() => {
+        ? (function () {
             try {
               return JSON.parse(req.body);
             } catch {

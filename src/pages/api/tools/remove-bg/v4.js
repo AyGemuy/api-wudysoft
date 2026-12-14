@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 import * as cheerio from "cheerio";
 class BackgroundRemover {
   constructor() {
@@ -53,16 +53,20 @@ class BackgroundRemover {
         const res = await axios.get(`${this.resultURL}${uuid}/`);
         const $ = cheerio.load(res.data);
         const links = $(".files-downloaded li a")
-          .map((_, el) => ({
-            name: $(el).find(".text-ellipsis").text().trim(),
-            link: $(el).attr("href"),
-          }))
+          .map(function (_, el) {
+            return {
+              name: $(el).find(".text-ellipsis").text().trim(),
+              link: $(el).attr("href"),
+            };
+          })
           .get();
         if (links.length) return links;
       } catch (error) {
         console.warn(`Percobaan ${i + 1} gagal: ${error.message}`);
       }
-      await new Promise((resolve) => setTimeout(resolve, delayMs));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, delayMs);
+      });
     }
     throw new Error("Gagal mendapatkan hasil dalam batas waktu.");
   }

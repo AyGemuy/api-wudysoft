@@ -26,7 +26,9 @@ class TeraboxDownloader {
       baseURL: this.config.base,
       timeout: this.config.timeout,
       maxRedirects: this.config.maxRedirects,
-      validateStatus: (status) => status >= 200 && status < 400,
+      validateStatus(status) {
+        return status >= 200 && status < 400;
+      },
       headers: {
         "user-agent": this.config.headers["user-agent"],
       },

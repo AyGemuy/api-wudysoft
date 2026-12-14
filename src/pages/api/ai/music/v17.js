@@ -4,7 +4,9 @@ import { wrapper } from "axios-cookiejar-support";
 import * as cfg from "@/config/api";
 import * as cx from "@/lib/encoder";
 import SpoofHead from "@/lib/spoof-head";
-const log = (msg, ...args) => console.log(`[${new Date().toISOString()}] ${msg}`, ...args);
+function log(msg, ...args) {
+  return console.log(`[${new Date().toISOString()}] ${msg}`, ...args);
+}
 class SongdioBot {
   constructor() {
     this.baseTempMail = `https://${cfg.DOMAIN_URL}/api/mails/v9`;
@@ -20,11 +22,11 @@ class SongdioBot {
         withCredentials: true,
       })
     );
-    this.http.interceptors.request.use((config) => {
+    this.http.interceptors.request.use(function (config) {
       log("Request:", config.method?.toUpperCase(), config.url);
       return config;
     });
-    this.http.interceptors.response.use((res) => {
+    this.http.interceptors.response.use(function (res) {
       log("Response:", res.status, res.config.url);
       return res;
     });
@@ -120,7 +122,9 @@ class SongdioBot {
           log("Tautan verifikasi ditemukan.");
           return link;
         }
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       }
       throw new Error("Tidak ada tautan verifikasi ditemukan");
     } catch (err) {
@@ -268,7 +272,15 @@ class SongdioBot {
         throw new Error("Failed to fetch songs list");
       }
       const allApiTaskIds = [
-        ...new Set(songsResponse.data.data.filter((song) => song.apiTaskId).map((song) => song.apiTaskId)),
+        ...new Set(
+          songsResponse.data.data
+            .filter(function (song) {
+              return song.apiTaskId;
+            })
+            .map(function (song) {
+              return song.apiTaskId;
+            })
+        ),
       ];
       const allTaskStatuses = [];
       for (const apiTaskId of allApiTaskIds) {

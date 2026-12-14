@@ -52,12 +52,16 @@ class BananaAIClient {
         } else {
           const waitTime = remainingCooldown || 5;
           console.log(`Proses: Cooldown aktif. Menunggu selama ${waitTime} detik...`);
-          await new Promise((resolve) => setTimeout(resolve, waitTime * 1e3));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, waitTime * 1e3);
+          });
         }
       } catch (error) {
         console.error("Error saat memeriksa cooldown:", error.response?.data || error.message);
         console.log("Proses: Terjadi error, mencoba lagi dalam 10 detik...");
-        await new Promise((resolve) => setTimeout(resolve, 1e4));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 1e4);
+        });
       }
     }
   }

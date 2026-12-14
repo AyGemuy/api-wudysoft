@@ -31,33 +31,41 @@ class ChatexAI {
             "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
         },
       });
-      this.cli.interceptors.request.use((cfg) => {
-        try {
-          const c = Object.entries(this.jar)
-            .map(([k, v]) => `${k}=${v}`)
-            .join("; ");
-          if (c) cfg.headers.Cookie = c;
-        } catch (e) {
-          this._log(`Req Interceptor Error: ${e?.message}`);
-        }
-        return cfg;
-      });
-      this.cli.interceptors.response.use((res) => {
-        try {
-          const sc = res.headers["set-cookie"] || res.headers["Set-Cookie"];
-          if (sc) {
-            const arr = Array.isArray(sc) ? sc : [sc];
-            arr.forEach((item) => {
-              const [kv] = item.split(";");
-              const [k, ...v] = kv.split("=");
-              if (k) this.jar[k.trim()] = v.join("=").trim();
-            });
+      this.cli.interceptors.request.use(
+        function (cfg) {
+          try {
+            const c = Object.entries(this.jar)
+              .map(function ([k, v]) {
+                return `${k}=${v}`;
+              })
+              .join("; ");
+            if (c) cfg.headers.Cookie = c;
+          } catch (e) {
+            this._log(`Req Interceptor Error: ${e?.message}`);
           }
-        } catch (e) {
-          this._log(`Res Interceptor Error: ${e?.message}`);
-        }
-        return res;
-      });
+          return cfg;
+        }.bind(this)
+      );
+      this.cli.interceptors.response.use(
+        function (res) {
+          try {
+            const sc = res.headers["set-cookie"] || res.headers["Set-Cookie"];
+            if (sc) {
+              const arr = Array.isArray(sc) ? sc : [sc];
+              arr.forEach(
+                function (item) {
+                  const [kv] = item.split(";");
+                  const [k, ...v] = kv.split("=");
+                  if (k) this.jar[k.trim()] = v.join("=").trim();
+                }.bind(this)
+              );
+            }
+          } catch (e) {
+            this._log(`Res Interceptor Error: ${e?.message}`);
+          }
+          return res;
+        }.bind(this)
+      );
     } catch (err) {
       console.error("[Chatex] Init Class Error:", err?.message);
     }
@@ -306,57 +314,78 @@ class ChatexAI {
       const response = await this.cli.post("/api/chat", payload, {
         responseType: "stream",
       });
-      return new Promise((resolve) => {
-        try {
-          let result = "";
-          const chunks = [];
-          let bufferStr = "";
-          response.data.on("data", (chunk) => {
-            try {
-              bufferStr += chunk.toString("utf-8");
-              const lines = bufferStr.split("\n");
-              bufferStr = lines.pop() || "";
-              for (const line of lines) {
-                const trimmed = line.trim();
-                if (!trimmed || !trimmed.startsWith("data:")) continue;
-                const rawData = trimmed.startsWith("data: ") ? trimmed.slice(6) : trimmed.slice(5).trim();
-                if (rawData === "[DONE]") continue;
+      return new Promise(
+        function (resolve) {
+          try {
+            let result = "";
+            const chunks = [];
+            let bufferStr = "";
+            response.data.on(
+              "data",
+              function (chunk) {
                 try {
-                  const json = JSON.parse(rawData);
-                  chunks.push(json);
-                  if (json?.type === "text-delta" && json?.delta) {
-                    result += json.delta;
+                  bufferStr += chunk.toString("utf-8");
+                  const lines = bufferStr.split("\n");
+                  bufferStr = lines.pop() || "";
+                  for (const line of lines) {
+                    const trimmed = line.trim();
+                    if (!trimmed || !trimmed.startsWith("data:")) continue;
+                    const rawData = trimmed.startsWith("data: ") ? trimmed.slice(6) : trimmed.slice(5).trim();
+                    if (rawData === "[DONE]") continue;
+                    try {
+                      const json = JSON.parse(rawData);
+                      chunks.push(json);
+                      if (json?.type === "text-delta" && json?.delta) {
+                        result += json.delta;
+                      }
+                    } catch {}
                   }
-                } catch {}
-              }
-            } catch (e) {
-              this._log(`Stream chunk error: ${e?.message}`);
-            }
-          });
-          response.data.on("end", () => {
-            try {
-              this._log("Stream processing completed.");
-              resolve({
-                status: true,
-                result: result,
-                chunks: chunks,
-                state: this._se({
-                  cookies: this.jar,
-                }),
-              });
-            } catch (e) {
-              resolve({
-                status: false,
-                result: null,
-                chunks: [],
-                state: this._se({
-                  cookies: this.jar,
-                }),
-              });
-            }
-          });
-          response.data.on("error", (err) => {
-            this._log(`Stream error event: ${err?.message}`);
+                } catch (e) {
+                  this._log(`Stream chunk error: ${e?.message}`);
+                }
+              }.bind(this)
+            );
+            response.data.on(
+              "end",
+              function () {
+                try {
+                  this._log("Stream processing completed.");
+                  resolve({
+                    status: true,
+                    result: result,
+                    chunks: chunks,
+                    state: this._se({
+                      cookies: this.jar,
+                    }),
+                  });
+                } catch (e) {
+                  resolve({
+                    status: false,
+                    result: null,
+                    chunks: [],
+                    state: this._se({
+                      cookies: this.jar,
+                    }),
+                  });
+                }
+              }.bind(this)
+            );
+            response.data.on(
+              "error",
+              function (err) {
+                this._log(`Stream error event: ${err?.message}`);
+                resolve({
+                  status: false,
+                  result: null,
+                  chunks: [],
+                  state: this._se({
+                    cookies: this.jar,
+                  }),
+                });
+              }.bind(this)
+            );
+          } catch (e) {
+            this._log(`Stream listener error: ${e?.message}`);
             resolve({
               status: false,
               result: null,
@@ -365,19 +394,9 @@ class ChatexAI {
                 cookies: this.jar,
               }),
             });
-          });
-        } catch (e) {
-          this._log(`Stream listener error: ${e?.message}`);
-          resolve({
-            status: false,
-            result: null,
-            chunks: [],
-            state: this._se({
-              cookies: this.jar,
-            }),
-          });
-        }
-      });
+          }
+        }.bind(this)
+      );
     } catch (err) {
       this._log(`Chat execution error: ${err?.message || "Unknown Error"}`);
       return {

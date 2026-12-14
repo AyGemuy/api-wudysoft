@@ -171,9 +171,13 @@ class ImageUpscalingReImagine {
       let attempts = 0;
       const maxAttempts = 60;
       while (!resultUrl && attempts < maxAttempts) {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         const history = await this.getStatus();
-        const item = history.find((h) => h.req_id === reqId);
+        const item = history.find(function (h) {
+          return h.req_id === reqId;
+        });
         if (item) {
           if (item.is_completed && item.result) {
             resultUrl = item.result;

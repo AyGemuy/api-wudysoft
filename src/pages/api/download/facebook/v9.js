@@ -38,7 +38,7 @@ class Likee {
       const description = $(".tweet_compiled p.infotext").eq(0).text().trim() || "No Description";
       const thumbnail = $(".img_thumb img").eq(0).attr("src") || "";
       const links = $(".result-links-item")
-        .map((em, el) => {
+        .map(function (em, el) {
           const item = $(el);
           const label = item.find("div").eq(0).text().trim() || "Download";
           const anchor = item.find("a.download_link").eq(0);

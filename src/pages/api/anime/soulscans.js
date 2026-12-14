@@ -20,7 +20,7 @@ class SoulscansScraper {
       });
       const $ = cheerio.load(data);
       const results = [];
-      $(".listupd .bs").each((i, el) => {
+      $(".listupd .bs").each(function (i, el) {
         const $el = $(el);
         const $link = $el.find(".bsx a");
         const $img = $el.find("img");
@@ -94,7 +94,7 @@ class SoulscansScraper {
       const postId = $(".thumb img")?.attr("post-id") || "";
       const followed = $(".bmc span[data-favorites-post-count-id]")?.text()?.trim() || "0";
       const genres = [];
-      $(".mgen a").each((i, el) => {
+      $(".mgen a").each(function (i, el) {
         const genre = $(el)?.text()?.trim() || "";
         const genreUrl = $(el)?.attr("href") || "";
         if (genre) {
@@ -105,7 +105,7 @@ class SoulscansScraper {
         }
       });
       const chapters = [];
-      $(".eplister ul li").each((i, el) => {
+      $(".eplister ul li").each(function (i, el) {
         const $el = $(el);
         const $a = $el.find(".eph-num a");
         const chNum = $el.attr("data-num") || "";
@@ -119,7 +119,7 @@ class SoulscansScraper {
         });
       });
       const relatedSeries = [];
-      $('.bixbox:has(.releases h2:contains("Related")) .listupd .bs').each((i, el) => {
+      $('.bixbox:has(.releases h2:contains("Related")) .listupd .bs').each(function (i, el) {
         const $el = $(el);
         const $link = $el.find(".bsx a");
         const $img = $el.find("img");
@@ -196,15 +196,21 @@ class SoulscansScraper {
         "";
       const images = [];
       let indexCounter = 0;
-      $("noscript").each((_, el) => {
+      $("noscript").each(function (_, el) {
         const noscriptContent = $(el).html();
         const $nos = cheerio.load(noscriptContent);
-        $nos("img").each((_, img) => {
+        $nos("img").each(function (_, img) {
           const src = $nos(img).attr("src") || $nos(img).attr("data-src") || "";
           const alt = $nos(img).attr("alt") || "";
           const dataIndex = $nos(img).attr("data-index") || "";
           const dataServer = $nos(img).attr("data-server") || "";
-          if (src && !src.includes("readerarea.svg") && !images.some((img) => img.url === src)) {
+          if (
+            src &&
+            !src.includes("readerarea.svg") &&
+            !images.some(function (img) {
+              return img.url === src;
+            })
+          ) {
             images.push({
               url: src,
               alt: alt,
@@ -214,13 +220,18 @@ class SoulscansScraper {
           }
         });
       });
-      $("script").each((_, el) => {
+      $("script").each(function (_, el) {
         const scriptContent = $(el).html();
         if (scriptContent && scriptContent.includes("sources")) {
           const matches = scriptContent.match(/https:\/\/[^"']+\.(webp|jpg|jpeg|png|gif)/g);
           if (matches) {
-            matches.forEach((src) => {
-              if (src && !images.some((img) => img.url === src)) {
+            matches.forEach(function (src) {
+              if (
+                src &&
+                !images.some(function (img) {
+                  return img.url === src;
+                })
+              ) {
                 images.push({
                   url: src,
                   alt: "",
@@ -233,7 +244,7 @@ class SoulscansScraper {
         }
       });
       if (images.length === 0) {
-        $("#readerarea img").each((i, el) => {
+        $("#readerarea img").each(function (i, el) {
           const $img = $(el);
           const src = $img?.attr("src") || $img?.attr("data-src") || "";
           const alt = $img?.attr("alt") || "";
@@ -254,7 +265,7 @@ class SoulscansScraper {
       const prevText = $(".ch-prev-btn")?.text()?.trim() || "";
       const nextText = $(".ch-next-btn")?.text()?.trim() || "";
       const chapterList = [];
-      $("#chapter option").each((i, el) => {
+      $("#chapter option").each(function (i, el) {
         const $opt = $(el);
         const val = $opt?.attr("value") || "";
         const txt = $opt?.text()?.trim() || "";
@@ -270,7 +281,7 @@ class SoulscansScraper {
         }
       });
       const relatedSeries = [];
-      $('.bixbox:has(.releases h2:contains("Related")) .listupd .bs').each((i, el) => {
+      $('.bixbox:has(.releases h2:contains("Related")) .listupd .bs').each(function (i, el) {
         const $el = $(el);
         const $link = $el.find(".bsx a");
         const $img = $el.find("img");
@@ -295,7 +306,7 @@ class SoulscansScraper {
       $(".chaptertags p")
         ?.text()
         ?.split(",")
-        .forEach((tag) => {
+        .forEach(function (tag) {
           const t = tag?.trim();
           if (t && !t.includes("read manga") && !t.includes("comic")) {
             tags.push(t);

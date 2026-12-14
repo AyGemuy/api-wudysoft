@@ -54,7 +54,11 @@ class JuraganFilm {
     const poster =
       $el
         .find(".content-thumbnail img, img")
-        .map((_, img) => this.$(img).attr("src") || this.$(img).attr("data-src"))
+        .map(
+          function (_, img) {
+            return this.$(img).attr("src") || this.$(img).attr("data-src");
+          }.bind(this)
+        )
         .get()[0] || "";
     const rating =
       $el
@@ -65,12 +69,23 @@ class JuraganFilm {
     const quality = $el.find(".gmr-quality-item a, .gmr-quality-item").first().text().trim() || "";
     const badgeTexts = $el
       .find(".strokeepisode, .gmr-episode-item, .gmr-pilihsub-item")
-      .map((_, b) => this.$(b).text().trim())
+      .map(
+        function (_, b) {
+          return this.$(b).text().trim();
+        }.bind(this)
+      )
       .get()
       .filter(Boolean);
     let subtitle =
-      $el.find(".gmr-pilihsub-item").first().text().trim() || badgeTexts.find((t) => /sub|eng/i.test(t)) || "";
-    let episode = badgeTexts.find((t) => /eps|ep\s*\d+|episode/i.test(t)) || "";
+      $el.find(".gmr-pilihsub-item").first().text().trim() ||
+      badgeTexts.find(function (t) {
+        return /sub|eng/i.test(t);
+      }) ||
+      "";
+    let episode =
+      badgeTexts.find(function (t) {
+        return /eps|ep\s*\d+|episode/i.test(t);
+      }) || "";
     if (!episode && badgeTexts.length > 0 && !subtitle) {
       if (badgeTexts.length === 1 && !/eps|ep\s*\d+/i.test(badgeTexts[0])) subtitle = badgeTexts[0];
       else if (/^\d+$/.test(badgeTexts[0])) episode = "Eps " + badgeTexts[0];
@@ -100,14 +115,24 @@ class JuraganFilm {
       "";
     const genres = $el
       .find('.gmr-movie-on a[rel="category tag"], .gmr-movie-genre a')
-      .map((_, g) => this.$(g).text().trim())
+      .map(
+        function (_, g) {
+          return this.$(g).text().trim();
+        }.bind(this)
+      )
       .get()
       .filter(Boolean);
     const country = $el
       .find('.gmr-movie-on span[itemprop="contentLocation"] a, .gmr-movie-on a[rel="tag"]')
-      .map((_, c) => this.$(c).text().trim())
+      .map(
+        function (_, c) {
+          return this.$(c).text().trim();
+        }.bind(this)
+      )
       .get()
-      .filter((c) => c && !/^\d{4}$/.test(c));
+      .filter(function (c) {
+        return c && !/^\d{4}$/.test(c);
+      });
     return {
       title: title,
       link: link,
@@ -130,26 +155,40 @@ class JuraganFilm {
   _parseList(html) {
     this.$ = cheerio.load(html);
     return this.$(".gmr-box-content, .gmr-box-archive, article.item, .col-md-125")
-      .map((_, el) => this._parseItem(this.$(el)))
+      .map(
+        function (_, el) {
+          return this._parseItem(this.$(el));
+        }.bind(this)
+      )
       .get()
       .filter(Boolean);
   }
   _parseHome(html) {
     this.$ = cheerio.load(html);
     const result = {};
-    this.$(".home-widget.widget.muvipro-posts-module, .gmr-home-carousel").map((i, widget) => {
-      const $widget = this.$(widget);
-      const title = $widget.find(".homemodule-title, .widget-title").first().text().trim() || `Section ${i + 1}`;
-      const items = $widget
-        .find(".gmr-item-modulepost, .gmr-slider-content, .gmr-box-content, .gmr-box-archive, .col-md-125")
-        .map((_, el) => this._parseItem(this.$(el)))
-        .get()
-        .filter(Boolean);
-      if (items.length > 0) result[this._toSnakeCase(title)] = items;
-      return null;
-    });
+    this.$(".home-widget.widget.muvipro-posts-module, .gmr-home-carousel").map(
+      function (i, widget) {
+        const $widget = this.$(widget);
+        const title = $widget.find(".homemodule-title, .widget-title").first().text().trim() || `Section ${i + 1}`;
+        const items = $widget
+          .find(".gmr-item-modulepost, .gmr-slider-content, .gmr-box-content, .gmr-box-archive, .col-md-125")
+          .map(
+            function (_, el) {
+              return this._parseItem(this.$(el));
+            }.bind(this)
+          )
+          .get()
+          .filter(Boolean);
+        if (items.length > 0) result[this._toSnakeCase(title)] = items;
+        return null;
+      }.bind(this)
+    );
     const latestItems = this.$("#gmr-main-load .gmr-box-content, #main .gmr-box-content, .gmr-box-archive")
-      .map((_, el) => this._parseItem(this.$(el)))
+      .map(
+        function (_, el) {
+          return this._parseItem(this.$(el));
+        }.bind(this)
+      )
       .get()
       .filter(Boolean);
     if (latestItems.length > 0) result["latest_movie"] = latestItems;
@@ -203,24 +242,34 @@ class JuraganFilm {
       const poster =
         $(".poster img, figure img, img.attachment-thumbnail, .content-thumbnail img")
           .first()
-          .map((_, img) => $(img).attr("src") || $(img).attr("data-src"))
+          .map(function (_, img) {
+            return $(img).attr("src") || $(img).attr("data-src");
+          })
           .get()[0] || "";
       const synopsis =
         $('[itemprop="description"]').text().trim() ||
         $("em p, .entry-content p, .gmr-content-movie p")
-          .map((_, p) => $(p).text().trim())
+          .map(function (_, p) {
+            return $(p).text().trim();
+          })
           .get()
           .join("\n")
           .trim();
       const genres = $('.gmr-movie-genre a, .gmr-movie-on a[rel="category tag"]')
-        .map((_, g) => $(g).text().trim())
+        .map(function (_, g) {
+          return $(g).text().trim();
+        })
         .get()
         .filter(Boolean);
       const year =
         $('a[rel="tag"]')
-          .map((_, a) => $(a).text().trim())
+          .map(function (_, a) {
+            return $(a).text().trim();
+          })
           .get()
-          .find((t) => /^\d{4}$/.test(t)) || "";
+          .find(function (t) {
+            return /^\d{4}$/.test(t);
+          }) || "";
       const duration = $(".gmr-movie-runtime, .gmr-duration-item").first().text().trim() || "";
       const quality = $(".gmr-quality-item a, .gmr-quality-item").first().text().trim() || "";
       const rating =
@@ -240,7 +289,7 @@ class JuraganFilm {
               .match(/([\d.,]+)\s*views/i)[1] + " Views"
           : "");
       const additionalInfo = {};
-      $(".gmr-moviedata, .content-moviedata div").each((_, el) => {
+      $(".gmr-moviedata, .content-moviedata div").each(function (_, el) {
         const text = $(el).text().trim();
         if (text.includes(":")) {
           const parts = text.split(":");
@@ -248,7 +297,7 @@ class JuraganFilm {
         }
       });
       if (Object.keys(additionalInfo).length <= 2) {
-        $("strong").each((_, el) => {
+        $("strong").each(function (_, el) {
           const textKey = $(el).text().replace(":", "").trim();
           if (
             ["Tagline", "Judul", "Country", "Language", "Budget", "Revenue", "Release", "Cast", "Director"].includes(
@@ -265,16 +314,19 @@ class JuraganFilm {
           }
         });
       }
-      const extractMeta = (key) =>
-        additionalInfo[key]
+      function extractMeta(key) {
+        return additionalInfo[key]
           ? additionalInfo[key]
               .split(",")
-              .map((v) => v.trim())
+              .map(function (v) {
+                return v.trim();
+              })
               .filter(Boolean)
           : [];
+      }
       const episodeLinks = [];
       if ($(".jf-eps-wrap").length > 0) {
-        $(".jf-eps-wrap a, .jf-eps-wrap span:not(.page-text)").each((_, el) => {
+        $(".jf-eps-wrap a, .jf-eps-wrap span:not(.page-text)").each(function (_, el) {
           episodeLinks.push({
             text: `Episode ${$(el).text().trim()}`,
             href: $(el).attr("href") || fullUrl,
@@ -284,7 +336,7 @@ class JuraganFilm {
       } else {
         $(
           '.gmr-server-wrap .gmr-pagi-player a, .gmr-listseries li a, .muvi-list-episodes a, select[name="gmr_select_episode"] option'
-        ).each((_, el) => {
+        ).each(function (_, el) {
           const href = $(el).attr("href") || $(el).attr("value");
           if (href && href !== "#")
             episodeLinks.push({
@@ -320,7 +372,9 @@ class JuraganFilm {
         iframe_id: $('iframe[id^="jf-frame-"]').first().attr("id") || "",
         episode_links: episodeLinks,
         tags: $(".tags-links p, .tags-links a, .gmr-movie-tags a")
-          .map((_, tag) => $(tag).text().trim())
+          .map(function (_, tag) {
+            return $(tag).text().trim();
+          })
           .get()
           .filter(Boolean),
         additional_info: additionalInfo,

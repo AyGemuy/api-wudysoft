@@ -144,12 +144,12 @@ function findModel(identifier) {
   }
   return null;
 }
-const createAxiosInstance = (baseConfig = {}) => {
+function createAxiosInst(baseConfig = {}) {
   const instance = axios.create({
     ...baseConfig,
     withCredentials: true,
   });
-  instance.interceptors.request.use((config) => {
+  instance.interceptors.request.use(function (config) {
     const url = new URL(config.url, config.baseURL);
     const domain = url.hostname;
     const cookies = [];
@@ -168,10 +168,10 @@ const createAxiosInstance = (baseConfig = {}) => {
     return config;
   });
   instance.interceptors.response.use(
-    (response) => {
+    function (response) {
       const setCookieHeaders = response.headers["set-cookie"];
       if (setCookieHeaders) {
-        setCookieHeaders.forEach((cookieHeader) => {
+        setCookieHeaders.forEach(function (cookieHeader) {
           const cookieParts = cookieHeader.split(";");
           const [nameValue] = cookieParts;
           const [name, value] = nameValue.split("=");
@@ -192,9 +192,9 @@ const createAxiosInstance = (baseConfig = {}) => {
       }
       return response;
     },
-    (error) => {
+    function (error) {
       if (error.response?.headers?.["set-cookie"]) {
-        error.response.headers["set-cookie"].forEach((cookieHeader) => {
+        error.response.headers["set-cookie"].forEach(function (cookieHeader) {
           const cookieParts = cookieHeader.split(";");
           const [nameValue] = cookieParts;
           const [name, value] = nameValue.split("=");
@@ -212,10 +212,10 @@ const createAxiosInstance = (baseConfig = {}) => {
     }
   );
   return instance;
-};
+}
 class MagiVideo {
   constructor() {
-    this.api = createAxiosInstance({
+    this.api = createAxiosInst({
       baseURL: "https://magi-1.video",
       headers: {
         accept: "*/*",
@@ -243,7 +243,7 @@ class MagiVideo {
   listModels() {
     console.log("\n📋 AVAILABLE MODELS:");
     console.log("=".repeat(80));
-    Object.values(MODELS).forEach((model, index) => {
+    Object.values(MODELS).forEach(function (model, index) {
       console.log(`\n${index + 1}. ${model.label} (${model.modelId})`);
       console.log(`   📝 Description: ${model.description}`);
       console.log(`   🔧 Model Path: ${model.modelPath}`);
@@ -265,11 +265,11 @@ class MagiVideo {
     console.log(`   📝 ${model.description}`);
     return model;
   }
-  generateRandomEmail() {
+  genRndEmail() {
     const uuid = crypto.randomUUID();
     return `${uuid}@emailhook.site`;
   }
-  generateRandomUsername() {
+  genRndUname() {
     const adjectives = ["Swift", "Bright", "Cool", "Fast", "Smart", "Quick", "Sharp", "Bold"];
     const nouns = ["Tiger", "Eagle", "Wolf", "Lion", "Hawk", "Fox", "Bear", "Shark"];
     const randomNum = Math.floor(Math.random() * 1e3);
@@ -277,14 +277,14 @@ class MagiVideo {
     const noun = nouns[Math.floor(Math.random() * nouns.length)];
     return `${adj}${noun}${randomNum}`;
   }
-  generateRandomPassword() {
+  genRndPwd() {
     return crypto.randomBytes(12).toString("hex");
   }
   async signup() {
     try {
-      const email = this.generateRandomEmail();
-      const username = this.generateRandomUsername();
-      const password = this.generateRandomPassword();
+      const email = this.genRndEmail();
+      const username = this.genRndUname();
+      const password = this.genRndPwd();
       console.log(`[SIGNUP] Creating account: ${email}, ${username}`);
       const response = await this.api.post("/api/auth/signup", {
         email: email,
@@ -345,7 +345,9 @@ class MagiVideo {
     console.log(`[POLL] Starting polling for task: ${requestId}`);
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
-        await new Promise((resolve) => setTimeout(resolve, interval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, interval);
+        });
         const response = await this.api.get(`/api/fal/genImage/${requestId}?modelPath=${modelPath}`);
         const status = response.data.status;
         console.log(`[POLL] Attempt ${attempt}: Status = ${status}`);

@@ -26,7 +26,11 @@ class CekResiPaket {
         },
       });
       this.cookies = headers["set-cookie"]
-        ? headers["set-cookie"].map((c) => c.split(";")[0]).join("; ")
+        ? headers["set-cookie"]
+            .map(function (c) {
+              return c.split(";")[0];
+            })
+            .join("; ")
         : this.cookies;
       console.log("Data fetched successfully");
       return data;
@@ -40,7 +44,7 @@ class CekResiPaket {
       console.log("Fetching expedition list...");
       const $ = cheerio.load(await this.fetchData(this.baseUrl));
       const expeditions = $(".container.logo-list .two.columns")
-        .map((_, el) => {
+        .map(function (_, el) {
           const link = $(el).find("a").attr("href") || "";
           return {
             name: $(el).find("div#footers").text().trim(),
@@ -59,7 +63,9 @@ class CekResiPaket {
   async cekResi({ expedisi = "jnt", resi = "JX3708794672" }) {
     try {
       console.log(`Tracking: ${resi} for expedition: ${expedisi}`);
-      const expedition = (await this.expedisiList()).find((e) => e.expedisi.toLowerCase() === expedisi.toLowerCase());
+      const expedition = (await this.expedisiList()).find(function (e) {
+        return e.expedisi.toLowerCase() === expedisi.toLowerCase();
+      });
       if (!expedition) throw new Error("Expedition not found");
       const $ = cheerio.load(await this.fetchData(`${this.mobileBaseUrl}/${expedition.expedisi}`));
       const apiUrl = `${this.mobileBaseUrl}/${expedition.expedisi}/?apis=${$('form#submit_form input[name="apis"]').val()}&courier=${expedition.expedisi}&resi=${resi}`;
@@ -68,7 +74,7 @@ class CekResiPaket {
       $$("table")
         .first()
         .find("tbody tr")
-        .each((_, el) => {
+        .each(function (_, el) {
           const cells = $$(el).find("td");
           if (cells.length === 2) {
             firstTable[cells.eq(0).text().trim().toLowerCase().replace(/\s+/g, "_")] = cells.eq(1).text().trim() || "";
@@ -78,7 +84,7 @@ class CekResiPaket {
       $$("table")
         .eq(1)
         .find("tbody tr")
-        .each((_, el) => {
+        .each(function (_, el) {
           const cells = $$(el).find("td");
           if (cells.length === 4) {
             secondTable.push({

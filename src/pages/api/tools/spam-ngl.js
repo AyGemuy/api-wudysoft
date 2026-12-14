@@ -22,7 +22,7 @@ export default {
       });
     }
     let counter = 0;
-    const sendMessage = async (username, message) => {
+    async function sendMessage(username, message) {
       while (counter < jumlah) {
         try {
           const date = new Date();
@@ -53,18 +53,22 @@ export default {
           });
           if (response.status !== 200) {
             console.log(`[${formattedDate}] [Err] Ratelimited`);
-            await new Promise((resolve) => setTimeout(resolve, 25e3));
+            await new Promise(function (resolve) {
+              return setTimeout(resolve, 25e3);
+            });
           } else {
             counter++;
             console.log(`[${formattedDate}] [Msg] Sent: ${counter}`);
           }
         } catch (error) {
           console.error(`[Err] ${error.message}`);
-          await new Promise((resolve) => setTimeout(resolve, 5e3));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, 5e3);
+          });
         }
       }
       return counter;
-    };
+    }
     try {
       const totalSent = await sendMessage(username, message);
       return res.status(200).json({

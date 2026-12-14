@@ -41,43 +41,47 @@ class JagokataScraper {
       const $ = cheerio.load(response.data);
       const images = $("#images-container ul li")
         .get()
-        .map((el) => {
-          const img = $(el).find("img");
-          const a = $(el).find("a");
-          return {
-            src: img.attr("data-src") || img.attr("src"),
-            alt: img.attr("alt"),
-            link: this.baseUrl + a.attr("href"),
-            imageId: img.attr("data-imageid"),
-          };
-        });
+        .map(
+          function (el) {
+            const img = $(el).find("img");
+            const a = $(el).find("a");
+            return {
+              src: img.attr("data-src") || img.attr("src"),
+              alt: img.attr("alt"),
+              link: this.baseUrl + a.attr("href"),
+              imageId: img.attr("data-imageid"),
+            };
+          }.bind(this)
+        );
       const quotesRaw = $("#citatenrijen li:not(.googleinpage)")
         .get()
-        .map((el) => {
-          const quoteLinkEl = $(el).find(".quotehref, .images-container .quotehref");
-          const authorEl = $(el).find(".citatenlijst-auteur .auteurfbnaam");
-          const sourceEl = $(el).find(".bron-citaat a");
-          const votesEl = $(el).find(".votes-content span");
-          return {
-            id: $(el).attr("id")?.replace("q", ""),
-            quote: $(el).find("q.fbquote").text().trim(),
-            author: {
-              name: authorEl.find("em").text().trim(),
-              description: $(el).find(".citatenlijst-auteur .auteur-beschrijving").text().trim(),
-              bornDied: $(el).find(".citatenlijst-auteur .auteur-gebsterf").text().trim(),
-              profileLink: this.baseUrl + (authorEl.attr("href") || ""),
-            },
-            source: sourceEl.length
-              ? {
-                  title: sourceEl.text().trim(),
-                  link: this.baseUrl + (sourceEl.attr("href") || ""),
-                }
-              : null,
-            votes: votesEl.attr("title") ? parseInt(votesEl.attr("title").replace(/\D/g, ""), 10) : null,
-            detailLink: quoteLinkEl.attr("href") ? this.baseUrl + quoteLinkEl.attr("href") : null,
-            detail: {},
-          };
-        });
+        .map(
+          function (el) {
+            const quoteLinkEl = $(el).find(".quotehref, .images-container .quotehref");
+            const authorEl = $(el).find(".citatenlijst-auteur .auteurfbnaam");
+            const sourceEl = $(el).find(".bron-citaat a");
+            const votesEl = $(el).find(".votes-content span");
+            return {
+              id: $(el).attr("id")?.replace("q", ""),
+              quote: $(el).find("q.fbquote").text().trim(),
+              author: {
+                name: authorEl.find("em").text().trim(),
+                description: $(el).find(".citatenlijst-auteur .auteur-beschrijving").text().trim(),
+                bornDied: $(el).find(".citatenlijst-auteur .auteur-gebsterf").text().trim(),
+                profileLink: this.baseUrl + (authorEl.attr("href") || ""),
+              },
+              source: sourceEl.length
+                ? {
+                    title: sourceEl.text().trim(),
+                    link: this.baseUrl + (sourceEl.attr("href") || ""),
+                  }
+                : null,
+              votes: votesEl.attr("title") ? parseInt(votesEl.attr("title").replace(/\D/g, ""), 10) : null,
+              detailLink: quoteLinkEl.attr("href") ? this.baseUrl + quoteLinkEl.attr("href") : null,
+              detail: {},
+            };
+          }.bind(this)
+        );
       const detailedQuotes = [];
       for (const [eq, quote] of quotesRaw.entries()) {
         if (eq >= limit) break;

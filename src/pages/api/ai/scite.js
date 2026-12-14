@@ -109,7 +109,9 @@ async function checkTaskStatus(taskId) {
       } else {
         retries++;
         console.log(`Retrying... Attempt ${retries}`);
-        await new Promise((resolve) => setTimeout(resolve, 5e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 5e3);
+        });
       }
     } catch (error) {
       console.error("Error checking task status:", error);

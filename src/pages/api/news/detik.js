@@ -21,7 +21,7 @@ class DetikNews {
       ];
       for (const selector of selectors) {
         console.log(`Mencoba selector: ${selector}`);
-        $(selector).each((i, el) => {
+        $(selector).each(function (i, el) {
           articleCount++;
           const article = $(el);
           const a = article.find("a.block-link, a");
@@ -46,9 +46,13 @@ class DetikNews {
       console.log(`Total artikel ditemukan: ${articleCount}`);
       console.log(`Total URL unik: ${hasil.length}`);
       const filtered = hasil.slice(0, limit);
-      const detailPromises = filtered.map((item) => this.getDetail(item.url));
+      const detailPromises = filtered.map(
+        function (item) {
+          return this.getDetail(item.url);
+        }.bind(this)
+      );
       const details = await Promise.all(detailPromises);
-      details.forEach((detail, i) => {
+      details.forEach(function (detail, i) {
         filtered[i].detail = detail;
       });
       return filtered;
@@ -69,7 +73,7 @@ class DetikNews {
       const author = $(".detail__author").text().trim();
       const publishedAt = $(".detail__date").text().trim();
       const content = [];
-      $(".detail__body-text p").each((i, el) => {
+      $(".detail__body-text p").each(function (i, el) {
         const text = $(el).text().trim();
         if (text) content.push(text);
       });

@@ -36,19 +36,25 @@ class EmojiGen {
         },
       });
       this.ax.interceptors.response.use(
-        (res) => {
+        function (res) {
           try {
             const sc = res.headers?.["set-cookie"];
             if (sc?.length > 0) {
-              const incoming = sc.map((c) => c.split(";")[0]).join("; ");
+              const incoming = sc
+                .map(function (c) {
+                  return c.split(";")[0];
+                })
+                .join("; ");
               this.ck = this.ck ? `${this.ck}; ${incoming}` : incoming;
             }
           } catch (e) {
             this.log(`Error intercept cookie: ${e.message}`);
           }
           return res;
-        },
-        (err) => Promise.reject(err)
+        }.bind(this),
+        function (err) {
+          return Promise.reject(err);
+        }
       );
     } catch (err) {
       console.log(`[PROSES] Error constructor: ${err.message}`);
@@ -61,7 +67,9 @@ class EmojiGen {
   }
   async wait(ms) {
     try {
-      return new Promise((r) => setTimeout(r, ms));
+      return new Promise(function (r) {
+        return setTimeout(r, ms);
+      });
     } catch (err) {
       this.log(`Error wait: ${err.message}`);
     }
@@ -74,7 +82,9 @@ class EmojiGen {
           {
             length: 12,
           },
-          () => chars[Math.floor(Math.random() * chars.length)]
+          function () {
+            return chars[Math.floor(Math.random() * chars.length)];
+          }
         ).join("") + "Aa1!"
       );
     } catch (err) {
@@ -86,9 +96,15 @@ class EmojiGen {
       this.log(`Memvalidasi ketersediaan style: ${slug}...`);
       const res = await this.ax.get("/styles");
       const styles = res.data?.data?.styles || [];
-      const isValid = styles.some((s) => s.slug === slug);
+      const isValid = styles.some(function (s) {
+        return s.slug === slug;
+      });
       if (!isValid) {
-        const availableSlugs = styles.map((s) => s.slug).join(", ");
+        const availableSlugs = styles
+          .map(function (s) {
+            return s.slug;
+          })
+          .join(", ");
         throw new Error(`Style "${slug}" tidak tersedia! Pilihan yang valid: [${availableSlugs}]`);
       }
       this.log(`Style "${slug}" valid dan siap diproses.`);

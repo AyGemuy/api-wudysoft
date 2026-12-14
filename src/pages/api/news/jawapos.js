@@ -188,7 +188,13 @@ class Jawapos {
     });
     if (!detail) return res;
     const list = res?.searchArticle?.data ?? [];
-    res.searchArticle.data = await Promise.all(list.map((a) => this._fetchDetail(a)));
+    res.searchArticle.data = await Promise.all(
+      list.map(
+        function (a) {
+          return this._fetchDetail(a);
+        }.bind(this)
+      )
+    );
     return res;
   }
   async latest({ page = 1, limit = 5, detail = false, ...rest } = {}) {
@@ -198,7 +204,13 @@ class Jawapos {
     });
     if (!detail) return res;
     const list = res?.articles?.data ?? [];
-    res.articles.data = await Promise.all(list.map((a) => this._fetchDetail(a)));
+    res.articles.data = await Promise.all(
+      list.map(
+        function (a) {
+          return this._fetchDetail(a);
+        }.bind(this)
+      )
+    );
     return res;
   }
   async detail({ id, slug, cat, ...rest } = {}) {

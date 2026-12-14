@@ -34,7 +34,7 @@ function log(message) {
   console.log(`[Gemini] ${message}`);
 }
 
-function getFilmSpecificPrompt(filmName) {
+function getFilmSpeciPrompt(filmName) {
   const styles = {
     "Spirited Away":
       "Emphasize fluid character motion, lush, slightly dark environments, and an atmospheric glow typical of Spirited Away.",
@@ -59,12 +59,14 @@ function buildGhibliPrompt(userPrompt, filmReference) {
     "pixel fantasy",
     "Polaroid",
   ];
-  const isCustomStyle = customKeywords.some((k) => userPrompt.includes(k));
+  const isCustomStyle = customKeywords.some(function (k) {
+    return userPrompt.includes(k);
+  });
   let prompt = "";
   if (isCustomStyle) {
     log(`Custom style detected: "${userPrompt}"`);
     prompt = `TRANSFORMATION TASK: ${userPrompt}\n\nThis is an image transformation task, NOT image generation. The output image MUST maintain the same composition, layout, subjects, and key elements as the input image.`;
-    const filmStyle = filmReference && getFilmSpecificPrompt(filmReference);
+    const filmStyle = filmReference && getFilmSpeciPrompt(filmReference);
     if (filmStyle)
       prompt += `\n\nSpecifically reference the visual style of the film '${filmReference}' with these characteristics: ${filmStyle}`;
     prompt +=
@@ -72,7 +74,7 @@ function buildGhibliPrompt(userPrompt, filmReference) {
   } else {
     log(`Using default Ghibli style for: "${userPrompt}"`);
     prompt = `TRANSFORMATION TASK: Transform the provided input image into authentic Studio Ghibli animation style. This is an image transformation task, NOT image generation. The output image MUST maintain the same composition, layout, subjects, and key elements as the input image. People/characters must be transformed to Ghibli style with large expressive eyes and simplified facial features.\n\n${BASE_GHIBLI_PROMPT}\n\nSTYLE IMPLEMENTATION DETAILS:\n2. Character Design: People should have large, expressive eyes with simplified but emotive facial features. Maintain warm, friendly expressions.\n3. Color Palette: Use muted, natural tones (browns, greens, creams, soft yellows) with slightly desaturated reds and blues. Create a warm, harmonious limited color scheme.\n4. Shading Technique: Apply cel-shading with distinct shadow boundaries rather than smooth gradients. Add subtle highlights to define form.\n5. Textures: Include subtle textures for clothing, hair, and surfaces that enhance the hand-drawn feel without being overly detailed.\n7. Lighting: Implement soft, natural lighting with a warm overall tone. Avoid harsh lighting or dramatic shadows.\n\nFor this specific image transformation: ${userPrompt}`;
-    const filmStyle = filmReference && getFilmSpecificPrompt(filmReference);
+    const filmStyle = filmReference && getFilmSpeciPrompt(filmReference);
     if (filmStyle)
       prompt += `\n\nSpecifically reference the visual style of the film '${filmReference}' with these characteristics: ${filmStyle}`;
     prompt += FINAL_INSTRUCTIONS;
@@ -81,7 +83,7 @@ function buildGhibliPrompt(userPrompt, filmReference) {
   return prompt;
 }
 
-function createRequestBody(promptText, imageBase64 = null) {
+function createRqstBody(promptText, imageBase64 = null) {
   const parts = [
     {
       text: promptText,
@@ -140,7 +142,7 @@ async function resolveImageInput(input) {
   return null;
 }
 
-function extractImageResult(responseData) {
+function extractImgRslt(responseData) {
   const errorMsg = responseData?.error?.message;
   if (errorMsg) {
     log(`API Error: ${errorMsg}`);
@@ -190,7 +192,7 @@ function extractImageResult(responseData) {
     retryable: true,
   };
 }
-async function requestWithFallback(finalPrompt, imageBase64, usedKeys = new Set()) {
+async function rqstWithFallback(finalPrompt, imageBase64, usedKeys = new Set()) {
   for (let i = 0; i < GEMINI_API_KEY.length; i++) {
     const apiKey = GEMINI_API_KEY[i];
     if (usedKeys.has(apiKey)) continue;
@@ -202,7 +204,7 @@ async function requestWithFallback(finalPrompt, imageBase64, usedKeys = new Set(
           Authorization: `Bearer ${apiKey}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(createRequestBody(finalPrompt, imageBase64)),
+        body: JSON.stringify(createRqstBody(finalPrompt, imageBase64)),
         timeout: 6e4,
       });
       const data = await response.json();
@@ -217,7 +219,7 @@ async function requestWithFallback(finalPrompt, imageBase64, usedKeys = new Set(
           log(`Key ${i + 1} invalid/expired/quota exceeded. Skipping.`);
           continue;
         }
-        const result = extractImageResult(data);
+        const result = extractImgRslt(data);
         if (result.success)
           return {
             ...result,
@@ -226,7 +228,7 @@ async function requestWithFallback(finalPrompt, imageBase64, usedKeys = new Set(
         if (!result.retryable) return result;
         continue;
       }
-      const result = extractImageResult(data);
+      const result = extractImgRslt(data);
       if (result.success) {
         log(`Success with key ${i + 1}`);
         return {
@@ -256,7 +258,7 @@ class GeminiGhibli {
       log(`Mode: ${mode}`);
       const finalPrompt = buildGhibliPrompt(prompt ?? "", film);
       const imageBase64 = hasImage ? await resolveImageInput(imageUrl) : null;
-      const result = await requestWithFallback(finalPrompt, imageBase64);
+      const result = await rqstWithFallback(finalPrompt, imageBase64);
       log("Generation completed");
       return result;
     } catch (error) {

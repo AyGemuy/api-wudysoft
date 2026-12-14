@@ -4,7 +4,7 @@ import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
 import { createHash, randomBytes } from "crypto";
 import * as cfg from "@/config/api";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 const API_MAIL = `https://${cfg.DOMAIN_URL}/api/mails/v9`;
 const API_BASE = "https://www.nightmare-ai.com";
 const SUPABASE_URL = "https://hbwtvodxughhtbtdhypv.supabase.co";
@@ -41,7 +41,9 @@ class NightmareAI {
         },
         timeout: 12e4,
         maxRedirects: 5,
-        validateStatus: (status) => status >= 200 && status < 600,
+        validateStatus(status) {
+          return status >= 200 && status < 600;
+        },
       })
     );
     this.authToken = null;
@@ -95,11 +97,15 @@ class NightmareAI {
       let authCookie = null;
       const nightmareCookies = await this.jar.getCookies(API_BASE);
       console.log(`Proses: Cookie di ${API_BASE}: ${nightmareCookies.length}`);
-      authCookie = nightmareCookies.find((c) => c.key === "sb-hbwtvodxughhtbtdhypv-auth-token");
+      authCookie = nightmareCookies.find(function (c) {
+        return c.key === "sb-hbwtvodxughhtbtdhypv-auth-token";
+      });
       if (!authCookie) {
         const supabaseCookies = await this.jar.getCookies(SUPABASE_URL);
         console.log(`Proses: Cookie di ${SUPABASE_URL}: ${supabaseCookies.length}`);
-        authCookie = supabaseCookies.find((c) => c.key === "sb-hbwtvodxughhtbtdhypv-auth-token");
+        authCookie = supabaseCookies.find(function (c) {
+          return c.key === "sb-hbwtvodxughhtbtdhypv-auth-token";
+        });
       }
       const base64Token = authCookie?.value?.replace(/^base64-/, "") || null;
       if (base64Token) {
@@ -114,8 +120,22 @@ class NightmareAI {
         console.log("DEBUG: Cookie 'sb-hbwtvodxughhtbtdhypv-auth-token' tidak ditemukan.");
         const allNightmare = await this.jar.getCookies(API_BASE);
         const allSupabase = await this.jar.getCookies(SUPABASE_URL);
-        console.log("DEBUG: Semua cookies nightmare-ai:", allNightmare.map((c) => c.key).join(", "));
-        console.log("DEBUG: Semua cookies supabase:", allSupabase.map((c) => c.key).join(", "));
+        console.log(
+          "DEBUG: Semua cookies nightmare-ai:",
+          allNightmare
+            .map(function (c) {
+              return c.key;
+            })
+            .join(", ")
+        );
+        console.log(
+          "DEBUG: Semua cookies supabase:",
+          allSupabase
+            .map(function (c) {
+              return c.key;
+            })
+            .join(", ")
+        );
         throw new Error("Gagal mendapatkan cookie otorisasi.");
       }
     } catch (error) {

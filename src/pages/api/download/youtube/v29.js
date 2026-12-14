@@ -1,6 +1,6 @@
 import axios from "axios";
 import { wrapper } from "axios-cookiejar-support";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 import WebSocket from "ws";
 import * as cheerio from "cheerio";
 import { CookieJar } from "tough-cookie";
@@ -179,55 +179,59 @@ class AMDL {
     }
   }
   async connect(id, isAudio = false) {
-    return new Promise((resolve, reject) => {
-      const ws = new WebSocket(`wss://${isAudio ? "amp3" : "amp4"}.cc/ws`, ["json"], {
-        headers: {
-          ...this.headers,
-          Origin: `https://${isAudio ? "amp3" : "amp4"}.cc`,
-        },
-        rejectUnauthorized: false,
-      });
-      let fileInfo = {};
-      let timeoutId = setTimeout(() => {
-        ws.close();
-        reject({
-          status: false,
-          code: 408,
-          result: {
-            error: "Koneksi timeout.",
+    return new Promise(
+      function (resolve, reject) {
+        const ws = new WebSocket(`wss://${isAudio ? "amp3" : "amp4"}.cc/ws`, ["json"], {
+          headers: {
+            ...this.headers,
+            Origin: `https://${isAudio ? "amp3" : "amp4"}.cc`,
           },
+          rejectUnauthorized: false,
         });
-      }, 3e4);
-      ws.on("open", () => ws.send(id));
-      ws.on("message", (data) => {
-        const res = JSON.parse(data);
-        if (res.event === "query" || res.event === "queue") {
-          fileInfo = {
-            thumbnail: res.thumbnail,
-            title: res.title,
-            duration: res.duration,
-            uploader: res.uploader,
-          };
-        } else if (res.event === "file" && res.done) {
-          clearTimeout(timeoutId);
+        let fileInfo = {};
+        let timeoutId = setTimeout(function () {
           ws.close();
-          resolve({
-            ...fileInfo,
-            ...res,
+          reject({
+            status: false,
+            code: 408,
+            result: {
+              error: "Koneksi timeout.",
+            },
           });
-        }
-      });
-      ws.on("error", (err) => {
-        clearTimeout(timeoutId);
-        reject({
-          status: false,
-          code: 500,
-          result: {
-            error: "Terjadi kesalahan saat menghubungkan.",
-          },
+        }, 3e4);
+        ws.on("open", function () {
+          return ws.send(id);
         });
-      });
-    });
+        ws.on("message", function (data) {
+          const res = JSON.parse(data);
+          if (res.event === "query" || res.event === "queue") {
+            fileInfo = {
+              thumbnail: res.thumbnail,
+              title: res.title,
+              duration: res.duration,
+              uploader: res.uploader,
+            };
+          } else if (res.event === "file" && res.done) {
+            clearTimeout(timeoutId);
+            ws.close();
+            resolve({
+              ...fileInfo,
+              ...res,
+            });
+          }
+        });
+        ws.on("error", function (err) {
+          clearTimeout(timeoutId);
+          reject({
+            status: false,
+            code: 500,
+            result: {
+              error: "Terjadi kesalahan saat menghubungkan.",
+            },
+          });
+        });
+      }.bind(this)
+    );
   }
   async download({ url, format = "720p" }) {
     try {

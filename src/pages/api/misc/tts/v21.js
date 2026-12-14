@@ -1,6 +1,6 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import * as cf from "@/config/api";
 class AIVoice {
   constructor() {
@@ -96,31 +96,39 @@ class AIVoice {
       "Aaron",
     ];
     this.axI.interceptors.response.use(
-      (res) => {
+      function (res) {
         const setCookieHeader = res.headers["set-cookie"];
         if (setCookieHeader) {
-          setCookieHeader.forEach((cookie) => {
-            const parts = cookie.split(";")[0].split("=");
-            if (parts.length === 2) {
-              this.cookies[parts[0]] = parts[1];
-            }
-          });
+          setCookieHeader.forEach(
+            function (cookie) {
+              const parts = cookie.split(";")[0].split("=");
+              if (parts.length === 2) {
+                this.cookies[parts[0]] = parts[1];
+              }
+            }.bind(this)
+          );
         }
         return res;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
     this.axI.interceptors.request.use(
-      (cfg) => {
+      function (cfg) {
         const cookies = Object.entries(this.cookies)
-          .map(([key, value]) => `${key}=${value}`)
+          .map(function ([key, value]) {
+            return `${key}=${value}`;
+          })
           .join("; ");
         if (cookies) {
           cfg.headers.Cookie = cookies;
         }
         return cfg;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
     this._initializePromise = this._init();
   }
@@ -134,7 +142,7 @@ class AIVoice {
     try {
       await this.eID(pgData);
       await this.eM(pgData);
-      this.homepageVoices = await this._scrapeHomepageVoiceList();
+      this.homepageVoices = await this._scrapeHomepVoiceList();
       console.log("[INIT] Inisialisasi selesai. Homepage voices dimuat:", Object.keys(this.homepageVoices).length);
       return true;
     } catch (error) {
@@ -172,20 +180,22 @@ class AIVoice {
       return null;
     }
   }
-  async _scrapeHomepageVoiceList() {
+  async _scrapeHomepVoiceList() {
     console.log("[_scrapeHomepageVoiceList] Mengambil daftar suara dari halaman utama.");
     try {
       const { data: html } = await this.axI.get("/");
       const $ = cheerio.load(html);
       const voiceList = {};
-      $("div.tools-category ul.tools-link-list li a").each((i, el) => {
-        const href = $(el).attr("href");
-        const text = $(el).text();
-        if (href && href.startsWith(this.bUrl + "/")) {
-          const path = href.substring(this.bUrl.length + 1).replace(/\/$/, "");
-          voiceList[path] = text;
-        }
-      });
+      $("div.tools-category ul.tools-link-list li a").each(
+        function (i, el) {
+          const href = $(el).attr("href");
+          const text = $(el).text();
+          if (href && href.startsWith(this.bUrl + "/")) {
+            const path = href.substring(this.bUrl.length + 1).replace(/\/$/, "");
+            voiceList[path] = text;
+          }
+        }.bind(this)
+      );
       console.log(
         "[_scrapeHomepageVoiceList] Berhasil mengambil",
         Object.keys(voiceList).length,
@@ -249,13 +259,15 @@ class AIVoice {
           });
           voices[lC] = [];
           if (lI.voices && Array.isArray(lI.voices)) {
-            lI.voices.forEach((v) => {
-              voices[lC].push({
-                id: v.name,
-                name: this.mVIN(v.name, v.gender),
-                gender: v.gender,
-              });
-            });
+            lI.voices.forEach(
+              function (v) {
+                voices[lC].push({
+                  id: v.name,
+                  name: this.mVIN(v.name, v.gender),
+                  gender: v.gender,
+                });
+              }.bind(this)
+            );
           }
         }
       }
@@ -274,11 +286,11 @@ class AIVoice {
     await this._initializePromise;
     return this.mdls;
   }
-  _getAvailableVoicesMapTTS() {
+  _getAvailVoicesMapTts() {
     const availableVoices = {};
     if (this.mdls && this.mdls.voices) {
       for (const langCode in this.mdls.voices) {
-        this.mdls.voices[langCode].forEach((voice) => {
+        this.mdls.voices[langCode].forEach(function (voice) {
           availableVoices[voice.id] = voice.name;
         });
       }
@@ -292,14 +304,16 @@ class AIVoice {
     }
     const langs = [...this.mdls.langs];
     let enUS = null;
-    const oLangs = langs.filter((l) => {
+    const oLangs = langs.filter(function (l) {
       if (l.code === "en-US") {
         enUS = l;
         return false;
       }
       return true;
     });
-    oLangs.sort((a, b) => a.name.localeCompare(b.name));
+    oLangs.sort(function (a, b) {
+      return a.name.localeCompare(b.name);
+    });
     const dO = [
       {
         code: "#",
@@ -316,7 +330,7 @@ class AIVoice {
         isDisabled: false,
       });
     }
-    oLangs.forEach((l) => {
+    oLangs.forEach(function (l) {
       dO.push({
         code: l.code,
         name: l.name,
@@ -339,24 +353,26 @@ class AIVoice {
       ];
     }
     const lDV = this.mdls.voices[sLC];
-    let vTS = lDV.filter((v) => {
+    let vTS = lDV.filter(function (v) {
       if (gF === "BOTH") {
         return true;
       }
       return v.gender && v.gender.toUpperCase() === gF.toUpperCase();
     });
     const iGP = this.initData?.fD?.gender || "FEMALE";
-    vTS.sort((a, b) => {
-      const nA = this.mVIN(a.id, a.gender);
-      const nB = this.mVIN(b.id, b.gender);
-      if (gF === "BOTH") {
-        const gA = a.gender?.toUpperCase();
-        const gB = b.gender?.toUpperCase();
-        if (gA === iGP && gB !== iGP) return -1;
-        if (gA !== iGP && gB === iGP) return 1;
-      }
-      return nA.localeCompare(nB);
-    });
+    vTS.sort(
+      function (a, b) {
+        const nA = this.mVIN(a.id, a.gender);
+        const nB = this.mVIN(b.id, b.gender);
+        if (gF === "BOTH") {
+          const gA = a.gender?.toUpperCase();
+          const gB = b.gender?.toUpperCase();
+          if (gA === iGP && gB !== iGP) return -1;
+          if (gA !== iGP && gB === iGP) return 1;
+        }
+        return nA.localeCompare(nB);
+      }.bind(this)
+    );
     const dO = [
       {
         id: "#",
@@ -367,12 +383,14 @@ class AIVoice {
     ];
     let vTSel = null;
     if (tVId) {
-      vTSel = vTS.find((v) => v.id === tVId);
+      vTSel = vTS.find(function (v) {
+        return v.id === tVId;
+      });
     }
     if (!vTSel && vTS.length > 0) {
       vTSel = vTS[0];
     }
-    vTS.forEach((v) => {
+    vTS.forEach(function (v) {
       dO.push({
         id: v.id,
         name: v.name,
@@ -425,7 +443,7 @@ class AIVoice {
         available_voices: {},
       };
     }
-    const availableVoices = this._getAvailableVoicesMapTTS();
+    const availableVoices = this._getAvailVoicesMapTts();
     console.log("[TTS] Memeriksa ketersediaan suara TTS.");
     let aVId = null;
     let aLC = null;
@@ -435,7 +453,9 @@ class AIVoice {
     if (availableVoices[vName]) {
       aVId = vName;
       for (const lC in this.mdls.voices) {
-        fV = this.mdls.voices[lC].find((v) => v.id === aVId);
+        fV = this.mdls.voices[lC].find(function (v) {
+          return v.id === aVId;
+        });
         if (fV) {
           aLC = lC;
           aG = fV.gender;
@@ -446,9 +466,12 @@ class AIVoice {
       for (const lC in this.mdls.voices) {
         if (Object.hasOwnProperty.call(this.mdls.voices, lC)) {
           fV = this.mdls.voices[lC].find(
-            (v) =>
-              this.mVIN(v.id, v.gender).toLowerCase() === vName.toLowerCase() ||
-              v.name.toLowerCase() === vName.toLowerCase()
+            function (v) {
+              return (
+                this.mVIN(v.id, v.gender).toLowerCase() === vName.toLowerCase() ||
+                v.name.toLowerCase() === vName.toLowerCase()
+              );
+            }.bind(this)
           );
           if (fV) {
             aVId = fV.id;

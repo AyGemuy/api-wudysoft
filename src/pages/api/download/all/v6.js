@@ -11,7 +11,9 @@ class AioDown {
       "user-agent": "Postify/1.0.0",
       "X-Forwarded-For": new Array(4)
         .fill(0)
-        .map(() => Math.floor(Math.random() * 256))
+        .map(function () {
+          return Math.floor(Math.random() * 256);
+        })
         .join("."),
     };
     this.cookies = "";
@@ -39,7 +41,7 @@ class AioDown {
       throw error;
     }
   }
-  async requestMediaData(videoUrl) {
+  async rqstMediaData(videoUrl) {
     const maxRetries = 5;
     let retryCount = 0;
     while (retryCount < maxRetries) {
@@ -84,7 +86,9 @@ class AioDown {
   }
   filterQuality(medias, desiredQuality) {
     try {
-      const media = medias.find((media) => media.quality === desiredQuality);
+      const media = medias.find(function (media) {
+        return media.quality === desiredQuality;
+      });
       return media ? media.url : null;
     } catch (error) {
       console.error("Gagal memfilter kualitas media:", error.message);
@@ -93,13 +97,15 @@ class AioDown {
   }
   async getDownloadLinks(videoUrl, desiredQuality = "360p") {
     try {
-      const data = await this.requestMediaData(videoUrl);
+      const data = await this.rqstMediaData(videoUrl);
       console.log(data);
       const mediaUrls = new Array(
-        ...data.medias.map((media) => ({
-          quality: media.quality,
-          url: media.url,
-        }))
+        ...data.medias.map(function (media) {
+          return {
+            quality: media.quality,
+            url: media.url,
+          };
+        })
       );
       const downloadLink = this.filterQuality(mediaUrls, desiredQuality);
       return {
@@ -112,10 +118,10 @@ class AioDown {
     }
   }
 }
-const aiodown = async (videoUrl, desiredQuality = "360p") => {
+async function aiodown(videoUrl, desiredQuality = "360p") {
   const aioDown = new AioDown();
   return await aioDown.getDownloadLinks(videoUrl, desiredQuality);
-};
+}
 export default {
   name: "all-v6",
   aliases: [],

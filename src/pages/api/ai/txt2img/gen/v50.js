@@ -7,7 +7,9 @@ class AiGen {
         reg: "/api/auth/register/",
         login: "/api/auth/login/",
         gen: "/api/images/generate-async/",
-        task: (id) => `/api/tasks/${id}/status`,
+        task(id) {
+          return `/api/tasks/${id}/status`;
+        },
       },
       def: {
         style: "AnimationBehavior",
@@ -134,7 +136,9 @@ class AiGen {
         if (data.status === "failed") {
           throw new Error(data.message ?? "task failed");
         }
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       } catch (e) {
         console.log("POLL ERR →", e.message);
         if (e.message.includes("task failed") || e.message.includes("Invalid aspect_ratio")) throw e;

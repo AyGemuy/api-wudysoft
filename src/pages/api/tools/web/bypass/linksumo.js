@@ -12,7 +12,9 @@ class Bypasser {
         withCredentials: true,
         timeout: 3e4,
         maxRedirects: 0,
-        validateStatus: (s) => s >= 200 && s < 400,
+        validateStatus(s) {
+          return s >= 200 && s < 400;
+        },
         headers: {
           "user-agent":
             "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
@@ -33,7 +35,7 @@ class Bypasser {
       const act = $1("form#form").attr("action");
       if (!act) throw new Error("Form missing");
       const bd = {};
-      $1('input[type="hidden"]').each((_, el) => {
+      $1('input[type="hidden"]').each(function (_, el) {
         const n = $1(el).attr("name");
         const v = $1(el).val();
         if (n) bd[n] = v;
@@ -45,7 +47,9 @@ class Bypasser {
             referer: url,
           },
         })
-        .catch((e) => e.response);
+        .catch(function (e) {
+          return e.response;
+        });
       const land = g2.headers.location ? new URL(g2.headers.location, act).href : g2.request.res.responseUrl;
       const base = new URL(land).origin;
       await this.ax.get(land, {
@@ -54,7 +58,11 @@ class Bypasser {
         },
       });
       const ck = await this.jar.getCookies(base);
-      const tok = decodeURIComponent(ck.find((c) => c.key === "XSRF-TOKEN")?.value);
+      const tok = decodeURIComponent(
+        ck.find(function (c) {
+          return c.key === "XSRF-TOKEN";
+        })?.value
+      );
       console.log(`[*] Verifying: ${base}`);
       await this.ax.post(
         `${base}/api/verify`,
@@ -96,11 +104,13 @@ class Bypasser {
             referer: land,
           },
         })
-        .catch((e) => e.response);
+        .catch(function (e) {
+          return e.response;
+        });
       if (gf.status === 200 && gf.data) {
         const $f = cheerio.load(gf.data);
         let raw = "";
-        $f("script").each((_, el) => {
+        $f("script").each(function (_, el) {
           const code = $f(el).html();
           if (code && code.includes("window.location.href")) {
             const m = code.match(/window\.location\.href\s*=\s*"([^"]+)"/);

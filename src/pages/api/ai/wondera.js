@@ -69,7 +69,9 @@ class WonderaApiClient {
         console.log("No characters available.");
         return;
       }
-      this.characters.forEach((char, index) => console.log(`${index}: ${char.name}`));
+      this.characters.forEach(function (char, index) {
+        return console.log(`${index}: ${char.name}`);
+      });
     } catch (e) {
       console.error("Display chars error:", e.message);
     }
@@ -77,7 +79,7 @@ class WonderaApiClient {
   parseRes(text) {
     const data = [];
     const lines = text.split("\n");
-    lines.forEach((line) => {
+    lines.forEach(function (line) {
       if (line.startsWith("data: ")) {
         try {
           data.push(JSON.parse(line.slice(6)));
@@ -122,7 +124,7 @@ class WonderaApiClient {
         id: charId,
         name: charName,
       };
-      parsedData.forEach((item) => {
+      parsedData.forEach(function (item) {
         if (item.msg_type === "StatusMsg") {
           result.status = item.data;
         } else if (item.msg_type === "TextMsg") {

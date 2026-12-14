@@ -35,19 +35,27 @@ class InfotourneyScraper {
   }
   parseMenu($) {
     return $("ul.nav.menu > li")
-      .map((i, el) => ({
-        title: $(el).find("a").first().text()?.trim() || "",
-        url: this.formatUrl($(el).find("a").first().attr("href")),
-        children: $(el)
-          .find("ul.nav-child li")
-          .map((i, child) => ({
-            title: $(child).find("a").text()?.trim() || "",
-            url: this.formatUrl($(child).find("a").attr("href")),
-            type: "submenu_item",
-          }))
-          .get(),
-        type: "menu_item",
-      }))
+      .map(
+        function (i, el) {
+          return {
+            title: $(el).find("a").first().text()?.trim() || "",
+            url: this.formatUrl($(el).find("a").first().attr("href")),
+            children: $(el)
+              .find("ul.nav-child li")
+              .map(
+                function (i, child) {
+                  return {
+                    title: $(child).find("a").text()?.trim() || "",
+                    url: this.formatUrl($(child).find("a").attr("href")),
+                    type: "submenu_item",
+                  };
+                }.bind(this)
+              )
+              .get(),
+            type: "menu_item",
+          };
+        }.bind(this)
+      )
       .get();
   }
   formatUrl(url) {
@@ -103,25 +111,31 @@ class InfotourneyScraper {
         Referer: `${this.baseUrl}/component/search/?searchword=${encodeURIComponent(searchword)}&searchphrase=all&Itemid=619`,
       });
       const results = $("dl.search-results dt.result-title")
-        .map((i, el) => ({
-          number: parseInt($(el).text().trim().split(".")[0]) || i + 1,
-          title:
-            $(el)
-              .find("a")
-              .text()
-              ?.replace(/^\d+\.\s*/, "")
-              ?.trim() || "",
-          url: this.formatUrl($(el).find("a").attr("href")),
-          highlight:
-            $(el)
-              .find("a span.highlight")
-              .map((i, span) => $(span).text()?.trim() || "")
-              .get() || [],
-          category: $(el).next("dd.result-category").text()?.trim() || "",
-          text: $(el).nextAll("dd.result-text").first().text()?.trim() || "",
-          created: $(el).nextAll("dd.result-created").first().text()?.trim() || "",
-          type: "search_result",
-        }))
+        .map(
+          function (i, el) {
+            return {
+              number: parseInt($(el).text().trim().split(".")[0]) || i + 1,
+              title:
+                $(el)
+                  .find("a")
+                  .text()
+                  ?.replace(/^\d+\.\s*/, "")
+                  ?.trim() || "",
+              url: this.formatUrl($(el).find("a").attr("href")),
+              highlight:
+                $(el)
+                  .find("a span.highlight")
+                  .map(function (i, span) {
+                    return $(span).text()?.trim() || "";
+                  })
+                  .get() || [],
+              category: $(el).next("dd.result-category").text()?.trim() || "",
+              text: $(el).nextAll("dd.result-text").first().text()?.trim() || "",
+              created: $(el).nextAll("dd.result-created").first().text()?.trim() || "",
+              type: "search_result",
+            };
+          }.bind(this)
+        )
         .get();
       return {
         success: true,
@@ -152,24 +166,32 @@ class InfotourneyScraper {
       });
       const pageTitle = $("div.page-header h1").text()?.trim() || "";
       const tournaments = $("article.item")
-        .map((i, el) => ({
-          title: $(el).find("h2 a").text()?.trim() || "",
-          url: this.formatUrl($(el).find("h2 a").attr("href")),
-          date: $(el).find("time").attr("datetime") || "",
-          image: this.formatUrl($(el).find("img").attr("src")),
-          imageAlt: $(el).find("img").attr("alt") || "",
-          description: $(el).find("p").eq(0).text()?.trim() || "",
-          readMore: this.formatUrl($(el).find("p.readmore a").attr("href")),
-          tags:
-            $(el)
-              .find(".tags a")
-              .map((i, tag) => ({
-                name: $(tag).text()?.trim() || "",
-                url: this.formatUrl($(tag).attr("href")),
-              }))
-              .get() || [],
-          type: "tournament_list_item",
-        }))
+        .map(
+          function (i, el) {
+            return {
+              title: $(el).find("h2 a").text()?.trim() || "",
+              url: this.formatUrl($(el).find("h2 a").attr("href")),
+              date: $(el).find("time").attr("datetime") || "",
+              image: this.formatUrl($(el).find("img").attr("src")),
+              imageAlt: $(el).find("img").attr("alt") || "",
+              description: $(el).find("p").eq(0).text()?.trim() || "",
+              readMore: this.formatUrl($(el).find("p.readmore a").attr("href")),
+              tags:
+                $(el)
+                  .find(".tags a")
+                  .map(
+                    function (i, tag) {
+                      return {
+                        name: $(tag).text()?.trim() || "",
+                        url: this.formatUrl($(tag).attr("href")),
+                      };
+                    }.bind(this)
+                  )
+                  .get() || [],
+              type: "tournament_list_item",
+            };
+          }.bind(this)
+        )
         .get();
       return {
         success: true,
@@ -210,23 +232,27 @@ class InfotourneyScraper {
       const imageAlt = articleBody.find("img").attr("alt") || "";
       const description = articleBody.find("p").eq(0).text()?.trim() || "";
       const details = {};
-      articleBody.find("strong").each((i, el) => {
+      articleBody.find("strong").each(function (i, el) {
         const key = $(el).text()?.trim()?.replace(":", "") || "";
         const value = $(el).nextUntil("strong").text()?.trim() || "";
         if (key) details[key] = value;
       });
       const paragraphs = articleBody
         .find("p")
-        .map((i, el) => $(el).text()?.trim() || "")
+        .map(function (i, el) {
+          return $(el).text()?.trim() || "";
+        })
         .get()
-        .filter((p) => p);
+        .filter(function (p) {
+          return p;
+        });
       const contactInfo = {};
-      articleBody.find("p").each((i, el) => {
+      articleBody.find("p").each(function (i, el) {
         const text = $(el).text()?.trim() || "";
         if (text.includes("Contact Person")) {
           $(el)
             .nextUntil("p")
-            .each((i, sibling) => {
+            .each(function (i, sibling) {
               const contactText = $(sibling).text()?.trim() || "";
               if (contactText.includes("WA") || contactText.includes("WhatsApp")) {
                 contactInfo.whatsapp = contactText.replace("WA:", "")?.trim();
@@ -269,12 +295,16 @@ class InfotourneyScraper {
   }
   parsePagination($) {
     const pagination = $(".pagination li")
-      .map((i, el) => ({
-        text: $(el).text()?.trim() || "",
-        url: this.formatUrl($(el).find("a").attr("href")),
-        isActive: $(el).hasClass("active"),
-        isDisabled: $(el).hasClass("disabled"),
-      }))
+      .map(
+        function (i, el) {
+          return {
+            text: $(el).text()?.trim() || "",
+            url: this.formatUrl($(el).find("a").attr("href")),
+            isActive: $(el).hasClass("active"),
+            isDisabled: $(el).hasClass("disabled"),
+          };
+        }.bind(this)
+      )
       .get();
     return pagination?.length > 0 ? pagination : null;
   }

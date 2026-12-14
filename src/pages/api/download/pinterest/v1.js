@@ -9,7 +9,9 @@ class Pinterest {
     try {
       const response = await axios.get(url, {
         maxRedirects: 0,
-        validateStatus: (status) => status >= 200 && status < 400,
+        validateStatus(status) {
+          return status >= 200 && status < 400;
+        },
       });
       return response.headers.location || url;
     } catch (error) {

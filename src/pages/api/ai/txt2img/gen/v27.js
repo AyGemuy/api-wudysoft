@@ -22,31 +22,37 @@ class AimageClient {
     });
     this.cookies = [];
     this.client.interceptors.response.use(
-      (response) => {
+      function (response) {
         const setCookieHeader = response.headers["set-cookie"];
         if (setCookieHeader) {
-          setCookieHeader.forEach((cookieString) => {
-            const [cookieNameAndValue] = cookieString.split(";");
-            const cookieKey = cookieNameAndValue.split("=")[0].trim();
-            if (!this.cookies.some((c) => c.startsWith(cookieKey))) {
-              this.cookies.push(cookieNameAndValue.trim());
-            }
-          });
+          setCookieHeader.forEach(
+            function (cookieString) {
+              const [cookieNameAndValue] = cookieString.split(";");
+              const cookieKey = cookieNameAndValue.split("=")[0].trim();
+              if (
+                !this.cookies.some(function (c) {
+                  return c.startsWith(cookieKey);
+                })
+              ) {
+                this.cookies.push(cookieNameAndValue.trim());
+              }
+            }.bind(this)
+          );
         }
         return response;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         return Promise.reject(error);
       }
     );
     this.client.interceptors.request.use(
-      (config) => {
+      function (config) {
         if (this.cookies.length > 0) {
           config.headers["Cookie"] = this.cookies.join("; ");
         }
         return config;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         return Promise.reject(error);
       }
     );
@@ -116,9 +122,11 @@ class AimageClient {
       throw error;
     }
   }
-  async getVerificationLink(email) {
+  async getVerifLink(email) {
     console.log("-> Mencari link verifikasi dalam email...");
-    await new Promise((resolve) => setTimeout(resolve, 5e3));
+    await new Promise(function (resolve) {
+      return setTimeout(resolve, 5e3);
+    });
     try {
       const response = await axios.get(`https://${cfg.DOMAIN_URL}/api/mails/v9?action=message&email=${email}`);
       const textContent = response.data.data[0].text_content;
@@ -150,7 +158,7 @@ class AimageClient {
     try {
       const email = await this.getTempEmail();
       await this.register(email);
-      const verificationLink = await this.getVerificationLink(email);
+      const verificationLink = await this.getVerifLink(email);
       await this.verifyAccount(verificationLink);
       console.log("--- Autentikasi berhasil, melanjutkan ke pembuatan gambar ---");
     } catch (error) {

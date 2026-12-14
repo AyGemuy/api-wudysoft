@@ -78,7 +78,9 @@ class QF {
       const rQ = Math.floor(Math.random() * pD.length);
       const qD = pD[rQ]?.multipleData || {};
       const s = qD?.question || "";
-      const j = (qD?.choiceListV2 || []).map((c) => c?.text || "");
+      const j = (qD?.choiceListV2 || []).map(function (c) {
+        return c?.text || "";
+      });
       const bI = parseInt(qD?.answerList?.[0] || 0, 10);
       const b = j[bI] || "";
       console.log("End");

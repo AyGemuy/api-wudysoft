@@ -35,7 +35,11 @@ class TheBetterAi {
       "x-amz-security-token": sessionToken,
     };
     const sortedKeys = Object.keys(headers).sort();
-    const canonicalHeaders = sortedKeys.map((k) => `${k}:${headers[k].trim()}\n`).join("");
+    const canonicalHeaders = sortedKeys
+      .map(function (k) {
+        return `${k}:${headers[k].trim()}\n`;
+      })
+      .join("");
     const signedHeaders = sortedKeys.join(";");
     const canonicalRequest = ["PUT", canonicalUri, "", canonicalHeaders, signedHeaders, payloadHash].join("\n");
     const credentialScope = `${date}/${region}/s3/aws4_request`;
@@ -45,7 +49,9 @@ class TheBetterAi {
       credentialScope,
       crypto.createHash("sha256").update(canonicalRequest).digest("hex"),
     ].join("\n");
-    const hmac = (k, d) => crypto.createHmac("sha256", k).update(d).digest();
+    function hmac(k, d) {
+      return crypto.createHmac("sha256", k).update(d).digest();
+    }
     const kDate = hmac(`AWS4${secretAccessKey}`, date);
     const kRegion = hmac(kDate, region);
     const kService = hmac(kRegion, "s3");
@@ -77,7 +83,11 @@ class TheBetterAi {
     };
     if (sessionToken) headers["x-amz-security-token"] = sessionToken;
     const sortedKeys = Object.keys(headers).sort();
-    const canonicalHeaders = sortedKeys.map((k) => `${k}:${headers[k].trim()}\n`).join("");
+    const canonicalHeaders = sortedKeys
+      .map(function (k) {
+        return `${k}:${headers[k].trim()}\n`;
+      })
+      .join("");
     const signedHeaders = sortedKeys.join(";");
     const canonicalRequest = ["GET", canonicalUri, "", canonicalHeaders, signedHeaders, payloadHash].join("\n");
     const credentialScope = `${date}/${region}/s3/aws4_request`;
@@ -87,7 +97,9 @@ class TheBetterAi {
       credentialScope,
       crypto.createHash("sha256").update(canonicalRequest).digest("hex"),
     ].join("\n");
-    const hmac = (k, d) => crypto.createHmac("sha256", k).update(d).digest();
+    function hmac(k, d) {
+      return crypto.createHmac("sha256", k).update(d).digest();
+    }
     const kDate = hmac(`AWS4${secretAccessKey}`, date);
     const kRegion = hmac(kDate, region);
     const kService = hmac(kRegion, "s3");
@@ -240,7 +252,9 @@ class TheBetterAi {
       console.log("[LOG] Polling result for inference_id:", id);
       const active_tok = await this.chk(token);
       for (let i = 0; i < max; i++) {
-        await new Promise((r) => setTimeout(r, delay));
+        await new Promise(function (r) {
+          return setTimeout(r, delay);
+        });
         console.log(`[LOG] Polling iteration ${i + 1}/${max}...`);
         const res = await axios.get(`${this.base}/api/v3/image/inference_result`, {
           params: {

@@ -9,11 +9,11 @@ class TranslationService {
     this.defaultProvider = "OpenAI";
     this.fallbackProvider = "bing";
     this.services = new Map();
-    this.initializeServices();
+    this.initServices();
   }
-  initializeServices() {
-    this.services.set("bing", this.createBingTranslator());
-    this.services.set("openai", this.createOpenAITranslator());
+  initServices() {
+    this.services.set("bing", this.createBingTrans());
+    this.services.set("openai", this.createOpenAiTrans());
   }
   async translate({ provider = this.defaultProvider, text, from = "auto", to = "id", ...rest }) {
     const texts = Array.isArray(text) ? text : [text];
@@ -50,15 +50,17 @@ class TranslationService {
     let lastAuthTime = null;
     let pendingAuth = null;
     return {
-      getAuthToken: async () => {
-        const isTokenExpired = () => !lastAuthTime || Date.now() - lastAuthTime > 30 * 60 * 1e3;
+      async getAuthToken() {
+        function isTokenExpired() {
+          return !lastAuthTime || Date.now() - lastAuthTime > 30 * 60 * 1e3;
+        }
         if (authToken && !isTokenExpired()) {
           return authToken;
         }
         if (pendingAuth) {
           return pendingAuth;
         }
-        pendingAuth = new Promise(async (resolve, reject) => {
+        pendingAuth = new Promise(async function (resolve, reject) {
           try {
             const response = await axios.get("https://edge.microsoft.com/translate/auth", {
               timeout: 1e4,
@@ -80,9 +82,9 @@ class TranslationService {
       },
     };
   }
-  createBingTranslator() {
+  createBingTrans() {
     const authManager = this.BingAuthManager();
-    const normalizeLanguageCode = (code) => {
+    function normalizeLangCode(code) {
       const mapping = {
         auto: "auto-detect",
         "zh-CN": "zh-Hans",
@@ -95,20 +97,22 @@ class TranslationService {
         sr: "sr-Cyrl",
       };
       return mapping[code] ?? code;
-    };
+    }
     return {
-      translate: async (texts, { sourceLanguage, targetLanguage }) => {
+      async translate(texts, { sourceLanguage, targetLanguage }) {
         const token = await authManager.getAuthToken();
-        const requestBody = texts.map((text) => ({
-          Text: text,
-        }));
+        const requestBody = texts.map(function (text) {
+          return {
+            Text: text,
+          };
+        });
         const params = {
           "api-version": "3.0",
-          to: normalizeLanguageCode(targetLanguage),
+          to: normalizeLangCode(targetLanguage),
           includeSentenceLength: true,
         };
         if (sourceLanguage !== "auto") {
-          params.from = normalizeLanguageCode(sourceLanguage);
+          params.from = normalizeLangCode(sourceLanguage);
         }
         try {
           const response = await axios.post(
@@ -123,7 +127,10 @@ class TranslationService {
             }
           );
           const raw = response.data;
-          const result = raw?.map((item) => item?.translations?.[0]?.text ?? "") ?? [];
+          const result =
+            raw?.map(function (item) {
+              return item?.translations?.[0]?.text ?? "";
+            }) ?? [];
           return {
             result: result,
             raw: raw,
@@ -134,18 +141,23 @@ class TranslationService {
       },
     };
   }
-  createOpenAITranslator() {
+  createOpenAiTrans() {
     return {
-      translate: async (texts, { sourceLanguage, targetLanguage, translatorCode = "1", promptBuilderCode = 0 }) => {
+      translate: async function (
+        texts,
+        { sourceLanguage, targetLanguage, translatorCode = "1", promptBuilderCode = 0 }
+      ) {
         const requestBody = {
           translateUrl: this.env.homeUrl,
           targetLanguage: targetLanguage === "ja" ? "Japanese" : targetLanguage,
           translatorCode: translatorCode,
           promptBuilderCode: promptBuilderCode,
-          texts: texts.map((text, index) => ({
-            id: index.toString(),
-            content: text,
-          })),
+          texts: texts.map(function (text, index) {
+            return {
+              id: index.toString(),
+              content: text,
+            };
+          }),
         };
         if (sourceLanguage !== "auto") {
           requestBody.sourceLanguage = sourceLanguage;
@@ -158,7 +170,10 @@ class TranslationService {
             },
           });
           const raw = response.data;
-          const result = raw?.data?.texts?.map((t) => t?.translation ?? "") ?? [];
+          const result =
+            raw?.data?.texts?.map(function (t) {
+              return t?.translation ?? "";
+            }) ?? [];
           return {
             result: result,
             raw: raw,
@@ -166,7 +181,7 @@ class TranslationService {
         } catch (error) {
           throw new Error(`API OpenAI Translate error: ${error.message}`);
         }
-      },
+      }.bind(this),
     };
   }
 }

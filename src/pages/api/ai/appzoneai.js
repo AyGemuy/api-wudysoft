@@ -24,7 +24,9 @@ class AppZoneAI {
         headers: this.hdrs,
       });
       const list = res?.data?.models || [];
-      const vMdls = list.filter((m) => m?.is_pro === false);
+      const vMdls = list.filter(function (m) {
+        return m?.is_pro === false;
+      });
       console.log(`[SUKSES] Ditemukan ${vMdls.length} model non-pro.`);
       return {
         status: true,
@@ -44,7 +46,9 @@ class AppZoneAI {
       const mRes = await this.mdls();
       const vMdls = mRes.status ? mRes.result : [];
       let tMdl = model || "gpt-5.4-mini";
-      const hasMdl = vMdls.some((m) => m.id === tMdl || (m.aliases && m.aliases.includes(tMdl)));
+      const hasMdl = vMdls.some(function (m) {
+        return m.id === tMdl || (m.aliases && m.aliases.includes(tMdl));
+      });
       if (!hasMdl) {
         const fb = vMdls[0]?.id || "gpt-5.4-mini";
         console.warn(`[VALIDASI] Model "${tMdl}" tidak valid/Pro. Dialihkan ke: "${fb}"`);
@@ -116,11 +120,11 @@ class AppZoneAI {
         responseType: "stream",
       });
       if (body.stream) {
-        return new Promise((resolve) => {
+        return new Promise(function (resolve) {
           let txt = "";
           let buf = "";
           const chks = [];
-          res.data.on("data", (chunk) => {
+          res.data.on("data", function (chunk) {
             buf += chunk.toString();
             const lns = buf.split("\n");
             buf = lns.pop() || "";
@@ -139,7 +143,7 @@ class AppZoneAI {
               }
             }
           });
-          res.data.on("end", () => {
+          res.data.on("end", function () {
             console.log("\n[SUKSES] Stream selesai.");
             resolve({
               status: true,
@@ -147,7 +151,7 @@ class AppZoneAI {
               chunks: chks,
             });
           });
-          res.data.on("error", (err) => {
+          res.data.on("error", function (err) {
             console.error("[GAGAL] Error saat streaming:", err.message);
             resolve({
               status: false,

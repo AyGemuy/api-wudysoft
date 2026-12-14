@@ -125,9 +125,11 @@ const pw = require('playwright');
         return {
           success: true,
           source: domain,
-          result: Object.values(raw).map((item) => ({
-            ...item,
-          })),
+          result: Object.values(raw).map(function (item) {
+            return {
+              ...item,
+            };
+          }),
         };
       } catch (err) {
         console.log(`❌ Host ${base} failed:`, err.message);

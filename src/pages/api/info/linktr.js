@@ -31,13 +31,17 @@ class Linktree {
         theme_font: acc.theme?.typeface?.family || null,
       };
       const simpleLinks = acc.links
-        .map((l) => ({
-          title: l.title,
-          url: l.url,
-          type: l.type,
-          desc: l.metadata?.description || null,
-        }))
-        .sort((a, b) => (a.position || 0) - (b.position || 0));
+        .map(function (l) {
+          return {
+            title: l.title,
+            url: l.url,
+            type: l.type,
+            desc: l.metadata?.description || null,
+          };
+        })
+        .sort(function (a, b) {
+          return (a.position || 0) - (b.position || 0);
+        });
       return this._clean({
         ...flatUser,
         links: simpleLinks,
@@ -53,7 +57,11 @@ class Linktree {
     return `https://linktr.ee/${u.replace("@", "").trim()}`;
   }
   _clean(obj) {
-    return Object.fromEntries(Object.entries(obj).filter(([_, v]) => v != null));
+    return Object.fromEntries(
+      Object.entries(obj).filter(function ([_, v]) {
+        return v != null;
+      })
+    );
   }
 }
 export default {

@@ -14,10 +14,10 @@ export default {
       });
     }
     const result = text
-      .replace(/[a-z]/gi, (v) =>
-        Math.random() > 0.5 ? v[["toLowerCase", "toUpperCase"][Math.floor(2 * Math.random())]]() : v
-      )
-      .replace(/[abegiors]/gi, (v) => {
+      .replace(/[a-z]/gi, function (v) {
+        return Math.random() > 0.5 ? v[["toLowerCase", "toUpperCase"][Math.floor(2 * Math.random())]]() : v;
+      })
+      .replace(/[abegiors]/gi, function (v) {
         if (Math.random() > 0.5) return v;
         switch (v.toLowerCase()) {
           case "a":

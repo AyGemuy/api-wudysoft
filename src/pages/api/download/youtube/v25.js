@@ -101,7 +101,7 @@ class YouTubeDownloader {
           },
         };
         let currentSection = "";
-        $("table tr").each((index, element) => {
+        $("table tr").each(function (index, element) {
           const row = $(element);
           if (row.find("strong").length > 0) {
             currentSection = row.find("strong").text().trim().toLowerCase();

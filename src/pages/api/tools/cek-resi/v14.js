@@ -33,24 +33,26 @@ class LogitekAPI {
       const response = await this.ax.get("/id/cek-resi");
       const $ = cheerio.load(response.data);
       const expList = [];
-      $("form.ui.form button.ui.basic.button").each((i, el) => {
-        const name = $(el).find("span").text().trim();
-        const num = $(el).attr("value");
-        const id = $(el).attr("id");
-        if (name && num) {
-          const logisticInfo = {
-            name: name,
-            num: parseInt(num),
-            sub: id || name.toLowerCase().replace(/[^a-z0-9]/g, ""),
-          };
-          expList.push(logisticInfo);
-          this.lMap[logisticInfo.num.toString()] = logisticInfo;
-          this.lNIDMap[logisticInfo.name.toLowerCase()] = logisticInfo.num.toString();
-          if (logisticInfo.sub) {
-            this.lNIDMap[logisticInfo.sub.toLowerCase()] = logisticInfo.num.toString();
+      $("form.ui.form button.ui.basic.button").each(
+        function (i, el) {
+          const name = $(el).find("span").text().trim();
+          const num = $(el).attr("value");
+          const id = $(el).attr("id");
+          if (name && num) {
+            const logisticInfo = {
+              name: name,
+              num: parseInt(num),
+              sub: id || name.toLowerCase().replace(/[^a-z0-9]/g, ""),
+            };
+            expList.push(logisticInfo);
+            this.lMap[logisticInfo.num.toString()] = logisticInfo;
+            this.lNIDMap[logisticInfo.name.toLowerCase()] = logisticInfo.num.toString();
+            if (logisticInfo.sub) {
+              this.lNIDMap[logisticInfo.sub.toLowerCase()] = logisticInfo.num.toString();
+            }
           }
-        }
-      });
+        }.bind(this)
+      );
       return {
         list: expList,
       };
@@ -164,11 +166,13 @@ class LogitekAPI {
         message: "No tracking data found for this resi and expedition.",
       };
     }
-    const fDets = tData.details.map((det) => ({
-      datetime: det.datetime,
-      shipperStatus: det.shipperStatus?.description || det.shipperStatus?.name || "N/A",
-      logisticStatus: det.logisticStatus?.description || det.logisticStatus?.name || "N/A",
-    }));
+    const fDets = tData.details.map(function (det) {
+      return {
+        datetime: det.datetime,
+        shipperStatus: det.shipperStatus?.description || det.shipperStatus?.name || "N/A",
+        logisticStatus: det.logisticStatus?.description || det.logisticStatus?.name || "N/A",
+      };
+    });
     const lName = this.lMap[tData.logistic.id]?.name || `ID ${tData.logistic.id}`;
     return {
       referenceNo: tData.referenceNo,

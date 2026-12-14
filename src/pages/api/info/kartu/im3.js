@@ -46,17 +46,21 @@ class RegCheckerAPI {
       });
       const $ = cheerio.load(data);
       const thumbs = [];
-      $(".container.col-5 img").each((i, element) => {
+      $(".container.col-5 img").each(function (i, element) {
         thumbs.push(`https://myim3.indosatooredoo.com${$(element).attr("src")}`);
       });
       const numbers = [];
-      $("li").each((i, element) => {
+      $("li").each(function (i, element) {
         numbers.push($(element).text());
       });
-      const listNumbers = numbers.map((number) => ({
-        number: number,
-        provider: this.getProviderFromNumber(number),
-      }));
+      const listNumbers = numbers.map(
+        function (number) {
+          return {
+            number: number,
+            provider: this.getProvFromNum(number),
+          };
+        }.bind(this)
+      );
       return {
         thumbs: thumbs,
         listNumbers: listNumbers,
@@ -65,7 +69,7 @@ class RegCheckerAPI {
       console.error("Fetch Result Error:", error);
     }
   }
-  getProviderFromNumber(number) {
+  getProvFromNum(number) {
     const providerMap = {
       "Indosat Ooredoo": ["62814", "62815", "62816", "62855", "62856", "62857", "62858"],
       "XL Axiata": ["62817", "62818", "62819", "62859", "62877", "62878"],

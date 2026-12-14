@@ -16,10 +16,18 @@ class Artly {
       ...SpoofHead(),
     };
     this.logger = {
-      info: (message, data = {}) => console.log(`[Artly] INFO: ${message}`, data),
-      error: (message, error = {}) => console.error(`[Artly] ERROR: ${message}`, error),
-      warn: (message, data = {}) => console.warn(`[Artly] WARN: ${message}`, data),
-      debug: (message, data = {}) => console.debug(`[Artly] DEBUG: ${message}`, data),
+      info(message, data = {}) {
+        return console.log(`[Artly] INFO: ${message}`, data);
+      },
+      error(message, error = {}) {
+        return console.error(`[Artly] ERROR: ${message}`, error);
+      },
+      warn(message, data = {}) {
+        return console.warn(`[Artly] WARN: ${message}`, data);
+      },
+      debug(message, data = {}) {
+        return console.debug(`[Artly] DEBUG: ${message}`, data);
+      },
     };
   }
   async txt2img({ prompt, width = 512, height = 512, steps = 25, ...rest }) {
@@ -61,7 +69,7 @@ class Artly {
       payload.append("width", width.toString());
       payload.append("height", height.toString());
       payload.append("num_inference_steps", steps.toString());
-      Object.entries(rest).forEach(([key, value]) => {
+      Object.entries(rest).forEach(function ([key, value]) {
         if (value !== undefined && value !== null) {
           payload.append(key, value.toString());
         }
@@ -73,7 +81,9 @@ class Artly {
       const response = await axios.post(`${this.api.base}${this.api.endpoint.generate}`, payload, {
         headers: this.headers,
         timeout: 3e4,
-        validateStatus: (status) => status < 500,
+        validateStatus(status) {
+          return status < 500;
+        },
       });
       if (response.status >= 400) {
         const errorMsg = response.data?.error || "Image generation failed due to server error";
@@ -181,7 +191,7 @@ class Artly {
       const payload = new URLSearchParams();
       payload.append("image_url", imageUrl);
       payload.append("prompt", prompt);
-      Object.entries(rest).forEach(([key, value]) => {
+      Object.entries(rest).forEach(function ([key, value]) {
         if (value !== undefined && value !== null) {
           payload.append(key, value.toString());
         }
@@ -196,7 +206,9 @@ class Artly {
       const response = await axios.post(`${this.api.base}${this.api.endpoint.transform}`, payload, {
         headers: this.headers,
         timeout: 3e4,
-        validateStatus: (status) => status < 500,
+        validateStatus(status) {
+          return status < 500;
+        },
       });
       if (response.status >= 400) {
         const errorMsg = response.data?.error || "Image transformation failed due to server error";

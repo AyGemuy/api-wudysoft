@@ -193,14 +193,16 @@ class TinfoilAPI {
     }
   }
   async parseStream(response) {
-    return new Promise((resolve, reject) => {
+    return new Promise(function (resolve, reject) {
       let fullContent = "",
         chatId = null;
-      response.data.on("data", (chunk) => {
+      response.data.on("data", function (chunk) {
         const lines = chunk
           .toString()
           .split("\n")
-          .filter((line) => line.trim().startsWith("data: "));
+          .filter(function (line) {
+            return line.trim().startsWith("data: ");
+          });
         for (const line of lines) {
           const dataStr = line.slice(6);
           if (dataStr === "[DONE]") break;
@@ -215,13 +217,15 @@ class TinfoilAPI {
           } catch (e) {}
         }
       });
-      response.data.on("end", () =>
-        resolve({
+      response.data.on("end", function () {
+        return resolve({
           fullContent: fullContent,
           id: chatId,
-        })
-      );
-      response.data.on("error", (err) => reject(err));
+        });
+      });
+      response.data.on("error", function (err) {
+        return reject(err);
+      });
     });
   }
 }

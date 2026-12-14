@@ -43,13 +43,23 @@ class TempMail {
   }
   _snake(obj) {
     try {
-      if (Array.isArray(obj)) return obj.map((v) => this._snake(v));
+      if (Array.isArray(obj))
+        return obj.map(
+          function (v) {
+            return this._snake(v);
+          }.bind(this)
+        );
       if (obj !== null && typeof obj === "object") {
-        return Object.keys(obj).reduce((acc, key) => {
-          const snakeKey = key.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
-          acc[snakeKey] = this._snake(obj[key]);
-          return acc;
-        }, {});
+        return Object.keys(obj).reduce(
+          function (acc, key) {
+            const snakeKey = key.replace(/[A-Z]/g, function (letter) {
+              return `_${letter.toLowerCase()}`;
+            });
+            acc[snakeKey] = this._snake(obj[key]);
+            return acc;
+          }.bind(this),
+          {}
+        );
       }
       return obj;
     } catch (e) {
@@ -133,7 +143,9 @@ class TempMail {
           ...detailDecoded,
         });
       }
-      fullMessages.sort((a, b) => (b.created_at || 0) - (a.created_at || 0));
+      fullMessages.sort(function (a, b) {
+        return (b.created_at || 0) - (a.created_at || 0);
+      });
       console.log("[PROSES] Seluruh detail pesan berhasil diambil, mengubah ke format snake_case...");
       const result = this._snake(fullMessages);
       return {

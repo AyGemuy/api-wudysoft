@@ -21,7 +21,7 @@ class Crotpedia {
     this.plainAxiosClient = axios.create(this.globalAxiosConfig);
     this._axiosClientWithCookies = null;
   }
-  _getAxiosClientWithCookies() {
+  _getAxiosClientWithCks() {
     if (!this._axiosClientWithCookies) {
       const jar = new CookieJar();
       this._axiosClientWithCookies = wrapper(
@@ -47,7 +47,7 @@ class Crotpedia {
       const { data: htmlContent } = await this.plainAxiosClient.get(searchUrl);
       const $ = cheerio.load(htmlContent);
       const results = [];
-      $(".flexbox2-item").each((_, el) => {
+      $(".flexbox2-item").each(function (_, el) {
         const element = $(el);
         const title = element.find(".flexbox2-title span").first().text().trim();
         const link = element.find("a").attr("href");
@@ -57,7 +57,7 @@ class Crotpedia {
         const score = parseFloat(scoreText) || null;
         const chapterInfo = element.find(".season").text().trim();
         const genres = [];
-        element.find(".genres a").each((_, genreEl) => {
+        element.find(".genres a").each(function (_, genreEl) {
           genres.push($(genreEl).text().trim());
         });
         if (title && link) {
@@ -119,7 +119,7 @@ class Crotpedia {
       const scoreText = seriesFlexLeft.find(".series-infoz.score span").text().trim();
       const score = parseFloat(scoreText) || null;
       const seriesInfoListItems = {};
-      seriesFlexLeft.find("ul.series-infolist li").each((index, element) => {
+      seriesFlexLeft.find("ul.series-infolist li").each(function (index, element) {
         const labelElement = $(element).find("b");
         const label = labelElement.text().trim().replace(":", "").toLowerCase().replace(/\s+/g, "_");
         let valueNode = labelElement.siblings("span");
@@ -137,7 +137,7 @@ class Crotpedia {
         }
       });
       const chapters = [];
-      $(".series-chapterlist li").each((index, element) => {
+      $(".series-chapterlist li").each(function (index, element) {
         const chapterLi = $(element);
         const infoLinkElement = chapterLi.find(".flexch-infoz a");
         const chapterTitle = infoLinkElement.find("span").first().text().trim();
@@ -180,7 +180,7 @@ class Crotpedia {
         url: chapterUrl,
       };
     }
-    const client = this._getAxiosClientWithCookies();
+    const client = this._getAxiosClientWithCks();
     let finalHtml;
     try {
       const initialResponse = await client.get(chapterUrl);
@@ -244,7 +244,7 @@ class Crotpedia {
         const nextLink = chapNavElement.find(".navigation .rightnav a");
         navigationData.nextChapterUrl = nextLink.length ? nextLink.attr("href") : null;
       }
-      $page(".reader-area p img").each((index, element) => {
+      $page(".reader-area p img").each(function (index, element) {
         const imageUrl = $(element).attr("src");
         if (imageUrl) images.push(imageUrl);
       });

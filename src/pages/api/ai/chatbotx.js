@@ -44,10 +44,10 @@ class ChatBotx {
         data: payload,
         responseType: "stream",
       });
-      return new Promise((resolve) => {
+      return new Promise(function (resolve) {
         let buffer = "";
         let isDone = false;
-        res.data.on("data", (chunk) => {
+        res.data.on("data", function (chunk) {
           if (isDone) return;
           buffer += chunk.toString();
           let lines = buffer.split("\n");
@@ -86,7 +86,7 @@ class ChatBotx {
             }
           }
         });
-        res.data.on("end", () => {
+        res.data.on("end", function () {
           if (!isDone) {
             resolve({
               status: "success",

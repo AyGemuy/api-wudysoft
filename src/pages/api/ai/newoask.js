@@ -73,44 +73,46 @@ class NewOaksAI {
       let msg_id = null;
       let full = "";
       const chunks = [];
-      return new Promise((resolve, reject) => {
-        const onData = (chunk) => {
-          const text = chunk.toString();
-          for (const line of text.split("\n").filter(Boolean)) {
-            if (!line.startsWith("{")) continue;
-            try {
-              const j = JSON.parse(line);
-              quest_id = j.questionid ?? j.QuestionID ?? quest_id;
-              msg_id = j.messageid ?? j.AnswerId ?? j.AnswerID ?? msg_id;
-              if (j.sessionid) this.sessId = j.sessionid;
-              if (j.content != null) {
-                const part = j.content;
-                full += part;
-                chunks.push(part);
-                process.stdout.write(part);
-              }
-              if (j.TaskCompleted === true) {
-                console.log("\n[chat] done");
-                resolve({
-                  result: full.trim(),
-                  quest_id: quest_id,
-                  session_id: this.sessId,
-                  msg_id: msg_id,
-                  content: chunks,
-                });
-              }
-            } catch (_) {}
-          }
-        };
-        res.data.on("data", onData);
-        res.data.on("end", () => {
-          if (!full) reject(new Error("empty response"));
-        });
-        res.data.on("error", (e) => {
-          console.error("[chat] stream error:", e.message);
-          reject(e);
-        });
-      });
+      return new Promise(
+        function (resolve, reject) {
+          const onData = function (chunk) {
+            const text = chunk.toString();
+            for (const line of text.split("\n").filter(Boolean)) {
+              if (!line.startsWith("{")) continue;
+              try {
+                const j = JSON.parse(line);
+                quest_id = j.questionid ?? j.QuestionID ?? quest_id;
+                msg_id = j.messageid ?? j.AnswerId ?? j.AnswerID ?? msg_id;
+                if (j.sessionid) this.sessId = j.sessionid;
+                if (j.content != null) {
+                  const part = j.content;
+                  full += part;
+                  chunks.push(part);
+                  process.stdout.write(part);
+                }
+                if (j.TaskCompleted === true) {
+                  console.log("\n[chat] done");
+                  resolve({
+                    result: full.trim(),
+                    quest_id: quest_id,
+                    session_id: this.sessId,
+                    msg_id: msg_id,
+                    content: chunks,
+                  });
+                }
+              } catch (_) {}
+            }
+          }.bind(this);
+          res.data.on("data", onData);
+          res.data.on("end", function () {
+            if (!full) reject(new Error("empty response"));
+          });
+          res.data.on("error", function (e) {
+            console.error("[chat] stream error:", e.message);
+            reject(e);
+          });
+        }.bind(this)
+      );
     } catch (e) {
       console.error("[chat] error:", e?.response?.data || e.message);
       throw e;

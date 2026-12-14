@@ -4,7 +4,7 @@ import { wrapper } from "axios-cookiejar-support";
 import { randomBytes, createHash } from "crypto";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 class WudysoftAPI {
   constructor() {
@@ -171,7 +171,7 @@ class HotTaskAPI {
   _random() {
     return Math.random().toString(36).substring(2, 12);
   }
-  _generatePassword() {
+  _genPwd() {
     return `AyGemuy${Math.floor(Math.random() * 100)}`;
   }
   async _getTokenFromKey(key) {
@@ -187,12 +187,12 @@ class HotTaskAPI {
       throw new Error(`Gagal memuat sesi: ${e.message}`);
     }
   }
-  async _performRegistration() {
+  async _performReg() {
     console.log("\n====== MEMULAI PROSES REGISTRASI HOTTASK ======");
     const email = await this.wudysoft.createEmail();
     if (!email) throw new Error("Gagal membuat email sementara.");
     console.log(`Proses: Email dibuat: ${email}`);
-    const password = this._generatePassword();
+    const password = this._genPwd();
     console.log(`Proses: Password dibuat: ${password}`);
     console.log("Proses: Mendaftarkan akun...");
     const registerPayload = {
@@ -245,7 +245,7 @@ class HotTaskAPI {
   async register() {
     try {
       console.log("Proses: Mendaftarkan sesi HotTask baru...");
-      const sessionData = await this._performRegistration();
+      const sessionData = await this._performReg();
       const sessionToSave = JSON.stringify(sessionData);
       const sessionTitle = `hottask-session-${this._random()}`;
       const newKey = await this.wudysoft.createPaste(sessionTitle, sessionToSave);
@@ -261,7 +261,7 @@ class HotTaskAPI {
       throw error;
     }
   }
-  async _ensureValidSession({ key }) {
+  async _ensureValidSess({ key }) {
     let sessionData;
     let currentKey = key;
     if (key) {
@@ -297,7 +297,7 @@ class HotTaskAPI {
       throw error;
     }
   }
-  async _uploadImageToS3(preUploadUrl, imageBuffer, filename) {
+  async _uplImgToS3(preUploadUrl, imageBuffer, filename) {
     try {
       console.log(`Proses: Mengupload gambar ke S3: ${filename}`);
       const response = await axios.put(preUploadUrl, imageBuffer, {
@@ -317,7 +317,7 @@ class HotTaskAPI {
   }
   async uploadImage({ key, imageUrl, filename = null }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       const finalFilename = filename || `image_${Date.now()}.jpg`;
@@ -333,7 +333,7 @@ class HotTaskAPI {
         throw new Error("Gagal mendapatkan pre-upload URL");
       }
       const imageBuffer = await this._downloadImage(imageUrl);
-      await this._uploadImageToS3(preUploadUrl, imageBuffer, finalFilename);
+      await this._uplImgToS3(preUploadUrl, imageBuffer, finalFilename);
       console.log(`Proses: Upload selesai, FileStoreId: ${fileStoreId}`);
       return {
         fileStoreId: fileStoreId,
@@ -347,7 +347,7 @@ class HotTaskAPI {
   }
   async getPreUploadUrl({ key, filename }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Mendapatkan pre-upload URL untuk file: ${filename}`);
@@ -382,7 +382,7 @@ class HotTaskAPI {
     ratio = "1:1",
   }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       let finalImageIds = [...imageIds];
@@ -440,7 +440,7 @@ class HotTaskAPI {
   }
   async getRatios({ key }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log("Proses: Mendapatkan daftar rasio...");
@@ -474,7 +474,7 @@ class HotTaskAPI {
     maxStatusChecks = 30,
   }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Mengirim pertanyaan chat dengan model ${modelName}...`);
@@ -502,7 +502,7 @@ class HotTaskAPI {
       console.log(`Proses: Question ID: ${questionId}`);
       if (autoGetStatus) {
         console.log("Proses: Auto get status diaktifkan, menunggu hasil...");
-        return await this._waitForChatCompletion({
+        return await this._waitForChatCompl({
           key: currentKey,
           projectId: projectId,
           questionId: questionId,
@@ -519,7 +519,7 @@ class HotTaskAPI {
       throw error;
     }
   }
-  async _waitForChatCompletion({ key, projectId, questionId, maxStatusChecks = 30, checkInterval = 2e3 }) {
+  async _waitForChatCompl({ key, projectId, questionId, maxStatusChecks = 30, checkInterval = 2e3 }) {
     console.log(`Proses: Menunggu chat completion untuk questionId: ${questionId}`);
     for (let i = 0; i < maxStatusChecks; i++) {
       try {
@@ -549,7 +549,7 @@ class HotTaskAPI {
   }
   async getChatStatus({ key, projectId, questionId }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Mengecek status chat untuk questionId ${questionId}...`);
@@ -587,8 +587,12 @@ class HotTaskAPI {
       console.log("Proses: Mengambil daftar semua kunci sesi HotTask...");
       const allPastes = await this.wudysoft.listPastes();
       return allPastes
-        .filter((paste) => paste.title && paste.title.startsWith("hottask-session-"))
-        .map((paste) => paste.key);
+        .filter(function (paste) {
+          return paste.title && paste.title.startsWith("hottask-session-");
+        })
+        .map(function (paste) {
+          return paste.key;
+        });
     } catch (error) {
       console.error("Gagal mengambil daftar kunci:", error.message);
       throw error;

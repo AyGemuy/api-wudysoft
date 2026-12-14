@@ -168,9 +168,15 @@ class ChatArt {
     try {
       const list = await this.getMdls();
       if (!list || !Array.isArray(list)) return false;
-      const all = list.flatMap((item) => {
+      const all = list.flatMap(function (item) {
         const subs = item?.submodels || item?.sub_models || [];
-        const subCodes = Array.isArray(subs) ? subs.map((sub) => sub?.model_code).filter(Boolean) : [];
+        const subCodes = Array.isArray(subs)
+          ? subs
+              .map(function (sub) {
+                return sub?.model_code;
+              })
+              .filter(Boolean)
+          : [];
         return [item?.model_code, ...subCodes].filter(Boolean);
       });
       return all.includes(modelCode);
@@ -211,65 +217,70 @@ class ChatArt {
     }
   }
   async _connWs(streamId, onChunk) {
-    return new Promise((resolve) => {
-      try {
-        console.log("[Proses] Membuka jalur Web Socket...");
-        const wsUrl = `wss://chat-ai-ws.chatartpro.com?member_token=${this.token}&Language=ID`;
-        const ws = new WebSocket(wsUrl, {
-          headers: {
-            version: this.hdrs.version,
-          },
-        });
-        let fullResponse = "";
-        const collectedChunks = [];
-        ws.on("open", () => {
-          ws.send(
-            JSON.stringify({
-              chat_type: 1,
-              identity_id: this.id,
-              stream_id: Number(streamId),
-            })
-          );
-        });
-        ws.on("message", (data) => {
-          try {
-            const parsed = JSON.parse(data.toString());
-            const msg = parsed?.message;
-            if (msg === "[Txx-DONE]") {
-              ws.close();
-              return resolve({
-                fullResponse: fullResponse,
-                collectedChunks: collectedChunks,
-              });
-            }
-            if (msg && msg !== "") {
-              fullResponse += msg;
-              collectedChunks.push(msg);
-              if (typeof onChunk === "function") onChunk(msg);
-            }
-          } catch (e) {}
-        });
-        ws.on("error", (err) => {
-          console.error("[Error WS Event]", err.message);
-          resolve({
-            fullResponse: fullResponse,
-            collectedChunks: collectedChunks,
+    return new Promise(
+      function (resolve) {
+        try {
+          console.log("[Proses] Membuka jalur Web Socket...");
+          const wsUrl = `wss://chat-ai-ws.chatartpro.com?member_token=${this.token}&Language=ID`;
+          const ws = new WebSocket(wsUrl, {
+            headers: {
+              version: this.hdrs.version,
+            },
           });
-        });
-        ws.on("close", () =>
+          let fullResponse = "";
+          const collectedChunks = [];
+          ws.on(
+            "open",
+            function () {
+              ws.send(
+                JSON.stringify({
+                  chat_type: 1,
+                  identity_id: this.id,
+                  stream_id: Number(streamId),
+                })
+              );
+            }.bind(this)
+          );
+          ws.on("message", function (data) {
+            try {
+              const parsed = JSON.parse(data.toString());
+              const msg = parsed?.message;
+              if (msg === "[Txx-DONE]") {
+                ws.close();
+                return resolve({
+                  fullResponse: fullResponse,
+                  collectedChunks: collectedChunks,
+                });
+              }
+              if (msg && msg !== "") {
+                fullResponse += msg;
+                collectedChunks.push(msg);
+                if (typeof onChunk === "function") onChunk(msg);
+              }
+            } catch (e) {}
+          });
+          ws.on("error", function (err) {
+            console.error("[Error WS Event]", err.message);
+            resolve({
+              fullResponse: fullResponse,
+              collectedChunks: collectedChunks,
+            });
+          });
+          ws.on("close", function () {
+            return resolve({
+              fullResponse: fullResponse,
+              collectedChunks: collectedChunks,
+            });
+          });
+        } catch (err) {
+          console.error("[Error _connWs]", err.message);
           resolve({
-            fullResponse: fullResponse,
-            collectedChunks: collectedChunks,
-          })
-        );
-      } catch (err) {
-        console.error("[Error _connWs]", err.message);
-        resolve({
-          fullResponse: "",
-          collectedChunks: [],
-        });
-      }
-    });
+            fullResponse: "",
+            collectedChunks: [],
+          });
+        }
+      }.bind(this)
+    );
   }
   async chat({ prompt, mode = "v6", image = null, imageName = "img.jpg", model = null, ...rest } = {}) {
     try {
@@ -299,9 +310,15 @@ class ChatArt {
         const isValidMdl = await this._valMdl(model);
         if (!isValidMdl) {
           const list = (await this.getMdls()) || [];
-          const allAvailable = list.flatMap((item) => {
+          const allAvailable = list.flatMap(function (item) {
             const subs = item?.submodels || item?.sub_models || [];
-            const subCodes = Array.isArray(subs) ? subs.map((sub) => sub?.model_code).filter(Boolean) : [];
+            const subCodes = Array.isArray(subs)
+              ? subs
+                  .map(function (sub) {
+                    return sub?.model_code;
+                  })
+                  .filter(Boolean)
+              : [];
             return [item?.model_code, ...subCodes].filter(Boolean);
           });
           const availableModels = [...new Set(allAvailable)];
@@ -342,7 +359,7 @@ class ChatArt {
           error: "Stream ID null",
         };
       }
-      const { fullResponse, collectedChunks } = await this._connWs(streamId, (chunk) => {
+      const { fullResponse, collectedChunks } = await this._connWs(streamId, function (chunk) {
         process.stdout.write(chunk);
       });
       console.log("\n[Sukses] Response streaming selesai.");

@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import { randomUUID as uuidv4 } from "node:crypto";
 import * as cfg from "@/config/api";
 class HtmlToImg {
@@ -76,7 +76,7 @@ class HtmlToImg {
       throw error;
     }
   }
-  async convertHtmlToPng() {
+  async cvtHtmlToPng() {
     if (!this.authToken) {
       await this.getToken();
     }
@@ -156,7 +156,7 @@ class HtmlToImg {
       if (!uploadSuccess) {
         throw new Error("HTML upload failed.");
       }
-      const conversionResult = await this.convertHtmlToPng();
+      const conversionResult = await this.cvtHtmlToPng();
       if (conversionResult && conversionResult.length > 0 && conversionResult[0].url) {
         const imageUrl = conversionResult[0].url;
         const imageBuffer = await this.downloadImage(imageUrl);

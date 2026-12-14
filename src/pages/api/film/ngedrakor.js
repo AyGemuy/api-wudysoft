@@ -40,7 +40,9 @@ class NgedrakorService {
     let body = data;
     if (data) {
       const params = new URLSearchParams();
-      Object.keys(data).forEach((k) => params.append(k, data[k]));
+      Object.keys(data).forEach(function (k) {
+        return params.append(k, data[k]);
+      });
       body = params.toString();
       headers["Content-Type"] = "application/x-www-form-urlencoded";
     }
@@ -117,14 +119,16 @@ class NgedrakorService {
               content_id: content_id,
             })
           )
-          .catch((err) => {
-            this._log("increaseView", `Silent Fail: ${err.message}`, true);
-            return {
-              data: {
-                status: false,
-              },
-            };
-          }),
+          .catch(
+            function (err) {
+              this._log("increaseView", `Silent Fail: ${err.message}`, true);
+              return {
+                data: {
+                  status: false,
+                },
+              };
+            }.bind(this)
+          ),
       ]);
       return detailRes.data;
     } catch (e) {

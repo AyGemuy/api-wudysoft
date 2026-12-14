@@ -11,23 +11,30 @@ export const config = { api: { bodyParser: { sizeLimit: "200kb" } } };
 const MAX_TEXT = 4000;
 const MAX_MEDIA = 6;
 // URL lampiran: http(s) publik ATAU penyimpanan permanen sendiri (/api/media/<id>)
-const isHttp = (u) => /^https?:\/\/[^\s]{4,1500}$/i.test(String(u || "")) || ms.MEDIA_URL_RE.test(String(u || ""));
+function isHttp(u) {
+  return /^https?:\/\/[^\s]{4,1500}$/i.test(String(u || "")) || ms.MEDIA_URL_RE.test(String(u || ""));
+}
 /** Hapus berkas permanen yang dimiliki daftar URL (aman dipanggil dengan URL eksternal; diabaikan). */
-const dropFiles = (urls) => {
+function dropFiles(urls) {
   const ids = [...new Set((urls || []).map(ms.ownMediaId).filter(Boolean))];
-  return ids.length ? media.delMany(ids).catch(() => {}) : null;
-};
-const cleanMedia = (list) =>
-  (Array.isArray(list) ? list : [])
-    .filter((m) => m && isHttp(m.url))
+  return ids.length ? media.delMany(ids).catch(function () {}) : null;
+}
+function cleanMedia(list) {
+  return (Array.isArray(list) ? list : [])
+    .filter(function (m) {
+      return m && isHttp(m.url);
+    })
     .slice(0, MAX_MEDIA)
-    .map((m) => ({
-      url: String(m.url),
-      type: ["image", "video", "audio", "file"].includes(m.type) ? m.type : chat.mediaKind(m.mime, m.name || m.url),
-      name: String(m.name || "").slice(0, 120),
-      size: Math.max(0, Number(m.size) || 0),
-      mime: String(m.mime || "").slice(0, 80),
-    }));
+    .map(function (m) {
+      return {
+        url: String(m.url),
+        type: ["image", "video", "audio", "file"].includes(m.type) ? m.type : chat.mediaKind(m.mime, m.name || m.url),
+        name: String(m.name || "").slice(0, 120),
+        size: Math.max(0, Number(m.size) || 0),
+        mime: String(m.mime || "").slice(0, 80),
+      };
+    });
+}
 
 export default {
   name: "rooms",
@@ -49,7 +56,9 @@ export default {
 
     // Identitas pengirim: bila ada sesi login, nama/id/foto diambil dari sesi (tidak bisa dipalsukan lewat body).
     // Klien API tanpa sesi tetap bisa memakai body seperti sebelumnya.
-    const session = await getServerSession(req, res, auth.authOptions).catch(() => null);
+    const session = await getServerSession(req, res, auth.authOptions).catch(function () {
+      return null;
+    });
     const su = session?.user && session.user.id ? session.user : null;
 
     // ==========================================
@@ -63,7 +72,9 @@ export default {
           if (!room) {
             return res.status(404).json({ success: false, message: "Room not found" });
           }
-          const activeMessages = room.messages.filter((msg) => !msg.isDeleted);
+          const activeMessages = room.messages.filter(function (msg) {
+            return !msg.isDeleted;
+          });
           return res.status(200).json({ success: true, data: activeMessages });
         } catch (error) {
           return res.status(500).json({ success: false, message: "Error fetching room messages" });
@@ -173,13 +184,13 @@ export default {
       }
 
       // Pemilik pesan: bila ada sesi, hanya pengirim asli yang boleh ubah/hapus pesannya.
-      const ownsMessage = async (rn, mid) => {
+      async function ownsMessage(rn, mid) {
         if (!su) return true; // klien API tanpa sesi: perilaku lama
         const m = await rooms.one(rn, mid);
         if (!m) return true; // biarkan handler mengembalikan 404
         if (su.role === "admin") return true;
         return String(m.userId || "") === String(su.id) || (!m.userId && m.name === su.name);
-      };
+      }
 
       // 2. Edit Message
       if (action === "editMessage") {
@@ -209,7 +220,9 @@ export default {
             return res.status(403).json({ success: false, message: "Hanya pengirim yang dapat menghapus pesan ini" });
           // berkas permanen milik pesan ini ikut dibersihkan HANYA saat pesannya sengaja dihapus
           const before = await rooms.one(roomName, messageId);
-          const oldUrls = (before?.media || []).map((m) => m.url);
+          const oldUrls = (before?.media || []).map(function (m) {
+            return m.url;
+          });
           const updatedRoom = await rooms.hide(roomName, messageId);
           if (!updatedRoom) return res.status(404).json({ success: false, message: "Pesan tidak ditemukan" });
           await dropFiles(oldUrls);
@@ -266,7 +279,13 @@ export default {
         try {
           const deletedRoom = await rooms.rm(roomName);
           if (!deletedRoom) return res.status(404).json({ success: false, message: "Grup tidak ditemukan." });
-          await dropFiles((deletedRoom.messages || []).flatMap((m) => (m.media || []).map((x) => x.url)));
+          await dropFiles(
+            (deletedRoom.messages || []).flatMap(function (m) {
+              return (m.media || []).map(function (x) {
+                return x.url;
+              });
+            })
+          );
           return res.status(200).json({ success: true, message: "Grup berhasil dihapus!" });
         } catch (error) {
           return res.status(500).json({ success: false, message: "Gagal menghapus grup." });

@@ -8,8 +8,12 @@ class StartNestAPI {
         app_name: "AIKEYBOARD",
       },
     });
-    this.axiosInstance.interceptors.request.use((config) => config, Promise.reject);
-    this.axiosInstance.interceptors.response.use((response) => response, Promise.reject);
+    this.axiosInstance.interceptors.request.use(function (config) {
+      return config;
+    }, Promise.reject);
+    this.axiosInstance.interceptors.response.use(function (response) {
+      return response;
+    }, Promise.reject);
   }
   _authHeader() {
     const epochSecond = Math.floor(Date.now() / 1e3);
@@ -43,7 +47,11 @@ class StartNestAPI {
         value: hash,
       },
     ];
-    const signature = iVarArr.map((item) => `${item.key}=${encodeURIComponent(item.value)}`).join("&");
+    const signature = iVarArr
+      .map(function (item) {
+        return `${item.key}=${encodeURIComponent(item.value)}`;
+      })
+      .join("&");
     return {
       signature: `Signature ${signature}`,
       timestamp: String(epochSecond),
@@ -117,15 +125,17 @@ class StartNestAPI {
         requestJson = {
           isVip: true,
           max_tokens: 2e3,
-          messages: chatMessages.map((msg) => ({
-            ...msg,
-            content: [
-              {
-                text: msg.content,
-                type: "text",
-              },
-            ],
-          })),
+          messages: chatMessages.map(function (msg) {
+            return {
+              ...msg,
+              content: [
+                {
+                  text: msg.content,
+                  type: "text",
+                },
+              ],
+            };
+          }),
           stream: false,
           ...rest,
         };
@@ -146,7 +156,9 @@ class StartNestAPI {
       });
       let result;
       if (stream) {
-        const lines = data.split("\n").filter((line) => line.startsWith("data:"));
+        const lines = data.split("\n").filter(function (line) {
+          return line.startsWith("data:");
+        });
         let streamedContent = "";
         for (const line of lines) {
           if (line.includes("[DONE]")) break;

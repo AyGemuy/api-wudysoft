@@ -1,49 +1,57 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
 const fdroid = {
-  search: async (query) => {
+  async search(query) {
     const { data: html } = await axios.get(`https://search.f-droid.org/?q=${encodeURIComponent(query)}&lang=en`);
     const $ = cheerio.load(html);
     if ($(".main-content").text().includes("It looks like F-Droid does not have any apps matching your search string"))
       return `Pencarian "${query}" tidak ditemukan..`;
     return $(".package-header")
-      .map((_, element) => ({
-        name: $(element).find(".package-name").text().trim(),
-        summary: $(element).find(".package-summary").text().trim(),
-        license: $(element).find(".package-license").text().trim(),
-        link: $(element).attr("href"),
-        icon: $(element).find(".package-icon").attr("src"),
-      }))
+      .map(function (_, element) {
+        return {
+          name: $(element).find(".package-name").text().trim(),
+          summary: $(element).find(".package-summary").text().trim(),
+          license: $(element).find(".package-license").text().trim(),
+          link: $(element).attr("href"),
+          icon: $(element).find(".package-icon").attr("src"),
+        };
+      })
       .get();
   },
-  package: async (url) => {
+  async package(url) {
     const { data: html } = await axios.get(url);
     const $ = cheerio.load(html);
     const packname = $(".package-name").text().trim();
     const packsuma = $(".package-summary").text().trim();
     const packdesc = $(".package-description").html().trim();
     const packlinks = $(".package-links a")
-      .map((_, element) => ({
-        text: $(element).text().trim(),
-        href: $(element).attr("href"),
-      }))
+      .map(function (_, element) {
+        return {
+          text: $(element).text().trim(),
+          href: $(element).attr("href"),
+        };
+      })
       .get();
     const versions = $(".package-version")
-      .map((_, element) => ({
-        version: $(element).find(".package-version-header b").text().trim(),
-        added: $(element).find(".package-version-header").text().split("Added on").pop().trim(),
-        requirements: $(element).find(".package-version-requirement").text().trim(),
-        link: $(element).find(".package-version-download a").attr("href"),
-        size: $(element)
-          .find(".package-version-download")
-          .contents()
-          .filter((_, el) => el.nodeType === 3)
-          .text()
-          .trim()
-          .replace(/\n/g, "")
-          .replace(/\|/g, "")
-          .trim(),
-      }))
+      .map(function (_, element) {
+        return {
+          version: $(element).find(".package-version-header b").text().trim(),
+          added: $(element).find(".package-version-header").text().split("Added on").pop().trim(),
+          requirements: $(element).find(".package-version-requirement").text().trim(),
+          link: $(element).find(".package-version-download a").attr("href"),
+          size: $(element)
+            .find(".package-version-download")
+            .contents()
+            .filter(function (_, el) {
+              return el.nodeType === 3;
+            })
+            .text()
+            .trim()
+            .replace(/\n/g, "")
+            .replace(/\|/g, "")
+            .trim(),
+        };
+      })
       .get();
     return {
       name: packname,

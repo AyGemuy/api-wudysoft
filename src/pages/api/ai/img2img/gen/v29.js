@@ -194,7 +194,11 @@ class Rollip {
         } catch (e) {
           if (e.response?.status !== 304) throw e;
         }
-        await new Promise((r) => setTimeout(r, this.pollInterval));
+        await new Promise(
+          function (r) {
+            return setTimeout(r, this.pollInterval);
+          }.bind(this)
+        );
       }
       throw new Error("Polling timeout");
     } catch (e) {

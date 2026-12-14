@@ -52,7 +52,9 @@ class NanoBananaStudio {
             return match[0];
           }
         }
-        await new Promise((r) => setTimeout(r, delay));
+        await new Promise(function (r) {
+          return setTimeout(r, delay);
+        });
       } catch (err) {
         console.error("[Mail] Wait error:", err?.message || err);
       }
@@ -98,7 +100,9 @@ class NanoBananaStudio {
             "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
         },
         maxRedirects: 0,
-        validateStatus: (s) => s < 400,
+        validateStatus(s) {
+          return s < 400;
+        },
       });
       console.log("[Verify] Success");
       return true;

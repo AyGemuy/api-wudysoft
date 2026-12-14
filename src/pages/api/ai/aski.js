@@ -36,28 +36,30 @@ class AskiChat {
       this.http = axios.create({
         baseURL: this.base_url,
         timeout: 35e3,
-        validateStatus: () => true,
+        validateStatus() {
+          return true;
+        },
         headers: {
           "User-Agent": "okhttp/5.5.0",
           "Accept-Encoding": "gzip",
         },
       });
       this.http.interceptors.request.use(
-        (req) => {
+        function (req) {
           console.log(`[LOG] HTTP Request -> [${req.method?.toUpperCase() || "GET"}] ${req.url || ""}`);
           return req;
         },
-        (err) => {
+        function (err) {
           console.log(`[LOG] Request Interceptor Error: ${err?.message || err}`);
           return Promise.reject(err);
         }
       );
       this.http.interceptors.response.use(
-        (res) => {
+        function (res) {
           console.log(`[LOG] HTTP Response <- [${res.status || 0}] ${res.config?.url || ""}`);
           return res;
         },
-        (err) => {
+        function (err) {
           console.log(`[LOG] Response Interceptor Error: ${err?.message || err}`);
           return Promise.reject(err);
         }
@@ -130,7 +132,10 @@ class AskiChat {
   async tck(minMs = 0) {
     try {
       const e = Date.now() - (this.last_auth_at || 0);
-      if (e < minMs) await new Promise((r) => setTimeout(r, minMs - e));
+      if (e < minMs)
+        await new Promise(function (r) {
+          return setTimeout(r, minMs - e);
+        });
     } catch (err) {
       console.log(`[LOG] tck error: ${err?.message || err}`);
     }
@@ -229,7 +234,9 @@ class AskiChat {
             "x-goog-api-key": this.fb_api_key,
             "User-Agent": this.android_ua,
           },
-          validateStatus: () => true,
+          validateStatus() {
+            return true;
+          },
           timeout: 2e4,
         }
       );
@@ -256,8 +263,8 @@ class AskiChat {
   async rc() {
     try {
       let f = await this.fis();
-      const req = (inst) =>
-        axios.post(
+      const req = function (inst) {
+        return axios.post(
           `https://firebaseremoteconfig.googleapis.com/v1/projects/${this.fb_project_num}/namespaces/firebase:fetch`,
           {
             appVersion: this.app_version,
@@ -285,10 +292,13 @@ class AskiChat {
               "X-Google-GFE-Can-Retry": "yes",
               "User-Agent": this.android_ua,
             },
-            validateStatus: () => true,
+            validateStatus() {
+              return true;
+            },
             timeout: 2e4,
           }
         );
+      }.bind(this);
       let res = await req(f);
       if (res.status === 401 || res.status === 403) {
         this.fis_cache = null;
@@ -444,9 +454,9 @@ class AskiChat {
         const h = await this.hs();
         if (!h.status) throw new Error(h.result?.error_message || "HS failed");
       }
-      const order = [this.valid_idx, 1, 7, 2, 3, 4, 5, 6, 8, 9, 10].filter(
-        (v, i, a) => a.indexOf(v) === i && v >= 1 && v <= 10
-      );
+      const order = [this.valid_idx, 1, 7, 2, 3, 4, 5, 6, 8, 9, 10].filter(function (v, i, a) {
+        return a.indexOf(v) === i && v >= 1 && v <= 10;
+      });
       console.log(`[LOG] Init session (indices: ${order.join(", ")})`);
       for (const idx of order) {
         const { ok, res } = await this.tInit(idx);
@@ -460,7 +470,9 @@ class AskiChat {
             state: this.pack(),
           };
         }
-        await new Promise((r) => setTimeout(r, 400));
+        await new Promise(function (r) {
+          return setTimeout(r, 400);
+        });
       }
       throw new Error("Session init failed across all indices 1..10");
     } catch (err) {

@@ -48,7 +48,7 @@ class ApiClient {
         filename: filename,
         contentType: mimeType,
       });
-      Object.keys(rest).forEach((key) => {
+      Object.keys(rest).forEach(function (key) {
         form.append(key, rest[key]);
       });
       const response = await axios.post(url, form, {

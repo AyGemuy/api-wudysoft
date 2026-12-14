@@ -1,15 +1,15 @@
 import axios from "axios";
 const tiktokenMock = {
-  get_encoding: (encodingName) => {
+  get_encoding(encodingName) {
     if (["o200k_base", "cl100k_base"].includes(encodingName)) {
       return {
-        encode: (text) => {
+        encode(text) {
           const estimatedTokens = Math.ceil(text.length / 2.8);
           return {
             length: estimatedTokens,
           };
         },
-        free: () => {},
+        free() {},
       };
     }
     throw new Error(`Mock tiktoken: Encoding tidak dikenal ${encodingName}`);
@@ -101,20 +101,26 @@ class ApiService {
     };
   }
   findModelById(modelId) {
-    return this.modelData.find((model) => model.id === modelId) || null;
+    return (
+      this.modelData.find(function (model) {
+        return model.id === modelId;
+      }) || null
+    );
   }
   analyzeText(text) {
     const characters = text.length;
     const words = text
       .trim()
       .split(/\s+/)
-      .filter((word) => word.length > 0).length;
+      .filter(function (word) {
+        return word.length > 0;
+      }).length;
     return {
       characters: characters,
       words: words,
     };
   }
-  formatCostBreakdown(result, modelObject) {
+  fmtCostBreakdown(result, modelObject) {
     const textAnalysis = this.analyzeText(result.originalText);
     return {
       model: {
@@ -269,7 +275,7 @@ class ApiService {
       };
       return {
         ...result,
-        detailedAnalysis: this.formatCostBreakdown(result, modelObject),
+        detailedAnalysis: this.fmtCostBreakdown(result, modelObject),
       };
     } catch (error) {
       const errorMessage = error.response ? error.response.data || error.message : error.message;
@@ -280,7 +286,7 @@ class ApiService {
       throw error;
     }
   }
-  generateCostTable(results) {
+  genCostTable(results) {
     const table = {
       models: [],
       totals: {
@@ -307,7 +313,7 @@ class ApiService {
         },
       },
     };
-    results.forEach((result) => {
+    results.forEach(function (result) {
       const analysis = result.detailedAnalysis;
       table.models.push({
         name: analysis.model.name,

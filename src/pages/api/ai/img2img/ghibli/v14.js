@@ -5,8 +5,12 @@ class GhibliAPI {
     this.api = {
       base: "https://api.code12.cloud",
       endpoints: {
-        paygate: (slug) => `/app/paygate-oauth${slug}`,
-        ghibli: (slug) => `/app/v2/ghibli/user-image${slug}`,
+        paygate(slug) {
+          return `/app/paygate-oauth${slug}`;
+        },
+        ghibli(slug) {
+          return `/app/v2/ghibli/user-image${slug}`;
+        },
       },
     };
     this.creds = {
@@ -22,10 +26,12 @@ class GhibliAPI {
       "ghibli-princess-mononoke-anime",
       "ghibli-kaguya-anime",
     ];
-    this.studios = studioNames.map((name, index) => ({
-      name: name,
-      index: index,
-    }));
+    this.studios = studioNames.map(function (name, index) {
+      return {
+        name: name,
+        index: index,
+      };
+    });
     this.headers = {
       "user-agent": "NB Android/1.0.0",
       "accept-encoding": "gzip",
@@ -72,7 +78,9 @@ class GhibliAPI {
   }
   getStudioId(identifier) {
     try {
-      const studio = this.studios.find((s) => s.name === identifier || s.index == identifier);
+      const studio = this.studios.find(function (s) {
+        return s.name === identifier || s.index == identifier;
+      });
       return studio ? studio.name : null;
     } catch (error) {
       this.log(`Error getting studio ID: ${error.message}`, "error");
@@ -94,7 +102,9 @@ class GhibliAPI {
             ...this.headers,
             "content-type": "application/json",
           },
-          validateStatus: () => true,
+          validateStatus() {
+            return true;
+          },
           timeout: 3e4,
         }
       );
@@ -179,7 +189,11 @@ class GhibliAPI {
           success: false,
           code: 400,
           result: {
-            error: `Studio must be a valid index or name.\nAvailable studios: ${this.studios.map((s) => `[${s.index}] ${s.name}`).join(", ")}`,
+            error: `Studio must be a valid index or name.\nAvailable studios: ${this.studios
+              .map(function (s) {
+                return `[${s.index}] ${s.name}`;
+              })
+              .join(", ")}`,
           },
         };
       }
@@ -232,7 +246,9 @@ class GhibliAPI {
           ...this.headers,
           authorization: `Bearer ${token}`,
         },
-        validateStatus: () => true,
+        validateStatus() {
+          return true;
+        },
         maxContentLength: Infinity,
         maxBodyLength: Infinity,
         timeout: 6e4,

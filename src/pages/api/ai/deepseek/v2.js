@@ -15,15 +15,18 @@ class FutureChat {
     this.defaultTemperature = options.temperature ?? 0.9;
     this.defaultMaxTokens = options.max_tokens ?? 1024;
     this.defaultTopP = options.top_p ?? 0.95;
-    this.initSessionCleanup();
+    this.initSessCleanup();
   }
   uuid() {
     return crypto.randomBytes(16).toString("hex");
   }
-  initSessionCleanup() {
-    setInterval(() => {
-      this.cleanSessions();
-    }, this.cleanupInterval);
+  initSessCleanup() {
+    setInterval(
+      function () {
+        this.cleanSessions();
+      }.bind(this),
+      this.cleanupInterval
+    );
   }
   cleanSessions() {
     const now = Date.now();
@@ -86,10 +89,12 @@ class FutureChat {
           },
         ]
       : messages;
-    const payloadMessages = [systemMessage, ...newMessages].map(({ role, content }) => ({
-      role: role,
-      content: content,
-    }));
+    const payloadMessages = [systemMessage, ...newMessages].map(function ({ role, content }) {
+      return {
+        role: role,
+        content: content,
+      };
+    });
     try {
       console.log(
         `[${sessionId}] Menghantar permintaan dengan model: ${model}, suhu: ${temperature}, max_tokens: ${max_tokens}, top_p: ${top_p}`

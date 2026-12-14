@@ -226,7 +226,9 @@ class VoiserClient {
         return res || "";
       }
       if (tries >= 60) throw new Error("timeout");
-      await new Promise((r) => setTimeout(r, 3e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 3e3);
+      });
       return await this.chk(id, tries + 1);
     } catch (e) {
       console.log("check fail", e?.response?.data || e.message);

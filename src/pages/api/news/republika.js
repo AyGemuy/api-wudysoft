@@ -9,7 +9,7 @@ class RepublikaNews {
       const { data } = await axios.get(this.baseURL);
       const $ = cheerio.load(data);
       const hasil = [];
-      $("a.article-item").each((i, el) => {
+      $("a.article-item").each(function (i, el) {
         if (hasil.length >= limit) return false;
         const anchor = $(el);
         const url = anchor.attr("href");
@@ -28,9 +28,13 @@ class RepublikaNews {
           });
         }
       });
-      const detailPromises = hasil.map((item) => this.getDetail(item.url));
+      const detailPromises = hasil.map(
+        function (item) {
+          return this.getDetail(item.url);
+        }.bind(this)
+      );
       const details = await Promise.all(detailPromises);
-      details.forEach((detail, index) => {
+      details.forEach(function (detail, index) {
         hasil[index].detail = detail;
       });
       return hasil;
@@ -50,7 +54,7 @@ class RepublikaNews {
       const image = $('meta[property="og:image"]').attr("content") || "";
       const publishedAt = $("div.time").text().trim();
       const content = [];
-      $("article p").each((i, el) => {
+      $("article p").each(function (i, el) {
         const text = $(el).text().trim();
         if (text) content.push(text);
       });

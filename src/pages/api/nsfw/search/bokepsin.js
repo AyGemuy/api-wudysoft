@@ -7,13 +7,15 @@ async function searchBokepsin(q) {
     const html = await response.text();
     const $ = cheerio.load(html);
     return $(".video-block")
-      .map((index, element) => ({
-        title: $(element).find(".title").text(),
-        imageUrl: $(element).find(".video-img").attr("data-src"),
-        videoUrl: $(element).find(".thumb").attr("href"),
-        views: $(element).find(".views-number").text().trim(),
-        duration: $(element).find(".duration").text().trim(),
-      }))
+      .map(function (index, element) {
+        return {
+          title: $(element).find(".title").text(),
+          imageUrl: $(element).find(".video-img").attr("data-src"),
+          videoUrl: $(element).find(".thumb").attr("href"),
+          views: $(element).find(".views-number").text().trim(),
+          duration: $(element).find(".duration").text().trim(),
+        };
+      })
       .get();
   } catch (error) {
     console.error("Error fetching data:", error);

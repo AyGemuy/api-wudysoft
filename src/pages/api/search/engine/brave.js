@@ -49,7 +49,7 @@ class BraveSearch {
     console.log("📄 Parsing HTML...");
     const $ = cheerio.load(html);
     const results = $('.snippet[data-type="web"]')
-      .map((i, el) => {
+      .map(function (i, el) {
         const $el = $(el);
         const pos = $el.attr("data-pos") || null;
         const $link = $el.find("a.l1").first();
@@ -64,7 +64,7 @@ class BraveSearch {
         const $thumb = $el.find(".thumbnail img");
         const thumbnail = $thumb.length ? $thumb.attr("src") : null;
         const meta = {};
-        $el.find(".item-attributes .r-attr").each((_, attr) => {
+        $el.find(".item-attributes .r-attr").each(function (_, attr) {
           const $attr = $(attr);
           const text = $attr.text().trim();
           if (text.includes("Dibintangi") || text.includes("Starred")) {
@@ -99,7 +99,9 @@ class BraveSearch {
         };
       })
       .get()
-      .filter((r) => r.url);
+      .filter(function (r) {
+        return r.url;
+      });
     console.log(`✨ Found ${results.length} results`);
     return {
       count: results.length,

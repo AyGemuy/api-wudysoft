@@ -44,8 +44,13 @@ class ChatGLM {
     try {
       const raw = Date.now().toString();
       const len = raw.length;
-      const digits = raw.split("").map((x) => Number(x));
-      const sumExcept = digits.reduce((a, b) => a + b, 0) - digits[len - 2];
+      const digits = raw.split("").map(function (x) {
+        return Number(x);
+      });
+      const sumExcept =
+        digits.reduce(function (a, b) {
+          return a + b;
+        }, 0) - digits[len - 2];
       const timestamp = raw.substring(0, len - 2) + String(sumExcept % 10) + raw.substring(len - 1, len);
       const xNonce = this.uid();
       const sign = crypto.createHash("md5").update(`${timestamp}-${xNonce}-${this.secret}`).digest("hex");
@@ -451,7 +456,11 @@ class ChatGLM {
       const res = await axios.post(`${this.base}/backend-api/assistant/stream`, payload, {
         headers: headers,
         responseType: "text",
-        transformResponse: [(data) => data],
+        transformResponse: [
+          function (data) {
+            return data;
+          },
+        ],
       });
       this.log("Memproses respon streaming SSE...");
       const { textResult, chunks, images, convId } = this.parse(res?.data || "");

@@ -38,7 +38,7 @@ class Neural4D {
     });
   }
   _uuid() {
-    return "xxxxxxxxxxxx4xxxyxxxxxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    return "xxxxxxxxxxxx4xxxyxxxxxxxxxxxxxxx".replace(/[xy]/g, function (c) {
       const r = (Math.random() * 16) | 0;
       const v = c === "x" ? r : (r & 3) | 8;
       return v.toString(16);
@@ -54,7 +54,11 @@ class Neural4D {
   }
   _snake(obj) {
     if (Array.isArray(obj)) {
-      return obj.map((v) => this._snake(v));
+      return obj.map(
+        function (v) {
+          return this._snake(v);
+        }.bind(this)
+      );
     }
     if (obj !== null && typeof obj === "object") {
       const acc = {};
@@ -136,7 +140,9 @@ class Neural4D {
       console.log("[Neural4D] Menunggu kode verifikasi masuk...");
       let otpCode = null;
       for (let i = 1; i <= 30; i++) {
-        await new Promise((resolve) => setTimeout(resolve, 3e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 3e3);
+        });
         try {
           const inboxRes = await axios.get(`https://${cfg.DOMAIN_URL}/api/mails/v9?action=message&email=${email}`, {
             httpsAgent: this.httpsAgent,
@@ -296,7 +302,9 @@ class Neural4D {
           },
         });
         const items = res?.data?.data?.items || [];
-        const task = items.find((item) => item.taskId === taskId);
+        const task = items.find(function (item) {
+          return item.taskId === taskId;
+        });
         if (task) {
           console.log(`[Neural4D] Polling status (Percobaan ${attempt}/${maxAttempts}): ${task.status}`);
           if (task.status === "completed") {
@@ -317,7 +325,9 @@ class Neural4D {
       } catch (err) {
         console.error("[Neural4D] Error polling:", err?.message || err);
       }
-      await new Promise((resolve) => setTimeout(resolve, interval));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, interval);
+      });
     }
     return {
       status: false,
@@ -345,8 +355,13 @@ class Neural4D {
       console.log(`[Neural4D] Total Kredit: ${credits?.total_points || 0}`);
       const selectedModel = model || "image-2";
       const caps = await this._caps(activeToken);
-      const availableModels = caps?.models?.map((m) => m.modelKey) || [];
-      const modelDef = caps?.models?.find((m) => m.modelKey === selectedModel);
+      const availableModels =
+        caps?.models?.map(function (m) {
+          return m.modelKey;
+        }) || [];
+      const modelDef = caps?.models?.find(function (m) {
+        return m.modelKey === selectedModel;
+      });
       if (!modelDef) {
         return {
           status: false,
@@ -358,7 +373,14 @@ class Neural4D {
         };
       }
       if (!modelDef.isAvailable) {
-        const availableActiveModels = caps?.models?.filter((m) => m.isAvailable).map((m) => m.modelKey) || [];
+        const availableActiveModels =
+          caps?.models
+            ?.filter(function (m) {
+              return m.isAvailable;
+            })
+            .map(function (m) {
+              return m.modelKey;
+            }) || [];
         return {
           status: false,
           result: this._snake({

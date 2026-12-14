@@ -9,7 +9,7 @@ class TrooperImageGenerator {
     this.isInitialized = false;
     this.initPromise = null;
     this.connectionPromise = null;
-    const randomIp = this._generateRandomIP();
+    const randomIp = this._genRndIp();
     this.headers = {
       Upgrade: "websocket",
       Origin: "https://imagine.trooper.ai",
@@ -33,15 +33,17 @@ class TrooperImageGenerator {
   _generateUUID() {
     return crypto.randomUUID();
   }
-  _generateRandomIP() {
+  _genRndIp() {
     return Array.from(
       {
         length: 4,
       },
-      () => Math.floor(Math.random() * 256)
+      function () {
+        return Math.floor(Math.random() * 256);
+      }
     ).join(".");
   }
-  async _connectAndInitialize() {
+  async _connectAndInit() {
     if (this.ws && this.ws.readyState === WebSocket.OPEN && this.isInitialized) {
       console.log("Log: WebSocket is already connected and initialized.");
       return;
@@ -50,57 +52,70 @@ class TrooperImageGenerator {
     this.ws = new WebSocket(this.url, {
       headers: this.headers,
     });
-    this.connectionPromise = new Promise((resolve, reject) => {
-      this.ws.on("open", () => {
-        console.log("Log: WebSocket connection established.");
-        resolve();
-      });
-      this.ws.on("error", (error) => {
-        console.error(`Error: WebSocket error: ${error.message}`);
-        this.pendingPromise?.reject(error);
-        this.initPromise?.reject(error);
-        reject(error);
-      });
-      this.ws.on("close", (code, reason) => {
-        console.log(`Log: WebSocket connection closed - Code: ${code}, Reason: ${reason}`);
-        const closeError = new Error("WebSocket connection closed unexpectedly.");
-        this.pendingPromise?.reject(closeError);
-        this.initPromise?.reject(closeError);
-        reject(closeError);
-      });
-    });
-    this.ws.on("message", (data) => {
-      console.log(`Log: Received message: ${data.length} bytes`);
-      this._handleMessage(data);
-    });
+    this.connectionPromise = new Promise(
+      function (resolve, reject) {
+        this.ws.on("open", function () {
+          console.log("Log: WebSocket connection established.");
+          resolve();
+        });
+        this.ws.on(
+          "error",
+          function (error) {
+            console.error(`Error: WebSocket error: ${error.message}`);
+            this.pendingPromise?.reject(error);
+            this.initPromise?.reject(error);
+            reject(error);
+          }.bind(this)
+        );
+        this.ws.on(
+          "close",
+          function (code, reason) {
+            console.log(`Log: WebSocket connection closed - Code: ${code}, Reason: ${reason}`);
+            const closeError = new Error("WebSocket connection closed unexpectedly.");
+            this.pendingPromise?.reject(closeError);
+            this.initPromise?.reject(closeError);
+            reject(closeError);
+          }.bind(this)
+        );
+      }.bind(this)
+    );
+    this.ws.on(
+      "message",
+      function (data) {
+        console.log(`Log: Received message: ${data.length} bytes`);
+        this._handleMessage(data);
+      }.bind(this)
+    );
     await this.connectionPromise;
     await this._initialize();
     console.log("Proses: Koneksi dan inisialisasi selesai.");
   }
   async _initialize() {
     console.log("Proses: Starting initialization sequence...");
-    return new Promise((resolve, reject) => {
-      this.initPromise = {
-        resolve: resolve,
-        reject: reject,
-      };
-      const helloMessage = {
-        type: "hello",
-        user: this.userId,
-        channel: "socket",
-        user_profile: null,
-      };
-      console.log("Log: Sending hello message:", JSON.stringify(helloMessage));
-      this.ws.send(JSON.stringify(helloMessage));
-      const hiMessage = {
-        type: "message",
-        text: "Hi!",
-        user: this.userId,
-        channel: "websocket",
-      };
-      console.log("Log: Sending Hi! message:", JSON.stringify(hiMessage));
-      this.ws.send(JSON.stringify(hiMessage));
-    });
+    return new Promise(
+      function (resolve, reject) {
+        this.initPromise = {
+          resolve: resolve,
+          reject: reject,
+        };
+        const helloMessage = {
+          type: "hello",
+          user: this.userId,
+          channel: "socket",
+          user_profile: null,
+        };
+        console.log("Log: Sending hello message:", JSON.stringify(helloMessage));
+        this.ws.send(JSON.stringify(helloMessage));
+        const hiMessage = {
+          type: "message",
+          text: "Hi!",
+          user: this.userId,
+          channel: "websocket",
+        };
+        console.log("Log: Sending Hi! message:", JSON.stringify(hiMessage));
+        this.ws.send(JSON.stringify(hiMessage));
+      }.bind(this)
+    );
   }
   _handleMessage(data) {
     try {
@@ -145,29 +160,31 @@ class TrooperImageGenerator {
     console.log("Proses: Starting generation request");
     console.log(`Proses: Prompt: "${prompt}"`);
     if (!this.ws || this.ws.readyState !== WebSocket.OPEN || !this.isInitialized) {
-      await this._connectAndInitialize();
+      await this._connectAndInit();
     }
     console.log("Proses: Initialization completed, proceeding with generation.");
     if (this.pendingPromise) {
       console.log("Error: A generation request is already in progress.");
       throw new Error("A generation request is already in progress.");
     }
-    return new Promise((resolve, reject) => {
-      this.pendingPromise = {
-        resolve: resolve,
-        reject: reject,
-      };
-      const payload = {
-        type: "message",
-        text: prompt,
-        user: this.userId,
-        channel: "websocket",
-        ...rest,
-      };
-      console.log("Log: Sending payload to WebSocket.");
-      this.ws.send(JSON.stringify(payload));
-      console.log("Proses: Request sent, waiting for response...");
-    });
+    return new Promise(
+      function (resolve, reject) {
+        this.pendingPromise = {
+          resolve: resolve,
+          reject: reject,
+        };
+        const payload = {
+          type: "message",
+          text: prompt,
+          user: this.userId,
+          channel: "websocket",
+          ...rest,
+        };
+        console.log("Log: Sending payload to WebSocket.");
+        this.ws.send(JSON.stringify(payload));
+        console.log("Proses: Request sent, waiting for response...");
+      }.bind(this)
+    );
   }
   close() {
     console.log("Proses: Closing WebSocket connection");

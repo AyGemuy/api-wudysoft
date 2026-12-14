@@ -48,12 +48,14 @@ class GreenVideo {
         },
       });
       this.client.interceptors.request.use(
-        (config) => {
+        function (config) {
           try {
             if (this.token) {
               config.headers["Authorization"] = `Bearer ${this.token}`;
             }
-            const cookieArr = Object.entries(this.cookies).map(([k, v]) => `${k}=${v}`);
+            const cookieArr = Object.entries(this.cookies).map(function ([k, v]) {
+              return `${k}=${v}`;
+            });
             if (cookieArr.length > 0) {
               config.headers["cookie"] = cookieArr.join("; ");
             }
@@ -62,38 +64,42 @@ class GreenVideo {
             console.log("[LOG] interceptor request: failed -", e?.message || e);
             return config;
           }
-        },
-        (err) =>
-          Promise.resolve({
+        }.bind(this),
+        function (err) {
+          return Promise.resolve({
             error: true,
             message: err?.message || err,
-          })
+          });
+        }
       );
       this.client.interceptors.response.use(
-        (response) => {
+        function (response) {
           try {
             const raw = response?.headers?.["set-cookie"] || [];
-            raw.forEach((c) => {
-              const part = c.split(";")[0]?.split("=") || [];
-              if (part[0]) {
-                const key = part[0].trim();
-                const val = (part.slice(1).join("=") || "").trim();
-                this.cookies[key] = val;
-              }
-            });
+            raw.forEach(
+              function (c) {
+                const part = c.split(";")[0]?.split("=") || [];
+                if (part[0]) {
+                  const key = part[0].trim();
+                  const val = (part.slice(1).join("=") || "").trim();
+                  this.cookies[key] = val;
+                }
+              }.bind(this)
+            );
             return response;
           } catch (e) {
             console.log("[LOG] interceptor response: failed -", e?.message || e);
             return response;
           }
-        },
-        (err) =>
-          Promise.resolve(
+        }.bind(this),
+        function (err) {
+          return Promise.resolve(
             err?.response || {
               error: true,
               message: err?.message || err,
             }
-          )
+          );
+        }
       );
     } catch (err) {
       console.log("[LOG] _init: failed -", err?.message || err);
@@ -106,18 +112,25 @@ class GreenVideo {
   _toSnake(data) {
     try {
       if (Array.isArray(data)) {
-        return data.map((item) => this._toSnake(item));
+        return data.map(
+          function (item) {
+            return this._toSnake(item);
+          }.bind(this)
+        );
       }
       if (data !== null && typeof data === "object" && !(data instanceof Date) && !(data instanceof RegExp)) {
-        return Object.keys(data).reduce((acc, key) => {
-          const snakeKey = key
-            .replace(/([a-z\d])([A-Z])/g, "$1_$2")
-            .replace(/([A-Z]+)([A-Z][a-z\d]+)/g, "$1_$2")
-            .toLowerCase()
-            .replace(/-/g, "_");
-          acc[snakeKey] = this._toSnake(data[key]);
-          return acc;
-        }, {});
+        return Object.keys(data).reduce(
+          function (acc, key) {
+            const snakeKey = key
+              .replace(/([a-z\d])([A-Z])/g, "$1_$2")
+              .replace(/([A-Z]+)([A-Z][a-z\d]+)/g, "$1_$2")
+              .toLowerCase()
+              .replace(/-/g, "_");
+            acc[snakeKey] = this._toSnake(data[key]);
+            return acc;
+          }.bind(this),
+          {}
+        );
       }
       return data;
     } catch (err) {
@@ -129,16 +142,23 @@ class GreenVideo {
     try {
       if (!url) return false;
       const target = url.trim().toLowerCase();
-      const match = (hosts) => {
-        if (hosts.some((h) => target.includes(h))) return true;
+      function match(hosts) {
+        if (
+          hosts.some(function (h) {
+            return target.includes(h);
+          })
+        )
+          return true;
         try {
           const u = new URL(target.startsWith("http") ? target : `https://${target}`);
           const host = u.hostname.replace(/^www\./, "");
-          return hosts.some((h) => host === h || host.endsWith(`.${h}`));
+          return hosts.some(function (h) {
+            return host === h || host.endsWith(`.${h}`);
+          });
         } catch {
           return false;
         }
-      };
+      }
       if (match(this.ytHosts)) {
         return "油管最近风控增强，当前站先暂停解析YouTube一阵子，我们尽快回来";
       }
@@ -456,7 +476,9 @@ class GreenVideo {
           };
         }
         retries++;
-        await new Promise((resolve) => setTimeout(resolve, delay));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, delay);
+        });
       }
       console.log("[LOG] poll: timeout");
       return {
@@ -507,7 +529,9 @@ class GreenVideo {
       const rawItems = [
         ...(extRes?.videoItemVoList || []),
         ...(extRes?.video_item_vo_list || []),
-        ...(extRes?.videoInfoVoList?.flatMap((v) => v?.videoItemVoList || []) || []),
+        ...(extRes?.videoInfoVoList?.flatMap(function (v) {
+          return v?.videoItemVoList || [];
+        }) || []),
         ...(extRes?.videoListItemVoList || []),
       ];
       const items = [];
@@ -520,13 +544,14 @@ class GreenVideo {
         }
       }
       const targetItem = quality
-        ? items.find(
-            (x) =>
+        ? items.find(function (x) {
+            return (
               x?.quality === quality ||
               String(x?.qualityAlias || "")
                 .toLowerCase()
                 .includes(String(quality).toLowerCase())
-          ) || items[0]
+            );
+          }) || items[0]
         : items[0];
       const host = extRes?.host || rest?.host || "";
       const vid = extRes?.vid || rest?.vid || "";
@@ -557,7 +582,7 @@ class GreenVideo {
         console.log(`[LOG] quality selected: ${targetItem?.quality || q} (${targetItem?.qualityAlias || "media"})`);
         pollRes = await this.poll(pollParams, rest);
       }
-      const updatedItems = items.map((it) => {
+      const updatedItems = items.map(function (it) {
         if (it === targetItem) {
           return {
             ...it,

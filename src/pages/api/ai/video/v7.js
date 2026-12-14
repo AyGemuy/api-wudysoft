@@ -116,7 +116,7 @@ class Text2VideoGenerator {
       throw new Error(`Failed to check task status: ${error.message}`);
     }
   }
-  getAvailableRatios() {
+  getAvailRatios() {
     return this.availableRatios;
   }
 }

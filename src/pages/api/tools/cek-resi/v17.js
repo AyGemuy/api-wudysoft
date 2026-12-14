@@ -72,14 +72,16 @@ class CekResi {
         };
       }
       const couriers = data.data
-        .map((c) => {
-          const name = c.title?.trim();
-          if (!name) return null;
-          return {
-            name: name,
-            format: this._toFormat(name),
-          };
-        })
+        .map(
+          function (c) {
+            const name = c.title?.trim();
+            if (!name) return null;
+            return {
+              name: name,
+              format: this._toFormat(name),
+            };
+          }.bind(this)
+        )
         .filter(Boolean);
       const formatToName = {};
       const nameToFormat = {};
@@ -159,21 +161,27 @@ class CekResi {
       const details = data.details || {};
       const historyRaw = Array.isArray(data.history) ? data.history : [];
       const history = historyRaw
-        .map((item) => {
-          const dateInfo = this._parseDate(item.tanggal);
-          const desc = item.details?.trim();
-          if (!desc) return null;
-          return {
-            datetime: dateInfo?.datetime || null,
-            timestamp: dateInfo?.timestamp || 0,
-            description: desc,
-          };
-        })
+        .map(
+          function (item) {
+            const dateInfo = this._parseDate(item.tanggal);
+            const desc = item.details?.trim();
+            if (!desc) return null;
+            return {
+              datetime: dateInfo?.datetime || null,
+              timestamp: dateInfo?.timestamp || 0,
+              description: desc,
+            };
+          }.bind(this)
+        )
         .filter(Boolean)
-        .sort((a, b) => b.timestamp - a.timestamp);
+        .sort(function (a, b) {
+          return b.timestamp - a.timestamp;
+        });
       const tips = (details.ucapan || "")
         .split("\n")
-        .map((l) => l.trim())
+        .map(function (l) {
+          return l.trim();
+        })
         .filter(Boolean);
       return {
         success: true,

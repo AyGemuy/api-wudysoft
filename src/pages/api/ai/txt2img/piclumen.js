@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 import * as cf from "@/config/api";
 class PiclumenAPI {
   constructor() {
@@ -23,11 +23,11 @@ class PiclumenAPI {
       },
     });
     this.axiosInstance.interceptors.response.use(
-      (response) => {
+      function (response) {
         const setCookieHeader = response.headers["set-cookie"];
         if (setCookieHeader) {
           const newCookies = setCookieHeader
-            .map((cookieStr) => {
+            .map(function (cookieStr) {
               const parts = cookieStr.split(";");
               return parts[0];
             })
@@ -35,19 +35,19 @@ class PiclumenAPI {
           this.cookies = newCookies;
         }
         return response;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         return Promise.reject(error);
       }
     );
     this.axiosInstance.interceptors.request.use(
-      (config) => {
+      function (config) {
         if (this.cookies) {
           config.headers["Cookie"] = this.cookies;
         }
         return config;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         return Promise.reject(error);
       }
     );
@@ -89,17 +89,21 @@ class PiclumenAPI {
           }
         }
         console.log(`OTP not found yet. Retrying in 5 seconds... (Attempt ${attempts + 1}/${maxAttempts})`);
-        await new Promise((resolve) => setTimeout(resolve, 3e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 3e3);
+        });
         attempts++;
       } catch (error) {
         console.error(`Error checking OTP for ${email}:`, error.message);
-        await new Promise((resolve) => setTimeout(resolve, 3e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 3e3);
+        });
         attempts++;
       }
     }
     throw new Error(`Failed to retrieve OTP for ${email} after ${maxAttempts} attempts.`);
   }
-  async sendRegistrationCode(email) {
+  async sendRegCode(email) {
     console.log(`Sending registration code to ${email}...`);
     try {
       const formData = new FormData();
@@ -189,7 +193,7 @@ class PiclumenAPI {
       throw error;
     }
   }
-  async createGenerationTask(
+  async createGenerTask(
     prompt,
     token,
     {
@@ -289,11 +293,15 @@ class PiclumenAPI {
         } else {
           console.log(`No image data yet. Retrying in 5 seconds... (Attempt ${attempts + 1}/${maxAttempts})`);
         }
-        await new Promise((resolve) => setTimeout(resolve, 3e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 3e3);
+        });
         attempts++;
       } catch (error) {
         console.error(`Error fetching generated image for markId ${markId}:`, error.message);
-        await new Promise((resolve) => setTimeout(resolve, 3e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 3e3);
+        });
         attempts++;
       }
     }
@@ -309,12 +317,12 @@ class PiclumenAPI {
     try {
       email = await this.createTempEmail();
       password = email.split("@")[0];
-      await this.sendRegistrationCode(email);
+      await this.sendRegCode(email);
       otp = await this.checkEmailOTP(email);
       await this.register(email, password, otp);
       authToken = await this.login(email, password);
       await this.receiveTaskReward(authToken);
-      markId = await this.createGenerationTask(prompt, authToken, rest);
+      markId = await this.createGenerTask(prompt, authToken, rest);
       imageUrl = await this.getGeneratedImage(markId, authToken);
       return {
         email: email,

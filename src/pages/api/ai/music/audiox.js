@@ -115,7 +115,9 @@ class AudioXClient {
         this.log(`Attempt ${i + 1} failed: ${error.message}`, "error");
       }
       this.log(`Attempt ${i + 1}/${attempts}: Verification link not found yet. Retrying in 5 seconds...`);
-      await new Promise((r) => setTimeout(r, 5e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 5e3);
+      });
     }
     throw new Error("Verification link not found after all attempts");
   }
@@ -130,7 +132,9 @@ class AudioXClient {
           "x-client-info": "@supabase/auth-helpers-nextjs@0.7.2",
         },
         maxRedirects: 0,
-        validateStatus: (s) => s >= 200 && s < 400,
+        validateStatus(s) {
+          return s >= 200 && s < 400;
+        },
       });
       const location = response.headers.location;
       if (location) {

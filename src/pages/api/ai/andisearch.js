@@ -10,7 +10,7 @@ class AndiSearch {
       Referer: `https://${cfg.DOMAIN_URL}/playwright`,
     };
   }
-  async executePlaywright(code, timeout = 5e3) {
+  async runPlaywright(code, timeout = 5e3) {
     try {
       const response = await axios.post(
         `${this.baseURL}/playwright`,
@@ -90,7 +90,7 @@ class AndiSearch {
       })();
     `;
     try {
-      const result = await this.executePlaywright(code);
+      const result = await this.runPlaywright(code);
       return JSON.parse(result?.output) || "";
     } catch (error) {
       console.error("Gagal menjalankan Playwright:", error);

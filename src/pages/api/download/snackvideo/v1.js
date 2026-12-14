@@ -33,14 +33,14 @@ class Downloader {
       console.log("LOG: Extracting additional media URLs from active HTML tags...");
       console.log("LOG: Processing interaction statistics...");
       const videoStats =
-        videoData.interactionStatistic?.reduce((acc, item) => {
+        videoData.interactionStatistic?.reduce(function (acc, item) {
           const type =
             item.interactionType?.["@type"]?.split("/").pop().replace("Action", "").toLowerCase() || "unknown";
           acc[type] = item.userInteractionCount ?? 0;
           return acc;
         }, {}) || {};
       const authorStats =
-        videoData.creator?.mainEntity?.interactionStatistic?.reduce((acc, item) => {
+        videoData.creator?.mainEntity?.interactionStatistic?.reduce(function (acc, item) {
           const type =
             item.interactionType?.["@type"]?.split("/").pop().replace("Action", "").toLowerCase() || "unknown";
           acc[type] = item.userInteractionCount ?? 0;
@@ -100,11 +100,13 @@ class Downloader {
         navigation: {
           type: breadcrumbData?.["@type"] || "BreadcrumbList",
           path:
-            breadcrumbData?.itemListElement?.map((item) => ({
-              position: item.position,
-              name: item.name,
-              url: item.item,
-            })) || [],
+            breadcrumbData?.itemListElement?.map(function (item) {
+              return {
+                position: item.position,
+                name: item.name,
+                url: item.item,
+              };
+            }) || [],
         },
       };
       console.log("LOG: Scraping process completed successfully!");

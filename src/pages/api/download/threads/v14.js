@@ -47,11 +47,11 @@ class Downloader {
       return null;
     }
   }
-  _parseApiResponseHtml(html) {
+  _prsApiRespHtml(html) {
     try {
       const $ = cheerio.load(html);
       const media = [];
-      $(".item").each((i, el) => {
+      $(".item").each(function (i, el) {
         const item = $(el);
         const thumbnail = item.find(".thumb img").attr("src");
         const downloadBtnHref = item.find("a.download-btn").attr("href");
@@ -126,7 +126,7 @@ class Downloader {
         throw new Error(data.message || "API mengembalikan error atau tidak ada data HTML.");
       }
       console.log("✅ Respons JSON diterima, memulai parsing HTML...");
-      return this._parseApiResponseHtml(data.html);
+      return this._prsApiRespHtml(data.html);
     } catch (error) {
       console.error("💥 Terjadi kesalahan pada proses download:", error.message);
       if (error.response) {

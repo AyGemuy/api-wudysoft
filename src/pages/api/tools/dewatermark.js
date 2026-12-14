@@ -1,6 +1,6 @@
 import axios from "axios";
 import CryptoJS from "crypto-js";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
 class Dewatermark {
@@ -21,11 +21,12 @@ class Dewatermark {
     try {
       console.log("[INFO] Generating token...");
       const key = CryptoJS.enc.Base64.parse(this.cnKey);
-      const encode = (obj) =>
-        CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(JSON.stringify(obj)))
+      function encode(obj) {
+        return CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(JSON.stringify(obj)))
           .replace(/=+$/, "")
           .replace(/\+/g, "-")
           .replace(/\//g, "_");
+      }
       const [header, payload] = [
         {
           alg: "HS256",
@@ -49,7 +50,7 @@ class Dewatermark {
       throw new Error("Gagal membuat token");
     }
   }
-  async fetchImageBuffer(url) {
+  async fetchImgBuf(url) {
     try {
       console.log(`[INFO] Fetching image: ${url}`);
       const res = await axios.get(url, {
@@ -102,7 +103,7 @@ class Dewatermark {
       formData.append("zoom_factor", zoom_factor.toString());
       formData.append(
         "original_preview_image",
-        new Blob([await this.fetchImageBuffer(url)], {
+        new Blob([await this.fetchImgBuf(url)], {
           type: "image/jpeg",
         })
       );

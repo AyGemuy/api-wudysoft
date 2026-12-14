@@ -1,4 +1,4 @@
-const NeuralBlender = async (prompt) => {
+async function NeuralBlender(prompt) {
   const url = "https://nb3corsproxyfunction2.azurewebsites.net/api/corsproxy/render";
   const blends = ["mnemosyne", "nb3"];
   const randomBlend = blends[Math.floor(Math.random() * blends.length)];
@@ -26,7 +26,7 @@ const NeuralBlender = async (prompt) => {
     console.error("Error fetching from neuralblender:", error);
     throw error;
   }
-};
+}
 export default {
   name: "txt2img-gen-v6",
   aliases: [],

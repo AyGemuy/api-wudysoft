@@ -2,19 +2,27 @@ import WebSocket from "ws";
 import axios from "axios";
 import crypto from "crypto";
 import { randomUUID as uuidv4 } from "node:crypto";
-const toSnakeCase = (str) => str.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`).replace(/^_/, "");
-const toSnakeCaseKeys = (obj) => {
+function toSnakeCase(str) {
+  return str
+    .replace(/[A-Z]/g, function (letter) {
+      return `_${letter.toLowerCase()}`;
+    })
+    .replace(/^_/, "");
+}
+function toSnakeCaseKeys(obj) {
   if (Array.isArray(obj)) {
-    return obj.map((v) => toSnakeCaseKeys(v));
+    return obj.map(function (v) {
+      return toSnakeCaseKeys(v);
+    });
   } else if (obj !== null && obj.constructor === Object) {
-    return Object.keys(obj).reduce((result, key) => {
+    return Object.keys(obj).reduce(function (result, key) {
       const newKey = toSnakeCase(key);
       result[newKey] = toSnakeCaseKeys(obj[key]);
       return result;
     }, {});
   }
   return obj;
-};
+}
 class EdgeTTS {
   constructor() {
     this.trustedClientToken = "6A5AA1D4EAFF4E9FB37E23D68491D6F4";
@@ -77,7 +85,7 @@ class EdgeTTS {
       }
     }
     const inputLower = voiceInput.toLowerCase().trim();
-    const foundVoice = this.voiceCache.find((v) => {
+    const foundVoice = this.voiceCache.find(function (v) {
       if (v.short_name && v.short_name.toLowerCase() === inputLower) return true;
       if (v.name && v.name.toLowerCase() === inputLower) return true;
       return false;
@@ -98,65 +106,72 @@ class EdgeTTS {
     const secMsGec = this.getSec();
     console.log(`[EdgeTTS] generate Audio... Voice: ${selectedVoice}`);
     const wsUrl = `${this.wssUrl}?TrustedClientToken=${this.trustedClientToken}&Sec-MS-GEC=${secMsGec}&Sec-MS-GEC-Version=1-130.0.2849.68&ConnectionId=${connectId}`;
-    return new Promise((resolve, reject) => {
-      const audioChunks = [];
-      const ws = new WebSocket(wsUrl, {
-        headers: {
-          Pragma: "no-cache",
-          Origin: "https://aitwo.co",
-          "Accept-Language": "id-ID",
-          "User-Agent":
-            "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
-          "Cache-Control": "no-cache",
-        },
-      });
-      ws.on("open", () => {
-        const timestamp = new Date().toISOString().replace(/[:-]|\.\d{3}/g, "");
-        const speechConfig = {
-          context: {
-            synthesis: {
-              audio: {
-                metadataoptions: {
-                  sentenceBoundaryEnabled: "false",
-                  wordBoundaryEnabled: "true",
-                },
-                outputFormat: "audio-24khz-48kbitrate-mono-mp3",
-              },
-            },
+    return new Promise(
+      function (resolve, reject) {
+        const audioChunks = [];
+        const ws = new WebSocket(wsUrl, {
+          headers: {
+            Pragma: "no-cache",
+            Origin: "https://aitwo.co",
+            "Accept-Language": "id-ID",
+            "User-Agent":
+              "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
+            "Cache-Control": "no-cache",
           },
-        };
-        ws.send(
-          `X-Timestamp:${timestamp}\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n${JSON.stringify(speechConfig)}`
+        });
+        ws.on(
+          "open",
+          function () {
+            const timestamp = new Date().toISOString().replace(/[:-]|\.\d{3}/g, "");
+            const speechConfig = {
+              context: {
+                synthesis: {
+                  audio: {
+                    metadataoptions: {
+                      sentenceBoundaryEnabled: "false",
+                      wordBoundaryEnabled: "true",
+                    },
+                    outputFormat: "audio-24khz-48kbitrate-mono-mp3",
+                  },
+                },
+              },
+            };
+            ws.send(
+              `X-Timestamp:${timestamp}\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n${JSON.stringify(speechConfig)}`
+            );
+            const ssml = this.createSSML(text, selectedVoice, selectedRate, selectedPitch, selectedVolume);
+            ws.send(
+              `X-RequestId:${connectId}\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:${timestamp}Z\r\nPath:ssml\r\n\r\n${ssml}`
+            );
+          }.bind(this)
         );
-        const ssml = this.createSSML(text, selectedVoice, selectedRate, selectedPitch, selectedVolume);
-        ws.send(
-          `X-RequestId:${connectId}\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:${timestamp}Z\r\nPath:ssml\r\n\r\n${ssml}`
-        );
-      });
-      ws.on("message", (data, isBinary) => {
-        if (isBinary || data instanceof Buffer) {
-          const headerLength = data.readUInt16BE(0);
-          if (data.length > headerLength + 2) {
-            const headerStr = data.subarray(2, headerLength + 2).toString();
-            if (headerStr.includes("Path:audio")) {
-              audioChunks.push(data.subarray(headerLength + 2));
+        ws.on("message", function (data, isBinary) {
+          if (isBinary || data instanceof Buffer) {
+            const headerLength = data.readUInt16BE(0);
+            if (data.length > headerLength + 2) {
+              const headerStr = data.subarray(2, headerLength + 2).toString();
+              if (headerStr.includes("Path:audio")) {
+                audioChunks.push(data.subarray(headerLength + 2));
+              }
+            }
+          } else {
+            if (data.toString().includes("Path:turn.end")) {
+              ws.close();
             }
           }
-        } else {
-          if (data.toString().includes("Path:turn.end")) {
-            ws.close();
+        });
+        ws.on("close", function () {
+          if (audioChunks.length > 0) {
+            resolve(Buffer.concat(audioChunks));
+          } else {
+            reject(new Error("No audio received"));
           }
-        }
-      });
-      ws.on("close", () => {
-        if (audioChunks.length > 0) {
-          resolve(Buffer.concat(audioChunks));
-        } else {
-          reject(new Error("No audio received"));
-        }
-      });
-      ws.on("error", (err) => reject(err));
-    });
+        });
+        ws.on("error", function (err) {
+          return reject(err);
+        });
+      }.bind(this)
+    );
   }
 }
 export default {

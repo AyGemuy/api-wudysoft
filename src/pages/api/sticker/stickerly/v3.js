@@ -75,15 +75,17 @@ class Stickerly {
   }
   _fmtDetail(data) {
     const prefix = data.resourceUrlPrefix || "";
-    const stickers = (data.stickers || []).map((s) => ({
-      sid: s.sid,
-      fileName: s.fileName,
-      isAnimated: s.isAnimated ?? s.animated ?? false,
-      tags: s.tags ?? [],
-      viewCount: s.viewCount ?? 0,
-      url: `${IMG_PROXY}?url=${prefix}${s.fileName}`,
-      directUrl: `${prefix}${s.fileName}`,
-    }));
+    const stickers = (data.stickers || []).map(function (s) {
+      return {
+        sid: s.sid,
+        fileName: s.fileName,
+        isAnimated: s.isAnimated ?? s.animated ?? false,
+        tags: s.tags ?? [],
+        viewCount: s.viewCount ?? 0,
+        url: `${IMG_PROXY}?url=${prefix}${s.fileName}`,
+        directUrl: `${prefix}${s.fileName}`,
+      };
+    });
     return {
       ...this._fmtPack(data),
       resourceZip: data.resourceZip,

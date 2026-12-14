@@ -39,7 +39,9 @@ class FaceSwap {
         });
       }
       const extra = rest || {};
-      Object.entries(extra).forEach(([k, v]) => form.append(k, v));
+      Object.entries(extra).forEach(function ([k, v]) {
+        return form.append(k, v);
+      });
       console.log("[Proses] Mengirim request swap ke server...");
       const { data } = await axios.post(`${this.baseUrl}/face-swap/`, form, {
         headers: {

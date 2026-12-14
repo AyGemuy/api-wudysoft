@@ -37,7 +37,9 @@ class PhotosStyle {
     console.log(`[${new Date().toLocaleTimeString()}] ${msg}`);
   }
   sleep(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   setCookie(key, value) {
     if (key && value) this.cookies[key] = value;
@@ -56,9 +58,11 @@ class PhotosStyle {
       }
     }
   }
-  getCookieHeader() {
+  getCkHdr() {
     return Object.entries(this.cookies)
-      .map(([k, v]) => `${k}=${v}`)
+      .map(function ([k, v]) {
+        return `${k}=${v}`;
+      })
       .join("; ");
   }
   async req(url, options = {}) {
@@ -70,7 +74,7 @@ class PhotosStyle {
         headers: {
           ...this.baseHeaders,
           ...options.headers,
-          cookie: this.getCookieHeader(),
+          cookie: this.getCkHdr(),
         },
         responseType: options.responseType || "json",
         maxBodyLength: Infinity,
@@ -102,7 +106,7 @@ class PhotosStyle {
       throw new Error(`Gagal konversi gambar: ${e.message}`);
     }
   }
-  validateTemplate(id) {
+  chkTpl(id) {
     if (!id) return VALID_TEMPLATES[0];
     if (!VALID_TEMPLATES.includes(id)) {
       throw new Error(`Template '${id}' invalid. Valid: ${VALID_TEMPLATES.join(", ")}`);
@@ -144,7 +148,7 @@ class PhotosStyle {
   async generate({ template, imageUrl, ...rest }) {
     try {
       this.log("=== START ===");
-      const validTemplate = this.validateTemplate(template);
+      const validTemplate = this.chkTpl(template);
       const inputs = Array.isArray(imageUrl) ? imageUrl : [imageUrl];
       this.log(`Memproses ${inputs.length} gambar...`);
       const presignUrls = [];

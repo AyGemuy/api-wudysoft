@@ -88,11 +88,13 @@ class ResiApi {
         ...data,
         _courier: usedCourier,
         events:
-          data.raw?.data?.histories?.map((h) => ({
-            status: h.status,
-            message: h.message,
-            date: h.date,
-          })) || [],
+          data.raw?.data?.histories?.map(function (h) {
+            return {
+              status: h.status,
+              message: h.message,
+              date: h.date,
+            };
+          }) || [],
         status: data.raw?.data?.status || "InTransit",
       };
     }

@@ -22,23 +22,25 @@ class ElevenMusicAI {
       decompress: true,
     });
     this.client.interceptors.response.use(
-      (response) => {
+      function (response) {
         const setCookie = response.headers["set-cookie"];
         if (setCookie) {
           this.cookieJar = this.cookieJar.concat(setCookie);
         }
         return response;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         return Promise.reject(error);
       }
     );
-    this.client.interceptors.request.use((config) => {
-      if (this.cookieJar.length > 0) {
-        config.headers.Cookie = this.cookieJar.join("; ");
-      }
-      return config;
-    });
+    this.client.interceptors.request.use(
+      function (config) {
+        if (this.cookieJar.length > 0) {
+          config.headers.Cookie = this.cookieJar.join("; ");
+        }
+        return config;
+      }.bind(this)
+    );
   }
   async #fetchCSRFToken() {
     try {

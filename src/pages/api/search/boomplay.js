@@ -62,8 +62,14 @@ class BoomplayClient {
   async _getBestBaseUrl(hostList = this.hosts.api, pingCount = 2) {
     try {
       console.log("[+] Memulai Health Check Host Selector...");
-      const results = await Promise.all(hostList.map((host) => this._checkHost(host, pingCount)));
-      results.sort((a, b) => {
+      const results = await Promise.all(
+        hostList.map(
+          function (host) {
+            return this._checkHost(host, pingCount);
+          }.bind(this)
+        )
+      );
+      results.sort(function (a, b) {
         if (a.lossRate !== b.lossRate) {
           return a.lossRate - b.lossRate;
         }
@@ -103,7 +109,7 @@ class BoomplayClient {
       return `https://${this.hosts.source[0]}`;
     }
   }
-  async _getSignSourceBase() {
+  async _getSignSrcBase() {
     try {
       if (!this.selectedSignSourceBase) {
         const bestHost = await this._getBestBaseUrl(this.hosts.sign_source);
@@ -129,7 +135,7 @@ class BoomplayClient {
       return plainText;
     }
   }
-  _decryptResponseBody(encryptedBase64) {
+  _decRespBody(encryptedBase64) {
     try {
       if (!encryptedBase64 || typeof encryptedBase64 !== "string") return null;
       const cleanStr = encryptedBase64.trim();
@@ -165,7 +171,7 @@ class BoomplayClient {
       return null;
     }
   }
-  _decryptResource(encryptedBase64, customBaseUrl = null) {
+  _decRsc(encryptedBase64, customBaseUrl = null) {
     try {
       if (!encryptedBase64 || typeof encryptedBase64 !== "string") return encryptedBase64;
       if (encryptedBase64.startsWith("http://") || encryptedBase64.startsWith("https://")) {
@@ -218,7 +224,7 @@ class BoomplayClient {
       return str || "";
     }
   }
-  _formatMediaUrl(val) {
+  _fmtMediaUrl(val) {
     try {
       if (!val || typeof val !== "string") return val;
       if (val.startsWith("http://") || val.startsWith("https://") || val.startsWith("data:")) {
@@ -246,41 +252,47 @@ class BoomplayClient {
           try {
             parsed = JSON.parse(trimmed);
           } catch {
-            return this._formatMediaUrl(data);
+            return this._fmtMediaUrl(data);
           }
         } else {
-          const decrypted = this._decryptResponseBody(trimmed);
+          const decrypted = this._decRespBody(trimmed);
           if (decrypted) {
             try {
               const decryptedJson = JSON.parse(decrypted);
               return this._formatRes(decryptedJson);
             } catch {
-              return this._formatMediaUrl(decrypted);
+              return this._fmtMediaUrl(decrypted);
             }
           }
-          return this._formatMediaUrl(data);
+          return this._fmtMediaUrl(data);
         }
       }
       if (Array.isArray(parsed)) {
-        return parsed.map((item) => this._formatRes(item));
+        return parsed.map(
+          function (item) {
+            return this._formatRes(item);
+          }.bind(this)
+        );
       }
       if (parsed !== null && typeof parsed === "object") {
         return Object.fromEntries(
-          Object.entries(parsed).map(([key, val]) => {
-            const snakeKey = this._toSnake(key);
-            if (
-              (key === "downloadResource" ||
-                snakeKey === "download_resource" ||
-                key === "source" ||
-                snakeKey === "source") &&
-              typeof val === "string" &&
-              val.length > 32
-            ) {
-              const decryptedUrl = this._decryptResource(val);
-              return [snakeKey, decryptedUrl];
-            }
-            return [snakeKey, this._formatRes(val)];
-          })
+          Object.entries(parsed).map(
+            function ([key, val]) {
+              const snakeKey = this._toSnake(key);
+              if (
+                (key === "downloadResource" ||
+                  snakeKey === "download_resource" ||
+                  key === "source" ||
+                  snakeKey === "source") &&
+                typeof val === "string" &&
+                val.length > 32
+              ) {
+                const decryptedUrl = this._decRsc(val);
+                return [snakeKey, decryptedUrl];
+              }
+              return [snakeKey, this._formatRes(val)];
+            }.bind(this)
+          )
         );
       }
       return parsed;
@@ -366,7 +378,7 @@ class BoomplayClient {
     const activeState = state ? state : this.defaultState;
     console.log(`[REQ] ${method.toUpperCase()} -> ${path}`);
     try {
-      const [baseUrl] = await Promise.all([this._getApiBase(), this._getSourceBase(), this._getSignSourceBase()]);
+      const [baseUrl] = await Promise.all([this._getApiBase(), this._getSourceBase(), this._getSignSrcBase()]);
       const res = await axios({
         method: method || "GET",
         url: `${baseUrl}${path}`,
@@ -401,10 +413,10 @@ class BoomplayClient {
       }
       let finalUrl = url;
       if (autoSelectHost) {
-        const bestSignBase = await this._getSignSourceBase();
+        const bestSignBase = await this._getSignSrcBase();
         if (bestSignBase) {
           if (!finalUrl.startsWith("http://") && !finalUrl.startsWith("https://")) {
-            finalUrl = this._decryptResource(finalUrl, bestSignBase);
+            finalUrl = this._decRsc(finalUrl, bestSignBase);
           } else {
             try {
               const parsed = new URL(finalUrl);
@@ -416,7 +428,7 @@ class BoomplayClient {
         }
       }
       if (!finalUrl.startsWith("http://") && !finalUrl.startsWith("https://")) {
-        finalUrl = this._decryptResource(finalUrl);
+        finalUrl = this._decRsc(finalUrl);
       }
       console.log(`[DOWNLOADING FROM] ${finalUrl}`);
       const res = await axios({

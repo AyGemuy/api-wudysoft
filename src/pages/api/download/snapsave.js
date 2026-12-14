@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 class SnapSave {
   constructor() {
     this.api = {
@@ -38,7 +38,7 @@ class SnapSave {
         let decimal = segment
           .split("")
           .reverse()
-          .reduce((acc, char, idx) => {
+          .reduce(function (acc, char, idx) {
             const charIndex = charset.slice(0, e).indexOf(char);
             return charIndex !== -1 ? acc + charIndex * Math.pow(e, idx) : acc;
           }, 0);
@@ -116,7 +116,7 @@ class SnapSave {
         const urlRegex = /https:\/\/snapxcdn\.com\/v2\/\?token=[^&]+/g;
         const b = media.match(urlRegex);
         if (b) {
-          b.forEach((match) => {
+          b.forEach(function (match) {
             mediax.video.push({
               url: match,
               filename: `${filename}.mp4`,

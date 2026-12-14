@@ -27,8 +27,12 @@ export default {
       const results = [
         ...new Set(
           [...$.html().matchAll(/https?:\/\/(image|www)\.shutterstock\.com\/([^"]+)/gim)]
-            .map((match) => match[0])
-            .filter((url) => /\.(jpe?g|png)$/gi.test(url))
+            .map(function (match) {
+              return match[0];
+            })
+            .filter(function (url) {
+              return /\.(jpe?g|png)$/gi.test(url);
+            })
         ),
       ];
       return res.status(200).json({

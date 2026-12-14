@@ -32,7 +32,7 @@ class AxiosScinito {
   _generateUUID() {
     return crypto.randomUUID();
   }
-  _parseStreamData(rawData) {
+  _prsStrmData(rawData) {
     console.log("Proses: Mem-parsing data stream (SSE) tanpa trim/replace...");
     const eventBlocks = rawData.split("\n\n");
     const textChunks = [];
@@ -93,7 +93,7 @@ class AxiosScinito {
       for await (const chunk of response.data) {
         rawResponse += chunk.toString();
       }
-      const resultText = this._parseStreamData(rawResponse);
+      const resultText = this._prsStrmData(rawResponse);
       console.log("Proses: Permintaan chat berhasil diselesaikan.");
       return {
         success: true,

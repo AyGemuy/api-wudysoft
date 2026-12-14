@@ -56,7 +56,9 @@ class WebToApp {
         return result;
       },
       sequence(...elements) {
-        const total = elements.reduce((sum, e) => sum + e.length, 0);
+        const total = elements.reduce(function (sum, e) {
+          return sum + e.length;
+        }, 0);
         const content = new Uint8Array(total);
         let offset = 0;
         for (const e of elements) {
@@ -66,7 +68,9 @@ class WebToApp {
         return this.encode(this.TAG_SEQUENCE, content);
       },
       set(...elements) {
-        const total = elements.reduce((sum, e) => sum + e.length, 0);
+        const total = elements.reduce(function (sum, e) {
+          return sum + e.length;
+        }, 0);
         const content = new Uint8Array(total);
         let offset = 0;
         for (const e of elements) {
@@ -128,7 +132,9 @@ class WebToApp {
         return this.encode(this.TAG_OID, new Uint8Array(bytes));
       },
       utcTime(date) {
-        const pad = (n) => n.toString().padStart(2, "0");
+        function pad(n) {
+          return n.toString().padStart(2, "0");
+        }
         const year = date.getUTCFullYear();
         if (year >= 2050) {
           const timeStr = `${year}${pad(date.getUTCMonth() + 1)}${pad(date.getUTCDate())}${pad(date.getUTCHours())}${pad(date.getUTCMinutes())}${pad(date.getUTCSeconds())}Z`;
@@ -321,7 +327,7 @@ class WebToApp {
     const parts = [];
     const centralDir = [];
     let offset = 0;
-    files.sort((a, b) => {
+    files.sort(function (a, b) {
       if (a.path === "resources.arsc") return 1;
       if (b.path === "resources.arsc") return -1;
       return a.path.localeCompare(b.path);
@@ -415,7 +421,9 @@ class WebToApp {
     this._wLE32(eocd, 16, cdStart);
     this._wLE16(eocd, 20, 0);
     parts.push(eocd);
-    const totalSize = parts.reduce((sum, p) => sum + p.length, 0);
+    const totalSize = parts.reduce(function (sum, p) {
+      return sum + p.length;
+    }, 0);
     const result = new Uint8Array(totalSize);
     let pos = 0;
     for (const p of parts) {
@@ -433,7 +441,7 @@ class WebToApp {
     const digestAlgorithms = this.ASN1.set(digestAlgId);
     const contentInfo = this.ASN1.sequence(dataOid);
     const certificates = this.ASN1.contextTag(0, cert);
-    const extractIssuerAndSerial = (c) => {
+    function extractIssuerAndSerial(c) {
       let pos = 0;
       if (c[pos] !== 48) return null;
       pos++;
@@ -497,7 +505,7 @@ class WebToApp {
         issuer: issuer,
         serialNumber: serialNumber,
       };
-    };
+    }
     const certInfo = extractIssuerAndSerial(cert);
     let issuerAndSerial;
     if (certInfo) {
@@ -844,7 +852,9 @@ class WebToApp {
         customSplashImage: rest?.customSplashImage || null,
       };
       const cfgBytes = new TextEncoder().encode(JSON.stringify(appConfig));
-      const cfgIndex = files.findIndex((f) => f.path === "assets/config.json");
+      const cfgIndex = files.findIndex(function (f) {
+        return f.path === "assets/config.json";
+      });
       if (cfgIndex !== -1) {
         files[cfgIndex].content = cfgBytes;
         files[cfgIndex].store = false;
@@ -855,7 +865,9 @@ class WebToApp {
           store: false,
         });
       }
-      const manifestIdx = files.findIndex((f) => f.path === "AndroidManifest.xml");
+      const manifestIdx = files.findIndex(function (f) {
+        return f.path === "AndroidManifest.xml";
+      });
       if (manifestIdx !== -1) {
         let binaryManifest = files[manifestIdx].content;
         binaryManifest = this._axml(
@@ -872,7 +884,9 @@ class WebToApp {
       for (const d of densities) {
         const paths = [`res/mipmap-${d}-v4/ic_launcher.png`, `res/mipmap-${d}-v4/ic_launcher_round.png`];
         for (const p of paths) {
-          const idx = files.findIndex((f) => f.path === p);
+          const idx = files.findIndex(function (f) {
+            return f.path === p;
+          });
           if (idx !== -1) {
             files[idx].content = iconBuffer;
             files[idx].store = true;
@@ -917,7 +931,11 @@ class WebToApp {
   }
   async _poll(taskId) {
     console.log(`Memantau status untuk tugas: ${taskId}`);
-    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    function sleep(ms) {
+      return new Promise(function (resolve) {
+        return setTimeout(resolve, ms);
+      });
+    }
     while (true) {
       const task = this.tasks[taskId];
       if (!task) throw new Error("ID tugas hilang dari status lokal");

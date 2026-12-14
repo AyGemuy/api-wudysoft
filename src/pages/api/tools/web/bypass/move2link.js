@@ -11,10 +11,12 @@ class Move2LinkBypasser {
   }
 
   sleep(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
 
-  decodeJwtPayload(token) {
+  decJwtPld(token) {
     try {
       const part = token.split(".")[1];
       if (!part) return null;
@@ -42,7 +44,7 @@ class Move2LinkBypasser {
     return res;
   }
 
-  async fetchWafSession(url, apiKey, timeout = 30000, retries = 3) {
+  async fetchWafSess(url, apiKey, timeout = 30000, retries = 3) {
     for (let attempt = 1; attempt <= retries; attempt++) {
       try {
         const solverUrl = new URL("/api/tools/cfclearance/waf-session", this.fgsiApiBase);
@@ -63,7 +65,9 @@ class Move2LinkBypasser {
 
         const json = await res.json();
         if (json.status && json.data?.cookies) {
-          const sessionCookie = json.data.cookies.find((c) => c.name === "SESSION");
+          const sessionCookie = json.data.cookies.find(function (c) {
+            return c.name === "SESSION";
+          });
           if (sessionCookie?.value) {
             return sessionCookie.value;
           }
@@ -113,8 +117,8 @@ class Move2LinkBypasser {
       slug = parsedUrl.pathname.replace(/^\/+|\/+$/g, "");
 
       // 1. Get WAF Session
-      let token = await this.fetchWafSession(cleanUrl, resolvedApiKey, timeoutMs);
-      let claims = this.decodeJwtPayload(token);
+      let token = await this.fetchWafSess(cleanUrl, resolvedApiKey, timeoutMs);
+      let claims = this.decJwtPld(token);
 
       if (!claims) {
         throw new Error("Unable to decode session JWT claims.");
@@ -158,7 +162,9 @@ class Move2LinkBypasser {
           signal: AbortSignal.timeout(timeoutMs),
         });
 
-        const trackData = await trackRes.json().catch(() => null);
+        const trackData = await trackRes.json().catch(function () {
+          return null;
+        });
         if (!trackRes.ok || !trackData?.data?.token) {
           throw new Error(
             trackData?.status?.error || `Step ${claims.step} advancement failed (HTTP ${trackRes.status}).`
@@ -166,7 +172,7 @@ class Move2LinkBypasser {
         }
 
         token = trackData.data.token;
-        claims = this.decodeJwtPayload(token);
+        claims = this.decJwtPld(token);
         if (!claims) {
           throw new Error("Unable to decode updated session JWT claims.");
         }
@@ -198,7 +204,9 @@ class Move2LinkBypasser {
         signal: AbortSignal.timeout(timeoutMs),
       });
 
-      const finalData = await finalRes.json().catch(() => null);
+      const finalData = await finalRes.json().catch(function () {
+        return null;
+      });
       if (!finalRes.ok || !finalData?.data?.redirect_url) {
         throw new Error(finalData?.status?.error || `Finalize failed with HTTP ${finalRes.status}.`);
       }

@@ -50,7 +50,7 @@ class SnapVNDownloader {
       if (!infoResponse.data.status || !infoResponse.data.data) {
         throw new Error(infoResponse.data.message || "API info mengembalikan error.");
       }
-      const infoResult = this.parseResultHtml(infoResponse.data.data);
+      const infoResult = this.prsRsltHtml(infoResponse.data.data);
       if (output === "info") {
         return infoResult;
       }
@@ -60,7 +60,9 @@ class SnapVNDownloader {
         }
         const mediaItem = infoResult.media[0];
         const selectedOption =
-          mediaItem.downloadOptions.find((opt) => opt.quality === quality) || mediaItem.downloadOptions[0];
+          mediaItem.downloadOptions.find(function (opt) {
+            return opt.quality === quality;
+          }) || mediaItem.downloadOptions[0];
         if (!selectedOption) throw new Error(`Kualitas '${quality}' tidak ditemukan.`);
         const downloadPostData = new URLSearchParams();
         downloadPostData.append("_token", mediaItem.postDownloadInfo.token);
@@ -96,7 +98,9 @@ class SnapVNDownloader {
       const $ = cheerio.load(response.data);
       const formToken = $('form input[name="_token"]').val();
       const cookies = await cookieJar.getCookies(this.baseUrl);
-      const xsrfCookie = cookies.find((c) => c.key === "XSRF-TOKEN");
+      const xsrfCookie = cookies.find(function (c) {
+        return c.key === "XSRF-TOKEN";
+      });
       const xsrfToken = xsrfCookie ? decodeURIComponent(xsrfCookie.value) : null;
       return formToken && xsrfToken
         ? {
@@ -109,7 +113,7 @@ class SnapVNDownloader {
       return null;
     }
   }
-  parseResultHtml(html) {
+  prsRsltHtml(html) {
     const $ = cheerio.load(html);
     const userContainer = $(".d-flex.align-items-center");
     const profilePicUrlRaw = userContainer.find(".avatar").css("background-image");
@@ -118,11 +122,11 @@ class SnapVNDownloader {
     const likes = parseInt(userContainer.find("small").text().trim().toLowerCase().replace("like:", ""), 10) || 0;
     const caption = $(".markdown.text-dark").text().trim();
     const media = [];
-    $(".card.card-sm").each((i, el) => {
+    $(".card.card-sm").each(function (i, el) {
       const item = $(el);
       const thumbnail = item.find(".card-img-top").attr("data-src");
       const downloadOptions = [];
-      item.find("select.select-media-quality option").each((j, opt) => {
+      item.find("select.select-media-quality option").each(function (j, opt) {
         downloadOptions.push({
           quality: $(opt).text().trim(),
           value: $(opt).attr("value"),

@@ -24,7 +24,9 @@ class StickerSearch {
       if (!cleanedTagString) return [];
       return cleanedTagString
         .split(",")
-        .map((tag) => tag.trim())
+        .map(function (tag) {
+          return tag.trim();
+        })
         .filter(Boolean);
     } catch {
       return [];
@@ -39,7 +41,7 @@ class StickerSearch {
       const { data: searchHtml } = await this.axiosInstance.get(proxySearchUrl);
       const $ = cheerio.load(searchHtml);
       const parsedResults = [];
-      $("#search-results a:has(div.bg-day2)").each((i, element) => {
+      $("#search-results a:has(div.bg-day2)").each(function (i, element) {
         const link = $(element);
         const href = link.attr("href");
         if (href && href.startsWith("/telegram/")) {
@@ -86,34 +88,40 @@ class StickerSearch {
             telegramLink = $$("#floating-install a").attr("href");
           }
           item.addToTelegramLink = telegramLink || null;
-          $$("main .grid div[onclick] img, main .grid > div > div > img[src]").each((i, el) => {
-            const stickerElement = $$(el);
-            let stickerUrl = stickerElement.attr("src");
-            let tags = [];
-            if (stickerUrl) {
-              stickerUrl = stickerUrl.replace(".thumb.", ".");
-            }
-            tags = this._parseTagsFromAlt(stickerElement.attr("alt"));
-            if (tags.length === 0) {
-              const scriptContent = stickerElement.next('script[type="application/ld+json"]').html();
-              if (scriptContent) {
-                try {
-                  const jsonData = JSON.parse(scriptContent);
-                  const description = jsonData?.description || "";
-                  tags = description
-                    .split(",")
-                    .map((t) => t.trim())
-                    .filter((t) => t && t.toLowerCase() !== "telegram sticker");
-                } catch {}
+          $$("main .grid div[onclick] img, main .grid > div > div > img[src]").each(
+            function (i, el) {
+              const stickerElement = $$(el);
+              let stickerUrl = stickerElement.attr("src");
+              let tags = [];
+              if (stickerUrl) {
+                stickerUrl = stickerUrl.replace(".thumb.", ".");
               }
-            }
-            if (stickerUrl) {
-              item.stickers.push({
-                url: stickerUrl,
-                tags: tags,
-              });
-            }
-          });
+              tags = this._parseTagsFromAlt(stickerElement.attr("alt"));
+              if (tags.length === 0) {
+                const scriptContent = stickerElement.next('script[type="application/ld+json"]').html();
+                if (scriptContent) {
+                  try {
+                    const jsonData = JSON.parse(scriptContent);
+                    const description = jsonData?.description || "";
+                    tags = description
+                      .split(",")
+                      .map(function (t) {
+                        return t.trim();
+                      })
+                      .filter(function (t) {
+                        return t && t.toLowerCase() !== "telegram sticker";
+                      });
+                  } catch {}
+                }
+              }
+              if (stickerUrl) {
+                item.stickers.push({
+                  url: stickerUrl,
+                  tags: tags,
+                });
+              }
+            }.bind(this)
+          );
           console.log(`  - [OK] "${item.slug}" (${item.stickers.length} stiker)`);
         } catch (detailError) {
           console.error(`  - [FAIL] Gagal mengambil detail untuk "${item.slug}": ${detailError.message}`);

@@ -41,7 +41,9 @@ export default {
           '["' +
             str
               .split("\n")
-              .map((s) => s.slice(3, -1))
+              .map(function (s) {
+                return s.slice(3, -1);
+              })
               .join('","') +
             '"]'
         ).join("") || str;

@@ -167,7 +167,7 @@ class GeminiGenAPI {
       },
     });
     this.client.interceptors.request.use(
-      (config) => {
+      function (config) {
         console.log(`[GeminiGen] [Request] ${config.method?.toUpperCase()} -> ${config.url}`);
         const sec = this._secHeaders();
         config.headers["x-timestamp"] = sec["x-timestamp"];
@@ -176,8 +176,10 @@ class GeminiGenAPI {
           config.headers["Authorization"] = `Bearer ${this.token}`;
         }
         return config;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
   }
   _secHeaders() {
@@ -270,7 +272,7 @@ class GeminiGenAPI {
       form.append("scenes", JSON.stringify(params.scenes));
     }
     if (mapping.extra_fields) {
-      Object.keys(mapping.extra_fields).forEach((key) => {
+      Object.keys(mapping.extra_fields).forEach(function (key) {
         form.append(key, params[key] !== undefined ? params[key] : mapping.extra_fields[key]);
       });
     }
@@ -609,7 +611,7 @@ class GeminiGenAPI {
       for (const req of modeConfig.required) {
         if (req.includes("|")) {
           const options = req.split("|");
-          const passes = options.some((opt) => {
+          const passes = options.some(function (opt) {
             if (opt === "prompt") return !!prompt;
             if (opt === "image") return !!image;
             return !!rest[opt];

@@ -28,7 +28,7 @@ class TohAI {
     try {
       return crypto.randomUUID
         ? crypto.randomUUID()
-        : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+        : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
             const r = (Math.random() * 16) | 0;
             return (c === "x" ? r : (r & 3) | 8).toString(16);
           });
@@ -39,7 +39,9 @@ class TohAI {
   }
   sleep(ms) {
     try {
-      return new Promise((resolve) => setTimeout(resolve, ms || 1e3));
+      return new Promise(function (resolve) {
+        return setTimeout(resolve, ms || 1e3);
+      });
     } catch {
       return Promise.resolve();
     }
@@ -247,7 +249,9 @@ class TohAI {
         },
         responseType: "text",
       });
-      const lines = (res.data || "").split("\n").filter((l) => l.trim().length > 0);
+      const lines = (res.data || "").split("\n").filter(function (l) {
+        return l.trim().length > 0;
+      });
       const chunks = [];
       let content = "";
       let convId = null;
@@ -313,14 +317,18 @@ class TohAI {
       let targetModelId = rest?.modelConfigId ? Number(rest.modelConfigId) : 4;
       let targetCategoryId = rest?.categoryId ? Number(rest.categoryId) : 1;
       if (remoteConfig?.modelConfigs) {
-        const availableModels = remoteConfig.modelConfigs.map((m) => m.id);
+        const availableModels = remoteConfig.modelConfigs.map(function (m) {
+          return m.id;
+        });
         if (!availableModels.includes(targetModelId)) {
           console.log(`[Validate] Model ID ${targetModelId} tidak valid, diarahkan ke fallback default (4)...`);
           targetModelId = 4;
         }
       }
       if (remoteConfig?.categories) {
-        const availableCategories = remoteConfig.categories.map((c) => c.id);
+        const availableCategories = remoteConfig.categories.map(function (c) {
+          return c.id;
+        });
         if (!availableCategories.includes(targetCategoryId)) {
           console.log(`[Validate] Category ID ${targetCategoryId} tidak valid, diarahkan ke default (1)...`);
           targetCategoryId = 1;

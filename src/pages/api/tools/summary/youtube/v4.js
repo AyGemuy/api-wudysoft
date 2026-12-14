@@ -73,78 +73,89 @@ class Summyt {
     }
   }
   subscribe(revisionId, callbacks = {}) {
-    return new Promise((resolve, reject) => {
-      try {
-        console.log("[subscribe] Revision ID:", revisionId);
-        const url = `${this.baseURL}/revision/${revisionId}/subscribe`;
-        const eventSource = new EventSource(url, {
-          headers: {
-            ...this.headers,
-            accept: "text/event-stream",
-            "cache-control": "no-cache",
-          },
-        });
-        let summaryData = {
-          metadata: null,
-          parts: [],
-          completed: false,
-        };
-        eventSource.onopen = () => {
-          console.log("[subscribe] SSE Connection opened");
-          callbacks.onOpen?.();
-        };
-        eventSource.onmessage = (event) => {
-          console.log("[subscribe] Raw event:", event);
-        };
-        eventSource.addEventListener("summaryPart", (event) => {
-          try {
-            const data = JSON.parse(event.data);
-            console.log("[subscribe] summaryPart:", data.type);
-            switch (data.type) {
-              case "metadata":
-                summaryData.metadata = data;
-                callbacks.onMetadata?.(data);
-                break;
-              case "summaryPart":
-                if (data.data && data.data.length > 0) {
-                  const rows = data.data[0].rows;
-                  if (rows && rows.length > 0 && rows.some((row) => row.trim())) {
-                    summaryData.parts.push(data);
-                    callbacks.onData?.(data);
-                  }
+    return new Promise(
+      function (resolve, reject) {
+        try {
+          console.log("[subscribe] Revision ID:", revisionId);
+          const url = `${this.baseURL}/revision/${revisionId}/subscribe`;
+          const eventSource = new EventSource(url, {
+            headers: {
+              ...this.headers,
+              accept: "text/event-stream",
+              "cache-control": "no-cache",
+            },
+          });
+          let summaryData = {
+            metadata: null,
+            parts: [],
+            completed: false,
+          };
+          eventSource.onopen = function () {
+            console.log("[subscribe] SSE Connection opened");
+            callbacks.onOpen?.();
+          };
+          eventSource.onmessage = function (event) {
+            console.log("[subscribe] Raw event:", event);
+          };
+          eventSource.addEventListener(
+            "summaryPart",
+            function (event) {
+              try {
+                const data = JSON.parse(event.data);
+                console.log("[subscribe] summaryPart:", data.type);
+                switch (data.type) {
+                  case "metadata":
+                    summaryData.metadata = data;
+                    callbacks.onMetadata?.(data);
+                    break;
+                  case "summaryPart":
+                    if (data.data && data.data.length > 0) {
+                      const rows = data.data[0].rows;
+                      if (
+                        rows &&
+                        rows.length > 0 &&
+                        rows.some(function (row) {
+                          return row.trim();
+                        })
+                      ) {
+                        summaryData.parts.push(data);
+                        callbacks.onData?.(data);
+                      }
+                    }
+                    break;
+                  case "summaryPartDone":
+                    console.log("[subscribe] Part done:", data.index);
+                    callbacks.onPartDone?.(data);
+                    break;
+                  case "summaryDone":
+                    console.log("[subscribe] All parts completed");
+                    summaryData.completed = true;
+                    callbacks.onDone?.(data);
+                    eventSource.close();
+                    resolve(this.formatSummary(summaryData));
+                    break;
                 }
-                break;
-              case "summaryPartDone":
-                console.log("[subscribe] Part done:", data.index);
-                callbacks.onPartDone?.(data);
-                break;
-              case "summaryDone":
-                console.log("[subscribe] All parts completed");
-                summaryData.completed = true;
-                callbacks.onDone?.(data);
-                eventSource.close();
-                resolve(this.formatSummary(summaryData));
-                break;
+              } catch (parseError) {
+                console.error("[subscribe] Parse error:", parseError);
+              }
+            }.bind(this)
+          );
+          eventSource.onerror = function (error) {
+            console.error("[subscribe] SSE Error:", error);
+            if (eventSource.readyState === EventSource.CLOSED) {
+              callbacks.onError?.(error);
+              reject(error);
             }
-          } catch (parseError) {
-            console.error("[subscribe] Parse error:", parseError);
-          }
-        });
-        eventSource.onerror = (error) => {
-          console.error("[subscribe] SSE Error:", error);
-          if (eventSource.readyState === EventSource.CLOSED) {
-            callbacks.onError?.(error);
-            reject(error);
-          }
-        };
-        eventSource.addEventListener("summaryDone", () => {
-          eventSource.close();
-        });
-      } catch (err) {
-        console.error("[subscribe] Failed to establish connection:", err);
-        reject(err);
-      }
-    });
+          };
+          eventSource.addEventListener("summaryDone", function () {
+            eventSource.close();
+          });
+        } catch (err) {
+          console.error("[subscribe] Failed to establish connection:", err);
+          reject(err);
+        }
+      }.bind(this)
+    );
   }
   formatSummary(summaryData) {
     const formatted = {
@@ -153,9 +164,9 @@ class Summyt {
       sections: [],
     };
     let currentSection = null;
-    summaryData.parts.forEach((part) => {
+    summaryData.parts.forEach(function (part) {
       if (part.data && part.data[0] && part.data[0].rows) {
-        part.data[0].rows.forEach((row) => {
+        part.data[0].rows.forEach(function (row) {
           if (row && row.trim()) {
             if (row.startsWith("## ") || row.startsWith("# ")) {
               if (currentSection) {

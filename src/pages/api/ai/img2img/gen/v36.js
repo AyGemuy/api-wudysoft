@@ -31,7 +31,9 @@ class LuckissAI {
   }
   async slp(ms = 3e3) {
     try {
-      return await new Promise((r) => setTimeout(r, ms));
+      return await new Promise(function (r) {
+        return setTimeout(r, ms);
+      });
     } catch (e) {
       console.error("[Luckiss] Sleep error:", e?.message || e);
       return null;

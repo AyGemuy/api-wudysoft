@@ -29,26 +29,36 @@ class GptAnon {
     this.http = axios.create({
       baseURL: this.base,
       timeout: this.to,
-      validateStatus: () => true,
+      validateStatus() {
+        return true;
+      },
     });
-    this.http.interceptors.request.use((req) => {
-      const cookieStr = Object.entries(this.ck)
-        .map(([k, v]) => `${k}=${v}`)
-        .join("; ");
-      if (cookieStr) req.headers["cookie"] = cookieStr;
-      return req;
-    });
-    this.http.interceptors.response.use((res) => {
-      const rawCookies = res?.headers?.["set-cookie"];
-      if (rawCookies && Array.isArray(rawCookies)) {
-        rawCookies.forEach((item) => {
-          const [pair] = item.split(";");
-          const [k, ...v] = (pair || "").split("=");
-          if (k) this.ck[k.trim()] = v.join("=").trim();
-        });
-      }
-      return res;
-    });
+    this.http.interceptors.request.use(
+      function (req) {
+        const cookieStr = Object.entries(this.ck)
+          .map(function ([k, v]) {
+            return `${k}=${v}`;
+          })
+          .join("; ");
+        if (cookieStr) req.headers["cookie"] = cookieStr;
+        return req;
+      }.bind(this)
+    );
+    this.http.interceptors.response.use(
+      function (res) {
+        const rawCookies = res?.headers?.["set-cookie"];
+        if (rawCookies && Array.isArray(rawCookies)) {
+          rawCookies.forEach(
+            function (item) {
+              const [pair] = item.split(";");
+              const [k, ...v] = (pair || "").split("=");
+              if (k) this.ck[k.trim()] = v.join("=").trim();
+            }.bind(this)
+          );
+        }
+        return res;
+      }.bind(this)
+    );
   }
   _uuid() {
     try {
@@ -110,19 +120,21 @@ class GptAnon {
   async _readStream(stream) {
     try {
       if (!stream || typeof stream.on !== "function") return stream;
-      return await new Promise((resolve) => {
+      return await new Promise(function (resolve) {
         let data = "";
-        stream.on("data", (chunk) => {
+        stream.on("data", function (chunk) {
           data += chunk.toString();
         });
-        stream.on("end", () => {
+        stream.on("end", function () {
           try {
             resolve(JSON.parse(data));
           } catch {
             resolve(data);
           }
         });
-        stream.on("error", () => resolve(data));
+        stream.on("error", function () {
+          return resolve(data);
+        });
       });
     } catch {
       return null;
@@ -249,7 +261,11 @@ class GptAnon {
       ]);
       this.cfgFreeId = resCfg?.data?.freeModelId || "google/gemma-4-31b-it";
       const allModels = Array.isArray(resList?.data) ? resList.data : [];
-      const filtered = allModels.filter((m) => m?.isActive && (m?.isFree === true || m?.modelId === this.cfgFreeId));
+      const filtered = allModels.filter(
+        function (m) {
+          return m?.isActive && (m?.isFree === true || m?.modelId === this.cfgFreeId);
+        }.bind(this)
+      );
       this.mdls =
         filtered.length > 0
           ? filtered
@@ -262,7 +278,9 @@ class GptAnon {
             ];
       console.log(
         `[GptAnon] Berhasil memuat model FREE:`,
-        this.mdls.map((m) => m.modelId)
+        this.mdls.map(function (m) {
+          return m.modelId;
+        })
       );
       return this.mdls;
     } catch (err) {
@@ -281,13 +299,18 @@ class GptAnon {
       console.log("[GptAnon] Memvalidasi model:", selectedModel || "default");
       const freeList = await this._fetchFree();
       if (selectedModel) {
-        const found = freeList.find(
-          (m) => m?.modelId === selectedModel || m?.name?.toLowerCase() === selectedModel.toLowerCase()
-        );
+        const found = freeList.find(function (m) {
+          return m?.modelId === selectedModel || m?.name?.toLowerCase() === selectedModel.toLowerCase();
+        });
         if (found) return found.modelId;
         console.log(`[GptAnon] Model "${selectedModel}" tidak masuk list free. Dialihkan ke default.`);
       }
-      const def = freeList.find((m) => m?.modelId === this.cfgFreeId) || freeList[0];
+      const def =
+        freeList.find(
+          function (m) {
+            return m?.modelId === this.cfgFreeId;
+          }.bind(this)
+        ) || freeList[0];
       return def?.modelId ? def.modelId : "google/gemma-4-31b-it";
     } catch (err) {
       console.log("[GptAnon] Gagal validasi model:", err?.message);
@@ -387,45 +410,50 @@ class GptAnon {
       const chunks = [];
       let completeText = "";
       let collectedTokens = "";
-      const streamResult = await new Promise((resolve) => {
-        let buffer = "";
-        res?.data?.on("data", (chunk) => {
-          try {
-            buffer += chunk.toString();
-            const lines = buffer.split("\n");
-            buffer = lines.pop() || "";
-            for (const line of lines) {
-              if (line.startsWith("data: ")) {
-                const rawJson = line.slice(6).trim();
-                if (!rawJson || rawJson === "[DONE]") continue;
-                const parsed = JSON.parse(rawJson);
-                chunks.push(parsed);
-                if (parsed?.type === "session" && parsed?.sessionId) {
-                  this.sessionId = parsed.sessionId;
-                } else if (parsed?.type === "token" && parsed?.token) {
-                  collectedTokens += parsed.token;
-                } else if (parsed?.type === "complete" && parsed?.content) {
-                  completeText = parsed.content;
+      const streamResult = await new Promise(
+        function (resolve) {
+          let buffer = "";
+          res?.data?.on(
+            "data",
+            function (chunk) {
+              try {
+                buffer += chunk.toString();
+                const lines = buffer.split("\n");
+                buffer = lines.pop() || "";
+                for (const line of lines) {
+                  if (line.startsWith("data: ")) {
+                    const rawJson = line.slice(6).trim();
+                    if (!rawJson || rawJson === "[DONE]") continue;
+                    const parsed = JSON.parse(rawJson);
+                    chunks.push(parsed);
+                    if (parsed?.type === "session" && parsed?.sessionId) {
+                      this.sessionId = parsed.sessionId;
+                    } else if (parsed?.type === "token" && parsed?.token) {
+                      collectedTokens += parsed.token;
+                    } else if (parsed?.type === "complete" && parsed?.content) {
+                      completeText = parsed.content;
+                    }
+                  }
                 }
-              }
-            }
-          } catch {}
-        });
-        res?.data?.on("end", () => {
-          const finalResult = completeText || collectedTokens;
-          resolve({
-            ok: true,
-            result: finalResult,
+              } catch {}
+            }.bind(this)
+          );
+          res?.data?.on("end", function () {
+            const finalResult = completeText || collectedTokens;
+            resolve({
+              ok: true,
+              result: finalResult,
+            });
           });
-        });
-        res?.data?.on("error", (err) => {
-          console.log("[GptAnon] Stream error:", err?.message);
-          resolve({
-            ok: false,
-            error: err?.message,
+          res?.data?.on("error", function (err) {
+            console.log("[GptAnon] Stream error:", err?.message);
+            resolve({
+              ok: false,
+              error: err?.message,
+            });
           });
-        });
-      });
+        }.bind(this)
+      );
       const isOk = streamResult?.ok ? true : false;
       const currentState = this._encState();
       console.log("[GptAnon] Selesai memproses stream. Total chunks:", chunks.length);

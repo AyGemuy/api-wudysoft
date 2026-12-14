@@ -15,18 +15,22 @@ class Doroni {
       headers: this.HEADERS,
       timeout: 15e3,
       maxRedirects: 0,
-      validateStatus: (status) => status >= 200 && status < 400,
+      validateStatus(status) {
+        return status >= 200 && status < 400;
+      },
     });
     this.ax.interceptors.request.use(
-      (config) => {
+      function (config) {
         const cookieHeader = this._getC();
         if (cookieHeader) config.headers["Cookie"] = cookieHeader;
         return config;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
     this.ax.interceptors.response.use(
-      async (response) => {
+      async function (response) {
         this._saveC(response.headers["set-cookie"]);
         const status = response.status;
         if (status >= 300 && status < 400 && response.headers.location) {
@@ -46,9 +50,9 @@ class Doroni {
           if ((status === 302 || status === 303) && config.method?.toLowerCase() === "post") {
             config.method = "get";
             delete config.data;
-            ["content-type", "Content-Type", "content-length", "Content-Length"].forEach(
-              (h) => delete config.headers[h]
-            );
+            ["content-type", "Content-Type", "content-length", "Content-Length"].forEach(function (h) {
+              return delete config.headers[h];
+            });
           }
           config.url = redirectUrl;
           config.headers = config.headers || {};
@@ -56,28 +60,32 @@ class Doroni {
           return this.ax(config);
         }
         return response;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         if (error.response) this._saveC(error.response.headers["set-cookie"]);
         return Promise.reject(error);
-      }
+      }.bind(this)
     );
   }
   _saveC(setCookieHeader) {
     if (!setCookieHeader) return;
     const cookiesArray = Array.isArray(setCookieHeader) ? setCookieHeader : [setCookieHeader];
-    cookiesArray.forEach((cookieStr) => {
-      const parts = cookieStr.split(";")[0].split("=");
-      if (parts.length >= 2) {
-        const key = parts[0].trim();
-        const value = parts.slice(1).join("=").trim();
-        this.cookies[key] = value;
-      }
-    });
+    cookiesArray.forEach(
+      function (cookieStr) {
+        const parts = cookieStr.split(";")[0].split("=");
+        if (parts.length >= 2) {
+          const key = parts[0].trim();
+          const value = parts.slice(1).join("=").trim();
+          this.cookies[key] = value;
+        }
+      }.bind(this)
+    );
   }
   _getC() {
     return Object.entries(this.cookies)
-      .map(([k, v]) => `${k}=${v}`)
+      .map(function ([k, v]) {
+        return `${k}=${v}`;
+      })
       .join("; ");
   }
   _toU(val) {
@@ -207,7 +215,9 @@ class Doroni {
         console.error(`[resolve] Percobaan ${attempt} gagal: ${err.message}`);
         lastError = err;
         if (attempt < maxRetries) {
-          await new Promise((resolve) => setTimeout(resolve, 1e3));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, 1e3);
+          });
         }
       }
     }
@@ -215,9 +225,13 @@ class Doroni {
   }
   _parsePagination($) {
     const nums = $(".Pagination__page-item .Pagination__page-link")
-      .map((_, el) => parseInt($(el).text().trim()))
+      .map(function (_, el) {
+        return parseInt($(el).text().trim());
+      })
       .get()
-      .filter((n) => !isNaN(n));
+      .filter(function (n) {
+        return !isNaN(n);
+      });
     const active = parseInt($(".Pagination__page-item.active .Pagination__page-link").text().trim()) || 1;
     const next_url = $('a[rel="next"]').attr("href") || null;
     const prev_url = $('a[rel="prev"]').attr("href") || null;
@@ -232,7 +246,7 @@ class Doroni {
   }
   _parseCarousel($) {
     return $(".owl-item:not(.cloned) a.Card")
-      .map((_, el) => {
+      .map(function (_, el) {
         const $el = $(el);
         const img = $el.find('picture source[type="image/jpeg"]').attr("srcset") || $el.find("img").attr("src") || null;
         const status =
@@ -240,7 +254,9 @@ class Doroni {
           null;
         const types = $el
           .find(".Card__badge--bottom .Badge")
-          .map((_, b) => $(b).text().trim())
+          .map(function (_, b) {
+            return $(b).text().trim();
+          })
           .get();
         const score_raw = $el
           .find(".Card__badge--right .Badge--warning")
@@ -260,52 +276,59 @@ class Doroni {
   }
   _parseSidebarOngoing($) {
     return $(".Sidebar__card ul li[data-preview-image]")
-      .map((_, el) => {
-        const $el = $(el);
-        const title_a = $el.find(".Sidebar__card-title");
-        const badge_a = $el.find(".Sidebar__card-badge");
-        return {
-          title: title_a.attr("title") || title_a.find("small").text().trim() || null,
-          url: this._toA(title_a.attr("href")),
-          preview_image: $el.attr("data-preview-image") || null,
-          latest_episode: badge_a.find("small").text().trim() || null,
-          latest_url: this._toA(badge_a.attr("href")),
-        };
-      })
+      .map(
+        function (_, el) {
+          const $el = $(el);
+          const title_a = $el.find(".Sidebar__card-title");
+          const badge_a = $el.find(".Sidebar__card-badge");
+          return {
+            title: title_a.attr("title") || title_a.find("small").text().trim() || null,
+            url: this._toA(title_a.attr("href")),
+            preview_image: $el.attr("data-preview-image") || null,
+            latest_episode: badge_a.find("small").text().trim() || null,
+            latest_url: this._toA(badge_a.attr("href")),
+          };
+        }.bind(this)
+      )
       .get();
   }
   _parseSidebarMovies($) {
     return $(".Sidebar__card-container")
-      .map((_, el) => {
-        const $el = $(el);
-        const img = $el.find('picture source[type="image/jpeg"]').attr("srcset") || $el.find("img").attr("src") || null;
-        const release =
-          $el
-            .find("small")
-            .text()
-            .replace(/.*Rilis:\s*/i, "")
-            .trim() || null;
-        return {
-          title: $el.attr("title") || $el.find(".Sidebar__card-caption span").text().trim() || null,
-          url: this._toA($el.attr("href")),
-          thumbnail: img,
-          release: release,
-        };
-      })
+      .map(
+        function (_, el) {
+          const $el = $(el);
+          const img =
+            $el.find('picture source[type="image/jpeg"]').attr("srcset") || $el.find("img").attr("src") || null;
+          const release =
+            $el
+              .find("small")
+              .text()
+              .replace(/.*Rilis:\s*/i, "")
+              .trim() || null;
+          return {
+            title: $el.attr("title") || $el.find(".Sidebar__card-caption span").text().trim() || null,
+            url: this._toA($el.attr("href")),
+            thumbnail: img,
+            release: release,
+          };
+        }.bind(this)
+      )
       .get();
   }
   _parseSidebarSeasons($) {
     return $(".Sidebar__season ul li a")
-      .map((_, el) => {
-        const $el = $(el);
-        const count_raw = $el.find("span").text().trim();
-        const label = $el.text().replace(count_raw, "").trim();
-        return {
-          label: label,
-          url: this._toA($el.attr("href")),
-          count: count_raw ? parseInt(count_raw) : null,
-        };
-      })
+      .map(
+        function (_, el) {
+          const $el = $(el);
+          const count_raw = $el.find("span").text().trim();
+          const label = $el.text().replace(count_raw, "").trim();
+          return {
+            label: label,
+            url: this._toA($el.attr("href")),
+            count: count_raw ? parseInt(count_raw) : null,
+          };
+        }.bind(this)
+      )
       .get();
   }
   async home({ ost = false, page = null, ...rest } = {}) {
@@ -317,69 +340,81 @@ class Doroni {
       const featured = ost ? [] : this._parseCarousel($);
       const section = ost ? "OST Terbaru" : "Anime Terbaru";
       const tabHeader = $(".Content__tabs-header span")
-        .filter((_, el) => $(el).text().trim() === section)
+        .filter(function (_, el) {
+          return $(el).text().trim() === section;
+        })
         .first();
       const tabBody = tabHeader.closest(".Content__tabs").find(".Content__tabs-body");
       const items = tabBody
         .find(".Card")
-        .map((_, el) => {
-          const $el = $(el);
-          const cap_a = $el.find(".Card__caption a, h6 a").first();
-          const img_a = $el.find(".Card__image a").first();
-          const img =
-            $el.find('picture source[type="image/jpeg"]').attr("srcset") || $el.find("img").attr("src") || null;
-          const badge = $el.find(".Card__image .Card__badge .Badge").first().text().trim() || null;
-          const release =
-            $el
-              .find("small")
-              .filter((_, s) => $(s).text().includes("Rilis"))
-              .text()
-              .replace(/.*Rilis:\s*/i, "")
-              .trim() || null;
-          const author = $el.find("author").text().trim() || null;
-          const ep_url = this._toA(img_a.attr("href"));
-          const anime_url = this._toA(cap_a.attr("href") || img_a.attr("href"));
-          return {
-            title: cap_a.attr("title") || cap_a.text().trim() || img_a.attr("title") || null,
-            url: anime_url,
-            episode_url: ep_url !== anime_url ? ep_url : null,
-            thumbnail: img,
-            badge: badge,
-            author: author,
-            release: release,
-          };
-        })
+        .map(
+          function (_, el) {
+            const $el = $(el);
+            const cap_a = $el.find(".Card__caption a, h6 a").first();
+            const img_a = $el.find(".Card__image a").first();
+            const img =
+              $el.find('picture source[type="image/jpeg"]').attr("srcset") || $el.find("img").attr("src") || null;
+            const badge = $el.find(".Card__image .Card__badge .Badge").first().text().trim() || null;
+            const release =
+              $el
+                .find("small")
+                .filter(function (_, s) {
+                  return $(s).text().includes("Rilis");
+                })
+                .text()
+                .replace(/.*Rilis:\s*/i, "")
+                .trim() || null;
+            const author = $el.find("author").text().trim() || null;
+            const ep_url = this._toA(img_a.attr("href"));
+            const anime_url = this._toA(cap_a.attr("href") || img_a.attr("href"));
+            return {
+              title: cap_a.attr("title") || cap_a.text().trim() || img_a.attr("title") || null,
+              url: anime_url,
+              episode_url: ep_url !== anime_url ? ep_url : null,
+              thumbnail: img,
+              badge: badge,
+              author: author,
+              release: release,
+            };
+          }.bind(this)
+        )
         .get();
       let ost_latest = [];
       if (!ost) {
         const ostH = $(".Content__tabs-header span")
-          .filter((_, el) => $(el).text().trim() === "OST Terbaru")
+          .filter(function (_, el) {
+            return $(el).text().trim() === "OST Terbaru";
+          })
           .first();
         if (ostH.length) {
           ost_latest = ostH
             .closest(".Content__tabs")
             .find(".Card")
-            .map((_, el) => {
-              const $el = $(el);
-              const a = $el.find(".Card__caption a, h6 a").first();
-              const img =
-                $el.find('picture source[type="image/jpeg"]').attr("srcset") || $el.find("img").attr("src") || null;
-              const release =
-                $el
-                  .find("small")
-                  .filter((_, s) => $(s).text().includes("Rilis"))
-                  .text()
-                  .replace(/.*Rilis:\s*/i, "")
-                  .trim() || null;
-              const author = $el.find("author").text().trim() || null;
-              return {
-                title: a.attr("title") || a.text().trim() || null,
-                url: this._toA(a.attr("href")),
-                thumbnail: img,
-                author: author,
-                release: release,
-              };
-            })
+            .map(
+              function (_, el) {
+                const $el = $(el);
+                const a = $el.find(".Card__caption a, h6 a").first();
+                const img =
+                  $el.find('picture source[type="image/jpeg"]').attr("srcset") || $el.find("img").attr("src") || null;
+                const release =
+                  $el
+                    .find("small")
+                    .filter(function (_, s) {
+                      return $(s).text().includes("Rilis");
+                    })
+                    .text()
+                    .replace(/.*Rilis:\s*/i, "")
+                    .trim() || null;
+                const author = $el.find("author").text().trim() || null;
+                return {
+                  title: a.attr("title") || a.text().trim() || null,
+                  url: this._toA(a.attr("href")),
+                  thumbnail: img,
+                  author: author,
+                  release: release,
+                };
+              }.bind(this)
+            )
             .get();
         }
       }
@@ -419,9 +454,11 @@ class Doroni {
       if (page > 1) qp.set("page", page);
       const qs = qp.toString() ? `?${qp}` : "";
       const $ = await this._get(`/search${qs}`);
-      const parseSection = (label) => {
+      const parseSection = function (label) {
         const h = $(".Content__tabs-header span")
-          .filter((_, el) => $(el).text().includes(label))
+          .filter(function (_, el) {
+            return $(el).text().includes(label);
+          })
           .first();
         if (!h.length)
           return {
@@ -435,42 +472,50 @@ class Doroni {
         const tab = h.closest(".Content__tabs");
         const items = tab
           .find(".Card--column")
-          .map((_, el) => {
-            const $el = $(el);
-            const link = $el.is("a") ? $el : $el.find("a").first();
-            const img =
-              $el.find('picture source[type="image/jpeg"]').attr("srcset") || $el.find("img").attr("src") || null;
-            const status =
-              $el
-                .find(".Card__badge:not(.Card__badge--bottom):not(.Card__badge--right) .Badge")
-                .first()
+          .map(
+            function (_, el) {
+              const $el = $(el);
+              const link = $el.is("a") ? $el : $el.find("a").first();
+              const img =
+                $el.find('picture source[type="image/jpeg"]').attr("srcset") || $el.find("img").attr("src") || null;
+              const status =
+                $el
+                  .find(".Card__badge:not(.Card__badge--bottom):not(.Card__badge--right) .Badge")
+                  .first()
+                  .text()
+                  .trim() || null;
+              const types = $el
+                .find(".Card__badge--bottom .Badge")
+                .map(function (_, b) {
+                  return $(b).text().trim();
+                })
+                .get();
+              const score_raw = $el
+                .find(".Card__badge--right .Badge--warning")
                 .text()
-                .trim() || null;
-            const types = $el
-              .find(".Card__badge--bottom .Badge")
-              .map((_, b) => $(b).text().trim())
-              .get();
-            const score_raw = $el
-              .find(".Card__badge--right .Badge--warning")
-              .text()
-              .trim()
-              .replace(/[^\d.]/g, "");
-            return {
-              title: link.attr("title") || $el.find(".Card__caption small").text().trim() || null,
-              url: this._toA(link.attr("href")),
-              thumbnail: img,
-              status: status || null,
-              types: types,
-              score: score_raw ? parseFloat(score_raw) : null,
-            };
-          })
+                .trim()
+                .replace(/[^\d.]/g, "");
+              return {
+                title: link.attr("title") || $el.find(".Card__caption small").text().trim() || null,
+                url: this._toA(link.attr("href")),
+                thumbnail: img,
+                status: status || null,
+                types: types,
+                score: score_raw ? parseFloat(score_raw) : null,
+              };
+            }.bind(this)
+          )
           .get();
         const pag = tab.find(".Content__tabs-pagination");
         const nums = pag
           .find(".Pagination__page-link")
-          .map((_, el) => parseInt($(el).text().trim()))
+          .map(function (_, el) {
+            return parseInt($(el).text().trim());
+          })
           .get()
-          .filter((n) => !isNaN(n));
+          .filter(function (n) {
+            return !isNaN(n);
+          });
         const next = pag.find('a[rel="next"]').attr("href") || null;
         const prev = pag.find('a[rel="prev"]').attr("href") || null;
         return {
@@ -481,10 +526,12 @@ class Doroni {
           next_url: next,
           prev_url: prev,
         };
-      };
+      }.bind(this);
       const search_query =
         $(".Content__tabs-header span")
-          .filter((_, el) => $(el).text().includes("Pencarian Anime"))
+          .filter(function (_, el) {
+            return $(el).text().includes("Pencarian Anime");
+          })
           .first()
           .text()
           .replace("Pencarian Anime:", "")
@@ -529,94 +576,117 @@ class Doroni {
         article.find(".Content__header-image img").attr("src") ||
         null;
       const meta = {};
-      article.find(".Content__header-caption-item").each((_, el) => {
-        const $el = $(el);
-        const raw_key = $el.find("b").text().replace(":", "").trim();
-        const key = this._clean(raw_key);
-        if (!key) return;
-        const links = $el.find("a");
-        if (links.length) {
-          meta[key] = links
-            .map((__, a) => ({
-              name: $(a).text().trim() || null,
-              url: this._toA($(a).attr("href")),
-            }))
-            .get();
-        } else {
-          meta[key] = $el.find("span").text().trim() || null;
-        }
-      });
+      article.find(".Content__header-caption-item").each(
+        function (_, el) {
+          const $el = $(el);
+          const raw_key = $el.find("b").text().replace(":", "").trim();
+          const key = this._clean(raw_key);
+          if (!key) return;
+          const links = $el.find("a");
+          if (links.length) {
+            meta[key] = links
+              .map(
+                function (__, a) {
+                  return {
+                    name: $(a).text().trim() || null,
+                    url: this._toA($(a).attr("href")),
+                  };
+                }.bind(this)
+              )
+              .get();
+          } else {
+            meta[key] = $el.find("span").text().trim() || null;
+          }
+        }.bind(this)
+      );
       const date_published = $('meta[itemprop="datePublished"]').attr("content") || null;
       const date_modified = $('meta[itemprop="dateModified"]').attr("content") || null;
       const synopsis =
         $(".Content__tabs-header span")
-          .filter((_, el) => $(el).text().trim() === "Sinopsis")
+          .filter(function (_, el) {
+            return $(el).text().trim() === "Sinopsis";
+          })
           .closest(".Content__tabs")
           .find(".Content__tabs-content--small p")
-          .map((_, el) => $(el).text().trim())
+          .map(function (_, el) {
+            return $(el).text().trim();
+          })
           .get()
           .join("\n") || null;
       const episodes = $(".Content__table-body")
-        .map((_, el) => {
-          const $el = $(el);
-          const cols = $el.find("> div");
-          const label_a = cols.eq(0).find("a").first();
-          const title_a = cols.eq(1).find("a").first();
-          const release = cols.eq(2).text().trim() || null;
-          const dl_a = cols.eq(3).find("a").first();
-          return {
-            label: label_a.text().trim() || null,
-            title: title_a.text().trim() || label_a.text().trim() || null,
-            url: this._toA(label_a.attr("href")),
-            release: release,
-            download_url: this._toA(dl_a.attr("href")),
-          };
-        })
+        .map(
+          function (_, el) {
+            const $el = $(el);
+            const cols = $el.find("> div");
+            const label_a = cols.eq(0).find("a").first();
+            const title_a = cols.eq(1).find("a").first();
+            const release = cols.eq(2).text().trim() || null;
+            const dl_a = cols.eq(3).find("a").first();
+            return {
+              label: label_a.text().trim() || null,
+              title: title_a.text().trim() || label_a.text().trim() || null,
+              url: this._toA(label_a.attr("href")),
+              release: release,
+              download_url: this._toA(dl_a.attr("href")),
+            };
+          }.bind(this)
+        )
         .get();
       const related = $(".Content__tabs-header span")
-        .filter((_, el) => $(el).text().trim() === "Anime Lainnya")
+        .filter(function (_, el) {
+          return $(el).text().trim() === "Anime Lainnya";
+        })
         .closest(".Content__tabs")
         .find(".Card--column")
-        .map((_, el) => {
-          const $el = $(el);
-          const link = $el.is("a") ? $el : $el.find("a").first();
-          const img =
-            $el.find('picture source[type="image/jpeg"]').attr("srcset") || $el.find("img").attr("src") || null;
-          const status =
-            $el.find(".Card__badge:not(.Card__badge--bottom):not(.Card__badge--right) .Badge").first().text().trim() ||
-            null;
-          const types = $el
-            .find(".Card__badge--bottom .Badge")
-            .map((_, b) => $(b).text().trim())
-            .get();
-          const score_raw = $el
-            .find(".Card__badge--right .Badge--warning")
-            .text()
-            .trim()
-            .replace(/[^\d.]/g, "");
-          return {
-            title: link.attr("title") || $el.find(".Card__caption small").text().trim() || null,
-            url: this._toA(link.attr("href")),
-            thumbnail: img,
-            status: status || null,
-            types: types,
-            score: score_raw ? parseFloat(score_raw) : null,
-          };
-        })
+        .map(
+          function (_, el) {
+            const $el = $(el);
+            const link = $el.is("a") ? $el : $el.find("a").first();
+            const img =
+              $el.find('picture source[type="image/jpeg"]').attr("srcset") || $el.find("img").attr("src") || null;
+            const status =
+              $el
+                .find(".Card__badge:not(.Card__badge--bottom):not(.Card__badge--right) .Badge")
+                .first()
+                .text()
+                .trim() || null;
+            const types = $el
+              .find(".Card__badge--bottom .Badge")
+              .map(function (_, b) {
+                return $(b).text().trim();
+              })
+              .get();
+            const score_raw = $el
+              .find(".Card__badge--right .Badge--warning")
+              .text()
+              .trim()
+              .replace(/[^\d.]/g, "");
+            return {
+              title: link.attr("title") || $el.find(".Card__caption small").text().trim() || null,
+              url: this._toA(link.attr("href")),
+              thumbnail: img,
+              status: status || null,
+              types: types,
+              score: score_raw ? parseFloat(score_raw) : null,
+            };
+          }.bind(this)
+        )
         .get();
       const breadcrumb = $(".Content__breadcrumb .Content__breadcrumb-item")
-        .map((_, el) => {
-          const a = $(el).find("a");
-          return a.length
-            ? {
-                label: a.text().trim(),
-                url: this._toA(a.attr("href")),
-              }
-            : {
-                label: $(el).text().trim(),
-                url: null,
-              };
-        })
+        .map(
+          function (_, el) {
+            const a = $(el).find("a");
+            return a.length
+              ? {
+                  label: a.text().trim(),
+                  url: this._toA(a.attr("href")),
+                }
+              : {
+                  label: $(el).text().trim(),
+                  url: null,
+                };
+          }.bind(this)
+        )
         .get();
       return {
         status: true,
@@ -668,21 +738,29 @@ class Doroni {
       const synopsis =
         article
           .find(".Content__description-caption-synopsis p")
-          .map((_, el) => $(el).text().trim())
+          .map(function (_, el) {
+            return $(el).text().trim();
+          })
           .get()
           .join("\n") || null;
       const credits = {};
-      article.find(".List .d-flex").each((_, el) => {
-        const k = this._clean($(el).find(".text-right").text().trim());
-        const v = $(el).find(".text-left b, .text-left").first().text().trim() || null;
-        if (k) credits[k] = v;
-      });
+      article.find(".List .d-flex").each(
+        function (_, el) {
+          const k = this._clean($(el).find(".text-right").text().trim());
+          const v = $(el).find(".text-left b, .text-left").first().text().trim() || null;
+          if (k) credits[k] = v;
+        }.bind(this)
+      );
       const genres = article
         .find('.Content__description-caption a[href*="/genre/"]')
-        .map((_, a) => ({
-          name: $(a).text().trim() || null,
-          url: this._toA($(a).attr("href")),
-        }))
+        .map(
+          function (_, a) {
+            return {
+              name: $(a).text().trim() || null,
+              url: this._toA($(a).attr("href")),
+            };
+          }.bind(this)
+        )
         .get();
       const season_a = article.find('.Content__description-caption a[href*="/season/"]').first();
       const season = season_a.length
@@ -695,16 +773,16 @@ class Doroni {
       let cur_fmt = null;
       $("#contentLink")
         .children()
-        .each((_, node) => {
+        .each(function (_, node) {
           const $n = $(node);
           if ($n.hasClass("Download__title")) {
             cur_fmt = $n.text().trim() || null;
           } else if ($n.hasClass("Download__container")) {
-            $n.find(".Download__group").each((_, grp) => {
+            $n.find(".Download__group").each(function (_, grp) {
               const quality = $(grp).find(".Download__group-title").text().trim() || null;
               const hosts = $(grp)
                 .find(".Download__link span a")
-                .map((_, a) => {
+                .map(function (_, a) {
                   const host =
                     $(a).find(".d-none.d-md-block").text().trim() ||
                     $(a).find(".d-block.d-md-none").text().trim() ||
@@ -738,64 +816,77 @@ class Doroni {
         }
       }
       const episodes = $(".Content__table-body")
-        .map((_, el) => {
-          const $el = $(el);
-          const cols = $el.find("> div");
-          const label_a = cols.eq(0).find("a").first();
-          const title_a = cols.eq(1).find("a").first();
-          const release = cols.eq(2).text().trim() || null;
-          return {
-            label: label_a.text().trim() || null,
-            title: title_a.text().trim() || label_a.text().trim() || null,
-            url: this._toA(label_a.attr("href")),
-            release: release,
-          };
-        })
+        .map(
+          function (_, el) {
+            const $el = $(el);
+            const cols = $el.find("> div");
+            const label_a = cols.eq(0).find("a").first();
+            const title_a = cols.eq(1).find("a").first();
+            const release = cols.eq(2).text().trim() || null;
+            return {
+              label: label_a.text().trim() || null,
+              title: title_a.text().trim() || label_a.text().trim() || null,
+              url: this._toA(label_a.attr("href")),
+              release: release,
+            };
+          }.bind(this)
+        )
         .get();
       const related = $(".Content__tabs-header span")
-        .filter((_, el) => $(el).text().trim() === "Anime Lainnya")
+        .filter(function (_, el) {
+          return $(el).text().trim() === "Anime Lainnya";
+        })
         .closest(".Content__tabs")
         .find(".Card--column")
-        .map((_, el) => {
-          const $el = $(el);
-          const link = $el.is("a") ? $el : $el.find("a").first();
-          const img =
-            $el.find('picture source[type="image/jpeg"]').attr("srcset") || $el.find("img").attr("src") || null;
-          const status =
-            $el.find(".Card__badge:not(.Card__badge--bottom):not(.Card__badge--right) .Badge").first().text().trim() ||
-            null;
-          const types = $el
-            .find(".Card__badge--bottom .Badge")
-            .map((_, b) => $(b).text().trim())
-            .get();
-          const score_raw = $el
-            .find(".Card__badge--right .Badge--warning")
-            .text()
-            .trim()
-            .replace(/[^\d.]/g, "");
-          return {
-            title: link.attr("title") || $el.find(".Card__caption small").text().trim() || null,
-            url: this._toA(link.attr("href")),
-            thumbnail: img,
-            status: status || null,
-            types: types,
-            score: score_raw ? parseFloat(score_raw) : null,
-          };
-        })
+        .map(
+          function (_, el) {
+            const $el = $(el);
+            const link = $el.is("a") ? $el : $el.find("a").first();
+            const img =
+              $el.find('picture source[type="image/jpeg"]').attr("srcset") || $el.find("img").attr("src") || null;
+            const status =
+              $el
+                .find(".Card__badge:not(.Card__badge--bottom):not(.Card__badge--right) .Badge")
+                .first()
+                .text()
+                .trim() || null;
+            const types = $el
+              .find(".Card__badge--bottom .Badge")
+              .map(function (_, b) {
+                return $(b).text().trim();
+              })
+              .get();
+            const score_raw = $el
+              .find(".Card__badge--right .Badge--warning")
+              .text()
+              .trim()
+              .replace(/[^\d.]/g, "");
+            return {
+              title: link.attr("title") || $el.find(".Card__caption small").text().trim() || null,
+              url: this._toA(link.attr("href")),
+              thumbnail: img,
+              status: status || null,
+              types: types,
+              score: score_raw ? parseFloat(score_raw) : null,
+            };
+          }.bind(this)
+        )
         .get();
       const breadcrumb = $(".Content__breadcrumb .Content__breadcrumb-item")
-        .map((_, el) => {
-          const a = $(el).find("a");
-          return a.length
-            ? {
-                label: a.text().trim(),
-                url: this._toA(a.attr("href")),
-              }
-            : {
-                label: $(el).text().trim(),
-                url: null,
-              };
-        })
+        .map(
+          function (_, el) {
+            const a = $(el).find("a");
+            return a.length
+              ? {
+                  label: a.text().trim(),
+                  url: this._toA(a.attr("href")),
+                }
+              : {
+                  label: $(el).text().trim(),
+                  url: null,
+                };
+          }.bind(this)
+        )
         .get();
       return {
         status: true,

@@ -27,21 +27,21 @@ class Sownloader {
   }
   _setupInterceptors() {
     this.axiosInstance.interceptors.request.use(
-      (config) => {
+      function (config) {
         console.log(`[Request] ${config.method.toUpperCase()} ${config.url}`);
         return config;
       },
-      (error) => {
+      function (error) {
         console.error("[Request Error]", error);
         return Promise.reject(error);
       }
     );
     this.axiosInstance.interceptors.response.use(
-      (response) => {
+      function (response) {
         console.log(`[Response] ${response.status} ${response.config.url}`);
         return response;
       },
-      (error) => {
+      function (error) {
         console.error("[Response Error]", error.message);
         return Promise.reject(error);
       }
@@ -59,20 +59,22 @@ class Sownloader {
       },
       originalUrl: $("h4 a").attr("href"),
       downloadOptions: $(".btn-block")
-        .map((i, el) => {
-          const button = $(el);
-          return {
-            type: button.find("i").attr("class")?.includes("fa-music") ? "audio" : "other",
-            text: button.text().trim(),
-            href: button.attr("href")
-              ? button.attr("href").startsWith("http")
-                ? button.attr("href")
-                : `${this.baseUrl}${button.attr("href")}`
-              : null,
-            onclick: button.attr("onclick") || null,
-            isConvert: button.text().includes("MP3"),
-          };
-        })
+        .map(
+          function (i, el) {
+            const button = $(el);
+            return {
+              type: button.find("i").attr("class")?.includes("fa-music") ? "audio" : "other",
+              text: button.text().trim(),
+              href: button.attr("href")
+                ? button.attr("href").startsWith("http")
+                  ? button.attr("href")
+                  : `${this.baseUrl}${button.attr("href")}`
+                : null,
+              onclick: button.attr("onclick") || null,
+              isConvert: button.text().includes("MP3"),
+            };
+          }.bind(this)
+        )
         .get(),
       rawHtml: $('section[style*="background-color:#1b1d42"]').html(),
     };
@@ -112,9 +114,9 @@ class Sownloader {
       const $ = cheerio.load(response.data);
       const info = await this.#extractInfo($);
       console.log("[Step 2] Finding download option...");
-      const downloadOption = info.downloadOptions.find((option) =>
-        convert ? option.isConvert : option.type === "audio" && !option.isConvert
-      );
+      const downloadOption = info.downloadOptions.find(function (option) {
+        return convert ? option.isConvert : option.type === "audio" && !option.isConvert;
+      });
       if (!downloadOption) {
         throw new Error("No matching download option found");
       }

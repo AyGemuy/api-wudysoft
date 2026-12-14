@@ -62,7 +62,7 @@ class Igsty {
         },
       });
       const $ = cheerio.load(response.data);
-      $(".row.align-center").each((index, element) => {
+      $(".row.align-center").each(function (index, element) {
         let title = $(element).find(".text strong:first").text().trim();
         title = title.replace(/^Title：/, "").trim();
         if (title.toLowerCase() === "instagram") {
@@ -74,7 +74,7 @@ class Igsty {
         const videos = [];
         $(element)
           .find("a.button")
-          .each((i, el) => {
+          .each(function (i, el) {
             const a = $(el).text().replace(/\s+/g, " ").trim();
             const b = $(el).attr("href");
             if (a.toLowerCase().includes("image")) {

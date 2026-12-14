@@ -198,7 +198,9 @@ class EdgeOne {
         if (e.message.startsWith("Deployment failed")) throw e;
         console.error(`Poll attempt ${i + 1} error: ${e.message}`);
       }
-      await new Promise((r) => setTimeout(r, 3e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 3e3);
+      });
     }
     throw new Error("Poll timeout");
   }
@@ -221,7 +223,7 @@ class EdgeOne {
     }
   }
   uuid() {
-    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
       const r = (Math.random() * 16) | 0;
       return (c === "x" ? r : (r & 3) | 8).toString(16);
     });

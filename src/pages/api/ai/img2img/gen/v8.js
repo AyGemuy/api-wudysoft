@@ -51,23 +51,25 @@ class ImageEditor {
   }
   _monitorUpload() {
     console.log("Waiting for upload to complete...");
-    return new Promise((resolve, reject) => {
-      const url = `${this.baseUrl}/upload_progress?upload_id=${this.sessionHash}`;
-      const es = new EventSource(url);
-      es.onmessage = (event) => {
-        const data = JSON.parse(event.data);
-        console.log("Upload progress:", data?.msg || "pending");
-        if (data?.msg === "done") {
+    return new Promise(
+      function (resolve, reject) {
+        const url = `${this.baseUrl}/upload_progress?upload_id=${this.sessionHash}`;
+        const es = new EventSource(url);
+        es.onmessage = function (event) {
+          const data = JSON.parse(event.data);
+          console.log("Upload progress:", data?.msg || "pending");
+          if (data?.msg === "done") {
+            es.close();
+            resolve();
+          }
+        };
+        es.onerror = function (err) {
+          console.error("EventSource error during upload monitoring:", err);
           es.close();
-          resolve();
-        }
-      };
-      es.onerror = (err) => {
-        console.error("EventSource error during upload monitoring:", err);
-        es.close();
-        reject(err);
-      };
-    });
+          reject(err);
+        };
+      }.bind(this)
+    );
   }
   async _joinQueue(filePath, prompt, rest) {
     console.log("Joining queue...");
@@ -104,24 +106,26 @@ class ImageEditor {
   }
   _listenForResult() {
     console.log("Waiting for result...");
-    return new Promise((resolve, reject) => {
-      const url = `${this.baseUrl}/queue/data?session_hash=${this.sessionHash}`;
-      const es = new EventSource(url);
-      es.onmessage = (event) => {
-        const data = JSON.parse(event.data);
-        console.log("Received data:", data?.msg || "pending");
-        if (data?.msg === "process_completed") {
+    return new Promise(
+      function (resolve, reject) {
+        const url = `${this.baseUrl}/queue/data?session_hash=${this.sessionHash}`;
+        const es = new EventSource(url);
+        es.onmessage = function (event) {
+          const data = JSON.parse(event.data);
+          console.log("Received data:", data?.msg || "pending");
+          if (data?.msg === "process_completed") {
+            es.close();
+            console.log("Processing complete.");
+            resolve(data.output);
+          }
+        };
+        es.onerror = function (err) {
+          console.error("EventSource error while listening for result:", err);
           es.close();
-          console.log("Processing complete.");
-          resolve(data.output);
-        }
-      };
-      es.onerror = (err) => {
-        console.error("EventSource error while listening for result:", err);
-        es.close();
-        reject(err);
-      };
-    });
+          reject(err);
+        };
+      }.bind(this)
+    );
   }
   async generate({ prompt = PROMPT.text, imageUrl, ...rest }) {
     try {

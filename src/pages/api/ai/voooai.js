@@ -53,7 +53,10 @@ class VoooAI {
   parse(str) {
     try {
       console.log("[Process] Parsing result...");
-      const part = str?.split("||")?.find((s) => s.startsWith("data:image")) || "";
+      const part =
+        str?.split("||")?.find(function (s) {
+          return s.startsWith("data:image");
+        }) || "";
       const [meta, base64] = part.split("base64,");
       return {
         buffer: Buffer.from(base64 || "", "base64"),

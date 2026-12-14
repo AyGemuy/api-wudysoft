@@ -1,9 +1,11 @@
 import axios from "axios";
-const extractData = (input) => {
+function extractData(input) {
   return input
     .split("\n")
-    .filter((line) => line.startsWith("0"))
-    .map((line) => {
+    .filter(function (line) {
+      return line.startsWith("0");
+    })
+    .map(function (line) {
       try {
         const json = JSON.parse(line.slice(2).trim());
         return json || "";
@@ -13,7 +15,7 @@ const extractData = (input) => {
     })
     .join("")
     .trim();
-};
+}
 class HyperGenerate {
   async generate(prompt) {
     const url = "https://compute.hyper.space/api/generate";

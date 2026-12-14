@@ -7,21 +7,29 @@ class WABetaInfo {
       const { data } = await axios.get(`https://${cfg.DOMAIN_URL}/api/tools/web/html/v1?url=https://wabetainfo.com`);
       const $ = cheerio.load(data);
       return $('article[id^="post-"]')
-        .map((_, el) => ({
-          title: $(".entry-title a", el).text().trim(),
-          date: new Date($(".published.updated", el).attr("datetime")).toLocaleDateString("en-US", {
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-          }),
-          category: $(".entry-categories a", el)
-            .map((_, cat) => $(cat).text().trim().toUpperCase())
-            .get(),
-          excerpt: $(".entry-excerpt", el).text().trim(),
-          readMoreLink: $(".entry-read-more", el).attr("href"),
-        }))
+        .map(function (_, el) {
+          return {
+            title: $(".entry-title a", el).text().trim(),
+            date: new Date($(".published.updated", el).attr("datetime")).toLocaleDateString("en-US", {
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+            }),
+            category: $(".entry-categories a", el)
+              .map(function (_, cat) {
+                return $(cat).text().trim().toUpperCase();
+              })
+              .get(),
+            excerpt: $(".entry-excerpt", el).text().trim(),
+            readMoreLink: $(".entry-read-more", el).attr("href"),
+          };
+        })
         .get()
-        .filter((article) => Object.values(article).every((value) => value !== undefined && value !== ""));
+        .filter(function (article) {
+          return Object.values(article).every(function (value) {
+            return value !== undefined && value !== "";
+          });
+        });
     } catch (error) {
       console.error("Error fetching home page:", error);
       return [];
@@ -35,47 +43,57 @@ class WABetaInfo {
       const $ = cheerio.load(data);
       $(".quads-location, .sharedaddy, .channel_card, style").remove();
       return $('article[id^="post-"]')
-        .map((_, el) => ({
-          category: (
-            $(el)
-              .attr("class")
-              .match(/category-(\w+)/i)?.[1] || ""
-          ).toUpperCase(),
-          date: new Date($(".entry-date time", el).attr("datetime")).toLocaleDateString("en-US", {
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-          }),
-          article: $(".kenta-article-content", el)
-            .clone()
-            .find(".wpra-reactions-container, table")
-            .remove()
-            .end()
-            .text()
-            .trim()
-            .replace(/\n+/g, "\n"),
-          reactions: $(".wpra-reactions-container .wpra-reaction", el)
-            .map((_, reaction) => ({
-              name: ["Thumbs Up", "Heart", "Laughing", "Surprised", "Angry", "Sad"][$(reaction).index()],
-              count: parseInt($(reaction).attr("data-count"), 10),
-            }))
-            .get(),
-          questions: $(".kenta-article-content table tbody tr", el)
-            .map((_, row) => ({
-              question: $("td:first-child", row).text().trim(),
-              answer: $("td:last-child", row).text().trim(),
-            }))
-            .get(),
-          image: $(".image-container img", el)
-            .map((_, img) => $(img).attr("src"))
-            .get(),
-          recents: $("#recent-posts-2 ul li a", el)
-            .map((_, a) => ({
-              title: $(a).text().trim(),
-              link: $(a).attr("href"),
-            }))
-            .get(),
-        }))
+        .map(function (_, el) {
+          return {
+            category: (
+              $(el)
+                .attr("class")
+                .match(/category-(\w+)/i)?.[1] || ""
+            ).toUpperCase(),
+            date: new Date($(".entry-date time", el).attr("datetime")).toLocaleDateString("en-US", {
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+            }),
+            article: $(".kenta-article-content", el)
+              .clone()
+              .find(".wpra-reactions-container, table")
+              .remove()
+              .end()
+              .text()
+              .trim()
+              .replace(/\n+/g, "\n"),
+            reactions: $(".wpra-reactions-container .wpra-reaction", el)
+              .map(function (_, reaction) {
+                return {
+                  name: ["Thumbs Up", "Heart", "Laughing", "Surprised", "Angry", "Sad"][$(reaction).index()],
+                  count: parseInt($(reaction).attr("data-count"), 10),
+                };
+              })
+              .get(),
+            questions: $(".kenta-article-content table tbody tr", el)
+              .map(function (_, row) {
+                return {
+                  question: $("td:first-child", row).text().trim(),
+                  answer: $("td:last-child", row).text().trim(),
+                };
+              })
+              .get(),
+            image: $(".image-container img", el)
+              .map(function (_, img) {
+                return $(img).attr("src");
+              })
+              .get(),
+            recents: $("#recent-posts-2 ul li a", el)
+              .map(function (_, a) {
+                return {
+                  title: $(a).text().trim(),
+                  link: $(a).attr("href"),
+                };
+              })
+              .get(),
+          };
+        })
         .get();
     } catch (error) {
       console.error("Error fetching article:", error);
@@ -90,21 +108,29 @@ class WABetaInfo {
       );
       const $ = cheerio.load(data);
       return $('article[id^="post-"]')
-        .map((_, el) => ({
-          title: $(".entry-title a", el).text().trim(),
-          date: new Date($(".published", el).attr("datetime")).toLocaleDateString("en-US", {
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-          }),
-          category: $(".entry-categories a", el)
-            .map((_, cat) => $(cat).text().trim().toUpperCase())
-            .get(),
-          excerpt: $(".entry-excerpt", el).text().trim(),
-          readMoreLink: $(".entry-read-more", el).attr("href"),
-        }))
+        .map(function (_, el) {
+          return {
+            title: $(".entry-title a", el).text().trim(),
+            date: new Date($(".published", el).attr("datetime")).toLocaleDateString("en-US", {
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+            }),
+            category: $(".entry-categories a", el)
+              .map(function (_, cat) {
+                return $(cat).text().trim().toUpperCase();
+              })
+              .get(),
+            excerpt: $(".entry-excerpt", el).text().trim(),
+            readMoreLink: $(".entry-read-more", el).attr("href"),
+          };
+        })
         .get()
-        .filter((article) => Object.values(article).every((value) => value !== undefined && value !== ""));
+        .filter(function (article) {
+          return Object.values(article).every(function (value) {
+            return value !== undefined && value !== "";
+          });
+        });
     } catch (error) {
       console.error("Error fetching search results:", error);
       return [];

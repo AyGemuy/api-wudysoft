@@ -204,7 +204,9 @@ class JsonFetcher {
           }
         }
       }
-      const selectFields = fields.filter((f) => f.type === "SelectField");
+      const selectFields = fields.filter(function (f) {
+        return f.type === "SelectField";
+      });
       if (id && selectFields.length > 0) {
         data.push({
           modelIdentifier: id,
@@ -308,11 +310,11 @@ class GizAIApi {
           "user-agent":
             "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Mobile Safari/537.36",
           origin: "https://app.giz.ai",
-          "X-Forwarded-For": this._generateRandomIp(),
-          "X-Client-IP": this._generateRandomIp(),
-          "True-Client-IP": this._generateRandomIp(),
-          "CF-Connecting-IP": this._generateRandomIp(),
-          "X-Real-IP": this._generateRandomIp(),
+          "X-Forwarded-For": this._genRndIp(),
+          "X-Client-IP": this._genRndIp(),
+          "True-Client-IP": this._genRndIp(),
+          "CF-Connecting-IP": this._genRndIp(),
+          "X-Real-IP": this._genRndIp(),
           Referer: "https://www.google.com/",
           DNT: "1",
           "Accept-Encoding": "gzip, deflate, br",
@@ -323,25 +325,31 @@ class GizAIApi {
     );
     this.accessToken = null;
     this.refreshToken = null;
-    this.defaultPassword = this._generateRandomString(16);
-    this.defaultDisplayName = "User" + this._generateRandomString(8);
+    this.defaultPassword = this._genRndStr(16);
+    this.defaultDisplayName = "User" + this._genRndStr(8);
     const initialCookies = `abVariant=6; initialInfo=%7B%22referrer%22%3A%22direct%22%2C%22date%22%3A%222025-07-13T17%3A06%3A24.726Z%22%2C%22userAgent%22%3A%22Mozilla%2F5.0%20(Linux%3B%20Android%2010%3B%20K)%20AppleWebKit%2F537.36%20(KHTML%2C%20like%20Gecko)%20Chrome%2F135.0.0.0%20Mobile%20Safari%2F537.36%22%2C%22initialURL%22%3A%22https%3A%2F%2Fwww.giz.ai%2Fai-video-generator%2F%22%2C%22browserLanguage%22%3A%22id-ID%22%2C%22downlink%22%3A0.15%7D; pfb9=67e0eaec73c0f7265; _sharedID=21417ee8-c0c8-45cd-bd46-a858f5720957; _sharedID_cst=2SzgLJUseQ%3D%3D; _ga=GA1.1.34196049.1752426391; _gcl_au=1.1.1947219890.1752426391; _pk_id.1.2e21=46d64e7ca91c0ae4.1752426391.; _pk_ses.1.2e21=1; _ga_7KCQ8VVKVL=GS2.1.s1752426390$o1$g0$t1752426394$j56$l0$h0;`;
-    initialCookies.split(";").forEach((cookiePair) => {
-      const [key, value] = cookiePair.split("=").map((s) => s.trim());
-      if (key && value) {
-        this.cookieJar.setCookieSync(`${key}=${value}`, "https://app.giz.ai/");
-      }
-    });
+    initialCookies.split(";").forEach(
+      function (cookiePair) {
+        const [key, value] = cookiePair.split("=").map(function (s) {
+          return s.trim();
+        });
+        if (key && value) {
+          this.cookieJar.setCookieSync(`${key}=${value}`, "https://app.giz.ai/");
+        }
+      }.bind(this)
+    );
   }
-  _generateRandomIp() {
+  _genRndIp() {
     return Array.from(
       {
         length: 4,
       },
-      () => Math.floor(Math.random() * 256)
+      function () {
+        return Math.floor(Math.random() * 256);
+      }
     ).join(".");
   }
-  _generateRandomString(length) {
+  _genRndStr(length) {
     const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     let result = "";
     const charactersLength = characters.length;
@@ -420,7 +428,7 @@ class GizAIApi {
       throw new Error(`Gagal memeriksa pengguna ${email}: ${error.message}`);
     }
   }
-  async _sendVerificationCode(email) {
+  async _sendVerifCode(email) {
     try {
       console.log(`Mengirim kode verifikasi ke ${email}...`);
       const response = await this._axiosRequest(`${this.baseGizApiUrl}/sendVerificationCode`, {
@@ -436,7 +444,7 @@ class GizAIApi {
       throw new Error(`Gagal mengirim kode verifikasi ke ${email}: ${error.message}`);
     }
   }
-  async _checkVerificationCode(code) {
+  async _checkVerifCode(code) {
     try {
       console.log(`Memeriksa kode verifikasi: ${code}...`);
       this.cookieJar.setCookieSync(
@@ -474,14 +482,18 @@ class GizAIApi {
       });
       console.log(`Pengguna ${email} berhasil didaftarkan. Respons:`, response.data);
       const cookies = await this.cookieJar.getCookies("https://app.giz.ai/");
-      const accessTokenCookie = cookies.find((c) => c.key === "accessToken");
+      const accessTokenCookie = cookies.find(function (c) {
+        return c.key === "accessToken";
+      });
       if (accessTokenCookie) {
         this.accessToken = accessTokenCookie.value;
         console.log("Access Token diambil dari cookie dan disimpan.");
       } else {
         console.warn("Access Token cookie tidak ditemukan setelah pendaftaran.");
       }
-      const refreshTokenCookie = cookies.find((c) => c.key === "refreshToken");
+      const refreshTokenCookie = cookies.find(function (c) {
+        return c.key === "refreshToken";
+      });
       if (refreshTokenCookie) {
         this.refreshToken = refreshTokenCookie.value;
         console.log("Refresh Token diambil dari cookie dan disimpan.");
@@ -503,7 +515,7 @@ class GizAIApi {
       throw new Error(`Gagal menyegarkan data pengguna: ${error.message}`);
     }
   }
-  async _createAssistantSession() {
+  async _createAssisSess() {
     try {
       console.log("Membuat sesi asisten baru...");
       const payload = {
@@ -604,7 +616,7 @@ class GizAIApi {
       console.log("Memulai alur kerja pembuatan video...");
       const email = await this._createEmail();
       await this._checkExistingUser(email);
-      await this._sendVerificationCode(email);
+      await this._sendVerifCode(email);
       let verificationCode = null;
       let emailAttempts = 0;
       const maxEmailPollAttempts = 20;
@@ -622,20 +634,22 @@ class GizAIApi {
           }
         }
         if (!verificationCode) {
-          await new Promise((resolve) => setTimeout(resolve, emailPollInterval));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, emailPollInterval);
+          });
           emailAttempts++;
         }
       }
       if (!verificationCode) {
         throw new Error("Gagal mengambil kode verifikasi dari email setelah beberapa percobaan.");
       }
-      await this._checkVerificationCode(verificationCode);
+      await this._checkVerifCode(verificationCode);
       const signUpResponse = await this._signUp(email, password, displayName, verificationCode);
       if (!signUpResponse.id) {
         throw new Error("Pendaftaran gagal: ID Pengguna tidak diterima.");
       }
       await this._refreshUser();
-      const sessionId = await this._createAssistantSession();
+      const sessionId = await this._createAssisSess();
       const { taskId } = await this._infer(prompt, sessionId, type, base, model);
       const combinedData = {
         taskId: taskId,

@@ -47,39 +47,43 @@ class PinDownloader {
       const $ = cheerio.load(html);
       const title = $("h2").first().text()?.trim() || "No title";
       const vids = $(".preview-video source")
-        .map((i, el) => {
-          const url = $(el).attr("src");
-          const match = url?.match(/\/(\d+)p\//);
-          const quality = match ? `${match[1]}p` : "unknown";
-          const thumbnail = $(".preview-video").eq(i).attr("poster") || null;
-          const ext = this.ext(url);
-          return url
-            ? {
-                type: "video",
-                url: url,
-                quality: quality,
-                thumbnail: thumbnail,
-                ext: ext,
-              }
-            : null;
-        })
+        .map(
+          function (i, el) {
+            const url = $(el).attr("src");
+            const match = url?.match(/\/(\d+)p\//);
+            const quality = match ? `${match[1]}p` : "unknown";
+            const thumbnail = $(".preview-video").eq(i).attr("poster") || null;
+            const ext = this.ext(url);
+            return url
+              ? {
+                  type: "video",
+                  url: url,
+                  quality: quality,
+                  thumbnail: thumbnail,
+                  ext: ext,
+                }
+              : null;
+          }.bind(this)
+        )
         .get()
         .filter(Boolean);
       const imgs = $(".quality-btn")
-        .map((i, el) => {
-          const url = $(el).attr("href");
-          const isImg = url?.startsWith("https://i.pinimg.com/") || false;
-          if (!isImg) return null;
-          const match = url.match(/\/(\d+)x\//);
-          const quality = match ? `${match[1]}p` : url.match(/\/originals\//)?.[0] ? "original" : "unknown";
-          const ext = this.ext(url);
-          return {
-            type: "image",
-            url: url,
-            quality: quality,
-            ext: ext,
-          };
-        })
+        .map(
+          function (i, el) {
+            const url = $(el).attr("href");
+            const isImg = url?.startsWith("https://i.pinimg.com/") || false;
+            if (!isImg) return null;
+            const match = url.match(/\/(\d+)x\//);
+            const quality = match ? `${match[1]}p` : url.match(/\/originals\//)?.[0] ? "original" : "unknown";
+            const ext = this.ext(url);
+            return {
+              type: "image",
+              url: url,
+              quality: quality,
+              ext: ext,
+            };
+          }.bind(this)
+        )
         .get()
         .filter(Boolean);
       const result = [...vids, ...imgs];

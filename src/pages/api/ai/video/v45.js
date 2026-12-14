@@ -48,27 +48,35 @@ class SoraAI {
     });
     let cookies = cookieStr || "";
     ax.interceptors.request.use(
-      (config) => {
+      function (config) {
         if (cookies) {
           config.headers["Cookie"] = cookies;
         }
         this.log(`→ ${config.method?.toUpperCase()} ${config.url}`);
         return config;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
     ax.interceptors.response.use(
-      (res) => {
+      function (res) {
         const setCookie = res.headers?.["set-cookie"];
         if (setCookie) {
           const newCookies = Array.isArray(setCookie) ? setCookie : [setCookie];
-          const parsed = newCookies.map((c) => c.split(";")[0]).filter(Boolean);
+          const parsed = newCookies
+            .map(function (c) {
+              return c.split(";")[0];
+            })
+            .filter(Boolean);
           if (parsed.length > 0) {
             const existing = cookies ? cookies.split("; ") : [];
             const merged = [...existing];
-            parsed.forEach((newC) => {
+            parsed.forEach(function (newC) {
               const name = newC.split("=")[0];
-              const idx = merged.findIndex((c) => c.startsWith(name + "="));
+              const idx = merged.findIndex(function (c) {
+                return c.startsWith(name + "=");
+              });
               if (idx >= 0) {
                 merged[idx] = newC;
               } else {
@@ -81,13 +89,15 @@ class SoraAI {
         }
         this.log(`← ${res.status} ${res.config.url}`);
         return res;
-      },
-      (err) => {
+      }.bind(this),
+      function (err) {
         this.log(`✗ ${err?.response?.status || "ERR"} ${err?.config?.url}`);
         return Promise.reject(err);
-      }
+      }.bind(this)
     );
-    ax.getCookies = () => cookies;
+    ax.getCookies = function () {
+      return cookies;
+    };
     return ax;
   }
   async createMail() {
@@ -176,12 +186,16 @@ class SoraAI {
       const pass = mail;
       const ax = this.createAx();
       if (!(await this.signup(ax, mail, pass))) return null;
-      await new Promise((r) => setTimeout(r, 3e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 3e3);
+      });
       let otp = null;
       for (let i = 0; i < 60; i++) {
         otp = await this.getOtp(mail);
         if (otp) break;
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       }
       if (!otp) {
         this.log("OTP not received");

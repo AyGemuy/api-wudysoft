@@ -15,7 +15,7 @@ async function kbbi(words) {
   let lastTitle;
   $("body > div.container.body-content")
     .children()
-    .each((_, el) => {
+    .each(function (_, el) {
       const tag = el.tagName;
       const elem = $(el);
       if (tag === "hr") {
@@ -32,9 +32,11 @@ async function kbbi(words) {
         lastTitle = title;
       }
       if ((tag === "ol" || tag === "ul") && isContent && lastTitle) {
-        elem.find("li").each((_, el) => {
+        elem.find("li").each(function (_, el) {
           const li = $(el).text().trim();
-          const index = results.findIndex(({ title }) => title === lastTitle);
+          const index = results.findIndex(function ({ title }) {
+            return title === lastTitle;
+          });
           if (index !== -1) {
             results[index].means.push(li);
           } else {

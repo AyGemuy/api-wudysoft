@@ -1,8 +1,8 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import * as cfg from "@/config/api";
-import { delay } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 class BareClubGenerator {
   constructor() {
@@ -14,32 +14,36 @@ class BareClubGenerator {
     });
     this.cookies = {};
     this.client.interceptors.response.use(
-      (response) => {
+      function (response) {
         const setCookieHeader = response.headers["set-cookie"];
         if (setCookieHeader) {
-          setCookieHeader.forEach((cookieStr) => {
-            const firstPart = cookieStr.split(";")[0];
-            const [name, ...valueParts] = firstPart.split("=");
-            if (name && valueParts.length > 0) {
-              this.cookies[name.trim()] = valueParts.join("=").trim();
-            }
-          });
+          setCookieHeader.forEach(
+            function (cookieStr) {
+              const firstPart = cookieStr.split(";")[0];
+              const [name, ...valueParts] = firstPart.split("=");
+              if (name && valueParts.length > 0) {
+                this.cookies[name.trim()] = valueParts.join("=").trim();
+              }
+            }.bind(this)
+          );
         }
         return response;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         if (error.response && error.response.headers && error.response.headers["set-cookie"]) {
           const setCookieHeader = error.response.headers["set-cookie"];
-          setCookieHeader.forEach((cookieStr) => {
-            const firstPart = cookieStr.split(";")[0];
-            const [name, ...valueParts] = firstPart.split("=");
-            if (name && valueParts.length > 0) {
-              this.cookies[name.trim()] = valueParts.join("=").trim();
-            }
-          });
+          setCookieHeader.forEach(
+            function (cookieStr) {
+              const firstPart = cookieStr.split(";")[0];
+              const [name, ...valueParts] = firstPart.split("=");
+              if (name && valueParts.length > 0) {
+                this.cookies[name.trim()] = valueParts.join("=").trim();
+              }
+            }.bind(this)
+          );
         }
         return Promise.reject(error);
-      }
+      }.bind(this)
     );
     this.defaultHeaders = {
       accept: "*/*",
@@ -148,7 +152,7 @@ class BareClubGenerator {
       } catch (error) {
         console.error(`Error polling email (attempt ${i + 1}):`, error.response ? error.response.data : error.message);
       }
-      await delay(pollInterval);
+      await sleep(pollInterval);
     }
     throw new Error("Failed to retrieve login link from email after multiple attempts.");
   }
@@ -196,7 +200,7 @@ class BareClubGenerator {
       throw error;
     }
   }
-  _getExtensionFromMimeType(contentType) {
+  _getExtFromMimeType(contentType) {
     if (!contentType) return "bin";
     const parts = contentType.split("/");
     const subType = parts[1] || "bin";
@@ -209,7 +213,7 @@ class BareClubGenerator {
       });
       const buffer = Buffer.from(response.data);
       const contentType = response.headers["content-type"];
-      const extension = this._getExtensionFromMimeType(contentType);
+      const extension = this._getExtFromMimeType(contentType);
       const filename = `image.${extension}`;
       return {
         buffer: buffer,
@@ -282,14 +286,14 @@ class BareClubGenerator {
             `Polling generation failed for WID ${wishId}: ${response.data.error} (Type: ${response.data.error_type})`
           );
         }
-        await delay(interval);
+        await sleep(interval);
       } catch (error) {
         console.error(
           `Error polling generation (attempt ${attempt + 1} for WID ${wishId}):`,
           error.response ? error.response.data : error.message
         );
         if (attempt === maxAttempts - 1) throw error;
-        await delay(interval);
+        await sleep(interval);
       }
     }
     throw new Error(`Polling generation timed out for WID ${wishId} after maximum attempts.`);

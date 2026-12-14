@@ -6,14 +6,16 @@ async function Calendar(year = new Date().getFullYear()) {
     const { data } = await axios.get(url);
     const $ = cheerio.load(data);
     const hasil = [];
-    $("#main ul").each((_, ul) => {
+    $("#main ul").each(function (_, ul) {
       const bulan = $(ul).find("li:nth-child(1) a").text().trim().slice(0, -4).toUpperCase();
       const hariLibur = $(ul)
         .find("table tr")
-        .map((_, tr) => ({
-          tanggal: $(tr).find("td:nth-child(1)").text().trim(),
-          keterangan: $(tr).find("td:nth-child(2)").text().trim(),
-        }))
+        .map(function (_, tr) {
+          return {
+            tanggal: $(tr).find("td:nth-child(1)").text().trim(),
+            keterangan: $(tr).find("td:nth-child(2)").text().trim(),
+          };
+        })
         .get();
       if (bulan && hariLibur.length)
         hasil.push({

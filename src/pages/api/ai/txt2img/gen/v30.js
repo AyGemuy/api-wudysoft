@@ -52,15 +52,15 @@ class AifreeforeverClient {
   setupInterceptors() {
     console.log("Setting up interceptors for cookie handling...");
     this.client.interceptors.response.use(
-      (response) => {
+      function (response) {
         const setCookie = response.headers["set-cookie"];
         if (setCookie) {
           console.log("Received cookies from server:", setCookie);
           this.client.defaults.headers.common["Cookie"] = setCookie.join("; ");
         }
         return response;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         console.error("Interceptor error:", error.message);
         return Promise.reject(error);
       }
@@ -125,7 +125,7 @@ class AifreeforeverClient {
       throw error;
     }
   }
-  solveMathExpression(expression) {
+  solveMathExpr(expression) {
     console.log("Solving math expression:", expression);
     const normalizedExpression = expression.replace(/×/g, "*");
     console.log("Normalized expression:", normalizedExpression);
@@ -222,7 +222,7 @@ class AifreeforeverClient {
       if (!question) {
         throw new Error("No question found in captcha response");
       }
-      const answer = this.solveMathExpression(question);
+      const answer = this.solveMathExpr(question);
       const result = await this.verifyCaptcha(answer);
       if (result?.verified && result?.success) {
         console.log("Captcha solved successfully!");
@@ -241,16 +241,19 @@ class AifreeforeverClient {
     if (this.cooldownInterval) {
       clearInterval(this.cooldownInterval);
     }
-    this.cooldownInterval = setInterval(() => {
-      this.cooldown -= 1e3;
-      if (this.cooldown <= 0) {
-        console.log("Cooldown completed!");
-        clearInterval(this.cooldownInterval);
-        this.cooldown = 0;
-      }
-    }, 1e3);
+    this.cooldownInterval = setInterval(
+      function () {
+        this.cooldown -= 1e3;
+        if (this.cooldown <= 0) {
+          console.log("Cooldown completed!");
+          clearInterval(this.cooldownInterval);
+          this.cooldown = 0;
+        }
+      }.bind(this),
+      1e3
+    );
   }
-  validateParamenters({ outputFormat } = {}) {
+  chkParamenters({ outputFormat } = {}) {
     const errors = [];
     if (outputFormat && !this.availableOutputFormats.includes(outputFormat)) {
       errors.push(
@@ -264,7 +267,7 @@ class AifreeforeverClient {
     console.log("Prompt:", prompt);
     console.log("Additional parameters:", rest);
     try {
-      const validationErrors = this.validateParamenters(rest);
+      const validationErrors = this.chkParamenters(rest);
       if (validationErrors.length > 0) {
         throw new Error(validationErrors.join("; "));
       }
@@ -322,7 +325,7 @@ class AifreeforeverClient {
   getResolutions() {
     return Object.values(this.resolutionMapping);
   }
-  getOutputFormats() {
+  getOutFormats() {
     return this.availableOutputFormats;
   }
   formatCooldown() {

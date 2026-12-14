@@ -74,53 +74,55 @@ class SanaImageGenerator {
     }
   }
   async waitForCompletion(eventId) {
-    return new Promise((resolve, reject) => {
-      let eventSource;
-      let timeout;
-      try {
-        eventSource = new EventSource(`${this.baseUrl}/queue/data?session_hash=${this.sessionHash}`, {
-          headers: this.headers,
-        });
-        timeout = setTimeout(() => {
-          try {
-            eventSource.close();
-            reject(new Error("Timeout: Tidak ada respons setelah 60 detik."));
-          } catch (closeError) {
-            reject(new Error("Timeout dan gagal menutup koneksi: " + closeError.message));
-          }
-        }, 6e4);
-        eventSource.onmessage = (event) => {
-          try {
-            const data = JSON.parse(event.data);
-            if (data.msg === "process_completed" && data.event_id === eventId) {
+    return new Promise(
+      function (resolve, reject) {
+        let eventSource;
+        let timeout;
+        try {
+          eventSource = new EventSource(`${this.baseUrl}/queue/data?session_hash=${this.sessionHash}`, {
+            headers: this.headers,
+          });
+          timeout = setTimeout(function () {
+            try {
+              eventSource.close();
+              reject(new Error("Timeout: Tidak ada respons setelah 60 detik."));
+            } catch (closeError) {
+              reject(new Error("Timeout dan gagal menutup koneksi: " + closeError.message));
+            }
+          }, 6e4);
+          eventSource.onmessage = function (event) {
+            try {
+              const data = JSON.parse(event.data);
+              if (data.msg === "process_completed" && data.event_id === eventId) {
+                clearTimeout(timeout);
+                eventSource.close();
+                resolve(data);
+              }
+              if (data.msg === "close_stream") {
+                clearTimeout(timeout);
+                eventSource.close();
+                reject(new Error("Stream ditutup sebelum proses selesai."));
+              }
+            } catch (parseError) {
+              console.error("Gagal mem-parsing data:", parseError);
+            }
+          };
+          eventSource.onerror = function (error) {
+            try {
               clearTimeout(timeout);
               eventSource.close();
-              resolve(data);
+              reject(new Error("Koneksi EventSource error: " + error.message));
+            } catch (closeError) {
+              reject(new Error("Error dan gagal menutup koneksi: " + closeError.message));
             }
-            if (data.msg === "close_stream") {
-              clearTimeout(timeout);
-              eventSource.close();
-              reject(new Error("Stream ditutup sebelum proses selesai."));
-            }
-          } catch (parseError) {
-            console.error("Gagal mem-parsing data:", parseError);
-          }
-        };
-        eventSource.onerror = (error) => {
-          try {
-            clearTimeout(timeout);
-            eventSource.close();
-            reject(new Error("Koneksi EventSource error: " + error.message));
-          } catch (closeError) {
-            reject(new Error("Error dan gagal menutup koneksi: " + closeError.message));
-          }
-        };
-      } catch (initError) {
-        if (timeout) clearTimeout(timeout);
-        if (eventSource) eventSource.close();
-        reject(new Error("Gagal membuat EventSource: " + initError.message));
-      }
-    });
+          };
+        } catch (initError) {
+          if (timeout) clearTimeout(timeout);
+          if (eventSource) eventSource.close();
+          reject(new Error("Gagal membuat EventSource: " + initError.message));
+        }
+      }.bind(this)
+    );
   }
 }
 export default {

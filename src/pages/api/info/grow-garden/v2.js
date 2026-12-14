@@ -6,8 +6,12 @@ class GardenStockChecker {
     this.api = {
       base: "https://www.gamersberg.com",
       endpoints: {
-        page: () => "/grow-a-garden/stock",
-        stock: () => "/api/grow-a-garden/stock",
+        page() {
+          return "/grow-a-garden/stock";
+        },
+        stock() {
+          return "/api/grow-a-garden/stock";
+        },
       },
     };
     this.headers = {
@@ -71,17 +75,26 @@ class GardenStockChecker {
         nightevent,
         traveling,
       } = payload;
-      const fmt = (obj, type) =>
-        Object.entries(obj).map(([name, qty]) => ({
-          name: name,
-          quantity: Number(qty),
-          image: this.image(type, name),
-        }));
-      const eggx = eggs.map(({ name, quantity }) => ({
-        name: name,
-        quantity: Number(quantity),
-        image: this.image("eggs", name),
-      }));
+      const fmt = function (obj, type) {
+        return Object.entries(obj).map(
+          function ([name, qty]) {
+            return {
+              name: name,
+              quantity: Number(qty),
+              image: this.image(type, name),
+            };
+          }.bind(this)
+        );
+      }.bind(this);
+      const eggx = eggs.map(
+        function ({ name, quantity }) {
+          return {
+            name: name,
+            quantity: Number(quantity),
+            image: this.image("eggs", name),
+          };
+        }.bind(this)
+      );
       console.log("[API Proses] Data stok berhasil diambil.");
       return {
         success: true,

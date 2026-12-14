@@ -86,32 +86,37 @@ class OlabibaAI {
         responseType: "stream",
       });
       let dirtySentence = "";
-      return new Promise((resolve) => {
-        resStream.data.on("data", (chunk) => {
-          this.prsStr(chunk, (rawText) => {
-            dirtySentence += rawText;
-          });
-        });
-        resStream.data.on("end", () => {
-          console.log("[PROSES] Stream selesai. Parsing & membersihkan data...");
-          const $ = cheerio.load(`<body>${dirtySentence}</body>`);
-          const decodedText = $("body").text();
-          const blocks = decodedText.split("[FOLLOWUP]");
-          const cleanText = blocks[0].trim();
-          const followups = [];
-          for (let i = 1; i < blocks.length; i++) {
-            const innerData = blocks[i].split("[/FOLLOWUP]")[0];
-            if (innerData) {
-              followups.push(innerData.trim());
+      return new Promise(
+        function (resolve) {
+          resStream.data.on(
+            "data",
+            function (chunk) {
+              this.prsStr(chunk, function (rawText) {
+                dirtySentence += rawText;
+              });
+            }.bind(this)
+          );
+          resStream.data.on("end", function () {
+            console.log("[PROSES] Stream selesai. Parsing & membersihkan data...");
+            const $ = cheerio.load(`<body>${dirtySentence}</body>`);
+            const decodedText = $("body").text();
+            const blocks = decodedText.split("[FOLLOWUP]");
+            const cleanText = blocks[0].trim();
+            const followups = [];
+            for (let i = 1; i < blocks.length; i++) {
+              const innerData = blocks[i].split("[/FOLLOWUP]")[0];
+              if (innerData) {
+                followups.push(innerData.trim());
+              }
             }
-          }
-          console.log("[PROSES] Selesai.");
-          resolve({
-            text: cleanText,
-            followup: followups,
+            console.log("[PROSES] Selesai.");
+            resolve({
+              text: cleanText,
+              followup: followups,
+            });
           });
-        });
-      });
+        }.bind(this)
+      );
     } catch (err) {
       console.error("[ERROR] Terjadi kegagalan:", err?.response?.data || err.message);
       return null;

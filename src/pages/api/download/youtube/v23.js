@@ -29,23 +29,29 @@ class YouTubeDownloader {
     });
     const $ = cheerio.load(data);
     const firstLinks = $(".sv-download-links a")
-      .map((_, el) => ({
-        link: this.baseUrl + $(el).attr("href"),
-        quality: $(el).text().trim(),
-      }))
+      .map(
+        function (_, el) {
+          return {
+            link: this.baseUrl + $(el).attr("href"),
+            quality: $(el).text().trim(),
+          };
+        }.bind(this)
+      )
       .get();
     const secondResults = await Promise.all(
-      firstLinks.map(async ({ link, quality }) => {
+      firstLinks.map(async function ({ link, quality }) {
         try {
           const { data: secondData } = await axios.get(link, {
             headers: headers,
           });
           const $$ = cheerio.load(secondData);
           const secondLinks = $$(".sv-download-links a.start-download")
-            .map((_, el) => ({
-              link: $$(el).attr("href"),
-              quality: `${quality} - ${$$(el).text().trim()}`,
-            }))
+            .map(function (_, el) {
+              return {
+                link: $$(el).attr("href"),
+                quality: `${quality} - ${$$(el).text().trim()}`,
+              };
+            })
             .get();
           return secondLinks.length
             ? secondLinks
@@ -66,14 +72,22 @@ class YouTubeDownloader {
       })
     );
     return {
-      original: firstLinks.filter(({ link }) => link),
+      original: firstLinks.filter(function ({ link }) {
+        return link;
+      }),
       result: secondResults
         .flat()
-        .filter(({ link }) => link)
-        .map(({ link, quality }) => ({
-          link: link.startsWith("http") ? link : this.baseUrl + link,
-          quality: quality,
-        })),
+        .filter(function ({ link }) {
+          return link;
+        })
+        .map(
+          function ({ link, quality }) {
+            return {
+              link: link.startsWith("http") ? link : this.baseUrl + link,
+              quality: quality,
+            };
+          }.bind(this)
+        ),
     };
   }
 }

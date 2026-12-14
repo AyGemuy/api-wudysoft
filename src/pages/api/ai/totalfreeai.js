@@ -1,5 +1,5 @@
 import axios from "axios";
-import { Blob, FormData } from "@/utils/form";
+import { Blob, FormData } from "@/utils/helper/formdata";
 import crypto from "crypto";
 import * as cheerio from "cheerio";
 import { wrapper } from "axios-cookiejar-support";
@@ -68,7 +68,7 @@ class TotalFreeAIApi {
       return null;
     }
   }
-  async submitCookieConsent() {
+  async submitCkConsent() {
     try {
       console.log("[CONSENT] Submitting cookie consent... ");
       const csrfToken = await this.fetchCsrf("/");
@@ -116,7 +116,7 @@ class TotalFreeAIApi {
   }) {
     try {
       console.log("[GEN] Starting image generation...");
-      await this.submitCookieConsent();
+      await this.submitCkConsent();
       const csrfToken = await this.fetchCsrf("/image-generator/");
       if (!csrfToken) throw new Error("Failed to obtain CSRF token for image generation.");
       const formData = new FormData();
@@ -141,7 +141,7 @@ class TotalFreeAIApi {
   async chat({ prompt: message, session_id = "", ...rest }) {
     try {
       console.log("[CHAT] Starting chat request...");
-      await this.submitCookieConsent();
+      await this.submitCkConsent();
       const csrfToken = await this.fetchCsrf("/chat/");
       if (!csrfToken) throw new Error("Failed to obtain CSRF token for chat.");
       const payload = {
@@ -169,7 +169,7 @@ class TotalFreeAIApi {
     try {
       console.log("[FACESWAP] Starting face swap request...");
       if (!faceUrl || !targetUrl) throw new Error("Both faceUrl and targetUrl are required.");
-      await this.submitCookieConsent();
+      await this.submitCkConsent();
       const csrfToken = await this.fetchCsrf("/face-swap/");
       if (!csrfToken) throw new Error("Failed to obtain CSRF token for face swap.");
       const faceImage = await this.getData(faceUrl);
@@ -211,7 +211,7 @@ class TotalFreeAIApi {
     try {
       console.log("[STICKER] Starting image to sticker request...");
       if (!imageUrl) throw new Error("imageUrl is required.");
-      await this.submitCookieConsent();
+      await this.submitCkConsent();
       const csrfToken = await this.fetchCsrf("/image-to-sticker/");
       if (!csrfToken) throw new Error("Failed to obtain CSRF token for image to sticker.");
       const imageFile = await this.getData(imageUrl);

@@ -32,7 +32,7 @@ class SuperAI {
     }
     return currentText + additions;
   }
-  parseStreamData(rawData) {
+  prsStrmData(rawData) {
     const lines = rawData.trim().split("\n");
     let result = "",
       id = null,
@@ -43,11 +43,15 @@ class SuperAI {
       try {
         const data = JSON.parse(line);
         if (data.artifacts) {
-          const key = Object.keys(data.artifacts).find((k) => k !== "_t");
+          const key = Object.keys(data.artifacts).find(function (k) {
+            return k !== "_t";
+          });
           if (!key) continue;
           const artifact = data.artifacts[key];
           if (Array.isArray(artifact)) {
-            const itemWithId = artifact.find((item) => item && item.id);
+            const itemWithId = artifact.find(function (item) {
+              return item && item.id;
+            });
             if (itemWithId) id = itemWithId.id;
             if (itemWithId?.content && !chunk.length) {
               result = itemWithId.content;
@@ -62,7 +66,12 @@ class SuperAI {
             }
             chunk.push(result);
           }
-        } else if (data.status && ["created", "finished"].every((s) => data.status.includes(s))) {
+        } else if (
+          data.status &&
+          ["created", "finished"].every(function (s) {
+            return data.status.includes(s);
+          })
+        ) {
           status = "finished";
         }
       } catch (e) {}
@@ -186,26 +195,31 @@ class SuperAI {
         },
         responseType: "stream",
       });
-      return new Promise((resolve) => {
-        let rawData = "";
-        chatResponse.data.on("data", (chunk) => {
-          rawData += chunk.toString("utf-8");
-        });
-        chatResponse.data.on("end", () => {
-          console.log("\nProses: Stream selesai. Mem-parsing data...");
-          const parsedResult = this.parseStreamData(rawData);
-          resolve(parsedResult);
-        });
-        chatResponse.data.on("error", (err) => {
-          console.error("\nError pada stream:", err);
-          resolve({
-            status: "error",
-            result: err.message,
-            id: null,
-            chunk: [],
+      return new Promise(
+        function (resolve) {
+          let rawData = "";
+          chatResponse.data.on("data", function (chunk) {
+            rawData += chunk.toString("utf-8");
           });
-        });
-      });
+          chatResponse.data.on(
+            "end",
+            function () {
+              console.log("\nProses: Stream selesai. Mem-parsing data...");
+              const parsedResult = this.prsStrmData(rawData);
+              resolve(parsedResult);
+            }.bind(this)
+          );
+          chatResponse.data.on("error", function (err) {
+            console.error("\nError pada stream:", err);
+            resolve({
+              status: "error",
+              result: err.message,
+              id: null,
+              chunk: [],
+            });
+          });
+        }.bind(this)
+      );
     } catch (error) {
       console.error("Error dalam proses chat:", error.message);
       return null;

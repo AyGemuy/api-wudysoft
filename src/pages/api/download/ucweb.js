@@ -1,5 +1,5 @@
 import axios from "axios";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 class UCWeb {
   constructor() {
@@ -214,17 +214,32 @@ class UCWeb {
         console.log(`[Scan] Hanya folder utama (non-rekursif)`);
         const res = await this.list(pwdId, stoken);
         if (!res.ok) throw new Error(res.err);
-        files = (res.data.list || []).filter((i) => !this.isDir(i));
+        files = (res.data.list || []).filter(
+          function (i) {
+            return !this.isDir(i);
+          }.bind(this)
+        );
       }
       if (!files.length) throw new Error("Tidak ada file ditemukan");
-      let videos = files.filter((f) => this.isVid(f));
+      let videos = files.filter(
+        function (f) {
+          return this.isVid(f);
+        }.bind(this)
+      );
       if (!videos.length) videos = [...files];
-      videos = videos.map((v, idx) => ({
-        ...v,
-        idx: idx,
-      }));
+      videos = videos.map(function (v, idx) {
+        return {
+          ...v,
+          idx: idx,
+        };
+      });
       console.log(`[OK] Ditemukan ${files.length} file total, ${videos.length} video`);
-      const totalSizeMB = files.reduce((s, f) => s + (f.size || 0), 0) / 1024 / 1024;
+      const totalSizeMB =
+        files.reduce(function (s, f) {
+          return s + (f.size || 0);
+        }, 0) /
+        1024 /
+        1024;
       const isSingle = opt.single || opt.fileIndex !== undefined;
       if (isSingle) {
         let idx = opt.fileIndex ?? 0;
@@ -265,11 +280,13 @@ class UCWeb {
             url: rawUrl,
             direct: directUrl,
           },
-          available: videos.map((v) => ({
-            ...v,
-            index: v.idx,
-            sizeMB: ((v.size || 0) / 1024 / 1024).toFixed(2),
-          })),
+          available: videos.map(function (v) {
+            return {
+              ...v,
+              index: v.idx,
+              sizeMB: ((v.size || 0) / 1024 / 1024).toFixed(2),
+            };
+          }),
         };
       } else {
         console.log(`[All] Mengambil semua ${videos.length} video...`);

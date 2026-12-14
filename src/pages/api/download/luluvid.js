@@ -33,7 +33,9 @@ class Luluvdo {
       withCredentials: true,
       timeout: 15e3,
     });
-    const availableProxies = [...this.proxies].sort(() => 0.5 - Math.random());
+    const availableProxies = [...this.proxies].sort(function () {
+      return 0.5 - Math.random();
+    });
     this.log("INFO", `Memulai percobaan dengan ${availableProxies.length} proxy yang tersedia.`);
     for (const proxyUrl of availableProxies) {
       this.log("INFO", `Mencoba dengan proxy: ${proxyUrl}`);
@@ -45,7 +47,7 @@ class Luluvdo {
         const $ = cheerio.load(getResponse.data);
         const formResult = new FormData();
         const formFields = {};
-        $("form#F1 input, Form#F1 input").each((_, el) => {
+        $("form#F1 input, Form#F1 input").each(function (_, el) {
           const name = $(el).attr("name");
           const value = $(el).attr("value") || $(el).val();
           if (name && value) {

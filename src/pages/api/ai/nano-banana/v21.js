@@ -4,7 +4,7 @@ import { wrapper } from "axios-cookiejar-support";
 import { randomBytes, createHash } from "crypto";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 function sha256(buffer) {
   return createHash("sha256").update(buffer).digest();
@@ -153,26 +153,30 @@ class NanoBananaAPI {
         },
       })
     );
-    this.api.interceptors.request.use(async (config) => {
-      await sleep(800 + Math.random() * 700);
-      if (config.url.includes("/auth/")) {
-        config.headers.referer = "https://nanobanana.ai/auth/signin";
-        config.headers.origin = "https://nanobanana.ai";
-      } else {
-        config.headers.referer = "https://nanobanana.ai/generator";
-        config.headers.origin = "https://nanobanana.ai";
-      }
-      if (config.method === "post" && !config.url.includes("/callback/email-code")) {
-        config.data = {
-          ...config.data,
-          csrfToken: await this.getCsrfToken(),
-        };
-      }
-      return config;
-    });
+    this.api.interceptors.request.use(
+      async function (config) {
+        await sleep(800 + Math.random() * 700);
+        if (config.url.includes("/auth/")) {
+          config.headers.referer = "https://nanobanana.ai/auth/signin";
+          config.headers.origin = "https://nanobanana.ai";
+        } else {
+          config.headers.referer = "https://nanobanana.ai/generator";
+          config.headers.origin = "https://nanobanana.ai";
+        }
+        if (config.method === "post" && !config.url.includes("/callback/email-code")) {
+          config.data = {
+            ...config.data,
+            csrfToken: await this.getCsrfToken(),
+          };
+        }
+        return config;
+      }.bind(this)
+    );
     this.api.interceptors.response.use(
-      (res) => res,
-      async (error) => {
+      function (res) {
+        return res;
+      },
+      async function (error) {
         const status = error.response?.status;
         const retryCount = error.config?.retryCount || 0;
         if ((status === 429 || status >= 500) && retryCount < 3) {
@@ -183,7 +187,7 @@ class NanoBananaAPI {
           return this.api(error.config);
         }
         return Promise.reject(error);
-      }
+      }.bind(this)
     );
     this.wudysoft = new WudysoftAPI();
   }
@@ -207,9 +211,13 @@ class NanoBananaAPI {
       throw error;
     }
   }
-  async getSessionToken() {
+  async getSessToken() {
     const cookies = await this.cookieJar.getCookies("https://nanobanana.ai");
-    return cookies.find((c) => c.key === "__Secure-next-auth.session-token")?.value || null;
+    return (
+      cookies.find(function (c) {
+        return c.key === "__Secure-next-auth.session-token";
+      })?.value || null
+    );
   }
   async _uploadImage(buffer, fileName = null) {
     fileName = fileName || `img-${Date.now()}-${this._random()}.jpg`;
@@ -235,7 +243,7 @@ class NanoBananaAPI {
       throw error;
     }
   }
-  async _performRegistration() {
+  async _performReg() {
     console.log("\n====== REGISTRASI NANOBANANA ======");
     const email = await this.wudysoft.createEmail();
     await this.api.post("/auth/send-code", {
@@ -267,7 +275,7 @@ class NanoBananaAPI {
     });
     if (!verifyRes.data?.url) throw new Error("Verifikasi gagal: url tidak ada");
     await this.api.get("/auth/session");
-    const sessionToken = await this.getSessionToken();
+    const sessionToken = await this.getSessToken();
     if (!sessionToken) throw new Error("Session token hilang setelah login");
     console.log("[SUCCESS] Registrasi & login sukses!");
     return {
@@ -275,7 +283,7 @@ class NanoBananaAPI {
       sessionToken: sessionToken,
     };
   }
-  async _ensureValidSession({ key } = {}) {
+  async _ensureValidSess({ key } = {}) {
     let sessionData = null;
     let currentKey = key;
     if (key) {
@@ -294,9 +302,9 @@ class NanoBananaAPI {
         console.warn(`[WARN] Gagal load sesi: ${e.message}`);
       }
     }
-    if (!sessionData || !(await this.getSessionToken())) {
+    if (!sessionData || !(await this.getSessToken())) {
       console.log("Proses: Buat sesi baru...");
-      const newSession = await this._performRegistration();
+      const newSession = await this._performReg();
       const toSave = JSON.stringify({
         sessionToken: newSession.sessionToken,
         email: newSession.email,
@@ -314,7 +322,7 @@ class NanoBananaAPI {
   async register() {
     try {
       console.log("Proses: Mendaftarkan sesi baru...");
-      const { key, sessionData } = await this._ensureValidSession({});
+      const { key, sessionData } = await this._ensureValidSess({});
       console.log(`-> Sesi berhasil. Key: ${key}`);
       return {
         key: key,
@@ -327,7 +335,7 @@ class NanoBananaAPI {
   }
   async credits({ key } = {}) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log("Proses: Mengecek kredit...");
@@ -345,7 +353,7 @@ class NanoBananaAPI {
   async txt2img({ key, prompt, ...rest }) {
     if (!prompt) throw new Error("prompt wajib");
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: txt2img → "${prompt.substring(0, 50)}..."`);
@@ -377,7 +385,7 @@ class NanoBananaAPI {
   async img2img({ key, prompt = "", imageUrl, ...rest }) {
     if (!imageUrl) throw new Error("imageUrl wajib");
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       const urls = Array.isArray(imageUrl) ? imageUrl : [imageUrl];
@@ -431,7 +439,7 @@ class NanoBananaAPI {
   async status({ key, taskId }) {
     if (!taskId) throw new Error("taskId wajib");
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Cek status task ${taskId}...`);
@@ -454,7 +462,13 @@ class NanoBananaAPI {
     try {
       console.log("Proses: Mengambil daftar kunci...");
       const pastes = await this.wudysoft.listPastes();
-      return pastes.filter((p) => p.title?.startsWith("nanobanana-session-")).map((p) => p.key);
+      return pastes
+        .filter(function (p) {
+          return p.title?.startsWith("nanobanana-session-");
+        })
+        .map(function (p) {
+          return p.key;
+        });
     } catch (error) {
       console.error(`[ERROR] Gagal list key: ${error.message}`);
       throw error;

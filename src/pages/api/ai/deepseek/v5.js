@@ -4,7 +4,7 @@ class DeepSeekAssistant {
     this.baseUrl = baseUrl;
     this.defaultModel = defaultModel;
   }
-  parseChatResponse(input) {
+  prsChatResp(input) {
     const lines = input.trim().split("\n");
     let result = "";
     for (const line of lines) {
@@ -65,7 +65,7 @@ class DeepSeekAssistant {
           },
         }
       );
-      return this.parseChatResponse(response.data);
+      return this.prsChatResp(response.data);
     } catch (error) {
       console.error("Terjadi kesalahan saat mengirim pesan:", error);
       throw error;

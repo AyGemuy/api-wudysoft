@@ -37,14 +37,14 @@ class AiGirl {
       const $ = cheerio.load(data);
       const assistants = $("section.row a.assistant-holder").slice(0, finalLimit).get();
       const results = await Promise.all(
-        assistants.map(async (el) => {
+        assistants.map(async function (el) {
           const $el = $(el);
           const href = $el.attr("href");
           const title = $el.find("h3").text().trim() || "No Title";
           const description = $el.find(".assistant-place-btn > div").eq(1).text().trim() || "No Description";
           const image = $el.find("img").attr("src") || "";
           const tags = [];
-          $el.find(".badge").each((_, tag) => {
+          $el.find(".badge").each(function (_, tag) {
             tags.push($(tag).text().trim());
           });
           let assistantId = null;
@@ -57,7 +57,7 @@ class AiGirl {
                 .attr("data-assistant")
                 ?.trim();
               const importantMetaKeys = ["description", "og:title", "og:description", "og:image", "og:url", "og:type"];
-              $profile("meta").each((_, metaEl) => {
+              $profile("meta").each(function (_, metaEl) {
                 const $meta = $(metaEl);
                 const name = $meta.attr("name");
                 const property = $meta.attr("property");

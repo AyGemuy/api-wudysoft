@@ -257,7 +257,11 @@ class Stepfun {
           },
         }
       );
-      return res?.data?.suggestions?.map((s) => s?.prompt || s) || [];
+      return (
+        res?.data?.suggestions?.map(function (s) {
+          return s?.prompt || s;
+        }) || []
+      );
     } catch (err) {
       this.log(`Gagal mendapatkan suggestion: ${err?.message || err}`);
       return [];
@@ -391,7 +395,11 @@ class Stepfun {
           "content-type": "application/connect+json",
         },
         responseType: "text",
-        transformResponse: [(data) => data],
+        transformResponse: [
+          function (data) {
+            return data;
+          },
+        ],
       });
       this.log("Memproses respon streaming...");
       const { textResult, chunks, lastMsgId } = this.parse(res?.data || "");

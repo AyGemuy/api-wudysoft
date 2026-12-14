@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import * as cheerio from "cheerio";
 class ImageToTextOCR {
   constructor() {
@@ -30,10 +30,15 @@ class ImageToTextOCR {
       const { data, headers } = await axios.get(this.baseURL, {
         headers: this.headers,
       });
-      this.cookies = headers["set-cookie"]?.map((cookie) => cookie.split(";")[0]).join("; ") || "";
+      this.cookies =
+        headers["set-cookie"]
+          ?.map(function (cookie) {
+            return cookie.split(";")[0];
+          })
+          .join("; ") || "";
       this.csrfToken = cheerio.load(data)('meta[name="csrf-token"]').attr("content") || "";
       !this.csrfToken &&
-        (() => {
+        (function () {
           throw new Error("CSRF Token tidak ditemukan!");
         })();
     } catch (error) {
@@ -52,7 +57,7 @@ class ImageToTextOCR {
           ? await this.processBase64(input)
           : isUrl
             ? await this.processUrl(input)
-            : (() => {
+            : (function () {
                 throw new Error("Unsupported input type");
               })();
       const form = new FormData();

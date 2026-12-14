@@ -22,7 +22,7 @@ class AIPageGenerator {
       },
     });
   }
-  _parseHtmlResponse(rawResponse) {
+  _prsHtmlResp(rawResponse) {
     if (typeof rawResponse !== "string" || !rawResponse.trim()) {
       console.warn("[AI Response] Respons mentah kosong atau bukan string.");
       return null;
@@ -47,7 +47,7 @@ class AIPageGenerator {
       });
       const rawResponse = response.data;
       console.log("Log: Menerima respons dari AI.");
-      const parsedHtml = this._parseHtmlResponse(rawResponse);
+      const parsedHtml = this._prsHtmlResp(rawResponse);
       return {
         success: true,
         result: parsedHtml,

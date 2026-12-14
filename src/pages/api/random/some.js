@@ -57,7 +57,7 @@ class SomeRandomApi {
       pokemon: ["abilities", "items", "moves", "pokedex"],
     };
   }
-  validateEndpoint(type, query) {
+  chkEndpoint(type, query) {
     if (type === "welcome") return "welcome";
     const options = this.validOptions;
     if (!options[type]) {
@@ -77,7 +77,7 @@ class SomeRandomApi {
     }
     return `${type}/${query}`;
   }
-  validateRequiredParams(type, query, params) {
+  chkRequiredParams(type, query, params) {
     const missing = [];
     if (type === "canvas") {
       if (!params.avatar) missing.push("avatar (URL Image)");
@@ -103,8 +103,8 @@ class SomeRandomApi {
     if (!type || !query) {
       throw new Error("❌ Parameter 'type' dan 'query' wajib diisi.");
     }
-    const endpoint = this.validateEndpoint(type, query);
-    this.validateRequiredParams(type, query, params);
+    const endpoint = this.chkEndpoint(type, query);
+    this.chkRequiredParams(type, query, params);
     try {
       const response = await axios({
         method: "get",

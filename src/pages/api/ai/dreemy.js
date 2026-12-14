@@ -44,7 +44,9 @@ class DreemyAI {
   }
   gen_finger() {
     try {
-      const rand = () => Math.random().toString(16).slice(2);
+      function rand() {
+        return Math.random().toString(16).slice(2);
+      }
       const components = {
         userAgent: this.headers["user-agent"],
         language: "id-ID",
@@ -60,7 +62,9 @@ class DreemyAI {
       };
       const str = Object.keys(components)
         .sort()
-        .map((k) => `${k}:${JSON.stringify(components[k])}`)
+        .map(function (k) {
+          return `${k}:${JSON.stringify(components[k])}`;
+        })
         .join("|");
       return this.murmur(str);
     } catch (e) {
@@ -69,7 +73,9 @@ class DreemyAI {
     }
   }
   gen_random() {
-    const hex = () => Math.floor(Math.random() * 16).toString(16);
+    function hex() {
+      return Math.floor(Math.random() * 16).toString(16);
+    }
     return Array(32).fill(0).map(hex).join("");
   }
   murmur(str, seed = 0) {

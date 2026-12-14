@@ -27,7 +27,9 @@ class ScribdDownloader {
             "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
         },
         timeout: 3e4,
-        validateStatus: (status) => status < 500,
+        validateStatus(status) {
+          return status < 500;
+        },
       })
     );
   }
@@ -47,7 +49,9 @@ class ScribdDownloader {
       const p3 = (d * 666).toString(16);
       const p4 = b64
         .split("")
-        .sort(() => 0.5 - Math.random())
+        .sort(function () {
+          return 0.5 - Math.random();
+        })
         .join("");
       return `${p1}_${p2}_${p3}_${p4}`;
     } catch (e) {

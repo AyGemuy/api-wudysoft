@@ -1,6 +1,6 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 class ImageUploader {
   constructor() {
     this.cookie = "";
@@ -18,25 +18,29 @@ class ImageUploader {
       const { data } = await axios.get(`${this.baseUrl}/en/${type}`);
       const $ = cheerio.load(data);
       return $(".photoPattern-pattern")
-        .map((_, el) => {
-          const em = $(el);
-          const link = em.find("a").attr("href") || "";
-          const stars = em
-            .find('img[src*="star"]')
-            .get()
-            .map((s) => {
-              const src = $(s).attr("src");
-              return src.includes("star.gif") ? 1 : src.includes("half") ? 0.5 : 0;
-            })
-            .reduce((a, b) => a + b, 0);
-          return {
-            id: link.split("/").pop(),
-            title: em.attr("title") || "",
-            link: link,
-            icon: new URL(em.find("img.icon").attr("src") || "", this.url).href,
-            stars: stars,
-          };
-        })
+        .map(
+          function (_, el) {
+            const em = $(el);
+            const link = em.find("a").attr("href") || "";
+            const stars = em
+              .find('img[src*="star"]')
+              .get()
+              .map(function (s) {
+                const src = $(s).attr("src");
+                return src.includes("star.gif") ? 1 : src.includes("half") ? 0.5 : 0;
+              })
+              .reduce(function (a, b) {
+                return a + b;
+              }, 0);
+            return {
+              id: link.split("/").pop(),
+              title: em.attr("title") || "",
+              link: link,
+              icon: new URL(em.find("img.icon").attr("src") || "", this.url).href,
+              stars: stars,
+            };
+          }.bind(this)
+        )
         .get();
     } catch (err) {
       console.error("Error fetching patterns:", err.message);
@@ -69,7 +73,9 @@ class ImageUploader {
           "sec-ch-ua-platform": '"Android"',
         },
         maxRedirects: 0,
-        validateStatus: (status) => (status >= 200 && status < 400) || status === 302 || status === 301,
+        validateStatus(status) {
+          return (status >= 200 && status < 400) || status === 302 || status === 301;
+        },
       });
       this.updateCookie(responseGet);
       while (responseGet.headers.location) {
@@ -81,7 +87,9 @@ class ImageUploader {
             cookie: this.cookie,
           },
           maxRedirects: 0,
-          validateStatus: (status) => (status >= 200 && status < 400) || status === 302 || status === 301,
+          validateStatus(status) {
+            return (status >= 200 && status < 400) || status === 302 || status === 301;
+          },
         });
         this.updateCookie(responseGet);
       }
@@ -149,7 +157,9 @@ class ImageUploader {
         responsePost = await axios.post(currentPostUrl, formData, {
           headers: headersPost,
           maxRedirects: 0,
-          validateStatus: (status) => (status >= 200 && status < 400) || status === 302 || status === 301,
+          validateStatus(status) {
+            return (status >= 200 && status < 400) || status === 302 || status === 301;
+          },
         });
         this.updateCookie(responsePost);
         if (responsePost.headers.location) {

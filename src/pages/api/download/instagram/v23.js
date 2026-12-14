@@ -60,57 +60,63 @@ class AnonSaver {
     return `https://cdn.anonsaver.com/img.php?url=${encodeURIComponent(raw)}&filename=${filename}`;
   }
   _ws(sid, token, targetUrl) {
-    return new Promise((resolve, reject) => {
-      try {
-        const cookie = this.jar.getCookieStringSync("https://anonsaver.com");
-        const url = `wss://anonsaver.com/socket.io/?EIO=4&transport=websocket&sid=${sid}`;
-        console.log(`[log] WS Start: ${sid}`);
-        const ws = new WebSocket(url, {
-          headers: {
-            ...this.headers,
-            Cookie: cookie,
-            Pragma: "no-cache",
-            "Cache-Control": "no-cache",
-            "Sec-WebSocket-Extensions": "permessage-deflate; client_max_window_bits",
-          },
-        });
-        let done = false;
-        ws.on("open", () => ws.send("2probe"));
-        ws.on("message", (msg) => {
-          const str = msg.toString();
-          if (str === "2") {
-            ws.send("3");
-            return;
-          }
-          if (str === "3probe") {
-            console.log("[log] WS Probe OK. Upgrading...");
-            ws.send("5");
-            setTimeout(() => {
-              ws.send(
-                `42["search",{"date":${Date.now()},"token":"${token}","requestType":"2","linkValue":"${targetUrl}"}]`
-              );
-            }, 500);
-          }
-          if (str.startsWith('42["searchResult"')) {
-            console.log("[log] Result Received");
-            done = true;
-            try {
-              const rawJson = JSON.parse(str.substring(2));
-              const coreData = rawJson?.[1]?.data?.data || {};
-              ws.close();
-              resolve(coreData);
-            } catch (err) {
-              ws.close();
-              reject(err);
+    return new Promise(
+      function (resolve, reject) {
+        try {
+          const cookie = this.jar.getCookieStringSync("https://anonsaver.com");
+          const url = `wss://anonsaver.com/socket.io/?EIO=4&transport=websocket&sid=${sid}`;
+          console.log(`[log] WS Start: ${sid}`);
+          const ws = new WebSocket(url, {
+            headers: {
+              ...this.headers,
+              Cookie: cookie,
+              Pragma: "no-cache",
+              "Cache-Control": "no-cache",
+              "Sec-WebSocket-Extensions": "permessage-deflate; client_max_window_bits",
+            },
+          });
+          let done = false;
+          ws.on("open", function () {
+            return ws.send("2probe");
+          });
+          ws.on("message", function (msg) {
+            const str = msg.toString();
+            if (str === "2") {
+              ws.send("3");
+              return;
             }
-          }
-        });
-        ws.on("error", reject);
-        ws.on("close", (c) => !done && reject(new Error(`WS Closed: ${c}`)));
-      } catch (e) {
-        reject(e);
-      }
-    });
+            if (str === "3probe") {
+              console.log("[log] WS Probe OK. Upgrading...");
+              ws.send("5");
+              setTimeout(function () {
+                ws.send(
+                  `42["search",{"date":${Date.now()},"token":"${token}","requestType":"2","linkValue":"${targetUrl}"}]`
+                );
+              }, 500);
+            }
+            if (str.startsWith('42["searchResult"')) {
+              console.log("[log] Result Received");
+              done = true;
+              try {
+                const rawJson = JSON.parse(str.substring(2));
+                const coreData = rawJson?.[1]?.data?.data || {};
+                ws.close();
+                resolve(coreData);
+              } catch (err) {
+                ws.close();
+                reject(err);
+              }
+            }
+          });
+          ws.on("error", reject);
+          ws.on("close", function (c) {
+            return !done && reject(new Error(`WS Closed: ${c}`));
+          });
+        } catch (e) {
+          reject(e);
+        }
+      }.bind(this)
+    );
   }
   async download({ url, ...rest }) {
     const start = Date.now();

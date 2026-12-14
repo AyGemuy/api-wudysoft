@@ -6,7 +6,7 @@
 function lazy(load) {
   let mod;
   let done = false;
-  return () => {
+  return function () {
     if (!done) {
       const m = load();
       mod = m && m.__esModule && "default" in m ? m.default : m;

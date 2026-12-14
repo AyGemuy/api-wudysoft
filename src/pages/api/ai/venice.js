@@ -1,6 +1,6 @@
 import * as cfg from "@/config/api";
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import SpoofHead from "@/lib/spoof-head";
 class VeniceAI {
   constructor() {
@@ -30,34 +30,40 @@ class VeniceAI {
     this.setupInterceptors();
   }
   setupInterceptors() {
-    this.client.interceptors.request.use((config) => {
-      config.headers["x-venice-timestamp"] = new Date().toISOString();
-      if (this.version) {
-        config.headers["x-venice-version"] = this.version;
-      }
-      config.headers["x-venice-middleface-version"] = this.middlefaceVersion;
-      config.headers["x-venice-request-timestamp-ms"] = new Date().getTime();
-      if (Object.keys(this.cookies).length > 0) {
-        const cookieString = Object.entries(this.cookies)
-          .map(([key, value]) => `${key}=${value}`)
-          .join("; ");
-        config.headers["Cookie"] = cookieString;
-      }
-      return config;
-    });
+    this.client.interceptors.request.use(
+      function (config) {
+        config.headers["x-venice-timestamp"] = new Date().toISOString();
+        if (this.version) {
+          config.headers["x-venice-version"] = this.version;
+        }
+        config.headers["x-venice-middleface-version"] = this.middlefaceVersion;
+        config.headers["x-venice-request-timestamp-ms"] = new Date().getTime();
+        if (Object.keys(this.cookies).length > 0) {
+          const cookieString = Object.entries(this.cookies)
+            .map(function ([key, value]) {
+              return `${key}=${value}`;
+            })
+            .join("; ");
+          config.headers["Cookie"] = cookieString;
+        }
+        return config;
+      }.bind(this)
+    );
     this.client.interceptors.response.use(
-      (response) => {
+      function (response) {
         const setCookie = response.headers["set-cookie"];
         if (setCookie) {
-          setCookie.forEach((cookie) => {
-            const [cookieStr] = cookie.split(";");
-            const [key, value] = cookieStr.split("=");
-            this.cookies[key] = value;
-          });
+          setCookie.forEach(
+            function (cookie) {
+              const [cookieStr] = cookie.split(";");
+              const [key, value] = cookieStr.split("=");
+              this.cookies[key] = value;
+            }.bind(this)
+          );
         }
         return response;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         return Promise.reject(error);
       }
     );
@@ -160,7 +166,7 @@ class VeniceAI {
         modelId: "mistral-31-24b",
         prompt: promptArray,
         reasoning: true,
-        requestId: this.generateRequestId(),
+        requestId: this.genRqstId(),
         systemPrompt: "",
         temperature: 0.7,
         topP: 0.9,
@@ -173,7 +179,9 @@ class VeniceAI {
           "content-type": "application/json",
         },
       });
-      const lines = response.data.split("\n").filter((line) => line.trim());
+      const lines = response.data.split("\n").filter(function (line) {
+        return line.trim();
+      });
       const result = {
         result: "",
         kind: [],
@@ -207,12 +215,12 @@ class VeniceAI {
         imageToImageStrength: 33,
         loraStrength: 75,
         matureFilter: true,
-        messageId: this.generateMessageId(),
+        messageId: this.genMsgId(),
         modelId: "hidream",
         negativePrompt: "",
         parentMessageId: null,
         prompt: prompt,
-        requestId: this.generateRequestId(),
+        requestId: this.genRqstId(),
         seed: Math.floor(Math.random() * 1e8),
         steps: 20,
         stylePreset: "Cinematic",
@@ -250,7 +258,9 @@ class VeniceAI {
           "content-type": "application/json",
         },
       });
-      const lines = response.data.split("\n").filter((line) => line.trim());
+      const lines = response.data.split("\n").filter(function (line) {
+        return line.trim();
+      });
       const result = {
         result: "",
         text: [],
@@ -275,10 +285,10 @@ class VeniceAI {
       throw new Error(`Prompt enhance failed: ${error.message}`);
     }
   }
-  generateRequestId() {
+  genRqstId() {
     return Math.random().toString(36).substring(2, 10).toUpperCase();
   }
-  generateMessageId() {
+  genMsgId() {
     return Math.random().toString(36).substring(2, 10);
   }
 }

@@ -15,7 +15,9 @@ class ClothOff {
         {
           length: 4,
         },
-        () => crypto.randomBytes(2).toString("hex")
+        function () {
+          return crypto.randomBytes(2).toString("hex");
+        }
       ).join(":");
       const randomIp = `2404:c0:4230::${suffix}`;
       this.cookies = `NEXT_LOCALE=en; anonymous_id=${anonId}; NEXT_THEME=dark; rulesAccepted=1; app=1`;
@@ -283,7 +285,9 @@ class ClothOff {
         } catch (pollErr) {
           console.log(`[Warning] Kesalahan polling pada percobaan ke-${i}: ${pollErr.message}`);
         }
-        await new Promise((resolve) => setTimeout(resolve, delay));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, delay);
+        });
       }
       if (!finalUrl) {
         throw new Error("Proses generasi terhenti karena batas waktu polling habis.");

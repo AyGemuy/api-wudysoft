@@ -64,13 +64,13 @@ class NetDl {
         };
       }
       console.log(`[PROSES] guidId Didapatkan: ${guidId}. Memvalidasi ketersediaan kualitas...`);
-      const matchedFormat = quality_list.find((item) => {
+      const matchedFormat = quality_list.find(function (item) {
         const itemQuality = item?.quality || "";
         return itemQuality.toLowerCase().includes(targetQuality.toLowerCase());
       });
       if (!matchedFormat) {
         console.error(`[ERROR] Kualitas "${targetQuality}" tidak valid atau tidak tersedia.`);
-        const available_quality = quality_list.map((item) => {
+        const available_quality = quality_list.map(function (item) {
           const rawQuality = item?.quality || "";
           return rawQuality.toLowerCase().replace(/\s+/g, "_");
         });

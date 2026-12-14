@@ -4,7 +4,7 @@ import { CookieJar } from "tough-cookie";
 import FormData from "form-data";
 import SpoofHead from "@/lib/spoof-head";
 import * as cfg from "@/config/api";
-import { delay } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 const TEMP_MAIL_API = `https://${cfg.DOMAIN_URL}/api/mails/v22`;
 const BASE_URL = "https://nanobanana.org";
 
@@ -40,7 +40,9 @@ class NanoBanana {
     if (cookies.length === 0) {
       console.log("Tidak ada cookie yang tersimpan.");
     } else {
-      cookies.forEach((cookie) => console.log(cookie.toString()));
+      cookies.forEach(function (cookie) {
+        return console.log(cookie.toString());
+      });
     }
     console.log(`-------------------------------------------`);
   }
@@ -75,7 +77,7 @@ class NanoBanana {
           break;
         }
         process.stdout.write(`...`);
-        await delay(3e3);
+        await sleep(3e3);
       }
       if (!otp) throw new Error("Gagal mendapatkan OTP.");
       const params = new URLSearchParams({
@@ -94,7 +96,7 @@ class NanoBanana {
       console.log("✅ Verifikasi OTP berhasil.");
       await this._logCookies("Setelah Verifikasi OTP");
       await this._checkSession();
-      await this._triggerCreditAllocation();
+      await this._triggerCreditAlloc();
       await this._waitForCredits();
       await this._userInfo();
       this.isInitialized = true;
@@ -111,7 +113,7 @@ class NanoBanana {
     if (!res.data?.user) throw new Error("Sesi tidak aktif.");
     console.log("✅ Sesi aktif.");
   }
-  async _triggerCreditAllocation() {
+  async _triggerCreditAlloc() {
     console.log("⏳ Mengunjungi halaman utama untuk alokasi kredit...");
     await this.client.get(BASE_URL, {
       headers: {
@@ -139,7 +141,7 @@ class NanoBanana {
         return;
       }
       process.stdout.write(`...`);
-      await delay(3e3);
+      await sleep(3e3);
     }
     throw new Error(
       "Gagal mendapatkan kredit setelah waktu yang lama. Akun baru mungkin tidak lagi mendapatkan kredit gratis."
@@ -188,7 +190,7 @@ class NanoBanana {
       console.log(`✅ Generate ke-${index + 1} selesai!`);
       if (index < num_images - 1) {
         console.log("⏳ Menunggu 2 detik sebelum request berikutnya...");
-        await delay(2e3);
+        await sleep(2e3);
       }
     }
     console.log(`\n🎉 SEMUA ${num_images} GAMBAR BERHASIL DIGENERATE!`);
@@ -240,7 +242,7 @@ class NanoBanana {
         throw new Error(`Proses task gagal: ${res.data.error || "Alasan tidak diketahui"}`);
       }
       process.stdout.write(`...`);
-      await delay(3e3);
+      await sleep(3e3);
     }
     throw new Error("Gagal mendapatkan hasil gambar setelah waktu yang lama.");
   }

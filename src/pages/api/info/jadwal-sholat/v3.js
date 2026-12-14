@@ -38,14 +38,14 @@ class IslamicFinder {
     );
   }
   utils = {
-    toSnakeCase: (str) => {
+    toSnakeCase(str) {
       if (!str) return "";
       return str
         .toLowerCase()
         .replace(/[-\s]+/g, "_")
         .replace(/[^a-z0-9_]/g, "");
     },
-    similarity: (str1, str2) => {
+    similarity: function (str1, str2) {
       if (!str1 || !str2) return 0;
       str1 = this.utils.toSnakeCase(str1);
       str2 = this.utils.toSnakeCase(str2);
@@ -54,7 +54,9 @@ class IslamicFinder {
       const len2 = str2.length;
       const matrix = Array(len2 + 1)
         .fill()
-        .map(() => Array(len1 + 1).fill(0));
+        .map(function () {
+          return Array(len1 + 1).fill(0);
+        });
       for (let i = 0; i <= len1; i++) matrix[0][i] = i;
       for (let j = 0; j <= len2; j++) matrix[j][0] = j;
       for (let j = 1; j <= len2; j++) {
@@ -66,17 +68,17 @@ class IslamicFinder {
       const distance = matrix[len2][len1];
       const maxLen = Math.max(len1, len2);
       return 1 - distance / maxLen;
-    },
-    tz: (offset) => {
+    }.bind(this),
+    tz(offset) {
       const absOffset = Math.abs(offset);
       const hours = Math.floor(absOffset / 60);
       const mins = absOffset % 60;
       const sign = offset > 0 ? "-" : "+";
       return `${sign}${hours.toString().padStart(2, "0")}:${mins.toString().padStart(2, "0")}`;
     },
-    key: (name) => {
+    key: function (name) {
       return PRAYER_NAME_MAP[name?.toLowerCase()] || this.utils.toSnakeCase(name);
-    },
+    }.bind(this),
   };
   async searchCity({ city, ...rest }) {
     const normalizedCity = this.utils.toSnakeCase(city);
@@ -100,11 +102,15 @@ class IslamicFinder {
         resultCount: data?.length || 0,
       });
       return data
-        ? data.map((item) => ({
-            ...item,
-            normalizedTitle: this.utils.toSnakeCase(item.title),
-            normalizedSubDivision1Name: this.utils.toSnakeCase(item.subDivision1Name),
-          }))
+        ? data.map(
+            function (item) {
+              return {
+                ...item,
+                normalizedTitle: this.utils.toSnakeCase(item.title),
+                normalizedSubDivision1Name: this.utils.toSnakeCase(item.subDivision1Name),
+              };
+            }.bind(this)
+          )
         : [];
     } catch (err) {
       this._log("SEARCH_CITY_ERROR", "Error during search", {
@@ -182,14 +188,16 @@ class IslamicFinder {
     const date = card.find(".pt-date p").first()?.text()?.trim() || null;
     const hijri = card.find(".pt-date-right")?.text()?.trim() || null;
     const times = {};
-    card.find(".prayerTiles").each((i, el) => {
-      const name = $(el).find(".prayername")?.text()?.trim()?.split("\n")[0] || null;
-      const time = $(el).find(".prayertime")?.text()?.trim() || null;
-      if (name && time) {
-        const key = this.utils.key(name);
-        times[key] = time;
-      }
-    });
+    card.find(".prayerTiles").each(
+      function (i, el) {
+        const name = $(el).find(".prayername")?.text()?.trim()?.split("\n")[0] || null;
+        const time = $(el).find(".prayertime")?.text()?.trim() || null;
+        if (name && time) {
+          const key = this.utils.key(name);
+          times[key] = time;
+        }
+      }.bind(this)
+    );
     const method = card.find(".pt-info p").first()?.text()?.trim() || null;
     const calc = card.find(".pt-info p").last()?.text()?.trim() || null;
     this._log("PARSE_HTML", `Extracted prayer times for location: ${loc || "Unknown"}`, {
@@ -244,38 +252,56 @@ class IslamicFinder {
     }
     const normalizedCountry = this.utils.toSnakeCase(country);
     let matches = results
-      .filter((r) => this.utils.toSnakeCase(r?.countryName) === normalizedCountry)
-      .map((r) => ({
-        ...r,
-        citySimilarity: this.utils.similarity(r.title, city),
-        stateSimilarity: normalizedState ? this.utils.similarity(r.subDivision1Name, state) : 1,
-      }))
-      .sort((a, b) => {
+      .filter(
+        function (r) {
+          return this.utils.toSnakeCase(r?.countryName) === normalizedCountry;
+        }.bind(this)
+      )
+      .map(
+        function (r) {
+          return {
+            ...r,
+            citySimilarity: this.utils.similarity(r.title, city),
+            stateSimilarity: normalizedState ? this.utils.similarity(r.subDivision1Name, state) : 1,
+          };
+        }.bind(this)
+      )
+      .sort(function (a, b) {
         if (a.citySimilarity === 1 && b.citySimilarity !== 1) return -1;
         if (b.citySimilarity === 1 && a.citySimilarity !== 1) return 1;
         return b.citySimilarity + b.stateSimilarity - (a.citySimilarity + a.stateSimilarity);
       });
     this._log("FIND", `Found ${matches.length} matching results in ${country}`, {
-      matches: matches.map((m) => ({
-        cityDetail: m.cityDetail,
-        citySimilarity: m.citySimilarity.toFixed(2),
-        stateSimilarity: m.stateSimilarity.toFixed(2),
-      })),
-    });
-    if (!matches.length) {
-      matches = results
-        .map((r) => ({
-          ...r,
-          citySimilarity: this.utils.similarity(r.title, city),
-          stateSimilarity: normalizedState ? this.utils.similarity(r.subDivision1Name, state) : 1,
-        }))
-        .sort((a, b) => b.citySimilarity + b.stateSimilarity - (a.citySimilarity + a.stateSimilarity));
-      this._log("FIND", `No matches in ${country}, falling back to ${matches.length} results`, {
-        matches: matches.map((m) => ({
+      matches: matches.map(function (m) {
+        return {
           cityDetail: m.cityDetail,
           citySimilarity: m.citySimilarity.toFixed(2),
           stateSimilarity: m.stateSimilarity.toFixed(2),
-        })),
+        };
+      }),
+    });
+    if (!matches.length) {
+      matches = results
+        .map(
+          function (r) {
+            return {
+              ...r,
+              citySimilarity: this.utils.similarity(r.title, city),
+              stateSimilarity: normalizedState ? this.utils.similarity(r.subDivision1Name, state) : 1,
+            };
+          }.bind(this)
+        )
+        .sort(function (a, b) {
+          return b.citySimilarity + b.stateSimilarity - (a.citySimilarity + a.stateSimilarity);
+        });
+      this._log("FIND", `No matches in ${country}, falling back to ${matches.length} results`, {
+        matches: matches.map(function (m) {
+          return {
+            cityDetail: m.cityDetail,
+            citySimilarity: m.citySimilarity.toFixed(2),
+            stateSimilarity: m.stateSimilarity.toFixed(2),
+          };
+        }),
       });
     }
     const bestMatch = matches[0];

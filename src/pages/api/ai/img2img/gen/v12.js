@@ -57,8 +57,10 @@ class Ideogram {
   }
   async getKey(pwd, salt, iter, len) {
     console.log("Deriving key...");
-    return new Promise((res, rej) => {
-      crypto.pbkdf2(pwd, salt, iter, len, "sha1", (err, key) => (err ? rej(err) : res(key)));
+    return new Promise(function (res, rej) {
+      crypto.pbkdf2(pwd, salt, iter, len, "sha1", function (err, key) {
+        return err ? rej(err) : res(key);
+      });
     });
   }
   hash(algo, data) {

@@ -49,10 +49,10 @@ class WebToApp {
   }
   bld(fields, files) {
     const form = new FormData();
-    Object.entries(fields).forEach(([k, v]) => {
+    Object.entries(fields).forEach(function ([k, v]) {
       form.append(k, String(v ?? ""));
     });
-    Object.entries(files).forEach(([k, file]) => {
+    Object.entries(files).forEach(function ([k, file]) {
       if (file?.buffer) {
         form.append(k, file.buffer, {
           filename: file.filename || "file.png",
@@ -145,7 +145,9 @@ class WebToApp {
         "google_services_json",
         "firebase_service_account",
       ];
-      fileKeys.forEach((key) => delete fields[key]);
+      fileKeys.forEach(function (key) {
+        return delete fields[key];
+      });
       const files = {
         app_icon: appIconBuf
           ? {

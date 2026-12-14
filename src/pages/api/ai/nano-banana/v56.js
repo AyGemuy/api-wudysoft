@@ -39,7 +39,9 @@ class NanoBanana {
     console.log(`[${time}] [${type}] ${msg}`);
   }
   async sleep(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   async req(method, url, data = null, customHeaders = {}) {
     try {

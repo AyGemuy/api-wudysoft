@@ -109,43 +109,48 @@ class Atomesus {
       });
       let fullText = "";
       const chunks = [];
-      return new Promise((resolve, reject) => {
-        response.data.on("data", (chunk) => {
-          const lines = chunk.toString().split("\n");
-          for (const line of lines) {
-            const trimmed = line.trim();
-            if (!trimmed || !trimmed.startsWith("data:")) continue;
-            const jsonStr = trimmed.slice(trimmed.indexOf("{"));
-            if (!jsonStr.startsWith("{")) continue;
-            try {
-              const json = JSON.parse(jsonStr);
-              chunks.push(json);
-              if (json?.type === "content" && json?.content) {
-                fullText += json.content;
-              }
-              if (json?.type === "end" && json?.reply) {
-                fullText = json.reply;
-              }
-            } catch (_) {}
-          }
-        });
-        response.data.on("end", () => {
-          this._log("Chat", "Stream closed.");
-          history.push({
-            role: "assistant",
-            content: fullText,
+      return new Promise(
+        function (resolve, reject) {
+          response.data.on("data", function (chunk) {
+            const lines = chunk.toString().split("\n");
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed || !trimmed.startsWith("data:")) continue;
+              const jsonStr = trimmed.slice(trimmed.indexOf("{"));
+              if (!jsonStr.startsWith("{")) continue;
+              try {
+                const json = JSON.parse(jsonStr);
+                chunks.push(json);
+                if (json?.type === "content" && json?.content) {
+                  fullText += json.content;
+                }
+                if (json?.type === "end" && json?.reply) {
+                  fullText = json.reply;
+                }
+              } catch (_) {}
+            }
           });
-          resolve({
-            status: true,
-            result: fullText,
-            chunks: chunks,
-            state: this._enc(history),
+          response.data.on(
+            "end",
+            function () {
+              this._log("Chat", "Stream closed.");
+              history.push({
+                role: "assistant",
+                content: fullText,
+              });
+              resolve({
+                status: true,
+                result: fullText,
+                chunks: chunks,
+                state: this._enc(history),
+              });
+            }.bind(this)
+          );
+          response.data.on("error", function (err) {
+            reject(err);
           });
-        });
-        response.data.on("error", (err) => {
-          reject(err);
-        });
-      });
+        }.bind(this)
+      );
     } catch (err) {
       this._log("Error", err?.response?.data?.message || err?.message);
       return {

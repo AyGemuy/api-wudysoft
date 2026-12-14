@@ -146,7 +146,7 @@ class UncoverAPI {
         responseType: "stream",
       });
       console.log("Message sent, parsing stream response...");
-      return await this.parseStreamResponse(response.data);
+      return await this.prsStrmResp(response.data);
     } catch (error) {
       console.error("Send message failed:", {
         error: error.message,
@@ -156,15 +156,15 @@ class UncoverAPI {
       throw error;
     }
   }
-  async parseStreamResponse(stream) {
+  async prsStrmResp(stream) {
     console.log("Starting to parse stream response...");
-    return new Promise((resolve, reject) => {
+    return new Promise(function (resolve, reject) {
       let fullResponse = "";
       let messageData = {
         stream: {},
         chunks: [],
       };
-      stream.on("data", (chunk) => {
+      stream.on("data", function (chunk) {
         try {
           const chunkStr = chunk.toString();
           console.log("Received data chunk from stream");
@@ -202,14 +202,14 @@ class UncoverAPI {
           console.error("Error processing data chunk:", chunkError);
         }
       });
-      stream.on("end", () => {
+      stream.on("end", function () {
         console.log("Stream ended");
         if (!messageData.response) {
           messageData.response = fullResponse;
         }
         resolve(messageData);
       });
-      stream.on("error", (error) => {
+      stream.on("error", function (error) {
         console.error("Stream error occurred:", error);
         reject(error);
       });

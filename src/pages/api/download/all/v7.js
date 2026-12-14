@@ -17,7 +17,9 @@ class Shuiyinla {
     try {
       const { headers } = await axios.head(url, {
         maxRedirects: 0,
-        validateStatus: (s) => s < 400,
+        validateStatus(s) {
+          return s < 400;
+        },
       });
       return headers.location || url;
     } catch (error) {
@@ -47,7 +49,11 @@ class Shuiyinla {
   }
   async download(url) {
     if (!url?.trim()) throw new Error("Link tidak valid.");
-    if (!Object.values(this.regex).some((regex) => regex.test(url))) {
+    if (
+      !Object.values(this.regex).some(function (regex) {
+        return regex.test(url);
+      })
+    ) {
       throw new Error("Link tidak didukung.");
     }
     const time = Math.floor(Date.now() / 1e3).toString();

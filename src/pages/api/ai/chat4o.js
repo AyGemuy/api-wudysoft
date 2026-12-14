@@ -38,24 +38,24 @@ class Chat4oClient {
     });
     console.log("LOG: Axios instance created.");
     this.axiosInstance.interceptors.request.use(
-      (config) => {
+      function (config) {
         if (this.bearerToken) {
           config.headers.Authorization = `Bearer ${this.bearerToken}`;
           console.log(`LOG: Interceptor: Adding Bearer token to ${config.url}`);
         }
         return config;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         console.error("ERROR: Interceptor caught req error:", error.message);
         return Promise.reject(error);
       }
     );
     this.axiosInstance.interceptors.response.use(
-      (response) => {
+      function (response) {
         console.log(`LOG: Interceptor: Received resp from ${response.config.url} status ${response.status}`);
         return response;
       },
-      (error) => {
+      function (error) {
         console.error(
           `ERROR: Interceptor caught resp error from ${error.config ? error.config.url : "unknown"} :`,
           error.message
@@ -129,7 +129,9 @@ class Chat4oClient {
       } catch (error) {
         console.warn(`WARN: OTP check attempt ${i + 1} failed: ${error.message}`);
       }
-      await new Promise((resolve) => setTimeout(resolve, delay));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, delay);
+      });
     }
     throw new Error("Failed to retrieve OTP after max retries");
   }
@@ -310,7 +312,7 @@ class Chat4oClient {
   }
   parseData(dataString) {
     let combinedContent = "";
-    dataString.split("\n").forEach((line) => {
+    dataString.split("\n").forEach(function (line) {
       const trimmedLine = line.trim();
       if (trimmedLine.startsWith("data:")) {
         try {

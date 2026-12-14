@@ -53,7 +53,9 @@ class GroupScraper {
       }
       return {
         limit: limit,
-        list: results.filter((item) => item.link_grup),
+        list: results.filter(function (item) {
+          return item.link_grup;
+        }),
       };
     } catch (error) {
       console.error("Error occurred:", error.response ? error.response.data : error.message);
@@ -68,7 +70,7 @@ class GroupScraper {
       const $ = cheerio.load(response.data);
       const title = $("h2.wp-block-heading strong").text().trim() || null;
       const groupLinks = [];
-      $("ul.wp-block-list li").each((_, element) => {
+      $("ul.wp-block-list li").each(function (_, element) {
         const link = $(element).find("a").attr("href");
         const text = $(element).text().trim() || null;
         if (link?.includes("whatsapp")) {

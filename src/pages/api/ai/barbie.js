@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import { fileTypeFromBuffer } from "file-type";
 import { createHash } from "crypto";
 export default {

@@ -6,7 +6,7 @@ class TextWatermarkRemover {
     this.appId = "2000010";
     this.countryCode = "ID";
     this.gnum = this.generateGnum();
-    this.mtccClient = this.generateMtccClient();
+    this.mtccClient = this.genMtccClient();
     this.cdnBase = "https://x-design-release.stariicloud.com";
   }
   generateGnum() {
@@ -14,7 +14,7 @@ class TextWatermarkRemover {
     const r = Math.random().toString(16).substring(2, 15);
     return `${t}-${r}-b457455-412898-${t}${r.substring(0, 5)}`;
   }
-  generateMtccClient() {
+  genMtccClient() {
     const data = {
       app_id: this.appId,
       os_type: "web",
@@ -36,16 +36,16 @@ class TextWatermarkRemover {
     };
     return Buffer.from(JSON.stringify(data)).toString("base64");
   }
-  generateRandomId() {
-    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+  genRndId() {
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
       const r = (Math.random() * 16) | 0;
       const v = c === "x" ? r : (r & 3) | 8;
       return v.toString(16);
     });
   }
-  async processTextRemoval(imageUrl, automatic = true) {
+  async procTextRemoval(imageUrl, automatic = true) {
     try {
-      const url = `${this.baseUrl}/mtlab/eraser_watermark_v2_async?save_to_own_bucket=ai_eliminate&client_id=${this.clientId}&gid=${this.gnum}&client_language=en&channel=&country_code=${this.countryCode}&ts_random_id=${this.generateRandomId()}`;
+      const url = `${this.baseUrl}/mtlab/eraser_watermark_v2_async?save_to_own_bucket=ai_eliminate&client_id=${this.clientId}&gid=${this.gnum}&client_language=en&channel=&country_code=${this.countryCode}&ts_random_id=${this.genRndId()}`;
       const payload = {
         media_info_list: [
           {
@@ -80,9 +80,9 @@ class TextWatermarkRemover {
       throw err;
     }
   }
-  async queryProcessingStatus(msgId) {
+  async qryProcStatus(msgId) {
     try {
-      const url = `${this.baseUrl}/mtlab/query_multi?msg_ids=${msgId}&client_id=${this.clientId}&gid=${this.gnum}&client_language=en&channel=&country_code=${this.countryCode}&ts_random_id=${this.generateRandomId()}`;
+      const url = `${this.baseUrl}/mtlab/query_multi?msg_ids=${msgId}&client_id=${this.clientId}&gid=${this.gnum}&client_language=en&channel=&country_code=${this.countryCode}&ts_random_id=${this.genRndId()}`;
       const res = await axios.get(url, {
         headers: {
           Accept: "application/json, text/plain, */*",
@@ -99,7 +99,7 @@ class TextWatermarkRemover {
   async waitForCompletion(msgId, maxAttempts = 30, interval = 2e3) {
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
       try {
-        const result = await this.queryProcessingStatus(msgId);
+        const result = await this.qryProcStatus(msgId);
         if (result?.process === 1 && result?.err_code === 0) {
           const path = result?.media_info_list?.[0]?.media_data;
           return path?.startsWith("http") ? path : `${this.cdnBase}${path}`;
@@ -109,11 +109,13 @@ class TextWatermarkRemover {
       } catch (err) {
         console.error(`Attempt ${attempt + 1} failed:`, err.message);
       }
-      await new Promise((r) => setTimeout(r, interval));
+      await new Promise(function (r) {
+        return setTimeout(r, interval);
+      });
     }
     throw new Error("Processing timeout - maximum attempts reached");
   }
-  async validateImageUrl(imageUrl) {
+  async chkImgUrl(imageUrl) {
     try {
       const res = await axios.head(imageUrl);
       const type = res?.headers?.["content-type"];
@@ -130,9 +132,9 @@ class TextWatermarkRemover {
         throw new Error("Invalid image URL. Expected a valid HTTP/HTTPS URL string.");
       }
       console.log("Validating image URL...");
-      await this.validateImageUrl(imageUrl);
+      await this.chkImgUrl(imageUrl);
       console.log("Starting text removal processing...");
-      const msgId = await this.processTextRemoval(imageUrl, automatic);
+      const msgId = await this.procTextRemoval(imageUrl, automatic);
       console.log("Processing image... This may take a few moments.");
       const resultUrl = await this.waitForCompletion(msgId);
       console.log("Processing complete!");

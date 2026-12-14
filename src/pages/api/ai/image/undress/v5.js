@@ -108,7 +108,9 @@ class UndressAI {
     if (!url || !fields) throw new Error("Failed to get upload URL structure");
     this.log("Uploading to S3...");
     const form = new FormData();
-    Object.keys(fields).forEach((key) => form.append(key, fields[key]));
+    Object.keys(fields).forEach(function (key) {
+      return form.append(key, fields[key]);
+    });
     form.append("file", buffer, filename);
     await axios.post(url, form, {
       headers: form.getHeaders(),
@@ -125,7 +127,10 @@ class UndressAI {
         page_size: 50,
       });
       const items = res?.data?.items || [];
-      const item = items.find((i) => i.uid === targetUid) || items[0];
+      const item =
+        items.find(function (i) {
+          return i.uid === targetUid;
+        }) || items[0];
       if (item) {
         const status = item.status;
         if (status === 2) {
@@ -139,7 +144,9 @@ class UndressAI {
         }
         this.log(`Status: ${status} (Waiting...)`);
       }
-      await new Promise((r) => setTimeout(r, 3e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 3e3);
+      });
       retries++;
     }
     throw new Error("Timeout polling result");

@@ -135,8 +135,8 @@ class TextieChat {
       const ws = this.conn(wsUrl);
       const chunks = [];
       let fullText = "";
-      return await new Promise((resolve, reject) => {
-        ws.on("open", () => {
+      return await new Promise(function (resolve, reject) {
+        ws.on("open", function () {
           try {
             console.log("[LOG] WebSocket open. Sending payload...");
             ws.send(JSON.stringify(payload));
@@ -149,7 +149,7 @@ class TextieChat {
             });
           }
         });
-        ws.on("message", (data) => {
+        ws.on("message", function (data) {
           try {
             const parsed = JSON.parse(data.toString() || "{}");
             console.log("[LOG] Chunk received:", parsed);
@@ -171,7 +171,7 @@ class TextieChat {
             console.log("[LOG] Chunk parse warning:", err?.message || err);
           }
         });
-        ws.on("error", (err) => {
+        ws.on("error", function (err) {
           try {
             console.log("[LOG] Error occurred:", err?.message || err);
           } catch (e) {}
@@ -181,7 +181,7 @@ class TextieChat {
             chunks: chunks,
           });
         });
-        ws.on("close", () => {
+        ws.on("close", function () {
           try {
             console.log("[LOG] Connection closed.");
             if (fullText) {

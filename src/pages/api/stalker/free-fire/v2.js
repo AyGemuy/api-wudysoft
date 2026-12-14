@@ -65,22 +65,34 @@ class FreeFireInfoScraper {
             withCredentials: true,
           }
         )
-        .then((r) => r.data);
+        .then(function (r) {
+          return r.data;
+        });
       const $ = cheerio.load(html);
       const $result = $(".result");
       $result.find("br").replaceWith("\n");
       const lines = $result
         .text()
         .split("\n")
-        .map((l) => l.trim())
-        .filter((l) => l);
-      const petIndex = lines.findIndex((l) => l.includes("Pet Information"));
-      const guildIndex = lines.findIndex((l) => l.includes("Guild Information"));
+        .map(function (l) {
+          return l.trim();
+        })
+        .filter(function (l) {
+          return l;
+        });
+      const petIndex = lines.findIndex(function (l) {
+        return l.includes("Pet Information");
+      });
+      const guildIndex = lines.findIndex(function (l) {
+        return l.includes("Guild Information");
+      });
       const accountInfo = {};
       lines
         .slice(0, petIndex > -1 ? petIndex : guildIndex > -1 ? guildIndex : lines.length)
-        .filter((l) => l.startsWith("✔"))
-        .forEach((line) => {
+        .filter(function (l) {
+          return l.startsWith("✔");
+        })
+        .forEach(function (line) {
           const [key, ...vals] = line.slice(1).trim().split(":");
           accountInfo[key.trim()] = vals.join(":").trim();
         });
@@ -89,8 +101,10 @@ class FreeFireInfoScraper {
       if (petIndex > -1) {
         lines
           .slice(petIndex + 1, guildIndex > -1 ? guildIndex : lines.length)
-          .filter((l) => l.startsWith("✔"))
-          .forEach((line) => {
+          .filter(function (l) {
+            return l.startsWith("✔");
+          })
+          .forEach(function (line) {
             const [key, ...vals] = line.slice(1).trim().split(":");
             petInfo[key.trim()] = vals.join(":").trim();
           });
@@ -100,8 +114,10 @@ class FreeFireInfoScraper {
       if (guildIndex > -1) {
         lines
           .slice(guildIndex + 1)
-          .filter((l) => l.startsWith("✔"))
-          .forEach((line) => {
+          .filter(function (l) {
+            return l.startsWith("✔");
+          })
+          .forEach(function (line) {
             const [key, ...vals] = line.slice(1).trim().split(":");
             guildInfo[key.trim()] = vals.join(":").trim();
           });
@@ -109,11 +125,11 @@ class FreeFireInfoScraper {
       console.log(`[DEBUG] Parsed Guild Info: ${Object.keys(guildInfo).length} items.`);
       const equipped = {};
       const $equipDiv = $(".equipped-items");
-      $equipDiv.find("h4").each((_, h4) => {
+      $equipDiv.find("h4").each(function (_, h4) {
         const category = $(h4).text().trim();
         equipped[category] = [];
         const items = $(h4).nextUntil("h4", ".equipped-item");
-        items.each((_, item) => {
+        items.each(function (_, item) {
           const $item = $(item);
           const name = $item.find("p").text().trim();
           const img = $item.find("img").attr("data-lazy-src") || $item.find("img").attr("src");

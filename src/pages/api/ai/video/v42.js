@@ -28,7 +28,9 @@ class NanoBananas {
   head(session) {
     const cookies = session ? this.dec(session) : this.session;
     const str = Object.entries(cookies || {})
-      .map(([k, v]) => `${k}=${v}`)
+      .map(function ([k, v]) {
+        return `${k}=${v}`;
+      })
       .join("; ");
     return {
       cookie: str,
@@ -51,7 +53,9 @@ class NanoBananas {
     try {
       this.log("Waiting OTP...");
       for (let i = 0; i < max; i++) {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         const { data } = await axios.get(`https://${cfg.DOMAIN_URL}/api/mails/v9?action=message&email=${this.email}`);
         const html = data?.data?.[0]?.html_content;
         if (html) {
@@ -129,13 +133,12 @@ class NanoBananas {
         },
       });
       const cookies = await this.jar.getCookies(this.base);
-      this.session = cookies.reduce(
-        (o, c) => ({
+      this.session = cookies.reduce(function (o, c) {
+        return {
           ...o,
           [c.key]: c.value,
-        }),
-        {}
-      );
+        };
+      }, {});
       const session = this.enc(this.session);
       this.log("Login success");
       return {
@@ -260,7 +263,9 @@ class NanoBananas {
         },
         headers: this.head(sess),
       });
-      const task = hist?.data?.find((t) => t?.uuid === tid || t?.external_task_id === tid);
+      const task = hist?.data?.find(function (t) {
+        return t?.uuid === tid || t?.external_task_id === tid;
+      });
       if (!task) throw new Error("Task not found");
       this.log(`Status: ${task?.status}`);
       return {
@@ -276,7 +281,9 @@ class NanoBananas {
     try {
       this.log("Starting poll...");
       for (let i = 0; i < max; i++) {
-        await new Promise((r) => setTimeout(r, delay));
+        await new Promise(function (r) {
+          return setTimeout(r, delay);
+        });
         const task = await this.status({
           session: session,
           task_id: task_id,

@@ -46,7 +46,9 @@ class Downloader {
       {
         length: len,
       },
-      () => chars[Math.floor(Math.random() * chars.length)]
+      function () {
+        return chars[Math.floor(Math.random() * chars.length)];
+      }
     ).join("");
   }
   async getConfig(retries = 3) {
@@ -81,7 +83,9 @@ class Downloader {
         return config;
       } catch (error) {
         if (i === retries - 1) throw error;
-        await new Promise((resolve) => setTimeout(resolve, 1e3 * (i + 1)));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 1e3 * (i + 1));
+        });
       }
     }
     throw new Error("Failed to get config");
@@ -118,7 +122,9 @@ class Downloader {
         return await res.json();
       } catch (error) {
         if (i === retries - 1) throw error;
-        await new Promise((resolve) => setTimeout(resolve, 500 * (i + 1)));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 500 * (i + 1));
+        });
       }
     }
   }

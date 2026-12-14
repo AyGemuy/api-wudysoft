@@ -35,34 +35,43 @@ class DataChecker {
       const emailParsed = ctaText?.split(" ")?.[0]?.trim() || email;
       console.log(`Status: ${isVictim ? "Korban" : "Aman"} - ${victim} kejadian`);
       const breaches = $(".feature-5")
-        .map((i, el) => {
-          const card = $(el);
-          const logo = card.find("img").attr("src") || "";
-          const name = card.find("h5").text()?.trim() || "N/A";
-          const content = card.find("p").html() || "";
-          const $p = cheerio.load(`<div>${content}</div>`);
-          const date = $p("b").eq(0).text()?.trim() || "N/A";
-          const leaked =
-            $p("b")
-              .eq(1)
-              .text()
-              ?.split(",")
-              ?.map((d) => d?.replace(/\s+dll$/, "")?.trim())
-              ?.filter((d) => d) || [];
-          const total = $p("b").eq(2).text()?.replace(/,/g, "")?.trim() || "0";
-          const link = card.find("a").attr("href") || "";
-          return {
-            name: name,
-            logo: logo?.startsWith("http") ? logo : this.base + logo?.replace(/^\//, "") || "",
-            date: date,
-            leaked: leaked?.length > 0 ? leaked : ["N/A"],
-            total: parseInt(total) || 0,
-            link: link?.startsWith("http") ? link : this.base + link?.replace(/^\//, "") || "#",
-          };
-        })
+        .map(
+          function (i, el) {
+            const card = $(el);
+            const logo = card.find("img").attr("src") || "";
+            const name = card.find("h5").text()?.trim() || "N/A";
+            const content = card.find("p").html() || "";
+            const $p = cheerio.load(`<div>${content}</div>`);
+            const date = $p("b").eq(0).text()?.trim() || "N/A";
+            const leaked =
+              $p("b")
+                .eq(1)
+                .text()
+                ?.split(",")
+                ?.map(function (d) {
+                  return d?.replace(/\s+dll$/, "")?.trim();
+                })
+                ?.filter(function (d) {
+                  return d;
+                }) || [];
+            const total = $p("b").eq(2).text()?.replace(/,/g, "")?.trim() || "0";
+            const link = card.find("a").attr("href") || "";
+            return {
+              name: name,
+              logo: logo?.startsWith("http") ? logo : this.base + logo?.replace(/^\//, "") || "",
+              date: date,
+              leaked: leaked?.length > 0 ? leaked : ["N/A"],
+              total: parseInt(total) || 0,
+              link: link?.startsWith("http") ? link : this.base + link?.replace(/^\//, "") || "#",
+            };
+          }.bind(this)
+        )
         .get();
       console.log(`Berhasil parse ${breaches?.length || 0} data kebocoran`);
-      const totalLeaked = breaches?.reduce((sum, b) => sum + (b?.total || 0), 0) || 0;
+      const totalLeaked =
+        breaches?.reduce(function (sum, b) {
+          return sum + (b?.total || 0);
+        }, 0) || 0;
       console.log(`Total data bocor: ${totalLeaked?.toLocaleString("id-ID") || 0}`);
       return {
         email: emailParsed,

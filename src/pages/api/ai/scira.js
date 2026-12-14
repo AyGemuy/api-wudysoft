@@ -88,8 +88,12 @@ class SciraChat {
       return (
         data
           .split("\n")
-          .filter((v) => v.startsWith('0:"'))
-          .map((v) => JSON.parse(`"${v.slice(3, -1)}"`))
+          .filter(function (v) {
+            return v.startsWith('0:"');
+          })
+          .map(function (v) {
+            return JSON.parse(`"${v.slice(3, -1)}"`);
+          })
           .join("") || null
       );
     } catch (error) {

@@ -91,7 +91,9 @@ class NanoBanana {
     try {
       console.log(`[poll] taskId=${taskId}`);
       for (let i = 0; i < max; i++) {
-        await new Promise((r) => setTimeout(r, delay));
+        await new Promise(function (r) {
+          return setTimeout(r, delay);
+        });
         console.log(`[poll] attempt ${i + 1}/${max}`);
         try {
           const { data } = await this.ax.get("/nanobanana/record-info", {

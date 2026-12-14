@@ -10,18 +10,22 @@ class Melon {
         ),
         $ = cheerio.load(res.data),
         songIds = Array.from(
-          $("tbody > tr > td:nth-of-type(1) input").map((i, el) => parseInt($(el).attr("value").trim()))
+          $("tbody > tr > td:nth-of-type(1) input").map(function (i, el) {
+            return parseInt($(el).attr("value").trim());
+          })
         ),
         songTitles = Array.from(
-          $("tbody > tr > td:nth-of-type(3) a.fc_gray").map((i, el) => $(el).attr("title").trim())
+          $("tbody > tr > td:nth-of-type(3) a.fc_gray").map(function (i, el) {
+            return $(el).attr("title").trim();
+          })
         ),
         artists = Array.from(
-          $("tbody > tr > td:nth-of-type(4) span > a.fc_mgray").map((i, el) =>
-            $(el).attr("title").split(" - 페이지 ")[0]?.trim()
-          )
+          $("tbody > tr > td:nth-of-type(4) span > a.fc_mgray").map(function (i, el) {
+            return $(el).attr("title").split(" - 페이지 ")[0]?.trim();
+          })
         ),
         albums = Array.from(
-          $("tbody > tr > td:nth-of-type(5) a").map((i, el) => {
+          $("tbody > tr > td:nth-of-type(5) a").map(function (i, el) {
             const albumId = $(el)
               .attr("href")
               .match(/(?<=goAlbumDetail\(\')[0-9]+(?=\'\))/)[0];
@@ -31,12 +35,14 @@ class Melon {
             };
           })
         );
-      return songTitles.map((itm, idx) => ({
-        songId: songIds[idx],
-        songTitle: itm,
-        artist: artists[idx],
-        album: albums[idx],
-      }));
+      return songTitles.map(function (itm, idx) {
+        return {
+          songId: songIds[idx],
+          songTitle: itm,
+          artist: artists[idx],
+          album: albums[idx],
+        };
+      });
     } catch (error) {
       throw (console.error("error in songSearch:", error), error);
     }

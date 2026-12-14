@@ -10,21 +10,25 @@ class TeamSkeet {
     const url = `${this.baseUrl}https://www.teamskeet.com/search?filter=${encodedQuery}`;
     const result = await this.getJSON(url, "searchResults");
     const resultPage = result.items.pages[0];
-    const updatedData = resultPage.map((item) => ({
-      ...item,
-      video: `https://videodelivery.net/${item.videoSrc}/manifest/video.m3u8`,
-      link: `https://tours-store.psmcdn.net/ts-elastic-alias-videoscontent/_doc/${item.id}`,
-    }));
+    const updatedData = resultPage.map(function (item) {
+      return {
+        ...item,
+        video: `https://videodelivery.net/${item.videoSrc}/manifest/video.m3u8`,
+        link: `https://tours-store.psmcdn.net/ts-elastic-alias-videoscontent/_doc/${item.id}`,
+      };
+    });
     return updatedData || [];
   }
   async detail(url) {
     const encodedUrl = encodeURIComponent(url);
     const result = await this.getJSON(`${this.baseUrl}${encodedUrl}`, "videosContent");
-    const updatedData = result.map((item) => ({
-      ...item,
-      video: `https://videodelivery.net/${item.videoSrc}/manifest/video.m3u8`,
-      link: `https://tours-store.psmcdn.net/ts-elastic-alias-videoscontent/_doc/${item.id}`,
-    }));
+    const updatedData = result.map(function (item) {
+      return {
+        ...item,
+        video: `https://videodelivery.net/${item.videoSrc}/manifest/video.m3u8`,
+        link: `https://tours-store.psmcdn.net/ts-elastic-alias-videoscontent/_doc/${item.id}`,
+      };
+    });
     return updatedData || [];
   }
   async getJSON(url, key) {
@@ -33,8 +37,12 @@ class TeamSkeet {
       const $ = cheerio.load(data);
       const scriptContent = $("script")
         .toArray()
-        .map((el) => $(el).html())
-        .find((content) => content.includes(key));
+        .map(function (el) {
+          return $(el).html();
+        })
+        .find(function (content) {
+          return content.includes(key);
+        });
       if (scriptContent) {
         const parsedData = this.parseString(scriptContent)?.parsedData;
         return this.findKey(parsedData, key) || null;

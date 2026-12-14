@@ -32,8 +32,10 @@ class OpenIndexAPI {
       const response = await this.client.get(`https://openindex.fly.dev/api/search/answer?${urlParams}`);
       return response.data
         .split("\n")
-        .filter((line) => line.startsWith("data:"))
-        .map((line) => {
+        .filter(function (line) {
+          return line.startsWith("data:");
+        })
+        .map(function (line) {
           try {
             const parsed = JSON.parse(line.slice(5));
             return parsed.text || "";
@@ -41,7 +43,9 @@ class OpenIndexAPI {
             return "";
           }
         })
-        .filter((text) => text)
+        .filter(function (text) {
+          return text;
+        })
         .join("")
         .replace(/\[citation:\d+\]/g, "")
         .trim();

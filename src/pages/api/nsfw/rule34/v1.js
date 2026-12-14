@@ -29,30 +29,32 @@ class R34Scraper {
   }
   parseGrid($) {
     return $(".thumbs .item.thumb")
-      .map((i, el) => {
-        const node = $(el);
-        const a = node.find("a.th");
-        const img = a.find("img");
-        const info = node.find(".thumb_info");
-        return {
-          id: a.attr("href")?.split("/video/")?.[1]?.split("/")?.[0] || null,
-          title: node.find(".thumb_title").text()?.trim(),
-          link: a.attr("href")?.startsWith("http") ? a.attr("href") : `${this.baseUrl}${a.attr("href")}`,
-          media: {
-            thumb_static: img.attr("data-original") || img.attr("src"),
-            thumb_webp: img.attr("data-webp"),
-            preview_video: node.find(".wrap_image").attr("data-preview"),
-          },
-          meta: {
-            duration: node.find(".time").text()?.trim(),
-            quality_hd: node.find(".quality .custom-hd").length > 0,
-            is_futa: node.find(".futa").length > 0,
-            views: info.find(".views").text()?.trim(),
-            rating: info.find(".rating").text()?.trim(),
-            uploaded: info.find(".added").text()?.trim(),
-          },
-        };
-      })
+      .map(
+        function (i, el) {
+          const node = $(el);
+          const a = node.find("a.th");
+          const img = a.find("img");
+          const info = node.find(".thumb_info");
+          return {
+            id: a.attr("href")?.split("/video/")?.[1]?.split("/")?.[0] || null,
+            title: node.find(".thumb_title").text()?.trim(),
+            link: a.attr("href")?.startsWith("http") ? a.attr("href") : `${this.baseUrl}${a.attr("href")}`,
+            media: {
+              thumb_static: img.attr("data-original") || img.attr("src"),
+              thumb_webp: img.attr("data-webp"),
+              preview_video: node.find(".wrap_image").attr("data-preview"),
+            },
+            meta: {
+              duration: node.find(".time").text()?.trim(),
+              quality_hd: node.find(".quality .custom-hd").length > 0,
+              is_futa: node.find(".futa").length > 0,
+              views: info.find(".views").text()?.trim(),
+              rating: info.find(".rating").text()?.trim(),
+              uploaded: info.find(".added").text()?.trim(),
+            },
+          };
+        }.bind(this)
+      )
       .get();
   }
   async latest({ page = 1 } = {}) {
@@ -121,23 +123,27 @@ class R34Scraper {
           success: false,
         };
       const scriptData = $('script:contains("flashvars")').html() || "";
-      const flashvars = [...scriptData.matchAll(/(\w+):\s*'([^']*)'/g)].reduce(
-        (acc, [_, key, val]) => ({
+      const flashvars = [...scriptData.matchAll(/(\w+):\s*'([^']*)'/g)].reduce(function (acc, [_, key, val]) {
+        return {
           ...acc,
           [key]: val,
-        }),
-        {}
-      );
+        };
+      }, {});
       const filesFromScript = Object.keys(flashvars)
-        .filter((key) => key.endsWith("_text") && key.includes("video"))
-        .reduce((acc, textKey) => {
-          const label = flashvars[textKey];
-          const urlKey = textKey.replace("_text", "");
-          if (flashvars[urlKey]) {
-            acc[label] = this.cleanUrl(flashvars[urlKey]);
-          }
-          return acc;
-        }, {});
+        .filter(function (key) {
+          return key.endsWith("_text") && key.includes("video");
+        })
+        .reduce(
+          function (acc, textKey) {
+            const label = flashvars[textKey];
+            const urlKey = textKey.replace("_text", "");
+            if (flashvars[urlKey]) {
+              acc[label] = this.cleanUrl(flashvars[urlKey]);
+            }
+            return acc;
+          }.bind(this),
+          {}
+        );
       if (flashvars.video_url && !filesFromScript[flashvars.video_url_text || "360p"]) {
         const label = flashvars.video_url_text || "360p";
         filesFromScript[label] = this.cleanUrl(flashvars.video_url);
@@ -145,18 +151,21 @@ class R34Scraper {
       const filesFromButton = $('.label:contains("Download")')
         .parent()
         .find("a.tag_item")
-        .map((i, el) => ({
-          label: $(el).text()?.replace("MP4", "")?.trim(),
-          url: this.cleanUrl($(el).attr("href")),
-        }))
+        .map(
+          function (i, el) {
+            return {
+              label: $(el).text()?.replace("MP4", "")?.trim(),
+              url: this.cleanUrl($(el).attr("href")),
+            };
+          }.bind(this)
+        )
         .get()
-        .reduce(
-          (acc, item) => ({
+        .reduce(function (acc, item) {
+          return {
             ...acc,
             [item.label]: item.url,
-          }),
-          {}
-        );
+          };
+        }, {});
       return {
         success: true,
         info: {
@@ -175,14 +184,18 @@ class R34Scraper {
         },
         taxonomies: {
           categories: $('.col .label:contains("Categories") ~ a.item')
-            .map((i, el) => ({
-              name: $(el).text()?.trim(),
-              url: $(el).attr("href"),
-            }))
+            .map(function (i, el) {
+              return {
+                name: $(el).text()?.trim(),
+                url: $(el).attr("href"),
+              };
+            })
             .get(),
           tags: $('.label:contains("Tags") ~ a.tag_item')
             .not(".tag_item_suggest")
-            .map((i, el) => $(el).text()?.trim())
+            .map(function (i, el) {
+              return $(el).text()?.trim();
+            })
             .get(),
         },
         files: {

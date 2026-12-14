@@ -10,20 +10,22 @@ class Dongeng {
       while (this.nextPageUrl) {
         const { data } = await axios.get(this.nextPageUrl);
         const $ = cheerio.load(data);
-        $(".date-outer .date-posts .post-outer").each((index, element) => {
-          const title = $(element).find(".post-title a").text();
-          const link = $(element).find(".post-title a").attr("href");
-          const author = $(element).find(".post-author .fn").text().trim();
-          const date = $(element).find(".post-timestamp .published").text();
-          const image = $(element).find(".post-thumbnail amp-img").attr("src") || "Image not available";
-          this.posts.push({
-            title: title,
-            link: link,
-            author: author,
-            date: date,
-            image: image,
-          });
-        });
+        $(".date-outer .date-posts .post-outer").each(
+          function (index, element) {
+            const title = $(element).find(".post-title a").text();
+            const link = $(element).find(".post-title a").attr("href");
+            const author = $(element).find(".post-author .fn").text().trim();
+            const date = $(element).find(".post-timestamp .published").text();
+            const image = $(element).find(".post-thumbnail amp-img").attr("src") || "Image not available";
+            this.posts.push({
+              title: title,
+              link: link,
+              author: author,
+              date: date,
+              image: image,
+            });
+          }.bind(this)
+        );
         const nextLink = $(".blog-pager-older-link").attr("href");
         this.nextPageUrl = nextLink ? nextLink : null;
       }
@@ -44,7 +46,7 @@ class Dongeng {
       const author = $(".post-author .fn").text().trim();
       const storyContent = $(".superarticle")
         .find("div")
-        .map((i, el) => {
+        .map(function (i, el) {
           return $(el).text().trim();
         })
         .get()

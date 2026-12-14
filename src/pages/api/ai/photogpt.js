@@ -60,7 +60,9 @@ function resolveModel(modelName) {
   const entry = MODELS[modelName];
   if (!entry) {
     const valid = Object.keys(MODELS)
-      .map((m) => `  • "${m}"`)
+      .map(function (m) {
+        return `  • "${m}"`;
+      })
       .join("\n");
     throw new Error(`[model] Unknown model: "${modelName}"\nValid models:\n${valid}`);
   }
@@ -76,7 +78,7 @@ const UA =
   "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36";
 
 function crispHandshake(storedSessionId) {
-  return new Promise((resolve, reject) => {
+  return new Promise(function (resolve, reject) {
     console.log("[crisp] connecting to relay...");
     let ws;
     try {
@@ -94,7 +96,7 @@ function crispHandshake(storedSessionId) {
     }
     let sessionId = null;
     let done = false;
-    const finish = (err) => {
+    function finish(err) {
       if (done) return;
       done = true;
       try {
@@ -107,8 +109,8 @@ function crispHandshake(storedSessionId) {
         console.log("[crisp] ✓ session established:", sessionId);
         resolve(sessionId);
       }
-    };
-    const send = (pkt) => {
+    }
+    function send(pkt) {
       const preview = pkt.length > 120 ? pkt.slice(0, 120) + "…" : pkt;
       console.log("[crisp] → send:", preview);
       try {
@@ -116,11 +118,11 @@ function crispHandshake(storedSessionId) {
       } catch (err) {
         finish(new Error(`[crisp] send failed: ${err.message}`));
       }
-    };
-    ws.on("open", () => {
+    }
+    ws.on("open", function () {
       console.log("[crisp] ws open");
     });
-    ws.on("message", (raw) => {
+    ws.on("message", function (raw) {
       const msg = raw.toString();
       console.log("[crisp] ← recv:", msg.length > 160 ? msg.slice(0, 160) + "…" : msg);
       try {
@@ -209,15 +211,15 @@ function crispHandshake(storedSessionId) {
         finish(err);
       }
     });
-    ws.on("error", (err) => {
+    ws.on("error", function (err) {
       console.error("[crisp] ws error:", err.message);
       finish(err);
     });
-    ws.on("close", (code, reason) => {
+    ws.on("close", function (code, reason) {
       console.log("[crisp] ws closed — code:", code, "| reason:", reason?.toString() || "(none)");
       finish(sessionId ? null : new Error(`ws closed before session (code:${code})`));
     });
-    setTimeout(() => {
+    setTimeout(function () {
       console.warn("[crisp] timeout after 15s");
       finish(new Error("crisp handshake timeout (15s)"));
     }, 15e3);
@@ -227,8 +229,10 @@ function crispHandshake(storedSessionId) {
 function hmacSign(payload, key) {
   const str = Object.keys(payload)
     .sort()
-    .filter((k) => payload[k] !== undefined)
-    .map((k) => {
+    .filter(function (k) {
+      return payload[k] !== undefined;
+    })
+    .map(function (k) {
       let v = payload[k];
       if (typeof v === "object" && v !== null) v = JSON.stringify(v);
       return `${k}=${v}`;
@@ -255,7 +259,9 @@ class PhotoGPT {
       let loaded = 0;
       for (const pair of cookieString
         .split(";")
-        .map((s) => s.trim())
+        .map(function (s) {
+          return s.trim();
+        })
         .filter(Boolean)) {
         try {
           this.jar.setCookieSync(`${pair}; Domain=photogpt.io; Path=/`, BASE);
@@ -284,7 +290,11 @@ class PhotoGPT {
   }
   _getCookie(name) {
     try {
-      return this.jar.getCookiesSync(BASE).find((c) => c.key === name)?.value ?? null;
+      return (
+        this.jar.getCookiesSync(BASE).find(function (c) {
+          return c.key === name;
+        })?.value ?? null
+      );
     } catch (err) {
       console.warn(`[cookie] get failed for "${name}":`, err.message);
       return null;
@@ -294,7 +304,9 @@ class PhotoGPT {
     try {
       return this.jar
         .getCookiesSync(BASE)
-        .map((c) => c.cookieString())
+        .map(function (c) {
+          return c.cookieString();
+        })
         .join("; ");
     } catch {
       return "";
@@ -353,7 +365,7 @@ class PhotoGPT {
       console.log("[init] homepage fetched, size:", html.length, "bytes");
       const $ = cheerio.load(html);
       let key = null;
-      $("script").each((_, el) => {
+      $("script").each(function (_, el) {
         if (key) return;
         const m = ($(el).html() || "").match(/imageKey\s*:\s*["']([^"']+)["']/);
         if (m) key = m[1];
@@ -396,7 +408,9 @@ class PhotoGPT {
       console.log("[init] step 5/5 — saving session state...");
       this._session.anonymous_user_id = anonId;
       this._session.ga = this._getCookie("_ga");
-      const cookieKeys = this.jar.getCookiesSync(BASE).map((c) => c.key);
+      const cookieKeys = this.jar.getCookiesSync(BASE).map(function (c) {
+        return c.key;
+      });
       console.log("[init] ✓ init complete | cookies:", cookieKeys.join(", "));
       this._initDone = true;
       return this;
@@ -527,7 +541,9 @@ class PhotoGPT {
         "[sub] cookies:",
         this.jar
           .getCookiesSync(BASE)
-          .map((c) => `${c.key}=${String(c.value).slice(0, 8)}…`)
+          .map(function (c) {
+            return `${c.key}=${String(c.value).slice(0, 8)}…`;
+          })
           .join("; ")
       );
       let res;
@@ -560,7 +576,9 @@ class PhotoGPT {
     let n = 0;
     while (true) {
       const ms = ++n <= 3 ? 3e3 : 6e3;
-      await new Promise((r) => setTimeout(r, ms));
+      await new Promise(function (r) {
+        return setTimeout(r, ms);
+      });
       console.log(`[poll] attempt #${n} | delay:${ms}ms | sid:${sid}`);
       let res;
       try {
@@ -577,7 +595,10 @@ class PhotoGPT {
       const d = res.data?.data;
       console.log(`[poll] #${n} status:`, d?.status ?? "unknown");
       if (d?.status === "succeeded") {
-        const urls = d?.results?.flatMap((r) => r?.urls ?? []) ?? [];
+        const urls =
+          d?.results?.flatMap(function (r) {
+            return r?.urls ?? [];
+          }) ?? [];
         console.log(`[poll] ✓ succeeded after ${n} attempt(s) | ${urls.length} url(s)`);
         return d;
       }
@@ -635,18 +656,27 @@ class PhotoGPT {
         resolution: rest.resolution ?? "",
         quality: rest.quality ?? "",
         speed: rest.speed ?? "",
-        ...Object.fromEntries(Object.entries(rest).filter(([k]) => !RESERVED.includes(k))),
+        ...Object.fromEntries(
+          Object.entries(rest).filter(function ([k]) {
+            return !RESERVED.includes(k);
+          })
+        ),
       };
       console.log(
         "[generate] payload (excl. sign):",
         JSON.stringify({
           ...payload,
-          image_urls: payload.image_urls.map((u) => u.slice(0, 60) + "…"),
+          image_urls: payload.image_urls.map(function (u) {
+            return u.slice(0, 60) + "…";
+          }),
         })
       );
       const sid = await this.sub(payload);
       const result = await this.poll(sid);
-      const urls = result?.results?.flatMap((r) => r?.urls ?? []) ?? [];
+      const urls =
+        result?.results?.flatMap(function (r) {
+          return r?.urls ?? [];
+        }) ?? [];
       console.log("[generate] ✓ DONE | session_id:", sid);
       console.log("[generate] ✓ result urls:", urls);
       console.log("─".repeat(60));

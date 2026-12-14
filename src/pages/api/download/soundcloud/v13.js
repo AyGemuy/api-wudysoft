@@ -22,38 +22,50 @@ class ForhubDownloader {
       },
     });
     this.client.interceptors.response.use(
-      (response) => {
-        this._interceptSetCookie(response);
+      function (response) {
+        this._interceptSetCk(response);
         return response;
-      },
-      (error) => {
-        if (error.response) this._interceptSetCookie(error.response);
+      }.bind(this),
+      function (error) {
+        if (error.response) this._interceptSetCk(error.response);
         return Promise.reject(error);
-      }
+      }.bind(this)
     );
-    this.client.interceptors.request.use((config) => {
-      const cookieString = this._buildCookieString();
-      if (cookieString) config.headers.Cookie = cookieString;
-      return config;
-    });
+    this.client.interceptors.request.use(
+      function (config) {
+        const cookieString = this._buildCkStr();
+        if (cookieString) config.headers.Cookie = cookieString;
+        return config;
+      }.bind(this)
+    );
   }
-  _interceptSetCookie(response) {
+  _interceptSetCk(response) {
     const setCookieHeader = response.headers["set-cookie"];
     if (setCookieHeader) {
-      setCookieHeader.forEach((cookie) => {
-        const [nameValue] = cookie.split(";");
-        const [name, value] = nameValue.split("=");
-        if (name && value) this.cookies[name.trim()] = decodeURIComponent(value.trim());
-      });
+      setCookieHeader.forEach(
+        function (cookie) {
+          const [nameValue] = cookie.split(";");
+          const [name, value] = nameValue.split("=");
+          if (name && value) this.cookies[name.trim()] = decodeURIComponent(value.trim());
+        }.bind(this)
+      );
     }
   }
-  _buildCookieString() {
+  _buildCkStr() {
     return Object.entries(this.cookies)
-      .map(([name, value]) => `${name}=${encodeURIComponent(value)}`)
+      .map(function ([name, value]) {
+        return `${name}=${encodeURIComponent(value)}`;
+      })
       .join("; ");
   }
-  async _ensureSessionAndToken() {
-    if (this.csrfToken && Object.keys(this.cookies).some((key) => key.toUpperCase().includes("PHPSESSID"))) return;
+  async _ensureSessAndToken() {
+    if (
+      this.csrfToken &&
+      Object.keys(this.cookies).some(function (key) {
+        return key.toUpperCase().includes("PHPSESSID");
+      })
+    )
+      return;
     try {
       const response = await this.client.get(`${this.baseUrl}/`, {
         headers: {
@@ -100,7 +112,7 @@ class ForhubDownloader {
         messages: ["Paramenter URL tidak ada."],
       };
     try {
-      await this._ensureSessionAndToken();
+      await this._ensureSessAndToken();
       if (!this.csrfToken) throw new Error("CSRF token tidak ada.");
       const postData = new URLSearchParams({
         csrf_token: this.csrfToken,
@@ -118,7 +130,7 @@ class ForhubDownloader {
           priority: "u=0, i",
         },
       });
-      return this._parseDownloadPage(response.data, url);
+      return this._prsDlPage(response.data, url);
     } catch (error) {
       let errorMessage = error.message,
         errorDetails = null;
@@ -137,7 +149,7 @@ class ForhubDownloader {
       };
     }
   }
-  _parseDownloadPage(htmlData, originalUrl) {
+  _prsDlPage(htmlData, originalUrl) {
     const $ = cheerio.load(htmlData);
     const results = {
       success: false,
@@ -153,7 +165,7 @@ class ForhubDownloader {
     };
     $(
       '.alert,.alert-danger,.alert-warning,.alert-info,.text-danger,.text-warning,.text-info,.error,.warning,.info,[class*="message"],[id*="error"],[id*="info"]'
-    ).each((i, el) => {
+    ).each(function (i, el) {
       const messageText = $(el).text().trim();
       if (messageText) results.messages.push(messageText);
     });
@@ -204,63 +216,82 @@ class ForhubDownloader {
       }
     }
     if (results.downloadLinks.length === 0) {
-      $("a[href]").each((i, elem) => {
-        const link = $(elem);
-        let href = link.attr("href");
-        const text = link.text().toLowerCase();
-        if (href && href !== "#" && !href.startsWith("javascript:")) {
-          const isDl =
-            href.includes("download") ||
-            href.includes("cdn") ||
-            text.includes("download") ||
-            text.includes("unduh") ||
-            link.attr("download") !== undefined;
-          if (isDl) {
-            if (!href.startsWith("http"))
+      $("a[href]").each(
+        function (i, elem) {
+          const link = $(elem);
+          let href = link.attr("href");
+          const text = link.text().toLowerCase();
+          if (href && href !== "#" && !href.startsWith("javascript:")) {
+            const isDl =
+              href.includes("download") ||
+              href.includes("cdn") ||
+              text.includes("download") ||
+              text.includes("unduh") ||
+              link.attr("download") !== undefined;
+            if (isDl) {
+              if (!href.startsWith("http"))
+                try {
+                  href = new URL(href, this.baseUrl).toString();
+                } catch (e) {
+                  return;
+                }
+              if (
+                !results.downloadLinks.some(function (dl) {
+                  return dl.url === href;
+                })
+              )
+                results.downloadLinks.push({
+                  url: href,
+                  text: link.text().trim() || link.attr("title") || "Tautan Alternatif",
+                  type: "alternative",
+                });
+            }
+          }
+        }.bind(this)
+      );
+      $("video[src], audio[src]").each(
+        function (i, elem) {
+          let src = $(elem).attr("src");
+          if (src && !src.startsWith("blob:")) {
+            if (!src.startsWith("http"))
               try {
-                href = new URL(href, this.baseUrl).toString();
+                src = new URL(src, this.baseUrl).toString();
               } catch (e) {
                 return;
               }
-            if (!results.downloadLinks.some((dl) => dl.url === href))
+            if (
+              !results.downloadLinks.some(function (dl) {
+                return dl.url === src;
+              })
+            )
               results.downloadLinks.push({
-                url: href,
-                text: link.text().trim() || link.attr("title") || "Tautan Alternatif",
-                type: "alternative",
+                url: src,
+                text: $(elem).attr("title") || "Berkas Media",
+                type: "media_source",
               });
           }
-        }
-      });
-      $("video[src], audio[src]").each((i, elem) => {
-        let src = $(elem).attr("src");
-        if (src && !src.startsWith("blob:")) {
-          if (!src.startsWith("http"))
-            try {
-              src = new URL(src, this.baseUrl).toString();
-            } catch (e) {
-              return;
-            }
-          if (!results.downloadLinks.some((dl) => dl.url === src))
-            results.downloadLinks.push({
-              url: src,
-              text: $(elem).attr("title") || "Berkas Media",
-              type: "media_source",
-            });
-        }
-      });
+        }.bind(this)
+      );
     }
     if (results.downloadLinks.length > 0) results.success = true;
     else {
       results.success = false;
       if (results.messages.length === 0) results.messages.push("Tidak ada tautan unduhan ditemukan.");
       const errKw = ["error", "failed", "gagal", "tidak ditemukan", "not found", "invalid", "kadaluarsa", "expired"];
-      if (!results.error && results.messages.some((msg) => errKw.some((kw) => msg.toLowerCase().includes(kw))))
+      if (
+        !results.error &&
+        results.messages.some(function (msg) {
+          return errKw.some(function (kw) {
+            return msg.toLowerCase().includes(kw);
+          });
+        })
+      )
         results.error = results.messages.join("; ");
       else if (!results.error) results.error = "Proses unduh gagal atau tidak ada tautan.";
     }
     if (results.downloadLinks.length > 0) {
       const uniqueLinks = new Map();
-      results.downloadLinks.forEach((link) => {
+      results.downloadLinks.forEach(function (link) {
         if (!uniqueLinks.has(link.url)) uniqueLinks.set(link.url, link);
         else {
           const existing = uniqueLinks.get(link.url);

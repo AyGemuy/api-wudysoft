@@ -45,7 +45,7 @@ async function sogame(query) {
     const body = await res.text();
     const $ = cheerio.load(body);
     const results = [];
-    $(".search_lis.lis_djxz").each((index, element) => {
+    $(".search_lis.lis_djxz").each(function (index, element) {
       const title = $(element)
         .find("a.bt")
         .text()

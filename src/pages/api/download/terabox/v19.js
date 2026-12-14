@@ -40,18 +40,24 @@ class TeraDownloader {
   }
   clean(data) {
     if (Array.isArray(data)) {
-      return data.map((item) => this.clean(item));
+      return data.map(
+        function (item) {
+          return this.clean(item);
+        }.bind(this)
+      );
     }
     if (typeof data === "object" && data !== null) {
       return Object.fromEntries(
-        Object.entries(data).map(([key, value]) => {
-          const cleanKey = key
-            .replace(/[^\w\s]/g, "")
-            .trim()
-            .replace(/\s+/g, "_")
-            .toLowerCase();
-          return [cleanKey || key, this.clean(value)];
-        })
+        Object.entries(data).map(
+          function ([key, value]) {
+            const cleanKey = key
+              .replace(/[^\w\s]/g, "")
+              .trim()
+              .replace(/\s+/g, "_")
+              .toLowerCase();
+            return [cleanKey || key, this.clean(value)];
+          }.bind(this)
+        )
       );
     }
     return data;
@@ -64,7 +70,7 @@ class TeraDownloader {
       });
       const $ = cheerio.load(response.data);
       let scriptContent = "";
-      $("script").each((i, el) => {
+      $("script").each(function (i, el) {
         const html = $(el).html() || "";
         if (html.includes("var terabox_ajax")) {
           scriptContent = html;
@@ -108,14 +114,18 @@ class TeraDownloader {
       const cleanData = this.clean(data?.data || {});
       const { folders = [], files = [] } = cleanData;
       const items = [
-        ...folders.map((f) => ({
-          ...f,
-          category: "folder",
-        })),
-        ...files.map((f) => ({
-          ...f,
-          category: "file",
-        })),
+        ...folders.map(function (f) {
+          return {
+            ...f,
+            category: "folder",
+          };
+        }),
+        ...files.map(function (f) {
+          return {
+            ...f,
+            category: "file",
+          };
+        }),
       ];
       return {
         success: data?.success || false,

@@ -9,24 +9,28 @@ const DEFAULT_HEADERS = {
   "x-app-version": "7.2",
   platform: "Mobile",
 };
-const rand_str = (len) => {
+function rand_str(len) {
   const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
   let result = "";
   for (let i = 0; i < len; i++) {
     result += chars.charAt(Math.floor(Math.random() * chars.length));
   }
   return result;
-};
-const rand_email = () => {
+}
+function rand_email() {
   const domains = ["gmail.com", "yahoo.com", "outlook.com", "mail.com"];
   return `${rand_str(8)}@${domains[Math.floor(Math.random() * domains.length)]}`;
-};
-const rand_name = () => {
+}
+function rand_name() {
   const prefixes = ["user", "drakor", "fan", "watch", "stream"];
   return prefixes[Math.floor(Math.random() * prefixes.length)] + rand_str(6);
-};
-const rand_pass = () => rand_str(10);
-const rand_gender = () => (Math.random() > 0.5 ? "Pria" : "Wanita");
+}
+function rand_pass() {
+  return rand_str(10);
+}
+function rand_gender() {
+  return Math.random() > 0.5 ? "Pria" : "Wanita";
+}
 class DrakorLaAPI {
   constructor() {
     this.token = null;

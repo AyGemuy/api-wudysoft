@@ -38,14 +38,16 @@ export default {
       }
       const data = await response.json();
       const { status, message, data: songData, total, page: currentPage, limit: currentLimit, offset } = data;
-      const result = songData.map((item) => ({
-        id: item._id,
-        recipient: item.recipient,
-        message: item.message,
-        songName: item.song_name,
-        songArtist: item.song_artist,
-        songImage: item.song_image,
-      }));
+      const result = songData.map(function (item) {
+        return {
+          id: item._id,
+          recipient: item.recipient,
+          message: item.message,
+          songName: item.song_name,
+          songArtist: item.song_artist,
+          songImage: item.song_image,
+        };
+      });
       return res.status(200).json({
         status: status,
         message: message,

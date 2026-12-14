@@ -101,12 +101,12 @@ class DeeVidAPI {
       throw new Error(`Login visitor gagal: ${error.message}`);
     }
   }
-  async _uploadVisitorImage(imageInput, width = 1024, height = 1024) {
+  async _uplVisitorImg(imageInput, width = 1024, height = 1024) {
     try {
       console.log("\n[UPLOAD] Memulai upload gambar...");
       const { visitorId } = await this._loginVisitor();
       console.log("[UPLOAD] Mengkonversi gambar ke buffer...");
-      const buffer = await this._convertToBuffer(imageInput);
+      const buffer = await this._cvtToBuf(imageInput);
       console.log(`[UPLOAD] Buffer size: ${buffer.length} bytes`);
       const form = new FormData();
       form.append("file", buffer, {
@@ -142,7 +142,7 @@ class DeeVidAPI {
       throw new Error(`Upload gambar gagal: ${error.message}`);
     }
   }
-  async _convertToBuffer(input) {
+  async _cvtToBuf(input) {
     try {
       console.log("[CONVERT] Mendeteksi tipe input...");
       if (Buffer.isBuffer(input)) {
@@ -187,9 +187,9 @@ class DeeVidAPI {
       console.log(`[GENERATE] Prompt: ${prompt}`);
       const { visitorId } = await this._loginVisitor();
       console.log("\n[GENERATE] Upload gambar pertama...");
-      const image1Id = await this._uploadVisitorImage(image1);
+      const image1Id = await this._uplVisitorImg(image1);
       console.log("\n[GENERATE] Upload gambar kedua...");
-      const image2Id = await this._uploadVisitorImage(image2);
+      const image2Id = await this._uplVisitorImg(image2);
       console.log("\n[GENERATE] Submit task AI Kissing...");
       const response = await fetch(`${this.apiUrl}/visitor/template-to-video/task/submit`, {
         method: "POST",

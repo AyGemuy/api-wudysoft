@@ -20,7 +20,7 @@ class StyleAI {
     try {
       const sorted = Object.keys(data)
         .sort()
-        .reduce((r, k) => {
+        .reduce(function (r, k) {
           let v = data[k];
           if (v === undefined) return r;
           if (typeof v === "string") v = v.replace(/[<>]/g, "");
@@ -41,14 +41,14 @@ class StyleAI {
       const k = parseInt(B?.join("") || 0);
       const A = parts?.[S] || "";
       const E = parts?.[k] || "";
-      const dec = (k, iv, data) => {
+      function dec(k, iv, data) {
         const cipher = crypto.createDecipheriv("aes-256-cbc", Buffer.from(k, "utf8"), Buffer.from(iv, "utf8"));
         return cipher.update(data, "base64", "utf8") + cipher.final("utf8");
-      };
-      const enc = (k, iv, data) => {
+      }
+      function enc(k, iv, data) {
         const cipher = crypto.createCipheriv("aes-256-cbc", Buffer.from(k, "utf8"), Buffer.from(iv, "utf8"));
         return cipher.update(data, "utf8", "base64") + cipher.final("base64");
-      };
+      }
       const C = dec(A, E, this.cfg?.ra1 || "");
       const z = dec(A, E, this.cfg?.ra2 || "");
       return crypto
@@ -119,7 +119,9 @@ class StyleAI {
     console.log("[AUTH] Waiting for code...");
     let code = null;
     for (let i = 0; i < 60; i++) {
-      await new Promise((r) => setTimeout(r, 3e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 3e3);
+      });
       const inbox = await this.mail("inbox", {
         id: mailId,
       });
@@ -202,7 +204,9 @@ class StyleAI {
       const status = res?.data?.photo?.status;
       if (status === 2) return res?.data;
       if (status === 3) return res?.data;
-      await new Promise((r) => setTimeout(r, delay));
+      await new Promise(function (r) {
+        return setTimeout(r, delay);
+      });
     }
     return null;
   }

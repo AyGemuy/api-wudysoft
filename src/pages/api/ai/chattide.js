@@ -83,7 +83,11 @@ class Chattide {
   _toSnake(obj) {
     try {
       if (Array.isArray(obj)) {
-        return obj.map((item) => this._toSnake(item));
+        return obj.map(
+          function (item) {
+            return this._toSnake(item);
+          }.bind(this)
+        );
       }
       if (obj !== null && typeof obj === "object") {
         const temp = {};
@@ -184,8 +188,8 @@ class Chattide {
       let fullText = "";
       const chunks = [];
       console.log("[Chattide] Menerima aliran respon...");
-      await new Promise((resolve, reject) => {
-        response.data.on("data", (chunk) => {
+      await new Promise(function (resolve, reject) {
+        response.data.on("data", function (chunk) {
           const lines = chunk.toString("utf8").split("\n");
           for (const line of lines) {
             const trimmed = line.trim();
@@ -199,8 +203,12 @@ class Chattide {
             }
           }
         });
-        response.data.on("end", () => resolve());
-        response.data.on("error", (err) => reject(err));
+        response.data.on("end", function () {
+          return resolve();
+        });
+        response.data.on("error", function (err) {
+          return reject(err);
+        });
       });
       console.log("[Chattide] Aliran respon selesai.");
       return {

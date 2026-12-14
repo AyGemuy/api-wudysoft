@@ -44,16 +44,18 @@ class SoundCloudDownloader {
       });
       const $ = cheerio.load(response.data);
       const scripts = $("script")
-        .map((i, el) => $(el).html())
+        .map(function (i, el) {
+          return $(el).html();
+        })
         .get();
       let mp3File = null;
       let trackName = null;
       let previewImage = null;
-      $("#preview").each((i, el) => {
+      $("#preview").each(function (i, el) {
         trackName = $(el).find("p").eq(2).text().trim() || $(el).find("p").eq(0).text().trim();
         previewImage = $(el).find("img").eq(0).attr("src");
       });
-      scripts.forEach((scriptContent) => {
+      scripts.forEach(function (scriptContent) {
         const match = scriptContent && scriptContent.match(/mpc_showConversionResult\("(.*?)", 1\)/);
         if (match) {
           mp3File = match[1];

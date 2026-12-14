@@ -9,7 +9,7 @@ class Songfact {
       const response = await axios.get(url);
       const $ = cheerio.load(response.data);
       return $(".container .spacer .row .col-xs-12 ul.browse-list-orange li")
-        .map((_, element) => {
+        .map(function (_, element) {
           const songTitle = $(element).find("a").text().trim();
           const songLink = $(element).find("a").attr("href");
           const author = songLink?.split("/")[2]?.replace("-", " ") || "unknown";

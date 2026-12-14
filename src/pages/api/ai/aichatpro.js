@@ -55,7 +55,7 @@ class AiClient {
         {
           Authorization: `Bearer ${activeToken}`,
         },
-        (event) => {
+        function (event) {
           chunks.push(event);
           if (event.data?.message) result = event.data.message;
           else if (event.data?.token) result = event.data.token;

@@ -56,7 +56,7 @@ class Downloader {
       if (response.data.error || !response.data.html) {
         throw new Error(response.data.message || "API mengembalikan error atau tidak ada data HTML.");
       }
-      const result = this.parseResultHtml(response.data.html);
+      const result = this.prsRsltHtml(response.data.html);
       console.log("✅ Berhasil mem-parsing data hasil.");
       return result;
     } catch (error) {
@@ -98,7 +98,7 @@ class Downloader {
       return null;
     }
   }
-  parseResultHtml(html) {
+  prsRsltHtml(html) {
     try {
       const $ = cheerio.load(html);
       const userContainer = $(".threadsmate-downloader");
@@ -106,7 +106,7 @@ class Downloader {
       const profilePic = userContainer.find(".threadsmate-downloader-left img").attr("src");
       const caption = userContainer.find('h3[itemprop="name"] div').text().trim();
       const media = [];
-      $(".download-box li").each((i, el) => {
+      $(".download-box li").each(function (i, el) {
         const item = $(el);
         const thumbnail = item.find(".download-items__thumb img").attr("src");
         const downloadUrl = item.find(".download-items__btn a").attr("href");
@@ -149,7 +149,9 @@ class Downloader {
     return !error.response || error.response.status >= 500 || ["ECONNABORTED", "ETIMEDOUT"].includes(error.code);
   }
   delay(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
 }
 export default {

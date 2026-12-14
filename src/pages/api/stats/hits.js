@@ -42,7 +42,11 @@ async function handler(req, res) {
       by === "cat" ? logs.hitCats(since, limit) : logs.hitUsers(since, limit),
     ]);
     if (by === "user") {
-      const g = await geo.resolve(rows.map((r) => r.ip));
+      const g = await geo.resolve(
+        rows.map(function (r) {
+          return r.ip;
+        })
+      );
       for (const r of rows) r.geo = g.get(r.ip) || null;
     }
     return res.status(200).json({ ok: true, range, by, since, total, rows });

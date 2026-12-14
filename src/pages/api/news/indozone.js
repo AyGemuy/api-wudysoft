@@ -9,28 +9,34 @@ class IndozoneNews {
       const { data } = await axios.get(this.baseURL);
       const $ = cheerio.load(data);
       const hasil = [];
-      $(".latest__item").each((i, el) => {
-        if (hasil.length >= limit) return false;
-        const anchor = $(el).find("a.latest__link");
-        const url = anchor.attr("href");
-        const img = $(el).find("img").attr("src");
-        const title = $(el).find(".latest__title").text().trim();
-        const subtitle = $(el).find(".latest__subtitle").text().trim();
-        const date = $(el).find(".latest__date").text().trim();
-        if (url && title && img) {
-          hasil.push({
-            status: 200,
-            title: title,
-            url: `${this.baseURL}${url}`,
-            thumb: img,
-            subtitle: subtitle,
-            date: date,
-          });
-        }
-      });
-      const detailPromises = hasil.map((item) => this.getDetail(item.url));
+      $(".latest__item").each(
+        function (i, el) {
+          if (hasil.length >= limit) return false;
+          const anchor = $(el).find("a.latest__link");
+          const url = anchor.attr("href");
+          const img = $(el).find("img").attr("src");
+          const title = $(el).find(".latest__title").text().trim();
+          const subtitle = $(el).find(".latest__subtitle").text().trim();
+          const date = $(el).find(".latest__date").text().trim();
+          if (url && title && img) {
+            hasil.push({
+              status: 200,
+              title: title,
+              url: `${this.baseURL}${url}`,
+              thumb: img,
+              subtitle: subtitle,
+              date: date,
+            });
+          }
+        }.bind(this)
+      );
+      const detailPromises = hasil.map(
+        function (item) {
+          return this.getDetail(item.url);
+        }.bind(this)
+      );
       const details = await Promise.all(detailPromises);
-      details.forEach((detail, index) => {
+      details.forEach(function (detail, index) {
         hasil[index].detail = detail;
       });
       return hasil;
@@ -50,7 +56,7 @@ class IndozoneNews {
       const image = $('meta[property="og:image"]').attr("content") || "";
       const publishedAt = $(".latest__date").text().trim();
       const content = [];
-      $("article.read__content p").each((i, el) => {
+      $("article.read__content p").each(function (i, el) {
         const text = $(el).text().trim();
         if (text) content.push(text);
       });

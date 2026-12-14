@@ -18,13 +18,13 @@ class ReqBinAPI {
       Pragma: "no-cache",
       Expires: "0",
       "X-SesId": Date.now().toString(),
-      "X-DevId": this.generateRandomId(),
+      "X-DevId": this.genRndId(),
       "User-Agent":
         "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Mobile Safari/537.36",
       Referer: "https://reqbin.com/post-online",
     };
   }
-  generateRandomId() {
+  genRndId() {
     return (Math.random().toString(36).substr(2, 9) + Date.now().toString(36)).toUpperCase();
   }
   async sendRequest(url, method, body = {}, headers = {}) {
@@ -34,7 +34,7 @@ class ReqBinAPI {
     const defaultData = {
       id: "0",
       parentId: "",
-      histKey: this.generateRandomId(),
+      histKey: this.genRndId(),
       name: "",
       changed: false,
       errors: "",
@@ -46,7 +46,7 @@ class ReqBinAPI {
         headers: JSON.stringify(headers),
       }),
       sessionId: Date.now(),
-      deviceId: this.generateRandomId(),
+      deviceId: this.genRndId(),
     };
     try {
       const response = await this.client.post(this.apiUrl, defaultData, {

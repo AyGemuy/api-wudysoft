@@ -125,7 +125,7 @@ class HaloClient {
         usecase_type: "h4c_concierge",
         fingerprint: fp || this._fp(),
       };
-      const doPost = async () => {
+      const doPost = async function () {
         const xsrf = await this._xsrf();
         const headers = xsrf
           ? {
@@ -135,7 +135,7 @@ class HaloClient {
         return this.client.post("/guest/sessions", payload, {
           headers: headers,
         });
-      };
+      }.bind(this);
       let res;
       let attempt = 0;
       while (true) {

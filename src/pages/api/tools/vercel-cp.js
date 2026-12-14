@@ -5,7 +5,9 @@ class VercelSolver {
     this.ck = "";
     this.cli = axios.create({
       timeout: 15e3,
-      validateStatus: (s) => s >= 200 && s < 500,
+      validateStatus(s) {
+        return s >= 200 && s < 500;
+      },
     });
   }
   _sh(s2, ep) {
@@ -109,7 +111,15 @@ class VercelSolver {
       if (!tok) {
         console.log("[WAF] Tantangan tidak terdeteksi.");
         const sc = res.headers["set-cookie"];
-        const rawCookie = sc ? (Array.isArray(sc) ? sc.map((c) => c.split(";")[0]).join("; ") : sc.split(";")[0]) : "";
+        const rawCookie = sc
+          ? Array.isArray(sc)
+            ? sc
+                .map(function (c) {
+                  return c.split(";")[0];
+                })
+                .join("; ")
+            : sc.split(";")[0]
+          : "";
         this.ck = rawCookie;
         return {
           status: "no_challenge",
@@ -152,7 +162,13 @@ class VercelSolver {
       });
       const sc = chRes.headers["set-cookie"];
       if (sc) {
-        this.ck = Array.isArray(sc) ? sc.map((c) => c.split(";")[0]).join("; ") : sc.split(";")[0];
+        this.ck = Array.isArray(sc)
+          ? sc
+              .map(function (c) {
+                return c.split(";")[0];
+              })
+              .join("; ")
+          : sc.split(";")[0];
         console.log(`[WAF] Cookie diperbarui.`);
       }
       return {

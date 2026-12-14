@@ -30,7 +30,9 @@ class MusicAPI {
       const idsArray = Array.isArray(ids)
         ? ids
         : typeof ids === "string"
-          ? ids.split(",").map((id) => id.trim())
+          ? ids.split(",").map(function (id) {
+              return id.trim();
+            })
           : [ids];
       const response = await this.axiosInstance.get(
         `/api/song/detail?ids=${idsArray.join(",")}&timestamp=${timestamp}`

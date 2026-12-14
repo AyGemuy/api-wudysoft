@@ -159,7 +159,11 @@ class TutwuriClient {
   }
   setCookies(arr) {
     if (!Array.isArray(arr)) return;
-    this.cookies.push(...arr.map((c) => c.split(";")[0]));
+    this.cookies.push(
+      ...arr.map(function (c) {
+        return c.split(";")[0];
+      })
+    );
   }
   getCookies() {
     return decodeURIComponent(this.cookies.join("; "));

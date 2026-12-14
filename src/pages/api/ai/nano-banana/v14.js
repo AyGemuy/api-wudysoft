@@ -6,8 +6,8 @@ import FormData from "form-data";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
 import PROMPT from "@/config/ai-prompt";
-import { sleep } from "@/utils/time";
-import { logCookies } from "@/utils/http";
+import { sleep } from "@/utils/helper/timer";
+import { logCookies } from "@/utils/helper/cookie";
 
 async function followRedirects(client, url, headers, maxRedirects = 10) {
   let currentUrl = url;
@@ -19,7 +19,9 @@ async function followRedirects(client, url, headers, maxRedirects = 10) {
       response = await client.get(currentUrl, {
         headers: headers,
         maxRedirects: 0,
-        validateStatus: (status) => status >= 200 && status < 400,
+        validateStatus(status) {
+          return status >= 200 && status < 400;
+        },
       });
     } catch (error) {
       if (error.response) {
@@ -150,7 +152,9 @@ class BananaAIAPI {
         base: "https://banana-ai.art/api",
         signup: "/auth/signup",
         generate: "/generate/kie",
-        status: (taskId) => `/generate/kie/status/${taskId}`,
+        status(taskId) {
+          return `/generate/kie/status/${taskId}`;
+        },
         uploads: "/uploads",
       },
     };
@@ -184,7 +188,7 @@ class BananaAIAPI {
   _random() {
     return Math.random().toString(36).substring(2, 12);
   }
-  async _performRegistration() {
+  async _performReg() {
     console.log("\n====== MEMULAI PROSES REGISTRASI BANANA-AI ======");
     const email = await this.wudysoft.createEmail();
     if (!email) throw new Error("Gagal membuat email sementara.");
@@ -232,7 +236,9 @@ class BananaAIAPI {
     console.log("\n====== EKSTRAKSI TOKEN SETELAH VERIFIKASI ======");
     await logCookies(this.cookieJar, "https://banana-ai.art", "FINAL");
     const cookies = await this.cookieJar.getCookies("https://banana-ai.art");
-    const authCookie = cookies.find((c) => c.key.startsWith("sb-") && c.key.endsWith("-auth-token"));
+    const authCookie = cookies.find(function (c) {
+      return c.key.startsWith("sb-") && c.key.endsWith("-auth-token");
+    });
     if (!authCookie?.value) {
       throw new Error("Gagal mengekstrak cookie otentikasi setelah verifikasi email.");
     }
@@ -254,7 +260,7 @@ class BananaAIAPI {
   async register() {
     try {
       console.log("Proses: Mendaftarkan sesi baru untuk Banana-AI...");
-      const sessionData = await this._performRegistration();
+      const sessionData = await this._performReg();
       const sessionToSave = JSON.stringify(sessionData);
       const sessionTitle = `banana-ai-session-${this._random()}`;
       const newKey = await this.wudysoft.createPaste(sessionTitle, sessionToSave);
@@ -281,7 +287,7 @@ class BananaAIAPI {
       throw new Error(`Gagal memuat sesi: ${e.message}`);
     }
   }
-  async _ensureValidSession({ key }) {
+  async _ensureValidSess({ key }) {
     let sessionData;
     let currentKey = key;
     if (key) {
@@ -332,7 +338,7 @@ class BananaAIAPI {
   }
   async generate({ key, prompt = PROMPT.text, imageUrl, ...rest }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log("Proses: Membuat gambar dari gambar (generate)...");
@@ -409,8 +415,12 @@ class BananaAIAPI {
       console.log("Proses: Mengambil daftar semua kunci sesi...");
       const allPastes = await this.wudysoft.listPastes();
       return allPastes
-        .filter((paste) => paste.title && paste.title.startsWith("banana-ai-session-"))
-        .map((paste) => paste.key);
+        .filter(function (paste) {
+          return paste.title && paste.title.startsWith("banana-ai-session-");
+        })
+        .map(function (paste) {
+          return paste.key;
+        });
     } catch (error) {
       console.error("Gagal mengambil daftar kunci:", error.message);
       throw error;

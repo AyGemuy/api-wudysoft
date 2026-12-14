@@ -64,9 +64,15 @@ class MyInstants {
   parseList(html) {
     const _ = cheerio.load(html || "");
     return _(".instants .instant")
-      .map((i, el) => this.parseCard(_, el))
+      .map(
+        function (i, el) {
+          return this.parseCard(_, el);
+        }.bind(this)
+      )
       .get()
-      .filter((item) => Boolean(item?.title && item?.sound_url));
+      .filter(function (item) {
+        return Boolean(item?.title && item?.sound_url);
+      });
   }
   async home({ page, country = "id", ...rest } = {}) {
     try {
@@ -153,18 +159,22 @@ class MyInstants {
       const html = await this.get("/en/index/id/");
       const _ = cheerio.load(html || "");
       const categories = _('ul.dropdown-menu a[href*="/categories/"]')
-        .map((i, el) => {
-          const name = _(el).text().trim() || "";
-          const href = _(el).attr("href") || "";
-          const slug = href ? decodeURIComponent(href.replace(/^\/en\/categories\/|\/$/g, "")) : "";
-          return {
-            name: name,
-            slug: slug,
-            url: href ? this.abs(href) : null,
-          };
-        })
+        .map(
+          function (i, el) {
+            const name = _(el).text().trim() || "";
+            const href = _(el).attr("href") || "";
+            const slug = href ? decodeURIComponent(href.replace(/^\/en\/categories\/|\/$/g, "")) : "";
+            return {
+              name: name,
+              slug: slug,
+              url: href ? this.abs(href) : null,
+            };
+          }.bind(this)
+        )
         .get()
-        .filter((cat) => Boolean(cat?.name && cat?.slug));
+        .filter(function (cat) {
+          return Boolean(cat?.name && cat?.slug);
+        });
       return {
         status: true,
         result: {
@@ -297,7 +307,9 @@ class MyInstants {
       const description = _("#instant-page-description p")?.text()?.trim() || null;
       const category = _('#breadcrumbs a[href*="/categories/"]')?.text()?.trim() || null;
       const tags = _("#instant-page-tags a")
-        .map((i, el) => _(el).text().replace(/^#/, "").trim())
+        .map(function (i, el) {
+          return _(el).text().replace(/^#/, "").trim();
+        })
         .get()
         .filter(Boolean);
       const likesText = _("#instant-page-likes")?.text()?.trim() || "";
@@ -314,9 +326,15 @@ class MyInstants {
       const color = colorMatch ? colorMatch[1].trim() : null;
       const embedCode = _("#instant-embed")?.text()?.trim() || null;
       const recommendations = _("#recommendations .instant")
-        .map((i, el) => this.parseCard(_, el))
+        .map(
+          function (i, el) {
+            return this.parseCard(_, el);
+          }.bind(this)
+        )
         .get()
-        .filter((item) => Boolean(item?.title && item?.sound_url));
+        .filter(function (item) {
+          return Boolean(item?.title && item?.sound_url);
+        });
       const slug = path.replace(/^\/en\/instant\/|\/$/g, "");
       return {
         status: true,

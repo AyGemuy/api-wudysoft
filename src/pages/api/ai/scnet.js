@@ -33,33 +33,40 @@ class ScNetChat {
     }
   }
   async getMessage(messageId) {
-    return new Promise((resolve, reject) => {
-      const url = `${this.baseURL}/GetReplay?messageId=${messageId}&query=&modelType=${this.modelType}`;
-      const eventSource = new EventSource(url, {
-        headers: {
-          "x-token-dasclient": this.token,
-        },
-      });
-      let message = "";
-      let startParsing = false;
-      eventSource.onmessage = (event) => {
-        if (event.data.includes("event: replyMessageId")) {
-          startParsing = true;
-          return;
-        }
-        if (event.data.includes("event: end")) {
+    return new Promise(
+      function (resolve, reject) {
+        const url = `${this.baseURL}/GetReplay?messageId=${messageId}&query=&modelType=${this.modelType}`;
+        const eventSource = new EventSource(url, {
+          headers: {
+            "x-token-dasclient": this.token,
+          },
+        });
+        let message = "";
+        let startParsing = false;
+        eventSource.onmessage = function (event) {
+          if (event.data.includes("event: replyMessageId")) {
+            startParsing = true;
+            return;
+          }
+          if (event.data.includes("event: end")) {
+            eventSource.close();
+            resolve(message.trim());
+          }
+          if (
+            startParsing &&
+            event.data.trim() &&
+            !event.data.includes("<think>") &&
+            !event.data.includes("</think>")
+          ) {
+            message += event.data + " ";
+          }
+        };
+        eventSource.onerror = function (error) {
           eventSource.close();
-          resolve(message.trim());
-        }
-        if (startParsing && event.data.trim() && !event.data.includes("<think>") && !event.data.includes("</think>")) {
-          message += event.data + " ";
-        }
-      };
-      eventSource.onerror = (error) => {
-        eventSource.close();
-        reject("Gagal mengambil pesan.");
-      };
-    });
+          reject("Gagal mengambil pesan.");
+        };
+      }.bind(this)
+    );
   }
 }
 export default {

@@ -119,14 +119,18 @@ class CodeConvert {
   resolveLang(input) {
     if (!input) return null;
     const cleanInput = input.trim().toLowerCase();
-    return this.cfg.langs.find((l) => l.toLowerCase() === cleanInput);
+    return this.cfg.langs.find(function (l) {
+      return l.toLowerCase() === cleanInput;
+    });
   }
   validMode(mode) {
     return mode && this.cfg.ep?.[mode];
   }
   validInput(mode, data) {
     const rules = this.cfg.rules?.[mode] || [];
-    const missing = rules.filter((k) => !data?.[k]);
+    const missing = rules.filter(function (k) {
+      return !data?.[k];
+    });
     if (missing.length > 0) {
       return {
         valid: false,
@@ -171,7 +175,7 @@ class CodeConvert {
   mapInput(mode, data) {
     const mapping = this.cfg.map?.[mode] || {};
     const payload = {};
-    Object.keys(data).forEach((k) => {
+    Object.keys(data).forEach(function (k) {
       const key = mapping[k] || k;
       payload[key] = data[k];
     });

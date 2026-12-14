@@ -131,7 +131,9 @@ class VoxClone {
       } catch (err) {
         console.log(`[Mail] Gagal membaca pesan pada percobaan ke-${i}: ${err.message}`);
       }
-      await new Promise((r) => setTimeout(r, delay));
+      await new Promise(function (r) {
+        return setTimeout(r, delay);
+      });
     }
     throw new Error("Timeout! OTP tidak masuk ke dalam inbox hingga batas maksimal.");
   }
@@ -197,7 +199,9 @@ class VoxClone {
         console.log(`[VoiceList] Fetching remote data: ${this.voicesUrl}`);
         const response = await axios.get(this.voicesUrl);
         if (response.data && Array.isArray(response.data.voices)) {
-          this.cachedVoices = response.data.voices.map((v) => v.name);
+          this.cachedVoices = response.data.voices.map(function (v) {
+            return v.name;
+          });
           console.log(`[VoiceList] Berhasil caching ${this.cachedVoices.length} nama voice dari remote data.`);
         } else {
           throw new Error("Format skema dokumen JSON dari GitHub tidak sesuai.");
@@ -267,7 +271,7 @@ class VoxClone {
           contentType: contentType,
         });
         if (voice) form.append("gallery_audio_name", voice);
-        Object.keys(rest).forEach((k) => {
+        Object.keys(rest).forEach(function (k) {
           if (k !== "filename" && k !== "platform") form.append(k, rest[k]);
         });
         console.log(`[Generate][${type.toUpperCase()}] Mengirim data stream file ke backend server...`);

@@ -37,7 +37,7 @@ class DelorisAI {
       await this.getToken();
     }
   }
-  async ensureTemplateId(char_id) {
+  async ensureTplId(char_id) {
     if (!this.templateId && char_id) {
       await this.getTemplate(char_id);
     } else if (!char_id) {
@@ -133,7 +133,7 @@ class DelorisAI {
   async chat({ prompt = "say hello", char_id = "019534ef-2ddc-7fc6-9cc5-da0ff8dd2fc6", save_user = true }) {
     try {
       await this.ensureToken();
-      await this.ensureTemplateId(char_id);
+      await this.ensureTplId(char_id);
       if (!this.templateId) {
         throw new Error("Template ID tidak tersedia, tidak dapat memulai chat.");
       }
@@ -154,8 +154,10 @@ class DelorisAI {
       );
       let result = "";
       if (response.data && typeof response.data === "string") {
-        const chunks = response.data.split("\n").filter((line) => line.startsWith("data: "));
-        chunks.forEach((chunkLine) => {
+        const chunks = response.data.split("\n").filter(function (line) {
+          return line.startsWith("data: ");
+        });
+        chunks.forEach(function (chunkLine) {
           try {
             const jsonData = JSON.parse(chunkLine.substring(6));
             if (jsonData.chunk !== undefined) {

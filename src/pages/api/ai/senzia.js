@@ -52,38 +52,46 @@ class SenziaAI {
           "sec-ch-ua-platform": '"Android"',
         },
       });
-      this.http.interceptors.request.use((cfg = {}) => {
-        try {
-          const c = Object.entries(this.jar)
-            .map(([k, v]) => `${k}=${v}`)
-            .join("; ");
-          if (c && cfg.headers) cfg.headers["Cookie"] = c;
-          if (this.authToken && cfg.headers) {
-            cfg.headers["Senzia-Token"] = this.authToken;
-            cfg.headers["Vid-Pex-Token"] = this.authToken;
-            cfg.headers["Authorization"] = this.authToken;
+      this.http.interceptors.request.use(
+        function (cfg = {}) {
+          try {
+            const c = Object.entries(this.jar)
+              .map(function ([k, v]) {
+                return `${k}=${v}`;
+              })
+              .join("; ");
+            if (c && cfg.headers) cfg.headers["Cookie"] = c;
+            if (this.authToken && cfg.headers) {
+              cfg.headers["Senzia-Token"] = this.authToken;
+              cfg.headers["Vid-Pex-Token"] = this.authToken;
+              cfg.headers["Authorization"] = this.authToken;
+            }
+            return cfg;
+          } catch {
+            return cfg;
           }
-          return cfg;
-        } catch {
-          return cfg;
-        }
-      });
-      this.http.interceptors.response.use((res = {}) => {
-        try {
-          const h = res?.headers?.["set-cookie"] || [];
-          (Array.isArray(h) ? h : [h]).forEach((c) => {
-            const [p] = (c || "").split(";");
-            const [k, v] = (p || "").split("=");
-            if (k?.trim()) this.jar[k.trim()] = v?.trim() || "";
-          });
-          const token =
-            res?.headers?.["senzia-token"] || res?.headers?.["vid-pex-token"] || res?.headers?.["authorization"];
-          if (token) this.authToken = token;
-          return res;
-        } catch {
-          return res;
-        }
-      });
+        }.bind(this)
+      );
+      this.http.interceptors.response.use(
+        function (res = {}) {
+          try {
+            const h = res?.headers?.["set-cookie"] || [];
+            (Array.isArray(h) ? h : [h]).forEach(
+              function (c) {
+                const [p] = (c || "").split(";");
+                const [k, v] = (p || "").split("=");
+                if (k?.trim()) this.jar[k.trim()] = v?.trim() || "";
+              }.bind(this)
+            );
+            const token =
+              res?.headers?.["senzia-token"] || res?.headers?.["vid-pex-token"] || res?.headers?.["authorization"];
+            if (token) this.authToken = token;
+            return res;
+          } catch {
+            return res;
+          }
+        }.bind(this)
+      );
     } catch (e) {
       console.error("[Senzia] Constructor error:", e?.message || e);
     }
@@ -153,7 +161,9 @@ class SenziaAI {
     try {
       console.log(`[Senzia] Menunggu OTP untuk: ${email}...`);
       for (let i = 1; i <= maxAttempts; i++) {
-        await new Promise((r) => setTimeout(r, interval));
+        await new Promise(function (r) {
+          return setTimeout(r, interval);
+        });
         try {
           const res = await axios.get(`${this.mailApi}?action=message&email=${encodeURIComponent(email)}`);
           const messages = res?.data?.data || res?.data || [];
@@ -256,7 +266,7 @@ class SenziaAI {
         };
       }
       if (this._initPromise) return await this._initPromise;
-      this._initPromise = (async () => {
+      this._initPromise = async function () {
         try {
           if (!this.authToken) {
             if (!this.email) {
@@ -298,7 +308,7 @@ class SenziaAI {
         } finally {
           this._initPromise = null;
         }
-      })();
+      }.bind(this)();
       return await this._initPromise;
     } catch (e) {
       console.error("[Senzia] Init exception:", e?.message || e);
@@ -317,7 +327,7 @@ class SenziaAI {
           error: initRes?.error,
         };
       console.log(`[Senzia] Mengambil daftar model (${type})...`);
-      const fetchT2I = async () => {
+      const fetchT2I = async function () {
         try {
           if (this._cachedModels.t2i) return this._cachedModels.t2i;
           const res = await this.http.get("/api/user/v5/aiHub/t2i/models");
@@ -326,8 +336,8 @@ class SenziaAI {
         } catch {
           return [];
         }
-      };
-      const fetchI2I = async () => {
+      }.bind(this);
+      const fetchI2I = async function () {
         try {
           if (this._cachedModels.i2i) return this._cachedModels.i2i;
           const res = await this.http.get("/api/user/v5/aiHub/i2i/models");
@@ -336,7 +346,7 @@ class SenziaAI {
         } catch {
           return [];
         }
-      };
+      }.bind(this);
       const currentState = this._exportState();
       if (type === "t2i") {
         const data = await fetchT2I();
@@ -380,24 +390,23 @@ class SenziaAI {
       };
     }
   }
-  async _validateModelParams({
-    scene = "t2i",
-    model = "",
-    prompt = "",
-    ratio = "",
-    resolution = "",
-    uploadedUrls = [],
-  }) {
+  async _chkModelParams({ scene = "t2i", model = "", prompt = "", ratio = "", resolution = "", uploadedUrls = [] }) {
     try {
       const modelsData = await this.models({
         type: scene,
       });
       const list = modelsData?.models || (scene === "t2i" ? modelsData?.t2i?.models : modelsData?.i2i?.models) || [];
-      let targetModel = list.find((m) => m.modelName?.toLowerCase() === model?.toLowerCase());
+      let targetModel = list.find(function (m) {
+        return m.modelName?.toLowerCase() === model?.toLowerCase();
+      });
       if (!targetModel) {
         targetModel =
-          list.find((m) => m.modelName === "wan2.6-image") ||
-          list.find((m) => m.modelName === "wan2.7-image-pro") ||
+          list.find(function (m) {
+            return m.modelName === "wan2.6-image";
+          }) ||
+          list.find(function (m) {
+            return m.modelName === "wan2.7-image-pro";
+          }) ||
           list[0];
       }
       if (!targetModel) {
@@ -545,7 +554,9 @@ class SenziaAI {
         };
       console.log(`[Senzia] Memulai polling Task ID: ${taskId}`);
       for (let i = 1; i <= max; i++) {
-        await new Promise((r) => setTimeout(r, interval));
+        await new Promise(function (r) {
+          return setTimeout(r, interval);
+        });
         try {
           const res = await this.http.get(`/api/user/v5/aiHub/getResult/${taskId}`);
           const currentTask = res?.data?.data;
@@ -640,7 +651,7 @@ class SenziaAI {
           uploadedImageUrls.push(upRes.fileUrl);
         }
       }
-      const valid = await this._validateModelParams({
+      const valid = await this._chkModelParams({
         scene: scene,
         model: model,
         prompt: prompt,

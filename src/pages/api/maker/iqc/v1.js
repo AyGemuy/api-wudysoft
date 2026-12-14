@@ -19,18 +19,20 @@ class IQCGenerator {
           "Accept-Language": "id-ID",
           "sec-ch-ua-platform": '"Android"',
         },
-        buildPayload: (params, defTime) => ({
-          ...params,
-          text: params.text || "Halo",
-          chatTime: params.chatTime || defTime,
-          statusBarTime: params.statusBarTime || params.chatTime || defTime,
-          signalName: params.signalName || params.carrierName || "XL",
-          bubbleColor: params.bubbleColor || "#272A2F",
-          menuColor: params.menuColor || "#272A2F",
-          textColor: params.textColor || "#FFFFFF",
-          fontName: params.fontName || "Arial",
-          apikey: params.apikey || "freeApikey",
-        }),
+        buildPayload(params, defTime) {
+          return {
+            ...params,
+            text: params.text || "Halo",
+            chatTime: params.chatTime || defTime,
+            statusBarTime: params.statusBarTime || params.chatTime || defTime,
+            signalName: params.signalName || params.carrierName || "XL",
+            bubbleColor: params.bubbleColor || "#272A2F",
+            menuColor: params.menuColor || "#272A2F",
+            textColor: params.textColor || "#FFFFFF",
+            fontName: params.fontName || "Arial",
+            apikey: params.apikey || "freeApikey",
+          };
+        },
       },
       2: {
         url: "https://brat.siputzx.my.id/iphone-quoted",
@@ -40,15 +42,17 @@ class IQCGenerator {
           referer: "https://berrymodapeka.edgeone.app/",
           "sec-ch-ua-platform": '"Android"',
         },
-        buildPayload: (params, defTime) => ({
-          ...params,
-          messageText: params.messageText || params.text || "Halo",
-          time: params.time || params.chatTime || defTime,
-          carrierName: params.carrierName || "Telkomsel",
-          batteryPercentage: params.batteryPercentage || "92",
-          signalStrength: params.signalStrength || "4",
-          emojiStyle: params.emojiStyle || "apple",
-        }),
+        buildPayload(params, defTime) {
+          return {
+            ...params,
+            messageText: params.messageText || params.text || "Halo",
+            time: params.time || params.chatTime || defTime,
+            carrierName: params.carrierName || "Telkomsel",
+            batteryPercentage: params.batteryPercentage || "92",
+            signalStrength: params.signalStrength || "4",
+            emojiStyle: params.emojiStyle || "apple",
+          };
+        },
       },
       3: {
         url: "https://iqc.anisaofc.my.id/api/generate-iqc",
@@ -57,12 +61,14 @@ class IQCGenerator {
           "Content-Type": "application/json",
           Referer: "https://iqc.anisaofc.my.id/",
         },
-        buildPayload: (params, defTime) => ({
-          text: params.text || "Test",
-          chatTime: params.chatTime || defTime,
-          statusBarTime: params.statusBarTime || defTime,
-          ...params,
-        }),
+        buildPayload(params, defTime) {
+          return {
+            text: params.text || "Test",
+            chatTime: params.chatTime || defTime,
+            statusBarTime: params.statusBarTime || defTime,
+            ...params,
+          };
+        },
       },
     };
   }

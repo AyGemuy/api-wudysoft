@@ -1,6 +1,6 @@
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import SpoofHead from "@/lib/spoof-head";
 class ImageRemover {
   constructor() {
@@ -32,7 +32,7 @@ class ImageRemover {
     });
     this.securityToken = null;
   }
-  async fetchSecurityToken() {
+  async fetchSecurToken() {
     try {
       const response = await this.client.get("/upload/");
       const htmlContent = response.data;
@@ -53,7 +53,7 @@ class ImageRemover {
   }
   async getWebToken() {
     if (!this.securityToken) {
-      await this.fetchSecurityToken();
+      await this.fetchSecurToken();
     }
     try {
       const response = await this.client.get(

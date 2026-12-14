@@ -5,11 +5,13 @@ async function fetchQuotes(page) {
     const html = await response.text();
     const $ = cheerio.load(html);
     const quotes = [];
-    $(".quoteDetails").each((index, element) => {
+    $(".quoteDetails").each(function (index, element) {
       const quoteText = $(".quoteText", element).text().trim();
       const author = $(".authorOrTitle", element).text().trim();
       const tags = $('.quoteFooter a[href^="/quotes/tag/"]', element)
-        .map((index, tagElement) => $(tagElement).text().trim())
+        .map(function (index, tagElement) {
+          return $(tagElement).text().trim();
+        })
         .get();
       const likes = $(".quoteFooter a.smallText", element).text().trim();
       quotes.push({

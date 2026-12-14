@@ -27,7 +27,7 @@ class R34Scraper {
   parseList($, selector) {
     if (!$(selector).length) return [];
     return $(selector)
-      .map((i, el) => {
+      .map(function (i, el) {
         const $el = $(el);
         const $a = $el.find("a").first();
         const $img = $el.find("img").first();
@@ -59,9 +59,13 @@ class R34Scraper {
   extractFlashvars($) {
     const config = {};
     const scriptHtml = $("script")
-      .map((i, el) => $(el).html())
+      .map(function (i, el) {
+        return $(el).html();
+      })
       .get()
-      .find((html) => html && html.includes("var flashvars ="));
+      .find(function (html) {
+        return html && html.includes("var flashvars =");
+      });
     if (!scriptHtml) return config;
     const regex = /([a-zA-Z0-9_]+)\s*:\s*'([^']*)'/g;
     const matches = scriptHtml.matchAll(regex);
@@ -70,7 +74,7 @@ class R34Scraper {
     }
     return config;
   }
-  buildSourceLink(rawUrl, rndCode) {
+  buildSrcLink(rawUrl, rndCode) {
     if (!rawUrl) return null;
     let cleanUrl = rawUrl.replace(/^function\/0\//, "");
     if (rndCode) {
@@ -90,20 +94,24 @@ class R34Scraper {
       };
     console.log("[LOG] Parsing Home Sections...");
     const tags = $(".tags-row .swiper-slide a")
-      .map((i, el) => ({
-        name: $(el).text().trim(),
-        url: $(el).attr("href"),
-      }))
+      .map(function (i, el) {
+        return {
+          name: $(el).text().trim(),
+          url: $(el).attr("href"),
+        };
+      })
       .get();
     const watching = this.parseList($, "#list_videos_videos_watched_right_now_items .thumb");
     const latest = this.parseList($, "#list_videos_most_recent_videos_items .thumb");
     const categories = $("#list_categories_categories_list_items .thumb")
-      .map((i, el) => ({
-        name: $(el).find(".title").text().trim(),
-        url: $(el).find("a").attr("href"),
-        image: $(el).find("img").attr("src"),
-        count: $(el).find(".thumb-item").eq(0).text().trim(),
-      }))
+      .map(function (i, el) {
+        return {
+          name: $(el).find(".title").text().trim(),
+          url: $(el).find("a").attr("href"),
+          image: $(el).find("img").attr("src"),
+          count: $(el).find(".thumb-item").eq(0).text().trim(),
+        };
+      })
       .get();
     return {
       status: true,
@@ -170,16 +178,20 @@ class R34Scraper {
     const uploader = $(".top-options .sub-btn .text em").text().trim();
     const model = $(".top-options .btn.gold").text().trim() || null;
     const tags = $(".block.tags-row a")
-      .map((i, el) => ({
-        name: $(el).text().trim(),
-        url: $(el).attr("href"),
-      }))
+      .map(function (i, el) {
+        return {
+          name: $(el).text().trim(),
+          url: $(el).attr("href"),
+        };
+      })
       .get();
     const screenshots = $(".block-screenshots .screen-img")
-      .map((i, el) => ({
-        full: $(el).attr("href") || $(el).find("img").attr("data-original"),
-        thumb: $(el).find("img").attr("src"),
-      }))
+      .map(function (i, el) {
+        return {
+          full: $(el).attr("href") || $(el).find("img").attr("data-original"),
+          thumb: $(el).find("img").attr("src"),
+        };
+      })
       .get();
     const vars = this.extractFlashvars($);
     const rnd = vars.rnd || "";
@@ -188,22 +200,29 @@ class R34Scraper {
       sources.push({
         label: vars.video_url_text || "Default",
         type: "video/mp4",
-        file: this.buildSourceLink(vars.video_url, rnd),
+        file: this.buildSrcLink(vars.video_url, rnd),
       });
     }
-    Object.keys(vars).forEach((key) => {
-      if (key.startsWith("video_alt_url")) {
-        const cleanLink = this.buildSourceLink(vars[key], rnd);
-        const label = vars[`${key}_text`] || "HD";
-        if (cleanLink && !sources.find((s) => s.file === cleanLink)) {
-          sources.push({
-            label: label,
-            type: "video/mp4",
-            file: cleanLink,
-          });
+    Object.keys(vars).forEach(
+      function (key) {
+        if (key.startsWith("video_alt_url")) {
+          const cleanLink = this.buildSrcLink(vars[key], rnd);
+          const label = vars[`${key}_text`] || "HD";
+          if (
+            cleanLink &&
+            !sources.find(function (s) {
+              return s.file === cleanLink;
+            })
+          ) {
+            sources.push({
+              label: label,
+              type: "video/mp4",
+              file: cleanLink,
+            });
+          }
         }
-      }
-    });
+      }.bind(this)
+    );
     return {
       status: true,
       result: {

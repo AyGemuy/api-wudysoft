@@ -15,7 +15,11 @@ class AiMail {
   _snake(obj) {
     if (obj === null || obj === undefined) return obj;
     if (Array.isArray(obj)) {
-      return obj.map((item) => this._snake(item));
+      return obj.map(
+        function (item) {
+          return this._snake(item);
+        }.bind(this)
+      );
     }
     if (typeof obj === "object" && obj.constructor === Object) {
       const result = {};
@@ -37,7 +41,9 @@ class AiMail {
         url: url,
         data: data,
         headers: headers,
-        validateStatus: () => true,
+        validateStatus() {
+          return true;
+        },
       });
       if (!expected.includes(res.status)) {
         const msg = res.data?.message || res.data?.error || res.data?.detail || "Kesalahan respon API.";
@@ -73,7 +79,7 @@ class AiMail {
         };
       }
       const list = Array.isArray(res.result) ? res.result : res.result?.domains || [];
-      const freeDomains = list.filter((d) => {
+      const freeDomains = list.filter(function (d) {
         const isFree = (d.type || "").toLowerCase() === "free";
         const isActive = d.is_active ?? d.isActive ?? true;
         return isFree && isActive;
@@ -181,7 +187,9 @@ class AiMail {
       const list = Array.isArray(raw) ? raw : raw?.messages || raw?.["hydra:member"] || [];
       const msgId = (id || "").trim();
       if (msgId) {
-        const found = list.find((m) => m.id === msgId || m.message_id === msgId || m.messageId === msgId);
+        const found = list.find(function (m) {
+          return m.id === msgId || m.message_id === msgId || m.messageId === msgId;
+        });
         if (found) {
           return {
             status: true,

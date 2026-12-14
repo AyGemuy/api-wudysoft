@@ -11,20 +11,24 @@ class Umrotix {
     const html = await this.fetchHtml("https://umrotix.com/alquran-online");
     const $ = cheerio.load(html);
     return $("ul.list-quran li")
-      .map((_, el) => ({
-        nama: $(el).find("div.css-u41jef").text().trim(),
-        link: $(el).find("a").attr("href"),
-      }))
+      .map(function (_, el) {
+        return {
+          nama: $(el).find("div.css-u41jef").text().trim(),
+          link: $(el).find("a").attr("href"),
+        };
+      })
       .get();
   }
   async alquran(surat, ayat = null) {
     if (!this.listSurah) this.listSurah = await this.alquranList();
-    const selected = this.listSurah.find((el) => el.link.split("/").pop().split("-").pop() === surat.toString())?.link;
+    const selected = this.listSurah.find(function (el) {
+      return el.link.split("/").pop().split("-").pop() === surat.toString();
+    })?.link;
     if (!selected) throw new Error(`Surat ${surat} tidak ditemukan.`);
     const html = await this.fetchHtml(selected);
     const $ = cheerio.load(html);
     const ayatList = $(".quran-uthmani .css-90cpcj")
-      .map((_, el) => {
+      .map(function (_, el) {
         const teks = $(el).find("p.style-ayah").text().trim().replace(/\d+$/, "").trim();
         const terjemahan = $(el).find("p.translate-text").text().trim().substring(2);
         return {
@@ -33,17 +37,21 @@ class Umrotix {
         };
       })
       .get()
-      .filter((_, idx) => idx > 0);
+      .filter(function (_, idx) {
+        return idx > 0;
+      });
     return ayat ? ayatList[ayat - 1] : ayatList;
   }
   async jadwalSholat(q) {
     const html = await this.fetchHtml(`https://umrotix.com/jadwal-sholat/${q}`);
     const $ = cheerio.load(html);
     return $("div.times-prays div.main-input.block")
-      .map((_, el) => ({
-        nama: $(el).find("p:nth-child(1)").text().trim(),
-        waktu: $(el).find("p:nth-child(2)").text().trim(),
-      }))
+      .map(function (_, el) {
+        return {
+          nama: $(el).find("p:nth-child(1)").text().trim(),
+          waktu: $(el).find("p:nth-child(2)").text().trim(),
+        };
+      })
       .get();
   }
 }

@@ -41,7 +41,7 @@ class CleanvoiceAI {
       return null;
     }
   }
-  async initiateMultipartUpload(filename, type) {
+  async initiMultiUpl(filename, type) {
     const url = `${this.baseUrl}/s3/multipart`;
     const headers = {
       ...this.headers,
@@ -113,7 +113,7 @@ class CleanvoiceAI {
       return null;
     }
   }
-  async completeMultipartUpload(uploadId, key, etag) {
+  async complMultiUpl(uploadId, key, etag) {
     const url = `${this.baseUrl}/s3/multipart/${uploadId}/complete?key=${encodeURIComponent(key)}`;
     const headers = {
       ...this.headers,
@@ -239,15 +239,15 @@ class CleanvoiceAI {
       return null;
     }
   }
-  async processAudioData(audioData, filename, mimeType = "audio/mpeg") {
+  async procAudData(audioData, filename, mimeType = "audio/mpeg") {
     try {
-      const uploadInfo = await this.initiateMultipartUpload(filename, mimeType);
+      const uploadInfo = await this.initiMultiUpl(filename, mimeType);
       if (!uploadInfo?.key || !uploadInfo?.uploadId) return null;
       const uploadUrl = await this.getUploadUrl(uploadInfo.uploadId, uploadInfo.key);
       if (!uploadUrl) return null;
       const etag = await this.uploadPart(uploadUrl, audioData, mimeType);
       if (!etag) return null;
-      const completeResult = await this.completeMultipartUpload(uploadInfo.uploadId, uploadInfo.key, etag);
+      const completeResult = await this.complMultiUpl(uploadInfo.uploadId, uploadInfo.key, etag);
       if (!completeResult) return null;
       const guestJobResult = await this.createGuestJob(uploadInfo.key);
       if (!guestJobResult?.uploads?.[0]?.task_id) return null;
@@ -259,7 +259,9 @@ class CleanvoiceAI {
           return await this.getFilePreview(statusResult.result.upload_id);
         }
         if (statusResult.status === "FAILED") return null;
-        await new Promise((resolve) => setTimeout(resolve, 5e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 5e3);
+        });
       }
     } catch (error) {
       console.error("Error during audio processing:", error.message);
@@ -271,7 +273,7 @@ class CleanvoiceAI {
       const audioInfo = await this.getData(audioUrl);
       if (audioInfo) {
         const { audioData, mimeType, filename } = audioInfo;
-        const result = await this.processAudioData(audioData, filename, mimeType);
+        const result = await this.procAudData(audioData, filename, mimeType);
         if (result) {
           console.log("Cleanvoice processing complete. Preview:", result);
           return result;

@@ -139,7 +139,9 @@ class NanoBanana {
             return match[1];
           }
         }
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         attempts++;
       }
       throw new Error("OTP Timeout");
@@ -198,7 +200,9 @@ class NanoBanana {
       this.log("Successfully verified OTP");
       this.log("Fetching NanoBanana User Info...");
       const cookies = await this.jar.getCookies("https://nanobananaai.ai");
-      const authCookie = cookies.find((c) => c.key === "sb-qvkcckvxdltbongpgdvv-auth-token");
+      const authCookie = cookies.find(function (c) {
+        return c.key === "sb-qvkcckvxdltbongpgdvv-auth-token";
+      });
       if (!authCookie) {
         throw new Error("Auth cookie not found after verification");
       }
@@ -231,7 +235,7 @@ class NanoBanana {
           },
           user_id: this.user?.user_id,
         })
-        .catch(() => {});
+        .catch(function () {});
       this.log(
         `✓ Logged in as User ID: ${this.user?.user_id}, Email: ${this.user?.user_email}, Credits: ${this.user?.left_credits}`
       );
@@ -263,7 +267,13 @@ class NanoBanana {
         mimeTypes: mimeTypes,
       });
       if (data.success && data.results) {
-        const urls = data.results.filter((r) => r.success).map((r) => r.url);
+        const urls = data.results
+          .filter(function (r) {
+            return r.success;
+          })
+          .map(function (r) {
+            return r.url;
+          });
         this.log(`Uploaded ${urls.length} images.`);
         return urls;
       }
@@ -276,7 +286,12 @@ class NanoBanana {
   async generate({ model = "nano", prompt, image, ...rest }) {
     try {
       if (!this.user) await this.register();
-      const mKey = Object.keys(this.cfg.models).find((k) => k === model || this.cfg.models[k].id === model) || "nano";
+      const mKey =
+        Object.keys(this.cfg.models).find(
+          function (k) {
+            return k === model || this.cfg.models[k].id === model;
+          }.bind(this)
+        ) || "nano";
       const mCfg = this.cfg.models[mKey];
       this.log(`Using model: ${mCfg.id}`);
       let imageUrls = [];
@@ -359,7 +374,9 @@ class NanoBanana {
       } catch (e) {
         if (e.message.includes("Task Failed")) throw e;
       }
-      await new Promise((r) => setTimeout(r, 4e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 4e3);
+      });
       attempts++;
     }
     throw new Error("Task Timeout");

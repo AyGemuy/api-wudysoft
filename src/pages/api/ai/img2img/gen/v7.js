@@ -77,7 +77,9 @@ class Imagable {
       while (!verificationLink && attempts < maxAttempts) {
         attempts++;
         this.log(`Mengecek email (Percobaan ${attempts}/${maxAttempts})...`);
-        await new Promise((resolve) => setTimeout(resolve, 3e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 3e3);
+        });
         try {
           const messageResponse = await axios.get(`${mailApi}?action=message&email=${email}`);
           const messageContent = messageResponse.data?.data?.[0]?.text_content;
@@ -98,7 +100,9 @@ class Imagable {
         maxRedirects: 5,
       });
       const cookies = await this.jar.getCookieString("https://imagable.ai");
-      const sessionCookie = cookies.split(";").find((c) => c.trim().startsWith("__Secure-better-auth.session_token="));
+      const sessionCookie = cookies.split(";").find(function (c) {
+        return c.trim().startsWith("__Secure-better-auth.session_token=");
+      });
       if (!sessionCookie) throw new Error("Gagal mendapatkan cookie sesi setelah verifikasi.");
       this.log("Verifikasi email berhasil dan cookie sesi didapatkan.");
       const token = sessionCookie.split("=")[1].trim();

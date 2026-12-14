@@ -81,144 +81,154 @@ class AppTeka {
   }
   parse(data, type) {
     const types = {
-      app: (app) => ({
-        appId: app.app_id,
-        appName: app.label,
-        package: app.package,
-        version: {
-          name: app.ver_name,
-          code: app.ver_code,
-        },
-        stats: {
-          downloads: app.downloads,
-          rating: app.rating,
-        },
-        metadata: {
-          size: this.formatSize(app.size),
-          rawSize: app.size,
-          uploadTime: this.formatTime(app.time),
-          timestamp: app.time,
-        },
-        category: {
-          id: app.category?.id,
-          name: app.category?.name,
-        },
-        developer: {
-          userId: app.user_id,
-        },
-        status: {
-          fileStatus: app.file_status,
-          exclusive: app.exclusive,
-          source: `${this.api.base}/app/${app.app_id}`,
-        },
-      }),
-      info: (meta) => ({
-        appInfo: {
-          size: meta.info.size,
-          sha1: meta.info.sha1,
-          time: meta.info.time,
-          label: meta.info.label,
-          package: meta.info.package,
+      app: function (app) {
+        return {
+          appId: app.app_id,
+          appName: app.label,
+          package: app.package,
           version: {
-            name: meta.info.ver_name,
-            code: meta.info.ver_code,
+            name: app.ver_name,
+            code: app.ver_code,
           },
-          sdkVersion: meta.info.sdk_version,
-          permissions: meta.info.permissions,
-          downloads: meta.info.downloads,
-          downloadTime: meta.info.download_time,
-          favorites: meta.info.favorites,
-          userId: meta.info.user_id,
-          username: meta.info.user_name,
-          appId: meta.info.app_id,
-          fileStatus: meta.info.file_status,
-          android: meta.info.android,
-        },
-        metadata: {
-          whatsNew: meta.meta.whats_new,
-          description: meta.meta.description,
+          stats: {
+            downloads: app.downloads,
+            rating: app.rating,
+          },
+          metadata: {
+            size: this.formatSize(app.size),
+            rawSize: app.size,
+            uploadTime: this.formatTime(app.time),
+            timestamp: app.time,
+          },
           category: {
-            id: meta.meta.category?.id,
-            names: meta.meta.category?.name,
+            id: app.category?.id,
+            name: app.category?.name,
           },
-          exclusive: meta.meta.exclusive,
-          time: meta.meta.time,
-          rating: {
-            average: meta.meta.rating,
-            count: meta.meta.rate_count,
-            scores: meta.meta.scores,
+          developer: {
+            userId: app.user_id,
           },
-          tags: meta.meta.tags,
-          screenshots: meta.meta.screenshots,
-        },
-        versions: meta.versions?.map((version) => ({
-          appId: version.app_id,
-          version: {
-            name: version.ver_name,
-            code: version.ver_code,
+          status: {
+            fileStatus: app.file_status,
+            exclusive: app.exclusive,
+            source: `${this.api.base}/app/${app.app_id}`,
           },
-          downloads: version.downloads,
-          sdkVersion: version.sdk_version,
-        })),
-        download: {
-          link: meta.link,
-          expiresIn: meta.expires_in,
-        },
-        web: meta.url,
-      }),
-      profile: (profile) => ({
-        userId: profile.user_id,
-        name: profile.name,
-        joinTime: profile.join_time,
-        lastSeen: profile.last_seen,
-        stats: {
-          role: profile.role,
-          mentorId: profile.mentor_id,
-          filesCount: profile.files_count,
-          totalDownloads: profile.total_downloads,
-          favoritesCount: profile.favorites_count,
-          reviewsCount: profile.reviews_count,
-          feedCount: profile.feed_count,
-          pubsCount: profile.pubs_count,
-          subsCount: profile.subs_count,
-        },
-        status: {
-          isRegistered: profile.is_registered,
-          isVerified: profile.is_verified,
-          isSubscribed: profile.is_subscribed,
-        },
-        lastReviews:
-          profile.last_reviews?.map((review) => ({
-            file: {
-              appId: review.file.app_id,
-              fileStatus: review.file.file_status,
-              size: review.file.size,
-              time: review.file.time,
-              label: review.file.label,
-              package: review.file.package,
-              version: {
-                name: review.file.ver_name,
-                code: review.file.ver_code,
-              },
-              downloads: review.file.downloads,
-              userId: review.file.user_id,
-              rating: review.file.rating,
-              exclusive: review.file.exclusive,
+        };
+      }.bind(this),
+      info(meta) {
+        return {
+          appInfo: {
+            size: meta.info.size,
+            sha1: meta.info.sha1,
+            time: meta.info.time,
+            label: meta.info.label,
+            package: meta.info.package,
+            version: {
+              name: meta.info.ver_name,
+              code: meta.info.ver_code,
             },
+            sdkVersion: meta.info.sdk_version,
+            permissions: meta.info.permissions,
+            downloads: meta.info.downloads,
+            downloadTime: meta.info.download_time,
+            favorites: meta.info.favorites,
+            userId: meta.info.user_id,
+            username: meta.info.user_name,
+            appId: meta.info.app_id,
+            fileStatus: meta.info.file_status,
+            android: meta.info.android,
+          },
+          metadata: {
+            whatsNew: meta.meta.whats_new,
+            description: meta.meta.description,
+            category: {
+              id: meta.meta.category?.id,
+              names: meta.meta.category?.name,
+            },
+            exclusive: meta.meta.exclusive,
+            time: meta.meta.time,
             rating: {
-              rateId: review.rating.rate_id,
-              userId: review.rating.user_id,
-              username: review.rating.user_name,
-              time: review.rating.time,
-              score: review.rating.score,
-              text: review.rating.text,
+              average: meta.meta.rating,
+              count: meta.meta.rate_count,
+              scores: meta.meta.scores,
             },
-          })) || [],
-        url: profile.url,
-        name_regex: profile.name_regex || null,
-        access_list: profile.access_list || [],
-        grant_roles: profile.grant_roles || [],
-      }),
+            tags: meta.meta.tags,
+            screenshots: meta.meta.screenshots,
+          },
+          versions: meta.versions?.map(function (version) {
+            return {
+              appId: version.app_id,
+              version: {
+                name: version.ver_name,
+                code: version.ver_code,
+              },
+              downloads: version.downloads,
+              sdkVersion: version.sdk_version,
+            };
+          }),
+          download: {
+            link: meta.link,
+            expiresIn: meta.expires_in,
+          },
+          web: meta.url,
+        };
+      },
+      profile(profile) {
+        return {
+          userId: profile.user_id,
+          name: profile.name,
+          joinTime: profile.join_time,
+          lastSeen: profile.last_seen,
+          stats: {
+            role: profile.role,
+            mentorId: profile.mentor_id,
+            filesCount: profile.files_count,
+            totalDownloads: profile.total_downloads,
+            favoritesCount: profile.favorites_count,
+            reviewsCount: profile.reviews_count,
+            feedCount: profile.feed_count,
+            pubsCount: profile.pubs_count,
+            subsCount: profile.subs_count,
+          },
+          status: {
+            isRegistered: profile.is_registered,
+            isVerified: profile.is_verified,
+            isSubscribed: profile.is_subscribed,
+          },
+          lastReviews:
+            profile.last_reviews?.map(function (review) {
+              return {
+                file: {
+                  appId: review.file.app_id,
+                  fileStatus: review.file.file_status,
+                  size: review.file.size,
+                  time: review.file.time,
+                  label: review.file.label,
+                  package: review.file.package,
+                  version: {
+                    name: review.file.ver_name,
+                    code: review.file.ver_code,
+                  },
+                  downloads: review.file.downloads,
+                  userId: review.file.user_id,
+                  rating: review.file.rating,
+                  exclusive: review.file.exclusive,
+                },
+                rating: {
+                  rateId: review.rating.rate_id,
+                  userId: review.rating.user_id,
+                  username: review.rating.user_name,
+                  time: review.rating.time,
+                  score: review.rating.score,
+                  text: review.rating.text,
+                },
+              };
+            }) || [],
+          url: profile.url,
+          name_regex: profile.name_regex || null,
+          access_list: profile.access_list || [],
+          grant_roles: profile.grant_roles || [],
+        };
+      },
     };
     return types[type](data);
   }
@@ -245,30 +255,41 @@ class AppTeka {
             locale: locale,
             count: count,
           },
-          parser: (data) => ({
-            query: validation.query,
-            params: {
-              offset: offset,
-              locale: locale,
-              count: count,
-            },
-            total: data.entries?.length || 0,
-            apps: data.entries?.map((app) => this.parse(app, "app")) || [],
-          }),
+          parser: function (data) {
+            return {
+              query: validation.query,
+              params: {
+                offset: offset,
+                locale: locale,
+                count: count,
+              },
+              total: data.entries?.length || 0,
+              apps:
+                data.entries?.map(
+                  function (app) {
+                    return this.parse(app, "app");
+                  }.bind(this)
+                ) || [],
+            };
+          }.bind(this),
         },
         info: {
           url: this.api.endpoint.appInfo,
           params: {
             app_id: validation.id,
           },
-          parser: (data) => this.parse(data, "info"),
+          parser: function (data) {
+            return this.parse(data, "info");
+          }.bind(this),
         },
         profile: {
           url: this.api.endpoint.userProfile,
           params: {
             user_id: validation.id,
           },
-          parser: (data) => this.parse(data.profile, "profile"),
+          parser: function (data) {
+            return this.parse(data.profile, "profile");
+          }.bind(this),
         },
         apps: {
           url: this.api.endpoint.userApps,
@@ -278,17 +299,24 @@ class AppTeka {
             locale: locale,
             count: count,
           },
-          parser: (data) => ({
-            profile_link: input,
-            params: {
-              userId: validation.id,
-              offset: offset,
-              locale: locale,
-              count: count,
-            },
-            total: data.entries?.length || 0,
-            apps: data.entries?.map((app) => this.parse(app, "app")) || [],
-          }),
+          parser: function (data) {
+            return {
+              profile_link: input,
+              params: {
+                userId: validation.id,
+                offset: offset,
+                locale: locale,
+                count: count,
+              },
+              total: data.entries?.length || 0,
+              apps:
+                data.entries?.map(
+                  function (app) {
+                    return this.parse(app, "app");
+                  }.bind(this)
+                ) || [],
+            };
+          }.bind(this),
         },
       };
       const endpoint = endpoints[type];

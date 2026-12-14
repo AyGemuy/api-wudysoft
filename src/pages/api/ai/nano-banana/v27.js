@@ -1,6 +1,6 @@
 import axios from "axios";
 import crypto from "crypto";
-import { delay } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 const COMMON_HEADERS = {
   "User-Agent":
     "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
@@ -20,11 +20,13 @@ const COMMON_HEADERS = {
   priority: "u=1, i",
 };
 
-const buildCookieHeader = (jar) => {
+function buildCkHdr(jar) {
   return Object.entries(jar)
-    .map(([k, v]) => `${k}=${v}`)
+    .map(function ([k, v]) {
+      return `${k}=${v}`;
+    })
     .join("; ");
-};
+}
 class Supawork {
   constructor() {
     this.baseUrl = "https://supawork.ai";
@@ -35,23 +37,27 @@ class Supawork {
       headers: COMMON_HEADERS,
       timeout: 3e4,
     });
-    this.axios.interceptors.response.use((res) => {
-      const setCookie = res.headers["set-cookie"];
-      if (setCookie) {
-        for (const cookie of setCookie) {
-          const [full] = cookie.split(";");
-          const [k, v] = full.split("=").map((s) => s.trim());
-          if (k && v) this.cookieJar[k] = v;
+    this.axios.interceptors.response.use(
+      function (res) {
+        const setCookie = res.headers["set-cookie"];
+        if (setCookie) {
+          for (const cookie of setCookie) {
+            const [full] = cookie.split(";");
+            const [k, v] = full.split("=").map(function (s) {
+              return s.trim();
+            });
+            if (k && v) this.cookieJar[k] = v;
+          }
         }
-      }
-      return res;
-    });
+        return res;
+      }.bind(this)
+    );
     console.log("Supawork initialized with cookie jar");
   }
   getHeaders(extra = {}) {
     return {
       ...COMMON_HEADERS,
-      cookie: buildCookieHeader(this.cookieJar),
+      cookie: buildCkHdr(this.cookieJar),
       ...extra,
     };
   }
@@ -90,7 +96,7 @@ class Supawork {
     }
     throw new Error(`Invalid image source: ${source}`);
   }
-  async uploadSingleImage(buffer, presigned) {
+  async uplSingleImg(buffer, presigned) {
     try {
       await axios.put(presigned.put, buffer, {
         headers: {
@@ -129,12 +135,12 @@ class Supawork {
         console.log(`Image size: ${buffer.length} bytes`);
         const presigned = await this.getPresignedUrl();
         console.log(`Got presigned URL: ${presigned.put.substring(0, 50)}...`);
-        const getUrl = await this.uploadSingleImage(buffer, presigned);
+        const getUrl = await this.uplSingleImg(buffer, presigned);
         if (getUrl) {
           uploaded.push(getUrl);
           console.log(`Successfully uploaded: ${getUrl}`);
         }
-        await delay(1e3);
+        await sleep(1e3);
       } catch (err) {
         console.error("Upload error:", err.message);
       }
@@ -180,18 +186,29 @@ class Supawork {
         );
         const task = res.data?.data?.list?.[0];
         const subTasks = task?.list || [];
-        const results = subTasks.filter((t) => t.status === 1 && t.url?.[0]).map((t) => t.url[0]);
+        const results = subTasks
+          .filter(function (t) {
+            return t.status === 1 && t.url?.[0];
+          })
+          .map(function (t) {
+            return t.url[0];
+          });
         if (results.length > 0) {
           console.log(`Success: ${results.length} image(s) generated`);
           return results;
         }
-        if (task?.status === 2 || subTasks.some((t) => t.status === 2)) {
+        if (
+          task?.status === 2 ||
+          subTasks.some(function (t) {
+            return t.status === 2;
+          })
+        ) {
           throw new Error("Generation failed");
         }
-        await delay(interval);
+        await sleep(interval);
       } catch (err) {
         if (i === maxAttempts) throw err;
-        await delay(interval);
+        await sleep(interval);
       }
     }
     throw new Error("Timeout: No result");

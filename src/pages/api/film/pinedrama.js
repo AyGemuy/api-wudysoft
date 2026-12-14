@@ -29,7 +29,9 @@ class PineDrama {
       const content = $(el).html();
       if (content?.includes("self.__next_f.push")) {
         const matches = [...content.matchAll(/self\.__next_f\.push\(\[\d+,\s*"([\s\S]*?)"\]\)/g)];
-        matches.forEach((m) => chunks.push(m[1]));
+        matches.forEach(function (m) {
+          return chunks.push(m[1]);
+        });
       }
     }
     return chunks.join("").replace(/\\"/g, '"').replace(/\\\\/g, "\\");
@@ -56,16 +58,23 @@ class PineDrama {
   }
   _snk(obj) {
     if (Array.isArray(obj)) {
-      return obj.map((v) => this._snk(v));
+      return obj.map(
+        function (v) {
+          return this._snk(v);
+        }.bind(this)
+      );
     } else if (obj !== null && obj !== undefined && obj.constructor === Object) {
-      return Object.keys(obj).reduce((result, key) => {
-        const snakeKey = key
-          .replace(/([A-Z])/g, "_$1")
-          .toLowerCase()
-          .replace(/^_/, "");
-        result[snakeKey] = this._snk(obj[key]);
-        return result;
-      }, {});
+      return Object.keys(obj).reduce(
+        function (result, key) {
+          const snakeKey = key
+            .replace(/([A-Z])/g, "_$1")
+            .toLowerCase()
+            .replace(/^_/, "");
+          result[snakeKey] = this._snk(obj[key]);
+          return result;
+        }.bind(this),
+        {}
+      );
     }
     return obj;
   }
@@ -74,7 +83,9 @@ class PineDrama {
     const cover = $el.find("img").first().attr("src") || "";
     const dramaLink = $el
       .find("a")
-      .filter((_, a) => $(a).attr("href")?.includes("/dramas/"))
+      .filter(function (_, a) {
+        return $(a).attr("href")?.includes("/dramas/");
+      })
       .first();
     const name = dramaLink.attr("aria-label")?.trim() || dramaLink.text().trim();
     const slug = dramaLink.attr("href")?.split("/").pop() || "";
@@ -102,17 +113,23 @@ class PineDrama {
       const popular = $('h2:contains("Popular Short Dramas")')
         .closest(".max-w-7xl")
         .find(".w-full.inline-flex.flex-col.gap-2")
-        .map((_, el) => this._crd($, el))
+        .map(
+          function (_, el) {
+            return this._crd($, el);
+          }.bind(this)
+        )
         .get();
       const newReleases = $('h3:contains("New Releases")')
         .closest(".max-w-7xl")
         .find(".self-stretch.min-w-82")
-        .map((_, el) => {
+        .map(function (_, el) {
           const $el = $(el);
           const cover = $el.find("img").first().attr("src") || "";
           const dramaLink = $el
             .find("a")
-            .filter((_, a) => $(a).attr("href")?.includes("/dramas/"))
+            .filter(function (_, a) {
+              return $(a).attr("href")?.includes("/dramas/");
+            })
             .first();
           const name = dramaLink.attr("aria-label")?.trim() || dramaLink.text().trim();
           const slug = dramaLink.attr("href")?.split("/").pop() || "";
@@ -130,12 +147,14 @@ class PineDrama {
       const editor = $('h3:contains("Editor\'s Pick")')
         .closest(".max-w-7xl")
         .find(".w-full.bg-white\\/5.rounded-xl")
-        .map((_, el) => {
+        .map(function (_, el) {
           const $el = $(el);
           const cover = $el.find("img").first().attr("src") || "";
           const dramaLink = $el
             .find("a")
-            .filter((_, a) => $(a).attr("href")?.includes("/dramas/"))
+            .filter(function (_, a) {
+              return $(a).attr("href")?.includes("/dramas/");
+            })
             .first();
           const name = dramaLink.attr("aria-label")?.trim() || dramaLink.text().trim();
           const slug = dramaLink.attr("href")?.split("/").pop() || "";
@@ -153,18 +172,20 @@ class PineDrama {
         })
         .get();
       const genres = $(".main-cont.mx-auto.w-full .self-stretch.bg-white\\/5.rounded-xl")
-        .map((_, el) => {
+        .map(function (_, el) {
           const $el = $(el);
           const genreName = $el.find(".text-Title.text-lg.font-bold").first().text().trim();
           const count = $el.find(".text-Text.text-sm.font-normal.leading-4").text().trim();
           const dramas = $el
             .find(".w-full.relative.flex.flex-col.justify-center.items-center.gap-2")
-            .map((_, d) => {
+            .map(function (_, d) {
               const $d = $(d);
               const cover = $d.find("img").first().attr("src") || "";
               const dramaLink = $d
                 .find("a")
-                .filter((_, a) => $(a).attr("href")?.includes("/dramas/"))
+                .filter(function (_, a) {
+                  return $(a).attr("href")?.includes("/dramas/");
+                })
                 .first();
               const name = dramaLink.attr("aria-label")?.trim() || dramaLink.text().trim();
               const slug = dramaLink.attr("href")?.split("/").pop() || "";
@@ -257,7 +278,12 @@ class PineDrama {
       const series = this._prs(buf, "seriesObj") || {};
       let episodes = series.episode_list || this._prs(buf, "episode_list") || [];
       const total = episodes.length || parseInt(this._prs(buf, "episode_num") || 0);
-      const video = episodes.find((e) => e.episode_id === ep)?.url || episodes[ep - 1]?.url || "";
+      const video =
+        episodes.find(function (e) {
+          return e.episode_id === ep;
+        })?.url ||
+        episodes[ep - 1]?.url ||
+        "";
       const res = {
         ...series,
         slug: slug,
@@ -285,11 +311,13 @@ class PineDrama {
       });
       const buf = this._rsc(data);
       const genreList = this._prs(buf, "genreList") || [];
-      const list = genreList.map((g) => ({
-        name: g.name,
-        slug: g.genre_slug,
-        description: g.genre_detail || "",
-      }));
+      const list = genreList.map(function (g) {
+        return {
+          name: g.name,
+          slug: g.genre_slug,
+          description: g.genre_detail || "",
+        };
+      });
       return this._snk({
         genres: list,
       });
@@ -312,7 +340,10 @@ class PineDrama {
       const $ = cheerio.load(data);
       const buf = this._rsc(data);
       const genreList = this._prs(buf, "genreList") || [];
-      const currentGenre = genreList.find((g) => g.genre_slug === slug) || {};
+      const currentGenre =
+        genreList.find(function (g) {
+          return g.genre_slug === slug;
+        }) || {};
       const genreInfo = {
         name: currentGenre.name || slug,
         description:
@@ -323,12 +354,16 @@ class PineDrama {
       const hotDramas = $(
         ".mt-1.lg\\:mt-4.mb-4.lg\\:mb-4.max-w-7xl.mx-auto.w-full .flex.overflow-x-auto.gap-3.lg\\:px-10.px-4 > .w-full.inline-flex.flex-col.gap-2"
       )
-        .map((_, el) => this._crd($, el))
+        .map(
+          function (_, el) {
+            return this._crd($, el);
+          }.bind(this)
+        )
         .get();
       const latestDramas = $(
         ".main-cont.self-stretch.flex.flex-col.mt-1.lg\\:mt-4.justify-start.items-center.gap-5 .grid.grid-cols-1.lg\\:grid-cols-2.gap-5 > .w-full.relative"
       )
-        .map((_, el) => {
+        .map(function (_, el) {
           const $el = $(el);
           const cover = $el.find("img").first().attr("src") || "";
           const dramaLink = $el.find('a[href*="/dramas/"]').first();
@@ -353,9 +388,13 @@ class PineDrama {
       ).find("div");
       const currentPage = activePageEl.length ? parseInt(activePageEl.text().trim(), 10) || page : page;
       const pageNumbers = $('a[href*="/genres/"]')
-        .map((_, a) => parseInt($(a).text().trim(), 10))
+        .map(function (_, a) {
+          return parseInt($(a).text().trim(), 10);
+        })
         .get()
-        .filter((num) => !isNaN(num));
+        .filter(function (num) {
+          return !isNaN(num);
+        });
       const totalPages = pageNumbers.length ? Math.max(...pageNumbers) : 1;
       const pagination = {
         currentPage: currentPage,
@@ -387,7 +426,9 @@ export default {
     const { action, ...params } = payload;
     const scraper = new PineDrama();
     const availableActions = Object.getOwnPropertyNames(Object.getPrototypeOf(scraper))
-      .filter((name) => typeof scraper[name] === "function" && name !== "constructor" && !name.startsWith("_"))
+      .filter(function (name) {
+        return typeof scraper[name] === "function" && name !== "constructor" && !name.startsWith("_");
+      })
       .sort();
     if (!action) {
       return res.status(400).json({

@@ -32,65 +32,67 @@ class Chat {
       trigger: "submit-message",
       ...rest,
     };
-    return new Promise(async (resolve, reject) => {
-      let result = "";
-      let info = {};
-      let buffer = "";
-      try {
-        const response = await axios.post(this.base, data, {
-          headers: {
-            accept: "*/*",
-            "accept-language": "id-ID",
-            "content-type": "application/json",
-            origin: "https://publicai.co",
-            referer: "https://publicai.co/chat",
-            "user-agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36",
-          },
-          responseType: "stream",
-        });
-        const stream = response.data;
-        console.log("\n[Chat] Stream started");
-        stream.on("data", (chunk) => {
-          buffer += chunk.toString();
-          const lines = buffer.split("\n");
-          buffer = lines.pop();
-          for (const line of lines) {
-            const trimmed = line.trim();
-            if (!trimmed.startsWith("data: ")) continue;
-            const jsonStr = trimmed.slice(6);
-            if (jsonStr === "[DONE]") {
-              return;
-            }
-            try {
-              const d = JSON.parse(jsonStr);
-              if (d.type === "text-delta") {
-                const delta = d.delta || "";
-                result += delta;
-                process.stdout.write(delta);
-              } else if (d.type === "start") {
-                info.started = true;
-              } else if (d.type === "finish") {
-                info.finished = true;
-              }
-            } catch (e) {}
-          }
-        });
-        stream.on("end", () => {
-          console.log("\n[Chat] Stream finished");
-          resolve({
-            result: result,
-            ...info,
+    return new Promise(
+      async function (resolve, reject) {
+        let result = "";
+        let info = {};
+        let buffer = "";
+        try {
+          const response = await axios.post(this.base, data, {
+            headers: {
+              accept: "*/*",
+              "accept-language": "id-ID",
+              "content-type": "application/json",
+              origin: "https://publicai.co",
+              referer: "https://publicai.co/chat",
+              "user-agent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36",
+            },
+            responseType: "stream",
           });
-        });
-        stream.on("error", (err) => {
-          console.error("[Chat] Stream Error:", err.message);
+          const stream = response.data;
+          console.log("\n[Chat] Stream started");
+          stream.on("data", function (chunk) {
+            buffer += chunk.toString();
+            const lines = buffer.split("\n");
+            buffer = lines.pop();
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed.startsWith("data: ")) continue;
+              const jsonStr = trimmed.slice(6);
+              if (jsonStr === "[DONE]") {
+                return;
+              }
+              try {
+                const d = JSON.parse(jsonStr);
+                if (d.type === "text-delta") {
+                  const delta = d.delta || "";
+                  result += delta;
+                  process.stdout.write(delta);
+                } else if (d.type === "start") {
+                  info.started = true;
+                } else if (d.type === "finish") {
+                  info.finished = true;
+                }
+              } catch (e) {}
+            }
+          });
+          stream.on("end", function () {
+            console.log("\n[Chat] Stream finished");
+            resolve({
+              result: result,
+              ...info,
+            });
+          });
+          stream.on("error", function (err) {
+            console.error("[Chat] Stream Error:", err.message);
+            reject(err);
+          });
+        } catch (err) {
+          console.error("[Chat] Request Error:", err.message);
           reject(err);
-        });
-      } catch (err) {
-        console.error("[Chat] Request Error:", err.message);
-        reject(err);
-      }
-    });
+        }
+      }.bind(this)
+    );
   }
 }
 export default {

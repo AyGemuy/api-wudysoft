@@ -70,7 +70,7 @@ class ShipperAPI {
         sub: "indah-cargo",
       },
     };
-    this.lNIDMap = Object.entries(this.lMap).reduce((acc, [id, data]) => {
+    this.lNIDMap = Object.entries(this.lMap).reduce(function (acc, [id, data]) {
       acc[data.name.toLowerCase()] = id;
       acc[data.sub.toLowerCase()] = id;
       return acc;
@@ -98,17 +98,21 @@ class ShipperAPI {
       const res = await this.ax.post("/query", p);
       const sIds = res.data?.data?.logisticRefSuggestion || [];
       const fList = sIds
-        .map((id) => {
-          const lInfo = this.lMap[id.toString()];
-          return lInfo
-            ? {
-                name: lInfo.name,
-                num: id,
-                sub: lInfo.sub,
-              }
-            : null;
-        })
-        .filter((item) => item !== null);
+        .map(
+          function (id) {
+            const lInfo = this.lMap[id.toString()];
+            return lInfo
+              ? {
+                  name: lInfo.name,
+                  num: id,
+                  sub: lInfo.sub,
+                }
+              : null;
+          }.bind(this)
+        )
+        .filter(function (item) {
+          return item !== null;
+        });
       return {
         list: fList,
       };
@@ -213,11 +217,13 @@ class ShipperAPI {
         message: "No tracking data found for this resi and expedition.",
       };
     }
-    const fDets = tData.details.map((det) => ({
-      datetime: det.datetime,
-      shipperStatus: det.shipperStatus?.description || det.shipperStatus?.name || "N/A",
-      logisticStatus: det.logisticStatus?.description || det.logisticStatus?.name || "N/A",
-    }));
+    const fDets = tData.details.map(function (det) {
+      return {
+        datetime: det.datetime,
+        shipperStatus: det.shipperStatus?.description || det.shipperStatus?.name || "N/A",
+        logisticStatus: det.logisticStatus?.description || det.logisticStatus?.name || "N/A",
+      };
+    });
     const lName = this.lMap[tData.logistic.id]?.name || `ID ${tData.logistic.id}`;
     return {
       referenceNo: tData.referenceNo,

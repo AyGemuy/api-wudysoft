@@ -1,6 +1,6 @@
 import axios from "axios";
 import crypto from "crypto";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 const RATIO = {
   "4:3": {
     width: 1440,
@@ -115,7 +115,11 @@ class DreamFace {
       });
       const res = await this.post("/df-server/reface/animate_image_list_poll", pld);
       const list = res?.data?.animate_image_list || [];
-      return list.find((i) => i.animate_id === taskId) || null;
+      return (
+        list.find(function (i) {
+          return i.animate_id === taskId;
+        }) || null
+      );
     } catch (e) {
       console.error(`[Poll Error] ID ${taskId}:`, e.message);
       return null;

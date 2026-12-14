@@ -13,7 +13,7 @@ export default {
   path: "/api/ai/onlinechatbot",
   async execute({ req, res }) {
     const chatbot = {
-      getCharacters: async () => {
+      async getCharacters() {
         try {
           const response = await axios.get(`https://${cfg.DOMAIN_URL}/json/ai/system-message.json`);
           const data = response.data;
@@ -34,15 +34,17 @@ export default {
           return [];
         }
       },
-      instruct: (characters, name) => {
+      instruct(characters, name) {
         if (!characters || !Array.isArray(characters)) {
           console.error("Karakter tidak valid atau tidak ditemukan.");
           return "Karakter tidak ditemukan.";
         }
-        const character = characters.find((char) => char.name.toLowerCase() === name.toLowerCase());
+        const character = characters.find(function (char) {
+          return char.name.toLowerCase() === name.toLowerCase();
+        });
         return character ? character.instruction : "Karakter tidak ditemukan.";
       },
-      chat: async (query = "", characterName = "") => {
+      async chat(query = "", characterName = "") {
         if (!query || !characterName) {
           return "Query atau nama karakter tidak boleh kosong.";
         }
@@ -84,7 +86,7 @@ export default {
           return "Terjadi kesalahan saat menghubungi chatbot.";
         }
       },
-      create: async (name = "", prompt = "", query = "") => {
+      async create(name = "", prompt = "", query = "") {
         if (!name || !prompt || !query) {
           return "Nama, prompt, dan query tidak boleh kosong.";
         }

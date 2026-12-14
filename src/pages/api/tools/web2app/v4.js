@@ -35,7 +35,11 @@ class WebToApp {
     }
   }
   async _otpMail(email) {
-    const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    function delay(ms) {
+      return new Promise(function (resolve) {
+        return setTimeout(resolve, ms);
+      });
+    }
     let attempts = 0;
     const maxAttempts = 30;
     while (attempts < maxAttempts) {
@@ -226,7 +230,11 @@ class WebToApp {
     }
   }
   async trackStatus(jobId, progressCallback) {
-    const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    function delay(ms) {
+      return new Promise(function (resolve) {
+        return setTimeout(resolve, ms);
+      });
+    }
     const maxAttempts = 60;
     let attempt = 0;
     while (attempt < maxAttempts) {

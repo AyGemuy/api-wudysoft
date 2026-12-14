@@ -32,7 +32,14 @@ class MagneumWaifu {
     try {
       console.log("[LOG] Mengambil list mode dari repositori...");
       const res = await this.req(this.api);
-      const modes = res?.data?.filter((item) => item?.type === "dir")?.map((dir) => dir?.name) || [];
+      const modes =
+        res?.data
+          ?.filter(function (item) {
+            return item?.type === "dir";
+          })
+          ?.map(function (dir) {
+            return dir?.name;
+          }) || [];
       return modes?.length ? modes : [];
     } catch (err) {
       console.error(`[LOG ERROR gModes] ${err?.message || "Gagal mengambil mode"}`);
@@ -44,8 +51,13 @@ class MagneumWaifu {
       console.log(`[LOG] Mengambil list type untuk mode: ${mode}...`);
       const res = await this.req(`${this.api}/${mode}`);
       const types =
-        res?.data?.filter((item) => item?.name?.endsWith(".json"))?.map((file) => file?.name?.replace(".json", "")) ||
-        [];
+        res?.data
+          ?.filter(function (item) {
+            return item?.name?.endsWith(".json");
+          })
+          ?.map(function (file) {
+            return file?.name?.replace(".json", "");
+          }) || [];
       return types?.length ? types : [];
     } catch (err) {
       console.error(`[LOG ERROR gTypes] ${err?.message || "Gagal mengambil type"}`);

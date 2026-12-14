@@ -24,15 +24,17 @@ class BStation {
         },
       });
       const data =
-        res.data.data.modules?.[0]?.items?.map((item) => ({
-          title: item.title,
-          url: `https://www.bilibili.tv/video/${item.aid}`,
-          id: item.aid,
-          author: item.author,
-          thumbnail: item.cover,
-          view: item.view,
-          duration: item.duration,
-        })) || [];
+        res.data.data.modules?.[0]?.items?.map(function (item) {
+          return {
+            title: item.title,
+            url: `https://www.bilibili.tv/video/${item.aid}`,
+            id: item.aid,
+            author: item.author,
+            thumbnail: item.cover,
+            view: item.view,
+            duration: item.duration,
+          };
+        }) || [];
       return data;
     } catch (error) {
       return {
@@ -49,11 +51,13 @@ class BStation {
           status: false,
           message: "ID Video not found",
         };
-      const appInfo = await this.axiosInstance.get(url).then((res) => res.data);
+      const appInfo = await this.axiosInstance.get(url).then(function (res) {
+        return res.data;
+      });
       const $ = cheerio.load(appInfo);
       const title = $("h1.bstar-meta__title").text().trim() || "Unknown Title";
       const metaTags = {};
-      $("meta").each((_, elem) => {
+      $("meta").each(function (_, elem) {
         const name = $(elem).attr("name") || $(elem).attr("property");
         if (name) metaTags[name] = $(elem).attr("content") || "";
       });
@@ -73,25 +77,39 @@ class BStation {
             fnver: "0",
           },
         })
-        .then((res) => res.data);
+        .then(function (res) {
+          return res.data;
+        });
       const video =
         response.data?.playurl?.video
-          ?.map((item) => ({
-            quality: item.stream_info.desc_words.toLowerCase(),
-            codecs: item.video_resource.codecs,
-            size: item.video_resource.size,
-            mime: item.video_resource.mime_type,
-            url: item.video_resource.url || item.video_resource.backup_url?.[0] || "",
-          }))
-          ?.filter((item) => item.url) || [];
+          ?.map(function (item) {
+            return {
+              quality: item.stream_info.desc_words.toLowerCase(),
+              codecs: item.video_resource.codecs,
+              size: item.video_resource.size,
+              mime: item.video_resource.mime_type,
+              url: item.video_resource.url || item.video_resource.backup_url?.[0] || "",
+            };
+          })
+          ?.filter(function (item) {
+            return item.url;
+          }) || [];
       const audio =
         response.data?.playurl?.audio_resource
-          ?.map((item) => ({
-            size: item.size,
-            url: item.url || item.backup_url?.[0] || "",
-          }))
-          ?.filter((item) => item.url) || [];
-      const filteredVideo = quality ? video.filter((v) => v.quality === quality.toLowerCase()) : video;
+          ?.map(function (item) {
+            return {
+              size: item.size,
+              url: item.url || item.backup_url?.[0] || "",
+            };
+          })
+          ?.filter(function (item) {
+            return item.url;
+          }) || [];
+      const filteredVideo = quality
+        ? video.filter(function (v) {
+            return v.quality === quality.toLowerCase();
+          })
+        : video;
       if (filteredVideo.length === 0) throw new Error("No video found for the specified quality");
       return {
         title: title,

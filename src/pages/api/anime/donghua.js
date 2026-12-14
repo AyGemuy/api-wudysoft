@@ -17,12 +17,14 @@ class Donghua {
       ).data;
       const $ = cheerio.load(data);
       const animeData = $("article")
-        .map((i, e) => ({
-          title: $(e).find("h2").text(),
-          status: $(e).find(".epx").text(),
-          type: $(e).find(".typez").text(),
-          url: $(e).find("a").attr("href"),
-        }))
+        .map(function (i, e) {
+          return {
+            title: $(e).find("h2").text(),
+            status: $(e).find(".epx").text(),
+            type: $(e).find(".typez").text(),
+            url: $(e).find("a").attr("href"),
+          };
+        })
         .get();
       return animeData.length < 1
         ? {
@@ -65,20 +67,28 @@ class Donghua {
       const genreElements = $(".genxed").find("a");
       const eplisterLiElements = $("div.eplister").find("li");
       const spanData = {};
-      spanElements.each((i, e) => {
-        const parts = $(e).text().split(":");
-        if (parts.length === 2) {
-          spanData[this.replacer(parts[0]?.toLowerCase().trim())] = this.replacer(parts[1].trim());
-        }
-      });
-      const genreData = genreElements.map((i, e) => $(e).text()).get();
+      spanElements.each(
+        function (i, e) {
+          const parts = $(e).text().split(":");
+          if (parts.length === 2) {
+            spanData[this.replacer(parts[0]?.toLowerCase().trim())] = this.replacer(parts[1].trim());
+          }
+        }.bind(this)
+      );
+      const genreData = genreElements
+        .map(function (i, e) {
+          return $(e).text();
+        })
+        .get();
       const episodesData = eplisterLiElements
-        .map((i, e) => ({
-          eps: $(e).find(".epl-num").text(),
-          title: `Episode ${$(e).find(".epl-num").text()}`,
-          release: $(e).find(".epl-date").text(),
-          url: $(e).find("a").attr("href"),
-        }))
+        .map(function (i, e) {
+          return {
+            eps: $(e).find(".epl-num").text(),
+            title: `Episode ${$(e).find(".epl-num").text()}`,
+            release: $(e).find(".epl-date").text(),
+            url: $(e).find("a").attr("href"),
+          };
+        })
         .get();
       return {
         creator: "Wudysoft",

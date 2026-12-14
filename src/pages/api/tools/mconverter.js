@@ -49,13 +49,15 @@ class MConverter {
       });
       const $ = cheerio.load(res.data || "");
       const scriptContents = $("script")
-        .map((_, em) => {
+        .map(function (_, em) {
           const html = $(em).html() || "";
           const match = html.match(/SUPPORTED_SOURCES_ALL\s*=\s*(\[[^\]]+\])/);
           return match ? match[1] : null;
         })
         .get()
-        .filter((val) => val !== null);
+        .filter(function (val) {
+          return val !== null;
+        });
       if (scriptContents.length > 0) {
         try {
           this.sources = JSON.parse(scriptContents[0]);
@@ -63,7 +65,7 @@ class MConverter {
       }
       if (!this.sources || this.sources.length === 0) {
         const htmlSources = $("a.format-list-item")
-          .map((_, el) => {
+          .map(function (_, el) {
             const path = $(el).attr("href") || "";
             return path.split("/").filter(Boolean).pop();
           })
@@ -248,7 +250,9 @@ class MConverter {
       }
       const sourceFormat = source?.toLowerCase() || "jpg";
       const targetFormat = target?.toLowerCase() || "png";
-      const lowerSources = this.sources.map((s) => s.toLowerCase());
+      const lowerSources = this.sources.map(function (s) {
+        return s.toLowerCase();
+      });
       if (!lowerSources.includes(sourceFormat)) {
         return {
           status: "failed",
@@ -262,7 +266,9 @@ class MConverter {
         };
       }
       const targets = await this._tgt(sourceFormat);
-      const targetNames = targets.map((t) => t?.name?.toLowerCase());
+      const targetNames = targets.map(function (t) {
+        return t?.name?.toLowerCase();
+      });
       if (!targetNames.includes(targetFormat)) {
         return {
           status: "failed",
@@ -370,7 +376,9 @@ class MConverter {
             extension: null,
           };
         }
-        await new Promise((resolve) => setTimeout(resolve, pollInterval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, pollInterval);
+        });
       }
       return {
         status: "failed",

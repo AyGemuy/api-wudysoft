@@ -6,7 +6,7 @@ class Harimanga {
     const $ = cheerio.load(data);
     const results = [];
     let count = 0;
-    $(".page-listing-item").each((i, el) => {
+    $(".page-listing-item").each(function (i, el) {
       if (count >= 10) return false;
       const title = $(el).find(".post-title h3 a").text().trim();
       const link = $(el).find(".post-title h3 a").attr("href");
@@ -27,13 +27,15 @@ class Harimanga {
     const { data } = await axios.get(url);
     const $ = cheerio.load(data);
     const results = [];
-    $(".c-tabs-item__content").each((_, el) => {
+    $(".c-tabs-item__content").each(function (_, el) {
       const title = $(el).find(".post-title a").text().trim();
       const link = $(el).find(".post-title a").attr("href");
       const img = $(el).find(".tab-thumb img").attr("src");
       const genres = $(el)
         .find(".mg_genres .summary-content a")
-        .map((_, g) => $(g).text().trim())
+        .map(function (_, g) {
+          return $(g).text().trim();
+        })
         .get();
       const status = $(el).find(".mg_status .summary-content").text().trim();
       const latestChapter = $(el).find(".latest-chap .chapter a").text().trim();
@@ -61,7 +63,9 @@ class Harimanga {
     const rank = $('.post-content_item:contains("Rank") .summary-content').text().trim();
     const status = $('.post-content_item:contains("Status") .summary-content').text().trim();
     const genres = $('.post-content_item:contains("Genre(s)") .genres-content a')
-      .map((_, el) => $(el).text().trim())
+      .map(function (_, el) {
+        return $(el).text().trim();
+      })
       .get();
     return {
       title: title,
@@ -77,7 +81,7 @@ class Harimanga {
     const $ = cheerio.load(data);
     const title = $(".post-title h1").text().trim();
     const chapters = $(".wp-manga-chapter")
-      .map((_, el) => {
+      .map(function (_, el) {
         const chapterTitle = $(el).find("a").first().text().trim();
         const link = $(el).find("a").first().attr("href");
         const releaseDate = $(el).find(".chapter-release-date i").text().trim() || "Unknown";

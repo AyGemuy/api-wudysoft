@@ -46,7 +46,9 @@ class MusicAI {
   async register() {
     this.log("Memulai proses pendaftaran...");
     try {
-      const randomString = (bytes) => crypto.randomBytes(bytes).toString("hex");
+      function randomString(bytes) {
+        return crypto.randomBytes(bytes).toString("hex");
+      }
       const name = randomString(5) + "soft";
       const email = `${randomString(6)}@randommail.com`;
       const password = randomString(6);
@@ -131,7 +133,7 @@ class MusicAI {
       const $ = cheerio.load(mySongsPage.data);
       const allSongs = $(".main__list--dashbox .single-item")
         .get()
-        .map((element) => {
+        .map(function (element) {
           const songElement = $(element);
           const title = songElement.find(".single-item__title h4 a")?.text()?.trim() ?? "N/A";
           const genre = songElement.find(".single-item__title span a")?.text()?.trim() ?? "N/A";

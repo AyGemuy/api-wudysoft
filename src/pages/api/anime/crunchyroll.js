@@ -28,8 +28,12 @@ function getOptanonDate() {
 
 function buildQueryUrl(baseUrl, params) {
   const query = Object.keys(params)
-    .filter((key) => params[key] !== undefined && params[key] !== null)
-    .map((key) => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`)
+    .filter(function (key) {
+      return params[key] !== undefined && params[key] !== null;
+    })
+    .map(function (key) {
+      return `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`;
+    })
     .join("&");
   return query ? `${baseUrl}?${query}` : baseUrl;
 }
@@ -47,7 +51,7 @@ class CrunchyrollAPI {
   isTokenValid() {
     return this.token && this.tokenExpiry && Date.now() < this.tokenExpiry;
   }
-  _getClientHeaders() {
+  _getClientHdrs() {
     const deviceId = randomUUID();
     const anonymousId = randomUUID();
     const consentId = randomUUID();
@@ -67,9 +71,9 @@ class CrunchyrollAPI {
         "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
     };
   }
-  async _getAuthHeaders() {
+  async _getAuthHdrs() {
     await this.ensureAuth();
-    const clientHeaders = this._getClientHeaders();
+    const clientHeaders = this._getClientHdrs();
     clientHeaders.authorization = `Bearer ${this.token}`;
     return clientHeaders;
   }
@@ -180,7 +184,7 @@ class CrunchyrollAPI {
       console.log("⏳ Getting profile...");
       this.token = token;
       this.tokenExpiry = token_expiry;
-      const headers = await this._getAuthHeaders();
+      const headers = await this._getAuthHdrs();
       const response = await fetch(`${this.baseURL}/accounts/v1/me/profile`, {
         method: "GET",
         headers: headers,
@@ -203,7 +207,7 @@ class CrunchyrollAPI {
       console.log("⏳ Getting profiles...");
       this.token = token;
       this.tokenExpiry = token_expiry;
-      const headers = await this._getAuthHeaders();
+      const headers = await this._getAuthHdrs();
       const response = await fetch(`${this.baseURL}/accounts/v1/me/multiprofile`, {
         method: "GET",
         headers: headers,
@@ -226,7 +230,7 @@ class CrunchyrollAPI {
       console.log("⏳ Updating profile...");
       this.token = token;
       this.tokenExpiry = token_expiry;
-      const headers = await this._getAuthHeaders();
+      const headers = await this._getAuthHdrs();
       headers["content-type"] = "application/json";
       const response = await fetch(`${this.baseURL}/accounts/v1/me/profile`, {
         method: "PATCH",
@@ -285,7 +289,7 @@ class CrunchyrollAPI {
       console.log("⏳ Getting cookies/index...");
       this.token = token;
       this.tokenExpiry = token_expiry;
-      const headers = await this._getAuthHeaders();
+      const headers = await this._getAuthHdrs();
       const response = await fetch(`${this.baseURL}/index/v2`, {
         method: "GET",
         headers: headers,
@@ -323,7 +327,7 @@ class CrunchyrollAPI {
       console.log("⏳ Getting home feed...");
       this.token = token;
       this.tokenExpiry = token_expiry;
-      const headers = await this._getAuthHeaders();
+      const headers = await this._getAuthHdrs();
       const url = buildQueryUrl(`${this.baseURL}/content/v2/discover/${account_id}/home_feed`, {
         start: start,
         n: n,
@@ -361,7 +365,7 @@ class CrunchyrollAPI {
       console.log("⏳ Getting playheads...");
       this.token = token;
       this.tokenExpiry = token_expiry;
-      const headers = await this._getAuthHeaders();
+      const headers = await this._getAuthHdrs();
       const url = buildQueryUrl(`${this.baseURL}/content/v2/${account_id}/playheads`, {
         content_ids: content_ids,
         preferred_audio_language: preferred_audio_language,
@@ -398,7 +402,7 @@ class CrunchyrollAPI {
       console.log("⏳ Setting playhead...");
       this.token = token;
       this.tokenExpiry = token_expiry;
-      const headers = await this._getAuthHeaders();
+      const headers = await this._getAuthHdrs();
       headers["content-type"] = "application/json";
       const url = buildQueryUrl(`${this.baseURL}/content/v2/${account_id}/playheads`, {
         preferred_audio_language: preferred_audio_language,
@@ -451,7 +455,7 @@ class CrunchyrollAPI {
       console.log("⏳ Getting video streams v2 (DRM)...");
       this.token = token;
       this.tokenExpiry = token_expiry;
-      const headers = await this._getAuthHeaders();
+      const headers = await this._getAuthHdrs();
       const response = await fetch(`${this.drmURL}/v1/${video_id}/tv/samsung/play`, {
         method: "GET",
         headers: headers,
@@ -482,7 +486,7 @@ class CrunchyrollAPI {
       console.log("⏳ Getting watch history...");
       this.token = token;
       this.tokenExpiry = token_expiry;
-      const headers = await this._getAuthHeaders();
+      const headers = await this._getAuthHdrs();
       const url = buildQueryUrl(`${this.baseURL}/content/v2/${account_id}/watch-history`, {
         page_size: page_size,
         preferred_audio_language: preferred_audio_language,
@@ -544,7 +548,7 @@ class CrunchyrollAPI {
       console.log("⏳ Getting tenant categories...");
       this.token = token;
       this.tokenExpiry = token_expiry;
-      const headers = await this._getAuthHeaders();
+      const headers = await this._getAuthHdrs();
       const url = buildQueryUrl(`${this.baseURL}/content/v1/tenant_categories`, {
         include_subcategories: include_subcategories,
         locale: locale,
@@ -579,7 +583,7 @@ class CrunchyrollAPI {
       console.log("⏳ Getting custom lists...");
       this.token = token;
       this.tokenExpiry = token_expiry;
-      const headers = await this._getAuthHeaders();
+      const headers = await this._getAuthHdrs();
       const url = buildQueryUrl(`${this.baseURL}/content/v2/${account_id}/custom-lists`, {
         preferred_audio_language: preferred_audio_language,
         locale: locale,
@@ -616,7 +620,7 @@ class CrunchyrollAPI {
       console.log("⏳ Getting custom list items...");
       this.token = token;
       this.tokenExpiry = token_expiry;
-      const headers = await this._getAuthHeaders();
+      const headers = await this._getAuthHdrs();
       const url = buildQueryUrl(`${this.baseURL}/content/v2/${account_id}/custom-lists/${list_id}`, {
         ratings: ratings,
         preferred_audio_language: preferred_audio_language,
@@ -654,7 +658,7 @@ class CrunchyrollAPI {
       console.log("⏳ Getting watchlist...");
       this.token = token;
       this.tokenExpiry = token_expiry;
-      const headers = await this._getAuthHeaders();
+      const headers = await this._getAuthHdrs();
       const url = buildQueryUrl(`${this.baseURL}/content/v2/discover/${account_id}/watchlist`, {
         order: order,
         n: n,
@@ -692,7 +696,7 @@ class CrunchyrollAPI {
       console.log("⏳ Checking watchlist...");
       this.token = token;
       this.tokenExpiry = token_expiry;
-      const headers = await this._getAuthHeaders();
+      const headers = await this._getAuthHdrs();
       const url = buildQueryUrl(`${this.baseURL}/content/v2/${account_id}/watchlist`, {
         content_ids: content_ids,
         preferred_audio_language: preferred_audio_language,
@@ -729,7 +733,7 @@ class CrunchyrollAPI {
       console.log("⏳ Adding to watchlist...");
       this.token = token;
       this.tokenExpiry = token_expiry;
-      const headers = await this._getAuthHeaders();
+      const headers = await this._getAuthHdrs();
       headers["content-type"] = "application/json";
       const url = buildQueryUrl(`${this.baseURL}/content/v2/${account_id}/watchlist`, {
         preferred_audio_language: preferred_audio_language,
@@ -769,7 +773,7 @@ class CrunchyrollAPI {
       console.log("⏳ Removing from watchlist...");
       this.token = token;
       this.tokenExpiry = token_expiry;
-      const headers = await this._getAuthHeaders();
+      const headers = await this._getAuthHdrs();
       const url = buildQueryUrl(`${this.baseURL}/content/v2/${account_id}/watchlist/${content_id}`, {
         preferred_audio_language: preferred_audio_language,
         locale: locale,
@@ -806,7 +810,7 @@ class CrunchyrollAPI {
       console.log("⏳ Searching...");
       this.token = token;
       this.tokenExpiry = token_expiry;
-      const headers = await this._getAuthHeaders();
+      const headers = await this._getAuthHdrs();
       const url = buildQueryUrl(`${this.baseURL}/content/v2/discover/search`, {
         q: q,
         n: n,
@@ -837,7 +841,7 @@ class CrunchyrollAPI {
       console.log("⏳ Getting seasonal tags...");
       this.token = token;
       this.tokenExpiry = token_expiry;
-      const headers = await this._getAuthHeaders();
+      const headers = await this._getAuthHdrs();
       const url = buildQueryUrl(`${this.baseURL}/content/v2/discover/seasonal_tags`, {
         locale: locale,
         ...rest,
@@ -864,7 +868,7 @@ class CrunchyrollAPI {
       console.log("⏳ Browsing...");
       this.token = token;
       this.tokenExpiry = token_expiry;
-      const headers = await this._getAuthHeaders();
+      const headers = await this._getAuthHdrs();
       const url = buildQueryUrl(`${this.baseURL}/content/v2/discover/browse/index`, {
         sort_by: sort_by,
         ratings: ratings,
@@ -893,7 +897,7 @@ class CrunchyrollAPI {
       console.log("⏳ Getting rating...");
       this.token = token;
       this.tokenExpiry = token_expiry;
-      const headers = await this._getAuthHeaders();
+      const headers = await this._getAuthHdrs();
       const url = buildQueryUrl(`${this.baseURL}/content-reviews/v3/rating/series/${series_id}`, {
         ...rest,
       });
@@ -919,7 +923,7 @@ class CrunchyrollAPI {
       console.log("⏳ Getting seasons...");
       this.token = token;
       this.tokenExpiry = token_expiry;
-      const headers = await this._getAuthHeaders();
+      const headers = await this._getAuthHdrs();
       const url = buildQueryUrl(`${this.baseURL}/content/v2/cms/series/${series_id}/seasons`, {
         force_locale: force_locale,
         locale: locale,
@@ -947,7 +951,7 @@ class CrunchyrollAPI {
       console.log("⏳ Getting categories...");
       this.token = token;
       this.tokenExpiry = token_expiry;
-      const headers = await this._getAuthHeaders();
+      const headers = await this._getAuthHdrs();
       const url = buildQueryUrl(`${this.baseURL}/content/v2/discover/categories`, {
         guid: guid,
         locale: locale,
@@ -975,7 +979,7 @@ class CrunchyrollAPI {
       console.log("⏳ Getting up next...");
       this.token = token;
       this.tokenExpiry = token_expiry;
-      const headers = await this._getAuthHeaders();
+      const headers = await this._getAuthHdrs();
       const url = buildQueryUrl(`${this.baseURL}/content/v2/discover/up_next/${series_id}`, {
         locale: locale,
         ...rest,
@@ -1002,7 +1006,7 @@ class CrunchyrollAPI {
       console.log("⏳ Getting episodes...");
       this.token = token;
       this.tokenExpiry = token_expiry;
-      const headers = await this._getAuthHeaders();
+      const headers = await this._getAuthHdrs();
       const url = buildQueryUrl(`${this.baseURL}/content/v2/cms/seasons/${season_id}/episodes`, {
         locale: locale,
         ...rest,
@@ -1029,7 +1033,7 @@ class CrunchyrollAPI {
       console.log("⏳ Getting previous episode...");
       this.token = token;
       this.tokenExpiry = token_expiry;
-      const headers = await this._getAuthHeaders();
+      const headers = await this._getAuthHdrs();
       const url = buildQueryUrl(`${this.baseURL}/content/v2/discover/previous_episode/${episode_id}`, {
         locale: locale,
         ...rest,
@@ -1056,7 +1060,7 @@ class CrunchyrollAPI {
       console.log("⏳ Getting series...");
       this.token = token;
       this.tokenExpiry = token_expiry;
-      const headers = await this._getAuthHeaders();
+      const headers = await this._getAuthHdrs();
       const url = buildQueryUrl(`${this.baseURL}/content/v2/cms/series/${series_id}`, {
         locale: locale,
         ...rest,

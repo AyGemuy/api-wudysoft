@@ -62,30 +62,34 @@ class FontMeme {
       });
       const $ = cheerio.load(response.data);
       const items = $(".fontPreviewWrapper")
-        .map((i, el) => {
-          const titleEl = $(el).find(".fontPreviewTitle a");
-          const link = titleEl.attr("href")?.trim() || "";
-          const title = titleEl.text()?.trim() || "";
-          const designer = $(el).find(".fontdesigners a").text()?.trim() || "";
-          const categories = $(el)
-            .find(".fontTopCategories a")
-            .map((_, a) => $(a).text().trim())
-            .get()
-            .join(", ");
-          const license = $(el).find(".license").text()?.trim() || "";
-          const previewImg = $(el).find(".fontPreviewImageWrapper img").attr("src") || "";
-          if (link && title) {
-            return {
-              title: title,
-              link: link.startsWith("http") ? link : `${this.baseURL}${link}`,
-              designer: designer,
-              categories: categories,
-              license: license,
-              preview_img: previewImg.startsWith("http") ? previewImg : `${this.baseURL}${previewImg}`,
-            };
-          }
-          return null;
-        })
+        .map(
+          function (i, el) {
+            const titleEl = $(el).find(".fontPreviewTitle a");
+            const link = titleEl.attr("href")?.trim() || "";
+            const title = titleEl.text()?.trim() || "";
+            const designer = $(el).find(".fontdesigners a").text()?.trim() || "";
+            const categories = $(el)
+              .find(".fontTopCategories a")
+              .map(function (_, a) {
+                return $(a).text().trim();
+              })
+              .get()
+              .join(", ");
+            const license = $(el).find(".license").text()?.trim() || "";
+            const previewImg = $(el).find(".fontPreviewImageWrapper img").attr("src") || "";
+            if (link && title) {
+              return {
+                title: title,
+                link: link.startsWith("http") ? link : `${this.baseURL}${link}`,
+                designer: designer,
+                categories: categories,
+                license: license,
+                preview_img: previewImg.startsWith("http") ? previewImg : `${this.baseURL}${previewImg}`,
+              };
+            }
+            return null;
+          }.bind(this)
+        )
         .get()
         .filter(Boolean);
       this._log("search", `Found ${items.length} items`, "success");
@@ -210,33 +214,43 @@ class FontMeme {
       });
       const $ = cheerio.load(response.data);
       const items = $("#blog-wrap article.blog-entry")
-        .map((i, el) => {
-          const thumbnailAnchor = $(el).find(".blog-entry-thumbnail a");
-          const imgEl = thumbnailAnchor.find("img");
-          const headerAnchor = $(el).find(".entry-text header h3 a");
-          const title = headerAnchor.attr("title")?.trim() || imgEl.attr("alt")?.trim() || "";
-          const link = headerAnchor.attr("href")?.trim() || thumbnailAnchor.attr("href")?.trim() || "";
-          const previewImg = imgEl.attr("src") || "";
-          const classAttr = $(el).attr("class") || "";
-          const tags = classAttr
-            .split(" ")
-            .filter((cls) => cls.startsWith("tag-"))
-            .map((cls) => cls.replace("tag-", "").replace(/-/g, " "));
-          const categories = classAttr
-            .split(" ")
-            .filter((cls) => cls.startsWith("category-") && cls !== "category-fonts-in-use")
-            .map((cls) => cls.replace("category-", "").replace(/-/g, " "));
-          if (title && link) {
-            return {
-              title: title,
-              link: link.startsWith("http") ? link : `${this.baseURL}${link}`,
-              preview_img: previewImg.startsWith("http") ? previewImg : `${this.baseURL}${previewImg}`,
-              fonts_tagged: tags,
-              categories: categories,
-            };
-          }
-          return null;
-        })
+        .map(
+          function (i, el) {
+            const thumbnailAnchor = $(el).find(".blog-entry-thumbnail a");
+            const imgEl = thumbnailAnchor.find("img");
+            const headerAnchor = $(el).find(".entry-text header h3 a");
+            const title = headerAnchor.attr("title")?.trim() || imgEl.attr("alt")?.trim() || "";
+            const link = headerAnchor.attr("href")?.trim() || thumbnailAnchor.attr("href")?.trim() || "";
+            const previewImg = imgEl.attr("src") || "";
+            const classAttr = $(el).attr("class") || "";
+            const tags = classAttr
+              .split(" ")
+              .filter(function (cls) {
+                return cls.startsWith("tag-");
+              })
+              .map(function (cls) {
+                return cls.replace("tag-", "").replace(/-/g, " ");
+              });
+            const categories = classAttr
+              .split(" ")
+              .filter(function (cls) {
+                return cls.startsWith("category-") && cls !== "category-fonts-in-use";
+              })
+              .map(function (cls) {
+                return cls.replace("category-", "").replace(/-/g, " ");
+              });
+            if (title && link) {
+              return {
+                title: title,
+                link: link.startsWith("http") ? link : `${this.baseURL}${link}`,
+                preview_img: previewImg.startsWith("http") ? previewImg : `${this.baseURL}${previewImg}`,
+                fonts_tagged: tags,
+                categories: categories,
+              };
+            }
+            return null;
+          }.bind(this)
+        )
         .get()
         .filter(Boolean);
       const paginationText = $(".page-pagination .page-of-page").text().trim();

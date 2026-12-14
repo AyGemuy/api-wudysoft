@@ -14,7 +14,9 @@ class ExpertsToolExtractor {
     try {
       const response = await axios.get(url, {
         maxRedirects: 0,
-        validateStatus: (status) => status >= 200 && status < 400,
+        validateStatus(status) {
+          return status >= 200 && status < 400;
+        },
       });
       return response.headers.location || url;
     } catch (error) {
@@ -40,7 +42,7 @@ class ExpertsToolExtractor {
   extract(html) {
     const $ = cheerio.load(html);
     return $(".table-responsive tbody tr")
-      .map((_, row) => {
+      .map(function (_, row) {
         const link = $(row).find("td a[href^='https']").attr("href");
         const format = $(row).find("td:nth-child(3)").text().trim();
         return link

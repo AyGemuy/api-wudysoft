@@ -7,7 +7,7 @@ class ChatSkyByte {
       "User-Agent": fakeUserAgent(),
     };
   }
-  generateRandomHeader() {
+  genRndHdr() {
     return crypto.randomBytes(4).join(".");
   }
   async chat(
@@ -27,7 +27,7 @@ class ChatSkyByte {
     };
     const headers = {
       ...this.headers,
-      "X-Forwarded-For": this.generateRandomHeader(),
+      "X-Forwarded-For": this.genRndHdr(),
       Referer: "https://chat1.lnf2.skybyte.me/#/chat/1002",
     };
     try {
@@ -41,7 +41,9 @@ class ChatSkyByte {
       return responseText
         .trim()
         .split("\n")
-        .map((msg) => JSON.parse(msg)?.detail?.choices[0]?.delta?.content)
+        .map(function (msg) {
+          return JSON.parse(msg)?.detail?.choices[0]?.delta?.content;
+        })
         .join("");
     } catch (error) {
       throw new Error(`Failed to fetch from ChatSkyByte API: ${error.message}`);

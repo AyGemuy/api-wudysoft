@@ -140,7 +140,9 @@ class BananaApi {
     console.log(`[Banana] ${msg}`);
   }
   async sleep(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
   pkce() {
     const verifier = randomBytes(32).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
@@ -289,7 +291,7 @@ class BananaApi {
     const map = this.ratioMaps[model] || this.ratioMaps["nano-banana-pro"];
     return map[ratio] || ratio;
   }
-  buildFeatureString(model, isImg2Img, secondaryOption) {
+  buildFeatureStr(model, isImg2Img, secondaryOption) {
     const baseType = isImg2Img ? "image2image" : "text2image";
     const conf = this.models[model] || this.models["nano-banana-pro"];
     const opt = (secondaryOption || conf.defaultSecondary || "").toLowerCase();
@@ -308,7 +310,7 @@ class BananaApi {
     const ratio = this.resolveRatio(model, aspectRatio || "1:1");
     const opt = secondaryOption || conf.defaultSecondary;
     const isImg2Img = imageUrls && imageUrls.length > 0;
-    const feature = this.buildFeatureString(model, isImg2Img, opt);
+    const feature = this.buildFeatureStr(model, isImg2Img, opt);
     const json = {
       prompt: prompt,
       _provider: conf.provider,
@@ -322,10 +324,12 @@ class BananaApi {
         json.output_format = "png";
         if (isImg2Img) {
           json.image_input = imageUrls;
-          json.image_sequence = imageUrls.map((url, i) => ({
-            url: url,
-            sequence: i + 1,
-          }));
+          json.image_sequence = imageUrls.map(function (url, i) {
+            return {
+              url: url,
+              sequence: i + 1,
+            };
+          });
         }
       } else {
         json.output_format = "jpeg";
@@ -378,7 +382,7 @@ class BananaApi {
         }
       }
       const isImg2Img = imageUrls.length > 0;
-      const feature = this.buildFeatureString(model, isImg2Img, secondaryOption);
+      const feature = this.buildFeatureStr(model, isImg2Img, secondaryOption);
       const inputJson = this.buildInputJson(model, {
         prompt: prompt,
         aspectRatio: ratio,
@@ -413,8 +417,14 @@ class BananaApi {
         if (status === "complete") {
           const result = st.task.result;
           let images = [];
-          if (result.images) images = result.images.map((i) => i.url);
-          else if (result.outputs) images = result.outputs.map((i) => i.image_url);
+          if (result.images)
+            images = result.images.map(function (i) {
+              return i.url;
+            });
+          else if (result.outputs)
+            images = result.outputs.map(function (i) {
+              return i.image_url;
+            });
           else if (result.resultUrls) images = result.resultUrls;
           return {
             success: true,

@@ -1,6 +1,6 @@
-const cleanHtml = (html) => {
+function cleanHtml(html) {
   return html.replace(/<[^>]*>/g, "");
-};
+}
 export default {
   name: "question",
   aliases: [],

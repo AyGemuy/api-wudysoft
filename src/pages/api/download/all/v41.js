@@ -23,7 +23,9 @@ class SaveTheVideo {
   }
   async _slp(ms = 3e3) {
     try {
-      await new Promise((resolve) => setTimeout(resolve, ms));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, ms);
+      });
       return null;
     } catch (err) {
       console.error(`[Error _slp] ${err?.message || err}`);

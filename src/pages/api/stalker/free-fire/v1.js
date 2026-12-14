@@ -24,19 +24,19 @@ class FFStalk {
   }
   parse(data) {
     try {
-      const toCamelCase = (str) => {
+      function toCamelCase(str) {
         return str
           .split(/[\s-_]+/)
-          .map((word, index) =>
-            index === 0 ? word.toLowerCase() : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
-          )
+          .map(function (word, index) {
+            return index === 0 ? word.toLowerCase() : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+          })
           .join("");
-      };
+      }
       const accountInfo = {};
       const info = data.match(/<h3>Your Account Info:<\/h3>\s*(.*?)(?=<br \/>\s*<br \/>)/s);
       if (info) {
         const lines = info[1].split("<br />");
-        lines.forEach((line) => {
+        lines.forEach(function (line) {
           const match = line.match(/[╭├╰]\s*([^:]+):\s*([^<]+)/);
           if (match) {
             accountInfo[toCamelCase(match[1].trim())] = match[2].trim();
@@ -47,7 +47,7 @@ class FFStalk {
       const bm = data.match(/╭\s*Booyah Pass[^]*?(?=<br \/>\s*<br \/>)/);
       if (bm) {
         const lines = bm[0].split("<br />");
-        lines.forEach((line) => {
+        lines.forEach(function (line) {
           const match = line.match(/[╭╰]\s*([^:]+):\s*([^<]+)/);
           if (match) {
             const key = match[1].trim().toLowerCase().includes("premium") ? "premium" : "level";
@@ -59,7 +59,7 @@ class FFStalk {
       const pm = data.match(/🐾\s*Pet Information[^]*?(?=<br \/>\s*<br \/>)/);
       if (pm) {
         const lines = pm[0].split("<br />");
-        lines.forEach((line) => {
+        lines.forEach(function (line) {
           const match = line.match(/[╭├╰]\s*([^:]+):\s*([^<]+)/);
           if (match) {
             pet[toCamelCase(match[1].trim())] = match[2].trim();
@@ -70,7 +70,7 @@ class FFStalk {
       const gm = data.match(/Guild Information[^]*?(?=<br \/>\s*<br \/>)/);
       if (gm) {
         const lines = gm[0].split("<br />");
-        lines.forEach((line) => {
+        lines.forEach(function (line) {
           const match = line.match(/[╭├╰]\s*([^:]+):\s*([^<]+)/);
           if (match) {
             guild[toCamelCase(match[1].trim())] = match[2].trim();
@@ -95,7 +95,7 @@ class FFStalk {
         Weapons: "weapons",
         Title: "title",
       };
-      Object.entries(categoryMapping).forEach(([dataCategory, jsonCategory]) => {
+      Object.entries(categoryMapping).forEach(function ([dataCategory, jsonCategory]) {
         const cp = new RegExp(`<h4>${dataCategory}</h4>(.*?)(?=<h4>|<script|$)`, "s");
         const cm = data.match(cp);
         if (cm) {
@@ -159,7 +159,9 @@ class FFStalk {
         },
         data: formData,
         maxRedirects: 5,
-        validateStatus: (status) => status >= 200 && status < 400,
+        validateStatus(status) {
+          return status >= 200 && status < 400;
+        },
       });
       if (!response.data || typeof response.data !== "string" || response.data.length < 100) {
         return {

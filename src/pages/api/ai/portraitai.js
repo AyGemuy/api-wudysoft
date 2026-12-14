@@ -123,7 +123,7 @@ class PortraitAI {
         isPriority: "false",
         ...rest,
       };
-      Object.entries(defaultForm).forEach(([key, value]) => {
+      Object.entries(defaultForm).forEach(function ([key, value]) {
         form.append(key, value);
       });
       form.append("image", imgBuffer, {
@@ -157,9 +157,13 @@ class PortraitAI {
       const f = this.cfg.filters[input];
       return f?.id || this.cfg.filters[0].id;
     }
-    const byId = this.cfg.filters.find((f) => f.id === String(input));
+    const byId = this.cfg.filters.find(function (f) {
+      return f.id === String(input);
+    });
     if (byId) return byId.id;
-    const byName = this.cfg.filters.find((f) => f.name.toLowerCase() === String(input).toLowerCase());
+    const byName = this.cfg.filters.find(function (f) {
+      return f.name.toLowerCase() === String(input).toLowerCase();
+    });
     return byName ? byName.id : this.cfg.filters[0].id;
   }
   async solveImage(img) {
@@ -187,11 +191,15 @@ class PortraitAI {
   parseResult(data) {
     const files = data?.files || [];
     const styles = data?.styles || [];
-    const result = files.map((file, idx) => ({
-      url: `${this.cfg.imageUrl}/${file}`,
-      style: styles[idx] || "",
-      crop: file ? `${this.cfg.imageUrl}/${file.split("-")[0]}_crop.jpg` : "",
-    }));
+    const result = files.map(
+      function (file, idx) {
+        return {
+          url: `${this.cfg.imageUrl}/${file}`,
+          style: styles[idx] || "",
+          crop: file ? `${this.cfg.imageUrl}/${file.split("-")[0]}_crop.jpg` : "",
+        };
+      }.bind(this)
+    );
     return {
       result: result,
       total: files.length,

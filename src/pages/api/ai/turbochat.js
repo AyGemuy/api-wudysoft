@@ -79,11 +79,17 @@ class TurboChat {
   }
   parseResponse(type, data) {
     const parsers = {
-      chat: () => data?.choices?.[0]?.message?.content || data?.content || data,
-      gemini: () => data?.generatedText || data,
-      dalle: () => ({
-        url: data?.url || data?.image,
-      }),
+      chat() {
+        return data?.choices?.[0]?.message?.content || data?.content || data;
+      },
+      gemini() {
+        return data?.generatedText || data;
+      },
+      dalle() {
+        return {
+          url: data?.url || data?.image,
+        };
+      },
     };
     return (parsers[type] || parsers.chat)();
   }

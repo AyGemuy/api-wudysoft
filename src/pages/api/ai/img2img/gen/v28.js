@@ -1,6 +1,8 @@
 import axios from "axios";
 import crypto from "crypto";
-const log = (t, ...a) => console.log(`[debug][${t}]`, ...a);
+function log(t, ...a) {
+  return console.log(`[debug][${t}]`, ...a);
+}
 class FaceClient {
   constructor() {
     this.BASE = "https://api.videofaceswap.io/api";
@@ -174,7 +176,9 @@ snOjvdDb4wiZI8x3UwIDAQAB
       } catch (e) {
         log("poll_err", e.message);
       }
-      await new Promise((res) => setTimeout(res, 3e3));
+      await new Promise(function (res) {
+        return setTimeout(res, 3e3);
+      });
     }
     return {
       status: "timeout",

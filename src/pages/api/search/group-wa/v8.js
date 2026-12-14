@@ -36,26 +36,28 @@ class GroupScraper {
       const $ = cheerio.load(response.data);
       const results = [];
       let count = 0;
-      $(".custom-media > div").each((_, element) => {
-        if (count >= limit) {
-          return false;
-        }
-        const groupNameElement = $(element).find("h3.text-base.font-medium.mb-2");
-        const joinLinkElement = $(element).find('a[href^="https://chat.whatsapp.com/"] button.bg-green-500');
-        const imageElement = $(element).find(".w-20.h-20.overflow-hidden.rounded-full img");
-        const rawImageSrc = imageElement.attr("src");
-        const imageUrl = rawImageSrc ? this.extractImageUrl(rawImageSrc) : null;
-        const groupName = groupNameElement.text().trim() || null;
-        const joinLink = joinLinkElement.parent().attr("href") || null;
-        if (groupName && joinLink) {
-          results.push({
-            group_name: groupName,
-            join_link: joinLink,
-            image: imageUrl,
-          });
-          count++;
-        }
-      });
+      $(".custom-media > div").each(
+        function (_, element) {
+          if (count >= limit) {
+            return false;
+          }
+          const groupNameElement = $(element).find("h3.text-base.font-medium.mb-2");
+          const joinLinkElement = $(element).find('a[href^="https://chat.whatsapp.com/"] button.bg-green-500');
+          const imageElement = $(element).find(".w-20.h-20.overflow-hidden.rounded-full img");
+          const rawImageSrc = imageElement.attr("src");
+          const imageUrl = rawImageSrc ? this.extractImageUrl(rawImageSrc) : null;
+          const groupName = groupNameElement.text().trim() || null;
+          const joinLink = joinLinkElement.parent().attr("href") || null;
+          if (groupName && joinLink) {
+            results.push({
+              group_name: groupName,
+              join_link: joinLink,
+              image: imageUrl,
+            });
+            count++;
+          }
+        }.bind(this)
+      );
       return {
         limit: limit,
         query: query,

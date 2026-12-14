@@ -57,18 +57,22 @@ class ZImage {
         headers: this.HDRS,
       })
     );
-    this.ax.interceptors.request.use((config) => {
-      if (this.key && !config.headers["authorization"]) {
-        config.headers["authorization"] = `Bearer ${this.key}`;
-      }
-      return config;
-    });
+    this.ax.interceptors.request.use(
+      function (config) {
+        if (this.key && !config.headers["authorization"]) {
+          config.headers["authorization"] = `Bearer ${this.key}`;
+        }
+        return config;
+      }.bind(this)
+    );
   }
   log(tag, ...args) {
     console.log(`[${tag.toUpperCase()}]`, ...args);
   }
   sleep(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   mkFp() {
     try {
@@ -128,7 +132,9 @@ class ZImage {
               : res?.url
                 ? [res.url]
                 : [];
-      return urls.filter((u) => typeof u === "string");
+      return urls.filter(function (u) {
+        return typeof u === "string";
+      });
     } catch (e) {
       return [];
     }
@@ -148,13 +154,15 @@ class ZImage {
   async guest(fid) {
     try {
       const targetId = fid || crypto.randomBytes(8).toString("hex") + Date.now().toString(36);
-      return await this.attempt(async () => {
-        const r = await this.ax.post("/api/auth/guest", {
-          fingerprint_id: targetId,
-        });
-        this.log("auth", "Guest session created");
-        return r.data;
-      });
+      return await this.attempt(
+        async function () {
+          const r = await this.ax.post("/api/auth/guest", {
+            fingerprint_id: targetId,
+          });
+          this.log("auth", "Guest session created");
+          return r.data;
+        }.bind(this)
+      );
     } catch (e) {
       this.log("error", "Guest login failed");
       return null;
@@ -162,15 +170,17 @@ class ZImage {
   }
   async claim() {
     try {
-      return await this.attempt(async () => {
-        const { data } = await this.ax.post("/api/billing/claim-first-time-credits", {
-          m: this.fp.id,
-          s: this.fp.source,
-          v: this.fp.v,
-        });
-        this.log("billing", data?.message || "Claim processed");
-        return data;
-      });
+      return await this.attempt(
+        async function () {
+          const { data } = await this.ax.post("/api/billing/claim-first-time-credits", {
+            m: this.fp.id,
+            s: this.fp.source,
+            v: this.fp.v,
+          });
+          this.log("billing", data?.message || "Claim processed");
+          return data;
+        }.bind(this)
+      );
     } catch (e) {
       this.log("warn", "Claim credits failed (likely already claimed)");
       return null;
@@ -251,7 +261,11 @@ class ZImage {
         this.log("gen", `Mode: Text-to-Image (${model})`);
       }
       const route = this.GEN_ROUTES[model] || this.GEN_ROUTES["minimax-image-01"];
-      const { data } = await this.attempt(() => this.ax.post(route, body));
+      const { data } = await this.attempt(
+        function () {
+          return this.ax.post(route, body);
+        }.bind(this)
+      );
       const taskId = data?.data?.task_id || data?.task_id;
       if (!taskId) throw new Error("No task_id found in response");
       this.log("gen", `Task started: ${taskId}`);

@@ -28,7 +28,9 @@ class Ondoku {
       {
         length: 4,
       },
-      () => crypto.randomInt(0, 256)
+      function () {
+        return crypto.randomInt(0, 256);
+      }
     ).join(".");
   }
   async fetchToken() {

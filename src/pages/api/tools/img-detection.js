@@ -46,7 +46,7 @@ class SightEngineClient {
       formData.append("api_user", this.apiUser);
       formData.append("api_secret", this.apiSecret);
       await this.processImage(formData, image);
-      Object.keys(rest || {}).forEach((key) => {
+      Object.keys(rest || {}).forEach(function (key) {
         try {
           formData.append(key, rest[key]);
         } catch (error) {
@@ -70,14 +70,26 @@ class SightEngineClient {
       console.log("Validasi model...");
       const input = (model || "nudity-2.1")
         .split(",")
-        .map((m) => m.trim())
-        .filter((m) => m);
-      const valid = input.filter((m) => this.models.includes(m));
+        .map(function (m) {
+          return m.trim();
+        })
+        .filter(function (m) {
+          return m;
+        });
+      const valid = input.filter(
+        function (m) {
+          return this.models.includes(m);
+        }.bind(this)
+      );
       if (valid.length === 0) {
         console.warn("Model tidak valid, gunakan default");
         return "nudity-2.1";
       }
-      const invalid = input.filter((m) => !this.models.includes(m));
+      const invalid = input.filter(
+        function (m) {
+          return !this.models.includes(m);
+        }.bind(this)
+      );
       if (invalid.length > 0) {
         console.warn(`Model diabaikan: ${invalid.join(", ")}`);
       }

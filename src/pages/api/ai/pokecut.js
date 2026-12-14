@@ -45,34 +45,42 @@ class PokeCutAI {
           "user-agent": this.ua,
         },
       });
-      this.http.interceptors.request.use((cfg = {}) => {
-        try {
-          const c = Object.entries(this.jar)
-            .map(([k, v]) => `${k}=${v}`)
-            .join("; ");
-          if (c && cfg.headers) cfg.headers["cookie"] = c;
-          if (this.authToken && cfg.headers) cfg.headers["x-auth-token"] = this.authToken;
-          return cfg;
-        } catch {
-          return cfg;
-        }
-      });
-      this.http.interceptors.response.use((res = {}) => {
-        try {
-          const h = res?.headers?.["set-cookie"] || [];
-          (Array.isArray(h) ? h : [h]).forEach((c) => {
-            const [p] = (c || "").split(";");
-            const [k, v] = (p || "").split("=");
-            if (k?.trim()) this.jar[k.trim()] = v?.trim() || "";
-          });
-          const authToken =
-            res?.headers?.["x-auth-token"] || res?.headers?.["token"] || res?.headers?.["authorization"];
-          if (authToken) this.authToken = authToken;
-          return res;
-        } catch {
-          return res;
-        }
-      });
+      this.http.interceptors.request.use(
+        function (cfg = {}) {
+          try {
+            const c = Object.entries(this.jar)
+              .map(function ([k, v]) {
+                return `${k}=${v}`;
+              })
+              .join("; ");
+            if (c && cfg.headers) cfg.headers["cookie"] = c;
+            if (this.authToken && cfg.headers) cfg.headers["x-auth-token"] = this.authToken;
+            return cfg;
+          } catch {
+            return cfg;
+          }
+        }.bind(this)
+      );
+      this.http.interceptors.response.use(
+        function (res = {}) {
+          try {
+            const h = res?.headers?.["set-cookie"] || [];
+            (Array.isArray(h) ? h : [h]).forEach(
+              function (c) {
+                const [p] = (c || "").split(";");
+                const [k, v] = (p || "").split("=");
+                if (k?.trim()) this.jar[k.trim()] = v?.trim() || "";
+              }.bind(this)
+            );
+            const authToken =
+              res?.headers?.["x-auth-token"] || res?.headers?.["token"] || res?.headers?.["authorization"];
+            if (authToken) this.authToken = authToken;
+            return res;
+          } catch {
+            return res;
+          }
+        }.bind(this)
+      );
     } catch (e) {
       console.error("[!] Constructor init error:", e?.message || e);
     }
@@ -160,17 +168,17 @@ class PokeCutAI {
     try {
       const len = d.length;
       let seed = 42 >>> 0;
-      const rng = () => {
+      function rng() {
         seed = (1664525 * seed + 1013904223) % 2 ** 32;
         return seed >>> 0;
-      };
+      }
       const order = Array.from(Array(len).keys());
       for (let a = len - 1; a > 0; a--) {
         const e = rng() % (a + 1);
         [order[a], order[e]] = [order[e], order[a]];
       }
       const out = new Array(len);
-      order.forEach((pos, idx) => {
+      order.forEach(function (pos, idx) {
         out[pos] = d[idx];
       });
       const rawStr = Buffer.from(out.join(""), "base64").toString("utf-8");
@@ -212,8 +220,12 @@ class PokeCutAI {
       const entries = zip.getEntries();
       if (!entries || entries.length === 0) return null;
       const imgEntry =
-        entries.find((e) => !e.isDirectory && /\.(png|jpe?g|webp)$/i.test(e.entryName)) ||
-        entries.find((e) => !e.isDirectory);
+        entries.find(function (e) {
+          return !e.isDirectory && /\.(png|jpe?g|webp)$/i.test(e.entryName);
+        }) ||
+        entries.find(function (e) {
+          return !e.isDirectory;
+        });
       if (!imgEntry) return null;
       const buffer = imgEntry.getData();
       const ext = imgEntry.entryName.split(".").pop().toLowerCase();
@@ -239,7 +251,7 @@ class PokeCutAI {
         };
       }
       if (this._initPromise) return await this._initPromise;
-      this._initPromise = (async () => {
+      this._initPromise = async function () {
         try {
           console.log(`[*] Inisialisasi Device ID: ${this.did}`);
           console.log("[*] Menurunkan cryptographic keys dari Pokecut...");
@@ -323,7 +335,7 @@ class PokeCutAI {
         } finally {
           this._initPromise = null;
         }
-      })();
+      }.bind(this)();
       return await this._initPromise;
     } catch (e) {
       console.error("[!] Init runtime exception:", e?.message || e);
@@ -333,7 +345,7 @@ class PokeCutAI {
       };
     }
   }
-  _validateParams({ isI2I = false, model = "", ratio = "1:1", width = 0, height = 0 }) {
+  _chkParams({ isI2I = false, model = "", ratio = "1:1", width = 0, height = 0 }) {
     try {
       const allowedRatios = ["1:1", "3:4", "4:3", "9:16", "16:9", "2:3", "3:2", "4:5", "9:21"];
       const targetRatio = allowedRatios.includes(ratio) ? ratio : "1:1";
@@ -552,7 +564,9 @@ class PokeCutAI {
         };
       console.log(`[*] Mengunduh binary hasil dari proxy Pokecut...`);
       const cookieHeader = Object.entries(this.jar)
-        .map(([k, v]) => `${k}=${v}`)
+        .map(function ([k, v]) {
+          return `${k}=${v}`;
+        })
         .join("; ");
       const res = await axios.get(`https://${this.dom}/api/download`, {
         params: {
@@ -613,7 +627,9 @@ class PokeCutAI {
         };
       console.log(`[*] Polling antrean task ID: ${taskId}`);
       for (let i = 1; i <= max; i++) {
-        await new Promise((r) => setTimeout(r, interval));
+        await new Promise(function (r) {
+          return setTimeout(r, interval);
+        });
         try {
           const res = await this._postForm("/pokecut/api/59ea7e08d1498771c74f89b7c5933f55/4ec7d714debe7ed7", {
             taskId: taskId,
@@ -675,7 +691,7 @@ class PokeCutAI {
           imgUrl: imgUrl,
         });
       }
-      const validated = this._validateParams({
+      const validated = this._chkParams({
         isI2I: isI2I,
         model: rest.model || model,
         ratio: rest.ratio || ratio,

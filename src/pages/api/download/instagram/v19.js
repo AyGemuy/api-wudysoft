@@ -45,9 +45,11 @@ class Downloader {
       const $ = cheerio.load(response.data.html);
       const info = await this.fetchMetaData(postUrl);
       const media = $(".download-options a")
-        .map((i, el) => $(el).attr("href"))
+        .map(function (i, el) {
+          return $(el).attr("href");
+        })
         .get()
-        .map((v) => {
+        .map(function (v) {
           const linkId = v.split("id=")[1];
           if (linkId?.startsWith("ey")) {
             try {
@@ -66,7 +68,14 @@ class Downloader {
             };
           }
         })
-        .filter((item, index, self) => index === self.findIndex((t) => t.url === item.url));
+        .filter(function (item, index, self) {
+          return (
+            index ===
+            self.findIndex(function (t) {
+              return t.url === item.url;
+            })
+          );
+        });
       return {
         info: info,
         media: media,

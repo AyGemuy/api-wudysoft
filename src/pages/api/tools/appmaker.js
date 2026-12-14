@@ -58,7 +58,9 @@ class AppMaker {
             message: "Silakan cek status secara manual",
           };
         }
-        await new Promise((res) => setTimeout(res, 5e3));
+        await new Promise(function (res) {
+          return setTimeout(res, 5e3);
+        });
         const { data: statusResponse } = await axios.get(`${this.baseUrl}/build/status?appId=${appId}`, {
           headers: this.headers,
         });
@@ -93,7 +95,9 @@ class AppMaker {
             message: "Silakan cek status secara manual",
           };
         }
-        await new Promise((res) => setTimeout(res, 5e3));
+        await new Promise(function (res) {
+          return setTimeout(res, 5e3);
+        });
         const { data: statusResponse } = await axios.get(`${this.baseUrl}/build/status?appId=${appId}`, {
           headers: this.headers,
         });

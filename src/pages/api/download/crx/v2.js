@@ -42,7 +42,10 @@ class CrxTool {
         throw new Error("Empty result");
       } catch (e) {
         this.log(`${label} attempt ${i} failed: ${e?.message}`, "WARN");
-        if (i < max) await new Promise((r) => setTimeout(r, delay));
+        if (i < max)
+          await new Promise(function (r) {
+            return setTimeout(r, delay);
+          });
       }
     }
     return null;
@@ -85,9 +88,19 @@ class CrxTool {
       this.log(`Input: ${url}`, "DEBUG");
       if (!parsed?.id) throw new Error("Format URL tidak dikenali atau ID tidak ditemukan");
       this.log(`Deteksi: ID=${parsed.id} | Source=${parsed.src}`, "DEBUG");
-      const html = await this.attempt(() => this.req(parsed.id), "req");
+      const html = await this.attempt(
+        function () {
+          return this.req(parsed.id);
+        }.bind(this),
+        "req"
+      );
       if (!html) throw new Error("Gagal terhubung ke server setelah 3 attempt");
-      const result = await this.attempt(() => this.par(html), "par");
+      const result = await this.attempt(
+        function () {
+          return this.par(html);
+        }.bind(this),
+        "par"
+      );
       const final = result
         ? {
             ...result,

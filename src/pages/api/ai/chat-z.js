@@ -99,7 +99,7 @@ class ChatZAI {
       },
     };
   }
-  finalizeParsedData(parsedData) {
+  finalParsedData(parsedData) {
     const result = {
       thinking: "",
       answer: "",
@@ -136,14 +136,16 @@ class ChatZAI {
   }
   getModel() {
     if (!this.models) throw new Error("Model belum diambil. Panggil fetchModels() terlebih dahulu.");
-    return this.models.map((m) => m.id);
+    return this.models.map(function (m) {
+      return m.id;
+    });
   }
   async authenticate() {
     console.log("[PROSES]: Melakukan autentikasi...");
     try {
       const response = await this.apiClient.get(this.config.endpoint.auth, {
         headers: {
-          Cookie: this.getCookieString(),
+          Cookie: this.getCkStr(),
         },
       });
       const authData = response.data;
@@ -158,9 +160,11 @@ class ChatZAI {
       throw error;
     }
   }
-  getCookieString() {
+  getCkStr() {
     return Object.entries(this.cookies)
-      .map(([key, value]) => `${key}=${value}`)
+      .map(function ([key, value]) {
+        return `${key}=${value}`;
+      })
       .join("; ");
   }
   async fetchModels() {
@@ -170,7 +174,7 @@ class ChatZAI {
       const response = await this.apiClient.get(this.config.endpoint.models, {
         headers: {
           Authorization: `Bearer ${this.token}`,
-          Cookie: this.getCookieString(),
+          Cookie: this.getCkStr(),
         },
       });
       this.models = response.data.data;
@@ -183,7 +187,9 @@ class ChatZAI {
   }
   getModelItem(modelId) {
     if (!this.models) throw new Error("Model belum diambil. Panggil fetchModels() terlebih dahulu.");
-    const model = this.models.find((m) => m.id === modelId);
+    const model = this.models.find(function (m) {
+      return m.id === modelId;
+    });
     if (!model) throw new Error(`Model ${modelId} tidak ditemukan. Model yang tersedia: ${this.getModel().join(", ")}`);
     const modelCopy = JSON.parse(JSON.stringify(model));
     modelCopy.info.user_id = this.userId;
@@ -275,7 +281,7 @@ class ChatZAI {
       const response = await this.apiClient.post(this.config.endpoint.chat, payload, {
         headers: {
           Authorization: `Bearer ${this.token}`,
-          Cookie: this.getCookieString(),
+          Cookie: this.getCkStr(),
         },
       });
       this.chatId = response.data.id;
@@ -395,7 +401,7 @@ class ChatZAI {
       const response = await this.apiClient.post(this.config.endpoint.completions, chatData, {
         headers: {
           Authorization: `Bearer ${this.token}`,
-          Cookie: this.getCookieString(),
+          Cookie: this.getCkStr(),
           "X-Signature": signature,
           "X-FE-Version": "prod-fe-1.0.52",
         },
@@ -412,72 +418,77 @@ class ChatZAI {
         },
         usage: null,
       };
-      return new Promise((resolve, reject) => {
-        let buffer = "";
-        stream.on("data", (chunk) => {
-          buffer += chunk.toString();
-          const lines = buffer.split("\n");
-          buffer = lines.pop() || "";
-          for (const line of lines) {
-            const trimmedLine = line.trim();
-            if (!trimmedLine) continue;
-            if (trimmedLine.startsWith("data:")) {
-              const jsonString = trimmedLine.slice(5).trim();
-              if (jsonString === "[DONE]") continue;
-              try {
-                const parsed = JSON.parse(jsonString);
-                const data = parsed.data;
-                if (!data || !data.phase) continue;
-                const phase = data.phase;
-                if (data.delta_content !== undefined && data.delta_content !== null) {
-                  if (!accumulatedData[phase]) {
-                    accumulatedData[phase] = {
-                      content: "",
-                    };
+      return new Promise(
+        function (resolve, reject) {
+          let buffer = "";
+          stream.on("data", function (chunk) {
+            buffer += chunk.toString();
+            const lines = buffer.split("\n");
+            buffer = lines.pop() || "";
+            for (const line of lines) {
+              const trimmedLine = line.trim();
+              if (!trimmedLine) continue;
+              if (trimmedLine.startsWith("data:")) {
+                const jsonString = trimmedLine.slice(5).trim();
+                if (jsonString === "[DONE]") continue;
+                try {
+                  const parsed = JSON.parse(jsonString);
+                  const data = parsed.data;
+                  if (!data || !data.phase) continue;
+                  const phase = data.phase;
+                  if (data.delta_content !== undefined && data.delta_content !== null) {
+                    if (!accumulatedData[phase]) {
+                      accumulatedData[phase] = {
+                        content: "",
+                      };
+                    }
+                    accumulatedData[phase].content += data.delta_content;
                   }
-                  accumulatedData[phase].content += data.delta_content;
-                }
-                if (data.usage) {
-                  accumulatedData.usage = data.usage;
-                }
-                if (phase === "done" && data.done) {
-                  console.log("[LOG STREAM]: Stream marked as done");
-                }
-              } catch (error) {
-                if (jsonString.length > 10) {
-                  console.warn(
-                    `[PERINGATAN]: Mengabaikan baris JSON yang tidak valid: ${jsonString.substring(0, 100)}...`
-                  );
+                  if (data.usage) {
+                    accumulatedData.usage = data.usage;
+                  }
+                  if (phase === "done" && data.done) {
+                    console.log("[LOG STREAM]: Stream marked as done");
+                  }
+                } catch (error) {
+                  if (jsonString.length > 10) {
+                    console.warn(
+                      `[PERINGATAN]: Mengabaikan baris JSON yang tidak valid: ${jsonString.substring(0, 100)}...`
+                    );
+                  }
                 }
               }
             }
-          }
-        });
-        stream.on("end", () => {
-          console.log("[PROSES]: Stream selesai. Memfinalisasi hasil...");
-          try {
-            const finalResult = this.finalizeParsedData(accumulatedData);
-            console.log("[SUKSES]: Penyelesaian chat berhasil.");
-            resolve({
-              status: true,
-              data: finalResult,
-            });
-          } catch (error) {
-            console.error("[ERROR]: Gagal memfinalisasi hasil:", error.message);
+          });
+          stream.on(
+            "end",
+            function () {
+              console.log("[PROSES]: Stream selesai. Memfinalisasi hasil...");
+              try {
+                const finalResult = this.finalParsedData(accumulatedData);
+                console.log("[SUKSES]: Penyelesaian chat berhasil.");
+                resolve({
+                  status: true,
+                  data: finalResult,
+                });
+              } catch (error) {
+                console.error("[ERROR]: Gagal memfinalisasi hasil:", error.message);
+                reject({
+                  status: false,
+                  msg: `Gagal memfinalisasi hasil: ${error.message}`,
+                });
+              }
+            }.bind(this)
+          );
+          stream.on("error", function (err) {
+            console.error("[ERROR]: Terjadi kesalahan pada stream:", err.message);
             reject({
               status: false,
-              msg: `Gagal memfinalisasi hasil: ${error.message}`,
+              msg: `Kesalahan stream: ${err.message}`,
             });
-          }
-        });
-        stream.on("error", (err) => {
-          console.error("[ERROR]: Terjadi kesalahan pada stream:", err.message);
-          reject({
-            status: false,
-            msg: `Kesalahan stream: ${err.message}`,
           });
-        });
-      });
+        }.bind(this)
+      );
     } catch (error) {
       console.error("[ERROR]: Gagal menyelesaikan chat:", error.response?.data || error.message);
       if (error.response?.status === 401 && this.token) {

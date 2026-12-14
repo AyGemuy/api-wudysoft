@@ -82,7 +82,9 @@ class NanoBanana {
       form.append("aspect_ratio", ar);
       form.append("device_id", device_id);
       form.append("is_paid", is_paid);
-      Object.entries(rest).forEach(([k, v]) => form.append(k, String(v)));
+      Object.entries(rest).forEach(function ([k, v]) {
+        return form.append(k, String(v));
+      });
       const res = await this.ax.post("/nano-banana/chat", form, {
         headers: {
           ...form.getHeaders(),
@@ -146,7 +148,11 @@ class NanoBanana {
           return res.data.data;
         }
         if (Date.now() - start > this.pm) throw new Error("timeout");
-        await new Promise((r) => setTimeout(r, this.pd));
+        await new Promise(
+          function (r) {
+            return setTimeout(r, this.pd);
+          }.bind(this)
+        );
       }
     } catch (e) {
       throw new Error(`poll: ${e.message}`);

@@ -1,5 +1,5 @@
 import axios from "axios";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 class SiliconFlow {
   constructor() {
@@ -7,7 +7,9 @@ class SiliconFlow {
       apiKeys: [
         "c2stY3dheXdxbHlndG5hZm5oc2dmbmRpY3NxcnlhcmJjb2pzdmdmampzc3F0bWpzZHdl",
         "c2stc2Nld3NkcW5vc3NtY3RqbGt2eWVqb2FnenFudW9lZW1pbnNubWZubXdmaHhudHRr",
-      ].map((encodedKey) => atob(encodedKey)),
+      ].map(function (encodedKey) {
+        return atob(encodedKey);
+      }),
       retries: 3,
       retryDelay: 3e3,
     };
@@ -133,7 +135,9 @@ class SiliconFlow {
       const lastUserMessage = finalMessages
         .slice()
         .reverse()
-        .find((m) => m.role === "user");
+        .find(function (m) {
+          return m.role === "user";
+        });
       if (!lastUserMessage) {
         throw new Error('Tidak ditemukan pesan dari "user" untuk ditambahkan gambar.');
       }

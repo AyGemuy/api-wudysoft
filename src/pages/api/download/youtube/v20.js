@@ -1,5 +1,7 @@
 import axios from "axios";
-const decodeUrl = (encodedArray) => String.fromCharCode(...encodedArray);
+function decodeUrl(encodedArray) {
+  return String.fromCharCode(...encodedArray);
+}
 export default {
   name: "youtube-v20",
   aliases: [],

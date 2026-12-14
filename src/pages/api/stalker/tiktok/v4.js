@@ -22,18 +22,20 @@ class PicukiProfile {
         postsCount: $(".posts-current").text(),
         posts: [],
       };
-      $(".posts-video > a.posts__video-item").each((i, el) => {
-        const $el = $(el);
-        const post = {
-          link: this.baseLink + $el.attr("href"),
-          image: $el.find("img").attr("src"),
-          altText: $el.find("img").attr("alt"),
-          downloadLink: $el.find("> div.posts__video-item-story-download").data("source"),
-          shareLink: $el.find("> div.posts__video-item-story-share").data("url"),
-          musicLink: $el.find("> div.posts__video-item-story-download").data("music"),
-        };
-        profileData.posts.push(post);
-      });
+      $(".posts-video > a.posts__video-item").each(
+        function (i, el) {
+          const $el = $(el);
+          const post = {
+            link: this.baseLink + $el.attr("href"),
+            image: $el.find("img").attr("src"),
+            altText: $el.find("img").attr("alt"),
+            downloadLink: $el.find("> div.posts__video-item-story-download").data("source"),
+            shareLink: $el.find("> div.posts__video-item-story-share").data("url"),
+            musicLink: $el.find("> div.posts__video-item-story-download").data("music"),
+          };
+          profileData.posts.push(post);
+        }.bind(this)
+      );
       return profileData;
     } catch (error) {
       console.error("Failed to get profile data:", error);

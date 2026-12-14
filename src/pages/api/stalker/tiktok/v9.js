@@ -18,13 +18,21 @@ class TikMatrixFinder {
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36";
   }
   toSnake(data) {
-    if (Array.isArray(data)) return data.map((item) => this.toSnake(item));
+    if (Array.isArray(data))
+      return data.map(
+        function (item) {
+          return this.toSnake(item);
+        }.bind(this)
+      );
     if (data !== null && typeof data === "object") {
-      return Object.entries(data).reduce((acc, [key, val]) => {
-        const snakeKey = key.replace(/([A-Z])/g, "_$1").toLowerCase();
-        acc[snakeKey] = this.toSnake(val);
-        return acc;
-      }, {});
+      return Object.entries(data).reduce(
+        function (acc, [key, val]) {
+          const snakeKey = key.replace(/([A-Z])/g, "_$1").toLowerCase();
+          acc[snakeKey] = this.toSnake(val);
+          return acc;
+        }.bind(this),
+        {}
+      );
     }
     return data;
   }
@@ -114,12 +122,18 @@ class TikMatrixFinder {
           headers: this.hdr({
             "content-type": "application/json",
           }),
-          validateStatus: () => true,
+          validateStatus() {
+            return true;
+          },
         }
       );
       const setCookies = passRes?.headers?.["set-cookie"];
       if (setCookies?.length) {
-        const newCookies = setCookies.map((c) => c.split(";")[0]).join("; ");
+        const newCookies = setCookies
+          .map(function (c) {
+            return c.split(";")[0];
+          })
+          .join("; ");
         this.jar = this.jar ? `${this.jar}; ${newCookies}` : newCookies;
         console.log("[TikMatrix] Cookie fx_pass berhasil diperbarui.");
       }
@@ -136,7 +150,9 @@ class TikMatrixFinder {
       url: url,
       headers: this.hdr(opt.headers || {}),
       data: opt.data ? opt.data : undefined,
-      validateStatus: () => true,
+      validateStatus() {
+        return true;
+      },
     };
     let res = await axios(cfg);
     if (res?.status === 401) {

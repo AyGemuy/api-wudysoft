@@ -36,14 +36,18 @@ class LyricsAPI {
         throw new Error("Response format tidak valid");
       }
       const songs = response.data.data
-        .filter((song) => song.titulo && song.subtitulo)
-        .map((song) => ({
-          title: song.titulo,
-          artist: song.subtitulo,
-          image: song.imagen,
-          thumbnail: song.thumbnail,
-          uri: song.uri,
-        }))
+        .filter(function (song) {
+          return song.titulo && song.subtitulo;
+        })
+        .map(function (song) {
+          return {
+            title: song.titulo,
+            artist: song.subtitulo,
+            image: song.imagen,
+            thumbnail: song.thumbnail,
+            uri: song.uri,
+          };
+        })
         .slice(0, limit);
       const songsWithLyrics = [];
       for (const song of songs.slice(0, limit)) {

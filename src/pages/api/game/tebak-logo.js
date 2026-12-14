@@ -21,7 +21,7 @@ class AppQuiz {
     if (!name) return "";
     return name
       .split("")
-      .map((char, index) => {
+      .map(function (char, index) {
         if (char === " ") return "  ";
         return index % 2 === 0 ? char : "_";
       })

@@ -40,7 +40,9 @@ class AxiosDownloader {
         },
       });
       const cookies = await this.cookieJar.getCookies("https://j2download.com");
-      const csrfCookie = cookies.find((cookie) => cookie.key === "csrf_token");
+      const csrfCookie = cookies.find(function (cookie) {
+        return cookie.key === "csrf_token";
+      });
       const csrfToken = csrfCookie ? csrfCookie.value : "";
       if (!csrfToken) {
         console.error("[-] Gagal mendapatkan CSRF token.");

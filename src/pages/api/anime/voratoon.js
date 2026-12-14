@@ -25,7 +25,11 @@ class Voratoon {
   }
   _toSnake(str = "") {
     try {
-      return str ? str.replace(/[A-Z]/g, (l) => `_${l.toLowerCase()}`) : "";
+      return str
+        ? str.replace(/[A-Z]/g, function (l) {
+            return `_${l.toLowerCase()}`;
+          })
+        : "";
     } catch (e) {
       return str;
     }
@@ -34,12 +38,24 @@ class Voratoon {
     try {
       if (!item || typeof item !== "object") return item;
       if (Array.isArray(item)) {
-        return item.map((el) => this._cleanData(el));
+        return item.map(
+          function (el) {
+            return this._cleanData(el);
+          }.bind(this)
+        );
       }
       const keys = Object.keys(item);
-      const isNumeric = keys.length > 0 && keys.every((k) => !isNaN(Number(k)));
+      const isNumeric =
+        keys.length > 0 &&
+        keys.every(function (k) {
+          return !isNaN(Number(k));
+        });
       if (isNumeric) {
-        return Object.values(item).map((el) => this._cleanData(el));
+        return Object.values(item).map(
+          function (el) {
+            return this._cleanData(el);
+          }.bind(this)
+        );
       }
       const target = item?.$attributes || item;
       const res = {};

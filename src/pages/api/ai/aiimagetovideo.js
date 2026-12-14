@@ -53,8 +53,12 @@ class AIImageToVideo {
       if (cookieString) {
         const cookies = cookieString
           .split(";")
-          .map((c) => c.trim())
-          .filter((c) => c);
+          .map(function (c) {
+            return c.trim();
+          })
+          .filter(function (c) {
+            return c;
+          });
         for (const cookie of cookies) {
           await this.jar.setCookie(cookie, url);
         }
@@ -71,7 +75,7 @@ class AIImageToVideo {
       if (cookies.length === 0) {
         console.log("No cookies found.");
       } else {
-        cookies.forEach((cookie) => {
+        cookies.forEach(function (cookie) {
           console.log(`${cookie.key}: ${cookie.value}`);
         });
       }
@@ -101,7 +105,7 @@ class AIImageToVideo {
       return null;
     }
   }
-  async waitForVerificationLink(email, maxAttempts = 60, intervalMs = 3e3) {
+  async waitForVerifLink(email, maxAttempts = 60, intervalMs = 3e3) {
     console.log(`🔍 Polling for verification link (max ${maxAttempts} attempts, ${intervalMs}ms interval)...`);
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
@@ -118,12 +122,16 @@ class AIImageToVideo {
         }
         if (attempt < maxAttempts) {
           console.log(`⏳ No verification link yet, waiting ${intervalMs}ms...`);
-          await new Promise((resolve) => setTimeout(resolve, intervalMs));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, intervalMs);
+          });
         }
       } catch (err) {
         console.error(`❌ Error on attempt ${attempt}:`, err?.message);
         if (attempt < maxAttempts) {
-          await new Promise((resolve) => setTimeout(resolve, intervalMs));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, intervalMs);
+          });
         }
       }
     }
@@ -245,7 +253,7 @@ class AIImageToVideo {
           cookies: null,
         };
       await this.signIn(email, csrf);
-      const verifyUrl = await this.waitForVerificationLink(email);
+      const verifyUrl = await this.waitForVerifLink(email);
       if (verifyUrl) {
         console.log("✅ Verification URL found.");
         const redirectSuccess = await this.followRedirect(verifyUrl);
@@ -395,7 +403,7 @@ class AIImageToVideo {
       form.append("sound_effect_switch", "false");
       form.append("sound_effect_content", "");
       form.append("lip_sync_tts_speaker_id", "Auto");
-      Object.entries(rest).forEach(([key, val]) => {
+      Object.entries(rest).forEach(function ([key, val]) {
         form.append(key, val?.toString() || "");
       });
       const { data } = await this.api.post("https://aiimagetovideo.ai/api/video/image-to-video", form, {

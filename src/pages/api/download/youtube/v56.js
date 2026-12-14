@@ -35,19 +35,21 @@ class EasyTubeDownloader {
   }
   setupInterceptors() {
     this.client.interceptors.request.use(
-      (req) => {
+      function (req) {
         console.log(`[REQ] ${req.method?.toUpperCase()} ${req.url}`);
         if (req.data) console.log("[REQ DATA]", req.data.toString());
         return req;
       },
-      (err) => Promise.reject(err)
+      function (err) {
+        return Promise.reject(err);
+      }
     );
     this.client.interceptors.response.use(
-      (res) => {
+      function (res) {
         console.log(`[RES] ${res.status} ${res.config.url}`);
         return res;
       },
-      (err) => {
+      function (err) {
         console.error("[ERR]", err.message);
         return Promise.reject(err);
       }
@@ -74,14 +76,14 @@ class EasyTubeDownloader {
       );
       const $ = cheerio.load(res.data);
       return $(".converter-results__card")
-        .map((_, el) => {
+        .map(function (_, el) {
           const $el = $(el);
           const title = $el.find(".converter-results__card-title").text().trim();
           const thumb = $el.find("img").attr("src");
           const videoId = $el.find("button[data-video-id]").attr("data-video-id");
           const formats = $el
             .find("table tbody tr")
-            .map((_, tr) => {
+            .map(function (_, tr) {
               const $tr = $(tr);
               const quality = $tr.find("td").eq(0).text().trim();
               const formatId = $tr.attr("id")?.replace(`tr_${videoId}_`, "");
@@ -155,7 +157,9 @@ class EasyTubeDownloader {
     }
   }
   sleep(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
 }
 export default {

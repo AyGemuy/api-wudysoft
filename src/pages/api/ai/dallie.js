@@ -5,8 +5,12 @@ const MODES = ["remove", "edit", "gen"];
 const MODELS = ["flux.2-pro", "z-image", "qwen-image", "imagen-4", "grok-imagine"];
 const FORMATS = ["1:1", "16:9", "9:16", "4:3", "3:4"];
 const QUANTITIES = [1, 2, 3, 4];
-const log = (t, ...a) => console.log(`[dallie:${t}]`, ...a);
-const ok = (v) => v !== undefined && v !== null && v !== "";
+function log(t, ...a) {
+  return console.log(`[dallie:${t}]`, ...a);
+}
+function ok(v) {
+  return v !== undefined && v !== null && v !== "";
+}
 class Dallie {
   constructor() {
     this.timeout = 12e4;
@@ -231,7 +235,9 @@ class Dallie {
             ok: false,
             message: "job failed on server",
           };
-        await new Promise((res) => setTimeout(res, delay));
+        await new Promise(function (res) {
+          return setTimeout(res, delay);
+        });
       } catch (e) {
         log("error", "poll_loop", e.message);
         if (i === tries)
@@ -239,7 +245,9 @@ class Dallie {
             ok: false,
             message: "polling connection error: " + e.message,
           };
-        await new Promise((res) => setTimeout(res, delay));
+        await new Promise(function (res) {
+          return setTimeout(res, delay);
+        });
       }
     }
     return {

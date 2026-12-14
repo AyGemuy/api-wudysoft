@@ -3,7 +3,11 @@ import crypto from "crypto";
 async function fetchWithTimeout(url, options = {}, timeout = 6e4) {
   return Promise.race([
     fetch(url, options),
-    new Promise((_, reject) => setTimeout(() => reject(new Error("Request timeout")), timeout)),
+    new Promise(function (_, reject) {
+      return setTimeout(function () {
+        return reject(new Error("Request timeout"));
+      }, timeout);
+    }),
   ]);
 }
 class FaceSwapClient {
@@ -169,7 +173,9 @@ class FaceSwapClient {
     const interval = 3e3;
     let elapsed = 0;
     while (elapsed < maxWait) {
-      await new Promise((r) => setTimeout(r, interval));
+      await new Promise(function (r) {
+        return setTimeout(r, interval);
+      });
       elapsed += interval;
       try {
         const res = await fetchWithTimeout(`${this.baseUrl}/faceswap/video/status?jobId=${jobId}`, {}, 3e4);

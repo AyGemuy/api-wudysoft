@@ -22,11 +22,13 @@ class Bypasser {
       })
     );
     this.http.interceptors.response.use(
-      (res) => {
+      function (res) {
         this.finalUrl = res.request?.res?.responseUrl || res.config?.url;
         return res;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
   }
   log(m, type = "INFO") {
@@ -75,7 +77,9 @@ class Bypasser {
       let state = JSON.parse(wire.attr("wire:initial-data"));
       const origin = new URL(this.finalUrl || url).origin;
       const cookies = await this.jar.getCookies(this.finalUrl || url);
-      const xsrf = cookies.find((c) => c.key === "XSRF-TOKEN")?.value;
+      const xsrf = cookies.find(function (c) {
+        return c.key === "XSRF-TOKEN";
+      })?.value;
       for (let p = 0; p < 6; p++) {
         const phase = state.serverMemo?.data?.phase || p + 1;
         const ev = phase >= 3 ? "getData" : "changePhase";
@@ -115,7 +119,9 @@ class Bypasser {
             data: found,
           };
         if (!lw.effects?.html) break;
-        await new Promise((r) => setTimeout(r, 1e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 1e3);
+        });
       }
       return {
         type: "done",
@@ -175,7 +181,9 @@ class Bypasser {
           };
         }
         curr = res.data;
-        await new Promise((r) => setTimeout(r, 1e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 1e3);
+        });
       }
     } catch (e) {
       return {

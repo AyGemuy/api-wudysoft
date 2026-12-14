@@ -13,14 +13,16 @@ class ScribdDownloader {
         "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0",
       },
     });
-    this.client.interceptors.response.use((res) => {
-      for (const c of res.headers["set-cookie"] || []) {
-        const [k, v] = c.split(";")[0].split("=");
-        if (v && !this.cookie.includes(`${k}=`)) this.cookie += (this.cookie ? "; " : "") + `${k}=${v}`;
-      }
-      if (this.cookie) this.client.defaults.headers.common["Cookie"] = this.cookie;
-      return res;
-    });
+    this.client.interceptors.response.use(
+      function (res) {
+        for (const c of res.headers["set-cookie"] || []) {
+          const [k, v] = c.split(";")[0].split("=");
+          if (v && !this.cookie.includes(`${k}=`)) this.cookie += (this.cookie ? "; " : "") + `${k}=${v}`;
+        }
+        if (this.cookie) this.client.defaults.headers.common["Cookie"] = this.cookie;
+        return res;
+      }.bind(this)
+    );
   }
 
   async search(q) {
@@ -31,7 +33,7 @@ class ScribdDownloader {
 
       $(
         '[data-testid="search-results"] [class*="DocumentCell"], [data-e2e="search-results"] [class*="ScribdDocumentCell"]'
-      ).each((_, el) => {
+      ).each(function (_, el) {
         const link = $(el).find('a[href*="/document/"]').first().attr("href");
         const title = $(el).find('[class*="title"]').first().text().trim();
         const author =
@@ -46,7 +48,9 @@ class ScribdDownloader {
         const pages =
           $(el)
             .find('[class*="page"]')
-            .filter((_, e) => /\d+/.test($(e).text()))
+            .filter(function (_, e) {
+              return /\d+/.test($(e).text());
+            })
             .first()
             .text()
             .match(/\d+/)?.[0] || null;
@@ -118,19 +122,19 @@ class ScribdDownloader {
       } catch {}
 
       const tags = [];
-      $('[class*="tag"], [class*="Tag"]').each((_, el) => {
+      $('[class*="tag"], [class*="Tag"]').each(function (_, el) {
         const t = $(el).text().trim();
         if (t && !tags.includes(t) && t.length < 50) tags.push(t);
       });
 
       const cats = [];
-      $('[class*="breadcrumb"] a, [class*="Breadcrumb"] a').each((_, el) => {
+      $('[class*="breadcrumb"] a, [class*="Breadcrumb"] a').each(function (_, el) {
         const c = $(el).text().trim();
         if (c && !["Home", "Beranda", "Scribd"].includes(c)) cats.push(c);
       });
 
       const fmts = [];
-      $('[data-e2e="download-format"], .download_option').each((_, el) => {
+      $('[data-e2e="download-format"], .download_option').each(function (_, el) {
         const f = $(el)
           .text()
           .trim()

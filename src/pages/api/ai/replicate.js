@@ -102,7 +102,9 @@ class ReplicateAPI {
         } else if (status?.status === "failed") {
           throw new Error(status?.error || "Task failed");
         }
-        await new Promise((r) => setTimeout(r, delay));
+        await new Promise(function (r) {
+          return setTimeout(r, delay);
+        });
       } catch (err) {
         if (i === maxAttempts - 1) throw err;
       }

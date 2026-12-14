@@ -99,7 +99,9 @@ class NanoStudio {
   async poll(id) {
     let i = 0;
     while (i++ < 60) {
-      await new Promise((r) => setTimeout(r, 3e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 3e3);
+      });
       this.log(`Polling ${id} (${i})...`);
       try {
         const { data } = await this.client.get(`/api/generate/banana-studio?taskId=${id}`, {

@@ -117,7 +117,10 @@ class JazeAI {
   info(modelId) {
     try {
       console.log("[info] Model:", modelId);
-      const model = this.cfg.models?.find((m) => m?.id === modelId) || null;
+      const model =
+        this.cfg.models?.find(function (m) {
+          return m?.id === modelId;
+        }) || null;
       return model;
     } catch (error) {
       console.error("[info] Error:", error?.message || error);
@@ -127,7 +130,11 @@ class JazeAI {
   byProvider(provider) {
     try {
       console.log("[byProvider]:", provider);
-      return this.cfg.models?.filter((m) => m?.provider === provider) || [];
+      return (
+        this.cfg.models?.filter(function (m) {
+          return m?.provider === provider;
+        }) || []
+      );
     } catch (error) {
       console.error("[byProvider] Error:", error?.message || error);
       return [];
@@ -136,7 +143,11 @@ class JazeAI {
   byType(type) {
     try {
       console.log("[byType]:", type);
-      return this.cfg.models?.filter((m) => m?.type === type) || [];
+      return (
+        this.cfg.models?.filter(function (m) {
+          return m?.type === type;
+        }) || []
+      );
     } catch (error) {
       console.error("[byType] Error:", error?.message || error);
       return [];
@@ -298,10 +309,16 @@ class JazeAI {
       const result =
         res?.data
           ?.split("\n")
-          ?.filter((line) => line?.trim()?.startsWith("data:"))
-          ?.map((line) => line?.slice(5)?.trim())
-          ?.filter((data) => data && data !== "[DONE]")
-          ?.map((data) => {
+          ?.filter(function (line) {
+            return line?.trim()?.startsWith("data:");
+          })
+          ?.map(function (line) {
+            return line?.slice(5)?.trim();
+          })
+          ?.filter(function (data) {
+            return data && data !== "[DONE]";
+          })
+          ?.map(function (data) {
             try {
               return JSON.parse(data);
             } catch {
@@ -311,8 +328,12 @@ class JazeAI {
           ?.filter(Boolean) || [];
       const text =
         result
-          ?.filter((item) => item?.type === "text-delta")
-          ?.map((item) => item?.delta || "")
+          ?.filter(function (item) {
+            return item?.type === "text-delta";
+          })
+          ?.map(function (item) {
+            return item?.delta || "";
+          })
           ?.join("") || "";
       console.log("[chat] Done");
       return {

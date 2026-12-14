@@ -120,7 +120,7 @@ class AINanoBanana {
       return null;
     }
   }
-  async tryGetRichAccounts() {
+  async tryGetRichAccou() {
     this.log('Mencari "Reviewer Accounts" (Akun Sultan)...', "WARN");
     const res = await this.request("my_set_default_account", {}, "POST");
     let accountList = [];
@@ -130,7 +130,7 @@ class AINanoBanana {
       accountList = res;
     }
     if (accountList.length > 0) {
-      const richAccount = accountList.sort((a, b) => {
+      const richAccount = accountList.sort(function (a, b) {
         const totalA = (parseInt(a.gems) || 0) + (parseInt(a.coins) || 0);
         const totalB = (parseInt(b.gems) || 0) + (parseInt(b.coins) || 0);
         return totalB - totalA;
@@ -168,7 +168,7 @@ class AINanoBanana {
     }
     if (this.gems <= 0 && this.coins <= 0) {
       this.log(`Akun miskin (Gems: ${this.gems}, Coins: ${this.coins}). Mencoba alternatif...`, "WARN");
-      const foundRich = await this.tryGetRichAccounts();
+      const foundRich = await this.tryGetRichAccou();
       if (!foundRich) {
         this.log("Gagal mendapatkan akun gratisan.", "ERROR");
       }

@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 class GhibliAI {
   constructor() {
     this.baseUrl = "https://api.lovefaceswap.com";
@@ -62,7 +62,9 @@ class GhibliAI {
           return result.data;
         }
         console.log(`[?] Belum siap (${tries + 1}/${maxTries})...`);
-        await new Promise((resolve) => setTimeout(resolve, interval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, interval);
+        });
         tries++;
       } catch (err) {
         console.error("[!] Polling error:", err.message);

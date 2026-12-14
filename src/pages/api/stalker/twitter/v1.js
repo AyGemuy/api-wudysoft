@@ -24,10 +24,12 @@ export default {
         followers: $("div.mb-4.text-4xl.font-bold.text-center").text().trim() || "0 followers",
         description: $("div.p-3.border-t.border-gray-200 > p").text().trim().replace(/\n/g, "") || "No description",
         ...Object.fromEntries(
-          $("div.flex.justify-center > div.px-4").map((idx, el) => [
-            $(el).find("div.text-xs.font-bold.text-center.text-gray-600.uppercase").text().toLowerCase(),
-            $(el).find("div.text-xl.font-bold.text-center").text(),
-          ])
+          $("div.flex.justify-center > div.px-4").map(function (idx, el) {
+            return [
+              $(el).find("div.text-xs.font-bold.text-center.text-gray-600.uppercase").text().toLowerCase(),
+              $(el).find("div.text-xl.font-bold.text-center").text(),
+            ];
+          })
         ),
       };
       return res.status(200).json({

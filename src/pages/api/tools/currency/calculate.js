@@ -3,8 +3,12 @@ import * as cheerio from "cheerio";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
 import qs from "qs";
-const pFloat = (str) => parseFloat((str || "").replace(/\./g, "").replace(",", ".") || 0);
-const pDate = (str) => (str?.match(/(\d{2}\/\d{2}\/\d{2}\s-\s\d{2}:\d{2}\sWIB)/) || [])[1] || "-";
+function pFloat(str) {
+  return parseFloat((str || "").replace(/\./g, "").replace(",", ".") || 0);
+}
+function pDate(str) {
+  return (str?.match(/(\d{2}\/\d{2}\/\d{2}\s-\s\d{2}:\d{2}\sWIB)/) || [])[1] || "-";
+}
 class MandiriAPI {
   constructor() {
     this.jar = new CookieJar();
@@ -31,17 +35,18 @@ class MandiriAPI {
       this.pid = pidRaw?.split("INSTANCE_")?.[1]?.replace(/_/g, "");
       if (!this.pid) throw new Error("Portlet ID not found");
       this.map = $(`select[name="_Exchange_Rate_Portlet_INSTANCE_${this.pid}_from"] option`)
-        .map((i, el) => ({
-          [$(el).text().trim()]: $(el).val(),
-        }))
+        .map(function (i, el) {
+          return {
+            [$(el).text().trim()]: $(el).val(),
+          };
+        })
         .get()
-        .reduce(
-          (acc, curr) => ({
+        .reduce(function (acc, curr) {
+          return {
             ...acc,
             ...curr,
-          }),
-          {}
-        );
+          };
+        }, {});
       const th = $(".table-kurs thead th");
       const lastUpdate = {
         special: pDate(th.eq(1).text()),
@@ -49,7 +54,7 @@ class MandiriAPI {
         bank: pDate(th.eq(3).text()),
       };
       const rates = $(".table-kurs tbody tr")
-        .map((i, el) => {
+        .map(function (i, el) {
           const td = $(el).find("td");
           const code = td.eq(0).text().trim();
           if (!code) return null;

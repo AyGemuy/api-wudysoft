@@ -61,34 +61,44 @@ class KKV_AI {
   }
   setupInterceptors() {
     this.axiosInstance.interceptors.request.use(
-      (config) => {
+      function (config) {
         const cookieString = Object.entries(this.cookies)
-          .filter(([_, value]) => value)
-          .map(([key, value]) => `${key}=${value}`)
+          .filter(function ([_, value]) {
+            return value;
+          })
+          .map(function ([key, value]) {
+            return `${key}=${value}`;
+          })
           .join("; ");
         if (cookieString) {
           console.log("[PROSES] Menambahkan cookie ke permintaan...");
           config.headers["Cookie"] = cookieString;
         }
         return config;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
     this.axiosInstance.interceptors.response.use(
-      (response) => {
+      function (response) {
         const setCookieHeader = response.headers["set-cookie"];
         if (setCookieHeader) {
           console.log("[PROSES] Menangkap 'set-cookie' dari respons server.");
           console.log("[DATA] Header 'set-cookie' diterima:", setCookieHeader);
-          setCookieHeader.forEach((cookieStr) => {
-            const [cookiePair] = cookieStr.split(";");
-            const [key, value] = cookiePair.split("=");
-            if (key && value) this.cookies[key.trim()] = value.trim();
-          });
+          setCookieHeader.forEach(
+            function (cookieStr) {
+              const [cookiePair] = cookieStr.split(";");
+              const [key, value] = cookiePair.split("=");
+              if (key && value) this.cookies[key.trim()] = value.trim();
+            }.bind(this)
+          );
         }
         return response;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
     console.log("[PROSES] Interceptor berhasil disiapkan.");
   }

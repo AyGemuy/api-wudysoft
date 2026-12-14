@@ -61,53 +61,57 @@ QvFQg5UJ0NMN5gLjnvqVmD0=
             "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
         },
       });
-      this.http.interceptors.request.use(async (cfg) => {
-        try {
-          cfg.headers = cfg.headers || {};
-          const id = this.cleanIdentity(this.id);
-          const nowTs = Math.floor(Date.now() / 1e3);
-          cfg.headers["x-identity-id"] = id;
-          cfg.headers["cookie"] =
-            `identity_id=${id}; _ga_EMMMB3VBZS=GS2.1.s${nowTs}$o1$g0$t${nowTs}$j60$l0$h0; _ga=GA1.1.${Math.floor(Math.random() * 1e9)}.${nowTs}`;
-          if (this.authToken) {
-            cfg.headers["authorization"] = this.authToken;
-          } else {
-            delete cfg.headers["authorization"];
-            delete cfg.headers["Authorization"];
-          }
-          const path = cfg.url?.startsWith("/") ? cfg.url : `/${cfg.url}`;
-          const method = (cfg.method || "GET").toUpperCase();
-          if (path === "/v6.0/api/creation/app/config") {
-            if (!this.signingSecret) {
-              cfg.headers["x-bootstrap-token"] = this.bootstrapToken;
+      this.http.interceptors.request.use(
+        async function (cfg) {
+          try {
+            cfg.headers = cfg.headers || {};
+            const id = this.cleanIdentity(this.id);
+            const nowTs = Math.floor(Date.now() / 1e3);
+            cfg.headers["x-identity-id"] = id;
+            cfg.headers["cookie"] =
+              `identity_id=${id}; _ga_EMMMB3VBZS=GS2.1.s${nowTs}$o1$g0$t${nowTs}$j60$l0$h0; _ga=GA1.1.${Math.floor(Math.random() * 1e9)}.${nowTs}`;
+            if (this.authToken) {
+              cfg.headers["authorization"] = this.authToken;
+            } else {
+              delete cfg.headers["authorization"];
+              delete cfg.headers["Authorization"];
             }
+            const path = cfg.url?.startsWith("/") ? cfg.url : `/${cfg.url}`;
+            const method = (cfg.method || "GET").toUpperCase();
+            if (path === "/v6.0/api/creation/app/config") {
+              if (!this.signingSecret) {
+                cfg.headers["x-bootstrap-token"] = this.bootstrapToken;
+              }
+            }
+            if (path === "/v6.0/api/creation/request" && !this.authToken) {
+              const bodyStr = cfg.data ? (typeof cfg.data === "string" ? cfg.data : JSON.stringify(cfg.data)) : "";
+              cfg.data = bodyStr;
+              cfg.headers["content-type"] = "application/json";
+              cfg.headers["accept"] = "application/json";
+              const ts = Math.floor(Date.now() / 1e3).toString();
+              const sig = await this.sign(ts, method, path, bodyStr, this.signingSecret, id);
+              cfg.headers["x-timestamp"] = ts;
+              cfg.headers["x-signature"] = sig;
+              this.log("DEBUG", `Signed [${method} ${path}] -> TS: ${ts}, Sig: ${sig}`);
+            }
+            return cfg;
+          } catch (err) {
+            this.log("ERROR", `Interceptor Request Error: ${err?.message || err}`);
+            return cfg;
           }
-          if (path === "/v6.0/api/creation/request" && !this.authToken) {
-            const bodyStr = cfg.data ? (typeof cfg.data === "string" ? cfg.data : JSON.stringify(cfg.data)) : "";
-            cfg.data = bodyStr;
-            cfg.headers["content-type"] = "application/json";
-            cfg.headers["accept"] = "application/json";
-            const ts = Math.floor(Date.now() / 1e3).toString();
-            const sig = await this.sign(ts, method, path, bodyStr, this.signingSecret, id);
-            cfg.headers["x-timestamp"] = ts;
-            cfg.headers["x-signature"] = sig;
-            this.log("DEBUG", `Signed [${method} ${path}] -> TS: ${ts}, Sig: ${sig}`);
+        }.bind(this)
+      );
+      this.http.interceptors.response.use(
+        async function (res) {
+          try {
+            await this.parseSecret(res.headers);
+            return res;
+          } catch (err) {
+            this.log("ERROR", `Interceptor Response Error: ${err?.message || err}`);
+            return res;
           }
-          return cfg;
-        } catch (err) {
-          this.log("ERROR", `Interceptor Request Error: ${err?.message || err}`);
-          return cfg;
-        }
-      });
-      this.http.interceptors.response.use(async (res) => {
-        try {
-          await this.parseSecret(res.headers);
-          return res;
-        } catch (err) {
-          this.log("ERROR", `Interceptor Response Error: ${err?.message || err}`);
-          return res;
-        }
-      });
+        }.bind(this)
+      );
     } catch (err) {
       this.log("ERROR", `Constructor Init Error: ${err?.message || err}`);
     }
@@ -135,7 +139,9 @@ QvFQg5UJ0NMN5gLjnvqVmD0=
     if (!idStr) return "";
     const parts = String(idStr)
       .split(",")
-      .map((n) => n.trim());
+      .map(function (n) {
+        return n.trim();
+      });
     return parts.length === 2 && parts[0] === parts[1] ? parts[0] || "" : String(idStr).trim();
   }
   async getImportedRsaKey() {
@@ -318,7 +324,9 @@ QvFQg5UJ0NMN5gLjnvqVmD0=
     try {
       this.log("INFO", `Polling status task ID: ${creationId}`);
       for (let i = 1; i <= maxAttempt; i++) {
-        await new Promise((resolve) => setTimeout(resolve, delay));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, delay);
+        });
         try {
           const { data } = await this.http.get("/v6.0/api/creation/history", {
             params: {
@@ -327,12 +335,18 @@ QvFQg5UJ0NMN5gLjnvqVmD0=
               app_code: "clothes_changer",
             },
           });
-          const item = data?.data?.list?.find((x) => x?.creation_id === creationId);
+          const item = data?.data?.list?.find(function (x) {
+            return x?.creation_id === creationId;
+          });
           const subTask = item?.list?.[0];
           const status = item?.status ?? subTask?.status;
           this.log("DEBUG", `Polling #${i}/${maxAttempt} -> Status: ${status ?? "Waiting"}`);
           if (status === 2) {
-            const resultUrls = (item?.list || []).map((res) => res?.result_url).filter(Boolean);
+            const resultUrls = (item?.list || [])
+              .map(function (res) {
+                return res?.result_url;
+              })
+              .filter(Boolean);
             return {
               status: true,
               result: resultUrls,
@@ -362,9 +376,17 @@ QvFQg5UJ0NMN5gLjnvqVmD0=
   }
   async validateInput({ model, mode, mediaCount, prompt, aspectRatio, resolution, outputCount }) {
     const models = await this.getModels();
-    const modelMeta = models.find((m) => m.code === model);
+    const modelMeta = models.find(function (m) {
+      return m.code === model;
+    });
     if (!modelMeta) {
-      throw new Error(`Model '${model}' tidak ditemukan. Model yang tersedia: ${models.map((m) => m.code).join(", ")}`);
+      throw new Error(
+        `Model '${model}' tidak ditemukan. Model yang tersedia: ${models
+          .map(function (m) {
+            return m.code;
+          })
+          .join(", ")}`
+      );
     }
     const cap = modelMeta.capabilities?.[mode];
     if (!cap) {

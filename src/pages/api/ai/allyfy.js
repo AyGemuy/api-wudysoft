@@ -48,7 +48,7 @@ async function AllyfyChat(content) {
     const result = data
       .trim()
       .split("\n")
-      .map((line) => {
+      .map(function (line) {
         const json = line.slice(5);
         try {
           return JSON.parse(json).content;

@@ -85,19 +85,21 @@ class AIHandler {
     }
     const s = e.split(titleRegex);
     const a = new Set();
-    s.forEach((val, index) => {
-      if (a.has(index) || !val?.trim()) return;
-      const n = this._g(s[index + 1]);
-      if (n) {
-        const page = {
-          path: val.trim(),
-          html: n,
-        };
-        t.push(page);
-        a.add(index);
-        a.add(index + 1);
-      }
-    });
+    s.forEach(
+      function (val, index) {
+        if (a.has(index) || !val?.trim()) return;
+        const n = this._g(s[index + 1]);
+        if (n) {
+          const page = {
+            path: val.trim(),
+            html: n,
+          };
+          t.push(page);
+          a.add(index);
+          a.add(index + 1);
+        }
+      }.bind(this)
+    );
     return t;
   }
   async chat({ prompt, ...rest }) {

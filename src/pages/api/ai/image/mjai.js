@@ -93,7 +93,9 @@ class MiraMuseAI {
         if (state === "failed" || state === "error") {
           throw new Error(`Generation failed: ${data?.data?.failCode || "Unknown error"}`);
         }
-        await new Promise((resolve) => setTimeout(resolve, interval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, interval);
+        });
       } catch (err) {
         console.error("[Poll Error]", err?.message || err);
         if (i === maxAttempts - 1) throw err;

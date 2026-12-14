@@ -23,21 +23,21 @@ class AskieClient {
     try {
       console.log("[PROSES] Memasang interceptor jaringan...");
       this.ax.interceptors.request.use(
-        (config) => {
+        function (config) {
           console.log(`[REQ] ${config.method?.toUpperCase()} -> ${config.url}`);
           return config;
         },
-        (error) => {
+        function (error) {
           console.error("[REQ ERROR]", error?.message || error);
           return Promise.reject(error);
         }
       );
       this.ax.interceptors.response.use(
-        (response) => {
+        function (response) {
           console.log(`[RES] ${response.status} <- ${response.config.url}`);
           return response;
         },
-        (error) => {
+        function (error) {
           if (error?.config?.responseType !== "stream") {
             console.error("[RES ERROR]", error?.response?.data || error?.message || error);
           }
@@ -198,7 +198,11 @@ class AskieClient {
         },
       });
       const cookies = resGet.headers["set-cookie"] || [];
-      const cookieHeader = cookies.map((c) => c.split(";")[0]).join("; ");
+      const cookieHeader = cookies
+        .map(function (c) {
+          return c.split(";")[0];
+        })
+        .join("; ");
       const html = resGet.data || "";
       const stateMatch = html.match(/name="state"\s+value="([^"]+)"/) || html.match(/value="([^"]+)"\s+name="state"/);
       if (!stateMatch) {
@@ -258,7 +262,7 @@ class AskieClient {
               },
             }
           )
-          .catch((err) => {
+          .catch(function (err) {
             console.error("[ERR] Penolakan pendaftaran oleh Auth0:", err.message);
             return null;
           });
@@ -266,7 +270,9 @@ class AskieClient {
         let verificationUrl = null;
         for (let i = 0; i < 30; i++) {
           console.log(`[PROSES] Memantau email masuk (Siklus ${i + 1}/8)...`);
-          await new Promise((r) => setTimeout(r, 3e3));
+          await new Promise(function (r) {
+            return setTimeout(r, 3e3);
+          });
           verificationUrl = await this._otp(email);
           if (verificationUrl) break;
         }
@@ -303,7 +309,7 @@ class AskieClient {
             },
           }
         )
-        .catch((err) => {
+        .catch(function (err) {
           console.error("[ERR] Gagal memvalidasi token akses:", err.message);
           return null;
         });
@@ -452,15 +458,17 @@ class AskieClient {
           const res = await this.ax.post(`${this.urls.api}/chat/stream`, payload, {
             headers: headers,
             responseType: "stream",
-            validateStatus: (status) => status >= 200 && status < 500,
+            validateStatus(status) {
+              return status >= 200 && status < 500;
+            },
           });
           if (res.status >= 400) {
             let errorData = "";
-            return new Promise((resolve) => {
-              res.data.on("data", (chunk) => {
+            return new Promise(function (resolve) {
+              res.data.on("data", function (chunk) {
                 errorData += chunk.toString();
               });
-              res.data.on("end", () => {
+              res.data.on("end", function () {
                 console.error(`[ERR] Server menolak paket request stream dengan status ${res.status}:`, errorData);
                 resolve({
                   status: false,
@@ -472,8 +480,8 @@ class AskieClient {
           }
           let completeResponse = "";
           const chunks = [];
-          return new Promise((resolve) => {
-            res.data.on("data", (chunk) => {
+          return new Promise(function (resolve) {
+            res.data.on("data", function (chunk) {
               try {
                 const lines = chunk.toString().split("\n");
                 for (const line of lines) {
@@ -494,7 +502,7 @@ class AskieClient {
                 }
               } catch (e) {}
             });
-            res.data.on("end", () => {
+            res.data.on("end", function () {
               console.log("[PROSES] Aliran stream data telah selesai diterima.");
               resolve({
                 status: true,
@@ -503,7 +511,7 @@ class AskieClient {
                 state: activeState,
               });
             });
-            res.data.on("error", (err) => {
+            res.data.on("error", function (err) {
               console.error("[ERR] Kesalahan pada tengah penerimaan stream:", err.message);
               resolve({
                 status: false,

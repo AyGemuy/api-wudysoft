@@ -226,7 +226,7 @@ class AIImageGenerator {
         prompt: prompt.trim(),
         ...rest,
       };
-      this.validateOptions(rest);
+      this.chkOpts(rest);
       const response = await axios.post(this.baseURL, requestData, {
         headers: this.defaultHeaders,
       });
@@ -236,17 +236,37 @@ class AIImageGenerator {
       throw error;
     }
   }
-  validateOptions(options) {
-    if (options.style && !this.styles.some((style) => style.id === options.style)) {
+  chkOpts(options) {
+    if (
+      options.style &&
+      !this.styles.some(function (style) {
+        return style.id === options.style;
+      })
+    ) {
       throw new Error(`Invalid style: ${options.style}`);
     }
-    if (options.color && !this.colors.some((color) => color.id === options.color)) {
+    if (
+      options.color &&
+      !this.colors.some(function (color) {
+        return color.id === options.color;
+      })
+    ) {
       throw new Error(`Invalid color: ${options.color}`);
     }
-    if (options.light && !this.lights.some((light) => light.id === options.light)) {
+    if (
+      options.light &&
+      !this.lights.some(function (light) {
+        return light.id === options.light;
+      })
+    ) {
       throw new Error(`Invalid light: ${options.light}`);
     }
-    if (options.composition && !this.compositions.some((comp) => comp.id === options.composition)) {
+    if (
+      options.composition &&
+      !this.compositions.some(function (comp) {
+        return comp.id === options.composition;
+      })
+    ) {
       throw new Error(`Invalid composition: ${options.composition}`);
     }
   }

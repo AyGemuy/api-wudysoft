@@ -55,7 +55,13 @@ class AxiosClient {
     const validTypes = Object.keys(this.endpoints);
     const selectedType = validTypes.includes(type) ? type : "search_photos";
     if (!type || !validTypes.includes(type)) {
-      const typeInfo = validTypes.map((t) => `${t}: ${this.endpoints[t].params.join(", ")}`).join("; ");
+      const typeInfo = validTypes
+        .map(
+          function (t) {
+            return `${t}: ${this.endpoints[t].params.join(", ")}`;
+          }.bind(this)
+        )
+        .join("; ");
       throw new Error(
         JSON.stringify({
           error: "InvalidType",
@@ -67,7 +73,9 @@ class AxiosClient {
     const endpoint = this.endpoints[selectedType];
     const isSpecificResource = ["get_photo", "get_video"].includes(selectedType);
     const url = isSpecificResource ? `${endpoint.path}/${rest.id || ""}` : endpoint.path;
-    const missingParams = endpoint.params.filter((param) => !rest[param] && !["query", "per_page"].includes(param));
+    const missingParams = endpoint.params.filter(function (param) {
+      return !rest[param] && !["query", "per_page"].includes(param);
+    });
     if (missingParams.length > 0) {
       throw new Error(
         JSON.stringify({

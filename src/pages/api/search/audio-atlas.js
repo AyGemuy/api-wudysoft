@@ -21,7 +21,7 @@ class AudioAtlasService {
         "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
     };
   }
-  async getRecommendations({ prompt, license = false, beta = true, limit = 3 }) {
+  async getRecom({ prompt, license = false, beta = true, limit = 3 }) {
     try {
       const response = await axios.post(
         `${this.baseURL}/audioatlas`,
@@ -67,7 +67,7 @@ class AudioAtlasService {
     }
   }
   async generate({ prompt, license, beta, limit }) {
-    const recommendations = await this.getRecommendations({
+    const recommendations = await this.getRecom({
       prompt: prompt,
       license: license,
       beta: beta,

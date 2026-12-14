@@ -27,20 +27,28 @@ class ClipCafeScraper {
     const html = await this.fetchData(url);
     const $ = cheerio.load(html);
     const movieResults = $("main#main-cont .movie-row a")
-      .map((_, element) => ({
-        title: $(element).find(".movieTitle").text() || "No Title",
-        link: `${this.baseUrl}/${$(element).attr("href") || "No Link"}`,
-        poster: `${this.baseUrl}/${$(element).find("img").attr("data-src") || "No Poster"}`,
-      }))
+      .map(
+        function (_, element) {
+          return {
+            title: $(element).find(".movieTitle").text() || "No Title",
+            link: `${this.baseUrl}/${$(element).attr("href") || "No Link"}`,
+            poster: `${this.baseUrl}/${$(element).find("img").attr("data-src") || "No Poster"}`,
+          };
+        }.bind(this)
+      )
       .get()
       .slice(0, movieLimit);
     const clipResults = $(".searchResults .searchResultClip")
-      .map((_, element) => ({
-        title: $(element).find(".clipMovie a").text() || "No Title",
-        link: `${this.baseUrl}/${$(element).find(".clipMovie a").attr("href") || "No Link"}`,
-        poster: $(element).find("img").attr("src") || "No Poster",
-        transcript: $(element).find(".clipTrans p").text() || "No Transcript",
-      }))
+      .map(
+        function (_, element) {
+          return {
+            title: $(element).find(".clipMovie a").text() || "No Title",
+            link: `${this.baseUrl}/${$(element).find(".clipMovie a").attr("href") || "No Link"}`,
+            poster: $(element).find("img").attr("src") || "No Poster",
+            transcript: $(element).find(".clipTrans p").text() || "No Transcript",
+          };
+        }.bind(this)
+      )
       .get()
       .slice(0, clipLimit);
     return {
@@ -60,77 +68,103 @@ class ClipCafeScraper {
       description: $(".movieDetail").first().text().trim(),
       director:
         $(".movieDetail")
-          .filter((_, el) => $(el).text().includes("Director:"))
+          .filter(function (_, el) {
+            return $(el).text().includes("Director:");
+          })
           .text()
           .replace("Director:", "")
           .trim() || "N/A",
       writer:
         $(".movieDetail")
-          .filter((_, el) => $(el).text().includes("Writer:"))
+          .filter(function (_, el) {
+            return $(el).text().includes("Writer:");
+          })
           .text()
           .replace("Writer:", "")
           .trim() || "N/A",
       production:
         $(".movieDetail")
-          .filter((_, el) => $(el).text().includes("Production:"))
+          .filter(function (_, el) {
+            return $(el).text().includes("Production:");
+          })
           .text()
           .replace("Production:", "")
           .trim() || "N/A",
       genre:
         $(".movieDetail")
-          .filter((_, el) => $(el).text().includes("Genre:"))
+          .filter(function (_, el) {
+            return $(el).text().includes("Genre:");
+          })
           .html()
           .replace(/<a.*?>(.*?)<\/a>/g, "$1")
           .trim() || "N/A",
       year:
         $(".movieDetail")
-          .filter((_, el) => $(el).text().includes("Year:"))
+          .filter(function (_, el) {
+            return $(el).text().includes("Year:");
+          })
           .text()
           .replace("Year:", "")
           .trim() || "N/A",
       metaScore:
         $(".movieDetail")
-          .filter((_, el) => $(el).text().includes("MetaScore:"))
+          .filter(function (_, el) {
+            return $(el).text().includes("MetaScore:");
+          })
           .text()
           .replace("MetaScore:", "")
           .trim() || "N/A",
       imdbRating:
         $(".movieDetail")
-          .filter((_, el) => $(el).text().includes("ImdbRating:"))
+          .filter(function (_, el) {
+            return $(el).text().includes("ImdbRating:");
+          })
           .text()
           .replace("ImdbRating:", "")
           .trim() || "N/A",
       boxOffice:
         $(".movieDetail")
-          .filter((_, el) => $(el).text().includes("BoxOffice:"))
+          .filter(function (_, el) {
+            return $(el).text().includes("BoxOffice:");
+          })
           .text()
           .replace("BoxOffice:", "")
           .trim() || "N/A",
       released:
         $(".movieDetail")
-          .filter((_, el) => $(el).text().includes("Released:"))
+          .filter(function (_, el) {
+            return $(el).text().includes("Released:");
+          })
           .text()
           .replace("Released:", "")
           .trim() || "N/A",
       awards:
         $(".movieDetail")
-          .filter((_, el) => $(el).text().includes("Awards:"))
+          .filter(function (_, el) {
+            return $(el).text().includes("Awards:");
+          })
           .text()
           .replace("Awards:", "")
           .trim() || "N/A",
       similarMovies:
         $(".movieDetail")
-          .filter((_, el) => $(el).text().includes("Also watch:"))
+          .filter(function (_, el) {
+            return $(el).text().includes("Also watch:");
+          })
           .html()
           .replace(/<a.*?>(.*?)<\/a>/g, "$1")
           .trim() || "N/A",
     };
     const clips = $(".movieClips .smallClipContainer")
-      .map((_, element) => ({
-        title: $(element).find(".clipTitle").text() || "No Title",
-        link: `${this.baseUrl}/${$(element).attr("href") || "No Link "}`,
-        poster: $(element).find("img").attr("data-src") || "No Poster",
-      }))
+      .map(
+        function (_, element) {
+          return {
+            title: $(element).find(".clipTitle").text() || "No Title",
+            link: `${this.baseUrl}/${$(element).attr("href") || "No Link "}`,
+            poster: $(element).find("img").attr("data-src") || "No Poster",
+          };
+        }.bind(this)
+      )
       .get();
     return {
       movieInfo: movieInfo,

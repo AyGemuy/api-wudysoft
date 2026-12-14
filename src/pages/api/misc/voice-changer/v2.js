@@ -31,10 +31,12 @@ class EaseUsVoice {
       },
     });
     this.client.interceptors.request.use(
-      (config) => {
+      function (config) {
         try {
           const cookieStr = Object.entries(this.cookies)
-            .map(([key, val]) => `${key}=${val}`)
+            .map(function ([key, val]) {
+              return `${key}=${val}`;
+            })
             .join("; ");
           config.headers["cookie"] = cookieStr || undefined;
           config.headers["device-uuid"] = this.deviceUuid;
@@ -46,30 +48,36 @@ class EaseUsVoice {
           console.error("[Interceptor Error] Gagal menyusun konfigurasi request:", err?.message);
         }
         return config;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
     this.client.interceptors.response.use(
-      (response) => {
+      function (response) {
         try {
           const setCookies = response?.headers?.["set-cookie"];
           if (setCookies) {
-            setCookies.forEach((cookie) => {
-              const rawPart = cookie.split(";")[0] || "";
-              const eqIndex = rawPart.indexOf("=");
-              if (eqIndex !== -1) {
-                const key = rawPart.substring(0, eqIndex).trim();
-                const val = rawPart.substring(eqIndex + 1).trim();
-                this.cookies[key] = val;
-              }
-            });
+            setCookies.forEach(
+              function (cookie) {
+                const rawPart = cookie.split(";")[0] || "";
+                const eqIndex = rawPart.indexOf("=");
+                if (eqIndex !== -1) {
+                  const key = rawPart.substring(0, eqIndex).trim();
+                  const val = rawPart.substring(eqIndex + 1).trim();
+                  this.cookies[key] = val;
+                }
+              }.bind(this)
+            );
           }
         } catch (err) {
           console.error("[Interceptor Error] Gagal memproses cookie response:", err?.message);
         }
         return response;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
   }
   _gen_sign(body, timestamp) {
@@ -87,7 +95,7 @@ class EaseUsVoice {
       if (parsedBody && typeof parsedBody === "object" && Object.keys(parsedBody).length > 0) {
         const i = {};
         const sortedKeys = Object.keys(parsedBody).sort();
-        sortedKeys.forEach((k) => {
+        sortedKeys.forEach(function (k) {
           const v = parsedBody[k];
           if (Array.isArray(v)) {
             i[k] = [...v].sort();
@@ -101,12 +109,16 @@ class EaseUsVoice {
         i.timestamp = timestamp;
         const keys = Object.keys(i);
         const pairs = [];
-        keys.forEach((e) => {
+        keys.forEach(function (e) {
           const t = i[e];
           if (typeof t === "object" && t !== null && !Array.isArray(t)) {
             pairs.push(`${e}=${JSON.stringify(t)}`);
           } else if (Array.isArray(t)) {
-            const mapped = t.map((val) => `${e}=${val}`).join("&");
+            const mapped = t
+              .map(function (val) {
+                return `${e}=${val}`;
+              })
+              .join("&");
             pairs.push(mapped);
           } else {
             pairs.push(`${e}=${t}`);
@@ -280,7 +292,11 @@ class EaseUsVoice {
   async _poll_task(taskId, maxAttempts = 60, intervalMs = 3e3) {
     try {
       console.log(`[Process] Memulai pencarian status berkas ID: ${taskId}`);
-      const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      function sleep(ms) {
+        return new Promise(function (resolve) {
+          return setTimeout(resolve, ms);
+        });
+      }
       for (let attempt = 1; attempt <= maxAttempts; attempt++) {
         console.log(`[Process] Melakukan verifikasi progres (${attempt}/${maxAttempts})...`);
         const res = await this.client.get(`/ai-song-cover-api/changer/query/${taskId}`, {
@@ -333,19 +349,21 @@ class EaseUsVoice {
       });
       const $ = cheerio.load(res?.data || "");
       const voices = $("#__NEXT_DATA__")
-        .map((i, el) => {
+        .map(function (i, el) {
           try {
             const parsed = JSON.parse($(el).html() || "{}");
             const pageProps = parsed?.props?.pageProps || {};
             const list = Object.values(pageProps).filter(Array.isArray).flat();
-            return list.map((item) => ({
-              tone_name: item?.toneName || "",
-              tone_id: String(item?.toneID || ""),
-              tone_image: item?.toneImage || "",
-              tone_file: item?.toneFile || "",
-              path: item?.path || "",
-              author_name: item?.authorName || "",
-            }));
+            return list.map(function (item) {
+              return {
+                tone_name: item?.toneName || "",
+                tone_id: String(item?.toneID || ""),
+                tone_image: item?.toneImage || "",
+                tone_file: item?.toneFile || "",
+                path: item?.path || "",
+                author_name: item?.authorName || "",
+              };
+            });
           } catch (e) {
             return [];
           }

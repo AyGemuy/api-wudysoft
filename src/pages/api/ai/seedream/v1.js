@@ -5,7 +5,7 @@ import FormData from "form-data";
 import * as cfg from "@/config/api";
 import * as cx from "@/lib/encoder";
 import SpoofHead from "@/lib/spoof-head";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 class SeeDream {
   constructor() {

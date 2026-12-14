@@ -11,10 +11,12 @@ class AnimeQuote {
     };
   }
   getHost() {
-    return Object.entries(this.listHost).map(([key, url]) => ({
-      host: Number(key),
-      url: url,
-    }));
+    return Object.entries(this.listHost).map(function ([key, url]) {
+      return {
+        host: Number(key),
+        url: url,
+      };
+    });
   }
   async getQuote({ host = 1 } = {}) {
     const url = this.listHost[host];

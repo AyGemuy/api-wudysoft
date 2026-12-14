@@ -26,30 +26,36 @@ class RomanticAI {
         },
       });
       this.client.interceptors.response.use(
-        (response) => {
+        function (response) {
           try {
             const setCookieHeaders = response.headers["set-cookie"];
             if (setCookieHeaders) {
-              setCookieHeaders.forEach((cookieStr) => {
-                const [cookie] = cookieStr.split(";");
-                const [key, value] = cookie.split("=");
-                if (key && value) {
-                  this.cookies[key.trim()] = value.trim();
-                }
-              });
+              setCookieHeaders.forEach(
+                function (cookieStr) {
+                  const [cookie] = cookieStr.split(";");
+                  const [key, value] = cookie.split("=");
+                  if (key && value) {
+                    this.cookies[key.trim()] = value.trim();
+                  }
+                }.bind(this)
+              );
             }
           } catch (err) {
             console.error("[Interceptor Error] Response:", err?.message);
           }
           return response;
-        },
-        (error) => Promise.reject(error)
+        }.bind(this),
+        function (error) {
+          return Promise.reject(error);
+        }
       );
       this.client.interceptors.request.use(
-        (config) => {
+        function (config) {
           try {
             const cookieString = Object.entries(this.cookies)
-              .map(([key, value]) => `${key}=${value}`)
+              .map(function ([key, value]) {
+                return `${key}=${value}`;
+              })
               .join("; ");
             if (cookieString) {
               config.headers["cookie"] = cookieString;
@@ -64,8 +70,10 @@ class RomanticAI {
             console.error("[Interceptor Error] Request:", err?.message);
           }
           return config;
-        },
-        (error) => Promise.reject(error)
+        }.bind(this),
+        function (error) {
+          return Promise.reject(error);
+        }
       );
     } catch (initErr) {
       console.error("[Constructor Error] Gagal menginisialisasi kelas:", initErr?.message);
@@ -160,89 +168,93 @@ class RomanticAI {
     }
   }
   async ws(uuid, timeout = 15e3) {
-    return new Promise((resolve, reject) => {
-      try {
-        console.log("[WS] Menghubungkan ke WebSocket RomanticAI...");
-        const url = "wss://chat.romanticai.com/ws/socket.io/?EIO=4&transport=websocket";
-        const chunks = [];
-        const cookieString = Object.entries(this.cookies)
-          .map(([key, value]) => `${key}=${value}`)
-          .join("; ");
-        const wsClient = new WebSocket(url, {
-          headers: {
-            Origin: "https://chat.romanticai.com",
-            "User-Agent":
-              "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
-            ...(cookieString
-              ? {
-                  Cookie: cookieString,
-                }
-              : {}),
-          },
-        });
-        const timer = setTimeout(() => {
-          try {
-            console.log("[WS] Batas waktu tunggu balasan AI terlampaui");
-            wsClient.terminate();
-            reject(new Error("WS timeout waiting for reply"));
-          } catch (timeoutErr) {
-            reject(timeoutErr);
-          }
-        }, timeout);
-        wsClient.on("open", () => {
-          try {
-            console.log("[WS] Koneksi terbuka, mengirim subskripsi...");
-          } catch (openErr) {
-            reject(openErr);
-          }
-        });
-        wsClient.on("message", (data) => {
-          try {
-            const msg = data.toString();
-            if (msg.startsWith("0")) {
-              wsClient.send(`40/ai_reply,{"tokenId":"${uuid}"}`);
-              wsClient.send(`40/user_status,{"tokenId":"${uuid}"}`);
-            } else if (msg.startsWith("42/ai_reply,")) {
-              console.log("[WS] Mendapatkan data balasan AI");
-              const payloadStr = msg.substring("42/ai_reply,".length);
-              const parsed = JSON.parse(payloadStr);
-              chunks.push(parsed);
-              if (parsed?.[0] === "message") {
-                clearTimeout(timer);
-                wsClient.close();
-                resolve({
-                  finalMessage: parsed[1],
-                  chunks: chunks,
-                });
-              }
-            }
-          } catch (e) {
-            console.error("[WS Message Error] Gagal memproses pesan:", e?.message);
-            clearTimeout(timer);
+    return new Promise(
+      function (resolve, reject) {
+        try {
+          console.log("[WS] Menghubungkan ke WebSocket RomanticAI...");
+          const url = "wss://chat.romanticai.com/ws/socket.io/?EIO=4&transport=websocket";
+          const chunks = [];
+          const cookieString = Object.entries(this.cookies)
+            .map(function ([key, value]) {
+              return `${key}=${value}`;
+            })
+            .join("; ");
+          const wsClient = new WebSocket(url, {
+            headers: {
+              Origin: "https://chat.romanticai.com",
+              "User-Agent":
+                "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
+              ...(cookieString
+                ? {
+                    Cookie: cookieString,
+                  }
+                : {}),
+            },
+          });
+          const timer = setTimeout(function () {
             try {
-              wsClient.close();
+              console.log("[WS] Batas waktu tunggu balasan AI terlampaui");
+              wsClient.terminate();
+              reject(new Error("WS timeout waiting for reply"));
+            } catch (timeoutErr) {
+              reject(timeoutErr);
+            }
+          }, timeout);
+          wsClient.on("open", function () {
+            try {
+              console.log("[WS] Koneksi terbuka, mengirim subskripsi...");
+            } catch (openErr) {
+              reject(openErr);
+            }
+          });
+          wsClient.on("message", function (data) {
+            try {
+              const msg = data.toString();
+              if (msg.startsWith("0")) {
+                wsClient.send(`40/ai_reply,{"tokenId":"${uuid}"}`);
+                wsClient.send(`40/user_status,{"tokenId":"${uuid}"}`);
+              } else if (msg.startsWith("42/ai_reply,")) {
+                console.log("[WS] Mendapatkan data balasan AI");
+                const payloadStr = msg.substring("42/ai_reply,".length);
+                const parsed = JSON.parse(payloadStr);
+                chunks.push(parsed);
+                if (parsed?.[0] === "message") {
+                  clearTimeout(timer);
+                  wsClient.close();
+                  resolve({
+                    finalMessage: parsed[1],
+                    chunks: chunks,
+                  });
+                }
+              }
+            } catch (e) {
+              console.error("[WS Message Error] Gagal memproses pesan:", e?.message);
+              clearTimeout(timer);
+              try {
+                wsClient.close();
+              } catch (closeErr) {}
+              reject(e);
+            }
+          });
+          wsClient.on("error", function (err) {
+            try {
+              console.error("[WS Error]", err?.message);
+              clearTimeout(timer);
+              reject(err);
+            } catch (errorErr) {
+              reject(errorErr);
+            }
+          });
+          wsClient.on("close", function () {
+            try {
+              console.log("[WS] Koneksi WebSocket ditutup");
             } catch (closeErr) {}
-            reject(e);
-          }
-        });
-        wsClient.on("error", (err) => {
-          try {
-            console.error("[WS Error]", err?.message);
-            clearTimeout(timer);
-            reject(err);
-          } catch (errorErr) {
-            reject(errorErr);
-          }
-        });
-        wsClient.on("close", () => {
-          try {
-            console.log("[WS] Koneksi WebSocket ditutup");
-          } catch (closeErr) {}
-        });
-      } catch (initErr) {
-        reject(initErr);
-      }
-    });
+          });
+        } catch (initErr) {
+          reject(initErr);
+        }
+      }.bind(this)
+    );
   }
   async chat({ token, prompt, messages, ...rest }) {
     try {
@@ -295,7 +307,9 @@ class RomanticAI {
           console.log("[Proses] WS gagal atau timeout, beralih ke fallback history polling...");
           let attempts = 0;
           while (attempts < 5 && !aiReply) {
-            await new Promise((r) => setTimeout(r, 2e3));
+            await new Promise(function (r) {
+              return setTimeout(r, 2e3);
+            });
             const currentHistory = await this.req(
               "GET",
               `/api/v2/dialog/${botId}/history?reverse=true&count=5`,

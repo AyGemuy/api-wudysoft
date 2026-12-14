@@ -1,12 +1,12 @@
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import * as cfg from "@/config/api";
 class DraweverAPI {
   constructor() {
     this.baseUrl = "https://www.drawever.com/api/tools/queue";
     this.uploadUrl = `https://${cfg.DOMAIN_URL}/api/tools/upload`;
   }
-  generateHeaders() {
+  genHdrs() {
     try {
       return {
         accept: "*/*",
@@ -20,7 +20,9 @@ class DraweverAPI {
           {
             length: 4,
           },
-          () => Math.floor(Math.random() * 256)
+          function () {
+            return Math.floor(Math.random() * 256);
+          }
         ).join("."),
         path: "/ai/photo-to-anime",
       };
@@ -86,7 +88,7 @@ class DraweverAPI {
           strength: strength,
         },
         {
-          headers: this.generateHeaders(),
+          headers: this.genHdrs(),
         }
       );
       if (!data?.queueId) throw new Error("Failed to get queueId");
@@ -102,7 +104,7 @@ class DraweverAPI {
       const pollingUrl = `${this.baseUrl}?queueId=${queueId}`;
       while (true) {
         const { data } = await axios.get(pollingUrl, {
-          headers: this.generateHeaders(),
+          headers: this.genHdrs(),
         });
         console.log(`Queue ID: ${queueId}, Status: ${data.status}`);
         if (data?.output?.startsWith("data:image")) {
@@ -113,7 +115,9 @@ class DraweverAPI {
             prompt: data.prompt,
           };
         }
-        await new Promise((res) => setTimeout(res, 2e3));
+        await new Promise(function (res) {
+          return setTimeout(res, 2e3);
+        });
       }
     } catch (error) {
       console.error("Error polling queue:", error.message);

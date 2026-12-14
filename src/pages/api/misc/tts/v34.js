@@ -49,7 +49,7 @@ class ReadAloudTTS {
       return this.voiceCache[indexNum].voiceName;
     }
     const inputLower = voiceInput.toLowerCase().trim();
-    const foundVoice = this.voiceCache.find((v) => {
+    const foundVoice = this.voiceCache.find(function (v) {
       return v.voiceName && v.voiceName.toLowerCase().includes(inputLower);
     });
     if (foundVoice) {

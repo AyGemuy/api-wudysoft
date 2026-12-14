@@ -1,9 +1,11 @@
 const AVAILABLE_MODELS = ["llama-3-70b", "llama-3-405b", "gpt-3.5-turbo", "gpt-4o"];
-const extractData = (input) => {
+function extractData(input) {
   return input
     .split("\n")
-    .filter((line) => line.startsWith("data: "))
-    .map((line) => {
+    .filter(function (line) {
+      return line.startsWith("data: ");
+    })
+    .map(function (line) {
       try {
         const json = JSON.parse(line.substring(6).trim());
         if (json.event === "stream-end") {
@@ -19,7 +21,7 @@ const extractData = (input) => {
     })
     .join("")
     .trim();
-};
+}
 async function Chat(prompt, model) {
   if (!AVAILABLE_MODELS.includes(model)) {
     throw new Error("Model not available");

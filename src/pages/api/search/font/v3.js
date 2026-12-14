@@ -10,7 +10,7 @@ class FontScraper {
     const $ = cheerio.load(data);
     return $("#typeface-browsing-list .font-list-item")
       .get()
-      .map((el) => {
+      .map(function (el) {
         const em = $(el);
         return {
           name: em.find("h6").contents().eq(0).text().trim(),

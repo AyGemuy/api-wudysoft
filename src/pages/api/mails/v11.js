@@ -27,8 +27,10 @@ class AnonymMailClient {
       })
     );
     this.axiosInstance.interceptors.response.use(
-      (response) => response,
-      (error) => {
+      function (response) {
+        return response;
+      },
+      function (error) {
         if (error.response) {
           console.error(
             `ANONYMMAIL_CLIENT ERROR: Request failed with status ${error.response.status}. Response Data:`,
@@ -43,7 +45,7 @@ class AnonymMailClient {
       }
     );
   }
-  async _fetchInitialCookies() {
+  async _fetchInitialCks() {
     try {
       console.log("Fetching initial cookies from anonymmail.net...");
       await this.axiosInstance.get("https://anonymmail.net/");
@@ -55,7 +57,7 @@ class AnonymMailClient {
   async getDomains() {
     try {
       if (!this._initialCookiesFetched) {
-        await this._fetchInitialCookies();
+        await this._fetchInitialCks();
         this._initialCookiesFetched = true;
       }
       console.log("Fetching Anonymmail.net domains...");
@@ -67,7 +69,7 @@ class AnonymMailClient {
       throw new Error(`Failed to fetch domains: ${error.response?.data?.message || error.message}`);
     }
   }
-  _generateRandomName(length = 10) {
+  _genRndName(length = 10) {
     const characters = "abcdefghijklmnopqrstuvwxyz0123456789";
     let result = "";
     for (let i = 0; i < length; i++) {
@@ -78,7 +80,7 @@ class AnonymMailClient {
   async create({ domain = null } = {}) {
     try {
       if (!this._initialCookiesFetched) {
-        await this._fetchInitialCookies();
+        await this._fetchInitialCks();
         this._initialCookiesFetched = true;
       }
       let selectedDomain = domain;
@@ -90,7 +92,7 @@ class AnonymMailClient {
         selectedDomain = domains[Math.floor(Math.random() * domains.length)].domain;
         console.log(`Randomly selected domain: ${selectedDomain}`);
       }
-      const randomName = this._generateRandomName();
+      const randomName = this._genRndName();
       const emailAddress = `${randomName}@${selectedDomain}`;
       console.log(`Creating email address: ${emailAddress}`);
       const res = await this.axiosInstance.post(`${this.apiBase}/get`, `email=${encodeURIComponent(emailAddress)}`, {
@@ -114,7 +116,7 @@ class AnonymMailClient {
     }
     try {
       if (!this._initialCookiesFetched) {
-        await this._fetchInitialCookies();
+        await this._fetchInitialCks();
         this._initialCookiesFetched = true;
       }
       console.log(`Fetching messages for ${email}...`);

@@ -16,20 +16,22 @@ class Blindzone {
     };
   }
   encryptKey(str) {
-    return str.replace(/[A-Za-z0-9]/g, (c) =>
-      /[0-9]/.test(c)
+    return str.replace(/[A-Za-z0-9]/g, function (c) {
+      return /[0-9]/.test(c)
         ? c
         : String.fromCharCode(
             ((c.charCodeAt(0) + 13 - (/^[A-Z]$/.test(c) ? 65 : 97)) % 26) + (/^[A-Z]$/.test(c) ? 65 : 97)
-          )
-    );
+          );
+    });
   }
   formatDate(ts) {
     const d = new Date(ts * 1e3);
-    const pad = (n) => n.toString().padStart(2, "0");
+    function pad(n) {
+      return n.toString().padStart(2, "0");
+    }
     return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   }
-  validateUsername(username) {
+  chkUname(username) {
     return !username?.trim()
       ? {
           status: false,
@@ -57,7 +59,7 @@ class Blindzone {
   async getStories(username, isArchived = false) {
     try {
       if (!username) throw new Error("Username tidak boleh kosong.");
-      const validation = this.validateUsername(username);
+      const validation = this.chkUname(username);
       if (!validation.status) return validation;
       const response = await axios.get(`${this.api.base}get_stories_by_username`, {
         params: {
@@ -86,19 +88,23 @@ class Blindzone {
             result: {
               username: user,
               totalStories: stories.length,
-              stories: stories.map((story) => ({
-                url: `${this.api.base}${story.url}`,
-                id: story.id,
-                isPublic: story.public,
-                closeFriends: story.close_friends,
-                noForwards: story.noforwards,
-                isEdited: story.edited,
-                date: this.formatDate(story.date),
-                expireDate: this.formatDate(story.expire_date),
-                caption: story.caption,
-                isPinned: story.pinned,
-                isSkipped: story.skipped,
-              })),
+              stories: stories.map(
+                function (story) {
+                  return {
+                    url: `${this.api.base}${story.url}`,
+                    id: story.id,
+                    isPublic: story.public,
+                    closeFriends: story.close_friends,
+                    noForwards: story.noforwards,
+                    isEdited: story.edited,
+                    date: this.formatDate(story.date),
+                    expireDate: this.formatDate(story.expire_date),
+                    caption: story.caption,
+                    isPinned: story.pinned,
+                    isSkipped: story.skipped,
+                  };
+                }.bind(this)
+              ),
             },
           };
     } catch (error) {

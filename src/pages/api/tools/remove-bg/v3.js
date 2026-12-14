@@ -44,31 +44,33 @@ class Rmbg {
     }
   }
   async cekStatus(event_id) {
-    return new Promise((resolve, reject) => {
-      const eventSource = new EventSource(
-        `https://briaai-bria-rmbg-2-0.hf.space/queue/data?session_hash=${this.session_hash}`
-      );
-      eventSource.onmessage = (event) => {
-        try {
-          const data = JSON.parse(event.data);
-          if (data.event_id === event_id) {
-            if (data.msg === "process_completed") {
-              resolve(data.output.data);
-              eventSource.close();
-            } else if (data.msg === "error") {
-              reject(new Error("Processing error"));
-              eventSource.close();
+    return new Promise(
+      function (resolve, reject) {
+        const eventSource = new EventSource(
+          `https://briaai-bria-rmbg-2-0.hf.space/queue/data?session_hash=${this.session_hash}`
+        );
+        eventSource.onmessage = function (event) {
+          try {
+            const data = JSON.parse(event.data);
+            if (data.event_id === event_id) {
+              if (data.msg === "process_completed") {
+                resolve(data.output.data);
+                eventSource.close();
+              } else if (data.msg === "error") {
+                reject(new Error("Processing error"));
+                eventSource.close();
+              }
             }
+          } catch (error) {
+            reject(new Error("Parsing error"));
           }
-        } catch (error) {
-          reject(new Error("Parsing error"));
-        }
-      };
-      eventSource.onerror = (err) => {
-        reject(err);
-        eventSource.close();
-      };
-    });
+        };
+        eventSource.onerror = function (err) {
+          reject(err);
+          eventSource.close();
+        };
+      }.bind(this)
+    );
   }
   async removeBg({ imageUrl }) {
     try {

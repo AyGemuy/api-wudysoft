@@ -52,7 +52,7 @@ class MakeStickersAPI {
         id: id,
       })
     ).Output.DesignItems;
-    const designItemChoices = designItems.map((item) => {
+    const designItemChoices = designItems.map(function (item) {
       const choice = {
         DesignItemId: item.Id,
       };

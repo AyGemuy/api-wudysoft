@@ -44,27 +44,29 @@ class Phygital {
         ...extra,
       },
     });
-    inst.interceptors.response.use((res) => {
-      const cookie = res.headers["set-cookie"];
-      const token = res.headers["st-access-token"];
-      if (cookie || token) {
-        this.s = {
-          ...(this.s || {}),
-          ...(cookie
-            ? {
-                cookies: cookie,
-              }
-            : {}),
-          ...(token
-            ? {
-                token: token,
-              }
-            : {}),
-        };
-        console.log(`[ax] captured: ${[token && "token", cookie && "cookie"].filter(Boolean).join(" ")}`);
-      }
-      return res;
-    });
+    inst.interceptors.response.use(
+      function (res) {
+        const cookie = res.headers["set-cookie"];
+        const token = res.headers["st-access-token"];
+        if (cookie || token) {
+          this.s = {
+            ...(this.s || {}),
+            ...(cookie
+              ? {
+                  cookies: cookie,
+                }
+              : {}),
+            ...(token
+              ? {
+                  token: token,
+                }
+              : {}),
+          };
+          console.log(`[ax] captured: ${[token && "token", cookie && "cookie"].filter(Boolean).join(" ")}`);
+        }
+        return res;
+      }.bind(this)
+    );
     return inst;
   }
   async _mail() {
@@ -80,7 +82,9 @@ class Phygital {
   async _inbox(st, tries = 20, ms = 3e3) {
     console.log("[inbox] waiting...");
     for (let i = 0; i < tries; i++) {
-      await new Promise((r) => setTimeout(r, ms));
+      await new Promise(function (r) {
+        return setTimeout(r, ms);
+      });
       try {
         const res = await axios.get(MAIL, {
           params: {
@@ -117,7 +121,7 @@ class Phygital {
         .post("/api/v2/front/check_email", {
           email: email,
         })
-        .catch(() => {});
+        .catch(function () {});
       console.log("[auth] signup");
       const up = await this._ax({
         rid: "thirdpartyemailpassword",
@@ -135,7 +139,9 @@ class Phygital {
             },
           ],
         })
-        .catch(() => null);
+        .catch(function () {
+          return null;
+        });
       if (!up || up.data?.status !== "OK") {
         console.log("[auth] signup failed → signin");
         await this._ax({
@@ -214,7 +220,9 @@ class Phygital {
             },
           ],
         })
-        .catch((e) => console.log(`[auth] questionnaire skip: ${e.message}`));
+        .catch(function (e) {
+          return console.log(`[auth] questionnaire skip: ${e.message}`);
+        });
       console.log("[auth] done");
     } catch (e) {
       console.error(`[auth] error: ${e.message}`);
@@ -342,14 +350,16 @@ class Phygital {
   }
   async _node(id) {
     const raw = await this._nodes();
-    const entry = raw.find((e) => e?.node?.nodeDefinition?.id === id);
+    const entry = raw.find(function (e) {
+      return e?.node?.nodeDefinition?.id === id;
+    });
     return entry ? this._norm(entry) : null;
   }
   async _resolveNode(mode) {
     const raw = await this._nodes();
     const hints = MODE_HINTS[mode] ?? [];
     for (const hint of hints) {
-      const entry = raw.find((e) => {
+      const entry = raw.find(function (e) {
         const def = e?.node?.nodeDefinition;
         return e.isAvailable && def?.name?.toLowerCase().includes(hint);
       });
@@ -365,9 +375,17 @@ class Phygital {
     try {
       await this._ensure(state);
       const raw = await this._nodes();
-      const all = raw.map((e) => this._norm(e));
+      const all = raw.map(
+        function (e) {
+          return this._norm(e);
+        }.bind(this)
+      );
       const out = {
-        result: onlyAvailable ? all.filter((n) => n.avail) : all,
+        result: onlyAvailable
+          ? all.filter(function (n) {
+              return n.avail;
+            })
+          : all,
         state: this._enc(this.s),
       };
       return out;
@@ -387,7 +405,11 @@ class Phygital {
         },
       });
       const records = res.data?.records ?? [];
-      const prompts = records.map((r) => r.fields?.Prompt).filter(Boolean);
+      const prompts = records
+        .map(function (r) {
+          return r.fields?.Prompt;
+        })
+        .filter(Boolean);
       console.log(`[hints] ${prompts.length} prompts received`);
       const out = {
         result: prompts,
@@ -413,7 +435,9 @@ class Phygital {
     if (!node.avail) throw new Error(`Node "${node.name}" (id:${nodeId}) is unavailable`);
     for (const s of node.inputs) {
       if (s.optional === true) continue;
-      const sub = inputs.find((i) => i.name === s.name);
+      const sub = inputs.find(function (i) {
+        return i.name === s.name;
+      });
       const val = sub?.value;
       if (s.dataType === "array" && Array.isArray(val) && val.length === 0) continue;
       const empty = val === undefined || val === null || val === "" || (Array.isArray(val) && val.length === 0);
@@ -424,8 +448,12 @@ class Phygital {
       if (s.dataType !== "enum") continue;
       const raw = s.options?.values;
       if (!Array.isArray(raw) || !raw.length) continue;
-      const valid = raw.map((v) => (typeof v === "object" ? v.value : v));
-      const sub = params.find((p) => p.name === s.name);
+      const valid = raw.map(function (v) {
+        return typeof v === "object" ? v.value : v;
+      });
+      const sub = params.find(function (p) {
+        return p.name === s.name;
+      });
       if (!sub) continue;
       if (!valid.includes(String(sub.value)))
         throw new Error(`Invalid "${sub.value}" for param "${s.name}" on "${node.name}". Valid: ${valid.join(", ")}`);
@@ -436,7 +464,9 @@ class Phygital {
     console.log(`[poll] task ${taskId}`);
     for (let i = 0; i < tries; i++) {
       try {
-        await new Promise((r) => setTimeout(r, ms));
+        await new Promise(function (r) {
+          return setTimeout(r, ms);
+        });
         const res = await this._ax().get(`/api/v2/tasks/queue-position/${taskId}`);
         const d = res.data;
         const pos = d.position >= 0 ? `pos:${d.position}` : "proc";
@@ -486,7 +516,7 @@ class Phygital {
       console.log(`[gen] node:[${nodeId}] ${nodeInfo.name}`);
       const paramDefaults = {};
       for (const p of nodeInfo.params) paramDefaults[p.name] = p.value;
-      const params = nodeInfo.params.map((p) => {
+      const params = nodeInfo.params.map(function (p) {
         let val;
         if (p.name === "model_name") val = rest.model ?? paramDefaults.model_name;
         else if (p.name === "model_version") val = rest.model ?? paramDefaults.model_version;
@@ -506,7 +536,7 @@ class Phygital {
         };
       });
       let imgSlot = 0;
-      const inputs = nodeInfo.inputs.map((inp) => {
+      const inputs = nodeInfo.inputs.map(function (inp) {
         const dt = inp.dataType;
         let val;
         let isModified;
@@ -550,7 +580,12 @@ class Phygital {
       }
       console.log(`[node] params  :`);
       for (const p of nodeInfo.params) {
-        const vals = p.options?.values?.map((v) => (typeof v === "object" ? v.value : v)).join(", ") ?? "";
+        const vals =
+          p.options?.values
+            ?.map(function (v) {
+              return typeof v === "object" ? v.value : v;
+            })
+            .join(", ") ?? "";
         console.log(`[node]   ${p.name} [${p.dataType}] default:${p.value}${vals ? `  options:[${vals}]` : ""}`);
       }
       console.log("[node] ──────────────────────────────────────");
@@ -577,7 +612,10 @@ class Phygital {
       if (!taskId) throw new Error(`no task_id: ${JSON.stringify(taskRes.data)}`);
       console.log(`[gen] task_id: ${taskId}`);
       const result = await this._poll(taskId);
-      const outIds = result.outputs?.find((o) => o.name === outType)?.id ?? [];
+      const outIds =
+        result.outputs?.find(function (o) {
+          return o.name === outType;
+        })?.id ?? [];
       console.log(`[gen] output ids: [${outIds}]`);
       const links = await this._links(outIds);
       console.log(`[gen] ${links.length} link(s) ready`);

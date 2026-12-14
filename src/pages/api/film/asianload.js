@@ -17,7 +17,7 @@ class AsianloadScraper {
       const $ = cheerio.load(response.data);
       const items = $(".list-episode-item li")
         .slice(0, limit)
-        .map((_, el) => {
+        .map(function (_, el) {
           const $el = $(el);
           return {
             title: $el.find(".title").text().trim(),
@@ -54,10 +54,12 @@ class AsianloadScraper {
       const country = $('.series-meta p:contains("Country") a').text().trim();
       const status = $('.series-meta p:contains("Status") a').text().trim();
       const genres = $('.series-meta p:contains("Genre") a')
-        .map((_, el) => $(el).text().trim())
+        .map(function (_, el) {
+          return $(el).text().trim();
+        })
         .get();
       const episodes = $(".list-episode-item-2 li")
-        .map((_, el) => {
+        .map(function (_, el) {
           const $el = $(el);
           return {
             title: $el.find(".title").text().trim(),
@@ -94,7 +96,7 @@ class AsianloadScraper {
       const description = $(".block-watch").text().trim();
       const video_url = $(".watch-iframe iframe").attr("src");
       const servers = $(".anime_muti_link li")
-        .map((_, el) => {
+        .map(function (_, el) {
           const $el = $(el);
           return {
             name: $el.text().split("\n")[0]?.trim(),
@@ -104,7 +106,7 @@ class AsianloadScraper {
         })
         .get();
       const episode_options = $(".plugins2 select option")
-        .map((_, el) => {
+        .map(function (_, el) {
           const $el = $(el);
           return {
             title: $el.text().trim(),
@@ -146,7 +148,7 @@ class AsianloadScraper {
         file: null,
       };
       const foundUrls = [];
-      $("body script").each((i, el) => {
+      $("body script").each(function (i, el) {
         const script = $(el).html() || "";
         let searchPos = 0;
         while (searchPos < script.length) {

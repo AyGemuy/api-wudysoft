@@ -197,7 +197,9 @@ class Sonu {
         },
         headers: header,
       });
-      const found = response.data.datas.find((song) => song.id === songId);
+      const found = response.data.datas.find(function (song) {
+        return song.id === songId;
+      });
       if (found) {
         if (found.url) {
           return {

@@ -103,7 +103,7 @@ class SportsApi {
         });
         if (parse) {
           this.log("PROCESS", "Parsing Search Results...");
-          out.data.sections = this._parseSearchResponse(sRes);
+          out.data.sections = this._prsSearchResp(sRes);
         } else {
           out.data.raw = sRes;
         }
@@ -117,7 +117,7 @@ class SportsApi {
         });
         if (parse) {
           this.log("PROCESS", "Parsing Menu Layout...");
-          out.data.sections = this._parseMenuResponse(mRes);
+          out.data.sections = this._prsMenuResp(mRes);
         } else {
           out.data.raw = mRes;
         }
@@ -128,82 +128,102 @@ class SportsApi {
     }
     return out;
   }
-  _parseSearchResponse(res) {
+  _prsSearchResp(res) {
     try {
       const groups = res?.Data?.Data || [];
       return groups
-        .map((group) => {
-          const type = group.Type;
-          const rawItems = group.Items || [];
-          let content = [];
-          if (type === 4 || type === 6) {
-            content = rawItems.map((i) => this._fmt(i, type));
-          } else if (type === 2) {
-            rawItems.forEach((c) => {
-              const channelInfo = {
-                ...c.Channel,
-              };
-              const epgs = c.EpgList || [];
-              epgs.forEach((e) => {
-                content.push(
-                  this._fmt(
-                    {
-                      ...e,
-                      _channelInfo: channelInfo,
-                    },
-                    type
-                  )
-                );
-              });
-            });
-          }
-          if (content.length === 0) return null;
-          return {
-            sectionTitle: group.Name || `Search Type ${type}`,
-            sectionType: type,
-            count: group.Count || content.length,
-            items: content,
-          };
-        })
+        .map(
+          function (group) {
+            const type = group.Type;
+            const rawItems = group.Items || [];
+            let content = [];
+            if (type === 4 || type === 6) {
+              content = rawItems.map(
+                function (i) {
+                  return this._fmt(i, type);
+                }.bind(this)
+              );
+            } else if (type === 2) {
+              rawItems.forEach(
+                function (c) {
+                  const channelInfo = {
+                    ...c.Channel,
+                  };
+                  const epgs = c.EpgList || [];
+                  epgs.forEach(
+                    function (e) {
+                      content.push(
+                        this._fmt(
+                          {
+                            ...e,
+                            _channelInfo: channelInfo,
+                          },
+                          type
+                        )
+                      );
+                    }.bind(this)
+                  );
+                }.bind(this)
+              );
+            }
+            if (content.length === 0) return null;
+            return {
+              sectionTitle: group.Name || `Search Type ${type}`,
+              sectionType: type,
+              count: group.Count || content.length,
+              items: content,
+            };
+          }.bind(this)
+        )
         .filter(Boolean);
     } catch (e) {
       this.log("ERR", `Parse Search Error: ${e.message}`);
       return [];
     }
   }
-  _parseMenuResponse(res) {
+  _prsMenuResp(res) {
     try {
       const sections = res?.Data?.Items || [];
       return sections
-        .map((section) => {
-          const type = section.Type;
-          const rawItems = section.Data?.Items || [];
-          let content = [];
-          if ([2, 4, 5, 6].includes(type)) {
-            if (type === 2) {
-              content = rawItems.flatMap((c) => {
-                const progs = c.Program || [];
-                return progs.map((p) =>
-                  this._fmt(
-                    {
-                      ...p,
-                      _channelInfo: c,
-                    },
-                    type
-                  )
+        .map(
+          function (section) {
+            const type = section.Type;
+            const rawItems = section.Data?.Items || [];
+            let content = [];
+            if ([2, 4, 5, 6].includes(type)) {
+              if (type === 2) {
+                content = rawItems.flatMap(
+                  function (c) {
+                    const progs = c.Program || [];
+                    return progs.map(
+                      function (p) {
+                        return this._fmt(
+                          {
+                            ...p,
+                            _channelInfo: c,
+                          },
+                          type
+                        );
+                      }.bind(this)
+                    );
+                  }.bind(this)
                 );
-              });
-            } else {
-              content = rawItems.map((i) => this._fmt(i, type));
+              } else {
+                content = rawItems.map(
+                  function (i) {
+                    return this._fmt(i, type);
+                  }.bind(this)
+                );
+              }
             }
-          }
-          if (content.length === 0) return null;
-          return {
-            sectionTitle: section.Name,
-            sectionType: type,
-            items: content,
-          };
-        })
+            if (content.length === 0) return null;
+            return {
+              sectionTitle: section.Name,
+              sectionType: type,
+              items: content,
+            };
+          }.bind(this)
+        )
         .filter(Boolean);
     } catch (e) {
       this.log("ERR", `Parse Menu Error: ${e.message}`);

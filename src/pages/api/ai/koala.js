@@ -1,12 +1,15 @@
 import axios from "axios";
 import SpoofHead from "@/lib/spoof-head";
-const genVid = () =>
-  Array.from(
+function genVid() {
+  return Array.from(
     {
       length: 16,
     },
-    () => "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz".charAt(Math.floor(Math.random() * 62))
+    function () {
+      return "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz".charAt(Math.floor(Math.random() * 62));
+    }
   ).join("");
+}
 class KoalaClient {
   constructor() {
     this.base = "https://koala.sh/api/";
@@ -82,22 +85,29 @@ class KoalaClient {
         l: "4:5 Ratio",
         r: "4:5",
       },
-    }).map(([k, v]) => ({
-      v: `${v.w}x${v.h}`,
-      l: v.l,
-      r: k,
-    }));
-    this.defRatio = this.ratios.find((r) => r.r === "1:1")?.v ?? "1024x1024";
+    }).map(function ([k, v]) {
+      return {
+        v: `${v.w}x${v.h}`,
+        l: v.l,
+        r: k,
+      };
+    });
+    this.defRatio =
+      this.ratios.find(function (r) {
+        return r.r === "1:1";
+      })?.v ?? "1024x1024";
   }
   getOptions() {
     return {
       actions: this.actions,
       styles: this.styles,
-      ratios: this.ratios.map((r) => ({
-        ratio: r.r,
-        size: r.v,
-        label: r.l,
-      })),
+      ratios: this.ratios.map(function (r) {
+        return {
+          ratio: r.r,
+          size: r.v,
+          label: r.l,
+        };
+      }),
       chatModels: this.chatMods,
       imageModels: this.imgMods,
       defaults: this.def,
@@ -202,8 +212,8 @@ class KoalaClient {
       }
       console.log("Streaming SSE...");
       const parts = [];
-      return new Promise((resolve, reject) => {
-        res.data.on("data", (raw) => {
+      return new Promise(function (resolve, reject) {
+        res.data.on("data", function (raw) {
           const txt = raw.toString();
           console.log("Chunk →", txt.trim());
           const lines = txt.split("\n");
@@ -221,14 +231,14 @@ class KoalaClient {
             }
           }
         });
-        res.data.on("end", () => {
+        res.data.on("end", function () {
           const result = parts.join("");
           console.log("Stream ended. Final result →", result);
           resolve({
             result: result,
           });
         });
-        res.data.on("error", (err) => {
+        res.data.on("error", function (err) {
           console.log("Stream error →", err.message);
           reject(err);
         });

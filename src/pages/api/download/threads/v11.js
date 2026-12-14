@@ -95,11 +95,15 @@ class Downloader {
     const tasks = [
       {
         name: "postDetail",
-        func: () => this.getPostDetail(postCode),
+        func: function () {
+          return this.getPostDetail(postCode);
+        }.bind(this),
       },
       {
         name: "userPosts",
-        func: () => this.getUserPosts(username, postCode),
+        func: function () {
+          return this.getUserPosts(username, postCode);
+        }.bind(this),
       },
     ];
     let finalResult = {

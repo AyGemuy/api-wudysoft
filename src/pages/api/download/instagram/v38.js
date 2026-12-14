@@ -46,13 +46,17 @@ class Instagram {
     if (obj === null || typeof obj !== "object") return obj;
     if (Array.isArray(obj)) {
       return obj
-        .map((item) => {
-          if (item && typeof item === "object" && "node" in item) {
-            return this._clean(item.node);
-          }
-          return this._clean(item);
-        })
-        .filter((item) => item !== null && item !== undefined);
+        .map(
+          function (item) {
+            if (item && typeof item === "object" && "node" in item) {
+              return this._clean(item.node);
+            }
+            return this._clean(item);
+          }.bind(this)
+        )
+        .filter(function (item) {
+          return item !== null && item !== undefined;
+        });
     }
     const cleaned = {};
     for (let [key, val] of Object.entries(obj)) {
@@ -61,9 +65,17 @@ class Instagram {
       let processedVal = val;
       if (val && typeof val === "object" && !Array.isArray(val)) {
         if ("edges" in val && Array.isArray(val.edges)) {
-          processedVal = val.edges.map((edge) => this._clean(edge?.node || edge));
+          processedVal = val.edges.map(
+            function (edge) {
+              return this._clean(edge?.node || edge);
+            }.bind(this)
+          );
         } else if ("nodes" in val && Array.isArray(val.nodes)) {
-          processedVal = val.nodes.map((node) => this._clean(node));
+          processedVal = val.nodes.map(
+            function (node) {
+              return this._clean(node);
+            }.bind(this)
+          );
         } else {
           processedVal = this._clean(val);
         }
@@ -92,24 +104,29 @@ class Instagram {
       console.log("[Process] Mengurai struktur HTML menggunakan Cheerio...");
       const $ = cheerio.load(response.data);
       const scripts = $('script[type="application/json"]')
-        .map((_, el) => $(el).html()?.trim() || "")
+        .map(function (_, el) {
+          return $(el).html()?.trim() || "";
+        })
         .get();
       const rawMediaNode = scripts
-        .filter(
-          (raw) =>
+        .filter(function (raw) {
+          return (
             raw.startsWith("{") &&
             (raw.includes("XIGPolarisVideoMedia") ||
               raw.includes("display_uri") ||
               raw.includes("carousel_media") ||
               raw.includes("shortcode"))
-        )
-        .map((raw) => {
-          try {
-            return this._find(JSON.parse(raw));
-          } catch {
-            return null;
-          }
+          );
         })
+        .map(
+          function (raw) {
+            try {
+              return this._find(JSON.parse(raw));
+            } catch {
+              return null;
+            }
+          }.bind(this)
+        )
         .find(Boolean);
       if (!rawMediaNode) throw new Error("Gagal mendeteksi simpul media JSON asli pada halaman Instagram.");
       return this._clean(rawMediaNode);

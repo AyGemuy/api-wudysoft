@@ -97,7 +97,9 @@ class ToonMaker {
         if (attempt === maxRetries) throw error;
         const delay = baseDelay * Math.pow(2, attempt - 1) + Math.random() * 1e3;
         this.log(`Retry attempt ${attempt}/${maxRetries} after ${Math.round(delay)}ms`);
-        await new Promise((resolve) => setTimeout(resolve, delay));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, delay);
+        });
       }
     }
   }
@@ -108,7 +110,7 @@ class ToonMaker {
         timeout: 0,
       });
       const raw = res.data?.fields?.models?.arrayValue?.values || [];
-      const models = raw.map((v) => {
+      const models = raw.map(function (v) {
         const f = v.mapValue?.fields || {};
         return {
           id: f.id?.stringValue,
@@ -131,10 +133,12 @@ class ToonMaker {
         timeout: 0,
       });
       const data = res.data?.styles || this.fallStyles;
-      const styles = data.map((s) => ({
-        ...s,
-        ...rest,
-      }));
+      const styles = data.map(function (s) {
+        return {
+          ...s,
+          ...rest,
+        };
+      });
       return this.fmtRes(true, {
         styles: styles,
       });
@@ -183,7 +187,7 @@ class ToonMaker {
   async img2img({ img, style, ...rest } = {}) {
     if (!img) return this.fmtRes(false, null, "Parameter 'img' is required");
     return await this.retry(
-      async () => {
+      async function () {
         try {
           this.log(`Converting image to style: ${style || "stock"}`);
           const buf = await this.solve(img);
@@ -198,7 +202,7 @@ class ToonMaker {
             remove_watermark: (rest.noWm || false).toString(),
             ...rest,
           };
-          Object.entries(options).forEach(([k, v]) => {
+          Object.entries(options).forEach(function ([k, v]) {
             if (!["pro", "tier", "noWm", "name", "userId"].includes(k)) {
               fd.append(k, String(v));
             }
@@ -212,7 +216,7 @@ class ToonMaker {
           this.log(`img2img error: ${e.message}`);
           throw e;
         }
-      },
+      }.bind(this),
       3,
       2e3
     );

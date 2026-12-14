@@ -51,7 +51,9 @@ class GroupScraper {
       return {
         result_limit: result_limit,
         group_limit: group_limit,
-        list: results.filter((item) => item.list && item.list.length > 0),
+        list: results.filter(function (item) {
+          return item.list && item.list.length > 0;
+        }),
       };
     } catch (error) {
       console.error("Error occurred during search:", error.response ? error.response.data : error.message);

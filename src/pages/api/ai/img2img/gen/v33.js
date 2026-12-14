@@ -114,33 +114,38 @@ class QwenLorasFast {
         },
       });
       this._log("Stream", `Listening for process completed [Session: ${sessionHash}]`);
-      const streamResult = await new Promise((resolve, reject) => {
-        es = new EventSource(`${this.host}/gradio_api/queue/data?session_hash=${sessionHash}`, {
-          headers: {
-            ...this.headers,
-            accept: "text/event-stream",
-          },
-        });
-        es.onmessage = (event) => {
-          try {
-            const parsed = JSON.parse(event.data);
-            if (parsed?.output?.error?.includes("ZeroGPU quota exceeded") || parsed?.title?.includes("exceeded")) {
-              es.close();
-              reject(new Error(parsed?.output?.error || "ZeroGPU quota exceeded"));
-            }
-            if (parsed?.msg === "process_completed") {
-              es.close();
-              resolve(parsed);
-            }
-          } catch (_) {}
-        };
-        es.onerror = (err) => {
-          es.close();
-          reject(err);
-        };
-      });
+      const streamResult = await new Promise(
+        function (resolve, reject) {
+          es = new EventSource(`${this.host}/gradio_api/queue/data?session_hash=${sessionHash}`, {
+            headers: {
+              ...this.headers,
+              accept: "text/event-stream",
+            },
+          });
+          es.onmessage = function (event) {
+            try {
+              const parsed = JSON.parse(event.data);
+              if (parsed?.output?.error?.includes("ZeroGPU quota exceeded") || parsed?.title?.includes("exceeded")) {
+                es.close();
+                reject(new Error(parsed?.output?.error || "ZeroGPU quota exceeded"));
+              }
+              if (parsed?.msg === "process_completed") {
+                es.close();
+                resolve(parsed);
+              }
+            } catch (_) {}
+          };
+          es.onerror = function (err) {
+            es.close();
+            reject(err);
+          };
+        }.bind(this)
+      );
       const responseDataArray = streamResult?.output?.data || [];
-      const outputData = responseDataArray.find((item) => item && (item.url || item.path)) || {};
+      const outputData =
+        responseDataArray.find(function (item) {
+          return item && (item.url || item.path);
+        }) || {};
       return {
         status: streamResult?.success || false,
         result: outputData?.url || null,

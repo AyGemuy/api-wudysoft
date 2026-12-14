@@ -64,7 +64,7 @@ class JarakChecker {
         end_of_road: "Akhir jalan",
         continue: "Lanjutkan perjalanan",
       };
-      const directions = route.legs[0].steps.map((step, index) => {
+      const directions = route.legs[0].steps.map(function (step, index) {
         const { maneuver, distance, name } = step;
         const jalan = name || "Jalan tidak diketahui";
         const instruksiDasar = directionLabels[maneuver.type] || "Lanjutkan";

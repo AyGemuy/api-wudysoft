@@ -16,7 +16,7 @@ class Downloader {
       });
       const $ = cheerio.load(html);
       let results = [];
-      $(".thumb-block").each((index, element) => {
+      $(".thumb-block").each(function (index, element) {
         const videoLink = $(element).find("a").eq(1).attr("href");
         const title = $(element).find("a").eq(1).text().trim();
         const imageUrl = $(element).find("img").attr("data-src");
@@ -57,7 +57,7 @@ class Downloader {
       const iframeSrc = $("iframe[src]").attr("src");
       const downloadLink = $("a.btn-primary").attr("href");
       let socialLinks = {};
-      $(".socialicon li a").each((index, element) => {
+      $(".socialicon li a").each(function (index, element) {
         const platform = $(element)
           .parent()
           .attr("class")

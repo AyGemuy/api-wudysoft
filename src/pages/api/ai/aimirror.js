@@ -2,15 +2,17 @@ import axios from "axios";
 import crypto from "crypto";
 import FormData from "form-data";
 import * as cx from "@/lib/encoder";
-const genRandHash = () => {
+function genRandHash() {
   const hexChars = "0123456789abcdef";
   return Array.from(
     {
       length: 16,
     },
-    () => hexChars[Math.random() < 0.05 ? 10 : Math.floor(Math.random() * hexChars.length)]
+    function () {
+      return hexChars[Math.random() < 0.05 ? 10 : Math.floor(Math.random() * hexChars.length)];
+    }
   ).join("");
-};
+}
 class AIMirrorClient {
   constructor(log = false) {
     this._BASE_URL = "https://be.aimirror.fun";
@@ -159,7 +161,9 @@ class AIMirrorClient {
       const res = await axios.post(url, data, {
         headers: this._HEADERS,
         timeout: 2e4,
-        validateStatus: () => true,
+        validateStatus() {
+          return true;
+        },
       });
       this.l("_rD", `Draw request response received`);
       return res.data;

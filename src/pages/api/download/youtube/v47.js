@@ -1,30 +1,38 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 import { WebSocket } from "ws";
 class Y2MateDownloader {
   constructor() {
     this.cookies = {};
     this.client = axios.create();
-    this.client.interceptors.response.use((response) => {
-      const setCookie = response.headers["set-cookie"];
-      if (setCookie) {
-        setCookie.forEach((cookie) => {
-          const [key, value] = cookie
-            .split(";")[0]
-            .split("=")
-            .map((s) => s.trim());
-          if (key && value) {
-            this.cookies[key] = value;
-          }
-        });
-      }
-      return response;
-    });
+    this.client.interceptors.response.use(
+      function (response) {
+        const setCookie = response.headers["set-cookie"];
+        if (setCookie) {
+          setCookie.forEach(
+            function (cookie) {
+              const [key, value] = cookie
+                .split(";")[0]
+                .split("=")
+                .map(function (s) {
+                  return s.trim();
+                });
+              if (key && value) {
+                this.cookies[key] = value;
+              }
+            }.bind(this)
+          );
+        }
+        return response;
+      }.bind(this)
+    );
   }
-  getCookieString() {
+  getCkStr() {
     return Object.entries(this.cookies)
-      .map(([key, value]) => `${key}=${value}`)
+      .map(function ([key, value]) {
+        return `${key}=${value}`;
+      })
       .join("; ");
   }
   getTTLFromQuality(quality) {
@@ -54,7 +62,7 @@ class Y2MateDownloader {
         referer: "https://y2mate.online/",
         "user-agent":
           "mozilla/5.0 (linux; android 10) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 mobile safari/537.36",
-        cookie: this.getCookieString(),
+        cookie: this.getCkStr(),
       };
       const response = await this.client.post("https://y2mate.online/process/", `videoURL=${encodeURIComponent(url)}`, {
         headers: headers,
@@ -64,7 +72,9 @@ class Y2MateDownloader {
       const timeout = 1e4;
       while (!html.includes('<div class="format-section">') && Date.now() - startTime < timeout) {
         console.log("Menunggu format tersedia...");
-        await new Promise((resolve) => setTimeout(resolve, 500));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 500);
+        });
         const retry = await this.client.post("https://y2mate.online/process/", `videoURL=${encodeURIComponent(url)}`, {
           headers: headers,
         });
@@ -84,7 +94,7 @@ class Y2MateDownloader {
         nonce: nonce,
       });
       const mediaList = [];
-      $(".format-section tbody tr").each((_, el) => {
+      $(".format-section tbody tr").each(function (_, el) {
         const $el = $(el);
         const downloadUrl = $el.find("td").attr("data-url");
         const quality = $el.find("td").attr("data-quality");
@@ -111,10 +121,14 @@ class Y2MateDownloader {
         }
       });
       console.log("Daftar Media:", mediaList);
-      const selectedMedia = mediaList.find((item) => item.quality.toLowerCase().includes(quality.toLowerCase()));
+      const selectedMedia = mediaList.find(function (item) {
+        return item.quality.toLowerCase().includes(quality.toLowerCase());
+      });
       if (!selectedMedia) {
         const availableFormats = mediaList
-          .map((item) => `- ${item.format}, Kualitas: ${item.quality}, Ukuran: ${item.size}`)
+          .map(function (item) {
+            return `- ${item.format}, Kualitas: ${item.quality}, Ukuran: ${item.size}`;
+          })
           .join("\n");
         console.log(`Format yang tersedia:\n${availableFormats}`);
         throw new Error(`Format "${quality}" tidak ditemukan. Format yang tersedia:\n${availableFormats}`);
@@ -157,7 +171,7 @@ class Y2MateDownloader {
           "user-agent":
             "mozilla/5.0 (linux; android 10) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 mobile safari/537.36",
           "x-wp-nonce": nonce,
-          cookie: this.getCookieString(),
+          cookie: this.getCkStr(),
         },
       });
       if (!processResponse.data) {
@@ -172,7 +186,7 @@ class Y2MateDownloader {
           referer: "https://y2mate.online/",
           "user-agent":
             "mozilla/5.0 (linux; android 10; k) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 mobile safari/537.36",
-          cookie: this.getCookieString(),
+          cookie: this.getCkStr(),
         },
       });
       const wsServer = serverResponse.data;
@@ -180,54 +194,58 @@ class Y2MateDownloader {
       console.log("Menghubungkan ke WebSocket...", {
         wsUrl: wsUrl,
       });
-      return new Promise((resolve, reject) => {
-        const ws = new WebSocket(wsUrl, {
-          origin: "https://y2mate.online",
-          headers: {
-            upgrade: "websocket",
-            connection: "upgrade",
-            "sec-websocket-key": btoa("jTzUqVV2PzLcFGhnX78L4g=="),
-            "sec-websocket-version": "13",
-            "user-agent":
-              "mozilla/5.0 (linux; android 10; k) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 mobile safari/537.36",
-            cookie: this.getCookieString(),
-          },
-        });
-        ws.on("open", () => console.log("WebSocket terhubung"));
-        let downloadUrl;
-        ws.on("message", (data) => {
-          try {
-            const message = JSON.parse(data.toString());
-            console.log("Pesan WebSocket:", message);
-            if (message.status === "done") {
-              downloadUrl = message.output;
-              console.log("URL Unduhan:", downloadUrl);
+      return new Promise(
+        function (resolve, reject) {
+          const ws = new WebSocket(wsUrl, {
+            origin: "https://y2mate.online",
+            headers: {
+              upgrade: "websocket",
+              connection: "upgrade",
+              "sec-websocket-key": btoa("jTzUqVV2PzLcFGhnX78L4g=="),
+              "sec-websocket-version": "13",
+              "user-agent":
+                "mozilla/5.0 (linux; android 10; k) applewebkit/537.36 (khtml, like gecko) chrome/131.0.0.0 mobile safari/537.36",
+              cookie: this.getCkStr(),
+            },
+          });
+          ws.on("open", function () {
+            return console.log("WebSocket terhubung");
+          });
+          let downloadUrl;
+          ws.on("message", function (data) {
+            try {
+              const message = JSON.parse(data.toString());
+              console.log("Pesan WebSocket:", message);
+              if (message.status === "done") {
+                downloadUrl = message.output;
+                console.log("URL Unduhan:", downloadUrl);
+                ws.close();
+                resolve(downloadUrl);
+              } else if (message.error) {
+                console.error("Error WebSocket:", message.error);
+                ws.close();
+                reject(new Error(message.error));
+              } else {
+                console.log("Progres:", message.progress_in_percent, "%");
+              }
+            } catch (error) {
+              console.error("Error parsing pesan WebSocket:", error);
               ws.close();
-              resolve(downloadUrl);
-            } else if (message.error) {
-              console.error("Error WebSocket:", message.error);
-              ws.close();
-              reject(new Error(message.error));
-            } else {
-              console.log("Progres:", message.progress_in_percent, "%");
+              reject(error);
             }
-          } catch (error) {
-            console.error("Error parsing pesan WebSocket:", error);
-            ws.close();
+          });
+          ws.on("close", function () {
+            console.log("WebSocket ditutup");
+            if (!downloadUrl) {
+              reject(new Error("WebSocket ditutup sebelum menerima URL unduhan."));
+            }
+          });
+          ws.on("error", function (error) {
+            console.error("Error WebSocket:", error);
             reject(error);
-          }
-        });
-        ws.on("close", () => {
-          console.log("WebSocket ditutup");
-          if (!downloadUrl) {
-            reject(new Error("WebSocket ditutup sebelum menerima URL unduhan."));
-          }
-        });
-        ws.on("error", (error) => {
-          console.error("Error WebSocket:", error);
-          reject(error);
-        });
-      });
+          });
+        }.bind(this)
+      );
     } catch (error) {
       console.error("Gagal mengunduh:", error);
       throw error;

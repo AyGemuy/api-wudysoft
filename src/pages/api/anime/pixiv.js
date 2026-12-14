@@ -26,7 +26,9 @@ class PixivClient {
         },
         params: params,
         data: data,
-        validateStatus: () => true,
+        validateStatus() {
+          return true;
+        },
       });
       this.body = res.data;
       return this;
@@ -626,7 +628,13 @@ class PixivClient {
   async tags_frequent({ ids }) {
     try {
       console.log("[Proses] Mengambil tag yang sering muncul untuk kumpulan ID");
-      let idsStr = Array.isArray(ids) ? ids.map((id) => `ids[]=${id}`).join("&") : `ids[]=${ids}`;
+      let idsStr = Array.isArray(ids)
+        ? ids
+            .map(function (id) {
+              return `ids[]=${id}`;
+            })
+            .join("&")
+        : `ids[]=${ids}`;
       return await this.call({
         method: "GET",
         url: `https://www.pixiv.net/ajax/tags/frequent/illust?${idsStr}`,
@@ -638,7 +646,13 @@ class PixivClient {
   async user_profile_illusts({ id, ids, work_category = "illustManga", is_first_page = 1 }) {
     try {
       console.log(`[Proses] Mengambil data ilustrasi profil pengguna ID: ${id}`);
-      let idsStr = Array.isArray(ids) ? ids.map((i) => `ids[]=${i}`).join("&") : `ids[]=${ids}`;
+      let idsStr = Array.isArray(ids)
+        ? ids
+            .map(function (i) {
+              return `ids[]=${i}`;
+            })
+            .join("&")
+        : `ids[]=${ids}`;
       return await this.call({
         method: "GET",
         url: `https://www.pixiv.net/ajax/user/${id}/profile/illusts?${idsStr}&work_category=${work_category}&is_first_page=${is_first_page}`,

@@ -1,6 +1,6 @@
 import axios from "axios";
 const KITSU_URI = "https://kitsu.io/api/edge/";
-const fetchKitsuData = async (url) => {
+async function fetchKitsuData(url) {
   try {
     const response = await axios.get(url, {
       headers: {
@@ -12,7 +12,7 @@ const fetchKitsuData = async (url) => {
   } catch (error) {
     throw new Error(error.response?.data?.errors || error.message);
   }
-};
+}
 export default {
   name: "kitsu",
   aliases: [],

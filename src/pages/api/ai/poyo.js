@@ -36,7 +36,9 @@ class PoyoAPI {
   async check() {
     this.log("Memulai validasi API keys...");
     this.validKeys = [];
-    const candidates = this.key.filter((k) => k && !invalidKeys.has(k));
+    const candidates = this.key.filter(function (k) {
+      return k && !invalidKeys.has(k);
+    });
     if (candidates.length === 0) {
       this.log("Tidak ada kandidat key (semua sudah 401 / tidak tersedia).");
     }
@@ -88,10 +90,14 @@ class PoyoAPI {
       await this.check();
     }
     let base = this.validKeys.length > 0 ? this.validKeys : this.key;
-    let keysToTry = base.filter((k) => k && !invalidKeys.has(k));
+    let keysToTry = base.filter(function (k) {
+      return k && !invalidKeys.has(k);
+    });
     if (keysToTry.length === 0 && this.validKeys.length > 0) {
       this.log("validKeys habis di-blacklist, fallback ke pool penuh...");
-      keysToTry = this.key.filter((k) => k && !invalidKeys.has(k));
+      keysToTry = this.key.filter(function (k) {
+        return k && !invalidKeys.has(k);
+      });
     }
     if (keysToTry.length === 0) {
       return {
@@ -160,31 +166,34 @@ class PoyoAPI {
         error: "Gagal mengonversi gambar ke buffer murni.",
       };
     }
-    return this._runWithKeys(key || api_key, async (token) => {
-      this.log("Memproses upload gambar (single)...");
-      const form = new FormData();
-      form.append("file", bufferData, {
-        filename: "upload.jpg",
-        contentType: "image/jpeg",
-      });
-      form.append("fileName", "upload.jpg");
-      const res = await axios.post(`${this.baseUrl}/api/common/upload`, form, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          ...form.getHeaders(),
-        },
-      });
-      this.log("Upload selesai.");
-      const responseData = res.data ?? {};
-      return {
-        ...(typeof responseData === "object"
-          ? responseData
-          : {
-              data: responseData,
-            }),
-        key_used: token,
-      };
-    });
+    return this._runWithKeys(
+      key || api_key,
+      async function (token) {
+        this.log("Memproses upload gambar (single)...");
+        const form = new FormData();
+        form.append("file", bufferData, {
+          filename: "upload.jpg",
+          contentType: "image/jpeg",
+        });
+        form.append("fileName", "upload.jpg");
+        const res = await axios.post(`${this.baseUrl}/api/common/upload`, form, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            ...form.getHeaders(),
+          },
+        });
+        this.log("Upload selesai.");
+        const responseData = res.data ?? {};
+        return {
+          ...(typeof responseData === "object"
+            ? responseData
+            : {
+                data: responseData,
+              }),
+          key_used: token,
+        };
+      }.bind(this)
+    );
   }
   async create(args) {
     const { type, model, key, api_key, ...rest } = args ?? {};
@@ -234,25 +243,28 @@ class PoyoAPI {
           error: "Type tidak dikenali",
         };
     }
-    return this._runWithKeys(key || api_key, async (token) => {
-      this.log(`Membuat task [${type}] - Model: ${selectedModel}`);
-      const res = await axios.post(url, payload, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-      });
-      this.log("Task / Request berhasil disubmit.");
-      const responseData = res.data ?? {};
-      return {
-        ...(typeof responseData === "object"
-          ? responseData
-          : {
-              data: responseData,
-            }),
-        key_used: token,
-      };
-    });
+    return this._runWithKeys(
+      key || api_key,
+      async function (token) {
+        this.log(`Membuat task [${type}] - Model: ${selectedModel}`);
+        const res = await axios.post(url, payload, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        });
+        this.log("Task / Request berhasil disubmit.");
+        const responseData = res.data ?? {};
+        return {
+          ...(typeof responseData === "object"
+            ? responseData
+            : {
+                data: responseData,
+              }),
+          key_used: token,
+        };
+      }.bind(this)
+    );
   }
   async status(args) {
     const { type, task_id, key, api_key, ...rest } = args ?? {};
@@ -281,23 +293,26 @@ class PoyoAPI {
         url = `${this.baseUrl}/api/generate/status/${id}`;
         break;
     }
-    return this._runWithKeys(key || api_key, async (token) => {
-      this.log(`Memeriksa status task ID: ${id} [${type}]`);
-      const res = await axios.get(url, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      const responseData = res.data ?? {};
-      return {
-        ...(typeof responseData === "object"
-          ? responseData
-          : {
-              data: responseData,
-            }),
-        key_used: token,
-      };
-    });
+    return this._runWithKeys(
+      key || api_key,
+      async function (token) {
+        this.log(`Memeriksa status task ID: ${id} [${type}]`);
+        const res = await axios.get(url, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        const responseData = res.data ?? {};
+        return {
+          ...(typeof responseData === "object"
+            ? responseData
+            : {
+                data: responseData,
+              }),
+          key_used: token,
+        };
+      }.bind(this)
+    );
   }
 }
 export default {

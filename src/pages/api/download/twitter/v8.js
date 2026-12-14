@@ -44,7 +44,7 @@ class TwTube {
         thumbnail: $(".square-box-img img").attr("src"),
         media: [],
       };
-      $(".square-box").each((i, el) => {
+      $(".square-box").each(function (i, el) {
         const downloadLink = $(el).find("a.btn-custom").attr("href");
         const label = $(el).find(".square-box-btn span").text().trim();
         if (downloadLink) {

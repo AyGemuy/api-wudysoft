@@ -53,12 +53,14 @@ class SoundCloudDownloader {
       });
       const $ = cheerio.load(response.data);
       const tracks = $("table tbody tr.mobtable2")
-        .map((_, el) => ({
-          avatar: $(el).find("td:nth-child(1) img").attr("src") || "",
-          title: $(el).find("td:nth-child(2)").text().trim() || "Unknown",
-          bitrate: $(el).find("td:nth-child(3)").text().trim() || "Unknown",
-          quality: $(el).find("td:nth-child(4) span").attr("class") || "Unknown",
-        }))
+        .map(function (_, el) {
+          return {
+            avatar: $(el).find("td:nth-child(1) img").attr("src") || "",
+            title: $(el).find("td:nth-child(2)").text().trim() || "Unknown",
+            bitrate: $(el).find("td:nth-child(3)").text().trim() || "Unknown",
+            quality: $(el).find("td:nth-child(4) span").attr("class") || "Unknown",
+          };
+        })
         .get()
         .pop();
       return {

@@ -70,17 +70,19 @@ class Code12 {
         "X-APP-ID": this.activeAppId,
       },
     });
-    this.http.interceptors.request.use(async (config) => {
-      if (config.url.includes("paygate-oauth/token")) return config;
-      if (!this.token) await this.refresh();
-      if (this.token) {
-        config.headers.Authorization = `Bearer ${this.token}`;
-        config.headers["X-APP-ID"] = this.activeAppId;
-      }
-      return config;
-    });
+    this.http.interceptors.request.use(
+      async function (config) {
+        if (config.url.includes("paygate-oauth/token")) return config;
+        if (!this.token) await this.refresh();
+        if (this.token) {
+          config.headers.Authorization = `Bearer ${this.token}`;
+          config.headers["X-APP-ID"] = this.activeAppId;
+        }
+        return config;
+      }.bind(this)
+    );
     this.http.interceptors.response.use(
-      (res) => {
+      function (res) {
         if (res.data?.status?.code === "405" || res.data?.status?.label === "ERROR_CORE_TOKEN_EXPIRED") {
           return Promise.reject({
             config: res.config,
@@ -89,7 +91,7 @@ class Code12 {
         }
         return res;
       },
-      async (err) => {
+      async function (err) {
         const req = err.config;
         const statusCode = err.response?.status || err.response?.data?.status?.code;
         const label = err.response?.data?.status?.label;
@@ -102,7 +104,7 @@ class Code12 {
           }
         }
         return Promise.reject(err);
-      }
+      }.bind(this)
     );
   }
   _set(passedToken) {
@@ -211,8 +213,11 @@ class Code12 {
         const res = await axios.get(`${this.baseURL}app/v2/ghibli/options?languageCode=en&parentId=0`, {
           headers: headers,
         });
-        const flat = (arr) =>
-          arr.reduce((acc, cur) => acc.concat(cur, cur.featureChild ? flat(cur.featureChild) : []), []);
+        function flat(arr) {
+          return arr.reduce(function (acc, cur) {
+            return acc.concat(cur, cur.featureChild ? flat(cur.featureChild) : []);
+          }, []);
+        }
         this.ghibliStore.options = flat(res.data?.data || []);
         return res.data;
       }
@@ -231,19 +236,25 @@ class Code12 {
         msg: "Data kosong.",
       };
     const k = String(input || DEFS.ghibli).toLowerCase();
-    let item = list.find(
-      (x) =>
+    let item = list.find(function (x) {
+      return (
         String(x.studioId).toLowerCase() === k ||
         String(x.featureId).toLowerCase() === k ||
         (x.code && x.code.toLowerCase() === k) ||
         (x.name || x.featureName || "").toLowerCase().includes(k)
-    );
+      );
+    });
     if (item)
       return {
         valid: true,
         item: item,
       };
-    const candidates = type === "option" ? list.filter((x) => x.attribute) : list;
+    const candidates =
+      type === "option"
+        ? list.filter(function (x) {
+            return x.attribute;
+          })
+        : list;
     return {
       valid: true,
       item: candidates[Math.floor(Math.random() * candidates.length)],
@@ -318,7 +329,7 @@ class Code12 {
                 contentType: "image/jpeg",
               });
           }
-          Object.keys(rest).forEach((k) => {
+          Object.keys(rest).forEach(function (k) {
             if (!["code", "attach", "attachmentFile", "uuid"].includes(k)) form.append(k, rest[k]);
           });
           const res = await this.http.post("app/v2/anime-character/style", form, {
@@ -333,7 +344,7 @@ class Code12 {
             contentType: "image/jpeg",
           });
           form.append("uuid", uid);
-          Object.keys(rest).forEach((k) => {
+          Object.keys(rest).forEach(function (k) {
             if (!["code", "uuid"].includes(k)) form.append(k, rest[k]);
           });
           const res = await this.http.post("app/v2/fusion/merge", form, {
@@ -348,7 +359,7 @@ class Code12 {
           });
           form.append("templateCode", targetCode || DEFS.tryon);
           form.append("uuid", uid);
-          Object.keys(rest).forEach((k) => {
+          Object.keys(rest).forEach(function (k) {
             if (!["code", "uuid"].includes(k)) form.append(k, rest[k]);
           });
           const res = await this.http.post("app/v2/try-on/model", form, {
@@ -372,7 +383,7 @@ class Code12 {
                 contentType: "image/jpeg",
               });
           }
-          Object.keys(rest).forEach((k) => {
+          Object.keys(rest).forEach(function (k) {
             if (!["code", "context", "fileFirst", "fileSecond", "attach", "uuid"].includes(k)) form.append(k, rest[k]);
           });
           const res = await this.http.post("app/v2/hugging-face/try-on", form, {

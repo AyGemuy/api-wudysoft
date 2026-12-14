@@ -262,7 +262,9 @@ class NanoBanana {
             };
           }
         }
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       } catch (err) {
         this._log("MAIL_POLL_ERR", err.message);
       }
@@ -275,7 +277,9 @@ class NanoBanana {
   async auth() {
     try {
       const cookies = await this.jar.getCookies("https://nanobananapro.pics");
-      const hasAuthCook = cookies.some((c) => c.key.includes("auth-token"));
+      const hasAuthCook = cookies.some(function (c) {
+        return c.key.includes("auth-token");
+      });
       if (this.tok && hasAuthCook)
         return {
           success: true,
@@ -437,7 +441,9 @@ class NanoBanana {
             success: false,
             error: "Task broken on remote engine.",
           };
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       } catch (err) {
         this._log("POLL_ERR", err.message);
         return {

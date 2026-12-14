@@ -388,7 +388,9 @@ class SoraVideo {
   }
   pr(dt) {
     const result = {};
-    const lines = dt.split("\n").filter((line) => line.trim());
+    const lines = dt.split("\n").filter(function (line) {
+      return line.trim();
+    });
     for (const line of lines) {
       const match = line.match(/^(\d+):(.+)$/);
       if (match) {

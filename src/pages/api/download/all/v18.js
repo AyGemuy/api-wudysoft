@@ -12,15 +12,15 @@ class RednoteDownloader {
       }),
     });
     this.axiosInstance.interceptors.request.use(
-      (config) => {
+      function (config) {
         const spoofedHeaders = this.buildHeaders(config.headers);
         config.headers = {
           ...config.headers,
           ...spoofedHeaders,
         };
         return config;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         return Promise.reject(error);
       }
     );

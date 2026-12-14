@@ -30,12 +30,12 @@ class NowtechAI {
       data: data,
       responseType: "stream",
     };
-    return new Promise((resolve, reject) => {
+    return new Promise(function (resolve, reject) {
       axios
         .request(config)
-        .then((response) => {
+        .then(function (response) {
           let result = "";
-          response.data.on("data", (chunk) => {
+          response.data.on("data", function (chunk) {
             const lines = chunk.toString().split("\n");
             for (const line of lines) {
               if (line.startsWith("data: ") && line !== "data: [DONE]") {
@@ -51,14 +51,14 @@ class NowtechAI {
               }
             }
           });
-          response.data.on("end", () => {
+          response.data.on("end", function () {
             resolve(result.trim());
           });
-          response.data.on("error", (err) => {
+          response.data.on("error", function (err) {
             reject(new Error(`Chat API stream error: ${err.message}`));
           });
         })
-        .catch((err) => {
+        .catch(function (err) {
           reject(new Error(`Chat API request failed: ${err.message}`));
         });
     });

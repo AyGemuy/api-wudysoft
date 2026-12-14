@@ -119,7 +119,9 @@ class AiHereClient {
         } else if (status === "failed") {
           throw new Error(data?.task?.error_message || "Task failed unknown reason");
         }
-        await new Promise((resolve) => setTimeout(resolve, interval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, interval);
+        });
       } catch (error) {
         this.log(`Polling error: ${error.message}`, "WARN");
       }

@@ -52,7 +52,7 @@ export default {
         addTrailingSlash: false,
       });
       srv.io = io;
-      io.on("connection", async (socket) => {
+      io.on("connection", async function (socket) {
         const host = req.headers.host;
         if (!host) {
           return socket.emit("apiDataComplete", {
@@ -75,7 +75,7 @@ export default {
             message: "Gagal mengambil data dari API.",
           });
         }
-        socket.on("disconnect", () => {
+        socket.on("disconnect", function () {
           console.log("Klien terputus.");
         });
       });

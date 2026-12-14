@@ -587,7 +587,9 @@ class ImgGen {
         if (i % 5 === 0) {
           console.log(`[Polling] Progress: ${i + 1}/${max} attempts, waiting ${delay}ms...`);
         }
-        await new Promise((r) => setTimeout(r, delay));
+        await new Promise(function (r) {
+          return setTimeout(r, delay);
+        });
       } catch (e) {
         console.error(`[Polling] ERROR attempt ${i + 1}:`, e.message);
         if (e.response) {
@@ -599,7 +601,9 @@ class ImgGen {
           throw e;
         }
         console.log(`[Polling] Retrying after ${delay}ms...`);
-        await new Promise((r) => setTimeout(r, delay));
+        await new Promise(function (r) {
+          return setTimeout(r, delay);
+        });
       }
     }
     const errorMsg = `Polling timeout after ${max} attempts`;

@@ -1,11 +1,11 @@
 import axios from "axios";
 import FormData from "form-data";
-const createApiError = (message, status = 500) => {
+function createApiError(message, status = 500) {
   const error = new Error(message);
   error.status = status;
   error.isApiError = true;
   return error;
-};
+}
 class ApiClient {
   constructor() {
     this.baseUrl = "https://ai-services.visual-paradigm.com/api/super-resolution/file";

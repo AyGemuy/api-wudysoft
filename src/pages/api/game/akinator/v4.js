@@ -19,7 +19,7 @@ class AkinatorGame {
       httpsAgent: httpsAgent,
     });
   }
-  _getCreateHeaders() {
+  _getCreateHdrs() {
     return {
       accept:
         "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
@@ -31,7 +31,7 @@ class AkinatorGame {
         "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
     };
   }
-  _getStepHeaders() {
+  _getStepHdrs() {
     return {
       accept: "application/json, text/javascript, */*; q=0.01",
       "accept-language": "id-ID",
@@ -51,7 +51,7 @@ class AkinatorGame {
         cm: this.childMode,
       },
       {
-        headers: this._getCreateHeaders(),
+        headers: this._getCreateHdrs(),
       }
     );
     const $ = cheerio.load(response.data);
@@ -89,7 +89,7 @@ class AkinatorGame {
         signature: sessionData.signature,
       },
       {
-        headers: this._getStepHeaders(),
+        headers: this._getStepHdrs(),
       }
     );
     return response.data;
@@ -106,7 +106,7 @@ class AkinatorGame {
         signature: sessionData.signature,
       },
       {
-        headers: this._getStepHeaders(),
+        headers: this._getStepHdrs(),
       }
     );
     return response.data;

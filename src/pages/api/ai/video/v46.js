@@ -1,11 +1,12 @@
 import axios from "axios";
-const pic = (r) =>
-  r
+function pic(r) {
+  return r
     ? {
         bytesBase64Encoded: r.b64,
         mimeType: r.mime,
       }
     : null;
+}
 class VeoClient {
   constructor() {
     this.http = axios.create({

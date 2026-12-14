@@ -34,7 +34,7 @@ class DreamGenerator {
     };
   }
   setupLogging() {
-    this.client.interceptors.request.use((request) => {
+    this.client.interceptors.request.use(function (request) {
       console.log(`[REQUEST LOG] ==> ${request.method.toUpperCase()} ${request.url}`);
       if (request.data) {
         console.log("[REQUEST LOG] Payload:", request.data);
@@ -42,7 +42,7 @@ class DreamGenerator {
       return request;
     });
     this.client.interceptors.response.use(
-      (response) => {
+      function (response) {
         console.log(
           `[RESPONSE LOG] <== ${response.config.method.toUpperCase()} ${response.config.url} | Status: ${response.status}`
         );
@@ -51,7 +51,7 @@ class DreamGenerator {
         }
         return response;
       },
-      (error) => {
+      function (error) {
         if (error.response) {
           console.error(
             `[ERROR RESPONSE LOG] <== ${error.config.method.toUpperCase()} ${error.config.url} | Status: ${error.response.status}`
@@ -123,7 +123,13 @@ class DreamGenerator {
     try {
       const mode = imageUrl ? "image-editing" : "text-to-image";
       console.log(`[PROCESS LOG] Mode: ${mode}`);
-      const imageUrls = imageUrl ? [await this.upload(imageUrl).then((res) => res.url)] : [];
+      const imageUrls = imageUrl
+        ? [
+            await this.upload(imageUrl).then(function (res) {
+              return res.url;
+            }),
+          ]
+        : [];
       const payload = {
         mode: mode,
         prompt: prompt,
@@ -174,7 +180,9 @@ class DreamGenerator {
         if (attempt === maxAttempts) {
           throw new Error("Waktu tunggu task habis (timeout)");
         }
-        await new Promise((resolve) => setTimeout(resolve, interval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, interval);
+        });
       } catch (error) {
         console.error(`[ERROR LOG] Percobaan polling ke-${attempt} gagal:`, error.message);
         if (error.response && error.response.status === 402) {
@@ -183,7 +191,9 @@ class DreamGenerator {
         if (attempt === maxAttempts) {
           throw new Error(`Polling gagal setelah ${maxAttempts} percobaan: ${error.message}`);
         }
-        await new Promise((resolve) => setTimeout(resolve, interval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, interval);
+        });
       }
     }
   }

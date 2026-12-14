@@ -1,7 +1,7 @@
 import PDFDocument from "pdfkit";
 import axios from "axios";
 import { imageSize } from "image-size";
-async function processImageInput(input) {
+async function procImgInput(input) {
   if (Buffer.isBuffer(input)) {
     return input;
   }
@@ -26,14 +26,14 @@ async function processImageInput(input) {
   }
   throw new Error("Format gambar tidak valid. Gunakan URL, Data URI, Base64, atau Buffer.");
 }
-async function createPDFBuffer(inputs) {
-  return new Promise(async (resolve, reject) => {
+async function createPdfBuf(inputs) {
+  return new Promise(async function (resolve, reject) {
     try {
       let pdfDoc = null;
       const buffers = [];
       for (let i = 0; i < inputs.length; i++) {
         try {
-          const imageBuffer = await processImageInput(inputs[i]);
+          const imageBuffer = await procImgInput(inputs[i]);
           const dimensions = imageSize(imageBuffer);
           if (!dimensions || !dimensions.width || !dimensions.height) {
             throw new Error("Gagal mendeteksi dimensi gambar.");
@@ -44,8 +44,12 @@ async function createPDFBuffer(inputs) {
               autoFirstPage: false,
               margin: 0,
             });
-            pdfDoc.on("data", (buffer) => buffers.push(buffer));
-            pdfDoc.on("end", () => resolve(Buffer.concat(buffers)));
+            pdfDoc.on("data", function (buffer) {
+              return buffers.push(buffer);
+            });
+            pdfDoc.on("end", function () {
+              return resolve(Buffer.concat(buffers));
+            });
           }
           pdfDoc.addPage({
             size: [width, height],
@@ -97,7 +101,9 @@ export default {
       inputs = rawImages;
     } else if (typeof rawImages === "string") {
       if (rawImages.includes(",") && !rawImages.startsWith("data:")) {
-        inputs = rawImages.split(",").map((item) => item.trim());
+        inputs = rawImages.split(",").map(function (item) {
+          return item.trim();
+        });
       } else {
         inputs = [rawImages];
       }
@@ -105,7 +111,7 @@ export default {
       inputs = [rawImages];
     }
     try {
-      const pdfBuffer = await createPDFBuffer(inputs);
+      const pdfBuffer = await createPdfBuf(inputs);
       res.setHeader("Content-Type", "application/pdf");
       return res.status(200).send(pdfBuffer);
     } catch (error) {

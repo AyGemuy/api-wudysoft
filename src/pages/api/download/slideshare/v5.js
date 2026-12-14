@@ -27,7 +27,7 @@ class RegemSlideShare {
       const $ = cheerio.load(data);
       const imageUrls = [];
       const seenUrls = new Set();
-      $("img[src]").each((i, elem) => {
+      $("img[src]").each(function (i, elem) {
         const imgUrl = $(elem).attr("src");
         if (imgUrl && imgUrl.includes("slidesharecdn.com") && !seenUrls.has(imgUrl)) {
           imageUrls.push(imgUrl);

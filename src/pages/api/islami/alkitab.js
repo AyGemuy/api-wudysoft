@@ -48,7 +48,7 @@ class AlkitabClient {
   o($, selector) {
     try {
       return $(selector)
-        .map((idx, el) => {
+        .map(function (idx, el) {
           const element = $(el);
           return {
             value: element.attr("value") || "",
@@ -151,7 +151,7 @@ class AlkitabClient {
       }
       const _ = cheerio.load(html);
       const results = _(".search-results .vw, #main.search-results .vw")
-        .map((idx, el) => {
+        .map(function (idx, el) {
           const container = _(el);
           const anchor = container.find("a");
           const title = anchor.text().trim() || "";
@@ -223,7 +223,9 @@ class AlkitabClient {
       }
       const _ = cheerio.load(html);
       const dataLists = this.l(_);
-      const isVersionValid = dataLists.versions.some((v) => v.value.toLowerCase() === version.toLowerCase());
+      const isVersionValid = dataLists.versions.some(function (v) {
+        return v.value.toLowerCase() === version.toLowerCase();
+      });
       if (!isVersionValid && dataLists.versions.length > 0) {
         console.log(`[Peringatan] Validasi Gagal: Versi "${version}" tidak tersedia.`);
         return {
@@ -233,9 +235,9 @@ class AlkitabClient {
           },
         };
       }
-      const isBookValid = dataLists.books.some(
-        (b) => b.value.toLowerCase() === book.toLowerCase() || b.label.toLowerCase() === book.toLowerCase()
-      );
+      const isBookValid = dataLists.books.some(function (b) {
+        return b.value.toLowerCase() === book.toLowerCase() || b.label.toLowerCase() === book.toLowerCase();
+      });
       if (!isBookValid && dataLists.books.length > 0) {
         console.log(`[Peringatan] Validasi Gagal: Kitab "${book}" tidak tersedia.`);
         return {
@@ -245,7 +247,9 @@ class AlkitabClient {
           },
         };
       }
-      const isChapterValid = dataLists.chapters.some((c) => c.value === String(chapter));
+      const isChapterValid = dataLists.chapters.some(function (c) {
+        return c.value === String(chapter);
+      });
       if (!isChapterValid && dataLists.chapters.length > 0) {
         console.log(`[Peringatan] Validasi Gagal: Pasal "${chapter}" tidak tersedia.`);
         return {
@@ -257,7 +261,7 @@ class AlkitabClient {
       }
       const pageTitle = _("#the-content header h1").text().trim() || "";
       const verses = _("#the-content .vw")
-        .map((idx, el) => {
+        .map(function (idx, el) {
           const item = _(el);
           const id_attr = item.attr("id") || "";
           const verse_id = id_attr.replace("verse-", "") || "";
@@ -265,12 +269,16 @@ class AlkitabClient {
             parseInt(item.attr("data-verse") || "", 10) || parseInt(item.find(".vn").text().trim(), 10) || 0;
           const paragraphs = item
             .find("p")
-            .map((i, p) => _(p).text().trim())
+            .map(function (i, p) {
+              return _(p).text().trim();
+            })
             .get();
           const text_content = paragraphs.join(" ") || "";
           const xrefs = item
             .find("span.xref")
-            .map((i, xr) => _(xr).attr("id") || "")
+            .map(function (i, xr) {
+              return _(xr).attr("id") || "";
+            })
             .get()
             .filter(Boolean);
           return {

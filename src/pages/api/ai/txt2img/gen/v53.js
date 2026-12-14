@@ -32,7 +32,9 @@ class GenImage {
           ...headers,
         },
         data: data,
-        validateStatus: () => true,
+        validateStatus() {
+          return true;
+        },
       };
       const res = await axios(config);
       if (res.status >= 400)
@@ -45,7 +47,9 @@ class GenImage {
     }
   }
   async wait(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   async getMail() {
     const res = await this.req("get", `${this.mailApi}?action=create`);
@@ -91,7 +95,9 @@ class GenImage {
       const cookies = verifyRes.headers["set-cookie"];
       let accessToken = null;
       if (Array.isArray(cookies)) {
-        const tokenCookie = cookies.find((c) => c.trim().startsWith("access_token="));
+        const tokenCookie = cookies.find(function (c) {
+          return c.trim().startsWith("access_token=");
+        });
         if (tokenCookie) {
           accessToken = tokenCookie.split(";")[0].split("=")[1];
         }
@@ -124,7 +130,9 @@ class GenImage {
       const data = res?.data?.data;
       if (data) {
         if (data.images && data.images.length > 0) {
-          return data.images.map((img) => `https://blob.gen-image.com/small/${img.uuid}.${img.format || "webp"}`);
+          return data.images.map(function (img) {
+            return `https://blob.gen-image.com/small/${img.uuid}.${img.format || "webp"}`;
+          });
         }
       }
       await this.wait(3e3);

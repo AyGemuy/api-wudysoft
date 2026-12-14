@@ -10,7 +10,7 @@ class Auratail {
     const $ = cheerio.load(data);
     const popularSection = $("div.listupd.normal").first();
     const results = [];
-    popularSection.find("article.bs").each((_, el) => {
+    popularSection.find("article.bs").each(function (_, el) {
       const title = $(el).find("div.tt h2").text().trim();
       const episodeLink = $(el).find("a").attr("href").trim();
       results.push({
@@ -25,7 +25,7 @@ class Auratail {
     const { data } = await axios.get(randomProxyUrl + encodeURIComponent(url));
     const $ = cheerio.load(data);
     const latestReleases = [];
-    $(".listupd .bsx").each((_, el) => {
+    $(".listupd .bsx").each(function (_, el) {
       const title = $(el).find(".tt h2").text().trim();
       const episode = $(el).find(".bt .epx").text().trim();
       const link = $(el).find("a").attr("href");
@@ -52,15 +52,21 @@ class Auratail {
     const releaseYear = $('span:contains("Released:")').text().replace("Released:", "").trim();
     const producers = $('span:contains("Producers:")')
       .nextUntil("span")
-      .map((_, el) => $(el).text().trim())
+      .map(function (_, el) {
+        return $(el).text().trim();
+      })
       .get()
       .join(", ");
     const genres = $(".genxed a")
-      .map((_, el) => $(el).text().trim())
+      .map(function (_, el) {
+        return $(el).text().trim();
+      })
       .get()
       .join(", ");
     const synopsis = $('.entry-content[itemprop="description"] p')
-      .map((_, el) => $(el).text().trim())
+      .map(function (_, el) {
+        return $(el).text().trim();
+      })
       .get()
       .join("\n");
     return {
@@ -82,7 +88,7 @@ class Auratail {
     const { data } = await axios.get(randomProxyUrl + encodeURIComponent(url));
     const $ = cheerio.load(data);
     const searchResults = [];
-    $("#content .listupd article").each((_, el) => {
+    $("#content .listupd article").each(function (_, el) {
       const title = $(el).find(".tt h2").text().trim();
       const link = $(el).find("a").attr("href");
       const image = $(el).find(".lazyload").attr("data-src") || $(el).find("noscript img").attr("src");

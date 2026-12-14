@@ -21,7 +21,12 @@ class TextToSpeech {
       const { data, headers } = await this.session.get(this.baseUrl);
       const $ = cheerio.load(data);
       const csrfToken = $("input[name=csrf_test_name]").attr("value");
-      const cookies = headers["set-cookie"]?.map((c) => c.split(";")[0]).join("; ") || "";
+      const cookies =
+        headers["set-cookie"]
+          ?.map(function (c) {
+            return c.split(";")[0];
+          })
+          .join("; ") || "";
       if (!csrfToken) throw new Error("❌ CSRF token not found");
       console.log(`✅ CSRF Token: ${csrfToken}`);
       return {
@@ -36,15 +41,19 @@ class TextToSpeech {
   async getVoices() {
     try {
       const { data } = await this.session.get(`${this.baseUrl}/home/tryme_voice/`);
-      return data.map((v, i) => ({
-        index: i + 1,
-        id: v.ids,
-        name: v.name,
-        language: v.languageCode,
-        gender: v.gender,
-        engine: v.engine,
-        sample: `${this.baseUrl}/${v.sampleUri}`,
-      }));
+      return data.map(
+        function (v, i) {
+          return {
+            index: i + 1,
+            id: v.ids,
+            name: v.name,
+            language: v.languageCode,
+            gender: v.gender,
+            engine: v.engine,
+            sample: `${this.baseUrl}/${v.sampleUri}`,
+          };
+        }.bind(this)
+      );
     } catch (error) {
       console.error("❌ Error fetching voices:", error.message);
       throw error;

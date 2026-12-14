@@ -36,7 +36,9 @@ class SupersusClient {
   }
 
   slp(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
 
   origins(url) {
@@ -68,8 +70,14 @@ class SupersusClient {
           },
           ...(body !== undefined ? { data: body } : {}),
           timeout: this.timeoutMs,
-          transformResponse: [(d) => d],
-          validateStatus: () => true,
+          transformResponse: [
+            function (d) {
+              return d;
+            },
+          ],
+          validateStatus() {
+            return true;
+          },
         });
 
         const text = typeof response.data === "string" ? response.data : JSON.stringify(response.data ?? "");
@@ -177,17 +185,19 @@ class SupersusClient {
       banned: Boolean(raw.isBan),
       blacklisted: Boolean(raw.isBlack),
       whitelisted: Boolean(raw.isInWhite),
-      buyLimits: (raw.buyRecords ?? []).map((row) => ({
-        buyId: row.buyId ?? null,
-        current: row.buyCurrent ?? null,
-        muxId: row.muxId ?? null,
-        max: row.numMax ?? null,
-        daily: row.dailyNum ?? null,
-        dailyMax: row.dailyNumMax ?? null,
-        blocked: Boolean(row.isNotBuy),
-        muxMaxed: Boolean(row.isMuxMax),
-        raw: row,
-      })),
+      buyLimits: (raw.buyRecords ?? []).map(function (row) {
+        return {
+          buyId: row.buyId ?? null,
+          current: row.buyCurrent ?? null,
+          muxId: row.muxId ?? null,
+          max: row.numMax ?? null,
+          daily: row.dailyNum ?? null,
+          dailyMax: row.dailyNumMax ?? null,
+          blocked: Boolean(row.isNotBuy),
+          muxMaxed: Boolean(row.isMuxMax),
+          raw: row,
+        };
+      }),
       raw,
     };
   }
@@ -318,7 +328,7 @@ class SupersusClient {
         this.playerCall(target, {
           regionId: regionId ?? region_id,
           languageId: languageId ?? language_id,
-        }).catch((error) => {
+        }).catch(function (error) {
           if (error instanceof SupersusError && error.code === "PLAYER_NOT_FOUND") return null;
           throw error;
         }),
@@ -367,7 +377,13 @@ class SupersusClient {
       total: Number(data.total ?? 0),
       page: Number(data.current_page ?? page),
       lastPage: Number(data.last_page ?? 1),
-      items: (data.list ?? []).map((item) => this.normalizeArticle(item)).filter(Boolean),
+      items: (data.list ?? [])
+        .map(
+          function (item) {
+            return this.normalizeArticle(item);
+          }.bind(this)
+        )
+        .filter(Boolean),
     };
   }
 
@@ -444,13 +460,15 @@ class SupersusClient {
       const targetLang = language || lang || this.defaultLanguage;
       const url = `${this.siteBase}/api/video/list?site=${this.site}&language=${encodeURIComponent(targetLang)}`;
       const data = this.unwrap(await this.request(url), url);
-      const list = (data.list ?? []).map((item) => ({
-        id: Number(item.id),
-        title: item.title ?? "",
-        image: item.img ?? "",
-        video: item.video ?? item.url ?? "",
-        raw: item,
-      }));
+      const list = (data.list ?? []).map(function (item) {
+        return {
+          id: Number(item.id),
+          title: item.title ?? "",
+          image: item.img ?? "",
+          video: item.video ?? item.url ?? "",
+          raw: item,
+        };
+      });
       return { status: true, result: { total: list.length, videos: list } };
     } catch (e) {
       return { status: false, result: { error: e?.message || "failed_videos", code: e?.code || null } };
@@ -491,14 +509,16 @@ class SupersusClient {
           total: Number(data.total ?? 0),
           page: Number(data.current_page ?? p),
           lastPage: Number(data.last_page ?? 1),
-          items: (data.list ?? []).map((item) => ({
-            id: Number(item.id),
-            title: item.title ?? "",
-            type: item.type ?? "",
-            image: item.img ?? "",
-            images: item.linkoptions ?? [],
-            raw: item,
-          })),
+          items: (data.list ?? []).map(function (item) {
+            return {
+              id: Number(item.id),
+              title: item.title ?? "",
+              type: item.type ?? "",
+              image: item.img ?? "",
+              images: item.linkoptions ?? [],
+              raw: item,
+            };
+          }),
         },
       };
     } catch (e) {
@@ -517,16 +537,18 @@ class SupersusClient {
       return {
         status: true,
         result: {
-          items: (data.list ?? []).map((item) => ({
-            id: Number(item.id),
-            typeId: Number(item.role_type_id),
-            name: item.role_name ?? "",
-            intro: item.role_intro ?? "",
-            description: item.role_description ?? "",
-            icon: item.role_icon ?? "",
-            thumb: item.role_thumb ?? "",
-            raw: item,
-          })),
+          items: (data.list ?? []).map(function (item) {
+            return {
+              id: Number(item.id),
+              typeId: Number(item.role_type_id),
+              name: item.role_name ?? "",
+              intro: item.role_intro ?? "",
+              description: item.role_description ?? "",
+              icon: item.role_icon ?? "",
+              thumb: item.role_thumb ?? "",
+              raw: item,
+            };
+          }),
           pageInfo: data.page_info ?? null,
         },
       };

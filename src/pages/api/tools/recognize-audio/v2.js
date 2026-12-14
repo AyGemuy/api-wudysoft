@@ -90,7 +90,12 @@ class DescribeMusic {
   _snk(obj) {
     try {
       if (obj === null || typeof obj !== "object") return obj;
-      if (Array.isArray(obj)) return obj.map((v) => this._snk(v));
+      if (Array.isArray(obj))
+        return obj.map(
+          function (v) {
+            return this._snk(v);
+          }.bind(this)
+        );
       const out = {};
       for (const key of Object.keys(obj)) {
         const sKey = key.replace(/([A-Z])/g, "_$1").toLowerCase();
@@ -183,7 +188,9 @@ class DescribeMusic {
           accept: "application/vnd.pgrst.object+json",
           "accept-profile": "public",
         },
-        validateStatus: (status) => (status >= 200 && status < 300) || status === 406,
+        validateStatus(status) {
+          return (status >= 200 && status < 300) || status === 406;
+        },
       });
       if (res.status === 406) {
         console.log("[Process] Perangkat baru terdeteksi. Sisa kredit trial bawaan: 100 / 100.");

@@ -63,9 +63,9 @@ class AniFun {
     return result;
   }
   uuid() {
-    return "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) =>
-      (c ^ (randomBytes(1)[0] & (15 >> (c / 4)))).toString(16)
-    );
+    return "10000000-1000-4000-8000-100000000000".replace(/[018]/g, function (c) {
+      return (c ^ (randomBytes(1)[0] & (15 >> (c / 4)))).toString(16);
+    });
   }
   ts() {
     const e = new Date();
@@ -236,7 +236,9 @@ class AniFun {
     let attempts = 0;
     const maxAttempts = 60;
     while (attempts < maxAttempts) {
-      await new Promise((r) => setTimeout(r, 3e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 3e3);
+      });
       attempts++;
       try {
         let res;
@@ -253,7 +255,9 @@ class AniFun {
               const images = res.data.result;
               if (images.length > 0) {
                 console.log("🎉 Task completed! Images:", images);
-                const fullUrls = images.map((img) => `https://temp.anifun.ai/${img}`);
+                const fullUrls = images.map(function (img) {
+                  return `https://temp.anifun.ai/${img}`;
+                });
                 return {
                   code: 200,
                   result: images,

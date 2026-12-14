@@ -34,7 +34,9 @@ class TgBotDL {
       this.ax = axios.create({
         baseURL: `${this.base}/bot${this.token}`,
         timeout: 3e4,
-        validateStatus: (s) => s < 500,
+        validateStatus(s) {
+          return s < 500;
+        },
       });
       console.log("[init] selesai, token:", this.token.split(":")[0]);
     } catch (err) {
@@ -100,11 +102,17 @@ class TgBotDL {
       if (index != null) {
         const idx = String(index)
           .split(",")
-          .map((i) => parseInt(i.trim(), 10) - 1)
-          .filter((i) => i >= 0 && i < total);
+          .map(function (i) {
+            return parseInt(i.trim(), 10) - 1;
+          })
+          .filter(function (i) {
+            return i >= 0 && i < total;
+          });
         if (!idx.length) throw new Error("Index stiker tidak valid.");
         console.log("[slice] mode: index →", idx.length, "sticker");
-        return idx.map((i) => stickers[i]);
+        return idx.map(function (i) {
+          return stickers[i];
+        });
       }
       if (limit != null) {
         const n = parseInt(limit, 10);

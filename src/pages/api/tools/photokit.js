@@ -38,7 +38,7 @@ class PhotokitAI {
       throw new Error(`Gagal membuat signature key: ${e.message}`);
     }
   }
-  generateSessionHash() {
+  genSessHash() {
     try {
       const chars = "abcdefghijkmnopqrstuvwxyz0123456789";
       let str = "";
@@ -50,7 +50,7 @@ class PhotokitAI {
       return Math.random().toString(36).substring(2, 14);
     }
   }
-  async fetchImageBuffer(url) {
+  async fetchImgBuf(url) {
     try {
       const res = await axios.get(url, {
         responseType: "arraybuffer",
@@ -114,7 +114,7 @@ class PhotokitAI {
       if (!image) throw new Error("Parameter 'image' wajib diisi.");
       if (!prompt) throw new Error("Parameter 'prompt' wajib diisi.");
       const media = await this.resolveMedia(image);
-      const sessionHash = this.generateSessionHash();
+      const sessionHash = this.genSessHash();
       const key = this.generateKey(media.length);
       const finalSeed = seed || Math.random().toFixed(6).slice(-6);
       const form = new FormData();
@@ -135,92 +135,94 @@ class PhotokitAI {
       if (!eventId) {
         throw new Error(`Gagal bergabung ke antrean: ${JSON.stringify(res.data)}`);
       }
-      return await new Promise((resolve) => {
-        try {
-          const sseUrl = `${this.baseUrl}?type=queue_data&session_hash=${sessionHash}`;
-          const sseHeaders = this.getHeaders({
-            accept: "text/event-stream",
-          });
-          const es = new EventSource(sseUrl, {
-            headers: sseHeaders,
-          });
-          const timer = setTimeout(() => {
-            try {
-              es.close();
-            } catch {}
-            resolve({
-              status: false,
-              error: "Batas waktu pemrosesan AI habis (Timeout).",
+      return await new Promise(
+        function (resolve) {
+          try {
+            const sseUrl = `${this.baseUrl}?type=queue_data&session_hash=${sessionHash}`;
+            const sseHeaders = this.getHeaders({
+              accept: "text/event-stream",
             });
-          }, timeout);
-          es.onmessage = async (e) => {
-            try {
-              if (!e.data) return;
-              const data = JSON.parse(e.data);
-              if (data.msg === "process_completed") {
+            const es = new EventSource(sseUrl, {
+              headers: sseHeaders,
+            });
+            const timer = setTimeout(function () {
+              try {
+                es.close();
+              } catch {}
+              resolve({
+                status: false,
+                error: "Batas waktu pemrosesan AI habis (Timeout).",
+              });
+            }, timeout);
+            es.onmessage = async function (e) {
+              try {
+                if (!e.data) return;
+                const data = JSON.parse(e.data);
+                if (data.msg === "process_completed") {
+                  clearTimeout(timer);
+                  try {
+                    es.close();
+                  } catch {}
+                  let finalBuffer = null;
+                  let finalContentType = "image/jpeg";
+                  if (data.output?.data?.status === 200 && data.output?.data?.image_base64) {
+                    finalBuffer = Buffer.from(data.output.data.image_base64, "base64");
+                    finalContentType = "image/jpeg";
+                  } else {
+                    const rawOutput = data.output?.data?.[2] || data.output?.data || data.output;
+                    if (typeof rawOutput === "string") {
+                      if (rawOutput.startsWith("data:")) {
+                        finalContentType = rawOutput.split(";")[0].replace("data:", "");
+                        finalBuffer = Buffer.from(rawOutput.split(",")[1], "base64");
+                      } else if (/^https?:\/\//i.test(rawOutput)) {
+                        const fetched = await this.fetchImgBuf(rawOutput);
+                        finalBuffer = fetched.buffer;
+                        finalContentType = fetched.contentType;
+                      }
+                    }
+                  }
+                  if (finalBuffer) {
+                    resolve({
+                      status: true,
+                      buffer: finalBuffer,
+                      contentType: finalContentType,
+                    });
+                  } else {
+                    resolve({
+                      status: false,
+                      error: data.output?.data?.message || data.output?.error || "Gagal mengurai gambar hasil proses.",
+                    });
+                  }
+                }
+              } catch (err) {
                 clearTimeout(timer);
                 try {
                   es.close();
                 } catch {}
-                let finalBuffer = null;
-                let finalContentType = "image/jpeg";
-                if (data.output?.data?.status === 200 && data.output?.data?.image_base64) {
-                  finalBuffer = Buffer.from(data.output.data.image_base64, "base64");
-                  finalContentType = "image/jpeg";
-                } else {
-                  const rawOutput = data.output?.data?.[2] || data.output?.data || data.output;
-                  if (typeof rawOutput === "string") {
-                    if (rawOutput.startsWith("data:")) {
-                      finalContentType = rawOutput.split(";")[0].replace("data:", "");
-                      finalBuffer = Buffer.from(rawOutput.split(",")[1], "base64");
-                    } else if (/^https?:\/\//i.test(rawOutput)) {
-                      const fetched = await this.fetchImageBuffer(rawOutput);
-                      finalBuffer = fetched.buffer;
-                      finalContentType = fetched.contentType;
-                    }
-                  }
-                }
-                if (finalBuffer) {
-                  resolve({
-                    status: true,
-                    buffer: finalBuffer,
-                    contentType: finalContentType,
-                  });
-                } else {
-                  resolve({
-                    status: false,
-                    error: data.output?.data?.message || data.output?.error || "Gagal mengurai gambar hasil proses.",
-                  });
-                }
+                resolve({
+                  status: false,
+                  error: `Error saat memproses data SSE: ${err.message}`,
+                });
               }
-            } catch (err) {
+            }.bind(this);
+            es.onerror = function (err) {
               clearTimeout(timer);
               try {
                 es.close();
               } catch {}
               resolve({
                 status: false,
-                error: `Error saat memproses data SSE: ${err.message}`,
+                error: `Koneksi EventSource terputus: ${err.message || "Unknown error"}`,
               });
-            }
-          };
-          es.onerror = (err) => {
-            clearTimeout(timer);
-            try {
-              es.close();
-            } catch {}
+            };
+          } catch (errSse) {
             resolve({
               status: false,
-              error: `Koneksi EventSource terputus: ${err.message || "Unknown error"}`,
+              error: `Gagal menginisialisasi EventSource: ${errSse.message}`,
             });
-          };
-        } catch (errSse) {
-          resolve({
-            status: false,
-            error: `Gagal menginisialisasi EventSource: ${errSse.message}`,
-          });
-        }
-      });
+          }
+        }.bind(this)
+      );
     } catch (e) {
       return {
         status: false,

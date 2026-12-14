@@ -39,7 +39,9 @@ snOjvdDb4wiZI8x3UwIDAQAB
     };
   }
   delay(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   getAuthParams(uid) {
     try {
@@ -51,7 +53,11 @@ snOjvdDb4wiZI8x3UwIDAQAB
         {
           length: 16,
         },
-        () => "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".charAt(Math.floor(Math.random() * 62))
+        function () {
+          return "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".charAt(
+            Math.floor(Math.random() * 62)
+          );
+        }
       ).join("");
       const secretKey = crypto
         .publicEncrypt(
@@ -219,7 +225,7 @@ snOjvdDb4wiZI8x3UwIDAQAB
       throw new Error("Gagal melakukan pengecekan kredit.");
     }
   }
-  async _initializeSession() {
+  async _initSess() {
     const maxRetries = 60;
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
       console.log(`\n--- Memulai Sesi Otentikasi (Percobaan ${attempt}/${maxRetries}) ---`);
@@ -252,7 +258,7 @@ snOjvdDb4wiZI8x3UwIDAQAB
   }
   async img2vid({ prompt, imageUrl, version = "v3", type = "pay", ...rest }) {
     try {
-      const { token, uid } = await this._initializeSession();
+      const { token, uid } = await this._initSess();
       console.log("[PROSES] 5. Membuat tugas IMG2VID...");
       const payload = {
         promptImage: imageUrl,
@@ -291,7 +297,7 @@ snOjvdDb4wiZI8x3UwIDAQAB
   }
   async txt2vid({ prompt, version = "v2", type = "text", ...rest }) {
     try {
-      const { token, uid } = await this._initializeSession();
+      const { token, uid } = await this._initSess();
       console.log("[PROSES] 5. Membuat tugas TXT2VID...");
       const payload = {
         prompt: prompt,

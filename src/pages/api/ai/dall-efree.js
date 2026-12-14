@@ -34,7 +34,9 @@ class Dalle {
     console.log(`[${new Date().toLocaleTimeString()}] ${m}`);
   }
   async wait(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
   creds() {
     try {
@@ -44,17 +46,27 @@ class Dalle {
         n: "123456789",
         s: "@#$!&",
       };
-      const rnd = (s) => s[crypto.randomInt(0, s.length)];
-      let p = [c.u, c.l, c.n, c.s].map((x) => rnd(x)).join("");
+      function rnd(s) {
+        return s[crypto.randomInt(0, s.length)];
+      }
+      let p = [c.u, c.l, c.n, c.s]
+        .map(function (x) {
+          return rnd(x);
+        })
+        .join("");
       p += Array(6)
         .fill(0)
-        .map(() => rnd(c.u + c.l + c.n))
+        .map(function () {
+          return rnd(c.u + c.l + c.n);
+        })
         .join("");
       return {
         user: `User${crypto.randomBytes(2).toString("hex")}`,
         pass: p
           .split("")
-          .sort(() => 0.5 - Math.random())
+          .sort(function () {
+            return 0.5 - Math.random();
+          })
           .join(""),
       };
     } catch (e) {
@@ -160,7 +172,7 @@ class Dalle {
             referer: this.base,
           },
         })
-        .catch(() => {});
+        .catch(function () {});
       const r = await this.client.post(
         `${this.base}/api/verifyOtp`,
         {

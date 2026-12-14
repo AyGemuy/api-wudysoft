@@ -121,7 +121,7 @@ class Veo5VideoGenerator {
       throw new Error(`Failed to check video status with Veo5: ${error.message}`);
     }
   }
-  getAvailableRatios() {
+  getAvailRatios() {
     return this.availableRatios;
   }
 }

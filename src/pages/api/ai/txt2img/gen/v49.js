@@ -24,13 +24,15 @@ class ImageGenClient {
       const $ = cheerio.load(res.data);
       const nonce = $('#imageGeneratorForm input[name="_wpnonce"]')?.val() || null;
       const styles = [];
-      $("#imageStyle option").each((i, el) => {
+      $("#imageStyle option").each(function (i, el) {
         const value = $(el).attr("value");
         if (value || $(el).text().trim() === "Photorealistic") {
           styles.push(value);
         }
       });
-      const validStyles = styles.filter((s) => s);
+      const validStyles = styles.filter(function (s) {
+        return s;
+      });
       console.log(`-> Nonce Ditemukan: ${nonce ? "Ya" : "Tidak"}. Style Ditemukan: ${validStyles.length} buah.`);
       return {
         nonce: nonce,

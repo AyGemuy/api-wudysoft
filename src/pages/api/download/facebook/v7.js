@@ -12,7 +12,7 @@ class ExistDownloader {
     const thumbUrl = thumbEl.attr("src") || thumbEl.attr("data-src") || "default_thumb.png";
     const downloadLinks = $("#uvdDownloadGrid")
       .find(".uvd-download-item a.uvd-download-btn")
-      .map((i, el) => {
+      .map(function (i, el) {
         const em = $(el);
         const link = em.attr("href") || "#";
         const quality = em.find("span").text().trim() || "Kualitas Tak Diketahui";

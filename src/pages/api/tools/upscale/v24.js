@@ -121,7 +121,9 @@ class OverscaleAPI {
           return result;
         }
         console.log(`[Poll] Attempt ${i + 1}/${maxAttempts}...`);
-        await new Promise((r) => setTimeout(r, interval));
+        await new Promise(function (r) {
+          return setTimeout(r, interval);
+        });
       } catch (e) {
         console.error("[Poll] Attempt failed:", e?.message);
       }

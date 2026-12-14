@@ -65,9 +65,9 @@ class CharPalAI {
   resChar(query, rest = {}) {
     try {
       const q = typeof query === "string" ? query.toLowerCase().trim() : "";
-      const match = this.characters.find(
-        (c) => c.role_uuid === query || c.alias.toLowerCase() === q || c.name.toLowerCase().includes(q)
-      );
+      const match = this.characters.find(function (c) {
+        return c.role_uuid === query || c.alias.toLowerCase() === q || c.name.toLowerCase().includes(q);
+      });
       if (match) {
         return {
           role_uuid: match.role_uuid,

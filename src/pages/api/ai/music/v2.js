@@ -36,13 +36,21 @@ class MusicGenerator {
       const styleArray =
         style
           ?.split(",")
-          .map((s) => s.trim())
-          .filter((s) => s !== "") || [];
+          .map(function (s) {
+            return s.trim();
+          })
+          .filter(function (s) {
+            return s !== "";
+          }) || [];
       const versionArray =
         version
           ?.split(",")
-          .map((v) => v.trim())
-          .filter((v) => v !== "") || [];
+          .map(function (v) {
+            return v.trim();
+          })
+          .filter(function (v) {
+            return v !== "";
+          }) || [];
       const payload = {
         inputType: isDescription ? "10" : "20",
         makeInstrumental: instrument?.toString() || "false",

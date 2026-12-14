@@ -15,7 +15,7 @@ class AnswersAI {
         },
       });
       this.client.interceptors.response.use(
-        (res) => {
+        function (res) {
           try {
             const sc = res.headers["set-cookie"];
             if (sc) {
@@ -31,8 +31,10 @@ class AnswersAI {
             console.log(`[Error] Gagal memproses interceptor cookie: ${err.message}`);
           }
           return res;
-        },
-        (err) => Promise.reject(err)
+        }.bind(this),
+        function (err) {
+          return Promise.reject(err);
+        }
       );
     } catch (err) {
       console.log(`[Error] Inisialisasi constructor gagal: ${err.message}`);
@@ -60,7 +62,9 @@ class AnswersAI {
     try {
       console.log("[Proses] Menyusun header cookie...");
       return Object.entries(this.cookies)
-        .map(([k, v]) => `${k}=${v}`)
+        .map(function ([k, v]) {
+          return `${k}=${v}`;
+        })
         .join("; ");
     } catch (err) {
       console.log(`[Error] Penyusunan cookie gagal: ${err.message}`);
@@ -138,7 +142,9 @@ class AnswersAI {
         console.log(`[Proses] Polling OTP ke-${i + 1}...`);
         code = await this.otp(email);
         if (code) break;
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       }
       if (!code) throw new Error("Kode OTP tidak diterima dalam batas waktu");
       console.log("[Proses] Mengirim kredensial login...");
@@ -199,8 +205,8 @@ class AnswersAI {
       let answerId = null;
       let chatId = null;
       let worksheet = null;
-      await new Promise((resolve, reject) => {
-        response.data.on("data", (chunk) => {
+      await new Promise(function (resolve, reject) {
+        response.data.on("data", function (chunk) {
           buffer += chunk.toString();
           const lines = buffer.split("\n");
           buffer = lines.pop() || "";
@@ -234,11 +240,11 @@ class AnswersAI {
             }
           }
         });
-        response.data.on("end", () => {
+        response.data.on("end", function () {
           console.log("[Proses] Penerimaan data stream selesai.");
           resolve();
         });
-        response.data.on("error", (err) => {
+        response.data.on("error", function (err) {
           console.log(`[Error] Kendala pada aliran stream: ${err.message}`);
           reject(err);
         });

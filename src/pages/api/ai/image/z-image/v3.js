@@ -2,7 +2,7 @@ import axios from "axios";
 import { wrapper } from "axios-cookiejar-support";
 import { CookieJar } from "tough-cookie";
 import * as cfg from "@/config/api";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 const BASE = "https://zimage2.com";
 const MAIL = `https://${cfg.DOMAIN_URL}/api/mails/v9`;
 const UA =
@@ -10,7 +10,9 @@ const UA =
 const ACTION_DASHBOARD = "7f81eb6cfe2b1c2a9ff93ba33bf13d06828ffd6a4d";
 const ACTION_CREDITS = "7fb7c352d68fd8d271182bd8d23730f5a850aa7b96";
 const SIZES = ["1:1", "9:16", "3:4", "2:3", "4:5", "16:9", "21:9", "4:3", "3:2", "5:4"];
-const log = (t, ...a) => console.log(`[${t}]`, ...a);
+function log(t, ...a) {
+  return console.log(`[${t}]`, ...a);
+}
 
 class ZImage {
   constructor() {
@@ -139,7 +141,9 @@ class ZImage {
     try {
       await this.ax.get(`/api/auth/verify-email?token=${token}&callbackURL=/dashboard?conv=signup`, {
         maxRedirects: 5,
-        validateStatus: (s) => s < 500,
+        validateStatus(s) {
+          return s < 500;
+        },
         headers: {
           accept: "text/html,application/xhtml+xml,*/*;q=0.8",
           "sec-fetch-dest": "document",
@@ -148,7 +152,15 @@ class ZImage {
         },
       });
       const cookies = await this.jar.getCookies(BASE);
-      log("verify", "cookies:", cookies.map((c) => c.key).join(", "));
+      log(
+        "verify",
+        "cookies:",
+        cookies
+          .map(function (c) {
+            return c.key;
+          })
+          .join(", ")
+      );
     } catch (e) {
       log("error", "verify", e?.message);
       throw e;
@@ -305,49 +317,53 @@ class ZImage {
   }
   async moderate(prompt) {
     log("moderate", prompt.slice(0, 40) + "...");
-    return this.attempt(async () => {
-      try {
-        const { data } = await this.ax.post(
-          "/api/ws-moderator/text",
-          {
-            text: prompt,
-          },
-          {
+    return this.attempt(
+      async function () {
+        try {
+          const { data } = await this.ax.post(
+            "/api/ws-moderator/text",
+            {
+              text: prompt,
+            },
+            {
+              headers: {
+                "content-type": "application/json",
+                referer: BASE + "/image/zimage",
+              },
+            }
+          );
+          log("moderate", "allowed:", data?.allowed);
+          if (!data?.allowed) throw new Error(data?.message || "prompt not allowed");
+          if (!data?.moderationToken) throw new Error("no moderationToken");
+          return data.moderationToken;
+        } catch (e) {
+          log("error", "moderate", e?.response?.data || e?.message);
+          throw e;
+        }
+      }.bind(this)
+    );
+  }
+  async gen(body) {
+    log("gen", "imageSize:", body.imageSize, "| i2i:", !!body.images);
+    return this.attempt(
+      async function () {
+        try {
+          const { data } = await this.ax.post("/api/wave-zimage/generate", body, {
             headers: {
               "content-type": "application/json",
               referer: BASE + "/image/zimage",
             },
-          }
-        );
-        log("moderate", "allowed:", data?.allowed);
-        if (!data?.allowed) throw new Error(data?.message || "prompt not allowed");
-        if (!data?.moderationToken) throw new Error("no moderationToken");
-        return data.moderationToken;
-      } catch (e) {
-        log("error", "moderate", e?.response?.data || e?.message);
-        throw e;
-      }
-    });
-  }
-  async gen(body) {
-    log("gen", "imageSize:", body.imageSize, "| i2i:", !!body.images);
-    return this.attempt(async () => {
-      try {
-        const { data } = await this.ax.post("/api/wave-zimage/generate", body, {
-          headers: {
-            "content-type": "application/json",
-            referer: BASE + "/image/zimage",
-          },
-        });
-        const taskId = data?.generationTaskId || data?.taskId || data?.id || data?.requestId;
-        log("gen", "taskId:", taskId);
-        if (!taskId) throw new Error("no taskId: " + JSON.stringify(data));
-        return taskId;
-      } catch (e) {
-        log("error", "gen", e?.response?.data || e?.message);
-        throw e;
-      }
-    });
+          });
+          const taskId = data?.generationTaskId || data?.taskId || data?.id || data?.requestId;
+          log("gen", "taskId:", taskId);
+          if (!taskId) throw new Error("no taskId: " + JSON.stringify(data));
+          return taskId;
+        } catch (e) {
+          log("error", "gen", e?.response?.data || e?.message);
+          throw e;
+        }
+      }.bind(this)
+    );
   }
   async poll(taskId) {
     log("poll", taskId);

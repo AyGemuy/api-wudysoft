@@ -121,14 +121,14 @@ class TelegramSearchScraper {
           detail_data.t_me_url = `https://t.me/${tg_url_match[1]}`;
         }
       }
-      $channel.find(".tg-channel-categories a").each((i, em) => {
+      $channel.find(".tg-channel-categories a").each(function (i, em) {
         const category = $(em)?.text()?.trim()?.replace("#", "") || "";
         if (category) {
           detail_data.categories.push(category);
         }
       });
       const share_links = {};
-      $(".ya-share2__item").each((i, em) => {
+      $(".ya-share2__item").each(function (i, em) {
         const $em = $(em);
         const service = $em?.attr("class")?.match(/ya-share2__item_service_(\w+)/)?.[1];
         const url = $em.find("a")?.attr("href") || "";

@@ -18,7 +18,9 @@ const VALID_RATIOS_CONFIG = [
     label: "9:16",
   },
 ];
-const VALID_RATIOS = VALID_RATIOS_CONFIG.map((item) => item.value);
+const VALID_RATIOS = VALID_RATIOS_CONFIG.map(function (item) {
+  return item.value;
+});
 const DEFAULT_RATIO = "720x1280";
 
 function randToken(len = 64) {

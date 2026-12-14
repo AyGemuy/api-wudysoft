@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 class OCRService {
   constructor() {
     this.apiUrl = "https://demo.api4ai.cloud/ocr/v1/results";

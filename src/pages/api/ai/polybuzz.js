@@ -81,8 +81,12 @@ class Polybuzz {
       return (
         response.data
           .split("\n")
-          .filter((v) => v.startsWith("{"))
-          .map((v) => JSON.parse(v)?.content)
+          .filter(function (v) {
+            return v.startsWith("{");
+          })
+          .map(function (v) {
+            return JSON.parse(v)?.content;
+          })
           .join("") || null
       );
     } catch (error) {

@@ -79,7 +79,7 @@ class MailsacMail {
       console.log("Parse HTML...");
       const $ = cheerio.load(htmlData);
       const scriptContent = $("script")
-        .filter((i, el) => {
+        .filter(function (i, el) {
           return $(el).html()?.includes("window.__seedInboxMessages");
         })
         .html();
@@ -91,10 +91,12 @@ class MailsacMail {
         }
       }
       console.log(`OK: ${msgs.length} msg`);
-      const data = msgs.map((msg) => ({
-        text_content: msg.body || "",
-        ...msg,
-      }));
+      const data = msgs.map(function (msg) {
+        return {
+          text_content: msg.body || "",
+          ...msg,
+        };
+      });
       if (!from && !subject) {
         return {
           data: data,
@@ -104,7 +106,7 @@ class MailsacMail {
           status: status,
         };
       }
-      const matches = data.filter((msg) => {
+      const matches = data.filter(function (msg) {
         const okFrom = !from || msg?.from?.[0]?.address?.toLowerCase()?.includes(from?.toLowerCase());
         const okSubject = !subject || msg?.subject?.toLowerCase()?.includes(subject?.toLowerCase());
         return okFrom && okSubject;

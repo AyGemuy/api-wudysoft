@@ -508,7 +508,9 @@ class NanimeClient {
 
   buildUrlAndRest(pathTemplate, params) {
     const usedKeys = new Set(["action", "state", "access_token", "refresh_token", "token", "sse_timeout"]);
-    const placeholders = [...pathTemplate.matchAll(/\{([a-zA-Z0-9_]+)\}/g)].map((m) => m[1]);
+    const placeholders = [...pathTemplate.matchAll(/\{([a-zA-Z0-9_]+)\}/g)].map(function (m) {
+      return m[1];
+    });
 
     let resolvedPath = pathTemplate;
     for (const key of placeholders) {
@@ -568,7 +570,14 @@ class NanimeClient {
     }
 
     const controller = sse ? new AbortController() : null;
-    const timer = sse ? setTimeout(() => controller.abort(), Number(sseTimeoutMs) || this.sseTimeoutMs) : null;
+    const timer = sse
+      ? setTimeout(
+          function () {
+            return controller.abort();
+          },
+          Number(sseTimeoutMs) || this.sseTimeoutMs
+        )
+      : null;
 
     let res;
     try {
@@ -594,7 +603,9 @@ class NanimeClient {
         body: JSON.stringify({ refreshToken: c.refresh_token }),
       });
       if (refRes.ok) {
-        const refJson = await refRes.json().catch(() => null);
+        const refJson = await refRes.json().catch(function () {
+          return null;
+        });
         const d = refJson?.data || refJson;
         if (d?.access_token || d?.accessToken || d?.token) {
           c.access_token = d.access_token || d.accessToken || d.token;
@@ -679,7 +690,10 @@ class NanimeClient {
           if (!epRes.ok) return this.formatResult(c, epRes);
           const qualities = epRes.data?.data?.qualities || epRes.data?.qualities || [];
           const qName = String(params.quality || "720p").toLowerCase();
-          const matched = qualities.find((q) => String(q.nama_quality || "").toLowerCase() === qName) || qualities[0];
+          const matched =
+            qualities.find(function (q) {
+              return String(q.nama_quality || "").toLowerCase() === qName;
+            }) || qualities[0];
           targetUrl = matched?.source_quality;
         }
         if (!targetUrl) {
@@ -853,7 +867,11 @@ export default {
         action: "routes",
         total: routeNames.length,
         aliases: ALIASES,
-        routes: Object.fromEntries(Object.entries(ROUTES).map(([k, v]) => [k, `${v.method} ${v.path}`])),
+        routes: Object.fromEntries(
+          Object.entries(ROUTES).map(function ([k, v]) {
+            return [k, `${v.method} ${v.path}`];
+          })
+        ),
       });
     }
 

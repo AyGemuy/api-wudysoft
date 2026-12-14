@@ -82,7 +82,9 @@ class NanoBanana {
       const s = data?.data?.status;
       if (s === "completed") return data.data;
       if (s === "failed") throw new Error("Task failed remotely");
-      await new Promise((r) => setTimeout(r, 3e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 3e3);
+      });
     }
   }
   async processOne(prompt, imgInput, rest) {

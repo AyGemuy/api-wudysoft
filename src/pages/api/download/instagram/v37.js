@@ -55,10 +55,12 @@ class InstaSave {
         .replace(/\\x20/g, " ");
       const $ = cheerio.load(clean);
       const results = $(".download-box .download-items")
-        .map((_, el) => ({
-          thumb: $(el).find(".download-items__thumb img").attr("src") || "",
-          download: $(el).find(".download-items__btn a").attr("href") || "",
-        }))
+        .map(function (_, el) {
+          return {
+            thumb: $(el).find(".download-items__thumb img").attr("src") || "",
+            download: $(el).find(".download-items__btn a").attr("href") || "",
+          };
+        })
         .get();
       return {
         success: true,

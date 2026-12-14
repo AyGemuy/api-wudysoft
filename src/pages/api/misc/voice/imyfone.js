@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import crypto from "crypto";
 import { randomUUID as uuidv4 } from "node:crypto";
 import CryptoJS from "crypto-js";
@@ -43,7 +43,7 @@ class IMyFoneClient {
   }
   setupInterceptors() {
     this.axiosInstance.interceptors.request.use(
-      (config) => {
+      function (config) {
         for (const key in this.globalHeaders) {
           if (this.globalHeaders.hasOwnProperty(key) && !config.headers[key]) {
             config.headers[key] = this.globalHeaders[key];
@@ -57,16 +57,16 @@ class IMyFoneClient {
           config.headers["touristcode"] = `Guest_${this.randomID(10)}`;
         }
         return config;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         return Promise.reject(error);
       }
     );
     this.axiosInstance.interceptors.response.use(
-      (response) => {
+      function (response) {
         return response;
       },
-      (error) => {
+      function (error) {
         return Promise.reject(error);
       }
     );
@@ -86,13 +86,15 @@ class IMyFoneClient {
   randomCryptoIP() {
     const bytes = crypto.randomBytes(4);
     return Array.from(bytes)
-      .map((b) => b % 256)
+      .map(function (b) {
+        return b % 256;
+      })
       .join(".");
   }
   randomID(length = 16) {
     return crypto.randomBytes(length).toString("hex");
   }
-  async initializeSession() {
+  async initSess() {
     if (this.sessionRegistered && this.deviceId && this.touristId) {
       console.log("✓ Session already registered");
       return {
@@ -138,7 +140,7 @@ class IMyFoneClient {
   async search_tts({ searchText = "", pageNum = 1, productId = 1, pageSize = 10, ...rest } = {}) {
     console.log("→ Searching TTS voices...");
     try {
-      await this.initializeSession();
+      await this.initSess();
       const form = new FormData();
       form.append("search_text", searchText);
       form.append("page_num", pageNum.toString());
@@ -173,7 +175,7 @@ class IMyFoneClient {
     console.log("→ Creating TTS audio...");
     try {
       if (!this.sessionRegistered || !this.deviceId || !this.touristId) {
-        await this.initializeSession();
+        await this.initSess();
       }
       const form = new FormData();
       form.append("accent", accent);

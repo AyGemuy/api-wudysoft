@@ -21,33 +21,37 @@ class AiVoiceGenerator {
     });
 
     this.client.interceptors.request.use(
-      (req) => {
+      function (req) {
         console.log(`[PROSES] HTTP Request: ${req?.method?.toUpperCase()} ${req?.url}`);
         const ck = Object.entries(this.jar)
-          .map(([k, v]) => `${k}=${v}`)
+          .map(function ([k, v]) {
+            return `${k}=${v}`;
+          })
           .join("; ");
         if (ck) req.headers["Cookie"] = ck;
         return req;
-      },
-      (err) => {
+      }.bind(this),
+      function (err) {
         console.log(`[ERROR] Request Interceptor: ${err?.message}`);
         return Promise.reject(err);
       }
     );
 
     this.client.interceptors.response.use(
-      (res) => {
+      function (res) {
         console.log(`[PROSES] HTTP Response: ${res?.status} dari ${res?.config?.url}`);
         const raw = res.headers?.["set-cookie"] || [];
-        (Array.isArray(raw) ? raw : [raw]).forEach((c) => {
-          if (!c) return;
-          const [pair] = c.split(";");
-          const [k, ...v] = pair.split("=");
-          if (k?.trim()) this.jar[k.trim()] = v.join("=").trim();
-        });
+        (Array.isArray(raw) ? raw : [raw]).forEach(
+          function (c) {
+            if (!c) return;
+            const [pair] = c.split(";");
+            const [k, ...v] = pair.split("=");
+            if (k?.trim()) this.jar[k.trim()] = v.join("=").trim();
+          }.bind(this)
+        );
         return res;
-      },
-      (err) => {
+      }.bind(this),
+      function (err) {
         console.log(`[ERROR] Response Interceptor: ${err?.response?.status || err?.message}`);
         return Promise.reject(err);
       }
@@ -129,16 +133,17 @@ class AiVoiceGenerator {
 
       let voices = this.cache["voices"];
       if (target_lang) {
-        voices = voices.filter(
-          (v) =>
+        voices = voices.filter(function (v) {
+          return (
             v?.languageCode?.toLowerCase() === target_lang.toLowerCase() ||
             v?.languageName?.toLowerCase().includes(target_lang.toLowerCase())
-        );
+          );
+        });
       }
 
       const languages = [];
       const seen = new Set();
-      this.cache["voices"].forEach((v) => {
+      this.cache["voices"].forEach(function (v) {
         if (v?.languageCode && !seen.has(v.languageCode)) {
           seen.add(v.languageCode);
           languages.push({
@@ -187,21 +192,29 @@ class AiVoiceGenerator {
       }
 
       const raw_voices = this.cache["voices"] || [];
-      const matched_by_id = raw_voices.find((v) => v.ids === voice_input);
+      const matched_by_id = raw_voices.find(function (v) {
+        return v.ids === voice_input;
+      });
       const matched_by_name =
-        raw_voices.find(
-          (v) =>
+        raw_voices.find(function (v) {
+          return (
             v.name.toLowerCase() === voice_input.toLowerCase() &&
             (v.languageCode.toLowerCase() === lang_input.toLowerCase() ||
               v.languageName.toLowerCase().includes(lang_input.toLowerCase()))
-        ) || raw_voices.find((v) => v.name.toLowerCase() === voice_input.toLowerCase());
+          );
+        }) ||
+        raw_voices.find(function (v) {
+          return v.name.toLowerCase() === voice_input.toLowerCase();
+        });
 
       const selected_voice = matched_by_id || matched_by_name;
 
       if (!selected_voice) {
         const sample_avail = raw_voices
           .slice(0, 10)
-          .map((v) => `${v.name} (${v.languageCode})`)
+          .map(function (v) {
+            return `${v.name} (${v.languageCode})`;
+          })
           .join(", ");
         throw new Error(`Voice "${voice_input}" tidak ditemukan. Contoh tersedia: ${sample_avail}, dll.`);
       }

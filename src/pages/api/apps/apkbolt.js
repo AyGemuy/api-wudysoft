@@ -6,7 +6,7 @@ async function searchApp(query) {
     const html = await response.text();
     const $ = cheerio.load(html);
     const articles = [];
-    $("article.vce-post").each((index, element) => {
+    $("article.vce-post").each(function (index, element) {
       const $element = $(element);
       const article = {
         imageURL: $element.find(".meta-image img").attr("src"),
@@ -14,7 +14,9 @@ async function searchApp(query) {
         link: $element.find(".entry-title a").attr("href"),
         categories: $element
           .find(".meta-category a")
-          .map((_, el) => $(el).text().trim())
+          .map(function (_, el) {
+            return $(el).text().trim();
+          })
           .get(),
       };
       articles.push(article);

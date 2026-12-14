@@ -32,52 +32,65 @@ class AIWriter {
   async _ensureInit() {
     if (this.isRegistered) return;
     if (this._initPromise) return this._initPromise;
-    this._initPromise = new Promise((resolve, reject) => {
-      console.log("[Init] Menghubungkan ke WSS untuk registrasi...");
-      const ws = new WebSocket(this.wssUrl, {
-        headers: {
-          "User-Agent": "Dart/3.9 (dart:io)",
-        },
-      });
-      const timeout = setTimeout(() => {
-        ws.terminate();
-        this._initPromise = null;
-        reject(new Error("WSS Handshake Timeout"));
-      }, 15e3);
-      ws.on("open", () => ws.send("40"));
-      ws.on("message", (data) => {
-        const msg = data.toString();
-        if (msg.startsWith("40")) {
-          const ts = Date.now();
-          const payload = [
-            "init_client_v2",
-            {
-              device_id: this.did,
-              timestamp: ts,
-              signature: this._sig(ts),
-              device_token: this.token,
-              device_name: "RMX3890",
-              os_name: "Android",
-              os_version: "35",
-              version_app: "2.4.4",
-              credit: 15,
-              credit_free: 2,
-            },
-          ];
-          ws.send(`42${JSON.stringify(payload)}`);
-        } else if (msg.startsWith("42")) {
-          console.log("[Init] Device Berhasil Terdaftar.");
-          this.isRegistered = true;
-          clearTimeout(timeout);
-          ws.close();
-          resolve();
-        }
-      });
-      ws.on("error", (e) => {
-        this._initPromise = null;
-        reject(e);
-      });
-    });
+    this._initPromise = new Promise(
+      function (resolve, reject) {
+        console.log("[Init] Menghubungkan ke WSS untuk registrasi...");
+        const ws = new WebSocket(this.wssUrl, {
+          headers: {
+            "User-Agent": "Dart/3.9 (dart:io)",
+          },
+        });
+        const timeout = setTimeout(
+          function () {
+            ws.terminate();
+            this._initPromise = null;
+            reject(new Error("WSS Handshake Timeout"));
+          }.bind(this),
+          15e3
+        );
+        ws.on("open", function () {
+          return ws.send("40");
+        });
+        ws.on(
+          "message",
+          function (data) {
+            const msg = data.toString();
+            if (msg.startsWith("40")) {
+              const ts = Date.now();
+              const payload = [
+                "init_client_v2",
+                {
+                  device_id: this.did,
+                  timestamp: ts,
+                  signature: this._sig(ts),
+                  device_token: this.token,
+                  device_name: "RMX3890",
+                  os_name: "Android",
+                  os_version: "35",
+                  version_app: "2.4.4",
+                  credit: 15,
+                  credit_free: 2,
+                },
+              ];
+              ws.send(`42${JSON.stringify(payload)}`);
+            } else if (msg.startsWith("42")) {
+              console.log("[Init] Device Berhasil Terdaftar.");
+              this.isRegistered = true;
+              clearTimeout(timeout);
+              ws.close();
+              resolve();
+            }
+          }.bind(this)
+        );
+        ws.on(
+          "error",
+          function (e) {
+            this._initPromise = null;
+            reject(e);
+          }.bind(this)
+        );
+      }.bind(this)
+    );
     return this._initPromise;
   }
   _handleError(ctx, err) {

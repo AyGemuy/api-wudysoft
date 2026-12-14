@@ -1,5 +1,5 @@
 const tables = [
-  `CREATE TABLE IF NOT EXISTS posts (
+  `CREATE TABLE IF NOT EXISTS wd_posts (
     id TEXT PRIMARY KEY,
     title TEXT NOT NULL,
     content TEXT NOT NULL,
@@ -8,8 +8,8 @@ const tables = [
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL
   )`,
-  `CREATE INDEX IF NOT EXISTS idx_posts_created ON posts(created_at)`,
-  `CREATE TABLE IF NOT EXISTS comments (
+  `CREATE INDEX IF NOT EXISTS wd_idx_posts_created ON wd_posts(created_at)`,
+  `CREATE TABLE IF NOT EXISTS wd_comments (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
     message TEXT NOT NULL,
@@ -18,8 +18,8 @@ const tables = [
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL
   )`,
-  `CREATE INDEX IF NOT EXISTS idx_comments_created ON comments(created_at)`,
-  `CREATE TABLE IF NOT EXISTS code_shares (
+  `CREATE INDEX IF NOT EXISTS wd_idx_comments_created ON wd_comments(created_at)`,
+  `CREATE TABLE IF NOT EXISTS wd_code_shares (
     id TEXT PRIMARY KEY,
     author TEXT NOT NULL,
     file_name TEXT NOT NULL,
@@ -31,13 +31,13 @@ const tables = [
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL
   )`,
-  `CREATE INDEX IF NOT EXISTS idx_code_shares_file ON code_shares(file_name)`,
-  `CREATE INDEX IF NOT EXISTS idx_code_shares_tag ON code_shares(tag)`,
-  `CREATE INDEX IF NOT EXISTS idx_code_shares_created ON code_shares(created_at)`,
-  `CREATE INDEX IF NOT EXISTS idx_code_shares_likes ON code_shares(likes)`,
-  `CREATE INDEX IF NOT EXISTS idx_code_shares_views ON code_shares(views)`,
+  `CREATE INDEX IF NOT EXISTS wd_idx_code_shares_file ON wd_code_shares(file_name)`,
+  `CREATE INDEX IF NOT EXISTS wd_idx_code_shares_tag ON wd_code_shares(tag)`,
+  `CREATE INDEX IF NOT EXISTS wd_idx_code_shares_created ON wd_code_shares(created_at)`,
+  `CREATE INDEX IF NOT EXISTS wd_idx_code_shares_likes ON wd_code_shares(likes)`,
+  `CREATE INDEX IF NOT EXISTS wd_idx_code_shares_views ON wd_code_shares(views)`,
   // Paste kedaluwarsa (expires_at NULL = permanen) dihapus oleh purge + disaring saat dibaca.
-  `CREATE TABLE IF NOT EXISTS pastes (
+  `CREATE TABLE IF NOT EXISTS wd_pastes (
     id TEXT PRIMARY KEY,
     paste_key TEXT NOT NULL UNIQUE,
     title TEXT NOT NULL,
@@ -47,9 +47,9 @@ const tables = [
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL
   )`,
-  `CREATE INDEX IF NOT EXISTS idx_pastes_created ON pastes(created_at)`,
-  `CREATE INDEX IF NOT EXISTS idx_pastes_expires ON pastes(expires_at)`,
-  `CREATE TABLE IF NOT EXISTS webhooks (
+  `CREATE INDEX IF NOT EXISTS wd_idx_pastes_created ON wd_pastes(created_at)`,
+  `CREATE INDEX IF NOT EXISTS wd_idx_pastes_expires ON wd_pastes(expires_at)`,
+  `CREATE TABLE IF NOT EXISTS wd_webhooks (
     id TEXT PRIMARY KEY,
     slug TEXT NOT NULL UNIQUE,
     owner_id TEXT NOT NULL,
@@ -61,15 +61,15 @@ const tables = [
     created_at INTEGER NOT NULL,
     expires_at INTEGER NOT NULL
   )`,
-  `CREATE INDEX IF NOT EXISTS idx_webhooks_owner ON webhooks(owner_id, created_at)`,
-  `CREATE INDEX IF NOT EXISTS idx_webhooks_expires ON webhooks(expires_at)`,
-  `CREATE TABLE IF NOT EXISTS count_hits (
+  `CREATE INDEX IF NOT EXISTS wd_idx_webhooks_owner ON wd_webhooks(owner_id, created_at)`,
+  `CREATE INDEX IF NOT EXISTS wd_idx_webhooks_expires ON wd_webhooks(expires_at)`,
+  `CREATE TABLE IF NOT EXISTS wd_count_hits (
     id TEXT PRIMARY KEY,
     site_name TEXT NOT NULL UNIQUE,
     hit INTEGER NOT NULL DEFAULT 0,
     created_at INTEGER NOT NULL
   )`,
-  `CREATE TABLE IF NOT EXISTS data_store (
+  `CREATE TABLE IF NOT EXISTS wd_data_store (
     id TEXT PRIMARY KEY,
     custom_id TEXT NOT NULL UNIQUE,
     data TEXT NOT NULL DEFAULT '{}',
@@ -78,8 +78,8 @@ const tables = [
   )`,
 ];
 const purge = [
-  `DELETE FROM pastes WHERE expires_at IS NOT NULL AND expires_at < (strftime('%s','now') * 1000)`,
-  `DELETE FROM webhooks WHERE expires_at < (strftime('%s','now') * 1000)`,
+  `DELETE FROM wd_pastes WHERE expires_at IS NOT NULL AND expires_at < (strftime('%s','now') * 1000)`,
+  `DELETE FROM wd_webhooks WHERE expires_at < (strftime('%s','now') * 1000)`,
 ];
 
 export { tables, purge };

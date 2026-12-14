@@ -25,13 +25,13 @@ class AILabs {
   }
   dec(text, shift) {
     return [...text]
-      .map((c) =>
-        /[a-z]/.test(c)
+      .map(function (c) {
+        return /[a-z]/.test(c)
           ? String.fromCharCode(((c.charCodeAt(0) - 97 - shift + 26) % 26) + 97)
           : /[A-Z]/.test(c)
             ? String.fromCharCode(((c.charCodeAt(0) - 65 - shift + 26) % 26) + 65)
-            : c
-      )
+            : c;
+      })
       .join("");
   }
   async decrypt() {
@@ -48,7 +48,9 @@ class AILabs {
       {
         length: 16,
       },
-      () => Math.floor(Math.random() * 16).toString(16)
+      function () {
+        return Math.floor(Math.random() * 16).toString(16);
+      }
     ).join("");
   }
   async txt2img({ prompt, ...rest }) {

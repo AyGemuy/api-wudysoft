@@ -50,7 +50,7 @@ class SnapTwitter {
         thumbnail: $(".videotikmate-left img").attr("src"),
         media: [],
       };
-      $(".abutton").each((i, el) => {
+      $(".abutton").each(function (i, el) {
         const link = $(el).attr("href");
         const text = $(el).find("span").first().text().trim();
         if (link && link !== "#") {

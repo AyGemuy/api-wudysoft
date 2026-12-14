@@ -12,9 +12,9 @@ class Arting {
     };
   }
   uuid() {
-    return ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, (c) =>
-      (c ^ (randomBytes(1)[0] & (15 >> (c / 4)))).toString(16)
-    );
+    return ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, function (c) {
+      return (c ^ (randomBytes(1)[0] & (15 >> (c / 4)))).toString(16);
+    });
   }
   generateCookie() {
     const locale = "NUXT_LOCALE=en";
@@ -85,7 +85,9 @@ class Arting {
         data = await response.json();
         console.log("Get", data);
         if (data?.data) return data?.data;
-        await new Promise((resolve) => setTimeout(resolve, pollingInterval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, pollingInterval);
+        });
       }
       return null;
     } catch (error) {

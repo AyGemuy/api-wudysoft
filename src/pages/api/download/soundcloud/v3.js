@@ -30,15 +30,17 @@ class SoundCloudDownloader {
       return null;
     }
   }
-  extractDownload(data) {
+  extractDl(data) {
     const $ = cheerio.load(data);
     return $(".downloader-container")
-      .map((_, elem) => ({
-        title: $(elem).find("p").text().trim() || "Unknown title",
-        downloadLink: $(elem).find("#trackLink").attr("href") || "",
-        filename: $(elem).find("#trackLink").data("filename") || "Unknown filename",
-        thumbnail: $(elem).find(".thumb img").attr("src") || "",
-      }))
+      .map(function (_, elem) {
+        return {
+          title: $(elem).find("p").text().trim() || "Unknown title",
+          downloadLink: $(elem).find("#trackLink").attr("href") || "",
+          filename: $(elem).find("#trackLink").data("filename") || "Unknown filename",
+          thumbnail: $(elem).find(".thumb img").attr("src") || "",
+        };
+      })
       .get();
   }
   async downloadTrack(link) {
@@ -56,7 +58,7 @@ class SoundCloudDownloader {
           headers: this.headers,
         }
       );
-      const results = this.extractDownload(data);
+      const results = this.extractDl(data);
       return results.length
         ? {
             status: true,

@@ -30,7 +30,9 @@ class DreamwaveAI {
       {
         length: len,
       },
-      () => Math.floor(Math.random() * 16).toString(16)
+      function () {
+        return Math.floor(Math.random() * 16).toString(16);
+      }
     ).join("");
   }
   async getImageFromUrl(url) {
@@ -54,7 +56,7 @@ class DreamwaveAI {
       throw e;
     }
   }
-  async uploadReferencePhoto(extension = "jpg") {
+  async uplRefPhoto(extension = "jpg") {
     this.log("Requesting presigned upload URL...");
     try {
       const r = await axios.post(
@@ -75,11 +77,13 @@ class DreamwaveAI {
       throw e;
     }
   }
-  async uploadImageToStorage(uploadData, imageData) {
+  async uplImgToStore(uploadData, imageData) {
     this.log("Uploading image to storage...");
     try {
       const form = new FormData();
-      Object.entries(uploadData.response.fields).forEach(([k, v]) => form.append(k, v));
+      Object.entries(uploadData.response.fields).forEach(function ([k, v]) {
+        return form.append(k, v);
+      });
       form.append("file", imageData.buffer, {
         filename: imageData.filename,
         contentType: imageData.contentType,
@@ -119,8 +123,8 @@ class DreamwaveAI {
       if (imageUrl) {
         this.log("Processing reference image...");
         const img = await this.getImageFromUrl(imageUrl);
-        const upInfo = await this.uploadReferencePhoto(img.extension);
-        const photoInfo = await this.uploadImageToStorage(upInfo, img);
+        const upInfo = await this.uplRefPhoto(img.extension);
+        const photoInfo = await this.uplImgToStore(upInfo, img);
         payload.inspiration = photoInfo.filename;
         payload.inspiration_strength = 0.91;
       }

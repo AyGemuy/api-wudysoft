@@ -10,7 +10,7 @@ class PixnovaBabyGenerator {
     this.deviceId = DEVICE_ID;
     this.gseKey = GSE_KEY;
   }
-  generateRandomString(length) {
+  genRndStr(length) {
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     let result = "";
     for (let i = 0; i < length; i++) {
@@ -26,10 +26,10 @@ class PixnovaBabyGenerator {
     });
     return encrypted.toString();
   }
-  aesEncryptSimple(value, secret) {
+  aesEncSimple(value, secret) {
     return this.aesEncrypt(`${this.appId}:${value}`, secret, secret);
   }
-  generateSignData() {
+  genSignData() {
     const now = new Date();
     const utcDate = new Date(
       now.getUTCFullYear(),
@@ -40,8 +40,8 @@ class PixnovaBabyGenerator {
       now.getUTCSeconds()
     );
     const timestamp = Math.floor(utcDate.getTime() / 1e3);
-    const nonce = this.generateRandomString(16);
-    const aesSecret = this.generateRandomString(16);
+    const nonce = this.genRndStr(16);
+    const aesSecret = this.genRndStr(16);
     return {
       timestamp: timestamp,
       nonce: nonce,
@@ -49,8 +49,8 @@ class PixnovaBabyGenerator {
       encryptedSecretKey: aesSecret,
     };
   }
-  async generateSignature() {
-    const { timestamp, nonce, aesSecret, encryptedSecretKey } = this.generateSignData();
+  async genSig() {
+    const { timestamp, nonce, aesSecret, encryptedSecretKey } = this.genSignData();
     const dataToSign = `${this.appId}:${this.gseKey}:${timestamp}:${nonce}:${encryptedSecretKey}`;
     const sign = this.aesEncrypt(dataToSign, aesSecret, aesSecret);
     return {
@@ -95,63 +95,72 @@ class PixnovaBabyGenerator {
   async generate({ father, mother, gender }) {
     let ws;
     try {
-      const signatureData = await this.generateSignature();
-      const fp1 = this.aesEncryptSimple(this.deviceId, signatureData.aesSecret);
+      const signatureData = await this.genSig();
+      const fp1 = this.aesEncSimple(this.deviceId, signatureData.aesSecret);
       const wsUrl = `wss://pixnova.ai/demo-ai-baby/queue/join?fp=${this.deviceId}&fp1=${fp1}&x-guide=${signatureData.secret_key}`;
       const fatherBase64 = await this.normalizeImage(father);
       const motherBase64 = await this.normalizeImage(mother);
-      return new Promise((resolve, reject) => {
-        try {
-          ws = new WebSocket(wsUrl, {
-            headers: {
-              Origin: "https://pixnova.ai",
-              "User-Agent":
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36 Edg/135.0.0.0",
-            },
-          });
-          ws.on("open", () => console.log("WS connected"));
-          ws.on("message", (data) => {
-            try {
-              const parsed = JSON.parse(data.toString());
-              if (parsed.msg === "send_hash")
-                ws.send(
-                  JSON.stringify({
-                    session_hash: this.generateRandomString(12),
-                  })
-                );
-              if (parsed.msg === "send_data")
-                ws.send(
-                  JSON.stringify({
-                    data: {
-                      gender: gender,
-                      father_image: fatherBase64,
-                      mother_image: motherBase64,
-                      request_from: 2,
-                    },
-                  })
-                );
-              if (parsed.msg === "process_completed") {
-                ws.close();
-                parsed.success
-                  ? resolve(`https://oss-global.pixnova.ai/${parsed.output.result[0]}`)
-                  : reject(new Error(`Pixnova Baby process failed: ${parsed.error}`));
-              }
-            } catch (err) {
-              console.error("WS message error:", err);
+      return new Promise(
+        function (resolve, reject) {
+          try {
+            ws = new WebSocket(wsUrl, {
+              headers: {
+                Origin: "https://pixnova.ai",
+                "User-Agent":
+                  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36 Edg/135.0.0.0",
+              },
+            });
+            ws.on("open", function () {
+              return console.log("WS connected");
+            });
+            ws.on(
+              "message",
+              function (data) {
+                try {
+                  const parsed = JSON.parse(data.toString());
+                  if (parsed.msg === "send_hash")
+                    ws.send(
+                      JSON.stringify({
+                        session_hash: this.genRndStr(12),
+                      })
+                    );
+                  if (parsed.msg === "send_data")
+                    ws.send(
+                      JSON.stringify({
+                        data: {
+                          gender: gender,
+                          father_image: fatherBase64,
+                          mother_image: motherBase64,
+                          request_from: 2,
+                        },
+                      })
+                    );
+                  if (parsed.msg === "process_completed") {
+                    ws.close();
+                    parsed.success
+                      ? resolve(`https://oss-global.pixnova.ai/${parsed.output.result[0]}`)
+                      : reject(new Error(`Pixnova Baby process failed: ${parsed.error}`));
+                  }
+                } catch (err) {
+                  console.error("WS message error:", err);
+                  reject(err);
+                  if (ws?.readyState === WebSocket.OPEN) ws.close();
+                }
+              }.bind(this)
+            );
+            ws.on("error", function (err) {
+              console.error("WS error:", err);
               reject(err);
-              if (ws?.readyState === WebSocket.OPEN) ws.close();
-            }
-          });
-          ws.on("error", (err) => {
-            console.error("WS error:", err);
+            });
+            ws.on("close", function () {
+              return console.log("WS closed");
+            });
+          } catch (err) {
+            console.error("WS connection error:", err);
             reject(err);
-          });
-          ws.on("close", () => console.log("WS closed"));
-        } catch (err) {
-          console.error("WS connection error:", err);
-          reject(err);
-        }
-      });
+          }
+        }.bind(this)
+      );
     } catch (error) {
       console.error("Generate error:", error);
       if (ws?.readyState === WebSocket.OPEN) ws.close();

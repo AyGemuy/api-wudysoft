@@ -18,7 +18,7 @@ class ApiService {
     if (detail) this._log(`Server Detail: ${JSON.stringify(detail)}`, "ERROR");
     throw error;
   }
-  _normalizeLanguage(langInput) {
+  _normalizeLang(langInput) {
     try {
       const DEFAULT_ID = 10;
       if (langInput === undefined || langInput === null) return DEFAULT_ID;
@@ -142,7 +142,7 @@ class ApiService {
       }
       if (hasMedia) {
         if (type === "design") {
-          return await this._multipartRequest(
+          return await this._multipartRqst(
             "/design_to_code/",
             {
               prompt: prompt,
@@ -154,7 +154,7 @@ class ApiService {
           );
         }
         if (type === "doc") {
-          return await this._multipartRequest(
+          return await this._multipartRqst(
             "/solve_with_doc/",
             {
               prompt: prompt,
@@ -165,7 +165,7 @@ class ApiService {
             "file.txt"
           );
         }
-        return await this._multipartRequest(
+        return await this._multipartRqst(
           "/image_to_solve/",
           {
             prompt: prompt,
@@ -206,8 +206,8 @@ class ApiService {
   }
   async _jsonRequest(endpoint, payload) {
     const url = `${this.baseUrl}${endpoint}`;
-    if (payload.language) payload.language = this._normalizeLanguage(payload.language);
-    else if (!payload.language && payload.prompt) payload.language = this._normalizeLanguage(this.defaultLang);
+    if (payload.language) payload.language = this._normalizeLang(payload.language);
+    else if (!payload.language && payload.prompt) payload.language = this._normalizeLang(this.defaultLang);
     if (!payload.ip_address) payload.ip_address = this._getRandomIp();
     this._log(`POST JSON: ${endpoint} | Lang ID: ${payload.language}`);
     try {
@@ -222,9 +222,9 @@ class ApiService {
       throw e;
     }
   }
-  async _multipartRequest(endpoint, fields, mediaSource, fileKey, fileName) {
+  async _multipartRqst(endpoint, fields, mediaSource, fileKey, fileName) {
     const url = `${this.baseUrl}${endpoint}`;
-    const validLangId = this._normalizeLanguage(fields.language || this.defaultLang);
+    const validLangId = this._normalizeLang(fields.language || this.defaultLang);
     this._log(`POST MULTIPART: ${endpoint} | Lang ID: ${validLangId}`);
     try {
       const fileBuffer = await this._processMedia(mediaSource);

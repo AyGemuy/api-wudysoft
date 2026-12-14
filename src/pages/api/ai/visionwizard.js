@@ -97,7 +97,11 @@ class VisionClient {
         console.log(`[*] Injecting ${messages.length} messages into history.`);
         this.messages = [
           ...this.messages,
-          ...messages.map((m) => (m.mapValue ? m : this.toFirestoreMsg(m.role, m.content))),
+          ...messages.map(
+            function (m) {
+              return m.mapValue ? m : this.toFirestoreMsg(m.role, m.content);
+            }.bind(this)
+          ),
         ];
       }
       const activeModel = model || this.config.llm;
@@ -197,7 +201,9 @@ class VisionClient {
       } catch (e) {
         if (e.message.includes("model error")) throw e;
       }
-      await new Promise((r) => setTimeout(r, 3e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 3e3);
+      });
     }
     throw new Error("Polling timeout: AI response taking too long.");
   }

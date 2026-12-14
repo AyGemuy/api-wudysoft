@@ -26,32 +26,40 @@ class NoRestrictionsChat {
       baseURL: this.base,
       headers: this.std_headers,
     });
-    this.http.interceptors.request.use((cfg) => {
-      const cStr = Object.entries(this.jar)
-        .map(([k, v]) => `${k}=${v}`)
-        .join("; ");
-      if (cStr) {
-        cfg.headers = cfg.headers || {};
-        cfg.headers["Cookie"] = cStr;
-      }
-      return cfg;
-    });
-    this.http.interceptors.response.use((res) => {
-      const sc = res?.headers?.["set-cookie"] || [];
-      const list = Array.isArray(sc) ? sc : [sc];
-      list.forEach((c) => {
-        if (!c) return;
-        const [pair] = c.split(";");
-        const [k, ...v] = pair.split("=");
-        if (k) this.jar[k.trim()] = v.join("=").trim();
-      });
-      return res;
-    });
+    this.http.interceptors.request.use(
+      function (cfg) {
+        const cStr = Object.entries(this.jar)
+          .map(function ([k, v]) {
+            return `${k}=${v}`;
+          })
+          .join("; ");
+        if (cStr) {
+          cfg.headers = cfg.headers || {};
+          cfg.headers["Cookie"] = cStr;
+        }
+        return cfg;
+      }.bind(this)
+    );
+    this.http.interceptors.response.use(
+      function (res) {
+        const sc = res?.headers?.["set-cookie"] || [];
+        const list = Array.isArray(sc) ? sc : [sc];
+        list.forEach(
+          function (c) {
+            if (!c) return;
+            const [pair] = c.split(";");
+            const [k, ...v] = pair.split("=");
+            if (k) this.jar[k.trim()] = v.join("=").trim();
+          }.bind(this)
+        );
+        return res;
+      }.bind(this)
+    );
   }
   uuid() {
     return crypto.randomUUID
       ? crypto.randomUUID()
-      : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+      : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
           const r = (Math.random() * 16) | 0;
           return (c === "x" ? r : (r & 3) | 8).toString(16);
         });
@@ -62,7 +70,9 @@ class NoRestrictionsChat {
       {
         length: len,
       },
-      () => chars[(Math.random() * chars.length) | 0]
+      function () {
+        return chars[(Math.random() * chars.length) | 0];
+      }
     ).join("");
   }
   enc() {
@@ -100,7 +110,9 @@ class NoRestrictionsChat {
       });
       const _ = cheerio.load(res?.data || "");
       const meta = _("meta")
-        .map((i, el) => _(el).attr("name") || _(el).attr("property"))
+        .map(function (i, el) {
+          return _(el).attr("name") || _(el).attr("property");
+        })
         .get();
       return meta;
     } catch (err) {
@@ -250,58 +262,66 @@ class NoRestrictionsChat {
         },
         responseType: "stream",
       });
-      return await new Promise((resolve, reject) => {
-        let fullContent = "";
-        let resultChatId = chatId;
-        let messageId = null;
-        const chunks = [];
-        res.data.on("data", (chunk) => {
-          const lines = chunk.toString().split("\n");
-          for (const line of lines) {
-            if (line.startsWith("data: ")) {
-              const rawData = line.slice(6).trim();
-              if (!rawData) continue;
-              try {
-                const parsed = JSON.parse(rawData);
-                chunks.push(parsed);
-                if (parsed?.type === "chat_meta" && parsed?.chat_id) {
-                  resultChatId = parsed.chat_id;
-                  this.chat_id = parsed.chat_id;
+      return await new Promise(
+        function (resolve, reject) {
+          let fullContent = "";
+          let resultChatId = chatId;
+          let messageId = null;
+          const chunks = [];
+          res.data.on(
+            "data",
+            function (chunk) {
+              const lines = chunk.toString().split("\n");
+              for (const line of lines) {
+                if (line.startsWith("data: ")) {
+                  const rawData = line.slice(6).trim();
+                  if (!rawData) continue;
+                  try {
+                    const parsed = JSON.parse(rawData);
+                    chunks.push(parsed);
+                    if (parsed?.type === "chat_meta" && parsed?.chat_id) {
+                      resultChatId = parsed.chat_id;
+                      this.chat_id = parsed.chat_id;
+                    }
+                    if (parsed?.type === "user" && parsed?.message_id) {
+                      messageId = parsed.message_id;
+                    }
+                    if (parsed?.type === "delta" && parsed?.chunk) {
+                      fullContent += parsed.chunk;
+                    }
+                    if (parsed?.type === "message" && parsed?.content) {
+                      fullContent = parsed.content;
+                    }
+                  } catch (_) {}
                 }
-                if (parsed?.type === "user" && parsed?.message_id) {
-                  messageId = parsed.message_id;
-                }
-                if (parsed?.type === "delta" && parsed?.chunk) {
-                  fullContent += parsed.chunk;
-                }
-                if (parsed?.type === "message" && parsed?.content) {
-                  fullContent = parsed.content;
-                }
-              } catch (_) {}
-            }
-          }
-        });
-        res.data.on("end", () => {
-          console.log("[LOG] Stream selesai diterima.");
-          resolve({
-            status: true,
-            result: {
-              chat_id: resultChatId,
-              message_id: messageId,
-              model: model,
-              persona: persona,
-              content: fullContent.trim(),
-              attachments_count: attachments.length,
-              chunks: chunks,
-              state: this.enc(),
-            },
+              }
+            }.bind(this)
+          );
+          res.data.on(
+            "end",
+            function () {
+              console.log("[LOG] Stream selesai diterima.");
+              resolve({
+                status: true,
+                result: {
+                  chat_id: resultChatId,
+                  message_id: messageId,
+                  model: model,
+                  persona: persona,
+                  content: fullContent.trim(),
+                  attachments_count: attachments.length,
+                  chunks: chunks,
+                  state: this.enc(),
+                },
+              });
+            }.bind(this)
+          );
+          res.data.on("error", function (err) {
+            console.log(`[ERR] Stream error: ${err?.message}`);
+            reject(err);
           });
-        });
-        res.data.on("error", (err) => {
-          console.log(`[ERR] Stream error: ${err?.message}`);
-          reject(err);
-        });
-      });
+        }.bind(this)
+      );
     } catch (err) {
       console.log(`[ERR] Exception pada chat: ${err?.message}`);
       return {

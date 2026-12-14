@@ -9,9 +9,17 @@ class NanoBanana {
     this.MAIL = `https://${cfg.DOMAIN_URL}/api/mails/v9`;
     this.UA =
       "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36";
-    this.rnd = (n = 16) => randomBytes(n).toString("hex");
-    this.wait = (ms) => new Promise((r) => setTimeout(r, ms));
-    this.log = (...a) => console.log(`-->`, ...a);
+    this.rnd = function (n = 16) {
+      return randomBytes(n).toString("hex");
+    };
+    this.wait = function (ms) {
+      return new Promise(function (r) {
+        return setTimeout(r, ms);
+      });
+    };
+    this.log = function (...a) {
+      return console.log(`-->`, ...a);
+    };
     this.agent = new https.Agent({
       rejectUnauthorized: false,
       keepAlive: true,
@@ -37,30 +45,36 @@ class NanoBanana {
         priority: "u=1, i",
       },
     });
-    this.http.interceptors.request.use((config) => {
-      const cookieString = Object.entries(this.cookieStore)
-        .map(([key, value]) => `${key}=${value}`)
-        .join("; ");
-      if (cookieString) config.headers["Cookie"] = cookieString;
-      return config;
-    });
-    const extractCookies = (headers) => {
+    this.http.interceptors.request.use(
+      function (config) {
+        const cookieString = Object.entries(this.cookieStore)
+          .map(function ([key, value]) {
+            return `${key}=${value}`;
+          })
+          .join("; ");
+        if (cookieString) config.headers["Cookie"] = cookieString;
+        return config;
+      }.bind(this)
+    );
+    const extractCookies = function (headers) {
       const setCookie = headers["set-cookie"];
       if (setCookie) {
-        setCookie.forEach((raw) => {
-          const parts = raw.split(";")[0];
-          const [key, ...valParts] = parts.split("=");
-          const val = valParts.join("=");
-          if (key && val) this.cookieStore[key.trim()] = val.trim();
-        });
+        setCookie.forEach(
+          function (raw) {
+            const parts = raw.split(";")[0];
+            const [key, ...valParts] = parts.split("=");
+            const val = valParts.join("=");
+            if (key && val) this.cookieStore[key.trim()] = val.trim();
+          }.bind(this)
+        );
       }
-    };
+    }.bind(this);
     this.http.interceptors.response.use(
-      (resp) => {
+      function (resp) {
         extractCookies(resp.headers);
         return resp;
       },
-      (err) => {
+      function (err) {
         if (err.response) extractCookies(err.response.headers);
         return Promise.reject(err);
       }
@@ -143,7 +157,9 @@ class NanoBanana {
       try {
         await this.http.get(`/api/auth/verify-email?token=${token}&callbackURL=/dashboard`, {
           maxRedirects: 0,
-          validateStatus: (s) => s >= 200 && s < 400,
+          validateStatus(s) {
+            return s >= 200 && s < 400;
+          },
           headers: {
             "sec-fetch-dest": "document",
             "sec-fetch-mode": "navigate",

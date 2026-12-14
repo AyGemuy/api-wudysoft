@@ -18,24 +18,28 @@ class Gwifi {
       baseURL: "https://8gwifi.org",
     });
     this.client.interceptors.response.use(
-      (res) => {
+      function (res) {
         const sc = res.headers["set-cookie"];
         if (sc) {
           this.cookies = [...this.cookies, ...sc];
           console.log("[LOG] Cookie diperbarui secara otomatis.");
         }
         return res;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
     this.client.interceptors.request.use(
-      (config) => {
+      function (config) {
         if (this.cookies.length > 0) {
           config.headers["cookie"] = this.cookies.join("; ");
         }
         return config;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
   }
   async init() {
@@ -57,7 +61,9 @@ class Gwifi {
       });
       const $ = cheerio.load(res.data);
       this.viewports = $("input.viewport-checkbox")
-        .map((_, el) => $(el).attr("value") || $(el).val())
+        .map(function (_, el) {
+          return $(el).attr("value") || $(el).val();
+        })
         .get();
       console.log(`[LOG] Berhasil memuat ${this.viewports.length} viewport.`);
       return this.viewports;

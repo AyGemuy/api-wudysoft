@@ -162,11 +162,15 @@ class ImageUpscalingTTS {
       const startTime = Date.now();
       const maxAttempts = 60;
       while (!downloadUrl && attempts < maxAttempts) {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         const history = await this.getTTSData();
-        const item = history.find(
-          (h) => h.status === "processed" && h.text === text && h.voice === selectedVoice && h.req_id >= startTime - 5e3
-        );
+        const item = history.find(function (h) {
+          return (
+            h.status === "processed" && h.text === text && h.voice === selectedVoice && h.req_id >= startTime - 5e3
+          );
+        });
         if (item?.result) {
           downloadUrl = item.result;
         }

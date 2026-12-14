@@ -62,39 +62,55 @@ class Ruangkomiku {
       if (heroMatch?.[1]) {
         try {
           const parsed = JSON.parse(heroMatch[1]);
-          hero = parsed.map((item) => ({
-            id: item?.id || null,
-            title: item?.title || "",
-            slug: item?.slug || "",
-            url: `${this.base}/komik/${item?.slug || ""}`,
-            cover_url: item?.coverUrl || "",
-            cover_landscape_url: item?.coverLandscapeUrl || "",
-            rating: item?.rating || null,
-            status: item?.status || null,
-            type: item?.comicType || null,
-            synopsis: item?.synopsis || null,
-            latest_chapter: {
-              title: item?.latestChapter?.title || "",
-              slug: item?.latestChapter?.slug || "",
-              url: `${this.base}/baca/${item?.latestChapter?.slug || ""}`,
-              release_date: item?.latestChapter?.releaseDateText || "",
-            },
-          }));
+          hero = parsed.map(
+            function (item) {
+              return {
+                id: item?.id || null,
+                title: item?.title || "",
+                slug: item?.slug || "",
+                url: `${this.base}/komik/${item?.slug || ""}`,
+                cover_url: item?.coverUrl || "",
+                cover_landscape_url: item?.coverLandscapeUrl || "",
+                rating: item?.rating || null,
+                status: item?.status || null,
+                type: item?.comicType || null,
+                synopsis: item?.synopsis || null,
+                latest_chapter: {
+                  title: item?.latestChapter?.title || "",
+                  slug: item?.latestChapter?.slug || "",
+                  url: `${this.base}/baca/${item?.latestChapter?.slug || ""}`,
+                  release_date: item?.latestChapter?.releaseDateText || "",
+                },
+              };
+            }.bind(this)
+          );
         } catch {
           hero = [];
         }
       }
       console.log("[Ruangkomiku] Parsing bagian Sedang Tren...");
       const trending = _("section")
-        .filter((i, el) => _("h2", el).text().includes("Sedang Tren"))
+        .filter(function (i, el) {
+          return _("h2", el).text().includes("Sedang Tren");
+        })
         .find(".grid > a")
-        .map((i, el) => this.parseCard(_, el))
+        .map(
+          function (i, el) {
+            return this.parseCard(_, el);
+          }.bind(this)
+        )
         .get();
       console.log("[Ruangkomiku] Parsing bagian Pembaruan Terkini...");
       const latest_updates = _("section")
-        .filter((i, el) => _("h2", el).text().includes("Pembaruan Terkini"))
+        .filter(function (i, el) {
+          return _("h2", el).text().includes("Pembaruan Terkini");
+        })
         .find(".grid > a")
-        .map((i, el) => this.parseCard(_, el))
+        .map(
+          function (i, el) {
+            return this.parseCard(_, el);
+          }.bind(this)
+        )
         .get();
       console.log("[Ruangkomiku] Sukses memuat homepage.");
       return {
@@ -128,7 +144,11 @@ class Ruangkomiku {
       const _ = cheerio.load(data);
       console.log("[Ruangkomiku] Mem-parsing hasil pencarian...");
       const items = _(".grid > a")
-        .map((i, el) => this.parseCard(_, el))
+        .map(
+          function (i, el) {
+            return this.parseCard(_, el);
+          }.bind(this)
+        )
         .get();
       console.log(`[Ruangkomiku] searchComic selesai. Total item: ${items.length}`);
       return {
@@ -179,43 +199,61 @@ class Ruangkomiku {
       const synopsis = comicData?.synopsis || this.cln(_(".relative.overflow-hidden p").text()) || null;
       const alternative_titles = comicData?.alternativeTitles || [];
       const genres =
-        comicData?.genres?.map((g) => g.name) ||
+        comicData?.genres?.map(function (g) {
+          return g.name;
+        }) ||
         _('a[href*="genre="]')
-          .map((i, el) => this.cln(_(el).text()))
+          .map(
+            function (i, el) {
+              return this.cln(_(el).text());
+            }.bind(this)
+          )
           .get();
       console.log("[Ruangkomiku] Ekstraksi daftar chapter...");
       let chapters = [];
       if (comicData?.chapters?.length) {
-        chapters = comicData.chapters.map((ch) => ({
-          chapter_number: ch.chapterNumber,
-          title: ch.title,
-          slug: ch.slug,
-          url: `${this.base}/baca/${ch.slug}`,
-          release_date: ch.releaseDateText || null,
-        }));
+        chapters = comicData.chapters.map(
+          function (ch) {
+            return {
+              chapter_number: ch.chapterNumber,
+              title: ch.title,
+              slug: ch.slug,
+              url: `${this.base}/baca/${ch.slug}`,
+              release_date: ch.releaseDateText || null,
+            };
+          }.bind(this)
+        );
       } else {
         chapters = _('a[href*="/baca/"]')
-          .filter((i, el) => _(el).find(".font-mono").length > 0)
-          .map((i, el) => {
-            const chTitle = _(el).find("span.truncate").text();
-            const chSlug = _(el)
-              .attr("href")
-              ?.replace(/^\/baca\//, "");
-            const chNum = parseFloat(_(el).find(".font-mono").first().text()) || null;
-            const release = _(el).find(".font-mono").last().text() || "";
-            return {
-              chapter_number: chNum,
-              title: this.cln(chTitle),
-              slug: chSlug,
-              url: `${this.base}/baca/${chSlug}`,
-              release_date: this.cln(release) || null,
-            };
+          .filter(function (i, el) {
+            return _(el).find(".font-mono").length > 0;
           })
+          .map(
+            function (i, el) {
+              const chTitle = _(el).find("span.truncate").text();
+              const chSlug = _(el)
+                .attr("href")
+                ?.replace(/^\/baca\//, "");
+              const chNum = parseFloat(_(el).find(".font-mono").first().text()) || null;
+              const release = _(el).find(".font-mono").last().text() || "";
+              return {
+                chapter_number: chNum,
+                title: this.cln(chTitle),
+                slug: chSlug,
+                url: `${this.base}/baca/${chSlug}`,
+                release_date: this.cln(release) || null,
+              };
+            }.bind(this)
+          )
           .get();
       }
       console.log("[Ruangkomiku] Ekstraksi rekomendasi pembaca...");
       const recommendations = _(".space-y-3 a.group")
-        .map((i, el) => this.parseCard(_, el))
+        .map(
+          function (i, el) {
+            return this.parseCard(_, el);
+          }.bind(this)
+        )
         .get();
       console.log("[Ruangkomiku] Sukses memproses getDetail.");
       return {
@@ -260,7 +298,7 @@ class Ruangkomiku {
       const chapter_title = this.cln(_("header h2").text()) || null;
       const comic_url = _("header a").attr("href") || null;
       const images = _("main img")
-        .map((i, el) => {
+        .map(function (i, el) {
           const src = _(el).attr("src") || "";
           return {
             page: i + 1,

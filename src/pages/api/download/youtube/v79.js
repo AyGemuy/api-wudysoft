@@ -33,13 +33,13 @@ class EtaCloud {
       headers: this.baseHeaders,
     });
     this.cli.interceptors.request.use(
-      (cfg) => {
+      function (cfg) {
         try {
           console.log(`[REQ] > ${cfg?.method?.toUpperCase() || "GET"} ${cfg?.url}`);
         } catch (_) {}
         return cfg;
       },
-      (err) => {
+      function (err) {
         try {
           console.log(`[REQ-ERR] > ${err?.message || "Request Failed"}`);
         } catch (_) {}
@@ -47,13 +47,13 @@ class EtaCloud {
       }
     );
     this.cli.interceptors.response.use(
-      (res) => {
+      function (res) {
         try {
           console.log(`[RES] < ${res?.status || 200} ${res?.config?.url}`);
         } catch (_) {}
         return res;
       },
-      (err) => {
+      function (err) {
         try {
           console.log(`[RES-ERR] < ${err?.response?.status || 500} - ${err?.message || "Response Error"}`);
         } catch (_) {}
@@ -79,7 +79,9 @@ class EtaCloud {
     }
   }
   delay(ms = 3e3) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   xId(u = "") {
     try {

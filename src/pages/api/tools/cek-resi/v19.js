@@ -34,10 +34,12 @@ class ResikuBypass {
   expedisiList() {
     console.log("Fetching expedisi list");
     try {
-      const list = Object.entries(this.map).map(([code, name]) => ({
-        code: code,
-        name: name,
-      }));
+      const list = Object.entries(this.map).map(function ([code, name]) {
+        return {
+          code: code,
+          name: name,
+        };
+      });
       console.log(`Expedisi list loaded: ${list.length} carriers`);
       return {
         success: true,
@@ -170,9 +172,11 @@ class ResikuBypass {
           uiColor: det.status === "DELIVERED" ? "green" : "orange",
           lastTrack: manifests[0]?.description || "-",
         },
-        manifest: manifests.map((m) => ({
-          ...m,
-        })),
+        manifest: manifests.map(function (m) {
+          return {
+            ...m,
+          };
+        }),
       };
     } catch (err) {
       console.error("Tracking error:", err?.message || "Unknown error");

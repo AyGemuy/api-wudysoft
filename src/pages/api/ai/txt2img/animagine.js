@@ -84,7 +84,9 @@ class Animagine {
           }
         );
         console.log("Response Data:", response.data);
-        const lines = response.data.split("\n").filter((line) => line.startsWith("data:"));
+        const lines = response.data.split("\n").filter(function (line) {
+          return line.startsWith("data:");
+        });
         const lastData = lines.pop()?.slice(5)?.trim();
         if (!lastData) throw new Error("Invalid data format from server");
         const data = JSON.parse(lastData);
@@ -97,7 +99,9 @@ class Animagine {
       } catch (error) {
         if (retries === 1) throw new Error(`Failed to fetch status: ${error.message}`);
       }
-      await new Promise((resolve) => setTimeout(resolve, interval));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, interval);
+      });
       retries--;
     }
     throw new Error("Status check timeout");

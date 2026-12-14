@@ -70,10 +70,14 @@ class DeepNudes {
     const maxRetries = 60;
     while (retries < maxRetries) {
       try {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         const res = await axios.get(`${this.mailApi}?action=message&email=${email}`);
         const msgs = res?.data?.data || [];
-        const target = msgs.find((m) => m?.text_content?.includes("/auth/magic-login"));
+        const target = msgs.find(function (m) {
+          return m?.text_content?.includes("/auth/magic-login");
+        });
         if (target) {
           const text = target.text_content;
           const match = text.match(/https:\/\/api\.deep-nudes\.com\/auth\/magic-login\?token=[^\s\)]+/);
@@ -94,11 +98,15 @@ class DeepNudes {
       const res = await axios.get(link, {
         headers: this.headers,
         maxRedirects: 0,
-        validateStatus: (status) => status >= 200 && status < 400,
+        validateStatus(status) {
+          return status >= 200 && status < 400;
+        },
       });
       const cookies = res?.headers?.["set-cookie"];
       if (!cookies) throw new Error("No session cookies returned");
-      const accessCookie = cookies.find((c) => c.includes("accessToken"));
+      const accessCookie = cookies.find(function (c) {
+        return c.includes("accessToken");
+      });
       const token = accessCookie ? accessCookie.split(";")[0].split("=")[1] : null;
       if (!token) throw new Error("AccessToken not found in cookies");
       this.log("Authenticated.");

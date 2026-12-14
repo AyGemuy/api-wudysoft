@@ -70,7 +70,9 @@ class DramaBayApi {
     this.deviceId = crypto.randomBytes(8).toString("hex");
     this.axios = axios.create({
       timeout: 3e4,
-      validateStatus: (status) => status < 500,
+      validateStatus(status) {
+        return status < 500;
+      },
     });
   }
   id() {
@@ -102,7 +104,9 @@ class DramaBayApi {
     return id
       ? id
           .split("_")
-          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+          .map(function (w) {
+            return w.charAt(0).toUpperCase() + w.slice(1);
+          })
           .join(" ")
       : "Unknown";
   }
@@ -198,11 +202,15 @@ class DramaBayApi {
       };
       const result = await this.req(this.h("POST", u, d, true));
       let rows = result?.rows || [];
-      const formatted = rows.map((i) => ({
-        srlId: i.srlId,
-        title: i.title || this._fmtTitle(i.srlId),
-        totalEpisodes: (i.episodes || []).length,
-      }));
+      const formatted = rows.map(
+        function (i) {
+          return {
+            srlId: i.srlId,
+            title: i.title || this._fmtTitle(i.srlId),
+            totalEpisodes: (i.episodes || []).length,
+          };
+        }.bind(this)
+      );
       return this.wrapResponse({
         data: formatted,
       });
@@ -225,13 +233,19 @@ class DramaBayApi {
       let rows = result?.rows || [];
       if (query) {
         const q = query.toLowerCase();
-        rows = rows.filter((i) => i.srlId.includes(q));
+        rows = rows.filter(function (i) {
+          return i.srlId.includes(q);
+        });
       }
-      const formatted = rows.map((i) => ({
-        srlId: i.srlId,
-        title: i.title || this._fmtTitle(i.srlId),
-        totalEpisodes: (i.episodes || []).length,
-      }));
+      const formatted = rows.map(
+        function (i) {
+          return {
+            srlId: i.srlId,
+            title: i.title || this._fmtTitle(i.srlId),
+            totalEpisodes: (i.episodes || []).length,
+          };
+        }.bind(this)
+      );
       return this.wrapResponse({
         data: formatted,
       });
@@ -253,12 +267,14 @@ class DramaBayApi {
       const result = await this.req(this.h("POST", u, d, true));
       if (!result?.rows || result.rows.length === 0) return null;
       const item = result.rows[0];
-      const episodes = (item.episodes || []).map((ep) => ({
-        epId: ep.epId,
-        no: ep.no,
-        free: ep.free || false,
-        img: ep.preview ? `${CFG.img}/${srlId}/${ep.preview}` : null,
-      }));
+      const episodes = (item.episodes || []).map(function (ep) {
+        return {
+          epId: ep.epId,
+          no: ep.no,
+          free: ep.free || false,
+          img: ep.preview ? `${CFG.img}/${srlId}/${ep.preview}` : null,
+        };
+      });
       const data = {
         srlId: item.srlId,
         title: item.title || this._fmtTitle(item.srlId),

@@ -52,7 +52,9 @@ class BingImageGenerator {
         {
           headers: headers,
           maxRedirects: 0,
-          validateStatus: (status) => status >= 300 && status < 400,
+          validateStatus(status) {
+            return status >= 300 && status < 400;
+          },
         }
       );
       const redirectUrl = response.headers.location;
@@ -73,14 +75,16 @@ class BingImageGenerator {
     const pollingUrl = `${this.baseURL}/async/results/${requestId}?q=${encodeURIComponent(prompt)}`;
     let attempts = 0;
     while (attempts < 10) {
-      await new Promise((resolve) => setTimeout(resolve, 3e3));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, 3e3);
+      });
       try {
         const response = await this.httpClient.get(pollingUrl, {
           headers: headers,
         });
         const $ = cheerio.load(response.data);
         const images = [];
-        $(".img_cont .mimg").each((_, el) => {
+        $(".img_cont .mimg").each(function (_, el) {
           images.push($(el).attr("src").split("?")[0]);
         });
         if (images.length > 0) return images;

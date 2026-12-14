@@ -25,7 +25,7 @@ class MonsterAPI {
       .toString("hex")
       .slice(0, length);
   }
-  _buildSpoofHeaders(extra = {}) {
+  _buildSpoofHdrs(extra = {}) {
     const headers = {
       accept: "application/json, text/plain, */*",
       "accept-language": "id-ID,id;q=0.9",
@@ -69,7 +69,7 @@ class MonsterAPI {
       }
     }
     const url = `${this.baseURL}/generate/processId`;
-    const requestHeaders = this._buildSpoofHeaders();
+    const requestHeaders = this._buildSpoofHdrs();
     try {
       const response = await axios.post(url, payload, {
         headers: requestHeaders,
@@ -90,7 +90,7 @@ class MonsterAPI {
       process_id: processId,
       ...customPayload,
     };
-    const requestHeaders = this._buildSpoofHeaders();
+    const requestHeaders = this._buildSpoofHdrs();
     try {
       const response = await axios.post(url, payload, {
         headers: requestHeaders,
@@ -115,29 +115,34 @@ class MonsterAPI {
   }
   async waitForCompletion(processId, interval = 3e3, timeout = 6e5, pollCustomPayload = {}) {
     const startTime = Date.now();
-    return new Promise((resolve, reject) => {
-      const check = setInterval(async () => {
-        if (Date.now() - startTime > timeout) {
-          clearInterval(check);
-          return reject(new Error("Polling timeout. Task took too long to complete."));
-        }
-        try {
-          const statusResult = await this.pollStatus(processId, pollCustomPayload);
-          console.log(`Task ID: ${processId}, Status: ${statusResult.status}`);
-          if (statusResult.status === "COMPLETED") {
-            clearInterval(check);
-            console.log(`Task ID: ${processId}, Result:`, statusResult.result);
-            resolve(statusResult.result);
-          } else if (statusResult.status === "FAILED") {
-            clearInterval(check);
-            return reject(new Error(`Task failed: ${statusResult.message || "Unknown error"}`));
-          }
-        } catch (error) {
-          clearInterval(check);
-          return reject(error);
-        }
-      }, interval);
-    });
+    return new Promise(
+      function (resolve, reject) {
+        const check = setInterval(
+          async function () {
+            if (Date.now() - startTime > timeout) {
+              clearInterval(check);
+              return reject(new Error("Polling timeout. Task took too long to complete."));
+            }
+            try {
+              const statusResult = await this.pollStatus(processId, pollCustomPayload);
+              console.log(`Task ID: ${processId}, Status: ${statusResult.status}`);
+              if (statusResult.status === "COMPLETED") {
+                clearInterval(check);
+                console.log(`Task ID: ${processId}, Result:`, statusResult.result);
+                resolve(statusResult.result);
+              } else if (statusResult.status === "FAILED") {
+                clearInterval(check);
+                return reject(new Error(`Task failed: ${statusResult.message || "Unknown error"}`));
+              }
+            } catch (error) {
+              clearInterval(check);
+              return reject(error);
+            }
+          }.bind(this),
+          interval
+        );
+      }.bind(this)
+    );
   }
 }
 export default {

@@ -9,7 +9,7 @@ class TempMail {
       const { data } = await axios.get(`${this.baseUrl}/en/`);
       const $ = cheerio.load(data);
       const domains = [];
-      $(".dropdown-menu .dropdown-item").each((_, el) => {
+      $(".dropdown-menu .dropdown-item").each(function (_, el) {
         domains.push($(el).text().trim());
       });
       return domains.length ? domains : ["fexpost.com"];

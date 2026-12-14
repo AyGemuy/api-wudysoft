@@ -13,7 +13,7 @@ class Gemini {
       console.warn("[Gemini] No API keys available");
     }
   }
-  async executeWithFallback(fn) {
+  async runWithFallback(fn) {
     let lastError = null;
     for (const apiKey of this.config.apiKeys) {
       this.currentApiKey = apiKey;
@@ -31,19 +31,21 @@ class Gemini {
     throw new Error(lastError?.message || "Semua API key gagal atau tidak tersedia");
   }
   async r(path, body) {
-    return await this.executeWithFallback(async (apiKey) => {
-      const url = `${this.config.baseUrl}${path}?key=${apiKey}`;
-      console.log(`[POST] ${url}`);
-      const res = await fetch(url, {
-        method: "POST",
-        headers: this.config.headers,
-        body: JSON.stringify(body),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      console.log("[API OK]", res.status);
-      return data;
-    });
+    return await this.runWithFallback(
+      async function (apiKey) {
+        const url = `${this.config.baseUrl}${path}?key=${apiKey}`;
+        console.log(`[POST] ${url}`);
+        const res = await fetch(url, {
+          method: "POST",
+          headers: this.config.headers,
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        console.log("[API OK]", res.status);
+        return data;
+      }.bind(this)
+    );
   }
   async _toB64(imageUrl) {
     if (!imageUrl) return null;
@@ -68,7 +70,7 @@ class Gemini {
     }
   }
   async _downloadFile(url) {
-    return await this.executeWithFallback(async (apiKey) => {
+    return await this.runWithFallback(async function (apiKey) {
       const fullUrl = `${url}?key=${apiKey}`;
       console.log(`[DOWNLOAD] ${fullUrl}`);
       const res = await fetch(fullUrl);
@@ -79,15 +81,17 @@ class Gemini {
     });
   }
   async listModels() {
-    return await this.executeWithFallback(async (apiKey) => {
-      const url = `${this.config.baseUrl}/models?key=${apiKey}`;
-      console.log(`[GET] ${url}`);
-      const res = await fetch(url);
-      const data = await res.json();
-      if (!res.ok) throw new Error(`HTTP ${res.status}: ${data.error?.message || ""}`);
-      console.log("[MODELS] fetched successfully");
-      return data;
-    });
+    return await this.runWithFallback(
+      async function (apiKey) {
+        const url = `${this.config.baseUrl}/models?key=${apiKey}`;
+        console.log(`[GET] ${url}`);
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!res.ok) throw new Error(`HTTP ${res.status}: ${data.error?.message || ""}`);
+        console.log("[MODELS] fetched successfully");
+        return data;
+      }.bind(this)
+    );
   }
   async chat({ prompt, system, history = [], cfg = {}, ...rest }) {
     console.log("[chat] start");
@@ -105,14 +109,16 @@ class Gemini {
               },
             ]
           : []),
-        ...history.map((h) => ({
-          role: h.role ?? "user",
-          parts: [
-            {
-              text: h.text,
-            },
-          ],
-        })),
+        ...history.map(function (h) {
+          return {
+            role: h.role ?? "user",
+            parts: [
+              {
+                text: h.text,
+              },
+            ],
+          };
+        }),
         {
           role: "user",
           parts: [
@@ -133,20 +139,24 @@ class Gemini {
     }
   }
   async p(name) {
-    return await this.executeWithFallback(async (apiKey) => {
-      const url = `${this.config.baseUrl}/${name}?key=${apiKey}`;
-      console.log(`[POLL] ${url}`);
-      while (true) {
-        await new Promise((r) => setTimeout(r, 2e3));
-        const res = await fetch(url);
-        const data = await res.json();
-        if (!res.ok) throw new Error(`Poll HTTP ${res.status}`);
-        if (data.done) {
-          console.log("[POLL DONE]");
-          return data;
+    return await this.runWithFallback(
+      async function (apiKey) {
+        const url = `${this.config.baseUrl}/${name}?key=${apiKey}`;
+        console.log(`[POLL] ${url}`);
+        while (true) {
+          await new Promise(function (r) {
+            return setTimeout(r, 2e3);
+          });
+          const res = await fetch(url);
+          const data = await res.json();
+          if (!res.ok) throw new Error(`Poll HTTP ${res.status}`);
+          if (data.done) {
+            console.log("[POLL DONE]");
+            return data;
+          }
         }
-      }
-    });
+      }.bind(this)
+    );
   }
   async veo({ prompt, ar = "16:9", neg = "", ...rest }) {
     console.log("[veo] start");
@@ -238,7 +248,9 @@ class Gemini {
         ],
         ...rest,
       });
-      const imagePart = result?.candidates?.[0]?.content?.parts?.find((part) => part.inlineData || part.inline_data);
+      const imagePart = result?.candidates?.[0]?.content?.parts?.find(function (part) {
+        return part.inlineData || part.inline_data;
+      });
       if (imagePart) {
         const inlineData = imagePart.inlineData || imagePart.inline_data;
         const imageBuffer = Buffer.from(inlineData.data, "base64");

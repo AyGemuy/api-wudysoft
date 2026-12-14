@@ -82,7 +82,9 @@ class ImageGenerator {
           console.log("Polling selesai dengan sukses.");
           return res.data?.result ?? res.data;
         }
-        await new Promise((resolve) => setTimeout(resolve, pollInterval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, pollInterval);
+        });
       } catch (error) {
         console.error("ERROR di _poll:", error.message);
         throw error;

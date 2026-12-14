@@ -24,7 +24,9 @@ const GT = [
   16, 148, 3, 92, 130, 0, 93, 34, 54, 25, 67, 150, 33, 102, 192, 168, 242, 2, 231, 87, 252, 55, 171, 177, 136, 248, 31,
   96, 119, 163, 11, 45, 7, 60, 78, 131, 147, 104, 116, 215, 225, 190, 224, 126, 63, 169, 101, 235, 145, 51, 17, 108,
 ];
-const log = (tag, ...args) => console.log(`[mangatoon:${tag}]`, ...args);
+function log(tag, ...args) {
+  return console.log(`[mangatoon:${tag}]`, ...args);
+}
 class Mangatoon {
   constructor() {
     this.domain = "https://sg.mangatoon.mobi";
@@ -47,8 +49,10 @@ class Mangatoon {
       timeout: 15e3,
     });
     this.http.interceptors.response.use(
-      (r) => r,
-      (e) => {
+      function (r) {
+        return r;
+      },
+      function (e) {
         log("http:error", e.config?.url, e.response?.status ?? e.message);
         return Promise.resolve(null);
       }
@@ -378,12 +382,16 @@ class Mangatoon {
       const full = {
         ...r.data,
       };
-      const binFields = Object.entries(full).filter(([, v]) => typeof v === "string" && v.endsWith(".bin"));
+      const binFields = Object.entries(full).filter(function ([, v]) {
+        return typeof v === "string" && v.endsWith(".bin");
+      });
       await Promise.all(
-        binFields.map(async ([key, url]) => {
-          log("ch:bin", `field='${key}'`, url);
-          full[key] = await this._fetchBin(url);
-        })
+        binFields.map(
+          async function ([key, url]) {
+            log("ch:bin", `field='${key}'`, url);
+            full[key] = await this._fetchBin(url);
+          }.bind(this)
+        )
       );
       return full;
     } catch (e) {
@@ -421,16 +429,18 @@ class Mangatoon {
       let done = 0;
       for (let i = 0; i < eps.length; i += concurrency) {
         await Promise.all(
-          eps.slice(i, i + concurrency).map(async (ep, ci) => {
-            const data = await this.ch({
-              id: ep.id,
-            });
-            out[i + ci] = {
-              ep: ep,
-              data: data,
-            };
-            onProgress?.(++done, eps.length, ep);
-          })
+          eps.slice(i, i + concurrency).map(
+            async function (ep, ci) {
+              const data = await this.ch({
+                id: ep.id,
+              });
+              out[i + ci] = {
+                ep: ep,
+                data: data,
+              };
+              onProgress?.(++done, eps.length, ep);
+            }.bind(this)
+          )
         );
       }
       return out;
@@ -607,7 +617,7 @@ export default {
       });
     }
     const api = new Mangatoon();
-    const need = (...keys) => {
+    function need(...keys) {
       for (const k of keys) {
         if (!params[k])
           return res.status(400).json({
@@ -616,7 +626,7 @@ export default {
           });
       }
       return null;
-    };
+    }
     try {
       let response;
       switch (action) {

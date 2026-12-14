@@ -27,27 +27,35 @@ class RudderChat {
       baseURL: this.base,
       headers: this.std_headers,
     });
-    this.http.interceptors.request.use((cfg) => {
-      const cStr = Object.entries(this.jar)
-        .map(([k, v]) => `${k}=${v}`)
-        .join("; ");
-      if (cStr) {
-        cfg.headers = cfg.headers || {};
-        cfg.headers["Cookie"] = cStr;
-      }
-      return cfg;
-    });
-    this.http.interceptors.response.use((res) => {
-      const sc = res?.headers?.["set-cookie"] || [];
-      const list = Array.isArray(sc) ? sc : [sc];
-      list.forEach((c) => {
-        if (!c) return;
-        const [pair] = c.split(";");
-        const [k, ...v] = pair.split("=");
-        if (k) this.jar[k.trim()] = v.join("=").trim();
-      });
-      return res;
-    });
+    this.http.interceptors.request.use(
+      function (cfg) {
+        const cStr = Object.entries(this.jar)
+          .map(function ([k, v]) {
+            return `${k}=${v}`;
+          })
+          .join("; ");
+        if (cStr) {
+          cfg.headers = cfg.headers || {};
+          cfg.headers["Cookie"] = cStr;
+        }
+        return cfg;
+      }.bind(this)
+    );
+    this.http.interceptors.response.use(
+      function (res) {
+        const sc = res?.headers?.["set-cookie"] || [];
+        const list = Array.isArray(sc) ? sc : [sc];
+        list.forEach(
+          function (c) {
+            if (!c) return;
+            const [pair] = c.split(";");
+            const [k, ...v] = pair.split("=");
+            if (k) this.jar[k.trim()] = v.join("=").trim();
+          }.bind(this)
+        );
+        return res;
+      }.bind(this)
+    );
   }
   enc() {
     const data = {
@@ -78,7 +86,7 @@ class RudderChat {
   uuid() {
     return crypto.randomUUID
       ? crypto.randomUUID()
-      : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+      : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
           const r = (Math.random() * 16) | 0;
           return (c === "x" ? r : (r & 3) | 8).toString(16);
         });
@@ -94,7 +102,9 @@ class RudderChat {
       });
       const _ = cheerio.load(res?.data || "");
       const meta = _("input")
-        .map((i, el) => _(el).attr("name"))
+        .map(function (i, el) {
+          return _(el).attr("name");
+        })
         .get();
       return meta;
     } catch (err) {
@@ -273,7 +283,9 @@ class RudderChat {
         this.dec(b64State);
       }
       console.log("[LOG] Menyiapkan parameter chat...");
-      const hasAuthToken = Object.keys(this.jar).some((k) => k.startsWith("sb-auth-auth-token"));
+      const hasAuthToken = Object.keys(this.jar).some(function (k) {
+        return k.startsWith("sb-auth-auth-token");
+      });
       if (!hasAuthToken) {
         await this.auth(rest?.email, rest?.password);
       } else {
@@ -309,53 +321,58 @@ class RudderChat {
         },
         responseType: "stream",
       });
-      return await new Promise((resolve, reject) => {
-        let fullText = "";
-        let doneData = {};
-        const chunks = [];
-        res.data.on("data", (chunk) => {
-          const lines = chunk.toString().split("\n");
-          for (const line of lines) {
-            if (line.startsWith("data: ")) {
-              const rawData = line.slice(6).trim();
-              if (!rawData) continue;
-              try {
-                const parsed = JSON.parse(rawData);
-                chunks.push(parsed);
-                if (parsed?.delta) {
-                  fullText += parsed.delta;
-                }
-                if (parsed?.messageId || parsed?.usage) {
-                  doneData = parsed;
-                }
-              } catch (_) {}
+      return await new Promise(
+        function (resolve, reject) {
+          let fullText = "";
+          let doneData = {};
+          const chunks = [];
+          res.data.on("data", function (chunk) {
+            const lines = chunk.toString().split("\n");
+            for (const line of lines) {
+              if (line.startsWith("data: ")) {
+                const rawData = line.slice(6).trim();
+                if (!rawData) continue;
+                try {
+                  const parsed = JSON.parse(rawData);
+                  chunks.push(parsed);
+                  if (parsed?.delta) {
+                    fullText += parsed.delta;
+                  }
+                  if (parsed?.messageId || parsed?.usage) {
+                    doneData = parsed;
+                  }
+                } catch (_) {}
+              }
             }
-          }
-        });
-        res.data.on("end", () => {
-          console.log("[LOG] Stream selesai.");
-          resolve({
-            status: true,
-            result: {
-              session_id: sessionId,
-              message_id: doneData?.messageId || null,
-              model: doneData?.model || model,
-              content: fullText.trim(),
-              attachments_count: attachments.length,
-              chunks: chunks,
-              state: this.enc(),
-              search_count: doneData?.searchCount || 0,
-              input_tokens: doneData?.usage?.inputTokens || 0,
-              output_tokens: doneData?.usage?.outputTokens || 0,
-              billing: doneData?.billing || "free",
-            },
           });
-        });
-        res.data.on("error", (err) => {
-          console.log(`[ERR] Stream error: ${err?.message}`);
-          reject(err);
-        });
-      });
+          res.data.on(
+            "end",
+            function () {
+              console.log("[LOG] Stream selesai.");
+              resolve({
+                status: true,
+                result: {
+                  session_id: sessionId,
+                  message_id: doneData?.messageId || null,
+                  model: doneData?.model || model,
+                  content: fullText.trim(),
+                  attachments_count: attachments.length,
+                  chunks: chunks,
+                  state: this.enc(),
+                  search_count: doneData?.searchCount || 0,
+                  input_tokens: doneData?.usage?.inputTokens || 0,
+                  output_tokens: doneData?.usage?.outputTokens || 0,
+                  billing: doneData?.billing || "free",
+                },
+              });
+            }.bind(this)
+          );
+          res.data.on("error", function (err) {
+            console.log(`[ERR] Stream error: ${err?.message}`);
+            reject(err);
+          });
+        }.bind(this)
+      );
     } catch (err) {
       console.log(`[ERR] Exception pada chat: ${err?.message}`);
       return {

@@ -52,7 +52,7 @@ class Ssstik {
       const description = container.find(".maintext").eq(0).text().trim() || "No Description";
       const avatar = container.find("img.result_author").eq(0).attr("src") || "";
       const links = $(".result_overlay_buttons a.dl-button")
-        .map((em, el) => {
+        .map(function (em, el) {
           const item = $(el);
           const text = item.text().replace(/\s+/g, " ").trim() || "Download Link";
           let href = item.attr("href") || item.attr("data-directurl") || "";

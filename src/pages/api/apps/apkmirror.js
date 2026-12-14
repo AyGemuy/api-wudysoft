@@ -11,7 +11,7 @@ class ApkMirrorAPI {
       const { data } = await axios.get(`${this.proxy}${encodeURIComponent(searchUrl)}`, custom);
       const $ = cheerio.load(data);
       return $(".appRow")
-        .map((_, el) => {
+        .map(function (_, el) {
           const $el = $(el);
           const info = $el.next(".infoSlide");
           return {
@@ -26,7 +26,11 @@ class ApkMirrorAPI {
           };
         })
         .get()
-        .filter((obj) => Object.values(obj).every((v) => v));
+        .filter(function (obj) {
+          return Object.values(obj).every(function (v) {
+            return v;
+          });
+        });
     } catch (error) {
       console.error(`Error during search for "${query}":`, error.message);
       return [];
@@ -43,7 +47,7 @@ class ApkMirrorAPI {
         const { data: varData } = await axios.get(`${this.proxy}${encodeURIComponent(ogUrl + "#downloads")}`, custom);
         const $v = cheerio.load(varData);
         const variants = [];
-        $v(".variants-table .table-row.headerFont").each((i, row) => {
+        $v(".variants-table .table-row.headerFont").each(function (i, row) {
           if (i === 0) return;
           const $row = $v(row);
           const version = $row.find("a.accent_color").text().trim().split("\n")[0]?.trim();
@@ -88,7 +92,7 @@ class ApkMirrorAPI {
         };
       } else {
         const specs = {};
-        $(".apk-detail-table .appspec-row").each((_, el) => {
+        $(".apk-detail-table .appspec-row").each(function (_, el) {
           const label = $(el).find("svg").attr("title")?.toLowerCase() || "";
           const value = $(el).find(".appspec-value").text().trim();
           if (label && value) {
@@ -101,8 +105,12 @@ class ApkMirrorAPI {
             } else if (label.includes("supported architectures")) {
               const parts = value
                 .split("\n")
-                .map((p) => p.trim())
-                .filter((p) => p);
+                .map(function (p) {
+                  return p.trim();
+                })
+                .filter(function (p) {
+                  return p;
+                });
               specs.architecture = parts[0] || null;
               specs.dpi = parts[1] || null;
             } else if (label.includes("downloads")) {
@@ -111,7 +119,9 @@ class ApkMirrorAPI {
           }
         });
         const fullDescElement = $('div[role="tabpanel"][class="tab-pane "]')
-          .filter((_, el) => $(el).find('a.doc-anchor[name="description"]').length > 0)
+          .filter(function (_, el) {
+            return $(el).find('a.doc-anchor[name="description"]').length > 0;
+          })
           .find(".notes.wrapText");
         const fullDesc = fullDescElement.length ? cheerio.load(fullDescElement.html()).text().trim() : "";
         return {

@@ -173,151 +173,159 @@ class AskGpt5 {
     }
   }
   async chat({ state, prompt, media, ...opt }) {
-    return new Promise(async (resolve) => {
-      let cur = null;
-      try {
-        cur = this._dec(state);
-        if (!cur || (cur.exp && Date.now() >= cur.exp)) {
-          cur = await this._auth(cur);
-        }
-        const hd = {
-          "User-Agent": this.ua,
-          authorization: `Bearer ${cur.token}`,
-          newversion: "true",
-        };
-        if (!cur.chatId) {
-          cur.chatId = await this._room({
-            ...hd,
-            "Content-Type": "application/json",
-          });
-        }
-        let attIds = opt?.attachment_ids || [];
-        if (!Array.isArray(attIds)) attIds = [attIds];
-        if (media) {
-          const list = Array.isArray(media) ? media : [media];
-          for (const item of list) {
-            const id = await this._upload(item, hd);
-            if (id) attIds.push(id);
+    return new Promise(
+      async function (resolve) {
+        let cur = null;
+        try {
+          cur = this._dec(state);
+          if (!cur || (cur.exp && Date.now() >= cur.exp)) {
+            cur = await this._auth(cur);
           }
-        }
-        this._log("PAYLOAD", `Building JSON payload for room: ${cur.chatId}`);
-        const jsonPayload = {
-          content: prompt || "",
-          client_message_id: crypto.randomBytes(5).toString("hex"),
-          web_search: opt?.web_search ?? true,
-          model: opt?.model || "qwen3.5-397b-a17b",
-          persona: opt?.persona || {
-            name: "User",
-            role: "",
-            info: "",
-            tags: ["friendly"],
-            personality: "default",
-          },
-        };
-        if (attIds.length > 0) {
-          jsonPayload.attachment_ids = attIds;
-        }
-        this._log("STREAM", "Connecting to server stream...");
-        const stream = await axios.post(`${this.api}/chats/${cur.chatId}/messages/stream`, jsonPayload, {
-          headers: {
-            ...hd,
-            "Content-Type": "application/json",
-            Accept: "text/event-stream",
-            "cache-control": "no-cache",
-          },
-          responseType: "stream",
-        });
-        this._log("PARSING", "Processing chunks...");
-        let chunks = [],
-          text = "",
-          bufferStr = "";
-        stream.data.on("data", (chunk) => {
-          bufferStr += chunk.toString();
-          const lines = bufferStr.split("\n");
-          bufferStr = lines.pop() || "";
-          for (const line of lines) {
-            const trimmed = line.trim();
-            if (trimmed.startsWith("data:")) {
-              try {
-                const rawJson = trimmed.slice(5).trim();
-                if (!rawJson || rawJson === "[DONE]") continue;
-                const json = JSON.parse(rawJson);
-                if (json?.chunk) {
-                  chunks.push(json.chunk);
-                  text = json?.full_content || text + json.chunk;
-                }
-              } catch (_) {}
+          const hd = {
+            "User-Agent": this.ua,
+            authorization: `Bearer ${cur.token}`,
+            newversion: "true",
+          };
+          if (!cur.chatId) {
+            cur.chatId = await this._room({
+              ...hd,
+              "Content-Type": "application/json",
+            });
+          }
+          let attIds = opt?.attachment_ids || [];
+          if (!Array.isArray(attIds)) attIds = [attIds];
+          if (media) {
+            const list = Array.isArray(media) ? media : [media];
+            for (const item of list) {
+              const id = await this._upload(item, hd);
+              if (id) attIds.push(id);
             }
           }
-        });
-        stream.data.on("end", () => {
-          if (bufferStr && bufferStr.trim().startsWith("data:")) {
-            try {
-              const rawJson = bufferStr.trim().slice(5).trim();
-              if (rawJson && rawJson !== "[DONE]") {
-                const json = JSON.parse(rawJson);
-                if (json?.chunk) {
-                  chunks.push(json.chunk);
-                  text = json?.full_content || text + json.chunk;
-                }
-              }
-            } catch (_) {}
+          this._log("PAYLOAD", `Building JSON payload for room: ${cur.chatId}`);
+          const jsonPayload = {
+            content: prompt || "",
+            client_message_id: crypto.randomBytes(5).toString("hex"),
+            web_search: opt?.web_search ?? true,
+            model: opt?.model || "qwen3.5-397b-a17b",
+            persona: opt?.persona || {
+              name: "User",
+              role: "",
+              info: "",
+              tags: ["friendly"],
+              personality: "default",
+            },
+          };
+          if (attIds.length > 0) {
+            jsonPayload.attachment_ids = attIds;
           }
-          this._log("SUCCESS", "Stream completed successfully");
-          resolve({
-            status: true,
-            result: text || chunks.join(""),
-            chunks: chunks,
-            state: this._enc(cur),
+          this._log("STREAM", "Connecting to server stream...");
+          const stream = await axios.post(`${this.api}/chats/${cur.chatId}/messages/stream`, jsonPayload, {
+            headers: {
+              ...hd,
+              "Content-Type": "application/json",
+              Accept: "text/event-stream",
+              "cache-control": "no-cache",
+            },
+            responseType: "stream",
           });
-        });
-        stream.data.on("error", (err) => {
-          this._log("ERR_STREAM_DATA", err.message);
+          this._log("PARSING", "Processing chunks...");
+          let chunks = [],
+            text = "",
+            bufferStr = "";
+          stream.data.on("data", function (chunk) {
+            bufferStr += chunk.toString();
+            const lines = bufferStr.split("\n");
+            bufferStr = lines.pop() || "";
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (trimmed.startsWith("data:")) {
+                try {
+                  const rawJson = trimmed.slice(5).trim();
+                  if (!rawJson || rawJson === "[DONE]") continue;
+                  const json = JSON.parse(rawJson);
+                  if (json?.chunk) {
+                    chunks.push(json.chunk);
+                    text = json?.full_content || text + json.chunk;
+                  }
+                } catch (_) {}
+              }
+            }
+          });
+          stream.data.on(
+            "end",
+            function () {
+              if (bufferStr && bufferStr.trim().startsWith("data:")) {
+                try {
+                  const rawJson = bufferStr.trim().slice(5).trim();
+                  if (rawJson && rawJson !== "[DONE]") {
+                    const json = JSON.parse(rawJson);
+                    if (json?.chunk) {
+                      chunks.push(json.chunk);
+                      text = json?.full_content || text + json.chunk;
+                    }
+                  }
+                } catch (_) {}
+              }
+              this._log("SUCCESS", "Stream completed successfully");
+              resolve({
+                status: true,
+                result: text || chunks.join(""),
+                chunks: chunks,
+                state: this._enc(cur),
+              });
+            }.bind(this)
+          );
+          stream.data.on(
+            "error",
+            function (err) {
+              this._log("ERR_STREAM_DATA", err.message);
+              resolve({
+                status: false,
+                result: err.message,
+                chunks: [],
+                state: cur ? this._enc(cur) : state || "",
+              });
+            }.bind(this)
+          );
+        } catch (err) {
+          let errMsg = err.message;
+          if (err.response && err.response.data) {
+            if (typeof err.response.data.on === "function") {
+              errMsg = await new Promise(function (res) {
+                let body = "";
+                err.response.data.on("data", function (chunk) {
+                  body += chunk.toString();
+                });
+                err.response.data.on("end", function () {
+                  try {
+                    const parsed = JSON.parse(body);
+                    res(JSON.stringify(parsed));
+                  } catch (_) {
+                    res(body || `HTTP Error ${err.response.status}`);
+                  }
+                });
+                err.response.data.on("error", function () {
+                  res(`HTTP Error ${err.response.status}`);
+                });
+              });
+            } else if (typeof err.response.data === "object") {
+              try {
+                errMsg = JSON.stringify(err.response.data);
+              } catch (_) {}
+            } else {
+              errMsg = String(err.response.data);
+            }
+          }
+          this._log("ERR_FATAL", errMsg);
           resolve({
             status: false,
-            result: err.message,
+            result: errMsg,
             chunks: [],
-            state: cur ? this._enc(cur) : state || "",
+            state: state || (cur ? this._enc(cur) : ""),
           });
-        });
-      } catch (err) {
-        let errMsg = err.message;
-        if (err.response && err.response.data) {
-          if (typeof err.response.data.on === "function") {
-            errMsg = await new Promise((res) => {
-              let body = "";
-              err.response.data.on("data", (chunk) => {
-                body += chunk.toString();
-              });
-              err.response.data.on("end", () => {
-                try {
-                  const parsed = JSON.parse(body);
-                  res(JSON.stringify(parsed));
-                } catch (_) {
-                  res(body || `HTTP Error ${err.response.status}`);
-                }
-              });
-              err.response.data.on("error", () => {
-                res(`HTTP Error ${err.response.status}`);
-              });
-            });
-          } else if (typeof err.response.data === "object") {
-            try {
-              errMsg = JSON.stringify(err.response.data);
-            } catch (_) {}
-          } else {
-            errMsg = String(err.response.data);
-          }
         }
-        this._log("ERR_FATAL", errMsg);
-        resolve({
-          status: false,
-          result: errMsg,
-          chunks: [],
-          state: state || (cur ? this._enc(cur) : ""),
-        });
-      }
-    });
+      }.bind(this)
+    );
   }
 }
 export default {

@@ -3,27 +3,37 @@ const sourceMap = {
   tribun: {
     all: "/tribunnews",
     category: "/tribunnews/news",
-    slug: (slug) => `/tribunnews/${slug}`,
+    slug(slug) {
+      return `/tribunnews/${slug}`;
+    },
   },
   cnnindonesia: {
     all: "/cnnindonesia",
     category: "/cnnindonesia/nasional",
-    slug: (slug) => `/cnnindonesia/${slug}`,
+    slug(slug) {
+      return `/cnnindonesia/${slug}`;
+    },
   },
   tempo: {
     all: "/tempo",
     category: "/tempo/nasional",
-    slug: (slug) => `/tempo/${slug}`,
+    slug(slug) {
+      return `/tempo/${slug}`;
+    },
   },
   kompas: {
     all: "/kompas",
     category: "/kompas/megapolitan",
-    slug: (slug) => `/kompas/${slug}`,
+    slug(slug) {
+      return `/kompas/${slug}`;
+    },
   },
   liputan6: {
     all: "/liputan6",
     category: "/liputan6/news",
-    slug: (slug) => `/liputan6/${slug}`,
+    slug(slug) {
+      return `/liputan6/${slug}`;
+    },
   },
 };
 class NewsAPI {

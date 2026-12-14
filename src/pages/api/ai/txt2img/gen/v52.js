@@ -73,7 +73,9 @@ class PornWorks {
     let state = "pending";
     let result = null;
     while (state === "pending") {
-      await new Promise((r) => setTimeout(r, 3e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 3e3);
+      });
       const rand = Math.random();
       const check = await this.req("GET", `/generations/${id}/state?r=${rand}`);
       state = check?.state || "pending";

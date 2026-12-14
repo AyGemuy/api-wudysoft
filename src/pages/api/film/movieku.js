@@ -5,7 +5,7 @@ const BASE = "https://movieku.fit";
 const agent = new https.Agent({
   rejectUnauthorized: false,
 });
-const get = async (url, params = {}) => {
+async function get(url, params = {}) {
   console.log(`[GET] ${url}`, Object.keys(params).length ? params : "");
   return axios.get(url, {
     params: params,
@@ -17,11 +17,17 @@ const get = async (url, params = {}) => {
       Referer: BASE,
     },
   });
-};
-const txt = (el) => el?.text()?.trim() || null;
-const href = (el) => el?.attr("href")?.trim() || null;
-const src = (el) => el?.attr("data-lazy-src") || el?.attr("data-src") || el?.attr("src") || null;
-const parseCard = ($, el) => {
+}
+function txt(el) {
+  return el?.text()?.trim() || null;
+}
+function href(el) {
+  return el?.attr("href")?.trim() || null;
+}
+function src(el) {
+  return el?.attr("data-lazy-src") || el?.attr("data-src") || el?.attr("src") || null;
+}
+function parseCard($, el) {
   const em = $(el);
   const link = em.find("a").first();
   const rawTitle = txt(link.find(".entry-title")) || link.attr("title");
@@ -47,7 +53,7 @@ const parseCard = ($, el) => {
     year: year,
     is_hot: em.closest(".los").prev().find("h3 span").text().includes("Hot"),
   };
-};
+}
 class Movieku {
   async home() {
     console.log("[home] fetching...");
@@ -57,12 +63,14 @@ class Movieku {
       const hot_updates = [];
       const latest_movies = [];
       const latest_episodes = [];
-      $(".latest.polar").each((i, section) => {
+      $(".latest.polar").each(function (i, section) {
         const sec = $(section);
         const heading = txt(sec.find("h3 span, h2")).toLowerCase();
         const items = sec
           .find(".los article.box")
-          .map((j, el) => parseCard($, el))
+          .map(function (j, el) {
+            return parseCard($, el);
+          })
           .get();
         if (heading.includes("hot updates")) {
           hot_updates.push(...items);
@@ -93,7 +101,9 @@ class Movieku {
       });
       const $ = cheerio.load(data);
       const result = $(".latest.polar .los article.box")
-        .map((i, el) => parseCard($, el))
+        .map(function (i, el) {
+          return parseCard($, el);
+        })
         .get();
       const pagination = $(".pagination");
       const lastPageUrl = href(pagination.find("a.page-numbers:not(.next)").last());
@@ -128,29 +138,37 @@ class Movieku {
         quality: null,
         score: null,
       };
-      infoBox.find("ul.data li").each((i, el) => {
+      infoBox.find("ul.data li").each(function (i, el) {
         const row = $(el);
         const label = txt(row.find("b")).replace(":", "").toLowerCase();
         const valContainer = row.find(".colspan");
         if (label === "genre") {
           meta.genre = valContainer
             .find("a")
-            .map((i, a) => txt($(a)))
+            .map(function (i, a) {
+              return txt($(a));
+            })
             .get();
         } else if (label === "stars" || label === "cast") {
           meta.stars = valContainer
             .find("a")
-            .map((i, a) => txt($(a)))
+            .map(function (i, a) {
+              return txt($(a));
+            })
             .get();
         } else if (label === "director") {
           meta.director = valContainer
             .find("a")
-            .map((i, a) => txt($(a)))
+            .map(function (i, a) {
+              return txt($(a));
+            })
             .get();
         } else if (label === "country") {
           meta.country = valContainer
             .find("a")
-            .map((i, a) => txt($(a)))
+            .map(function (i, a) {
+              return txt($(a));
+            })
             .get();
         } else if (label === "release") {
           meta.release = txt(valContainer.find("time")) || txt(valContainer);
@@ -165,15 +183,17 @@ class Movieku {
       const synopsis = txt($("#snps .synops .entry-content")).replace("Sinopsis", "").trim();
       const stream_embed = $("#pembed iframe").attr("src") || null;
       const download_links = [];
-      $("#smokeddl .smokeurl p").each((i, el) => {
+      $("#smokeddl .smokeurl p").each(function (i, el) {
         const p = $(el);
         const resolution = txt(p.find("strong"));
         const links = p
           .find("a")
-          .map((j, a) => ({
-            host: txt($(a)),
-            url: href($(a)),
-          }))
+          .map(function (j, a) {
+            return {
+              host: txt($(a)),
+              url: href($(a)),
+            };
+          })
           .get();
         if (links.length > 0) {
           download_links.push({
@@ -183,7 +203,9 @@ class Movieku {
         }
       });
       const recommendations = $("#rkms .los article.box")
-        .map((i, el) => parseCard($, el))
+        .map(function (i, el) {
+          return parseCard($, el);
+        })
         .get();
       return {
         result: {

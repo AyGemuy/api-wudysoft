@@ -50,7 +50,9 @@ async function startUpscaling(imageUrl) {
         taskCompleted = true;
         result = checkResponse.data;
       } else {
-        await new Promise((resolve) => setTimeout(resolve, 1e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 1e3);
+        });
       }
     }
     return result;

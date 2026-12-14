@@ -37,11 +37,13 @@ class RubiksAPI {
     }
   }
 }
-const parseStreamData = (data) => {
+function prsStrmData(data) {
   const lines = data.split("\n");
   return lines
-    .filter((line) => line.startsWith("data:"))
-    .map((line) => {
+    .filter(function (line) {
+      return line.startsWith("data:");
+    })
+    .map(function (line) {
       try {
         const parsedData = JSON.parse(line.slice(5));
         return parsedData?.choices?.[0]?.delta?.content || "";
@@ -50,7 +52,7 @@ const parseStreamData = (data) => {
       }
     })
     .join("");
-};
+}
 export default {
   name: "rubiks",
   aliases: [],
@@ -70,7 +72,7 @@ export default {
     const rubiksAPI = new RubiksAPI();
     try {
       const result = await rubiksAPI.chat(prompt, model);
-      const parsedData = parseStreamData(result);
+      const parsedData = prsStrmData(result);
       return res.status(200).json({
         result: parsedData,
       });

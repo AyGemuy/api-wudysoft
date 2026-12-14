@@ -24,7 +24,7 @@ class AIEase {
     });
     const rawKey = this.secretKey
       .split("")
-      .map((e) => {
+      .map(function (e) {
         const t = e.charCodeAt(0) + 1;
         return String.fromCharCode(t - 1);
       })
@@ -43,38 +43,56 @@ class AIEase {
     this.token = "";
     this.modes = {
       "ai-gen": {
-        validate: (input) => !!(input.prompt || input.image),
+        validate(input) {
+          return !!(input.prompt || input.image);
+        },
         message: 'Parameter "prompt" atau "image" diperlukan untuk mode "ai-gen"',
       },
       "ai-filter": {
-        validate: (input) => !!input.image,
+        validate(input) {
+          return !!input.image;
+        },
         message: 'Parameter "image" diperlukan untuk mode "ai-filter"',
       },
       "ai-style": {
-        validate: (input) => !!(input.prompt || input.image),
+        validate(input) {
+          return !!(input.prompt || input.image);
+        },
         message: 'Parameter "prompt" atau "image" diperlukan untuk mode "ai-style"',
       },
       enhance: {
-        validate: (input) => !!input.image,
+        validate(input) {
+          return !!input.image;
+        },
         message: 'Parameter "image" diperlukan untuk mode "enhance"',
       },
       restore: {
-        validate: (input) => !!input.image,
+        validate(input) {
+          return !!input.image;
+        },
         message: 'Parameter "image" diperlukan untuk mode "restore"',
       },
       "get-filter-list": {
-        validate: () => true,
+        validate() {
+          return true;
+        },
         message: "",
       },
       "get-style-list": {
-        validate: () => true,
+        validate() {
+          return true;
+        },
         message: "",
       },
     };
   }
   _sk(obj) {
     if (Array.isArray(obj)) {
-      return obj.map((v) => this._sk(v));
+      return obj.map(
+        function (v) {
+          return this._sk(v);
+        }.bind(this)
+      );
     }
     if (obj !== null && typeof obj === "object") {
       const out = {};
@@ -254,7 +272,9 @@ class AIEase {
               },
             }
           )
-          .catch(() => null);
+          .catch(function () {
+            return null;
+          });
         activeToken = visitRes?.data?.result?.token || "";
         this.token = activeToken;
         console.log("[LOG] Token berhasil didapatkan:", activeToken ? "Berhasil" : "Gagal");
@@ -298,7 +318,9 @@ class AIEase {
             .get("/api/api/common/v2/getAiFilterTemplate", {
               headers: headersConfig,
             })
-            .catch(() => null);
+            .catch(function () {
+              return null;
+            });
           const listData = filterRes?.data?.result || {};
           return {
             status: "success",
@@ -315,7 +337,9 @@ class AIEase {
             .get("/api/api/common/ai_art_style", {
               headers: headersConfig,
             })
-            .catch(() => null);
+            .catch(function () {
+              return null;
+            });
           const listData = styleRes?.data?.result || {};
           return {
             status: "success",
@@ -365,9 +389,13 @@ class AIEase {
             .get("/api/api/common/v2/getAiFilterTemplate", {
               headers: headersConfig,
             })
-            .catch(() => null);
+            .catch(function () {
+              return null;
+            });
           const validStyles = filterRes?.data?.result?.styles || [];
-          const isStyleValid = validStyles.some((s) => String(s.id) === String(styleId));
+          const isStyleValid = validStyles.some(function (s) {
+            return String(s.id) === String(styleId);
+          });
           if (!isStyleValid && validStyles.length > 0) {
             styleId = String(validStyles[0].id);
             console.log(`[LOG] Style ID dialihkan ke default: ${styleId}`);
@@ -392,13 +420,17 @@ class AIEase {
             .get("/api/api/common/ai_art_style", {
               headers: headersConfig,
             })
-            .catch(() => null);
+            .catch(function () {
+              return null;
+            });
           const categories = styleRes?.data?.result || {};
           const allStyles = [];
-          Object.values(categories).forEach((cat) => {
+          Object.values(categories).forEach(function (cat) {
             if (Array.isArray(cat)) allStyles.push(...cat);
           });
-          const isStyleValid = allStyles.some((s) => String(s.id) === String(styleId));
+          const isStyleValid = allStyles.some(function (s) {
+            return String(s.id) === String(styleId);
+          });
           if (!isStyleValid && allStyles.length > 0) {
             styleId = allStyles[0].id;
             console.log(`[LOG] Art Style ID dialihkan ke default: ${styleId}`);
@@ -456,7 +488,7 @@ class AIEase {
         .post(endpoint, body, {
           headers: headersConfig,
         })
-        .catch((err) => {
+        .catch(function (err) {
           console.log("[LOG] Error request generasi:", err.message);
           return null;
         });
@@ -475,7 +507,9 @@ class AIEase {
       const interval = 3e3;
       while (attempts < maxAttempts) {
         attempts++;
-        await new Promise((resolve) => setTimeout(resolve, interval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, interval);
+        });
         const pollUrl =
           activeMode === "ai-gen"
             ? `/api/api/gen/v2/imgResult/${taskId}`
@@ -488,12 +522,16 @@ class AIEase {
           .get(pollUrl, {
             headers: headersConfig,
           })
-          .catch(() => null);
+          .catch(function () {
+            return null;
+          });
         if (pollRes?.data?.code === 200) {
           const data = pollRes.data.result;
           if (activeMode === "ai-gen") {
             if (data?.images && data.images.length > 0) {
-              const urls = data.images.map((img) => img.url);
+              const urls = data.images.map(function (img) {
+                return img.url;
+              });
               console.log("[LOG] Polling sukses, hasil didapatkan.");
               return {
                 status: "success",
@@ -506,7 +544,9 @@ class AIEase {
             const queueInfo = data?.data?.queue_info || data?.queue_info;
             const results = data?.data?.results || data?.results;
             if (queueInfo?.status === "success" && results?.length > 0) {
-              const urls = results.map((r) => r.origin || r.url);
+              const urls = results.map(function (r) {
+                return r.origin || r.url;
+              });
               console.log("[LOG] Polling sukses, hasil didapatkan.");
               return {
                 status: "success",

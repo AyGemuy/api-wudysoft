@@ -368,7 +368,9 @@ class VoiceGen {
     if (Number.isInteger(index) && VOICES[index]) {
       return VOICES[index];
     }
-    return VOICES.find((v) => v.name === val || v.name.toLowerCase() === val?.toLowerCase());
+    return VOICES.find(function (v) {
+      return v.name === val || v.name.toLowerCase() === val?.toLowerCase();
+    });
   }
   validate(val) {
     const found = this.getV(val);

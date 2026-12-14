@@ -65,7 +65,9 @@ class EzGifConverter {
         const response = await this.client.get(input, {
           responseType: "arraybuffer",
           maxContentLength: 100 * 1024 * 1024,
-          validateStatus: (status) => status >= 200 && status < 300,
+          validateStatus(status) {
+            return status >= 200 && status < 300;
+          },
         });
         const buffer = Buffer.from(response.data);
         if (buffer.length === 0) throw new Error("Downloaded file is empty");
@@ -110,12 +112,16 @@ class EzGifConverter {
     try {
       this.log("Initializing converter list...");
       const [convertersPage, mainPage] = await Promise.all([
-        this.client.get(this.convertersUrl).catch(() => ({
-          data: "",
-        })),
-        this.client.get(this.makersUrl).catch(() => ({
-          data: "",
-        })),
+        this.client.get(this.convertersUrl).catch(function () {
+          return {
+            data: "",
+          };
+        }),
+        this.client.get(this.makersUrl).catch(function () {
+          return {
+            data: "",
+          };
+        }),
       ]);
       const modes = {
         convert: {},
@@ -125,7 +131,7 @@ class EzGifConverter {
       const $conv = cheerio.load(convertersPage?.data || "");
       $conv('a[href^="/"][title*="converter"], a[name*="2"]')
         .get()
-        .map((el) => {
+        .map(function (el) {
           const $el = $conv(el);
           const href = $el.attr("href") || $el.attr("name");
           const title = $el.text()?.trim() || $el.attr("title")?.trim();
@@ -188,7 +194,7 @@ class EzGifConverter {
           type: "mng",
         },
       ];
-      makerLinks.forEach(({ path, type }) => {
+      makerLinks.forEach(function ({ path, type }) {
         if ($main(`a[href="${path}"]`).get().length > 0) {
           modes.render[type] = `https://ezgif.com${path}`;
         }
@@ -216,7 +222,7 @@ class EzGifConverter {
             type: "image",
           },
         };
-        Object.entries(fallbacks).forEach(([key, val]) => {
+        Object.entries(fallbacks).forEach(function ([key, val]) {
           if (!modes.convert[key]) modes.convert[key] = val;
         });
       }
@@ -271,9 +277,11 @@ class EzGifConverter {
     try {
       this.log(`Processing at ${url}`);
       const form = new FormData();
-      Object.entries(params).forEach(([key, val]) => {
+      Object.entries(params).forEach(function ([key, val]) {
         if (Array.isArray(val)) {
-          val.forEach((v) => form.append(key, v));
+          val.forEach(function (v) {
+            return form.append(key, v);
+          });
         } else {
           form.append(key, val);
         }
@@ -304,7 +312,7 @@ class EzGifConverter {
       const defaults = {};
       $("form input, form select, form textarea")
         .get()
-        .map((el) => {
+        .map(function (el) {
           const $el = $(el);
           const name = $el.attr("name");
           const val = $el.attr("value") || $el.val();
@@ -337,10 +345,10 @@ class EzGifConverter {
       const outfileLinks = [];
       $("p.outfile *")
         .get()
-        .map((el) => {
+        .map(function (el) {
           const $el = $(el);
           const attrs = el.attribs || {};
-          Object.keys(attrs).forEach((attrName) => {
+          Object.keys(attrs).forEach(function (attrName) {
             const attrValue = attrs[attrName];
             if (!attrValue || typeof attrValue !== "string") return;
             let fullUrl = null;
@@ -359,7 +367,11 @@ class EzGifConverter {
                 fullUrl.includes("s8.ezgif") ||
                 fullUrl.includes("s9.ezgif"))
             ) {
-              if (!outfileLinks.some((link) => link.url === fullUrl)) {
+              if (
+                !outfileLinks.some(function (link) {
+                  return link.url === fullUrl;
+                })
+              ) {
                 outfileLinks.push({
                   url: fullUrl,
                   attribute: attrName,
@@ -402,7 +414,7 @@ class EzGifConverter {
       }
       const saveLinks = $('table.file-menu a.save[href], table.file-menu a[href*="/save/"]')
         .get()
-        .map((el) => {
+        .map(function (el) {
           const $el = $(el);
           const href = $el.attr("href");
           if (href) {
@@ -415,7 +427,9 @@ class EzGifConverter {
           }
           return null;
         })
-        .filter((link) => link !== null);
+        .filter(function (link) {
+          return link !== null;
+        });
       if (saveLinks.length > 0) {
         stats.saveLink = saveLinks[0].url;
       }

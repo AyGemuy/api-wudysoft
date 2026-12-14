@@ -41,34 +41,40 @@ class ThreadsParser {
         },
         timeout: 15e3,
       });
-      this.client.interceptors.request.use((req) => {
-        try {
-          const cookieStr = this.encC(this.cookies);
-          if (cookieStr) req.headers["Cookie"] = cookieStr;
-          return req;
-        } catch (e) {
-          return req;
-        }
-      });
-      this.client.interceptors.response.use((res) => {
-        try {
-          const setCookies = res.headers["set-cookie"] || [];
-          if (setCookies.length > 0) {
-            setCookies.forEach((cookieStr) => {
-              const parts = cookieStr.split(";")[0].split("=");
-              if (parts.length >= 2) this.cookies[parts[0].trim()] = parts.slice(1).join("=").trim();
-            });
-            if (this.onCookiesUpdated) {
-              try {
-                this.onCookiesUpdated(this.cookies);
-              } catch (err) {}
-            }
+      this.client.interceptors.request.use(
+        function (req) {
+          try {
+            const cookieStr = this.encC(this.cookies);
+            if (cookieStr) req.headers["Cookie"] = cookieStr;
+            return req;
+          } catch (e) {
+            return req;
           }
-          return res;
-        } catch (e) {
-          return res;
-        }
-      });
+        }.bind(this)
+      );
+      this.client.interceptors.response.use(
+        function (res) {
+          try {
+            const setCookies = res.headers["set-cookie"] || [];
+            if (setCookies.length > 0) {
+              setCookies.forEach(
+                function (cookieStr) {
+                  const parts = cookieStr.split(";")[0].split("=");
+                  if (parts.length >= 2) this.cookies[parts[0].trim()] = parts.slice(1).join("=").trim();
+                }.bind(this)
+              );
+              if (this.onCookiesUpdated) {
+                try {
+                  this.onCookiesUpdated(this.cookies);
+                } catch (err) {}
+              }
+            }
+            return res;
+          } catch (e) {
+            return res;
+          }
+        }.bind(this)
+      );
       console.log("[Process] Threads client successfully set up.");
       return true;
     } catch (error) {
@@ -87,7 +93,9 @@ class ThreadsParser {
           const response = await this.client.get(currentUrl, {
             ...rest,
             maxRedirects: 0,
-            validateStatus: (status) => status >= 200 && status < 400,
+            validateStatus(status) {
+              return status >= 200 && status < 400;
+            },
           });
           if (response.status >= 300 && response.status < 400) {
             const redirectUrl = response.headers["location"];
@@ -177,24 +185,33 @@ class ThreadsParser {
     try {
       if (Array.isArray(o)) {
         return o
-          .map((v) => (v && typeof v === "object" ? this.cln(v) : v))
-          .filter((v) => v !== null && v !== undefined && v !== "");
+          .map(
+            function (v) {
+              return v && typeof v === "object" ? this.cln(v) : v;
+            }.bind(this)
+          )
+          .filter(function (v) {
+            return v !== null && v !== undefined && v !== "";
+          });
       }
       if (o && typeof o === "object") {
-        return Object.entries(o).reduce((acc, [k, v]) => {
-          if (v !== null && v !== undefined && v !== "") {
-            const nv = typeof v === "object" ? this.cln(v) : v;
-            if (
-              nv !== null &&
-              nv !== undefined &&
-              nv !== "" &&
-              (typeof nv !== "object" || Object.keys(nv).length > 0 || Array.isArray(nv))
-            ) {
-              acc[k] = nv;
+        return Object.entries(o).reduce(
+          function (acc, [k, v]) {
+            if (v !== null && v !== undefined && v !== "") {
+              const nv = typeof v === "object" ? this.cln(v) : v;
+              if (
+                nv !== null &&
+                nv !== undefined &&
+                nv !== "" &&
+                (typeof nv !== "object" || Object.keys(nv).length > 0 || Array.isArray(nv))
+              ) {
+                acc[k] = nv;
+              }
             }
-          }
-          return acc;
-        }, {});
+            return acc;
+          }.bind(this),
+          {}
+        );
       }
       return o;
     } catch (e) {
@@ -204,7 +221,9 @@ class ThreadsParser {
   encC(cookies) {
     try {
       return Object.entries(cookies || {})
-        .map(([k, v]) => (k && v ? `${k}=${v}` : ""))
+        .map(function ([k, v]) {
+          return k && v ? `${k}=${v}` : "";
+        })
         .filter(Boolean)
         .join("; ");
     } catch (e) {
@@ -352,10 +371,12 @@ class ThreadsParser {
       const mediaType = media?.media_type,
         list = [];
       if (mediaType === 8) {
-        (media?.carousel_media || []).forEach((item) => {
-          const parsed = this.pCar(item);
-          if (parsed) list.push(parsed);
-        });
+        (media?.carousel_media || []).forEach(
+          function (item) {
+            const parsed = this.pCar(item);
+            if (parsed) list.push(parsed);
+          }.bind(this)
+        );
       } else {
         const vids = media?.video_versions || [];
         const mapped =

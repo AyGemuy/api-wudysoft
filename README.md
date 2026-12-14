@@ -9,7 +9,7 @@ src/
   pages/        halaman + ~2.900 route API (src/pages/api)
   components/   komponen UI
   lib/          helper bersama (auth, users, encoder, rateLimit, ...)
-  config/       api.js (rahasia, Turso), site.js, platform.js, proxy-*.js
+  config/       api.js (rahasia, Turso), site.js, platform.js, proxy.js
   db/           client.js (Turso + fallback), schema/, repos/ (akses data per entitas)
   server/       index.js (server kustom), log.js (log API), term.js (log terminal)
   styles/ data/ middleware.js
@@ -23,6 +23,10 @@ Alias `@` = `src/`. Proyek ESM penuh (`"type": "module"`).
 - Konfigurasi di `src/config/api.js` → `turso: { url, token, fallback }`
   (bisa ditimpa env `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `DB_FALLBACK_FILE`).
 - Tabel dibuat otomatis (idempoten) saat `db.open()` pertama kali — tanpa migrasi manual.
+- **Aman untuk database bersama:** semua tabel & indeks berawalan `wd_` (`wd_users`, `wd_api_logs`, …) dan versi skema
+  dicatat di `wd_meta`. API ini tidak pernah membaca/mengubah/menghapus tabel lain di database yang sama.
+  Migrasi baru: tambahkan entri di `src/db/schema/index.js` (`migrations`).
+- Punya data dari versi lama (tabel tanpa awalan)? `node scripts/db-import-legacy.mjs` (dry-run) lalu `--apply`.
 - Bila Turso tak terjangkau, semua kueri otomatis memakai `./.data/wudysoft.db`;
   Turso dicoba lagi tiap ±2 menit.
 - Data kedaluwarsa (bekas TTL MongoDB) dibersihkan berkala.

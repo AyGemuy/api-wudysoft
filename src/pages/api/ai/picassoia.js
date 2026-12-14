@@ -51,7 +51,7 @@ class PicassoAI {
     this.uid = null;
     this.token = null;
   }
-  validateAspectRatio(ratio) {
+  chkAspectRatio(ratio) {
     if (!ratio) return true;
     if (!VALID_ASPECT_RATIOS.includes(ratio)) {
       console.log(`[Warn] Invalid aspect_ratio: ${ratio}. Using default.`);
@@ -228,14 +228,16 @@ class PicassoAI {
           }
         }
       } catch (e) {}
-      await new Promise((r) => setTimeout(r, 3e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 3e3);
+      });
     }
     console.log(`\n[Timeout] No result after 70s`);
     return [];
   }
   async generate({ prompt = "", imageUrl, aspect_ratio, ...extraParams } = {}) {
     console.log("\n=== PicassoAI Generation ===");
-    if (aspect_ratio && !this.validateAspectRatio(aspect_ratio)) {
+    if (aspect_ratio && !this.chkAspectRatio(aspect_ratio)) {
       aspect_ratio = imageUrl ? "match_input_image" : "1:1";
     }
     if (!(await this.auth())) {

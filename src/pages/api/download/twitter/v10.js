@@ -29,7 +29,7 @@ class SaveTwitter {
   par(html) {
     const $ = cheerio.load(html || "");
     return $(".download-items")
-      .map((em, el) => {
+      .map(function (em, el) {
         const scope = $(el);
         const thumbNode = scope.find(".download-items__thumb img");
         const btnNode = scope.find(".download-items__btn a");

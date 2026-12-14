@@ -3,18 +3,31 @@ import * as d from "../client.js";
 
 const TTL = 12 * 3600_000;
 
-const put = (uuid, value) =>
-  d.exec("INSERT INTO uuid_mappings (uuid,value,created_at) VALUES (?,?,?)", [uuid, value, d.now()]);
-const get = async (uuid) =>
-  (await d.one("SELECT value FROM uuid_mappings WHERE uuid = ? AND created_at > ?", [uuid, d.now() - TTL]))?.value ??
-  null;
+function put(uuid, value) {
+  return d.exec("INSERT INTO wd_uuid_mappings (uuid,value,created_at) VALUES (?,?,?)", [uuid, value, d.now()]);
+}
+async function get(uuid) {
+  return (
+    (await d.one("SELECT value FROM wd_uuid_mappings WHERE uuid = ? AND created_at > ?", [uuid, d.now() - TTL]))
+      ?.value ?? null
+  );
+}
 
-const clear = async () => (await d.exec("DELETE FROM uuid_mappings")).changes;
-const count = async () => (await d.one("SELECT COUNT(*) AS n FROM uuid_mappings")).n;
-const recent = async (n = 10) =>
-  (await d.all("SELECT uuid, created_at FROM uuid_mappings ORDER BY created_at DESC LIMIT ?", [n])).map((r) => ({
-    uuid: r.uuid,
-    createdAt: d.dt(r.created_at),
-  }));
+async function clear() {
+  return (await d.exec("DELETE FROM wd_uuid_mappings")).changes;
+}
+async function count() {
+  return (await d.one("SELECT COUNT(*) AS n FROM wd_uuid_mappings")).n;
+}
+async function recent(n = 10) {
+  return (await d.all("SELECT uuid, created_at FROM wd_uuid_mappings ORDER BY created_at DESC LIMIT ?", [n])).map(
+    function (r) {
+      return {
+        uuid: r.uuid,
+        createdAt: d.dt(r.created_at),
+      };
+    }
+  );
+}
 
 export { put, get, clear, count, recent };

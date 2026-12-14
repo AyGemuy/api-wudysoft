@@ -31,12 +31,14 @@ class SpotiMate {
     try {
       const raw = res?.headers?.["set-cookie"] || [];
       const list = Array.isArray(raw) ? raw : [raw];
-      list.forEach((c) => {
-        if (!c) return;
-        const [pair] = c.split(";");
-        const [k, ...v] = pair.split("=");
-        if (k) this.cookies[k.trim()] = v.join("=").trim();
-      });
+      list.forEach(
+        function (c) {
+          if (!c) return;
+          const [pair] = c.split(";");
+          const [k, ...v] = pair.split("=");
+          if (k) this.cookies[k.trim()] = v.join("=").trim();
+        }.bind(this)
+      );
     } catch (e) {
       console.error("Save Cookie Error:", e?.message || e);
     }
@@ -44,7 +46,9 @@ class SpotiMate {
   jar() {
     try {
       return Object.entries(this.cookies)
-        .map(([k, v]) => `${k}=${v}`)
+        .map(function ([k, v]) {
+          return `${k}=${v}`;
+        })
         .join("; ");
     } catch (e) {
       return "";
@@ -144,12 +148,14 @@ class SpotiMate {
       }
       const $ = cheerio.load(html);
       const formInputs = $('form[name="submitapurl"] input[type="hidden"]')
-        .map((_, el) => ({
-          name: $(el).attr("name"),
-          value: $(el).attr("value"),
-        }))
+        .map(function (_, el) {
+          return {
+            name: $(el).attr("name"),
+            value: $(el).attr("value"),
+          };
+        })
         .get();
-      const payload = formInputs.reduce((acc, curr) => {
+      const payload = formInputs.reduce(function (acc, curr) {
         if (curr?.name) acc[curr.name] = curr?.value || "";
         return acc;
       }, {});
@@ -191,13 +197,21 @@ class SpotiMate {
       const artist = $(".spotifymate-middle p span").text().trim() || "Unknown Artist";
       const thumbnail = $(".spotifymate-left img").attr("src") || "";
       const links = $("a#popup, a.button")
-        .map((_, el) => ({
-          name: $(el).text().trim(),
-          url: $(el).attr("href") || "",
-        }))
+        .map(function (_, el) {
+          return {
+            name: $(el).text().trim(),
+            url: $(el).attr("href") || "",
+          };
+        })
         .get();
-      const audio = links.find((l) => l?.name?.toLowerCase()?.includes("mp3"))?.url || "";
-      const cover = links.find((l) => l?.name?.toLowerCase()?.includes("cover"))?.url || "";
+      const audio =
+        links.find(function (l) {
+          return l?.name?.toLowerCase()?.includes("mp3");
+        })?.url || "";
+      const cover =
+        links.find(function (l) {
+          return l?.name?.toLowerCase()?.includes("cover");
+        })?.url || "";
       return {
         status: true,
         title: title,

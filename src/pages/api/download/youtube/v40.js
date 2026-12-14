@@ -92,7 +92,7 @@ class YouTubeDownloader {
       throw error;
     }
   }
-  async pollTaskUntilComplete(taskID) {
+  async pollTaskUntilCompl(taskID) {
     try {
       console.log("⏳ Polling task...");
       let attempts = 0;
@@ -111,7 +111,9 @@ class YouTubeDownloader {
         attempts++;
         console.log(`⏳ Attempt ${attempts}...`);
         if (attempts > 30) throw new Error("Task timeout");
-        await new Promise((resolve) => setTimeout(resolve, 2e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 2e3);
+        });
       }
     } catch (error) {
       console.log("✗ Polling failed:", error.message);
@@ -127,18 +129,20 @@ class YouTubeDownloader {
     if (!medias) return null;
     const lowerCaseFormat = format.toLowerCase();
     const targetResolution = this._extractResolution(format);
-    const media = medias.find((m) => {
-      if (m.label?.toLowerCase() === lowerCaseFormat || m.quality?.toLowerCase() === lowerCaseFormat) {
-        return true;
-      }
-      if (targetResolution !== null) {
-        const mediaResolution = this._extractResolution(m.label || m.quality);
-        if (mediaResolution !== null && mediaResolution === targetResolution) {
+    const media = medias.find(
+      function (m) {
+        if (m.label?.toLowerCase() === lowerCaseFormat || m.quality?.toLowerCase() === lowerCaseFormat) {
           return true;
         }
-      }
-      return false;
-    });
+        if (targetResolution !== null) {
+          const mediaResolution = this._extractResolution(m.label || m.quality);
+          if (mediaResolution !== null && mediaResolution === targetResolution) {
+            return true;
+          }
+        }
+        return false;
+      }.bind(this)
+    );
     return media?.height || null;
   }
   async download({ url, format = "720p", ...rest }) {
@@ -147,7 +151,13 @@ class YouTubeDownloader {
       const videoInfo = await this.getVideoInfo(url);
       const height = this.getQualityHeight(format, videoInfo.medias);
       if (height === null) {
-        const availableFormats = videoInfo.medias.filter((m) => m.label).map((m) => m.label);
+        const availableFormats = videoInfo.medias
+          .filter(function (m) {
+            return m.label;
+          })
+          .map(function (m) {
+            return m.label;
+          });
         let errorMessage = `Format "${format}" tidak ditemukan.`;
         if (availableFormats.length > 0) {
           errorMessage += ` Format yang tersedia: ${availableFormats.join(", ")}`;
@@ -162,7 +172,7 @@ class YouTubeDownloader {
       }
       const mergeTask = await this.addVideoMergeTask(url, height);
       if (mergeTask.head.code !== 0) throw new Error(mergeTask.head.msg);
-      const downloadUrl = await this.pollTaskUntilComplete(mergeTask.data.taskID);
+      const downloadUrl = await this.pollTaskUntilCompl(mergeTask.data.taskID);
       console.log("✅ Download ready");
       return {
         ...videoInfo,

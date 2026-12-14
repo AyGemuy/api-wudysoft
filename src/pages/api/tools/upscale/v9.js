@@ -2,22 +2,24 @@ import axios from "axios";
 import WebSocket from "ws";
 class ImageProcessor {
   constructor() {
-    this.sessionHash = this.generateSessionHash();
+    this.sessionHash = this.genSessHash();
   }
-  generateSessionHash() {
+  genSessHash() {
     const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
     return Array.from(
       {
         length: 12,
       },
-      () => chars.charAt(Math.floor(Math.random() * chars.length))
+      function () {
+        return chars.charAt(Math.floor(Math.random() * chars.length));
+      }
     ).join("");
   }
-  dataUriToBuffer(dataUri) {
+  dataUriToBuf(dataUri) {
     const base64Data = dataUri.split(",")[1];
     return Buffer.from(base64Data, "base64");
   }
-  async encodeImageToBase64(url) {
+  async encImgToBase64(url) {
     try {
       const response = await axios.get(url, {
         responseType: "arraybuffer",
@@ -37,38 +39,46 @@ class ImageProcessor {
     };
   }
   monitorProgress(base64Image, { version, scale }) {
-    return new Promise((resolve, reject) => {
-      const ws = new WebSocket(`wss://nightfury-image-face-upscale-restoration-gfpgan.hf.space/queue/join`);
-      ws.on("open", async () => {
-        console.log("Connected to WebSocket");
-        const payload = await this.createPayload(base64Image, {
-          version: version,
-          scale: scale,
-        });
-        ws.send(
-          JSON.stringify({
-            hash: payload.hash,
-          })
+    return new Promise(
+      function (resolve, reject) {
+        const ws = new WebSocket(`wss://nightfury-image-face-upscale-restoration-gfpgan.hf.space/queue/join`);
+        ws.on(
+          "open",
+          async function () {
+            console.log("Connected to WebSocket");
+            const payload = await this.createPayload(base64Image, {
+              version: version,
+              scale: scale,
+            });
+            ws.send(
+              JSON.stringify({
+                hash: payload.hash,
+              })
+            );
+            ws.send(JSON.stringify(payload));
+          }.bind(this)
         );
-        ws.send(JSON.stringify(payload));
-      });
-      ws.on("message", (data) => {
-        const message = JSON.parse(data);
-        if (message.msg === "process_completed") {
-          const outputBase64 = this.dataUriToBuffer(message.output.data[0]);
+        ws.on(
+          "message",
+          function (data) {
+            const message = JSON.parse(data);
+            if (message.msg === "process_completed") {
+              const outputBase64 = this.dataUriToBuf(message.output.data[0]);
+              ws.close();
+              resolve(outputBase64);
+            }
+          }.bind(this)
+        );
+        ws.on("error", function (error) {
+          console.error("WebSocket Error:", error);
           ws.close();
-          resolve(outputBase64);
-        }
-      });
-      ws.on("error", (error) => {
-        console.error("WebSocket Error:", error);
-        ws.close();
-        reject(error);
-      });
-      ws.on("close", () => {
-        console.log("WebSocket closed");
-      });
-    });
+          reject(error);
+        });
+        ws.on("close", function () {
+          console.log("WebSocket closed");
+        });
+      }.bind(this)
+    );
   }
   async process(
     url,
@@ -78,7 +88,7 @@ class ImageProcessor {
     }
   ) {
     try {
-      const base64Image = await this.encodeImageToBase64(url);
+      const base64Image = await this.encImgToBase64(url);
       const { version, scale } = params;
       const result = await this.monitorProgress(base64Image, {
         version: version,

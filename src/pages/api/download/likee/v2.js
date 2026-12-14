@@ -31,28 +31,34 @@ class BotLikeeDownloader {
         placeholder: $('form#download_form input[name="download"]').attr("placeholder"),
       },
       shareLinks: $(".share_container_item")
-        .map((_, el) => ({
-          platform: $(el).attr("aria-label"),
-          url: $(el).attr("href"),
-        }))
+        .map(function (_, el) {
+          return {
+            platform: $(el).attr("aria-label"),
+            url: $(el).attr("href"),
+          };
+        })
         .get(),
       video: {
         preview: $("#download_box .down_file_preview video").attr("poster"),
         source: $("#download_box .down_file_preview video").attr("src"),
       },
       downloadButtons: $("#download_box .down_file_container a.down_btn")
-        .map((_, el) => ({
-          label: $(el).text().trim(),
-          url: $(el).attr("href"),
-        }))
+        .map(function (_, el) {
+          return {
+            label: $(el).text().trim(),
+            url: $(el).attr("href"),
+          };
+        })
         .get(),
       rating: {
         votes: $(".rating_info span").text().trim(),
         stars: $("#stars .star")
-          .map((_, el) => ({
-            title: $(el).attr("title"),
-            value: $(el).data("value"),
-          }))
+          .map(function (_, el) {
+            return {
+              title: $(el).attr("title"),
+              value: $(el).data("value"),
+            };
+          })
           .get(),
       },
     };
@@ -76,7 +82,7 @@ class BotLikeeDownloader {
     if (!html) return null;
     return cheerio.load(html)('input[name="csrfmiddlewaretoken"]').val();
   }
-  async getDownloadLink(csrfToken, videoUrl) {
+  async getDlLink(csrfToken, videoUrl) {
     try {
       const postData = new URLSearchParams({
         csrfmiddlewaretoken: csrfToken,
@@ -99,7 +105,7 @@ class BotLikeeDownloader {
   async download(videoUrl) {
     const csrfToken = await this.getCsrfToken();
     if (!csrfToken) return console.error("CSRF Token not found");
-    return await this.getDownloadLink(csrfToken, videoUrl);
+    return await this.getDlLink(csrfToken, videoUrl);
   }
 }
 export default {

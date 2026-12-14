@@ -1,5 +1,5 @@
 import axios from "axios";
-import { Blob, FormData } from "@/utils/form";
+import { Blob, FormData } from "@/utils/helper/formdata";
 class ImageEnhancer {
   constructor() {
     this.url = "https://ihancer.com/api/enhance";
@@ -22,7 +22,7 @@ class ImageEnhancer {
       "sec-ch-ua-platform": '"Android"',
     };
   }
-  async fetchImageBuffer(url) {
+  async fetchImgBuf(url) {
     try {
       const response = await axios.get(url, {
         responseType: "arraybuffer",
@@ -66,7 +66,7 @@ class ImageEnhancer {
   }
   async processImage(imageUrl, method = 2, maxImageSize = "low") {
     try {
-      const imageBuffer = await this.fetchImageBuffer(imageUrl);
+      const imageBuffer = await this.fetchImgBuf(imageUrl);
       const result = await this.enhanceImage(imageBuffer, method, maxImageSize);
       return result;
     } catch (error) {

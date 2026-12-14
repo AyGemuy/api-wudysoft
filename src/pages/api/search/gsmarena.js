@@ -66,7 +66,7 @@ class GsmScraper {
       });
       const $ = cheerio.load(res.data);
       let found_key_str, found_iv_str, found_data_str;
-      $("script").each((i, el) => {
+      $("script").each(function (i, el) {
         const s = $(el).html();
         if (s?.includes("DATA") && s?.includes("KEY") && s?.includes("IV")) {
           found_key_str = s.match(/const KEY\s*=\s*"([^"]+)"/)?.[1];
@@ -87,29 +87,43 @@ class GsmScraper {
       };
       if (decrypted_data) {
         const $dec = cheerio.load(decrypted_data);
-        const fix_url = (path) => (path ? `${this.base_url}${path.startsWith("/") ? path : `/${path}`}` : "#");
+        const fix_url = function (path) {
+          return path ? `${this.base_url}${path.startsWith("/") ? path : `/${path}`}` : "#";
+        }.bind(this);
         parsed_results.phones = $dec(".swiper-half-slide")
           .get()
-          .map((el) => ({
-            title: this.clean_text($dec(el).find("strong").text()) || "N/A",
-            url: fix_url($dec(el).find("a").attr("href")),
-            img: $dec(el).find("img").attr("src") || "N/A",
-          }));
+          .map(
+            function (el) {
+              return {
+                title: this.clean_text($dec(el).find("strong").text()) || "N/A",
+                url: fix_url($dec(el).find("a").attr("href")),
+                img: $dec(el).find("img").attr("src") || "N/A",
+              };
+            }.bind(this)
+          );
         parsed_results.reviews = $dec(".homepage-slide-review > a")
           .get()
-          .map((el) => ({
-            title: this.clean_text($dec(el).find("h3").text()) || "N/A",
-            url: fix_url($dec(el).attr("href")),
-            img: $dec(el).find("img").attr("src") || "N/A",
-          }));
+          .map(
+            function (el) {
+              return {
+                title: this.clean_text($dec(el).find("h3").text()) || "N/A",
+                url: fix_url($dec(el).attr("href")),
+                img: $dec(el).find("img").attr("src") || "N/A",
+              };
+            }.bind(this)
+          );
         parsed_results.news = $dec(".homepage-news-list .homepage-slide > a")
           .get()
-          .map((el) => ({
-            title: this.clean_text($dec(el).find("h3").text()) || "N/A",
-            url: fix_url($dec(el).attr("href")),
-            img: $dec(el).find("img").attr("src") || "N/A",
-            date: this.clean_text($dec(el).find(".news-subh").text()) || "N/A",
-          }));
+          .map(
+            function (el) {
+              return {
+                title: this.clean_text($dec(el).find("h3").text()) || "N/A",
+                url: fix_url($dec(el).attr("href")),
+                img: $dec(el).find("img").attr("src") || "N/A",
+                date: this.clean_text($dec(el).find(".news-subh").text()) || "N/A",
+              };
+            }.bind(this)
+          );
       }
       return {
         result: parsed_results,
@@ -141,46 +155,52 @@ class GsmScraper {
       const full_specs = {};
       const quick_specs = {};
       const $quick_specs_container = $("#specs-cp .quick-specs-swiper .swiper-wrapper");
-      $quick_specs_container.find("[data-spec]").each((i, el) => {
-        const $el = $(el);
-        const data_spec = $el.attr("data-spec");
-        let text = this.clean_text($el.text());
-        const key_name = this.specsnake_case(data_spec);
-        if (data_spec === "battype-hl") {
-          quick_specs.battery_charging = text
-            .replace(/(wired-charging|wireless-charging)/gi, "")
-            .replace(/\s+/g, " ")
-            .trim();
-        } else {
-          quick_specs[key_name] = text;
-        }
-      });
-      $("#specs-list table").each((i, table) => {
-        const $table = $(table);
-        const section_title = this.clean_text($table.find('th[scope="col"]').text());
-        if (section_title) {
-          const section_snake_case = this.snake_case(section_title);
-          full_specs[section_snake_case] = {};
-          $table.find("tr").each((j, row) => {
-            const $row = $(row);
-            if ($row.find('th[scope="col"]').length || !$row.children().length || $row.hasClass("collapse")) return;
-            let title = this.clean_text($row.find(".ttl").text());
-            const info = this.clean_text($row.find(".nfo").text());
-            if (title === "" && info) {
-              const prev_key = Object.keys(full_specs[section_snake_case]).pop();
-              if (prev_key) {
-                let current_value = full_specs[section_snake_case][prev_key];
-                full_specs[section_snake_case][prev_key] = Array.isArray(current_value)
-                  ? [...current_value, info]
-                  : [current_value, info];
-              }
-            } else if (title && info) {
-              const title_snake_case = this.snake_case(title);
-              full_specs[section_snake_case][title_snake_case] = info;
-            }
-          });
-        }
-      });
+      $quick_specs_container.find("[data-spec]").each(
+        function (i, el) {
+          const $el = $(el);
+          const data_spec = $el.attr("data-spec");
+          let text = this.clean_text($el.text());
+          const key_name = this.specsnake_case(data_spec);
+          if (data_spec === "battype-hl") {
+            quick_specs.battery_charging = text
+              .replace(/(wired-charging|wireless-charging)/gi, "")
+              .replace(/\s+/g, " ")
+              .trim();
+          } else {
+            quick_specs[key_name] = text;
+          }
+        }.bind(this)
+      );
+      $("#specs-list table").each(
+        function (i, table) {
+          const $table = $(table);
+          const section_title = this.clean_text($table.find('th[scope="col"]').text());
+          if (section_title) {
+            const section_snake_case = this.snake_case(section_title);
+            full_specs[section_snake_case] = {};
+            $table.find("tr").each(
+              function (j, row) {
+                const $row = $(row);
+                if ($row.find('th[scope="col"]').length || !$row.children().length || $row.hasClass("collapse")) return;
+                let title = this.clean_text($row.find(".ttl").text());
+                const info = this.clean_text($row.find(".nfo").text());
+                if (title === "" && info) {
+                  const prev_key = Object.keys(full_specs[section_snake_case]).pop();
+                  if (prev_key) {
+                    let current_value = full_specs[section_snake_case][prev_key];
+                    full_specs[section_snake_case][prev_key] = Array.isArray(current_value)
+                      ? [...current_value, info]
+                      : [current_value, info];
+                  }
+                } else if (title && info) {
+                  const title_snake_case = this.snake_case(title);
+                  full_specs[section_snake_case][title_snake_case] = info;
+                }
+              }.bind(this)
+            );
+          }
+        }.bind(this)
+      );
       return {
         result: {
           title: page_title,

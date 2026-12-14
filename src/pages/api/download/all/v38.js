@@ -16,22 +16,30 @@ class FastVidl {
           "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
       },
     });
-    this.api.interceptors.request.use((config) => {
-      const cookieStr = Object.entries(this.cookies)
-        .map(([k, v]) => `${k}=${v}`)
-        .join("; ");
-      if (cookieStr) config.headers["cookie"] = cookieStr;
-      return config;
-    });
-    this.api.interceptors.response.use((res) => {
-      const rawCookies = res.headers?.["set-cookie"] || [];
-      rawCookies.forEach((c) => {
-        const [pair] = c.split(";");
-        const [key, val] = pair.split("=");
-        if (key && val) this.cookies[key.trim()] = val.trim();
-      });
-      return res;
-    });
+    this.api.interceptors.request.use(
+      function (config) {
+        const cookieStr = Object.entries(this.cookies)
+          .map(function ([k, v]) {
+            return `${k}=${v}`;
+          })
+          .join("; ");
+        if (cookieStr) config.headers["cookie"] = cookieStr;
+        return config;
+      }.bind(this)
+    );
+    this.api.interceptors.response.use(
+      function (res) {
+        const rawCookies = res.headers?.["set-cookie"] || [];
+        rawCookies.forEach(
+          function (c) {
+            const [pair] = c.split(";");
+            const [key, val] = pair.split("=");
+            if (key && val) this.cookies[key.trim()] = val.trim();
+          }.bind(this)
+        );
+        return res;
+      }.bind(this)
+    );
   }
   async post(path, body) {
     console.log(`[PROSES] POST ke ${path}...`);

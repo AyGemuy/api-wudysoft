@@ -32,7 +32,7 @@ class YoutubeDownloader {
       const thumbnail = $(".videoThumbnail img").attr("src");
       const duration = $(".duration label").text().replace("Duration:", "").trim();
       const availableQualities = [];
-      $("table.list tbody tr").each((_, el) => {
+      $("table.list tbody tr").each(function (_, el) {
         const q = $(el).find("td:nth-child(1)").text().replace(/\s+/g, " ").trim().toLowerCase();
         const size = $(el).find("td:nth-child(2)").text().trim();
         const btn = $(el).find(".downloadButton button");
@@ -49,23 +49,36 @@ class YoutubeDownloader {
         }
       });
       console.log("[INFO] Available Qualities:");
-      availableQualities.forEach((q) =>
-        console.log(`- ${q.quality} (${q.size}) ${q.hasAudio ? "✅ Audio" : "❌ No Audio"}`)
-      );
-      let selectedQuality = availableQualities.find((q) => q.quality === quality.toLowerCase());
+      availableQualities.forEach(function (q) {
+        return console.log(`- ${q.quality} (${q.size}) ${q.hasAudio ? "✅ Audio" : "❌ No Audio"}`);
+      });
+      let selectedQuality = availableQualities.find(function (q) {
+        return q.quality === quality.toLowerCase();
+      });
       if (!selectedQuality) {
         if (quality.includes("p")) {
           const target = parseInt(quality);
           selectedQuality = availableQualities
-            .filter((q) => q.quality.match(/\d+p/))
-            .sort((a, b) => parseInt(a.quality) - parseInt(b.quality))
-            .find((q) => parseInt(q.quality) >= target);
+            .filter(function (q) {
+              return q.quality.match(/\d+p/);
+            })
+            .sort(function (a, b) {
+              return parseInt(a.quality) - parseInt(b.quality);
+            })
+            .find(function (q) {
+              return parseInt(q.quality) >= target;
+            });
         } else if (quality === "m4a") {
-          selectedQuality = availableQualities.find((q) => q.quality === "m4a");
+          selectedQuality = availableQualities.find(function (q) {
+            return q.quality === "m4a";
+          });
         }
       }
       if (!selectedQuality) {
-        selectedQuality = availableQualities.find((q) => q.quality === "360p") || availableQualities[0];
+        selectedQuality =
+          availableQualities.find(function (q) {
+            return q.quality === "360p";
+          }) || availableQualities[0];
       }
       console.log("[INFO] Selected Quality:", selectedQuality);
       console.log("[DONE] Download URL tersedia");

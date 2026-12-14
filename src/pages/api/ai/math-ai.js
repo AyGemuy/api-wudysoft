@@ -58,8 +58,8 @@ class MathGptApi {
     }
   }
   parseStream(stream) {
-    return new Promise((resolve, reject) => {
-      stream.on("data", (chunk) => {
+    return new Promise(function (resolve, reject) {
+      stream.on("data", function (chunk) {
         const lines = chunk.toString().split("\n");
         for (const line of lines) {
           if (line.startsWith("data:")) {
@@ -78,11 +78,11 @@ class MathGptApi {
           }
         }
       });
-      stream.on("error", (err) => {
+      stream.on("error", function (err) {
         console.error("Error: Terjadi kesalahan pada stream.");
         reject(err);
       });
-      stream.on("end", () => {
+      stream.on("end", function () {
         reject(new Error('Stream berakhir tanpa menemukan pesan "end" yang valid.'));
       });
     });

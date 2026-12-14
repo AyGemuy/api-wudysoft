@@ -9,7 +9,7 @@ class FajarNews {
       const { data } = await axios.get(this.baseURL);
       const $ = cheerio.load(data);
       const hasil = [];
-      $("article").each((i, el) => {
+      $("article").each(function (i, el) {
         if (hasil.length >= limit) return false;
         const anchor = $(el).find(".post-thumbnail");
         const url = anchor.attr("href");
@@ -28,9 +28,13 @@ class FajarNews {
           });
         }
       });
-      const detailPromises = hasil.map((item) => this.getDetail(item.url));
+      const detailPromises = hasil.map(
+        function (item) {
+          return this.getDetail(item.url);
+        }.bind(this)
+      );
       const details = await Promise.all(detailPromises);
-      details.forEach((detail, index) => {
+      details.forEach(function (detail, index) {
         hasil[index].detail = detail;
       });
       return hasil;
@@ -50,7 +54,7 @@ class FajarNews {
       const image = $('meta[property="og:image"]').attr("content") || "";
       const publishedAt = $("span.posted-on").text().trim();
       const content = [];
-      $(".entry-content p").each((i, el) => {
+      $(".entry-content p").each(function (i, el) {
         const text = $(el).text().trim();
         if (text) content.push(text);
       });

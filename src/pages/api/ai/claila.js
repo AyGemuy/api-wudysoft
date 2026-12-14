@@ -1,7 +1,7 @@
 import axios from "axios";
 import crypto from "crypto";
 import * as cheerio from "cheerio";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import SpoofHead from "@/lib/spoof-head";
 class ClailaChat {
   constructor() {
@@ -22,7 +22,9 @@ class ClailaChat {
   randomCryptoIP() {
     const bytes = crypto.randomBytes(4);
     return Array.from(bytes)
-      .map((b) => b % 256)
+      .map(function (b) {
+        return b % 256;
+      })
       .join(".");
   }
   randomID(length = 16) {
@@ -64,19 +66,25 @@ class ClailaChat {
   parseImage(htmlContent) {
     const $ = cheerio.load(htmlContent);
     const baseUrl = this.baseUrl || "";
-    const createFullUrl = (path) => {
+    function createFullUrl(path) {
       if (!path || path.startsWith("http") || path.startsWith("//") || path.startsWith("javascript:")) {
         return path;
       }
       return `${baseUrl.replace(/\/$/, "")}/${path.replace(/^\//, "")}`;
-    };
+    }
     const all_links = $("a[href]")
-      .map((i, el) => $(el).attr("href"))
+      .map(function (i, el) {
+        return $(el).attr("href");
+      })
       .get()
-      .filter((href) => href && href !== "#" && !href.startsWith("javascript:"))
+      .filter(function (href) {
+        return href && href !== "#" && !href.startsWith("javascript:");
+      })
       .map(createFullUrl);
     const all_image_sources = $("img[src]")
-      .map((i, el) => createFullUrl($(el).attr("src")))
+      .map(function (i, el) {
+        return createFullUrl($(el).attr("src"));
+      })
       .get();
     const mainImage = $(".img-wrapper img").first();
     return {
@@ -206,7 +214,9 @@ class ClailaChat {
       ...rest,
     };
     const payload = Object.keys(dataToSend)
-      .map((key) => `${encodeURIComponent(key)}=${encodeURIComponent(dataToSend[key])}`)
+      .map(function (key) {
+        return `${encodeURIComponent(key)}=${encodeURIComponent(dataToSend[key])}`;
+      })
       .join("&");
     try {
       const headers = this.buildHeaders({

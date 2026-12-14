@@ -54,11 +54,13 @@ class Downloader {
     const time = await this.times(base, msec);
     const ab = Date.now() - (time ? Date.now() - time : 0);
     const hash = `${url}${ab}${key}`;
-    const signature = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(hash)).then((buffer) =>
-      Array.from(new Uint8Array(buffer))
-        .map((b) => b.toString(16).padStart(2, "0"))
-        .join("")
-    );
+    const signature = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(hash)).then(function (buffer) {
+      return Array.from(new Uint8Array(buffer))
+        .map(function (b) {
+          return b.toString(16).padStart(2, "0");
+        })
+        .join("");
+    });
     const { data } = await axios.post(
       `${base}${convert}`,
       {

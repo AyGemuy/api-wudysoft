@@ -146,7 +146,9 @@ class Gigapixel {
             throw new Error(res?.data?.error || "Generation failed");
           }
         }
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         attempts++;
       } catch (e) {
         console.error(`[ERR] Polling error: ${e.message}`);

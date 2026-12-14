@@ -57,7 +57,7 @@ class TgramScraper {
       });
       const $ = cheerio.load(data);
       const initialResults = $(".col-12.col-sm-6.col-md-4")
-        .map((i, el) => {
+        .map(function (i, el) {
           const card = $(el);
           const name = card.find("h3.h6 a").text()?.trim() || "No Name";
           const link = `https://tgram.io${card.find("h3.h6 a").attr("href") || ""}`;

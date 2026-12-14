@@ -25,10 +25,10 @@ class Pinterest {
     });
     this.cookies = "";
     this.client.interceptors.response.use(
-      (response) => {
+      function (response) {
         const setCookieHeaders = response.headers["set-cookie"];
         if (setCookieHeaders) {
-          const newCookies = setCookieHeaders.map((cookieString) => {
+          const newCookies = setCookieHeaders.map(function (cookieString) {
             const cp = cookieString.split(";");
             return cp[0].trim();
           });
@@ -36,8 +36,8 @@ class Pinterest {
           this.client.defaults.headers.cookie = this.cookies;
         }
         return response;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         return Promise.reject(error);
       }
     );
@@ -65,7 +65,9 @@ class Pinterest {
       /^https?:\/\/(?:www\.)?pinterest\.com\.[\w.]+\/pin\/[\w.-]+/,
     ];
     const clean = url.trim().toLowerCase();
-    return patterns.some((pattern) => pattern.test(clean));
+    return patterns.some(function (pattern) {
+      return pattern.test(clean);
+    });
   }
   async initCookies() {
     try {
@@ -118,8 +120,10 @@ class Pinterest {
         params: params,
       });
       const container = [];
-      const results = data.resource_response.data.results.filter((v) => v.images?.orig);
-      results.forEach((result) => {
+      const results = data.resource_response.data.results.filter(function (v) {
+        return v.images?.orig;
+      });
+      results.forEach(function (result) {
         container.push({
           id: result.id,
           title: result.title || "",
@@ -243,8 +247,10 @@ class Pinterest {
       const pd = data.resource_response.data;
       const mediaUrls = [];
       if (pd.videos) {
-        const videoFormats = Object.values(pd.videos.video_list).sort((a, b) => b.width - a.width);
-        videoFormats.forEach((video) => {
+        const videoFormats = Object.values(pd.videos.video_list).sort(function (a, b) {
+          return b.width - a.width;
+        });
+        videoFormats.forEach(function (video) {
           mediaUrls.push({
             type: "video",
             quality: `${video.width}x${video.height}`,
@@ -265,7 +271,7 @@ class Pinterest {
           small: pd.images["236x"],
           thumbnail: pd.images["170x"],
         };
-        Object.entries(imge).forEach(([quality, image]) => {
+        Object.entries(imge).forEach(function ([quality, image]) {
           if (image) {
             mediaUrls.push({
               type: "image",

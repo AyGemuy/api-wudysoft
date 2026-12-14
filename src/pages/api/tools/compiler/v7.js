@@ -20,7 +20,9 @@ class CompilerClient {
       const { data } = await this.client.get("https://www.codechef.com/javascript-online-compiler");
       const $ = cheerio.load(data);
       const script = $("script")
-        .filter((_, el) => $(el).html()?.includes("window.csrfToken"))
+        .filter(function (_, el) {
+          return $(el).html()?.includes("window.csrfToken");
+        })
         .html();
       return script?.match(/window\.csrfToken\s*=\s*"(.*?)"/)?.[1] || null;
     } catch (e) {
@@ -39,7 +41,9 @@ class CompilerClient {
         contestCode: contest,
         isCodeVisualizer: visual,
       };
-      Object.entries(fields).forEach(([k, v]) => form.append(k, v));
+      Object.entries(fields).forEach(function ([k, v]) {
+        return form.append(k, v);
+      });
       const { data } = await this.client.post("https://www.codechef.com/api/ide/run/all", form, {
         headers: {
           ...form.getHeaders(),
@@ -61,7 +65,9 @@ class CompilerClient {
   async poll(timestamp) {
     try {
       while (true) {
-        await new Promise((r) => setTimeout(r, 1e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 1e3);
+        });
         const { data } = await this.client.get("https://www.codechef.com/api/ide/run/all", {
           params: {
             timestamp: timestamp,

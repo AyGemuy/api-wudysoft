@@ -53,7 +53,7 @@ class IlovePDF {
     const data = await response.json();
     return data.server_filename;
   }
-  getOutputExtension(tool) {
+  getOutExt(tool) {
     const extensions = {
       compress: "pdf",
       extract: "pdf",
@@ -84,7 +84,7 @@ class IlovePDF {
   async processFile(server, task, serverFilename, tool, payload = {}) {
     const url = `https://${server}/v1/process`;
     const token = await this.getAuthToken();
-    const outputExtension = this.getOutputExtension(tool);
+    const outputExtension = this.getOutExt(tool);
     const body = JSON.stringify({
       task: task,
       tool: tool,

@@ -23,24 +23,24 @@ class FaresAPI {
       },
     });
     this.client.interceptors.request.use(
-      (config) => {
+      function (config) {
         this.log(`Request: ${config.method?.toUpperCase()} ${config.url}`);
         return config;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         this.err("Request interceptor error:", error?.message || error);
         return Promise.reject(error);
-      }
+      }.bind(this)
     );
     this.client.interceptors.response.use(
-      (response) => {
+      function (response) {
         this.log(`Response: ${response.status} ${response.config.url}`);
         return response;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         this.err("Response error:", error?.message || error);
         return Promise.reject(error);
-      }
+      }.bind(this)
     );
     this.log("FaresAPI initialized (no cookies)");
   }
@@ -80,7 +80,7 @@ class FaresAPI {
             if (!result.requirementsHtml) result.requirementsHtml = {};
             result.requirementsHtml[key] = rawHtml;
             const $req = cheerio.load(rawHtml);
-            $req("li").each((_, li) => {
+            $req("li").each(function (_, li) {
               $req(li).prepend("\n- ");
             });
             $req("br").replaceWith("\n");
@@ -110,56 +110,60 @@ class FaresAPI {
       const raw = res?.data?.results ?? [];
       this.log(`got ${raw.length} raw results`);
       const limited = raw.slice(0, effLimit);
-      const promises = limited.map(async (item) => {
-        const gid = item?.game_id ?? item?.id ?? null;
-        if (!gid) {
-          this.err("search result missing id", item);
-          return null;
-        }
-        let mergedData = {
-          ...item,
-          image: item?.image_url || this.imgUrl(gid),
-        };
-        if (detail) {
-          try {
-            const fullDetail = await this.detail({
-              id: gid,
-            });
-            mergedData = {
-              ...mergedData,
-              ...fullDetail,
-            };
-          } catch (err) {
-            this.err(`detail failed for ${gid}`);
-            mergedData._detailFailed = true;
+      const promises = limited.map(
+        async function (item) {
+          const gid = item?.game_id ?? item?.id ?? null;
+          if (!gid) {
+            this.err("search result missing id", item);
+            return null;
           }
-        }
-        if (down) {
-          try {
-            const downloadUrl = await this.downloadUrl({
-              id: gid,
-              maxRetries: 1,
-            });
-            mergedData.downloadUrl = downloadUrl;
-          } catch (err) {
-            this.err(`downloadUrl failed for ${gid}`);
-            mergedData._downloadFailed = true;
+          let mergedData = {
+            ...item,
+            image: item?.image_url || this.imgUrl(gid),
+          };
+          if (detail) {
+            try {
+              const fullDetail = await this.detail({
+                id: gid,
+              });
+              mergedData = {
+                ...mergedData,
+                ...fullDetail,
+              };
+            } catch (err) {
+              this.err(`detail failed for ${gid}`);
+              mergedData._detailFailed = true;
+            }
           }
-        }
-        if (info) {
-          try {
-            const steamInfoData = await this.steamInfo({
-              gameId: gid,
-            });
-            mergedData.steamInfo = steamInfoData;
-          } catch (err) {
-            this.err(`steamInfo failed for ${gid}`);
-            mergedData._steamInfoFailed = true;
+          if (down) {
+            try {
+              const downloadUrl = await this.downloadUrl({
+                id: gid,
+                maxRetries: 1,
+              });
+              mergedData.downloadUrl = downloadUrl;
+            } catch (err) {
+              this.err(`downloadUrl failed for ${gid}`);
+              mergedData._downloadFailed = true;
+            }
           }
-        }
-        return mergedData;
+          if (info) {
+            try {
+              const steamInfoData = await this.steamInfo({
+                gameId: gid,
+              });
+              mergedData.steamInfo = steamInfoData;
+            } catch (err) {
+              this.err(`steamInfo failed for ${gid}`);
+              mergedData._steamInfoFailed = true;
+            }
+          }
+          return mergedData;
+        }.bind(this)
+      );
+      const results = (await Promise.all(promises)).filter(function (item) {
+        return item !== null;
       });
-      const results = (await Promise.all(promises)).filter((item) => item !== null);
       this.log(`search returning ${results.length} items`);
       return results;
     } catch (err) {
@@ -221,7 +225,9 @@ class FaresAPI {
     throw lastError || new Error("Failed to get download URL");
   }
   async _delay(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
 }
 export default {

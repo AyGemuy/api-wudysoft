@@ -172,11 +172,15 @@ class YouTubeDownloader {
               typeof progressData.retry === "string" ? progressData.retry.replace(/<[^>]*>/g, "") : "Processing...";
           }
           console.log(`Attempt ${attempt}/${MAX_ATTEMPTS}: ${progressText}`);
-          await new Promise((resolve) => setTimeout(resolve, 3e3));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, 3e3);
+          });
         } catch (error) {
           console.warn(`Polling attempt ${attempt} failed:`, error.message);
           if (attempt === MAX_ATTEMPTS) throw error;
-          await new Promise((resolve) => setTimeout(resolve, 3e3));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, 3e3);
+          });
         }
       }
       throw new Error("Maximum polling attempts reached");

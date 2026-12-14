@@ -248,41 +248,49 @@ class ChatX {
         },
         responseType: "stream",
       });
-      return new Promise((resolve, reject) => {
-        let fullText = "";
-        let buffer = "";
-        const streamChunks = [];
-        res.data.on("data", (chunk) => {
-          buffer += chunk.toString();
-          const lines = buffer.split("\n");
-          buffer = lines.pop() ?? "";
-          for (const line of lines) {
-            if (!line.startsWith("data:")) continue;
-            const rawData = line.slice(5).trim();
-            if (!rawData || ["end", "[DONE]"].includes(rawData)) continue;
-            try {
-              const parsed = JSON.parse(rawData);
-              streamChunks.push(parsed);
-              if (parsed?.type === "response.output_text.delta" && parsed.delta != null) {
-                fullText += parsed.delta;
-                process.stdout.write(parsed.delta);
-              }
-            } catch {}
-          }
-        });
-        res.data.on("end", () => {
-          console.log();
-          this.log("stream", "Koneksi stream ditutup. Total panjang karakter:", fullText.length);
-          resolve({
-            text: fullText,
-            chunks: streamChunks,
+      return new Promise(
+        function (resolve, reject) {
+          let fullText = "";
+          let buffer = "";
+          const streamChunks = [];
+          res.data.on("data", function (chunk) {
+            buffer += chunk.toString();
+            const lines = buffer.split("\n");
+            buffer = lines.pop() ?? "";
+            for (const line of lines) {
+              if (!line.startsWith("data:")) continue;
+              const rawData = line.slice(5).trim();
+              if (!rawData || ["end", "[DONE]"].includes(rawData)) continue;
+              try {
+                const parsed = JSON.parse(rawData);
+                streamChunks.push(parsed);
+                if (parsed?.type === "response.output_text.delta" && parsed.delta != null) {
+                  fullText += parsed.delta;
+                  process.stdout.write(parsed.delta);
+                }
+              } catch {}
+            }
           });
-        });
-        res.data.on("error", (err) => {
-          this.log("stream", "ERROR di tengah aliran data stream:", err.message);
-          reject(err);
-        });
-      });
+          res.data.on(
+            "end",
+            function () {
+              console.log();
+              this.log("stream", "Koneksi stream ditutup. Total panjang karakter:", fullText.length);
+              resolve({
+                text: fullText,
+                chunks: streamChunks,
+              });
+            }.bind(this)
+          );
+          res.data.on(
+            "error",
+            function (err) {
+              this.log("stream", "ERROR di tengah aliran data stream:", err.message);
+              reject(err);
+            }.bind(this)
+          );
+        }.bind(this)
+      );
     } catch (e) {
       this.log("stream", "ERROR fatal inisialisasi stream:", e.message);
       throw e;

@@ -34,9 +34,9 @@ class VivagoAPI {
     this.email = null;
     this.cookies = {};
     this.mediaBaseURL = "https://media.vivago.ai";
-    this._setupAxiosInstances();
+    this._setupAxiosInsta();
   }
-  _setupAxiosInstances() {
+  _setupAxiosInsta() {
     this.apiClient = axios.create({
       baseURL: this.baseURL,
       timeout: 3e4,
@@ -55,7 +55,7 @@ class VivagoAPI {
     this._setupInterceptors();
   }
   _setupInterceptors() {
-    const requestInterceptor = (config) => {
+    const requestInterceptor = function (config) {
       config.headers = {
         ...this.baseHeaders,
         ...config.headers,
@@ -65,12 +65,12 @@ class VivagoAPI {
       }
       console.log(`[AXIOS] ${config.method?.toUpperCase()} ${config.url || config.baseURL + config.url}`);
       return config;
-    };
-    const responseInterceptor = (response) => {
+    }.bind(this);
+    const responseInterceptor = function (response) {
       this._updateCookies(response.headers["set-cookie"]);
       return response;
-    };
-    const errorInterceptor = (error) => {
+    }.bind(this);
+    const errorInterceptor = function (error) {
       console.error(`[AXIOS ERROR] ${error.config?.method?.toUpperCase()} ${error.config?.url}:`, error.message);
       if (error.response?.status === 401 || error.response?.status === 403) {
         console.warn("[AUTH] Token mungkin expired, akan mencoba refresh pada request berikutnya");
@@ -78,16 +78,16 @@ class VivagoAPI {
         this.userId = null;
       }
       return Promise.reject(error);
-    };
-    [this.apiClient, this.prodClient].forEach((client) => {
+    }.bind(this);
+    [this.apiClient, this.prodClient].forEach(function (client) {
       client.interceptors.request.use(requestInterceptor);
       client.interceptors.response.use(responseInterceptor, errorInterceptor);
     });
-    this.emailClient.interceptors.request.use((config) => {
+    this.emailClient.interceptors.request.use(function (config) {
       console.log(`[EMAIL] ${config.method?.toUpperCase()} ${config.url || config.baseURL + config.url}`);
       return config;
     });
-    this.uploadClient.interceptors.request.use((config) => {
+    this.uploadClient.interceptors.request.use(function (config) {
       console.log(`[UPLOAD] ${config.method?.toUpperCase()} ${config.url}`);
       return config;
     });
@@ -107,29 +107,33 @@ class VivagoAPI {
     return decryptedJson.text;
   }
   generateUUID() {
-    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
       const r = (Math.random() * 16) | 0;
       const v = c === "x" ? r : (r & 3) | 8;
       return v.toString(16);
     });
   }
   sleep(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   _updateCookies(setCookieHeaders) {
     if (setCookieHeaders) {
-      setCookieHeaders.forEach((cookieString) => {
-        const [cookiePair] = cookieString.split(";");
-        const [name, value] = cookiePair.split("=");
-        if (name && value) {
-          this.cookies[name.trim()] = value.trim();
-          if (name.trim() === "ticket") {
-            this.ticket = value.trim();
-          } else if (name.trim() === "refresh_token") {
-            this.refreshToken = value.trim();
+      setCookieHeaders.forEach(
+        function (cookieString) {
+          const [cookiePair] = cookieString.split(";");
+          const [name, value] = cookiePair.split("=");
+          if (name && value) {
+            this.cookies[name.trim()] = value.trim();
+            if (name.trim() === "ticket") {
+              this.ticket = value.trim();
+            } else if (name.trim() === "refresh_token") {
+              this.refreshToken = value.trim();
+            }
           }
-        }
-      });
+        }.bind(this)
+      );
       console.log("[COOKIES] Cookies updated:", Object.keys(this.cookies).join(", "));
     }
   }
@@ -266,7 +270,7 @@ class VivagoAPI {
       throw new Error(`Failed to get presigned URL: ${error.message}`);
     }
   }
-  async _uploadImageToPresignedUrl(url, buffer, contentType) {
+  async _uplImgToPresiUrl(url, buffer, contentType) {
     console.log(`[LOG] Unggahan: Mengunggah gambar ke URL presigned.`);
     try {
       await this.uploadClient.put(url, buffer, {
@@ -296,7 +300,7 @@ class VivagoAPI {
       throw new Error(`Failed to commit asset: ${error.message}`);
     }
   }
-  async _uploadImageFromUrl(imageUrl) {
+  async _uplImgFromUrl(imageUrl) {
     console.log(`[LOG] Unggahan: Memulai alur unggahan gambar dari URL: ${imageUrl}.`);
     try {
       const imageResponse = await axios.get(imageUrl, {
@@ -307,7 +311,7 @@ class VivagoAPI {
       const contentType = imageResponse.headers["content-type"] || "image/jpeg";
       const mediaKey = `j_${this.generateUUID()}`;
       const presignedUrl = await this._getPresignedUrl(mediaKey, contentType);
-      await this._uploadImageToPresignedUrl(presignedUrl, imageBuffer, contentType);
+      await this._uplImgToPresiUrl(presignedUrl, imageBuffer, contentType);
       await this._commitAsset(mediaKey);
       console.log(`[LOG] Unggahan: Gambar berhasil diunggah dan didaftarkan. Media Key: ${mediaKey}.`);
       return mediaKey;
@@ -436,7 +440,7 @@ class VivagoAPI {
     console.log("[LOG] Img2vid: Memulai pembuatan video dari gambar.");
     try {
       await this._ensureAuth();
-      const mediaKey = await this._uploadImageFromUrl(imageUrl);
+      const mediaKey = await this._uplImgFromUrl(imageUrl);
       const refinedPrompt = await this._refinePrompt(prompt);
       const requestId = this.generateUUID();
       const payload = {
@@ -521,7 +525,9 @@ class VivagoAPI {
       if (response.data.code !== 0 || !response.data.result) {
         throw new Error(`Failed to get task status: ${response.data.message}`);
       }
-      const task = response.data.result.find((t) => t.task_id === id);
+      const task = response.data.result.find(function (t) {
+        return t.task_id === id;
+      });
       if (!task) {
         console.warn(`[WARNING] Status: Tugas dengan ID ${id} tidak ditemukan dalam riwayat.`);
         return {

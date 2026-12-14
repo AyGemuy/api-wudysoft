@@ -56,7 +56,9 @@ class DeepSpicy {
   _load() {
     return (
       Object.entries(this.cookies)
-        .map(([k, v]) => `${k}=${v}`)
+        .map(function ([k, v]) {
+          return `${k}=${v}`;
+        })
         .join("; ") || ""
     );
   }
@@ -152,7 +154,9 @@ class DeepSpicy {
             }
           }
         }
-        await new Promise((resolve) => setTimeout(resolve, 3e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 3e3);
+        });
       }
       console.log("[Debug] Verification link polling timed out");
       return null;
@@ -343,7 +347,9 @@ class DeepSpicy {
         console.log(`[Debug] Poll tasks retrieved: found ${tasks.length} tasks matching search constraints`);
         for (const id of targets) {
           if (completedTasks[id]) continue;
-          const match = tasks.find((t) => t.id === id);
+          const match = tasks.find(function (t) {
+            return t.id === id;
+          });
           if (match) {
             const status = match.prediction_status || "failed";
             console.log(`[Debug] Tracked taskId ${id} state update: ${status}`);
@@ -365,9 +371,15 @@ class DeepSpicy {
           console.log("[Process] All active tasks resolved.");
           break;
         }
-        await new Promise((resolve) => setTimeout(resolve, 3e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 3e3);
+        });
       }
-      const outputUrls = targets.map((id) => completedTasks[id]?.url).filter(Boolean);
+      const outputUrls = targets
+        .map(function (id) {
+          return completedTasks[id]?.url;
+        })
+        .filter(Boolean);
       console.log(`[Debug] Resolved output urls payload: ${outputUrls.length} file(s) created`);
       return {
         status: outputUrls.length === targets.length ? "succeeded" : "failed",
@@ -475,7 +487,13 @@ class DeepSpicy {
       let targetTaskIds = [];
       const dataItems = triggerRes?.result?.items || triggerRes?.result?.data?.items || [];
       if (dataItems.length > 0) {
-        targetTaskIds = dataItems.filter((item) => item.success && item.taskId).map((item) => item.taskId);
+        targetTaskIds = dataItems
+          .filter(function (item) {
+            return item.success && item.taskId;
+          })
+          .map(function (item) {
+            return item.taskId;
+          });
       } else {
         const singleTaskId = triggerRes?.result?.taskId || triggerRes?.result?.data?.taskId;
         if (singleTaskId) {

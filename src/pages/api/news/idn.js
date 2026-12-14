@@ -152,7 +152,13 @@ class IDN {
       for (const m of matched) {
         const t = m[2].replace(/<[^>]+>/g, "").trim();
         const u = m[1].startsWith("http") ? m[1] : `${this.base_idntimes_web}${m[1]}`;
-        if (t && t.length > 10 && !out.find((x) => x.url === u)) {
+        if (
+          t &&
+          t.length > 10 &&
+          !out.find(function (x) {
+            return x.url === u;
+          })
+        ) {
           out.push({
             title: t,
             url: u,
@@ -483,65 +489,74 @@ class IDN {
       for (const [key, fn] of [
         [
           "categories",
-          () =>
-            this.f_categories({
+          function () {
+            return this.f_categories({
               n: n,
               ...rest,
-            }),
+            });
+          }.bind(this),
         ],
         [
           "headline",
-          () =>
-            this.f_headline({
+          function () {
+            return this.f_headline({
               ...rest,
-            }),
+            });
+          }.bind(this),
         ],
         [
           "streams",
-          () =>
-            this.f_streams({
+          function () {
+            return this.f_streams({
               category: category,
               page: page,
               ...rest,
-            }),
+            });
+          }.bind(this),
         ],
         [
           "plus",
-          () =>
-            this.f_plus({
+          function () {
+            return this.f_plus({
               n: n,
               ...rest,
-            }),
+            });
+          }.bind(this),
         ],
       ]) {
         result[key] = await this.safe_execute(key, fn);
       }
       if (username) {
-        result.profile = await this.safe_execute("profile", () =>
-          this.f_profile({
-            username: username,
-            ...rest,
-          })
+        result.profile = await this.safe_execute(
+          "profile",
+          function () {
+            return this.f_profile({
+              username: username,
+              ...rest,
+            });
+          }.bind(this)
         );
       }
       if (slug) {
         for (const [key, fn] of [
           [
             "topGifterSlug",
-            () =>
-              this.f_top_slug({
+            function () {
+              return this.f_top_slug({
                 slug: slug,
                 n: n,
                 ...rest,
-              }),
+              });
+            }.bind(this),
           ],
           [
             "related",
-            () =>
-              this.f_related({
+            function () {
+              return this.f_related({
                 slug: slug,
                 ...rest,
-              }),
+              });
+            }.bind(this),
           ],
         ]) {
           result[key] = await this.safe_execute(key, fn);
@@ -552,21 +567,23 @@ class IDN {
         for (const [key, fn] of [
           [
             "topGifterAll",
-            () =>
-              this.f_top_all({
+            function () {
+              return this.f_top_all({
                 uuidStreamer: uuid,
                 type: type,
                 n: n,
                 ...rest,
-              }),
+              });
+            }.bind(this),
           ],
           [
             "lives",
-            () =>
-              this.f_lives({
+            function () {
+              return this.f_lives({
                 uuid: uuid,
                 ...rest,
-              }),
+              });
+            }.bind(this),
           ],
         ]) {
           result[key] = await this.safe_execute(key, fn);
@@ -577,20 +594,22 @@ class IDN {
           for (const [key, fn] of [
             [
               "topGifterSlug",
-              () =>
-                this.f_top_slug({
+              function () {
+                return this.f_top_slug({
                   slug: live_slug,
                   n: n,
                   ...rest,
-                }),
+                });
+              }.bind(this),
             ],
             [
               "related",
-              () =>
-                this.f_related({
+              function () {
+                return this.f_related({
                   slug: live_slug,
                   ...rest,
-                }),
+                });
+              }.bind(this),
             ],
           ]) {
             result[key] = await this.safe_execute(key, fn);
@@ -608,17 +627,20 @@ class IDN {
     if (!type || !keyword) throw new Error('Parameters "type" and "keyword" are required for search');
     try {
       console.log("[start] search");
-      const res = await this.safe_execute("search", async () => {
-        const { data } = await this.mobile.get("/v3/search", {
-          params: {
-            type: type,
-            keyword: keyword,
-            page: page,
-          },
-          ...rest,
-        });
-        return data?.data || [];
-      });
+      const res = await this.safe_execute(
+        "search",
+        async function () {
+          const { data } = await this.mobile.get("/v3/search", {
+            params: {
+              type: type,
+              keyword: keyword,
+              page: page,
+            },
+            ...rest,
+          });
+          return data?.data || [];
+        }.bind(this)
+      );
       console.log("[ok] search");
       return res;
     } catch (err) {
@@ -629,12 +651,15 @@ class IDN {
   async rec_article({ ...rest } = {}) {
     try {
       console.log("[start] rec_article");
-      const res = await this.safe_execute("rec_article", async () => {
-        const { data } = await this.mobile.get("/v3/recommendation-article", {
-          ...rest,
-        });
-        return data?.data || [];
-      });
+      const res = await this.safe_execute(
+        "rec_article",
+        async function () {
+          const { data } = await this.mobile.get("/v3/recommendation-article", {
+            ...rest,
+          });
+          return data?.data || [];
+        }.bind(this)
+      );
       console.log("[ok] rec_article");
       return res;
     } catch (err) {
@@ -645,12 +670,15 @@ class IDN {
   async rec_quiz({ ...rest } = {}) {
     try {
       console.log("[start] rec_quiz");
-      const res = await this.safe_execute("rec_quiz", async () => {
-        const { data } = await this.mobile.get("/v3.1/quiz/recommendation", {
-          ...rest,
-        });
-        return data?.data || [];
-      });
+      const res = await this.safe_execute(
+        "rec_quiz",
+        async function () {
+          const { data } = await this.mobile.get("/v3.1/quiz/recommendation", {
+            ...rest,
+          });
+          return data?.data || [];
+        }.bind(this)
+      );
       console.log("[ok] rec_quiz");
       return res;
     } catch (err) {
@@ -662,16 +690,19 @@ class IDN {
     if (!country) throw new Error('Parameter "country" is required for search_country');
     try {
       console.log("[start] search_country");
-      const res = await this.safe_execute("search_country", async () => {
-        const { data } = await this.mobile.get("/v3/idn-account/search/country", {
-          params: {
-            country: country,
-            page: page,
-          },
-          ...rest,
-        });
-        return data?.data || null;
-      });
+      const res = await this.safe_execute(
+        "search_country",
+        async function () {
+          const { data } = await this.mobile.get("/v3/idn-account/search/country", {
+            params: {
+              country: country,
+              page: page,
+            },
+            ...rest,
+          });
+          return data?.data || null;
+        }.bind(this)
+      );
       console.log("[ok] search_country");
       return res;
     } catch (err) {
@@ -684,17 +715,20 @@ class IDN {
       throw new Error('Parameters "province" and "countrySlug" are required for search_province');
     try {
       console.log("[start] search_province");
-      const res = await this.safe_execute("search_province", async () => {
-        const { data } = await this.mobile.get("/v3/idn-account/search/province", {
-          params: {
-            province: province,
-            country_slug: countrySlug,
-            page: page,
-          },
-          ...rest,
-        });
-        return data?.data || null;
-      });
+      const res = await this.safe_execute(
+        "search_province",
+        async function () {
+          const { data } = await this.mobile.get("/v3/idn-account/search/province", {
+            params: {
+              province: province,
+              country_slug: countrySlug,
+              page: page,
+            },
+            ...rest,
+          });
+          return data?.data || null;
+        }.bind(this)
+      );
       console.log("[ok] search_province");
       return res;
     } catch (err) {
@@ -706,17 +740,20 @@ class IDN {
     if (!city || !provinceSlug) throw new Error('Parameters "city" and "provinceSlug" are required for search_city');
     try {
       console.log("[start] search_city");
-      const res = await this.safe_execute("search_city", async () => {
-        const { data } = await this.mobile.get("/v3/idn-account/search/city", {
-          params: {
-            city: city,
-            province_slug: provinceSlug,
-            page: page,
-          },
-          ...rest,
-        });
-        return data?.data || null;
-      });
+      const res = await this.safe_execute(
+        "search_city",
+        async function () {
+          const { data } = await this.mobile.get("/v3/idn-account/search/city", {
+            params: {
+              city: city,
+              province_slug: provinceSlug,
+              page: page,
+            },
+            ...rest,
+          });
+          return data?.data || null;
+        }.bind(this)
+      );
       console.log("[ok] search_city");
       return res;
     } catch (err) {
@@ -727,15 +764,18 @@ class IDN {
   async live_categories({ hasLiveRooms = true, ...rest } = {}) {
     try {
       console.log("[start] live_categories");
-      const res = await this.safe_execute("live_categories", async () => {
-        const { data } = await this.mobile.get("/v3/livestream/categories", {
-          params: {
-            has_live_room: hasLiveRooms,
-          },
-          ...rest,
-        });
-        return data?.data || [];
-      });
+      const res = await this.safe_execute(
+        "live_categories",
+        async function () {
+          const { data } = await this.mobile.get("/v3/livestream/categories", {
+            params: {
+              has_live_room: hasLiveRooms,
+            },
+            ...rest,
+          });
+          return data?.data || [];
+        }.bind(this)
+      );
       console.log("[ok] live_categories");
       return res;
     } catch (err) {
@@ -747,18 +787,21 @@ class IDN {
     if (!title || !category) throw new Error('Parameters "title" and "category" are required for create_room');
     try {
       console.log("[start] create_room");
-      const res = await this.safe_execute("create_room", async () => {
-        const payload = {
-          title: title,
-          category: category,
-          scheduled_at: scheduledAt,
-          cover: cover,
-        };
-        const { data } = await this.mobile.post("/v3/livestream", payload, {
-          ...rest,
-        });
-        return data?.data || null;
-      });
+      const res = await this.safe_execute(
+        "create_room",
+        async function () {
+          const payload = {
+            title: title,
+            category: category,
+            scheduled_at: scheduledAt,
+            cover: cover,
+          };
+          const { data } = await this.mobile.post("/v3/livestream", payload, {
+            ...rest,
+          });
+          return data?.data || null;
+        }.bind(this)
+      );
       console.log("[ok] create_room");
       return res;
     } catch (err) {
@@ -770,15 +813,18 @@ class IDN {
     if (!slug) throw new Error('Parameter "slug" is required for end_live');
     try {
       console.log("[start] end_live");
-      const res = await this.safe_execute("end_live", async () => {
-        const { data } = await this.mobile.post(`/v3/livestream/${slug}/end`, null, {
-          params: {
-            live_duration: duration,
-          },
-          ...rest,
-        });
-        return data;
-      });
+      const res = await this.safe_execute(
+        "end_live",
+        async function () {
+          const { data } = await this.mobile.post(`/v3/livestream/${slug}/end`, null, {
+            params: {
+              live_duration: duration,
+            },
+            ...rest,
+          });
+          return data;
+        }.bind(this)
+      );
       console.log("[ok] end_live");
       return res;
     } catch (err) {
@@ -790,12 +836,15 @@ class IDN {
     if (!slug) throw new Error('Parameter "slug" is required for live_room');
     try {
       console.log("[start] live_room");
-      const res = await this.safe_execute("live_room", async () => {
-        const { data } = await this.mobile.get(`/v3.1/livestream/${slug}`, {
-          ...rest,
-        });
-        return data?.data || null;
-      });
+      const res = await this.safe_execute(
+        "live_room",
+        async function () {
+          const { data } = await this.mobile.get(`/v3.1/livestream/${slug}`, {
+            ...rest,
+          });
+          return data?.data || null;
+        }.bind(this)
+      );
       console.log("[ok] live_room");
       return res;
     } catch (err) {
@@ -807,12 +856,15 @@ class IDN {
     if (!slug) throw new Error('Parameter "slug" is required for live_stat');
     try {
       console.log("[start] live_stat");
-      const res = await this.safe_execute("live_stat", async () => {
-        const { data } = await this.mobile.get(`/v3/livestream/${slug}/statistic`, {
-          ...rest,
-        });
-        return data?.data || null;
-      });
+      const res = await this.safe_execute(
+        "live_stat",
+        async function () {
+          const { data } = await this.mobile.get(`/v3/livestream/${slug}/statistic`, {
+            ...rest,
+          });
+          return data?.data || null;
+        }.bind(this)
+      );
       console.log("[ok] live_stat");
       return res;
     } catch (err) {
@@ -823,16 +875,19 @@ class IDN {
   async live_rooms({ category = "all", page = 1, ...rest } = {}) {
     try {
       console.log("[start] live_rooms");
-      const res = await this.safe_execute("live_rooms", async () => {
-        const { data } = await this.mobile.get("/v3/livestreams", {
-          params: {
-            category: category,
-            page: page,
-          },
-          ...rest,
-        });
-        return data?.data || [];
-      });
+      const res = await this.safe_execute(
+        "live_rooms",
+        async function () {
+          const { data } = await this.mobile.get("/v3/livestreams", {
+            params: {
+              category: category,
+              page: page,
+            },
+            ...rest,
+          });
+          return data?.data || [];
+        }.bind(this)
+      );
       console.log("[ok] live_rooms");
       return res;
     } catch (err) {
@@ -843,12 +898,15 @@ class IDN {
   async refresh_entity({ ...rest } = {}) {
     try {
       console.log("[start] refresh_entity");
-      const res = await this.safe_execute("refresh_entity", async () => {
-        const { data } = await this.mobile.post("/v3/entity/refresh", null, {
-          ...rest,
-        });
-        return data?.data || null;
-      });
+      const res = await this.safe_execute(
+        "refresh_entity",
+        async function () {
+          const { data } = await this.mobile.post("/v3/entity/refresh", null, {
+            ...rest,
+          });
+          return data?.data || null;
+        }.bind(this)
+      );
       console.log("[ok] refresh_entity");
       return res;
     } catch (err) {
@@ -859,12 +917,15 @@ class IDN {
   async scheduled_lives({ ...rest } = {}) {
     try {
       console.log("[start] scheduled_lives");
-      const res = await this.safe_execute("scheduled_lives", async () => {
-        const { data } = await this.mobile.get("/v3/livestream/scheduled-live", {
-          ...rest,
-        });
-        return data?.data || [];
-      });
+      const res = await this.safe_execute(
+        "scheduled_lives",
+        async function () {
+          const { data } = await this.mobile.get("/v3/livestream/scheduled-live", {
+            ...rest,
+          });
+          return data?.data || [];
+        }.bind(this)
+      );
       console.log("[ok] scheduled_lives");
       return res;
     } catch (err) {
@@ -876,15 +937,18 @@ class IDN {
     if (!slug || !platformShare) throw new Error('Parameters "slug" and "platformShare" are required for share_live');
     try {
       console.log("[start] share_live");
-      const res = await this.safe_execute("share_live", async () => {
-        const { data } = await this.mobile.post(`/v3/livestream/${slug}/share`, null, {
-          params: {
-            platform_share: platformShare,
-          },
-          ...rest,
-        });
-        return data;
-      });
+      const res = await this.safe_execute(
+        "share_live",
+        async function () {
+          const { data } = await this.mobile.post(`/v3/livestream/${slug}/share`, null, {
+            params: {
+              platform_share: platformShare,
+            },
+            ...rest,
+          });
+          return data;
+        }.bind(this)
+      );
       console.log("[ok] share_live");
       return res;
     } catch (err) {
@@ -896,12 +960,15 @@ class IDN {
     if (!slug) throw new Error('Parameter "slug" is required for start_live');
     try {
       console.log("[start] start_live");
-      const res = await this.safe_execute("start_live", async () => {
-        const { data } = await this.mobile.post(`/v3/livestream/${slug}/start`, null, {
-          ...rest,
-        });
-        return data;
-      });
+      const res = await this.safe_execute(
+        "start_live",
+        async function () {
+          const { data } = await this.mobile.post(`/v3/livestream/${slug}/start`, null, {
+            ...rest,
+          });
+          return data;
+        }.bind(this)
+      );
       console.log("[ok] start_live");
       return res;
     } catch (err) {
@@ -912,12 +979,15 @@ class IDN {
   async streamer_entity({ ...rest } = {}) {
     try {
       console.log("[start] streamer_entity");
-      const res = await this.safe_execute("streamer_entity", async () => {
-        const { data } = await this.mobile.get("/v3/entity", {
-          ...rest,
-        });
-        return data?.data || null;
-      });
+      const res = await this.safe_execute(
+        "streamer_entity",
+        async function () {
+          const { data } = await this.mobile.get("/v3/entity", {
+            ...rest,
+          });
+          return data?.data || null;
+        }.bind(this)
+      );
       console.log("[ok] streamer_entity");
       return res;
     } catch (err) {
@@ -929,12 +999,15 @@ class IDN {
     if (!slug) throw new Error('Parameter "slug" is required for toggle_reminder');
     try {
       console.log("[start] toggle_reminder");
-      const res = await this.safe_execute("toggle_reminder", async () => {
-        const { data } = await this.mobile.post(`/v3/livestream/${slug}/notification`, null, {
-          ...rest,
-        });
-        return data?.data || null;
-      });
+      const res = await this.safe_execute(
+        "toggle_reminder",
+        async function () {
+          const { data } = await this.mobile.post(`/v3/livestream/${slug}/notification`, null, {
+            ...rest,
+          });
+          return data?.data || null;
+        }.bind(this)
+      );
       console.log("[ok] toggle_reminder");
       return res;
     } catch (err) {
@@ -946,12 +1019,15 @@ class IDN {
     if (!slug) throw new Error('Parameter "slug" is required for delete_live');
     try {
       console.log("[start] delete_live");
-      const res = await this.safe_execute("delete_live", async () => {
-        const { data } = await this.mobile.delete(`/v3/livestream/${slug}`, {
-          ...rest,
-        });
-        return data;
-      });
+      const res = await this.safe_execute(
+        "delete_live",
+        async function () {
+          const { data } = await this.mobile.delete(`/v3/livestream/${slug}`, {
+            ...rest,
+          });
+          return data;
+        }.bind(this)
+      );
       console.log("[ok] delete_live");
       return res;
     } catch (err) {
@@ -963,15 +1039,18 @@ class IDN {
     if (!section) throw new Error('Parameter "section" is required for articles_legacy');
     try {
       console.log("[start] articles_legacy");
-      const res = await this.safe_execute("articles_legacy", async () => {
-        const { data } = await this.mobile.get(`/v3/home/article/${section}`, {
-          params: {
-            page: page,
-          },
-          ...rest,
-        });
-        return data?.data || [];
-      });
+      const res = await this.safe_execute(
+        "articles_legacy",
+        async function () {
+          const { data } = await this.mobile.get(`/v3/home/article/${section}`, {
+            params: {
+              page: page,
+            },
+            ...rest,
+          });
+          return data?.data || [];
+        }.bind(this)
+      );
       console.log("[ok] articles_legacy");
       return res;
     } catch (err) {
@@ -983,17 +1062,20 @@ class IDN {
     if (!section) throw new Error('Parameter "section" is required for articles');
     try {
       console.log("[start] articles");
-      const res = await this.safe_execute("articles", async () => {
-        const { data } = await this.mobile.get(`/v3.1/home/article/${section}`, {
-          params: {
-            page: page,
-            type: type,
-            slug: slug,
-          },
-          ...rest,
-        });
-        return data?.data || [];
-      });
+      const res = await this.safe_execute(
+        "articles",
+        async function () {
+          const { data } = await this.mobile.get(`/v3.1/home/article/${section}`, {
+            params: {
+              page: page,
+              type: type,
+              slug: slug,
+            },
+            ...rest,
+          });
+          return data?.data || [];
+        }.bind(this)
+      );
       console.log("[ok] articles");
       return res;
     } catch (err) {
@@ -1004,15 +1086,18 @@ class IDN {
   async quizzes({ page = 1, ...rest } = {}) {
     try {
       console.log("[start] quizzes");
-      const res = await this.safe_execute("quizzes", async () => {
-        const { data } = await this.mobile.get("/v3/home/quiz/latest", {
-          params: {
-            page: page,
-          },
-          ...rest,
-        });
-        return data?.data || [];
-      });
+      const res = await this.safe_execute(
+        "quizzes",
+        async function () {
+          const { data } = await this.mobile.get("/v3/home/quiz/latest", {
+            params: {
+              page: page,
+            },
+            ...rest,
+          });
+          return data?.data || [];
+        }.bind(this)
+      );
       console.log("[ok] quizzes");
       return res;
     } catch (err) {
@@ -1023,12 +1108,15 @@ class IDN {
   async highlights({ ...rest } = {}) {
     try {
       console.log("[start] highlights");
-      const res = await this.safe_execute("highlights", async () => {
-        const { data } = await this.mobile.get("/v3/home/highlight-menu", {
-          ...rest,
-        });
-        return data?.data || [];
-      });
+      const res = await this.safe_execute(
+        "highlights",
+        async function () {
+          const { data } = await this.mobile.get("/v3/home/highlight-menu", {
+            ...rest,
+          });
+          return data?.data || [];
+        }.bind(this)
+      );
       console.log("[ok] highlights");
       return res;
     } catch (err) {
@@ -1039,15 +1127,18 @@ class IDN {
   async topics({ sortBy = null, ...rest } = {}) {
     try {
       console.log("[start] topics");
-      const res = await this.safe_execute("topics", async () => {
-        const { data } = await this.mobile.get("/v3/categories", {
-          params: {
-            sort_by: sortBy,
-          },
-          ...rest,
-        });
-        return data?.data || [];
-      });
+      const res = await this.safe_execute(
+        "topics",
+        async function () {
+          const { data } = await this.mobile.get("/v3/categories", {
+            params: {
+              sort_by: sortBy,
+            },
+            ...rest,
+          });
+          return data?.data || [];
+        }.bind(this)
+      );
       console.log("[ok] topics");
       return res;
     } catch (err) {
@@ -1058,12 +1149,15 @@ class IDN {
   async save_topic({ ...rest } = {}) {
     try {
       console.log("[start] save_topic");
-      const res = await this.safe_execute("save_topic", async () => {
-        const { data } = await this.mobile.get("/v3/saveTopic", {
-          ...rest,
-        });
-        return data?.data || null;
-      });
+      const res = await this.safe_execute(
+        "save_topic",
+        async function () {
+          const { data } = await this.mobile.get("/v3/saveTopic", {
+            ...rest,
+          });
+          return data?.data || null;
+        }.bind(this)
+      );
       console.log("[ok] save_topic");
       return res;
     } catch (err) {
@@ -1075,12 +1169,15 @@ class IDN {
     if (!slug) throw new Error('Parameter "slug" is required for article');
     try {
       console.log("[start] article");
-      const res = await this.safe_execute("article", async () => {
-        const { data } = await this.mobile.get(`/v3/article/${slug}`, {
-          ...rest,
-        });
-        return data?.data || null;
-      });
+      const res = await this.safe_execute(
+        "article",
+        async function () {
+          const { data } = await this.mobile.get(`/v3/article/${slug}`, {
+            ...rest,
+          });
+          return data?.data || null;
+        }.bind(this)
+      );
       console.log("[ok] article");
       return res;
     } catch (err) {
@@ -1092,12 +1189,15 @@ class IDN {
     if (!slug) throw new Error('Parameter "slug" is required for inc_view');
     try {
       console.log("[start] inc_view");
-      const res = await this.safe_execute("inc_view", async () => {
-        const { data } = await this.mobile.post(`/v3/article/${slug}/view`, null, {
-          ...rest,
-        });
-        return data?.data || null;
-      });
+      const res = await this.safe_execute(
+        "inc_view",
+        async function () {
+          const { data } = await this.mobile.post(`/v3/article/${slug}/view`, null, {
+            ...rest,
+          });
+          return data?.data || null;
+        }.bind(this)
+      );
       console.log("[ok] inc_view");
       return res;
     } catch (err) {
@@ -1109,12 +1209,15 @@ class IDN {
     if (!slug) throw new Error('Parameter "slug" is required for inc_share');
     try {
       console.log("[start] inc_share");
-      const res = await this.safe_execute("inc_share", async () => {
-        const { data } = await this.mobile.post(`/v3/article/${slug}/share`, null, {
-          ...rest,
-        });
-        return data?.data || null;
-      });
+      const res = await this.safe_execute(
+        "inc_share",
+        async function () {
+          const { data } = await this.mobile.post(`/v3/article/${slug}/share`, null, {
+            ...rest,
+          });
+          return data?.data || null;
+        }.bind(this)
+      );
       console.log("[ok] inc_share");
       return res;
     } catch (err) {
@@ -1126,12 +1229,15 @@ class IDN {
     if (!slugArticle) throw new Error('Parameter "slugArticle" is required for non_crawled_article');
     try {
       console.log("[start] non_crawled_article");
-      const res = await this.safe_execute("non_crawled_article", async () => {
-        const { data } = await this.mobile.get(`/v3/idntimes/article/${slugArticle}`, {
-          ...rest,
-        });
-        return data?.data || null;
-      });
+      const res = await this.safe_execute(
+        "non_crawled_article",
+        async function () {
+          const { data } = await this.mobile.get(`/v3/idntimes/article/${slugArticle}`, {
+            ...rest,
+          });
+          return data?.data || null;
+        }.bind(this)
+      );
       console.log("[ok] non_crawled_article");
       return res;
     } catch (err) {

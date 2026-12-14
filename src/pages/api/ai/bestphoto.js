@@ -6,7 +6,7 @@ import { wrapper } from "axios-cookiejar-support";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
 import PROMPT from "@/config/ai-prompt";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 class WudysoftAPI {
   constructor() {
@@ -165,7 +165,7 @@ class BestPhotoAPI {
       throw new Error(`Gagal memuat sesi: ${e.message}`);
     }
   }
-  async _ensureValidSession({ key }) {
+  async _ensureValidSess({ key }) {
     let sessionData;
     let currentKey = key;
     if (key) {
@@ -225,7 +225,7 @@ class BestPhotoAPI {
       return "";
     }
   }
-  async _makeRequestWithCsrf(config) {
+  async _makeRqstWithCsrf(config) {
     const csrfToken = await this._refreshCsrfToken();
     const updatedConfig = {
       ...config,
@@ -254,7 +254,7 @@ class BestPhotoAPI {
         email: email,
         password: password,
       };
-      await this._makeRequestWithCsrf({
+      await this._makeRqstWithCsrf({
         method: "post",
         url: this.config.endpoints.register,
         data: registerPayload,
@@ -279,7 +279,7 @@ class BestPhotoAPI {
       console.log("Proses: Token verifikasi ditemukan");
       console.log("Step 3: Mengakses halaman verify-email...");
       const verifyUrl = `/verify-email?token=${verificationToken}`;
-      await this._makeRequestWithCsrf({
+      await this._makeRqstWithCsrf({
         method: "get",
         url: verifyUrl,
         headers: {
@@ -296,7 +296,7 @@ class BestPhotoAPI {
       const verifyPayload = {
         token: verificationToken,
       };
-      await this._makeRequestWithCsrf({
+      await this._makeRqstWithCsrf({
         method: "post",
         url: this.config.endpoints.verifyEmail,
         data: verifyPayload,
@@ -319,7 +319,7 @@ class BestPhotoAPI {
         callbackUrl: "https://bestphoto.ai/login",
         json: "true",
       });
-      await this._makeRequestWithCsrf({
+      await this._makeRqstWithCsrf({
         method: "post",
         url: this.config.endpoints.login,
         data: loginData.toString(),
@@ -332,11 +332,13 @@ class BestPhotoAPI {
           referer: "https://bestphoto.ai/login",
         },
         maxRedirects: 0,
-        validateStatus: (status) => status >= 200 && status < 400,
+        validateStatus(status) {
+          return status >= 200 && status < 400;
+        },
       });
       console.log("Proses: Login berhasil");
       console.log("Step 6: Memeriksa session...");
-      const sessionResponse = await this._makeRequestWithCsrf({
+      const sessionResponse = await this._makeRqstWithCsrf({
         method: "get",
         url: this.config.endpoints.session,
         headers: {
@@ -348,10 +350,12 @@ class BestPhotoAPI {
         },
       });
       const cookies = await this.cookieJar.getCookies(this.config.endpoints.base);
-      const sessionCookie = cookies.find((cookie) => cookie.key === "__Secure-next-auth.session-token");
+      const sessionCookie = cookies.find(function (cookie) {
+        return cookie.key === "__Secure-next-auth.session-token";
+      });
       if (!sessionCookie) {
         console.log("Debug: Semua cookies yang tersimpan:");
-        cookies.forEach((cookie) => {
+        cookies.forEach(function (cookie) {
           console.log(`  - ${cookie.key} = ${cookie.value.substring(0, 50)}${cookie.value.length > 50 ? "..." : ""}`);
         });
         throw new Error("Gagal mendapatkan session token setelah verifikasi dan login.");
@@ -391,7 +395,7 @@ class BestPhotoAPI {
         callbackUrl: "https://bestphoto.ai/login",
         json: "true",
       });
-      await this._makeRequestWithCsrf({
+      await this._makeRqstWithCsrf({
         method: "post",
         url: this.config.endpoints.login,
         data: loginData.toString(),
@@ -404,11 +408,13 @@ class BestPhotoAPI {
           referer: "https://bestphoto.ai/login",
         },
         maxRedirects: 0,
-        validateStatus: (status) => status >= 200 && status < 400,
+        validateStatus(status) {
+          return status >= 200 && status < 400;
+        },
       });
       console.log("Proses: Login berhasil");
       console.log("Step 2: Memeriksa session...");
-      const sessionResponse = await this._makeRequestWithCsrf({
+      const sessionResponse = await this._makeRqstWithCsrf({
         method: "get",
         url: this.config.endpoints.session,
         headers: {
@@ -420,10 +426,12 @@ class BestPhotoAPI {
         },
       });
       const cookies = await this.cookieJar.getCookies(this.config.endpoints.base);
-      const sessionCookie = cookies.find((cookie) => cookie.key === "__Secure-next-auth.session-token");
+      const sessionCookie = cookies.find(function (cookie) {
+        return cookie.key === "__Secure-next-auth.session-token";
+      });
       if (!sessionCookie) {
         console.log("Debug: Semua cookies yang tersimpan:");
-        cookies.forEach((cookie) => {
+        cookies.forEach(function (cookie) {
           console.log(`  - ${cookie.key} = ${cookie.value.substring(0, 50)}${cookie.value.length > 50 ? "..." : ""}`);
         });
         throw new Error("Gagal mendapatkan session token dari login.");
@@ -454,7 +462,7 @@ class BestPhotoAPI {
   }
   async user_info({ key }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log("Proses: Mendapatkan info user...");
@@ -498,7 +506,7 @@ class BestPhotoAPI {
           },
         }),
       };
-      const response = await this._makeRequestWithCsrf({
+      const response = await this._makeRqstWithCsrf({
         method: "get",
         url: this.config.endpoints.userInfo,
         params: params,
@@ -524,7 +532,7 @@ class BestPhotoAPI {
   }
   async _uploadImage({ key, imageBuffer, fileName, fileSize, imageHash }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log("Proses: Mendapatkan presigned URL...");
@@ -538,7 +546,7 @@ class BestPhotoAPI {
           },
         },
       };
-      const response = await this._makeRequestWithCsrf({
+      const response = await this._makeRqstWithCsrf({
         method: "post",
         url: `${this.config.endpoints.uploadPresigned}?batch=1`,
         data: payload,
@@ -589,7 +597,7 @@ class BestPhotoAPI {
       throw new Error(errorMessage);
     }
   }
-  async _processImageInput(imageInput) {
+  async _procImgInput(imageInput) {
     try {
       let imageBuffer;
       if (Buffer.isBuffer(imageInput)) {
@@ -638,7 +646,7 @@ class BestPhotoAPI {
     referenceImageStrength = 0.8,
   }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log("Proses: Generate image dari text...");
@@ -663,7 +671,7 @@ class BestPhotoAPI {
           },
         },
       };
-      const response = await this._makeRequestWithCsrf({
+      const response = await this._makeRqstWithCsrf({
         method: "post",
         url: `${this.config.endpoints.textToImageGenerate}?batch=1`,
         data: payload,
@@ -692,11 +700,11 @@ class BestPhotoAPI {
   }
   async img2img({ key, imageUrl, prompt = PROMPT.text, numImages = 1, isPro = false }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log("Proses: Generate image-to-image...");
-      const imageData = await this._processImageInput(imageUrl);
+      const imageData = await this._procImgInput(imageUrl);
       const uploadResult = await this._uploadImage({
         key: currentKey,
         ...imageData,
@@ -712,7 +720,7 @@ class BestPhotoAPI {
           },
         },
       };
-      const response = await this._makeRequestWithCsrf({
+      const response = await this._makeRqstWithCsrf({
         method: "post",
         url: `${this.config.endpoints.imageToImageGenerate}?batch=1`,
         data: payload,
@@ -741,7 +749,7 @@ class BestPhotoAPI {
   }
   async txt2vid({ key, prompt, duration = 5, quality = "LOW", aspectRatio = "16:9", numGenerations = 1 }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log("Proses: Generate video dari text...");
@@ -771,7 +779,7 @@ class BestPhotoAPI {
           },
         },
       };
-      const response = await this._makeRequestWithCsrf({
+      const response = await this._makeRqstWithCsrf({
         method: "post",
         url: `${this.config.endpoints.videoGenerate}?batch=1`,
         data: payload,
@@ -806,11 +814,11 @@ class BestPhotoAPI {
     numGenerations = 1,
   }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log("Proses: Generate video dari image...");
-      const imageData = await this._processImageInput(imageUrl);
+      const imageData = await this._procImgInput(imageUrl);
       const uploadResult = await this._uploadImage({
         key: currentKey,
         ...imageData,
@@ -841,7 +849,7 @@ class BestPhotoAPI {
           },
         },
       };
-      const response = await this._makeRequestWithCsrf({
+      const response = await this._makeRqstWithCsrf({
         method: "post",
         url: `${this.config.endpoints.videoGenerate}?batch=1`,
         data: payload,
@@ -868,7 +876,7 @@ class BestPhotoAPI {
   }
   async status_txt2img({ key, taskId }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Mengecek status image untuk taskId ${taskId}...`);
@@ -884,7 +892,7 @@ class BestPhotoAPI {
           },
         }),
       };
-      const response = await this._makeRequestWithCsrf({
+      const response = await this._makeRqstWithCsrf({
         method: "get",
         url: this.config.endpoints.textToImageList,
         params: params,
@@ -899,7 +907,9 @@ class BestPhotoAPI {
       });
       console.log(JSON.stringify(response.data, null, 2));
       const tasks = response.data[0]?.result?.data?.json || [];
-      const task = tasks.items.find((t) => t.id === taskId);
+      const task = tasks.items.find(function (t) {
+        return t.id === taskId;
+      });
       if (!task) {
         console.warn(`Peringatan: Task dengan ID ${taskId} tidak ditemukan di halaman pertama.`);
         return {
@@ -920,7 +930,7 @@ class BestPhotoAPI {
   }
   async status_img2img({ key, taskId }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Mengecek status image untuk taskId ${taskId}...`);
@@ -936,7 +946,7 @@ class BestPhotoAPI {
           },
         }),
       };
-      const response = await this._makeRequestWithCsrf({
+      const response = await this._makeRqstWithCsrf({
         method: "get",
         url: this.config.endpoints.imageToImageList,
         params: params,
@@ -951,7 +961,9 @@ class BestPhotoAPI {
       });
       console.log(JSON.stringify(response.data, null, 2));
       const tasks = response.data[0]?.result?.data?.json || [];
-      const task = tasks.find((t) => t.id === taskId);
+      const task = tasks.find(function (t) {
+        return t.id === taskId;
+      });
       if (!task) {
         console.warn(`Peringatan: Task dengan ID ${taskId} tidak ditemukan di halaman pertama.`);
         return {
@@ -972,7 +984,7 @@ class BestPhotoAPI {
   }
   async status_vid({ key, taskId }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Mengecek status video untuk taskId ${taskId}...`);
@@ -988,7 +1000,7 @@ class BestPhotoAPI {
           },
         }),
       };
-      const response = await this._makeRequestWithCsrf({
+      const response = await this._makeRqstWithCsrf({
         method: "get",
         url: this.config.endpoints.videoList,
         params: params,
@@ -1002,7 +1014,9 @@ class BestPhotoAPI {
       });
       console.log(JSON.stringify(response.data, null, 2));
       const tasks = response.data[0]?.result?.data?.json || [];
-      const task = tasks.items.find((t) => t.id === taskId);
+      const task = tasks.items.find(function (t) {
+        return t.id === taskId;
+      });
       if (!task) {
         console.warn(`Peringatan: Task dengan ID ${taskId} tidak ditemukan di halaman pertama.`);
         return {
@@ -1026,8 +1040,12 @@ class BestPhotoAPI {
       console.log("Proses: Mengambil daftar semua kunci sesi...");
       const allPastes = await this.wudysoft.listPastes();
       return allPastes
-        .filter((paste) => paste.title && paste.title.startsWith("bestphoto-session-"))
-        .map((paste) => paste.key);
+        .filter(function (paste) {
+          return paste.title && paste.title.startsWith("bestphoto-session-");
+        })
+        .map(function (paste) {
+          return paste.key;
+        });
     } catch (error) {
       console.error("Gagal mengambil daftar kunci:", error.message);
       throw error;

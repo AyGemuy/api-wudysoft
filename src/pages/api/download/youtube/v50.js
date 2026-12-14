@@ -54,7 +54,7 @@ class YouTubeDownloader {
   decode(encoded) {
     return Buffer.from(encoded, "base64").toString("utf-8");
   }
-  getCryptoObject(script) {
+  getCryptoObj(script) {
     try {
       const regex = /var g324=([^;]+);/;
       const match = script.match(regex);
@@ -274,7 +274,9 @@ class YouTubeDownloader {
         let progressResult = null;
         this.log("Waiting for conversion to complete...");
         while (progress < 3) {
-          await new Promise((resolve) => setTimeout(resolve, 3e3));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, 3e3);
+          });
           progressResult = await this.checkProgress(convertResult.progressURL);
           if (!progressResult) {
             this.log("Progress check failed");
@@ -304,7 +306,7 @@ class YouTubeDownloader {
     const encryptedScript = this.getScript(html);
     if (!encryptedScript) return null;
     const decodedScript = this.decode(encryptedScript);
-    const cryptoObject = this.getCryptoObject(decodedScript);
+    const cryptoObject = this.getCryptoObj(decodedScript);
     if (!cryptoObject) return null;
     this.cryptoData = cryptoObject;
     const result = await this.process(url, format);

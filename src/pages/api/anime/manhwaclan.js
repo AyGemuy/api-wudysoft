@@ -15,13 +15,15 @@ class MangaScraper {
   async search(query) {
     const $ = await this.fetchData(`${this.baseUrl}/?s=${query}&post_type=wp-manga`);
     const mangaData = [];
-    $(".tab-content-wrap .row.c-tabs-item__content").each((i, element) => {
+    $(".tab-content-wrap .row.c-tabs-item__content").each(function (i, element) {
       const title = $(element).find(".post-title h3 a").text();
       const url = $(element).find(".post-title h3 a").attr("href");
       const alternative = $(element).find(".post-content_item.mg_alternative .summary-content").text().trim();
       const genres = $(element)
         .find(".post-content_item.mg_genres .summary-content a")
-        .map((i, el) => $(el).text())
+        .map(function (i, el) {
+          return $(el).text();
+        })
         .get();
       const status = $(element).find(".post-content_item.mg_status .summary-content").text().trim();
       const latestChapterTitle = $(element).find(".meta-item.latest-chap .chapter a").text();
@@ -117,7 +119,7 @@ class MangaScraper {
       const alternative = $('.post-content_item:contains("Alternative") .summary-content').text().trim() || "N/A";
       const status = $('.post-content_item:contains("Status") .summary-content').text().trim() || "N/A";
       const chapters = [];
-      $(".wp-manga-chapter").each((_, element) => {
+      $(".wp-manga-chapter").each(function (_, element) {
         const chapterTitle = $(element).find("a").text().trim();
         const chapterURL = $(element).find("a").attr("href");
         chapters.push({
@@ -141,7 +143,7 @@ class MangaScraper {
   }
   extractManhwaData($) {
     const manhwaData = [];
-    $(".page-item-detail").each((_, element) => {
+    $(".page-item-detail").each(function (_, element) {
       const title = $(element).find(".post-title h3 a").text().trim();
       const imageURL = $(element).find("a img").attr("src");
       const manhwaURL = $(element).find("a").attr("href");

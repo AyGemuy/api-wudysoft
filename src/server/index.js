@@ -20,7 +20,7 @@ try {
   const comp = require("next/dist/compiled/compression");
   gz = comp({
     threshold: 1024,
-    filter: (req, res) => {
+    filter(req, res) {
       const u = req.url || "";
       if (u.startsWith("/socket.io") || u.startsWith("/api/live") || u.includes("/stream")) return false;
       if (String(res.getHeader("Content-Type") || "").includes("text/event-stream")) return false;
@@ -35,24 +35,36 @@ try {
 const app = next({ dev, dir: process.cwd() });
 const handle = app.getRequestHandler();
 
-const free = (port) =>
-  new Promise((ok) => {
+function free(port) {
+  return new Promise(function (ok) {
     const s = net.createServer();
-    s.once("error", () => ok(false));
-    s.once("listening", () => s.close(() => ok(true)));
+    s.once("error", function () {
+      return ok(false);
+    });
+    s.once("listening", function () {
+      return s.close(function () {
+        return ok(true);
+      });
+    });
     s.listen(port, "0.0.0.0");
   });
+}
 
 async function port(start, tries = 100) {
   for (let p = start; p < start + tries; p++) if (await free(p)) return p;
   throw new Error(`[WUDYSOFT-ERR] Tidak ada port kosong mulai dari ${start}`);
 }
 
-const ips = () =>
-  Object.values(os.networkInterfaces())
+function ips() {
+  return Object.values(os.networkInterfaces())
     .flat()
-    .filter((i) => i && i.family === "IPv4" && !i.internal)
-    .map((i) => i.address);
+    .filter(function (i) {
+      return i && i.family === "IPv4" && !i.internal;
+    })
+    .map(function (i) {
+      return i.address;
+    });
+}
 const QUIET = /^\/(_next\/(static|webpack-hmr|image)|icons\/)|\.ico$/;
 
 async function main() {
@@ -63,20 +75,27 @@ async function main() {
 
   // Buka database lebih awal (Turso; bila gagal → SQLite lokal) agar statusnya tampil di banner.
   const info = await db.open().then(
-    () => ({
-      label: db.mode() === "turso" ? "Turso (remote)" : "SQLite lokal (cadangan)",
-      ok: db.mode() === "turso" ? true : null,
-    }),
-    (e) => ({ label: `gagal: ${e.message}`, ok: false })
+    function () {
+      return {
+        label: db.mode() === "turso" ? "Turso (remote)" : "SQLite lokal (cadangan)",
+        ok: db.mode() === "turso" ? true : null,
+      };
+    },
+    function (e) {
+      return { label: `gagal: ${e.message}`, ok: false };
+    }
   );
 
-  const server = http.createServer({ noDelay: true, keepAlive: true }, (req, res) => {
+  const server = http.createServer({ noDelay: true, keepAlive: true }, function (req, res) {
     const t0 = performance.now();
     if (req.url?.startsWith("/api/")) api.start(req, res, { fromOuter: true });
-    res.on("finish", () => {
+    res.on("finish", function () {
       if (!QUIET.test(req.url)) term.request(req, res, Math.round(performance.now() - t0));
     });
-    if (gz) gz(req, res, () => handle(req, res));
+    if (gz)
+      gz(req, res, function () {
+        return handle(req, res);
+      });
     else handle(req, res);
   });
 
@@ -85,7 +104,7 @@ async function main() {
   server.headersTimeout = 66_000;
   server.requestTimeout = 0;
 
-  server.listen(p, "0.0.0.0", () => {
+  server.listen(p, "0.0.0.0", function () {
     const gh = cfg.GITHUB_ID && cfg.GITHUB_SECRET;
     term.banner({
       port: p,
@@ -102,20 +121,22 @@ async function main() {
     });
   });
 
-  const stop = () => {
+  function stop() {
     term.warn("Mematikan server…");
-    server.close(async () => {
+    server.close(async function () {
       await db.close();
       term.ok("Server berhenti dengan aman.");
       process.exit(0);
     });
-    setTimeout(() => process.exit(0), 4000).unref();
-  };
+    setTimeout(function () {
+      return process.exit(0);
+    }, 4000).unref();
+  }
   process.on("SIGINT", stop);
   process.on("SIGTERM", stop);
 }
 
-main().catch((err) => {
+main().catch(function (err) {
   term.error("Gagal memulai server:");
   console.error(err);
   process.exit(1);

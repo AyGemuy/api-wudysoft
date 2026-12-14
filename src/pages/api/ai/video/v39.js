@@ -14,7 +14,7 @@ class SoraAI {
     });
   }
   generateUUID() {
-    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
       const r = (Math.random() * 16) | 0;
       const v = c === "x" ? r : (r & 3) | 8;
       return v.toString(16);
@@ -27,7 +27,7 @@ class SoraAI {
       console.log(JSON.stringify(data, null, 2));
     }
   }
-  async resolveToBuffer(input) {
+  async resolveToBuf(input) {
     try {
       this.log("🔄 Memproses input gambar...");
       if (Buffer.isBuffer(input)) {
@@ -94,7 +94,7 @@ class SoraAI {
       throw new Error(`Gagal update credits: ${error.message}`);
     }
   }
-  async checkSubscription() {
+  async checkSub() {
     try {
       this.log("🔍 Mengecek status langganan...");
       const payload = {
@@ -111,7 +111,7 @@ class SoraAI {
   async uploadImage(input) {
     try {
       this.log("📤 Memulai upload gambar...");
-      const buffer = await this.resolveToBuffer(input);
+      const buffer = await this.resolveToBuf(input);
       const form = new FormData();
       form.append("image", buffer, {
         filename: `photo_${Date.now()}.jpg`,
@@ -137,7 +137,7 @@ class SoraAI {
       await this.createUser();
       await this.updateCredits();
       this.log("--- Tahap 2: Cek Langganan ---");
-      const sub = await this.checkSubscription();
+      const sub = await this.checkSub();
       this.log("Status Plan:", sub.user?.plan);
       this.log("--- Tahap 3: Generate Video ---");
       const payload = {
@@ -167,7 +167,7 @@ class SoraAI {
       await this.createUser();
       await this.updateCredits();
       this.log("--- Tahap 2: Cek Langganan ---");
-      const sub = await this.checkSubscription();
+      const sub = await this.checkSub();
       this.log("Status Plan:", sub.user?.plan);
       this.log("--- Tahap 3: Upload Gambar ---");
       const uploadedUrl = await this.uploadImage(imageInput);

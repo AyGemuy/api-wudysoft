@@ -24,7 +24,7 @@ class KazeAI {
   }
   _uid() {
     try {
-      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
         const r = (Math.random() * 16) | 0;
         return (c === "x" ? r : (r & 3) | 8).toString(16);
       });
@@ -132,7 +132,7 @@ class KazeAI {
         timeout: 6e4,
       });
       this.client.interceptors.request.use(
-        (cfg) => {
+        function (cfg) {
           try {
             cfg.headers = this._hdrs(cfg?.headers || {});
             this._log(`HTTP Outgoing: [${cfg?.method?.toUpperCase()}] ${cfg?.url}`);
@@ -140,15 +140,19 @@ class KazeAI {
           } catch (_) {
             return cfg;
           }
-        },
-        (err) => Promise.reject(err)
-      );
-      this.client.interceptors.response.use(
-        (res) => res?.data,
-        (err) => {
-          this._log(`HTTP Error: ${err?.response?.status || err?.message}`);
+        }.bind(this),
+        function (err) {
           return Promise.reject(err);
         }
+      );
+      this.client.interceptors.response.use(
+        function (res) {
+          return res?.data;
+        },
+        function (err) {
+          this._log(`HTTP Error: ${err?.response?.status || err?.message}`);
+          return Promise.reject(err);
+        }.bind(this)
       );
     } catch (err) {
       this._log(`Init Error: ${err?.message}`);
@@ -174,7 +178,9 @@ class KazeAI {
           },
           timeout: 1e4,
         })
-        .catch(() => null);
+        .catch(function () {
+          return null;
+        });
     } catch (_) {}
   }
   async _anon() {
@@ -276,7 +282,9 @@ class KazeAI {
       };
       if (convId) body.conversation_id = convId;
       for (let i = 0; i < 360; i++) {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         const res = await this.client.post(url, body);
         const status = res?.message_status || res?.agent_status;
         if (status === "success" || res?.signal === "finished") {
@@ -357,7 +365,9 @@ class KazeAI {
       });
       let code = null;
       for (let i = 0; i < 30; i++) {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         const otpRes = await this.checkOtp(email);
         if (otpRes?.status && otpRes?.result?.code) {
           code = otpRes.result.code;
@@ -403,7 +413,9 @@ class KazeAI {
         .post(`${this.baseUrl}/api/users/v2/me`, {
           invite_code: null,
         })
-        .catch(() => null);
+        .catch(function () {
+          return null;
+        });
       const finalSessionObj = {
         token: finalIdToken,
         user_id: anon.user_id,

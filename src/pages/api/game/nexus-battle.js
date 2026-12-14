@@ -7,7 +7,7 @@ class NexusBattle {
       themes: {
         pokemon: {
           url: "https://pokeapi.co/api/v2/pokemon?limit=30",
-          map: (v) => {
+          map(v) {
             const id = v?.url?.split("/").filter(Boolean).pop();
             return {
               name: v?.name || "PKM",
@@ -17,10 +17,12 @@ class NexusBattle {
         },
         rickmorty: {
           url: "https://rickandmortyapi.com/api/character",
-          map: (v) => ({
-            name: v?.name || "R&M",
-            img: v?.image,
-          }),
+          map(v) {
+            return {
+              name: v?.name || "R&M",
+              img: v?.image,
+            };
+          },
         },
       },
     };
@@ -36,7 +38,9 @@ class NexusBattle {
       const res = await axios.get(t.url);
       const raw = res?.data?.results || [];
       if (raw.length === 0) throw new Error("Empty API result");
-      this.pool = raw.slice(0, 15).map((v) => t.map(v));
+      this.pool = raw.slice(0, 15).map(function (v) {
+        return t.map(v);
+      });
       this.log(`Pool ready: ${this.pool.length} items.`);
     } catch (e) {
       this.log(`Pull Error: ${e?.message}`);
@@ -59,17 +63,24 @@ class NexusBattle {
     }
   }
   eval(p1, p2, mult) {
-    const gen = () =>
-      Array.from(
+    function gen() {
+      return Array.from(
         {
           length: 10,
         },
-        () => Math.floor(Math.random() * 50) + 10
+        function () {
+          return Math.floor(Math.random() * 50) + 10;
+        }
       );
+    }
     p1.stats = gen();
     p2.stats = gen();
-    const s1 = p1.stats.reduce((a, b) => a + b, 0);
-    const s2 = p2.stats.reduce((a, b) => a + b, 0);
+    const s1 = p1.stats.reduce(function (a, b) {
+      return a + b;
+    }, 0);
+    const s2 = p2.stats.reduce(function (a, b) {
+      return a + b;
+    }, 0);
     const diff = Math.abs(s1 - s2);
     const threshold = Math.max(s1, s2) * 0.05;
     const isDraw = diff < threshold;
@@ -86,7 +97,7 @@ class NexusBattle {
     const green = "#2ecc71",
       red = "#e74c3c",
       gold = "#f1c40f";
-    const drawCard = (p, side) => {
+    function drawCard(p, side) {
       const winner = res.win === side;
       const draw = res.win === "draw";
       const clr = draw ? gold : winner ? green : red;
@@ -99,10 +110,14 @@ class NexusBattle {
           
           <!-- AUTO GRID STATS -->
           <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(35px, 1fr)); gap:5px; width:100%; border-top:1px solid #222; padding-top:15px;">
-            ${p.stats.map((s) => `<div style="height:15px; background:${clr}; opacity:0.3; border-radius:2px; font-size:8px; display:flex; align-items:center; justify-content:center; color:#fff;"></div>`).join("")}
+            ${p.stats
+              .map(function (s) {
+                return `<div style="height:15px; background:${clr}; opacity:0.3; border-radius:2px; font-size:8px; display:flex; align-items:center; justify-content:center; color:#fff;"></div>`;
+              })
+              .join("")}
           </div>
         </div>`;
-    };
+    }
     return `
       <div style="width:1280px; height:800px; background:#020202; display:flex; align-items:center; justify-content:center; gap:60px; margin:0 auto; overflow:hidden; border:2px solid #111; border-radius:40px; box-sizing:border-box;">
         ${drawCard(p1, "p1")}
@@ -122,9 +137,13 @@ class NexusBattle {
       this.log(`Initiating Battle [Theme: ${theme}]`);
       await this.pull(theme);
       if (this.pool.length < 2) throw new Error("Insufficient pool data");
-      const find = (q) =>
-        this.pool.find((v) => v.name.toLowerCase().includes(q?.toLowerCase())) ||
-        this.pool[Math.floor(Math.random() * this.pool.length)];
+      const find = function (q) {
+        return (
+          this.pool.find(function (v) {
+            return v.name.toLowerCase().includes(q?.toLowerCase());
+          }) || this.pool[Math.floor(Math.random() * this.pool.length)]
+        );
+      }.bind(this);
       const f1 = {
         ...find(p1),
       };

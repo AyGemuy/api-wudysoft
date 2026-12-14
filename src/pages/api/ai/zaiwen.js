@@ -80,7 +80,9 @@ class Zaiwen {
       if (taskInfo.info.status === "SUCCESS") {
         return taskInfo.info.answer;
       }
-      await new Promise((resolve) => setTimeout(resolve, 2e3));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, 2e3);
+      });
     }
   }
   async gemini({ prompt, system, key }) {
@@ -146,7 +148,9 @@ class Zaiwen {
       if (taskInfo.data.status === "success") {
         return taskInfo.data.data;
       }
-      await new Promise((resolve) => setTimeout(resolve, 2e3));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, 2e3);
+      });
     }
   }
 }

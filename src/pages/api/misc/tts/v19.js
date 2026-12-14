@@ -16,7 +16,9 @@ class SpeechifyAPI {
   _randomSpoofIP() {
     const bytes = randomBytes(4);
     return Array.from(bytes)
-      .map((b) => (b % 255) + 1)
+      .map(function (b) {
+        return (b % 255) + 1;
+      })
       .join(".");
   }
   _randomID(length = 8) {
@@ -24,7 +26,7 @@ class SpeechifyAPI {
       .toString("hex")
       .slice(0, length);
   }
-  _buildSpoofHeaders(targetSite = "speechify.com", contentType = "application/json", extra = {}) {
+  _buildSpoofHdrs(targetSite = "speechify.com", contentType = "application/json", extra = {}) {
     const ip = this._randomSpoofIP();
     const headers = {
       accept: "*/*",
@@ -50,7 +52,7 @@ class SpeechifyAPI {
     }
     return headers;
   }
-  async _parseJsonResponse(response) {
+  async _prsJsonResp(response) {
     if (!response || !response.data) {
       throw new Error("No response data to parse.");
     }
@@ -66,13 +68,13 @@ class SpeechifyAPI {
     if (this.accessToken && Date.now() < this.tokenExpiry) {
       return this.accessToken;
     }
-    const headers = this._buildSpoofHeaders("speechify.com", "*/*");
+    const headers = this._buildSpoofHdrs("speechify.com", "*/*");
     try {
       const response = await axios.get(this.tokenURL, {
         headers: headers,
         responseType: "text",
       });
-      const data = await this._parseJsonResponse(response);
+      const data = await this._prsJsonResp(response);
       if (data && data.access_token) {
         this.accessToken = data.access_token;
         this.tokenExpiry = Date.now() + data.expires_in * 1e3 - 6e4;
@@ -103,14 +105,14 @@ class SpeechifyAPI {
         language: language,
         ...rest,
       };
-      const headers = this._buildSpoofHeaders("speechify.com", "text/plain;charset=UTF-8", {
+      const headers = this._buildSpoofHdrs("speechify.com", "text/plain;charset=UTF-8", {
         accept: "audio/mpeg",
       });
       const response = await axios.post(this.createAudioURL, payload, {
         headers: headers,
         responseType: "text",
       });
-      const data = await this._parseJsonResponse(response);
+      const data = await this._prsJsonResp(response);
       if (response.status === 200 && data) {
         return data;
       } else {
@@ -122,13 +124,13 @@ class SpeechifyAPI {
     }
   }
   async list() {
-    const headers = this._buildSpoofHeaders("speechify.com", "*/*");
+    const headers = this._buildSpoofHdrs("speechify.com", "*/*");
     try {
       const response = await axios.get(this.listVoicesURL, {
         headers: headers,
         responseType: "text",
       });
-      const data = await this._parseJsonResponse(response);
+      const data = await this._prsJsonResp(response);
       if (response.status === 200 && data) {
         return data;
       } else {

@@ -36,7 +36,9 @@ class AIPromptGenerator {
   }
   _parse(rawData) {
     try {
-      const lines = rawData.split("\n").filter((line) => line.startsWith("data: ") && !line.includes("[DONE]"));
+      const lines = rawData.split("\n").filter(function (line) {
+        return line.startsWith("data: ") && !line.includes("[DONE]");
+      });
       let fullResponse = "";
       for (const line of lines) {
         try {

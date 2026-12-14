@@ -1,6 +1,6 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import * as cfg from "@/config/api";
 class KrakenFiles {
   constructor(url) {
@@ -25,12 +25,12 @@ class KrakenFiles {
   async extractMetadata($) {
     const metadata = {};
     metadata.filename = $(".coin-info .coin-name h5").text().trim();
-    $(".nk-iv-wg4 .nk-iv-wg4-overview li").each((_, elem) => {
+    $(".nk-iv-wg4 .nk-iv-wg4-overview li").each(function (_, elem) {
       const name = $(elem).find(".sub-text").text().trim().replace(/\s+/g, "_").toLowerCase();
       const value = $(elem).find(".lead-text").text();
       metadata[name] = value;
     });
-    $(".nk-iv-wg4-list li").each((_, elem) => {
+    $(".nk-iv-wg4-list li").each(function (_, elem) {
       const name = $(elem).find("div").eq(0).text().trim().replace(/\s+/g, "_").toLowerCase();
       const value = $(elem).find("div").eq(1).text().trim().replace(/\s+/g, ",");
       metadata[name] = value;
@@ -42,7 +42,7 @@ class KrakenFiles {
         : "N/A";
     return metadata;
   }
-  async getDownloadLink($) {
+  async getDlLink($) {
     return $("video").html() ? "https:" + $("video source").attr("src") : "https:" + $(".lightgallery a").attr("href");
   }
   async fetchBuffer(downloadUrl, $) {
@@ -97,7 +97,7 @@ class KrakenFiles {
     try {
       const $ = await this.fetchPage();
       const metadata = await this.extractMetadata($);
-      const downloadUrl = await this.getDownloadLink($);
+      const downloadUrl = await this.getDlLink($);
       const buffer = await this.fetchBuffer(downloadUrl, $);
       const uploadResponse = await this.uploadBuffer(buffer, metadata.filename);
       return {

@@ -11,7 +11,7 @@ class BacaKomik {
       });
       const $ = cheerio.load(data);
       return $(".film-list .animepost")
-        .map((_, el) => {
+        .map(function (_, el) {
           const e = $(el);
           return {
             title: e.find("h4").text().trim().replace(/\s+/g, " ") || "-",
@@ -43,7 +43,7 @@ class BacaKomik {
       const rating = info.find('.ratingmanga i[itemprop="ratingValue"]').text().trim() || "0";
       const ratingCount = info.find('.ratingmanga meta[itemprop="ratingCount"]').attr("content") || "0";
       const detail = {};
-      info.find(".spe span").each((_, el) => {
+      info.find(".spe span").each(function (_, el) {
         const key = $(el).find("b").text().replace(":", "").toLowerCase().replace(/\s+/g, "_");
         const val = $(el)
           .clone()
@@ -57,10 +57,12 @@ class BacaKomik {
       });
       const genres = info
         .find(".genre-info a")
-        .map((_, el) => $(el).text().trim())
+        .map(function (_, el) {
+          return $(el).text().trim();
+        })
         .get();
       const chapters = $(".eps_lst ul li")
-        .map((_, el) => {
+        .map(function (_, el) {
           const a = $(el).find("span.lchx a");
           return {
             name: a.text().trim().replace(/\s+/g, " ") || "-",
@@ -95,10 +97,12 @@ class BacaKomik {
       });
       const $ = cheerio.load(data);
       const images = $(".chapter-content img")
-        .map((_, el) => ({
-          name: $(el).attr("alt") || "Untitled Image",
-          url: $(el).attr("data-lazy-src") || $(el).attr("src") || "",
-        }))
+        .map(function (_, el) {
+          return {
+            name: $(el).attr("alt") || "Untitled Image",
+            url: $(el).attr("data-lazy-src") || $(el).attr("src") || "",
+          };
+        })
         .get();
       const chapterInfo = {
         chapterTitle: $("div.chapter-area h1.entry-title").text().trim() || "No Chapter Title",
@@ -111,7 +115,7 @@ class BacaKomik {
         animeDescription: $(".infoanime .infox .shortcsc").text().trim() || "No Anime Description",
         animeImage: $(".infoanime .thumb img").attr("data-lazy-src") || $(".infoanime .thumb img").attr("src") || "",
         chapterLinks: $(".eps_lst ul li")
-          .map((_, el) => {
+          .map(function (_, el) {
             const a = $(el).find("a");
             return {
               title: a.text().trim(),

@@ -22,16 +22,20 @@ class SoundLoaders {
   save(res) {
     const raw = res?.headers?.["set-cookie"] || [];
     const list = Array.isArray(raw) ? raw : [raw];
-    list.forEach((c) => {
-      if (!c) return;
-      const [pair] = c.split(";");
-      const [k, ...v] = pair.split("=");
-      if (k) this.cookies[k.trim()] = v.join("=").trim();
-    });
+    list.forEach(
+      function (c) {
+        if (!c) return;
+        const [pair] = c.split(";");
+        const [k, ...v] = pair.split("=");
+        if (k) this.cookies[k.trim()] = v.join("=").trim();
+      }.bind(this)
+    );
   }
   jar() {
     return Object.entries(this.cookies)
-      .map(([k, v]) => `${k}=${v}`)
+      .map(function ([k, v]) {
+        return `${k}=${v}`;
+      })
       .join("; ");
   }
   async req(path, method = "GET", data = null) {
@@ -92,12 +96,14 @@ class SoundLoaders {
       }
       const $act = cheerio.load(actHtml);
       const formInputs = $act('form[name="submitspurl"] input[type="hidden"]')
-        .map((_, el) => ({
-          k: $act(el).attr("name"),
-          v: $act(el).attr("value"),
-        }))
+        .map(function (_, el) {
+          return {
+            k: $act(el).attr("name"),
+            v: $act(el).attr("value"),
+          };
+        })
         .get();
-      const payload = formInputs.reduce((acc, curr) => {
+      const payload = formInputs.reduce(function (acc, curr) {
         if (curr?.k) acc[curr.k] = curr?.v || "";
         return acc;
       }, {});
@@ -117,13 +123,21 @@ class SoundLoaders {
       const artist = $final("p.text-white\\/60").first().text().trim() || "Unknown Artist";
       const thumbnail = $final("img").attr("src") || "";
       const links = $final("a#popup, a")
-        .map((_, el) => ({
-          text: $final(el).text().trim(),
-          href: $final(el).attr("href") || "",
-        }))
+        .map(function (_, el) {
+          return {
+            text: $final(el).text().trim(),
+            href: $final(el).attr("href") || "",
+          };
+        })
         .get();
-      const audio = links.find((l) => l?.text?.toLowerCase()?.includes("mp3"))?.href || "";
-      const cover = links.find((l) => l?.text?.toLowerCase()?.includes("cover"))?.href || "";
+      const audio =
+        links.find(function (l) {
+          return l?.text?.toLowerCase()?.includes("mp3");
+        })?.href || "";
+      const cover =
+        links.find(function (l) {
+          return l?.text?.toLowerCase()?.includes("cover");
+        })?.href || "";
       console.log("✔ Unduhan Soundloaders berhasil didapatkan!");
       return {
         status: true,

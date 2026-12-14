@@ -5,7 +5,7 @@ import { randomBytes, createHash } from "crypto";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
 import PROMPT from "@/config/ai-prompt";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 function sha256(buffer) {
   return createHash("sha256").update(buffer).digest();
@@ -120,7 +120,9 @@ class DreamyY2KAPI {
         },
         user: "/get-user-info",
         generate: "/image/generate",
-        taskStatus: (taskId) => `/image/task-status/${taskId}`,
+        taskStatus(taskId) {
+          return `/image/task-status/${taskId}`;
+        },
       },
     };
     const commonHeaders = {
@@ -153,7 +155,7 @@ class DreamyY2KAPI {
   _random() {
     return Math.random().toString(36).substring(2, 12);
   }
-  async _getSessionFromKey(key) {
+  async _getSessFromKey(key) {
     console.log(`Proses: Memuat sesi dari kunci: ${key}`);
     const savedSession = await this.wudysoft.getPaste(key);
     if (!savedSession) throw new Error(`Sesi dengan kunci "${key}" tidak ditemukan.`);
@@ -166,7 +168,7 @@ class DreamyY2KAPI {
       throw new Error(`Gagal memuat sesi: ${e.message}`);
     }
   }
-  async _performRegistration() {
+  async _performReg() {
     console.log("\n====== MEMULAI PROSES REGISTRASI DREAMYY2K ======");
     try {
       await this.cookieJar.removeAllCookies();
@@ -234,7 +236,9 @@ class DreamyY2KAPI {
     }
     console.log(`Proses: User info berhasil didapat. Credits: ${userInfo.data.credits.left_credits}`);
     const dreamyCookies = await this.cookieJar.getCookies("https://dreamyy2k.org");
-    const sessionCookie = dreamyCookies.find((cookie) => cookie.key === "__Secure-authjs.session-token");
+    const sessionCookie = dreamyCookies.find(function (cookie) {
+      return cookie.key === "__Secure-authjs.session-token";
+    });
     if (!sessionCookie?.value) {
       throw new Error("Gagal mengekstrak session token dari cookies.");
     }
@@ -253,7 +257,7 @@ class DreamyY2KAPI {
   async register() {
     try {
       console.log("Proses: Mendaftarkan sesi DreamyY2K baru...");
-      const sessionData = await this._performRegistration();
+      const sessionData = await this._performReg();
       const sessionToSave = JSON.stringify(sessionData);
       const sessionTitle = `dreamyy2k-session-${this._random()}`;
       const newKey = await this.wudysoft.createPaste(sessionTitle, sessionToSave);
@@ -268,12 +272,12 @@ class DreamyY2KAPI {
       throw error;
     }
   }
-  async _ensureValidSession({ key }) {
+  async _ensureValidSess({ key }) {
     let sessionData;
     let currentKey = key;
     if (key) {
       try {
-        sessionData = await this._getSessionFromKey(key);
+        sessionData = await this._getSessFromKey(key);
       } catch (error) {
         console.warn(`[PERINGATAN] ${error.message}. Mendaftarkan sesi baru...`);
       }
@@ -284,7 +288,7 @@ class DreamyY2KAPI {
       if (!newSession?.key) throw new Error("Gagal mendaftarkan sesi baru.");
       console.log(`-> PENTING: Simpan kunci baru ini: ${newSession.key}`);
       currentKey = newSession.key;
-      sessionData = await this._getSessionFromKey(currentKey);
+      sessionData = await this._getSessFromKey(currentKey);
     }
     await this.cookieJar.setCookie(
       `__Secure-authjs.session-token=${sessionData.sessionToken}; Domain=dreamyy2k.org; Path=/; Secure; SameSite=Lax`,
@@ -300,8 +304,12 @@ class DreamyY2KAPI {
       console.log("Proses: Mengambil daftar semua kunci sesi DreamyY2K...");
       const allPastes = await this.wudysoft.listPastes();
       return allPastes
-        .filter((paste) => paste.title && paste.title.startsWith("dreamyy2k-session-"))
-        .map((paste) => paste.key);
+        .filter(function (paste) {
+          return paste.title && paste.title.startsWith("dreamyy2k-session-");
+        })
+        .map(function (paste) {
+          return paste.key;
+        });
     } catch (error) {
       console.error("Gagal mengambil daftar kunci:", error.message);
       throw error;
@@ -324,7 +332,7 @@ class DreamyY2KAPI {
   }
   async generate({ key, prompt = PROMPT.text, imageUrl, ratio = "1:1" }) {
     try {
-      const { key: currentKey, sessionData } = await this._ensureValidSession({
+      const { key: currentKey, sessionData } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Membuat gambar dengan DreamyY2K...`);
@@ -367,7 +375,7 @@ class DreamyY2KAPI {
   }
   async status({ key, task_id }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Mengecek status untuk task_id ${task_id}...`);
@@ -391,7 +399,7 @@ class DreamyY2KAPI {
   }
   async user_info({ key }) {
     try {
-      const { sessionData, key: currentKey } = await this._ensureValidSession({
+      const { sessionData, key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       return {

@@ -1,10 +1,10 @@
-const latLonToTile = (lat, lon, zoom) => {
+function latLonToTile(lat, lon, zoom) {
   const x = Math.floor(((lon + 180) / 360) * Math.pow(2, zoom));
   const latRad = (lat * Math.PI) / 180;
   const y = Math.floor(((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * Math.pow(2, zoom));
   return `https://tile.openstreetmap.org/${zoom}/${x}/${y}.png`;
-};
-const weather = async (text) => {
+}
+async function weather(text) {
   try {
     const weatherParams = new URLSearchParams({
       key: "897dba35c1d94f4cbea134758220207",
@@ -86,7 +86,7 @@ const weather = async (text) => {
   } catch (e) {
     throw new Error(`Error fetching weather data: ${e.message}`);
   }
-};
+}
 export default {
   name: "cuaca-v2",
   aliases: [],

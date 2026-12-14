@@ -50,7 +50,9 @@ class AnythingTranslate {
         : "https://anythingtranslate.com/wp-admin/admin-ajax.php";
       this.models = $("#mt-model-select option")
         .get()
-        .map((el) => $(el).val())
+        .map(function (el) {
+          return $(el).val();
+        })
         .filter(Boolean);
       this._log("Init", `Base URL: ${this.base}`);
       this._log("Init", `Nonce Token: ${this.nonce || "Failed"}`);
@@ -132,7 +134,7 @@ class AnythingTranslate {
     };
     try {
       const form = new FormData();
-      Object.entries(payload).forEach(([key, val]) => {
+      Object.entries(payload).forEach(function ([key, val]) {
         form.append(key, String(val));
       });
       const fileData = image ? await this._img(image) : null;

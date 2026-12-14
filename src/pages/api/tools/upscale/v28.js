@@ -43,7 +43,7 @@ class MagicEraser {
       return null;
     }
   }
-  buildUploadHeader(buf, w, h) {
+  buildUplHdr(buf, w, h) {
     const header = Buffer.alloc(4);
     header[0] = (h >> 8) & 255;
     header[1] = h & 255;
@@ -51,7 +51,7 @@ class MagicEraser {
     header[3] = w & 255;
     return Buffer.concat([header, buf]);
   }
-  parseSmartResult(data) {
+  prsSmartRslt(data) {
     if (!data) return null;
     const jpg = data.indexOf(Buffer.from([255, 216, 255]));
     const png = data.indexOf(Buffer.from([137, 80, 78, 71]));
@@ -90,7 +90,7 @@ class MagicEraser {
           message: "Gagal mengonversi input gambar",
         };
       this.log("upload", "Step 1: Mengunggah gambar ke server gateway...");
-      const uploadBody = this.buildUploadHeader(imgBuf, width, height);
+      const uploadBody = this.buildUplHdr(imgBuf, width, height);
       const uploadRes = await this.api.post(this.config.uploadUrl, uploadBody, {
         responseType: "arraybuffer",
       });
@@ -115,7 +115,7 @@ class MagicEraser {
         },
         responseType: "arraybuffer",
       });
-      const cleanBuffer = this.parseSmartResult(Buffer.from(enhanceRes.data));
+      const cleanBuffer = this.prsSmartRslt(Buffer.from(enhanceRes.data));
       this.log("success", "Proses enhance selesai.", {
         size: cleanBuffer.length,
       });

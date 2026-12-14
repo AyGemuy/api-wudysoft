@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 import crypto from "crypto";
 class VheerService {
   constructor() {
@@ -17,7 +17,7 @@ class VheerService {
           ? await this.processBase64(input)
           : isUrl
             ? await this.processUrl(input)
-            : (() => {
+            : (function () {
                 throw new Error("Unsupported input type");
               })();
       const form = new FormData();

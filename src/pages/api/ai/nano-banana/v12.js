@@ -33,42 +33,48 @@ class BananaAI {
       },
     });
     this.api.interceptors.response.use(
-      (response) => {
-        this._extractCookies(response.headers);
+      function (response) {
+        this._extractCks(response.headers);
         return response;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         if (error.response) {
-          this._extractCookies(error.response.headers);
+          this._extractCks(error.response.headers);
         }
         return Promise.reject(error);
-      }
+      }.bind(this)
     );
-    this.api.interceptors.request.use((config) => {
-      const cookieString = this._buildCookieString();
-      if (cookieString) {
-        config.headers["Cookie"] = cookieString;
-      }
-      return config;
-    });
+    this.api.interceptors.request.use(
+      function (config) {
+        const cookieString = this._buildCkStr();
+        if (cookieString) {
+          config.headers["Cookie"] = cookieString;
+        }
+        return config;
+      }.bind(this)
+    );
   }
-  _extractCookies(headers) {
+  _extractCks(headers) {
     const setCookie = headers["set-cookie"];
     if (setCookie) {
       const cookies = Array.isArray(setCookie) ? setCookie : [setCookie];
-      cookies.forEach((cookieStr) => {
-        const parts = cookieStr.split(";")[0].split("=");
-        const key = parts[0].trim();
-        const value = parts.slice(1).join("=").trim();
-        if (key && value) {
-          this.cookieJar[key] = value;
-        }
-      });
+      cookies.forEach(
+        function (cookieStr) {
+          const parts = cookieStr.split(";")[0].split("=");
+          const key = parts[0].trim();
+          const value = parts.slice(1).join("=").trim();
+          if (key && value) {
+            this.cookieJar[key] = value;
+          }
+        }.bind(this)
+      );
     }
   }
-  _buildCookieString() {
+  _buildCkStr() {
     return Object.entries(this.cookieJar)
-      .map(([key, val]) => `${key}=${val}`)
+      .map(function ([key, val]) {
+        return `${key}=${val}`;
+      })
       .join("; ");
   }
   async _resolveMedia(media) {
@@ -152,7 +158,9 @@ class BananaAI {
       let attempt = 0;
       while (true) {
         attempt++;
-        await new Promise((resolve) => setTimeout(resolve, 3e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 3e3);
+        });
         const statusResponse = await this.api.get(`/api/generate/status?taskId=${taskId}`);
         const statusData = statusResponse.data?.data;
         if (!statusData) {

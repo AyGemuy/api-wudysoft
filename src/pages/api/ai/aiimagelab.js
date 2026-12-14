@@ -54,9 +54,15 @@ class AIImageLab {
   }
   validateRatio(ratio) {
     if (!ratio) return true;
-    const isValid = this.supportedRatios.some((r) => r.value === ratio);
+    const isValid = this.supportedRatios.some(function (r) {
+      return r.value === ratio;
+    });
     if (!isValid) {
-      const validRatios = this.supportedRatios.map((r) => r.value).filter(Boolean);
+      const validRatios = this.supportedRatios
+        .map(function (r) {
+          return r.value;
+        })
+        .filter(Boolean);
       throw new Error(`Invalid aspect ratio: ${ratio}. Supported ratios: ${validRatios.join(", ")}`);
     }
     return true;
@@ -71,7 +77,7 @@ class AIImageLab {
       throw error;
     }
   }
-  async initializeSession() {
+  async initSess() {
     try {
       console.log("Menginisialisasi sesi dan mengambil token CSRF...");
       await this.req({
@@ -130,7 +136,7 @@ class AIImageLab {
         },
       });
       console.log("Status kredit berhasil diambil");
-      return this.parseTRPCResponse(result);
+      return this.prsTrpcResp(result);
     } catch (error) {
       console.log("Pemeriksaan kredit selesai");
       return null;
@@ -199,7 +205,7 @@ class AIImageLab {
         },
       });
       console.log("Pemrosesan gambar selesai");
-      return this.parseTRPCResponse(result);
+      return this.prsTrpcResp(result);
     } catch (error) {
       console.error("Pemrosesan gambar gagal:", error.message);
       throw error;
@@ -229,19 +235,21 @@ class AIImageLab {
         },
       });
       console.log("Pembuatan gambar selesai");
-      return this.parseTRPCResponse(result);
+      return this.prsTrpcResp(result);
     } catch (error) {
       console.error("Pembuatan gambar gagal:", error.message);
       throw error;
     }
   }
-  parseTRPCResponse(response) {
+  prsTrpcResp(response) {
     if (typeof response !== "string") {
       console.log("parseTRPCResponse menerima data non-string, mengembalikan apa adanya.");
       return response;
     }
     try {
-      const jsonLines = response.split("\n").filter((line) => line.trim() !== "");
+      const jsonLines = response.split("\n").filter(function (line) {
+        return line.trim() !== "";
+      });
       const lastLine = jsonLines[jsonLines.length - 1];
       if (!lastLine) {
         console.log("Tidak dapat menemukan baris JSON terakhir di dalam respons.");
@@ -262,7 +270,7 @@ class AIImageLab {
   }
   async generate({ prompt, imageUrl, aspectRatio = "9:16", ...rest }) {
     try {
-      await this.initializeSession();
+      await this.initSess();
       this.validateRatio(aspectRatio);
       console.log("Memulai proses pembuatan...");
       await this.createSession();

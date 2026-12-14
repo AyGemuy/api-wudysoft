@@ -55,7 +55,7 @@ class QwenImageAI {
       throw error;
     }
   }
-  getAvailableAspectRatios() {
+  getAvailAspectRatios() {
     return this.aspectRatios;
   }
 }

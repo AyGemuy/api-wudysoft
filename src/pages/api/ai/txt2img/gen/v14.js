@@ -14,14 +14,18 @@ class PerchanceImageGenerator {
       timeout: 3e4,
     });
     this.axiosInstance.interceptors.response.use(
-      (response) => {
+      function (response) {
         if (response.headers["set-cookie"]) {
-          this.cookies = response.headers["set-cookie"].map((cookie) => cookie.split(";")[0]).join("; ");
+          this.cookies = response.headers["set-cookie"]
+            .map(function (cookie) {
+              return cookie.split(";")[0];
+            })
+            .join("; ");
           console.log("🍪 Cookies updated:", this.cookies);
         }
         return response;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         console.error("❌ Axios interceptor error:", error.message);
         return Promise.reject(error);
       }

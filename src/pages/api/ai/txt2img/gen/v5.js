@@ -46,7 +46,9 @@ class Dropmail {
           }
         }
         console.log("[LOG] OTP belum ditemukan, cek lagi dalam 3 detik...");
-        await new Promise((resolve) => setTimeout(resolve, 3e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 3e3);
+        });
       }
     } catch (error) {
       console.error("[ERROR] Gagal mendapatkan OTP:", error.message);
@@ -149,54 +151,56 @@ class InstaphotoAI {
         error: "Authentication failed",
       };
     console.log("[LOG] Berhasil login! Menghubungkan ke WebSocket...");
-    return new Promise((resolve, reject) => {
-      const ws = new WebSocket(this.wsUrl, {
-        headers: {
-          Upgrade: "websocket",
-          Origin: "https://instaphotoai.com",
-          "User-Agent": this.headers["user-agent"],
-        },
-      });
-      ws.on("open", () => {
-        console.log("[LOG] WebSocket terbuka. Mengirim permintaan pembuatan gambar...");
-        ws.send(
-          JSON.stringify({
-            type: "any-ai-photo",
-            body: {
-              height: height,
-              width: width,
-              app: "instaphotoai",
-              device: "mobile",
-              steps: 50,
-              tiling: false,
-              request_id: `${user._id}-c58fro3-${Date.now()}`,
-              prompt: prompt,
-              count: count,
-              denoising_strength: denoise,
-              model: model,
-              aspectRatio: ratio,
-              style: style,
-            },
-            "x-auth": user.token,
-          })
-        );
-      });
-      ws.on("message", (message) => {
-        const response = JSON.parse(message);
-        if (response.isFinal) {
-          console.log("[LOG] Gambar berhasil dibuat!");
-          ws.close();
-          resolve(response);
-        }
-      });
-      ws.on("error", (error) => {
-        console.error("[ERROR] WebSocket Error:", error.message);
-        reject({
-          error: "WebSocket Error",
-          details: error.message,
+    return new Promise(
+      function (resolve, reject) {
+        const ws = new WebSocket(this.wsUrl, {
+          headers: {
+            Upgrade: "websocket",
+            Origin: "https://instaphotoai.com",
+            "User-Agent": this.headers["user-agent"],
+          },
         });
-      });
-    });
+        ws.on("open", function () {
+          console.log("[LOG] WebSocket terbuka. Mengirim permintaan pembuatan gambar...");
+          ws.send(
+            JSON.stringify({
+              type: "any-ai-photo",
+              body: {
+                height: height,
+                width: width,
+                app: "instaphotoai",
+                device: "mobile",
+                steps: 50,
+                tiling: false,
+                request_id: `${user._id}-c58fro3-${Date.now()}`,
+                prompt: prompt,
+                count: count,
+                denoising_strength: denoise,
+                model: model,
+                aspectRatio: ratio,
+                style: style,
+              },
+              "x-auth": user.token,
+            })
+          );
+        });
+        ws.on("message", function (message) {
+          const response = JSON.parse(message);
+          if (response.isFinal) {
+            console.log("[LOG] Gambar berhasil dibuat!");
+            ws.close();
+            resolve(response);
+          }
+        });
+        ws.on("error", function (error) {
+          console.error("[ERROR] WebSocket Error:", error.message);
+          reject({
+            error: "WebSocket Error",
+            details: error.message,
+          });
+        });
+      }.bind(this)
+    );
   }
 }
 export default {

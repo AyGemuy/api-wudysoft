@@ -39,7 +39,11 @@ class Tiqu {
         error: "Invalid URL.",
       };
     }
-    if (!Object.values(this.regex).some((regex) => regex.test(url))) {
+    if (
+      !Object.values(this.regex).some(function (regex) {
+        return regex.test(url);
+      })
+    ) {
       return {
         status: false,
         error: "URL not supported. Use TikTok, Douyin, Instagram, Twitter, or Xiaohongshu.",

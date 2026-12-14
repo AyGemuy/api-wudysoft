@@ -79,7 +79,9 @@ class ImageLabs {
           return result;
         }
         console.log("Task still processing, waiting 1 minute...");
-        await new Promise((resolve) => setTimeout(resolve, interval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, interval);
+        });
       }
       console.log("Polling timed out after waiting for 5 minutes.");
       return {

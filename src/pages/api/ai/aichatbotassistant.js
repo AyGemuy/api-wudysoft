@@ -44,9 +44,13 @@ class ChatAssistantAPI {
     if (!d.userName) d.userName = this.user;
     const exclude = ["language", "imageUrls", "tonePrompt", "userName", "needSearch", "images"];
     const qs = Object.keys(d)
-      .filter((k) => !exclude.includes(k))
+      .filter(function (k) {
+        return !exclude.includes(k);
+      })
       .sort()
-      .map((k) => `${k}=${d[k]}`)
+      .map(function (k) {
+        return `${k}=${d[k]}`;
+      })
       .join("&");
     d.signature = crypto
       .createHash("sha1")
@@ -150,7 +154,7 @@ class ChatAssistantAPI {
       valid: true,
     };
   }
-  _validateInputs(mode, inputs) {
+  _chkInputs(mode, inputs) {
     const required = {
       chat: ["prompt"],
       models: [],
@@ -176,7 +180,7 @@ class ChatAssistantAPI {
         error: modeValidation.error,
       };
     }
-    const inputValidation = this._validateInputs(mode, rest);
+    const inputValidation = this._chkInputs(mode, rest);
     if (!inputValidation.valid) {
       return {
         status: false,
@@ -236,13 +240,13 @@ class ChatAssistantAPI {
               error: `Request failed: ${e.message}`,
             };
           }
-          const result = await new Promise((resolve) => {
+          const result = await new Promise(function (resolve) {
             let full = "",
               buf = "",
               convId = conversation_id || "",
               last = null,
               final = null;
-            resp.data.on("data", (chunk) => {
+            resp.data.on("data", function (chunk) {
               buf += chunk.toString("utf8");
               const lines = buf.split("\n");
               buf = lines.pop() || "";
@@ -275,7 +279,7 @@ class ChatAssistantAPI {
                 }
               }
             });
-            resp.data.on("end", () => {
+            resp.data.on("end", function () {
               if (final) {
                 final.data.answer = full.trim();
                 resolve(final);
@@ -295,7 +299,9 @@ class ChatAssistantAPI {
                   },
                 });
             });
-            resp.data.on("error", () => resolve(null));
+            resp.data.on("error", function () {
+              return resolve(null);
+            });
           });
           if (!result)
             return {

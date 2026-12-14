@@ -28,9 +28,12 @@ class AIClient {
         };
       }
       const key = availableProviders.find(
-        (k) =>
-          k.toLowerCase() === provider.toLowerCase() ||
-          this.providers[k].base.toLowerCase().includes(provider.toLowerCase())
+        function (k) {
+          return (
+            k.toLowerCase() === provider.toLowerCase() ||
+            this.providers[k].base.toLowerCase().includes(provider.toLowerCase())
+          );
+        }.bind(this)
       );
       if (!key) {
         return {
@@ -456,9 +459,9 @@ class AIClient {
         };
         const stream = await this._get("/honey/bot/chat_new", qs, true);
         if (stream && typeof stream.on === "function") {
-          await new Promise((resolve) => {
+          await new Promise(function (resolve) {
             let chunkBuffer = "";
-            stream.on("data", (chunk) => {
+            stream.on("data", function (chunk) {
               chunkBuffer += chunk.toString("utf8");
               const lines = chunkBuffer.split("\n");
               chunkBuffer = lines.pop() || "";
@@ -477,7 +480,7 @@ class AIClient {
               }
             });
             stream.on("end", resolve);
-            stream.on("error", (err) => {
+            stream.on("error", function (err) {
               streamError = err.message;
               resolve();
             });

@@ -22,7 +22,7 @@ export default {
       const $ = cheerio.load(data);
       const baseUrl = "https://wallpapers.com";
       const results = $(".content-card")
-        .map((_, el) => {
+        .map(function (_, el) {
           const image = $(el).find("img").attr("data-src");
           if (!image) return null;
           return {
@@ -33,7 +33,9 @@ export default {
           };
         })
         .get()
-        .filter((item) => item);
+        .filter(function (item) {
+          return item;
+        });
       return res.status(200).json({
         result: results,
       });

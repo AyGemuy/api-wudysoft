@@ -45,7 +45,7 @@ class LK21 {
       ];
     }
     const results = $(".search-item")
-      .map((_, el) => {
+      .map(function (_, el) {
         const title = $(el).find(".search-content h3 a").text().trim();
         const link = $(el).find(".search-content h3 a").attr("href")?.trim();
         const director = $(el).find(".search-content p:contains('Sutradara')").text().replace("Sutradara:", "").trim();
@@ -81,11 +81,13 @@ class LK21 {
     }
     const video = $("#player video").attr("src") || "No video source found.";
     const providers = $("#loadProviders a")
-      .map((_, el) => ({
-        name: $(el).text().trim(),
-        link: decodeURIComponent($(el).attr("href")?.replace("https://playeriframe.lol/iframe.php?url=", "") || "#"),
-        alt: $(el).attr("class") || "N/A",
-      }))
+      .map(function (_, el) {
+        return {
+          name: $(el).text().trim(),
+          link: decodeURIComponent($(el).attr("href")?.replace("https://playeriframe.lol/iframe.php?url=", "") || "#"),
+          alt: $(el).attr("class") || "N/A",
+        };
+      })
       .get();
     return {
       video: video,
@@ -110,14 +112,18 @@ class LK21 {
       .eq(2)
       .next()
       .find("a")
-      .map((_, el) => $(el).text().trim())
+      .map(function (_, el) {
+        return $(el).text().trim();
+      })
       .get() || ["N/A"];
     const director = $(".content-wrapper h2").eq(3).next().find("a").text().trim() || "N/A";
     const genres = $(".content-wrapper h2")
       .eq(4)
       .next()
       .find("a")
-      .map((_, el) => $(el).text().trim())
+      .map(function (_, el) {
+        return $(el).text().trim();
+      })
       .get() || ["N/A"];
     const imdb = $(".content-wrapper h2").eq(5).next().text().trim() || "N/A";
     const releaseDate = $(".content-wrapper h2").eq(6).next().text().trim() || "N/A";

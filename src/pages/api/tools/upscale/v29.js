@@ -31,7 +31,9 @@ class PhotoEnhancer {
     console.log(`[PROCESS] ${new Date().toLocaleTimeString()} | ${m}`);
   }
   wait(ms) {
-    return new Promise((r) => setTimeout(r, ms || 5e3));
+    return new Promise(function (r) {
+      return setTimeout(r, ms || 5e3);
+    });
   }
   chk(v, list, key) {
     return v && !list.includes(v)

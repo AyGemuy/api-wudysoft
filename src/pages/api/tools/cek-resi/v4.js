@@ -14,14 +14,18 @@ class CekResi {
       referer: "https://www.cekidot.id/cek-resi",
     };
   }
-  async getTokenAndCookie() {
+  async getTokenAndCk() {
     try {
       const response = await axios.get(this.baseUrl, {
         headers: this.headers,
       });
       const $ = cheerio.load(response.data);
       const token = $('input[name="_token"]').val();
-      const cookies = response.headers["set-cookie"].map((cookie) => cookie.split(";")[0]).join("; ");
+      const cookies = response.headers["set-cookie"]
+        .map(function (cookie) {
+          return cookie.split(";")[0];
+        })
+        .join("; ");
       return {
         token: token,
         cookies: cookies,
@@ -33,7 +37,7 @@ class CekResi {
   }
   async cekResi({ resi = "JX3708794672", expedisi: courier = "jnt" }) {
     try {
-      const session = await this.getTokenAndCookie();
+      const session = await this.getTokenAndCk();
       if (!session) throw new Error("gagal mendapatkan token dan cookie.");
       const data = qs.stringify({
         _token: session.token,
@@ -67,13 +71,13 @@ class CekResi {
     const $ = cheerio.load(html);
     const resi = $("thead.bg-primary.text-light th").first().text().split(": ")[1]?.trim() || "Tidak ditemukan";
     const details = {};
-    $("table.table-summary-tracking tbody tr").each((_, el) => {
+    $("table.table-summary-tracking tbody tr").each(function (_, el) {
       const key = $(el).find("td:first").text().trim().toLowerCase();
       const value = $(el).find("td:last").text().trim();
       details[key] = value || "Tidak tersedia";
     });
     const history = $(".process-step-content")
-      .map((_, el) => {
+      .map(function (_, el) {
         const rawDate = $(el)
           .find("p.text-3")
           .text()
@@ -95,7 +99,7 @@ class CekResi {
   parseList(html) {
     const $ = cheerio.load(html);
     const list = $("#select2 option")
-      .map((_, el) => {
+      .map(function (_, el) {
         const expedisi = $(el).attr("value");
         const name = $(el).text().trim();
         return expedisi

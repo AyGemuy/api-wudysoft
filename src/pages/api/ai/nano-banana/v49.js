@@ -29,7 +29,11 @@ class NanoBanana {
       id: s.id || null,
       mode: s.mode || null,
       userId: s.auth?.userId || null,
-      ...Object.fromEntries(Object.entries(ext).filter(([k]) => k !== "result")),
+      ...Object.fromEntries(
+        Object.entries(ext).filter(function ([k]) {
+          return k !== "result";
+        })
+      ),
     };
   }
   _err(msg, s = {}) {
@@ -61,7 +65,9 @@ class NanoBanana {
         url: `${this.url}${path}`,
         data: data,
         headers: h,
-        validateStatus: () => true,
+        validateStatus() {
+          return true;
+        },
       });
       return {
         ok: true,
@@ -174,7 +180,9 @@ class NanoBanana {
       let cyc = 0;
       console.log(`[POLL] Job: ${s.id} | Mode: ${s.mode} (Max ${MAX}x)`);
       while (cyc < MAX) {
-        await new Promise((r) => setTimeout(r, WAIT));
+        await new Promise(function (r) {
+          return setTimeout(r, WAIT);
+        });
         cyc++;
         const r = await this._req("GET", `/rest/v1/editing_jobs?id=eq.${s.id}&select=*`, null, s.auth.accessToken);
         const job = r.data?.[0] || null;

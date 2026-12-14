@@ -49,7 +49,9 @@ class CompilerClient {
           error: lastStep.exception_msg || "Unknown Runtime Error",
         };
       }
-      const lastStdout = [...trace].reverse().find((t) => t.stdout !== undefined);
+      const lastStdout = [...trace].reverse().find(function (t) {
+        return t.stdout !== undefined;
+      });
       console.log(`[Success] Execution finished.`);
       return {
         output: lastStdout ? lastStdout.stdout.trim() : "",

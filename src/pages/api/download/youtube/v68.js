@@ -103,7 +103,9 @@ class SaveNow {
       } catch (e) {
         break;
       }
-      await new Promise((r) => setTimeout(r, 3e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 3e3);
+      });
     }
     return null;
   }
@@ -179,7 +181,9 @@ class SaveNow {
           items.push(await this.one(item.url, activeFmt));
         }
         return {
-          success: items.every((i) => i.success),
+          success: items.every(function (i) {
+            return i.success;
+          }),
           is_playlist: true,
           total: list.length,
           results: items,

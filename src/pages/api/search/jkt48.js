@@ -18,102 +18,116 @@ class Jkt48Scraper {
   async getLatestNews() {
     const $ = await this.fetchPage(this.baseUrl);
     const goods = [];
-    $(".card-goods").each((_, element) => {
-      const title = $(element).find(".card-goods__title h3").text().trim();
-      const link = $(element).find("a").attr("href");
-      let imageSrc = $(element).find("img").attr("src");
-      const fullLink = `${this.baseUrl}${link}`;
-      if (imageSrc && !imageSrc.startsWith("http")) {
-        imageSrc = `${this.baseUrl}${imageSrc}`;
-      }
-      goods.push({
-        title: title,
-        link: fullLink,
-        image: imageSrc,
-      });
-    });
+    $(".card-goods").each(
+      function (_, element) {
+        const title = $(element).find(".card-goods__title h3").text().trim();
+        const link = $(element).find("a").attr("href");
+        let imageSrc = $(element).find("img").attr("src");
+        const fullLink = `${this.baseUrl}${link}`;
+        if (imageSrc && !imageSrc.startsWith("http")) {
+          imageSrc = `${this.baseUrl}${imageSrc}`;
+        }
+        goods.push({
+          title: title,
+          link: fullLink,
+          image: imageSrc,
+        });
+      }.bind(this)
+    );
     return goods;
   }
   async getEvents() {
     const $ = await this.fetchPage(this.baseUrl);
     const schedule = [];
-    $(".entry-schedule__calendar .table tbody tr").each((_, element) => {
-      const dateText = $(element).find("td h3").html().trim();
-      const date = dateText.split("<br>")[0].trim();
-      const day = dateText.split("<br>")[1].replace(/[()]/g, "").trim();
-      const events = [];
-      $(element)
-        .find(".contents")
-        .each((_, eventElement) => {
-          const event = $(eventElement).find("p a").text().trim();
-          const link = $(eventElement).find("p a").attr("href");
-          events.push({
-            event: event,
-            link: `${this.baseUrl}${link}`,
-          });
+    $(".entry-schedule__calendar .table tbody tr").each(
+      function (_, element) {
+        const dateText = $(element).find("td h3").html().trim();
+        const date = dateText.split("<br>")[0].trim();
+        const day = dateText.split("<br>")[1].replace(/[()]/g, "").trim();
+        const events = [];
+        $(element)
+          .find(".contents")
+          .each(
+            function (_, eventElement) {
+              const event = $(eventElement).find("p a").text().trim();
+              const link = $(eventElement).find("p a").attr("href");
+              events.push({
+                event: event,
+                link: `${this.baseUrl}${link}`,
+              });
+            }.bind(this)
+          );
+        schedule.push({
+          date: date,
+          day: day,
+          events: events,
         });
-      schedule.push({
-        date: date,
-        day: day,
-        events: events,
-      });
-    });
+      }.bind(this)
+    );
     return schedule;
   }
   async getMembers() {
     const $ = await this.fetchPage(`${this.baseUrl}/member/list?lang=id`);
     const members = [];
-    $("div.col-4.col-lg-2").each((_, element) => {
-      let name = $(element).find(".entry-member__name a").html();
-      if (name) {
-        name = name.replace(/<br\s*\/?>/g, " ").trim();
-      }
-      const profileLink = $(element).find(".entry-member a").attr("href");
-      const imageSrc = $(element).find(".entry-member img").attr("src");
-      members.push({
-        name: name,
-        profileLink: profileLink ? `${this.baseUrl}${profileLink}` : null,
-        imageSrc: imageSrc ? `${this.baseUrl}${imageSrc}` : null,
-      });
-    });
+    $("div.col-4.col-lg-2").each(
+      function (_, element) {
+        let name = $(element).find(".entry-member__name a").html();
+        if (name) {
+          name = name.replace(/<br\s*\/?>/g, " ").trim();
+        }
+        const profileLink = $(element).find(".entry-member a").attr("href");
+        const imageSrc = $(element).find(".entry-member img").attr("src");
+        members.push({
+          name: name,
+          profileLink: profileLink ? `${this.baseUrl}${profileLink}` : null,
+          imageSrc: imageSrc ? `${this.baseUrl}${imageSrc}` : null,
+        });
+      }.bind(this)
+    );
     return members;
   }
   async getNewsList() {
     const $ = await this.fetchPage(`${this.baseUrl}/news/list?lang=id`);
     const newsList = [];
-    $(".entry-news__list").each((_, element) => {
-      const title = $(element).find(".entry-news__list--item h3 a").text().trim();
-      const link = $(element).find(".entry-news__list--item h3 a").attr("href");
-      const date = $(element).find(".entry-news__list--item time").text().trim();
-      newsList.push({
-        title: title,
-        link: link ? `${this.baseUrl}${link}` : null,
-        date: date,
-      });
-    });
+    $(".entry-news__list").each(
+      function (_, element) {
+        const title = $(element).find(".entry-news__list--item h3 a").text().trim();
+        const link = $(element).find(".entry-news__list--item h3 a").attr("href");
+        const date = $(element).find(".entry-news__list--item time").text().trim();
+        newsList.push({
+          title: title,
+          link: link ? `${this.baseUrl}${link}` : null,
+          date: date,
+        });
+      }.bind(this)
+    );
     return newsList;
   }
   async getCalendarEvents() {
     const $ = await this.fetchPage(`${this.baseUrl}/calendar/list/`);
     const calendarEvents = [];
-    $(".entry-schedule__calendar table tbody tr").each((_, element) => {
-      const dateText = $(element).find("td h3").text().trim();
-      const events = [];
-      $(element)
-        .find(".contents a")
-        .each((_, link) => {
-          const eventTitle = $(link).text().trim();
-          const eventLink = $(link).attr("href");
-          events.push({
-            title: eventTitle,
-            link: eventLink ? `${this.baseUrl}${eventLink}` : null,
-          });
+    $(".entry-schedule__calendar table tbody tr").each(
+      function (_, element) {
+        const dateText = $(element).find("td h3").text().trim();
+        const events = [];
+        $(element)
+          .find(".contents a")
+          .each(
+            function (_, link) {
+              const eventTitle = $(link).text().trim();
+              const eventLink = $(link).attr("href");
+              events.push({
+                title: eventTitle,
+                link: eventLink ? `${this.baseUrl}${eventLink}` : null,
+              });
+            }.bind(this)
+          );
+        calendarEvents.push({
+          date: dateText,
+          events: events,
         });
-      calendarEvents.push({
-        date: dateText,
-        events: events,
-      });
-    });
+      }.bind(this)
+    );
     return calendarEvents;
   }
   async getMemberDetails(url) {

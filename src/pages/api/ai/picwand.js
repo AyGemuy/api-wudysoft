@@ -3,7 +3,7 @@ import CryptoJS from "crypto-js";
 import * as cfg from "@/config/api";
 import * as cx from "@/lib/encoder";
 import SpoofHead from "@/lib/spoof-head";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 class Picwand {
   constructor() {
@@ -26,15 +26,19 @@ class Picwand {
     this.e_id = CryptoJS.lib.WordArray.random(16).toString();
     console.log(`[INIT] e_id acak dihasilkan: ${this.e_id}`);
   }
-  _generateSignature(jsonObject) {
+  _genSig(jsonObject) {
     try {
       const sortedKeys = Object.keys(jsonObject).sort().reverse();
       const paramString =
         sortedKeys
-          .filter((key) => jsonObject[key] !== undefined && jsonObject[key] !== null && jsonObject[key] !== "")
-          .map((key) =>
-            Array.isArray(jsonObject[key]) ? `${key}=${JSON.stringify(jsonObject[key])}` : `${key}=${jsonObject[key]}`
-          )
+          .filter(function (key) {
+            return jsonObject[key] !== undefined && jsonObject[key] !== null && jsonObject[key] !== "";
+          })
+          .map(function (key) {
+            return Array.isArray(jsonObject[key])
+              ? `${key}=${JSON.stringify(jsonObject[key])}`
+              : `${key}=${jsonObject[key]}`;
+          })
           .join("&") + this.e_id;
       return CryptoJS.SHA256(paramString).toString(CryptoJS.enc.Hex);
     } catch (error) {
@@ -128,7 +132,7 @@ class Picwand {
         token: this.accountInfo.token,
         timestamps: timestamps,
       };
-      const signature = this._generateSignature(tokenApiPayload);
+      const signature = this._genSig(tokenApiPayload);
       const finalTokenResponse = await this.axios.post(
         "https://itfv.picwand.ai/v6/api/token",
         {
@@ -188,7 +192,7 @@ class Picwand {
         timestamps: timestamps,
         ...rest,
       };
-      payload.sign = this._generateSignature(payload);
+      payload.sign = this._genSig(payload);
       const createTaskResponse = await this.axios.post("https://itfv.picwand.ai/v6/api/ctitv", payload, {
         headers: {
           "access-token": this.accessToken,
@@ -290,7 +294,7 @@ class Picwand {
         timestamps: timestamps,
         ...rest,
       };
-      ctitvPayload.sign = this._generateSignature(ctitvPayload);
+      ctitvPayload.sign = this._genSig(ctitvPayload);
       const createTaskResponse = await this.axios.post("https://itfv.picwand.ai/v6/api/ctitv", ctitvPayload, {
         headers: {
           "access-token": this.accessToken,
@@ -328,7 +332,7 @@ class Picwand {
         e_id: this.e_id,
         timestamps: timestamps,
       };
-      statusPayload.sign = this._generateSignature(statusPayload);
+      statusPayload.sign = this._genSig(statusPayload);
       const statusResponse = await this.axios.post("https://itfv.picwand.ai/v6/api/gritv", statusPayload, {
         headers: {
           "access-token": accessToken,

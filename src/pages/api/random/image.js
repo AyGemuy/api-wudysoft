@@ -76,14 +76,18 @@ export default {
         url: "https://api.catboys.com/catboy",
       },
     ];
-    const sourceData = sources.find((src) => src.id === parseInt(source));
+    const sourceData = sources.find(function (src) {
+      return src.id === parseInt(source);
+    });
     if (!source || !sourceData) {
       return res.status(400).json({
         error: "Source tidak valid.",
-        availableSources: sources.map(({ id, name }) => ({
-          id: id,
-          name: name,
-        })),
+        availableSources: sources.map(function ({ id, name }) {
+          return {
+            id: id,
+            name: name,
+          };
+        }),
         message: "Gunakan ID source yang tersedia.",
       });
     }

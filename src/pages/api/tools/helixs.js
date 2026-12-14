@@ -36,9 +36,15 @@ export default {
         url: "https://tools.helixs.id/API/shorten-link.php?url=",
       },
     ];
-    const tool = toolsAPI.find((tool) => tool.id === parseInt(toolId));
+    const tool = toolsAPI.find(function (tool) {
+      return tool.id === parseInt(toolId);
+    });
     if (!tool) {
-      const availableTools = toolsAPI.map((tool) => `${tool.id}: ${tool.name}`).join("\n");
+      const availableTools = toolsAPI
+        .map(function (tool) {
+          return `${tool.id}: ${tool.name}`;
+        })
+        .join("\n");
       return res.status(400).json({
         error: "Invalid tool ID. Available tools are:\n" + availableTools,
       });

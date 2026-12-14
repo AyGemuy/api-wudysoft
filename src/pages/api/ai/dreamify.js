@@ -200,7 +200,9 @@ class DreamifyClient {
           error: "Mode 'cartoon' membutuhkan parameter objek 'image'.",
         };
       }
-      const styleNames = this._catalog.styles.map((s) => s.name);
+      const styleNames = this._catalog.styles.map(function (s) {
+        return s.name;
+      });
       if (!styleNames.includes(params.style)) {
         return {
           success: false,

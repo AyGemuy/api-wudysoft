@@ -1,6 +1,6 @@
 import { Agent as HttpsAgent } from "https";
 import ApiKey from "@/config/api-key";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 const httpsAgent = new HttpsAgent({
   keepAlive: true,
 });

@@ -24,44 +24,48 @@ class XGore {
     return parts[parts.length - 1] || "";
   }
   _mapCards($, selector) {
-    return [...$(selector)].map((el) => {
-      const item = $(el);
-      const linkElement = item.find("h2.archive-title a, h2.entry-title a");
-      const url = linkElement.attr("href") || "";
-      const slug = this._getSlug(url);
-      const title = linkElement.text()?.trim() || "";
-      const thumbnail = item.find("img").attr("src") || "";
-      const thumbnailSrcset = item.find("img").attr("srcset") || "";
-      const excerpt = item.find(".archive-excerpt").text()?.trim() || "";
-      const date = item.find(".archive-date, .posted-on, .entry-meta .posted-on").text()?.trim() || "";
-      let category = item.find(".categories a").text()?.trim() || "";
-      let categoryUrl = item.find(".categories a").attr("href") || "";
-      if (!category) {
-        const classList = item.attr("class")?.split(/\s+/) || [];
-        const catClass = classList.find(
-          (cls) => cls.startsWith("category-") && cls !== "category-bestgore" && cls !== "category-gore-video"
-        );
-        if (catClass) {
-          const rawCat = catClass.replace("category-", "");
-          category = rawCat
-            .split("-")
-            .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-            .join(" ");
-          categoryUrl = `${this.baseUrl}/category/bestgore/${rawCat}/`;
+    return [...$(selector)].map(
+      function (el) {
+        const item = $(el);
+        const linkElement = item.find("h2.archive-title a, h2.entry-title a");
+        const url = linkElement.attr("href") || "";
+        const slug = this._getSlug(url);
+        const title = linkElement.text()?.trim() || "";
+        const thumbnail = item.find("img").attr("src") || "";
+        const thumbnailSrcset = item.find("img").attr("srcset") || "";
+        const excerpt = item.find(".archive-excerpt").text()?.trim() || "";
+        const date = item.find(".archive-date, .posted-on, .entry-meta .posted-on").text()?.trim() || "";
+        let category = item.find(".categories a").text()?.trim() || "";
+        let categoryUrl = item.find(".categories a").attr("href") || "";
+        if (!category) {
+          const classList = item.attr("class")?.split(/\s+/) || [];
+          const catClass = classList.find(function (cls) {
+            return cls.startsWith("category-") && cls !== "category-bestgore" && cls !== "category-gore-video";
+          });
+          if (catClass) {
+            const rawCat = catClass.replace("category-", "");
+            category = rawCat
+              .split("-")
+              .map(function (w) {
+                return w.charAt(0).toUpperCase() + w.slice(1);
+              })
+              .join(" ");
+            categoryUrl = `${this.baseUrl}/category/bestgore/${rawCat}/`;
+          }
         }
-      }
-      return {
-        title: title,
-        slug: slug,
-        url: url,
-        thumbnail: thumbnail,
-        thumbnail_srcset: thumbnailSrcset,
-        excerpt: excerpt,
-        uploaded_date: date,
-        category: category,
-        category_url: categoryUrl,
-      };
-    });
+        return {
+          title: title,
+          slug: slug,
+          url: url,
+          thumbnail: thumbnail,
+          thumbnail_srcset: thumbnailSrcset,
+          excerpt: excerpt,
+          uploaded_date: date,
+          category: category,
+          category_url: categoryUrl,
+        };
+      }.bind(this)
+    );
   }
   async home({ page = 1, ...rest } = {}) {
     console.log(`[INFO] Memulai proses pengambilan konten terbaru XGore (Halaman: ${page})`);
@@ -144,7 +148,7 @@ class XGore {
       const postId = $("article").attr("id")?.replace("post-", "") || "";
       const title = $("h1.entry-title").text()?.trim() || "";
       const meta = {};
-      [...$("head meta")].map((el) => {
+      [...$("head meta")].map(function (el) {
         const m = $(el);
         const name = m.attr("name") || m.attr("property") || m.attr("itemprop") || m.attr("charset") || "";
         const content = m.attr("content") || "";
@@ -153,40 +157,50 @@ class XGore {
           meta[normalizedKey] = content || true;
         }
       });
-      const descriptions = [...$("div.entry-content p.wp-block-paragraph")].map((el) => $(el).text()?.trim() || "");
+      const descriptions = [...$("div.entry-content p.wp-block-paragraph")].map(function (el) {
+        return $(el).text()?.trim() || "";
+      });
       const description = descriptions.join("\n\n");
       const uploadedDate = $("header.entry-header .posted-on").text()?.trim() || "";
       const videoUrl = $("video.easy-video-player source").attr("src") || "";
       const poster = $("figure.wp-block-image img").attr("src") || "";
-      const categories = [...$("span.cat-links a")].map((el) => {
-        const cat = $(el);
-        return {
-          name: cat.text()?.trim() || "",
-          url: cat.attr("href") || "",
-          slug: this._getSlug(cat.attr("href")),
-        };
+      const categories = [...$("span.cat-links a")].map(
+        function (el) {
+          const cat = $(el);
+          return {
+            name: cat.text()?.trim() || "",
+            url: cat.attr("href") || "",
+            slug: this._getSlug(cat.attr("href")),
+          };
+        }.bind(this)
+      );
+      const tags = [...$("span.tags-links a")].map(function (el) {
+        return $(el).text()?.trim() || "";
       });
-      const tags = [...$("span.tags-links a")].map((el) => $(el).text()?.trim() || "");
-      const recentPosts = [...$("ul.recent-posts-list li")].map((el) => {
-        const li = $(el);
-        const a = li.find("a");
-        return {
-          title: a.text()?.trim() || "",
-          url: a.attr("href") || "",
-          slug: this._getSlug(a.attr("href")),
-          date: li.find(".recent-post-date").text()?.trim() || "",
-        };
-      });
-      const interestingArticles = [...$(".random-posts-slider .slide-item")].map((el) => {
-        const slide = $(el);
-        const a = slide.find("a");
-        return {
-          title: slide.find(".slide-title").text()?.trim() || "",
-          url: a.attr("href") || "",
-          slug: this._getSlug(a.attr("href")),
-          thumbnail: slide.find("img").attr("src") || "",
-        };
-      });
+      const recentPosts = [...$("ul.recent-posts-list li")].map(
+        function (el) {
+          const li = $(el);
+          const a = li.find("a");
+          return {
+            title: a.text()?.trim() || "",
+            url: a.attr("href") || "",
+            slug: this._getSlug(a.attr("href")),
+            date: li.find(".recent-post-date").text()?.trim() || "",
+          };
+        }.bind(this)
+      );
+      const interestingArticles = [...$(".random-posts-slider .slide-item")].map(
+        function (el) {
+          const slide = $(el);
+          const a = slide.find("a");
+          return {
+            title: slide.find(".slide-title").text()?.trim() || "",
+            url: a.attr("href") || "",
+            slug: this._getSlug(a.attr("href")),
+            thumbnail: slide.find("img").attr("src") || "",
+          };
+        }.bind(this)
+      );
       const result = {
         post_id: postId,
         title: title,

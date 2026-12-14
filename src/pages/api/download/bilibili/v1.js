@@ -51,13 +51,15 @@ class BiliDownloader {
       duration: raw?.duration || 0,
       images: isXHSImage ? raw?.images || [] : null,
       parts: isMultiPart
-        ? raw.pages.map((p) => ({
-            page: p.page,
-            part: p.part,
-            duration: p.duration,
-            video: p.downloadVideoUrl,
-            audio: p.downloadAudioUrl,
-          }))
+        ? raw.pages.map(function (p) {
+            return {
+              page: p.page,
+              part: p.part,
+              duration: p.duration,
+              video: p.downloadVideoUrl,
+              audio: p.downloadAudioUrl,
+            };
+          })
         : null,
       video: raw?.downloadVideoUrl || null,
       audio: raw?.downloadAudioUrl || null,

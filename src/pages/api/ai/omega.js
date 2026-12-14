@@ -23,12 +23,14 @@ class ChatClient {
           cited: parsedContent.answer?.citedSubstring || "",
           entities: parsedContent.answer?.properEntities || [],
         },
-        sections: (parsedContent.sections || []).map((s) => ({
-          heading: s.heading || "",
-          bullets: s.emojiBullets || [],
-          cited: s.citedSubstring || "",
-          entities: s.properEntities || [],
-        })),
+        sections: (parsedContent.sections || []).map(function (s) {
+          return {
+            heading: s.heading || "",
+            bullets: s.emojiBullets || [],
+            cited: s.citedSubstring || "",
+            entities: s.properEntities || [],
+          };
+        }),
         model: data.model || "unknown",
         tokens: {
           prompt: data.usage?.prompt_tokens || 0,

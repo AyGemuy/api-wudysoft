@@ -1,6 +1,8 @@
 import axios from "axios";
 const encodeKey = "c2stc3ZjcDBtWUZwaDgzaGJnYVBVRDhhMXdrdVdBTDZ3WHBrRlI4SVRyeEpnY1ZnbEQ4";
-const decodeKey = (encodedKey) => Buffer.from(encodedKey, "base64").toString("utf-8");
+function decodeKey(encodedKey) {
+  return Buffer.from(encodedKey, "base64").toString("utf-8");
+}
 export default {
   name: "moonshot",
   aliases: [],

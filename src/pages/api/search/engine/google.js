@@ -61,7 +61,9 @@ class GoogleSearchAI {
         if (this.type === "comment") $(this).remove();
       });
     const res = $("div[data-target-container-id='5']")
-      .map((_, el) => $(el).text().replace(/\s+/g, " ").trim())
+      .map(function (_, el) {
+        return $(el).text().replace(/\s+/g, " ").trim();
+      })
       .get()
       .filter(Boolean);
     res.pop();

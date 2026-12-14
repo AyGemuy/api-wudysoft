@@ -24,16 +24,26 @@ class Geekflare {
     });
   }
   _fmt(str) {
-    return str.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
+    return str.replace(/[A-Z]/g, function (letter) {
+      return `_${letter.toLowerCase()}`;
+    });
   }
   _snk(obj) {
     if (typeof obj !== "object" || obj === null) return obj;
-    if (Array.isArray(obj)) return obj.map((item) => this._snk(item));
-    return Object.keys(obj).reduce((acc, key) => {
-      const snakeKey = this._fmt(key);
-      acc[snakeKey] = this._snk(obj[key]);
-      return acc;
-    }, {});
+    if (Array.isArray(obj))
+      return obj.map(
+        function (item) {
+          return this._snk(item);
+        }.bind(this)
+      );
+    return Object.keys(obj).reduce(
+      function (acc, key) {
+        const snakeKey = this._fmt(key);
+        acc[snakeKey] = this._snk(obj[key]);
+        return acc;
+      }.bind(this),
+      {}
+    );
   }
   async generate({ url, ...rest }) {
     try {

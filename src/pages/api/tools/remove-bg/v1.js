@@ -1,6 +1,6 @@
 import axios from "axios";
 import { fileTypeFromBuffer } from "file-type";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import { createHash } from "crypto";
 const hashCode = `${createHash("sha256").update(Date.now().toString()).digest("hex")}`;
 class RemoveClient {

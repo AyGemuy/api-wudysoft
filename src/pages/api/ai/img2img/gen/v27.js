@@ -19,10 +19,11 @@ class Rita {
       {
         length: 16,
       },
-      () =>
-        Math.floor(Math.random() * 256)
+      function () {
+        return Math.floor(Math.random() * 256)
           .toString(16)
-          .padStart(2, "0")
+          .padStart(2, "0");
+      }
     ).join("");
   }
   _signVisitorId(vid) {
@@ -157,7 +158,9 @@ class Rita {
     console.log(`[debug] Memulai polling untuk ID: ${message_id}`);
     while (Date.now() < deadline) {
       try {
-        await new Promise((r) => setTimeout(r, interval));
+        await new Promise(function (r) {
+          return setTimeout(r, interval);
+        });
         const r = await axios.post(
           `${this.CONFIG.BASE_REST}/aiArtTool/notification`,
           {

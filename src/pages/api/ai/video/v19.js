@@ -176,10 +176,12 @@ class VeoApi {
         result: [],
       };
       if (response.data.response && response.data.response.videos) {
-        transformedResponse.result = response.data.response.videos.map((video) => ({
-          url: video.gcsUri.replace("gs://salesup_veo3/", "https://storage.googleapis.com/salesup_veo3/"),
-          mime: video.mimeType,
-        }));
+        transformedResponse.result = response.data.response.videos.map(function (video) {
+          return {
+            url: video.gcsUri.replace("gs://salesup_veo3/", "https://storage.googleapis.com/salesup_veo3/"),
+            mime: video.mimeType,
+          };
+        });
       }
       this.log("Transformed Status Response:", transformedResponse);
       return transformedResponse;

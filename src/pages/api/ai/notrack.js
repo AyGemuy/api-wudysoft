@@ -23,10 +23,12 @@ class NoTrack {
         },
       });
       this.client.interceptors.request.use(
-        (cfg) => {
+        function (cfg) {
           try {
             const cookieStr = Object.entries(this.jar)
-              .map(([k, v]) => `${k}=${v}`)
+              .map(function ([k, v]) {
+                return `${k}=${v}`;
+              })
               .join("; ");
             if (cookieStr) {
               cfg.headers["cookie"] = cookieStr;
@@ -35,38 +37,40 @@ class NoTrack {
             console.log("[NoTrack] [request-interceptor] Gagal menyematkan cookies:", err.message);
           }
           return cfg;
-        },
-        (err) => {
+        }.bind(this),
+        function (err) {
           console.log("[NoTrack] [request-interceptor] Request digagalkan:", err.message);
           return Promise.reject(err);
         }
       );
       this.client.interceptors.response.use(
-        (res) => {
+        function (res) {
           try {
             const rawCookies = res.headers["set-cookie"] || res.headers["Set-Cookie"];
             if (rawCookies) {
               const cookieList = Array.isArray(rawCookies) ? rawCookies : [rawCookies];
-              cookieList.forEach((str) => {
-                const parts = str.split(";");
-                const firstPart = parts[0] || "";
-                const eqIdx = firstPart.indexOf("=");
-                if (eqIdx !== -1) {
-                  const k = firstPart.slice(0, eqIdx).trim();
-                  const v = firstPart.slice(eqIdx + 1).trim();
-                  const lowerK = k.toLowerCase();
-                  if (!["path", "domain", "expires", "secure", "httponly", "samesite"].includes(lowerK)) {
-                    this.jar[k] = v;
+              cookieList.forEach(
+                function (str) {
+                  const parts = str.split(";");
+                  const firstPart = parts[0] || "";
+                  const eqIdx = firstPart.indexOf("=");
+                  if (eqIdx !== -1) {
+                    const k = firstPart.slice(0, eqIdx).trim();
+                    const v = firstPart.slice(eqIdx + 1).trim();
+                    const lowerK = k.toLowerCase();
+                    if (!["path", "domain", "expires", "secure", "httponly", "samesite"].includes(lowerK)) {
+                      this.jar[k] = v;
+                    }
                   }
-                }
-              });
+                }.bind(this)
+              );
             }
           } catch (err) {
             console.log("[NoTrack] [response-interceptor] Kendala saat mengekstrak cookies:", err.message);
           }
           return res;
-        },
-        (err) => {
+        }.bind(this),
+        function (err) {
           console.log("[NoTrack] [response-interceptor] Gagal menerima respons dari server:", err?.message || err);
           return Promise.reject(err);
         }
@@ -94,7 +98,7 @@ class NoTrack {
       return crypto.randomUUID();
     } catch (err) {
       console.log("[NoTrack] [_uuid] Gagal membuat UUID via crypto, beralih ke fallback...");
-      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
         const r = (Math.random() * 16) | 0;
         const v = c === "x" ? r : (r & 3) | 8;
         return v.toString(16);
@@ -255,64 +259,69 @@ class NoTrack {
       const res = await this.client.post("/api/dispatch", payload, {
         responseType: "stream",
       });
-      return new Promise((resolve, reject) => {
-        try {
-          let result = "";
-          const chunks = [];
-          let buffer = "";
-          res.data.on("data", (chunk) => {
-            try {
-              buffer += chunk.toString();
-              const lines = buffer.split("\n");
-              buffer = lines.pop() || "";
-              for (const line of lines) {
-                if (line.startsWith("data: ")) {
-                  const cleaned = line.slice(6).trim();
-                  if (!cleaned) continue;
-                  try {
-                    const parsed = JSON.parse(cleaned);
-                    chunks.push(parsed);
-                    if (parsed.type === "chat_meta" && parsed.chat_id) {
-                      chatId = parsed.chat_id;
-                      activeState.chat_id = chatId;
-                      console.log(`[NoTrack] [chat] Sinkronisasi Chat ID dinamis dari server: ${chatId}`);
-                    }
-                    if (parsed.type === "delta") {
-                      result += parsed.chunk || "";
-                    } else if (parsed.type === "message") {
-                      result = parsed.content || result;
-                    }
-                  } catch (e) {}
+      return new Promise(
+        function (resolve, reject) {
+          try {
+            let result = "";
+            const chunks = [];
+            let buffer = "";
+            res.data.on("data", function (chunk) {
+              try {
+                buffer += chunk.toString();
+                const lines = buffer.split("\n");
+                buffer = lines.pop() || "";
+                for (const line of lines) {
+                  if (line.startsWith("data: ")) {
+                    const cleaned = line.slice(6).trim();
+                    if (!cleaned) continue;
+                    try {
+                      const parsed = JSON.parse(cleaned);
+                      chunks.push(parsed);
+                      if (parsed.type === "chat_meta" && parsed.chat_id) {
+                        chatId = parsed.chat_id;
+                        activeState.chat_id = chatId;
+                        console.log(`[NoTrack] [chat] Sinkronisasi Chat ID dinamis dari server: ${chatId}`);
+                      }
+                      if (parsed.type === "delta") {
+                        result += parsed.chunk || "";
+                      } else if (parsed.type === "message") {
+                        result = parsed.content || result;
+                      }
+                    } catch (e) {}
+                  }
                 }
+              } catch (err) {
+                console.log("[NoTrack] [chat] Gagal memproses data stream:", err.message);
               }
-            } catch (err) {
-              console.log("[NoTrack] [chat] Gagal memproses data stream:", err.message);
-            }
-          });
-          res.data.on("end", () => {
-            try {
-              console.log("[NoTrack] [chat] Aliran stream data dispatch selesai.");
-              activeState.jar = {
-                ...this.jar,
-              };
-              const updatedState = this._enc(activeState);
-              resolve({
-                status: "success",
-                result: result.trim(),
-                chunks: chunks,
-                state: updatedState,
-              });
-            } catch (err) {
+            });
+            res.data.on(
+              "end",
+              function () {
+                try {
+                  console.log("[NoTrack] [chat] Aliran stream data dispatch selesai.");
+                  activeState.jar = {
+                    ...this.jar,
+                  };
+                  const updatedState = this._enc(activeState);
+                  resolve({
+                    status: "success",
+                    result: result.trim(),
+                    chunks: chunks,
+                    state: updatedState,
+                  });
+                } catch (err) {
+                  reject(err);
+                }
+              }.bind(this)
+            );
+            res.data.on("error", function (err) {
               reject(err);
-            }
-          });
-          res.data.on("error", (err) => {
-            reject(err);
-          });
-        } catch (promiseErr) {
-          reject(promiseErr);
-        }
-      });
+            });
+          } catch (promiseErr) {
+            reject(promiseErr);
+          }
+        }.bind(this)
+      );
     } catch (err) {
       console.log("[NoTrack] [chat] Kendala kritis saat memproses chat:", err?.message || err);
       return {

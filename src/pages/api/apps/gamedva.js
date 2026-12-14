@@ -6,7 +6,7 @@ async function searchApp(query) {
     const html = await response.text();
     const $ = cheerio.load(html);
     const results = [];
-    $("article.ap-post.ap-lay-c").each((index, element) => {
+    $("article.ap-post.ap-lay-c").each(function (index, element) {
       const result = {
         title: $(element).find(".entry-title").text().trim(),
         link: $(element).find("a").attr("href"),
@@ -21,7 +21,7 @@ async function searchApp(query) {
     return [];
   }
 }
-async function getDownloadInfo(url) {
+async function getDlInfo(url) {
   const hasQueryString = url.includes("?");
   const hasDownloadFileParam = url.includes("?download&file=0");
   url = hasQueryString ? (hasDownloadFileParam ? url : url + "&download&file=0") : url + "?download&file=0";
@@ -30,7 +30,7 @@ async function getDownloadInfo(url) {
     const html = await response.text();
     const $ = cheerio.load(html);
     let title, links, image, description, author;
-    $("meta[property]").each((index, element) => {
+    $("meta[property]").each(function (index, element) {
       const property = $(element).attr("property");
       const content = $(element).attr("content");
       switch (property) {
@@ -87,7 +87,7 @@ export default {
         const results = await searchApp(query);
         return res.status(200).json(results);
       } else if (action === "detail") {
-        const result = await getDownloadInfo(query);
+        const result = await getDlInfo(query);
         return res.status(200).json(result);
       } else {
         return res.status(400).json({

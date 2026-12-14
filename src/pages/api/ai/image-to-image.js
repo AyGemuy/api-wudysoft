@@ -54,7 +54,7 @@ snOjvdDb4wiZI8x3UwIDAQAB
       console.error(`[ImageToImageAI] Error pada constructor: ${err?.message}`);
     }
   }
-  _resolveSession(state) {
+  _resolveSess(state) {
     try {
       if (state && typeof state === "string") {
         try {
@@ -131,7 +131,7 @@ snOjvdDb4wiZI8x3UwIDAQAB
       return "";
     }
   }
-  _generateSignatureParams(uid) {
+  _genSigParams(uid) {
     try {
       const appId = this.appId;
       const appSecret = this.appSecret;
@@ -155,7 +155,7 @@ snOjvdDb4wiZI8x3UwIDAQAB
       return {};
     }
   }
-  async _resolveToBuffer(input) {
+  async _resolveToBuf(input) {
     try {
       if (!input) return null;
       if (Buffer.isBuffer(input)) {
@@ -182,12 +182,12 @@ snOjvdDb4wiZI8x3UwIDAQAB
       return null;
     }
   }
-  async _uploadImageToOSS(imageBuffer, uid) {
+  async _uplImgToOss(imageBuffer, uid) {
     try {
       console.log("[ImageToImageAI] Mengunggah input image ke OSS server...");
       const filename = `${Date.now()}.jpg`;
       const hash = crypto.randomBytes(11).toString("hex");
-      const sigParams = this._generateSignatureParams(uid);
+      const sigParams = this._genSigParams(uid);
       const signRes = await this.client.post(
         "/api/oss/v1/upload-sign",
         {
@@ -240,8 +240,10 @@ snOjvdDb4wiZI8x3UwIDAQAB
     try {
       console.log(`[ImageToImageAI] Polling task (Job ID: ${jobId})...`);
       for (let i = 0; i < maxRetries; i++) {
-        await new Promise((resolve) => setTimeout(resolve, interval));
-        const sigParams = this._generateSignatureParams(uid);
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, interval);
+        });
+        const sigParams = this._genSigParams(uid);
         const res = await this.client.get(checkEndpoint, {
           params: {
             job_id: jobId,
@@ -282,23 +284,23 @@ snOjvdDb4wiZI8x3UwIDAQAB
           result: 'Field "prompt" wajib diisi dan berupa string tidak kosong.',
         };
       }
-      const session = this._resolveSession(state);
+      const session = this._resolveSess(state);
       const cleanPrompt = prompt.trim();
       const rawImage = image || init_image || base64img || rest?.imageUrl;
       const isImg2Img = Boolean(rawImage);
-      const sigParams = this._generateSignatureParams(session.uid);
+      const sigParams = this._genSigParams(session.uid);
       let endpointCreate = "";
       let endpointCheck = "";
       let payload = {};
       if (isImg2Img) {
-        const imgBuffer = await this._resolveToBuffer(rawImage);
+        const imgBuffer = await this._resolveToBuf(rawImage);
         if (!imgBuffer) {
           return {
             status: false,
             result: "Gagal memproses input gambar image-to-image.",
           };
         }
-        const uploadedUrl = await this._uploadImageToOSS(imgBuffer, session.uid);
+        const uploadedUrl = await this._uplImgToOss(imgBuffer, session.uid);
         endpointCreate = "/api/v1/img-to-img/create";
         endpointCheck = "/api/v1/img-to-img/check";
         payload = {

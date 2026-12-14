@@ -35,18 +35,20 @@ class Retatube {
           "Content-Type": "application/x-www-form-urlencoded",
         },
       });
-      const extractData = (regex) => (data.match(regex) || [])[1] || "";
+      function extractData(regex) {
+        return (data.match(regex) || [])[1] || "";
+      }
       const fans = extractData(/<p><strong>Fans：<\/strong>(\d+)/);
       const views = extractData(/<p><strong>Views:：<\/strong>(\d+)/);
       const shares = extractData(/<p><strong>Shares：<\/strong>(\d+)/);
       const $ = cheerio.load(data);
       const results = $("div.icon-box")
-        .map((_, element) => {
+        .map(function (_, element) {
           const title = $(element).find('strong:contains("Title")').text().replace("Title：", "").trim();
           const owner = $(element).find('strong:contains("Owner")').parent().text().replace("Owner：", "").trim();
           const image = $(element).find("img").attr("src");
           const dlink = $("a.button.primary.expand")
-            .map((_, el) => {
+            .map(function (_, el) {
               const link = $(el).attr("href");
               if (link === "javascript:void(0);") return null;
               const teks = $(el)
@@ -58,7 +60,9 @@ class Retatube {
                 .replace(/[\(\)]/g, "")
                 .replace(/\s+/g, "_")
                 .split("_")
-                .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+                .map(function (word) {
+                  return word.charAt(0).toUpperCase() + word.slice(1);
+                })
                 .join(" ");
               return {
                 title: teks,

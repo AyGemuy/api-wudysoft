@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 import * as cheerio from "cheerio";
 class YouTubeDownloader {
   constructor() {
@@ -40,12 +40,14 @@ class YouTubeDownloader {
         author: $(".box .h5").text().trim() || "Unknown Author",
         thumbnail: $(".box img").attr("src") || "No Thumbnail",
         links: $(".yt_links .yt_link")
-          .map((_, el) => ({
-            format: $(el).find(".format").text().trim() || "Unknown Format",
-            quality: $(el).find(".small").first().text().trim() || "Unknown Quality",
-            size: $(el).find(".small.my-2").text().trim() || "Unknown Size",
-            url: $(el).attr("href") || "No URL",
-          }))
+          .map(function (_, el) {
+            return {
+              format: $(el).find(".format").text().trim() || "Unknown Format",
+              quality: $(el).find(".small").first().text().trim() || "Unknown Quality",
+              size: $(el).find(".small.my-2").text().trim() || "Unknown Size",
+              url: $(el).attr("href") || "No URL",
+            };
+          })
           .get(),
       };
     } catch (error) {

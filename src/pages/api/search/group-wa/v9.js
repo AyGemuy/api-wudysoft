@@ -111,9 +111,13 @@ class GroupScraper {
         const language = $el.find('a[href*="/language/"]')?.text()?.trim() || "Tidak ada bahasa";
         const tags = $el
           .find('.post-basic-info a.innertag[href*="/tags/"]')
-          .map((i, el) => $(el).text().trim())
+          .map(function (i, el) {
+            return $(el).text().trim();
+          })
           .get()
-          .filter((tag) => tag);
+          .filter(function (tag) {
+            return tag;
+          });
         const metadata = await this._getMetadata(inviteLink);
         const join_link = await this._getWhatsappLink(initialJoinLink);
         results.push({

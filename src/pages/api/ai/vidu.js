@@ -52,7 +52,9 @@ class ViduAPI {
     });
   }
   sleep(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   async _createTempEmail() {
     try {
@@ -93,7 +95,7 @@ class ViduAPI {
       throw new Error(`Failed to get WAF challenge: ${error.message}`);
     }
   }
-  async _verifyWafChallenge(challengeData, solution = "2") {
+  async _verifyWafChall(challengeData, solution = "2") {
     try {
       const payload = {
         challenge: challengeData.challenge,
@@ -212,7 +214,7 @@ class ViduAPI {
     try {
       const tempEmail = await this._createTempEmail();
       const challengeData = await this._getWafChallenge();
-      await this._verifyWafChallenge(challengeData);
+      await this._verifyWafChall(challengeData);
       await this._sendAuthCode(tempEmail);
       let authCode;
       let attempts = 0;
@@ -256,7 +258,7 @@ class ViduAPI {
       throw new Error(`Failed to get upload URL: ${error.message}`);
     }
   }
-  async _uploadFileToPresignedUrl(url, buffer, contentType) {
+  async _uplFileToPresiUrl(url, buffer, contentType) {
     try {
       const response = await axios.put(url, buffer, {
         headers: {
@@ -293,7 +295,7 @@ class ViduAPI {
       throw new Error(`Failed to finish upload: ${error.message}`);
     }
   }
-  async _uploadImageFromUrl(imageUrl) {
+  async _uplImgFromUrl(imageUrl) {
     try {
       const { id: uploadId, put_url } = await this._upload();
       const imageResponse = await axios.get(imageUrl, {
@@ -301,7 +303,7 @@ class ViduAPI {
       });
       const imageBuffer = Buffer.from(imageResponse.data);
       const contentType = imageResponse.headers["content-type"];
-      const etag = await this._uploadFileToPresignedUrl(put_url, imageBuffer, contentType);
+      const etag = await this._uplFileToPresiUrl(put_url, imageBuffer, contentType);
       const finishResult = await this._finishUpload(uploadId, etag);
       return finishResult;
     } catch (error) {
@@ -405,7 +407,7 @@ class ViduAPI {
       ];
       const imageUrls = Array.isArray(imageUrl) ? imageUrl : [imageUrl];
       for (let i = 0; i < imageUrls.length; i++) {
-        const uploadResult = await this._uploadImageFromUrl(imageUrls[i]);
+        const uploadResult = await this._uplImgFromUrl(imageUrls[i]);
         allImageUris.push(uploadResult.uri);
         prompts.push({
           type: "image",
@@ -435,7 +437,7 @@ class ViduAPI {
       ];
       const imageUrls = Array.isArray(imageUrl) ? imageUrl : [imageUrl];
       for (let i = 0; i < imageUrls.length; i++) {
-        const uploadResult = await this._uploadImageFromUrl(imageUrls[i]);
+        const uploadResult = await this._uplImgFromUrl(imageUrls[i]);
         allImageUris.push(uploadResult.uri);
         prompts.push({
           type: "image",

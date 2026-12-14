@@ -38,18 +38,20 @@ class AiChat {
       });
       console.log("Parsing HTML");
       const $ = cheerio.load(res?.data || "");
-      $("div.aipkit_chat_container").each((i, el) => {
-        const dc = $(el).attr("data-config") || "{}";
-        try {
-          const c = JSON.parse(dc);
-          const n = (c?.headerName || `bot${i}`).toLowerCase();
-          this.bots[n] = c?.botId ?? null;
-          this.cfg[n] = c;
-          console.log(`Bot: ${n} id ${c?.botId ?? "none"}`);
-        } catch (e) {
-          console.error("Parse err:", e);
-        }
-      });
+      $("div.aipkit_chat_container").each(
+        function (i, el) {
+          const dc = $(el).attr("data-config") || "{}";
+          try {
+            const c = JSON.parse(dc);
+            const n = (c?.headerName || `bot${i}`).toLowerCase();
+            this.bots[n] = c?.botId ?? null;
+            this.cfg[n] = c;
+            console.log(`Bot: ${n} id ${c?.botId ?? "none"}`);
+          } catch (e) {
+            console.error("Parse err:", e);
+          }
+        }.bind(this)
+      );
       this.nonce = Object.values(this.cfg)[0]?.nonce ?? "74241849bb";
       this.postId = Object.values(this.cfg)[0]?.postId ?? 6;
       if (!Object.keys(this.bots).length) {

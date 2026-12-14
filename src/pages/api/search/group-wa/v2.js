@@ -18,19 +18,29 @@ class GroupScraper {
     const $ = await this.fetchPage(`${this.baseUrl}https://wpgroups.net/?s=${encodeURIComponent(query)}`);
     if (!$) return [];
     const results = $(".wpGroup")
-      .map((_, e) => ({
-        title: $(e).find(".content h3").text().trim() || "No Title",
-        url: $(e).find("a.wpgroups-card").attr("href") || "No Link",
-        image: $(e).find("img").attr("src") || "No Image",
-      }))
+      .map(function (_, e) {
+        return {
+          title: $(e).find(".content h3").text().trim() || "No Title",
+          url: $(e).find("a.wpgroups-card").attr("href") || "No Link",
+          image: $(e).find("img").attr("src") || "No Image",
+        };
+      })
       .get()
       .slice(0, limit);
     try {
-      const infoResults = await Promise.all(results.map((result) => this.info(result.url)));
-      return results.map((result, index) => ({
-        ...result,
-        ...infoResults[index],
-      }));
+      const infoResults = await Promise.all(
+        results.map(
+          function (result) {
+            return this.info(result.url);
+          }.bind(this)
+        )
+      );
+      return results.map(function (result, index) {
+        return {
+          ...result,
+          ...infoResults[index],
+        };
+      });
     } catch (error) {
       console.error("Error during info fetching:", error.message);
       return results;

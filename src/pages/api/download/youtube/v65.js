@@ -53,15 +53,30 @@ class YouTubeDownloader {
       const htmlMatch = html?.match(/<script>(.+?)<\/script>/)?.[1];
       if (!htmlMatch) throw new Error("Failed to extract gC script");
       const hiddenGc = eval(htmlMatch + "gC");
-      const gC = Object.fromEntries(Object.getOwnPropertyNames(hiddenGc || {}).map((key) => [key, hiddenGc[key]]));
-      const decodeBin = (d) => d.split(" ").map((v) => parseInt(v, 2));
-      const decodeHex = (d) =>
-        d
-          .match(/0x[a-fA-F0-9]{2}/g)
-          ?.map((v) => String.fromCharCode(v))
-          .join("") || "";
-      const getTimestamp = () => Math.floor(Date.now() / 1e3);
-      const authorization = () => {
+      const gC = Object.fromEntries(
+        Object.getOwnPropertyNames(hiddenGc || {}).map(function (key) {
+          return [key, hiddenGc[key]];
+        })
+      );
+      function decodeBin(d) {
+        return d.split(" ").map(function (v) {
+          return parseInt(v, 2);
+        });
+      }
+      function decodeHex(d) {
+        return (
+          d
+            .match(/0x[a-fA-F0-9]{2}/g)
+            ?.map(function (v) {
+              return String.fromCharCode(v);
+            })
+            .join("") || ""
+        );
+      }
+      function getTimestamp() {
+        return Math.floor(Date.now() / 1e3);
+      }
+      function authorization() {
         try {
           const dec = decodeBin(gC.d(1)[0]);
           let k = "";
@@ -86,7 +101,7 @@ class YouTubeDownloader {
           console.error("Authorization error:", error.message);
           throw error;
         }
-      };
+      }
       const apiMatch = jsContent?.matchAll(/};var \S{1}=(.+?);gR&&\(/g);
       const apiExpression = Array.from(apiMatch)?.[1]?.[1];
       if (!apiExpression) throw new Error("Failed to extract API URL");
@@ -161,7 +176,9 @@ class YouTubeDownloader {
             };
           }
           console.log("Waiting for progress update...");
-          await new Promise((resolve) => setTimeout(resolve, 3e3));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, 3e3);
+          });
         } while (progressData.progress !== 3);
       }
     } catch (error) {

@@ -17,7 +17,7 @@ async function dirpy(ytUrl) {
     const html = await response.text();
     const $ = cheerio.load(html);
     const data = $("div.col-md-6")
-      .map((index, el) => {
+      .map(function (index, el) {
         const title = $(el).find("h2.panel-title").text().trim();
         const mediaLink = $(el).find("video source").attr("src");
         return {
@@ -26,7 +26,9 @@ async function dirpy(ytUrl) {
         };
       })
       .get();
-    const results = data.filter((v) => v.mediaLink);
+    const results = data.filter(function (v) {
+      return v.mediaLink;
+    });
     if (!results.length) throw new Error("Video tidak ditemukan. Silakan coba URL lain.");
     return results;
   } catch (error) {

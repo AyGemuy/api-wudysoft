@@ -99,7 +99,9 @@ class DeepFish {
       const maxAttempts = 60;
       while (!otp && attempts < maxAttempts) {
         this.log(`Mengecek OTP (Percobaan ${attempts + 1}/${maxAttempts})...`);
-        await new Promise((resolve) => setTimeout(resolve, 3e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 3e3);
+        });
         try {
           const otpCheckResponse = await axios.get(`${mailApi}?action=message&email=${email}`);
           this.log(`Respons OTP check:`, otpCheckResponse.data);
@@ -193,7 +195,7 @@ class DeepFish {
       prompt: prompt,
       num_images: num_images,
     };
-    return await this._executeWorkflow({
+    return await this._runWorkflow({
       workflowId: workflowId,
       inputs: inputs,
       polling: polling,
@@ -228,7 +230,7 @@ class DeepFish {
       adjust_fps_for_interpolation: true,
       ...rest,
     };
-    return await this._executeWorkflow({
+    return await this._runWorkflow({
       workflowId: workflowId,
       inputs: inputs,
       polling: polling,
@@ -250,14 +252,14 @@ class DeepFish {
       num_images: rest.num_images || 1,
       image_urls: imageUrls,
     };
-    return await this._executeWorkflow({
+    return await this._runWorkflow({
       workflowId: workflowId,
       inputs: inputs,
       polling: polling,
       ...rest,
     });
   }
-  async _executeWorkflow({ workflowId, inputs, polling = true, ...rest }) {
+  async _runWorkflow({ workflowId, inputs, polling = true, ...rest }) {
     this.log(`Memulai eksekusi workflow ID: ${workflowId}...`);
     try {
       const payload = JSON.stringify({
@@ -297,7 +299,9 @@ class DeepFish {
             this.log(
               `Status saat ini: ${statusResult.status}, menunggu ${delay / 1e3} detik... (Pengecekan ${checkCount}/${maxStatusChecks})`
             );
-            await new Promise((resolve) => setTimeout(resolve, delay));
+            await new Promise(function (resolve) {
+              return setTimeout(resolve, delay);
+            });
           }
         } while (!["SUCCEEDED", "FAILED", "TIMEOUT"].includes(statusResult.status) && checkCount < maxStatusChecks);
         if (checkCount >= maxStatusChecks && statusResult.status !== "SUCCEEDED" && statusResult.status !== "FAILED") {
@@ -368,8 +372,12 @@ class DeepFish {
       const responseText = typeof response.data === "string" ? response.data : JSON.stringify(response.data);
       let workflowData = null;
       try {
-        const jsonLines = responseText.split("\n").filter((line) => line.trim());
-        const dataLine = jsonLines.find((line) => line.match(`"eventId":"${task_id}"`));
+        const jsonLines = responseText.split("\n").filter(function (line) {
+          return line.trim();
+        });
+        const dataLine = jsonLines.find(function (line) {
+          return line.match(`"eventId":"${task_id}"`);
+        });
         if (dataLine) {
           const parsedLine = JSON.parse(dataLine);
           const potentialData = parsedLine?.json?.[2]?.[0]?.[0];

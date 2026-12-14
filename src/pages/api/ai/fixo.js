@@ -40,7 +40,11 @@ class EaseUS {
   }
   _fmt(obj) {
     if (Array.isArray(obj)) {
-      return obj.map((item) => this._fmt(item));
+      return obj.map(
+        function (item) {
+          return this._fmt(item);
+        }.bind(this)
+      );
     }
     if (obj !== null && typeof obj === "object") {
       const formattedObj = {};
@@ -177,7 +181,9 @@ class EaseUS {
       console.log("[Process] Polling verification inbox for validation token (3000/15)...");
       let code = null;
       for (let i = 0; i < 15; i++) {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         const inbox = await this._req({
           method: "GET",
           url: `https://${cf.DOMAIN_URL}/api/mails/v9?action=message&email=${email}`,
@@ -408,7 +414,9 @@ class EaseUS {
     try {
       console.log("[Process] Entering progress checking loop (3000/60)...");
       for (let i = 0; i < 60; i++) {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         const res = await this._req({
           method: "POST",
           url: "https://repair.easeus.com/fixo-api/v2/ai_image/query",

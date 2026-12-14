@@ -19,19 +19,21 @@ class EmailCheck {
       const $ = cheerio.load(response.data);
       const messageCount = parseInt($("#mess_number").text(), 10) || 0;
       const emails = $("#email-table .e7m.list-group-item")
-        .map((index, el) => {
-          const sender = $(el).find(".e7m.from_div_45g45gg").text().trim();
-          const subject = $(el).find(".e7m.subj_div_45g45gg").text().trim();
-          const time = $(el).find(".e7m.time_div_45g45gg").text().trim();
-          const linkPath = $(el).attr("href");
-          const fullLink = this.baseUrl + linkPath;
-          return {
-            sender: sender,
-            subject: subject,
-            time: time,
-            link: fullLink,
-          };
-        })
+        .map(
+          function (index, el) {
+            const sender = $(el).find(".e7m.from_div_45g45gg").text().trim();
+            const subject = $(el).find(".e7m.subj_div_45g45gg").text().trim();
+            const time = $(el).find(".e7m.time_div_45g45gg").text().trim();
+            const linkPath = $(el).attr("href");
+            const fullLink = this.baseUrl + linkPath;
+            return {
+              sender: sender,
+              subject: subject,
+              time: time,
+              link: fullLink,
+            };
+          }.bind(this)
+        )
         .get();
       const messages = [];
       for (const email of emails) {
@@ -80,7 +82,7 @@ class EmailCheck {
   extract(messageContent) {
     const $ = cheerio.load(messageContent);
     let message = "";
-    $('div[dir="auto"]').each((index, element) => {
+    $('div[dir="auto"]').each(function (index, element) {
       message += $(element).text().trim() + "\n";
     });
     return message.trim();
@@ -100,7 +102,9 @@ class EmailGeneratior {
       const { data } = await axios.get(this.baseUrl);
       const domains = cheerio
         .load(data)("#newselect .tt-suggestion p")
-        .map((_, el) => el.children[0].data.trim())
+        .map(function (_, el) {
+          return el.children[0].data.trim();
+        })
         .get();
       return {
         success: true,

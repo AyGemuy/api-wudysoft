@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 class OCRService {
   constructor() {
     this.urlUpload = "https://ocr.convertserver.com/php/ocrupload.php";
@@ -16,7 +16,7 @@ class OCRService {
           ? await this.processBase64(input)
           : isUrl
             ? await this.processUrl(input)
-            : (() => {
+            : (function () {
                 throw new Error("Unsupported input type");
               })();
       const form = new FormData();
@@ -31,7 +31,7 @@ class OCRService {
         headers: form.headers,
       });
       !data.isSuccess &&
-        (() => {
+        (function () {
           throw new Error("Upload failed");
         })();
       return data.files[0].name;
@@ -72,7 +72,7 @@ class OCRService {
       const callbackEnd = data.indexOf(")", callbackStart);
       const result = JSON.parse(data.slice(callbackStart + jsonps.length + 1, callbackEnd));
       !result.success &&
-        (() => {
+        (function () {
           throw new Error("OCR processing failed");
         })();
       return result;

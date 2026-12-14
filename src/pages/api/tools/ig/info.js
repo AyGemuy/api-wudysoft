@@ -1,5 +1,5 @@
 import axios from "axios";
-const getInstagramUserID = async (username) => {
+async function getInstagramUserID(username) {
   try {
     const response = await axios.post(
       "https://ig.informatikamu.id/fitur/followers-instagram-gratis?formType=findUserID",
@@ -23,7 +23,7 @@ const getInstagramUserID = async (username) => {
     console.error("Error fetching Instagram user ID:", error);
     throw error;
   }
-};
+}
 export default {
   name: "ig-info",
   aliases: [],

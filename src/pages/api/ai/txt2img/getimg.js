@@ -11,10 +11,12 @@ class GetImg {
       const data = await response.json();
       this.modelsCache = data;
     }
-    return this.modelsCache.map((model, index) => ({
-      index: index,
-      id: model.id,
-    }));
+    return this.modelsCache.map(function (model, index) {
+      return {
+        index: index,
+        id: model.id,
+      };
+    });
   }
   async create({
     model,

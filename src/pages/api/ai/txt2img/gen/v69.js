@@ -27,19 +27,23 @@ const DEFAULTS = {
   webhook: null,
   track_id: null,
 };
-const ok = (data) => ({
-  status: "success",
-  data: data,
-});
-const err = (message, raw) => ({
-  status: "error",
-  message: message,
-  ...(raw
-    ? {
-        raw: raw,
-      }
-    : {}),
-});
+function ok(data) {
+  return {
+    status: "success",
+    data: data,
+  };
+}
+function err(message, raw) {
+  return {
+    status: "error",
+    message: message,
+    ...(raw
+      ? {
+          raw: raw,
+        }
+      : {}),
+  };
+}
 class ModelsLab {
   constructor() {
     this.keys = ["tlszdqhzwfn1mg"];

@@ -1,6 +1,6 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 class HtmlToImg {
   constructor() {
     this.baseUrl = "https://products.sheetize.app/Products/conversion/conversion/api";
@@ -15,7 +15,11 @@ class HtmlToImg {
       const $ = cheerio.load(response.data);
       const key = $("#dropFileId").val();
       if (!key || isNaN(key)) throw new Error("Key tidak ditemukan atau tidak valid.");
-      const cookie = response.headers["set-cookie"]?.map((c) => c.split(";")[0]).join("; ");
+      const cookie = response.headers["set-cookie"]
+        ?.map(function (c) {
+          return c.split(";")[0];
+        })
+        .join("; ");
       if (!cookie) throw new Error("Cookie tidak ditemukan.");
       return {
         key: key,

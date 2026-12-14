@@ -1,5 +1,5 @@
 import axios from "axios";
-import { Blob, FormData } from "@/utils/form";
+import { Blob, FormData } from "@/utils/helper/formdata";
 class NoiseReducer {
   constructor() {
     this.uploadUrl = "https://apiv2.noise-reducer.com/denoiser/v3/noise-reductions/upload/";
@@ -110,7 +110,9 @@ class NoiseReducer {
           return data;
         }
         console.log("Pemrosesan belum selesai, menunggu 2 detik...");
-        await new Promise((res) => setTimeout(res, 2e3));
+        await new Promise(function (res) {
+          return setTimeout(res, 2e3);
+        });
       }
     } catch (err) {
       console.error("Polling error:", err.message);

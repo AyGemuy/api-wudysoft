@@ -6,12 +6,14 @@ console.log("CORS proxy", proxy);
 const BASE_URL_TGSTAT = "https://tgstat.com";
 const BASE_URL_SEARCH = "https://tgstat.com/en/channels/global-search";
 const BASE_URL_DETAIL = `${BASE_URL_TGSTAT}/channel/`;
-const createTelegramUrl = (id) => {
+function createTelegramUrl(id) {
   return id.startsWith("@") ? `https://t.me/${id.substring(1)}` : `https://t.me/joinchat/${id}`;
-};
+}
 class TgStatScraper {
   constructor() {
-    this.log = (msg) => console.log(`[TgStatScraper] ${msg}`);
+    this.log = function (msg) {
+      return console.log(`[TgStatScraper] ${msg}`);
+    };
     this.axios = axios.create({
       headers: {
         "User-Agent":
@@ -24,7 +26,9 @@ class TgStatScraper {
         Accept: "*/*",
       },
       maxRedirects: 0,
-      validateStatus: (status) => status >= 200 && status < 303,
+      validateStatus(status) {
+        return status >= 200 && status < 303;
+      },
       timeout: 1e4,
     });
   }
@@ -91,7 +95,7 @@ class TgStatScraper {
         const iconUrl = $el.find(".my-1.mr-1 img").attr("src");
         const icon = iconUrl?.startsWith("//") ? `https:${iconUrl}`.replace("_100", "_0") : iconUrl || "No Icon";
         const subscribersText = $el.find("small.text-muted b").text()?.trim() || "N/A";
-        const subscribersNum = (() => {
+        const subscribersNum = (function () {
           const cleanText = subscribersText.replace(/[^\d.]/g, "");
           const num = parseFloat(cleanText);
           if (subscribersText.includes("k")) return Math.round(num * 1e3);
@@ -168,7 +172,9 @@ class TgStatScraper {
           text:
             $post
               .find(".post-text")
-              .map((i, el) => $(el).text().trim())
+              .map(function (i, el) {
+                return $(el).text().trim();
+              })
               .get()
               .join("\n")
               .replace(/\n{2,}/g, "\n")
@@ -194,10 +200,12 @@ class TgStatScraper {
         const reactionData = $post.find('span[data-original-title*="reactions"]').attr("data-original-title");
         if (reactionData) {
           const reactionMatches = [...reactionData.matchAll(/<div>(.+?) - (\d+?)<\/div>/g)];
-          post.reactions_detail = reactionMatches.map((match) => ({
-            emoji: match[1]?.trim(),
-            count: parseInt(match[2] || "0", 10),
-          }));
+          post.reactions_detail = reactionMatches.map(function (match) {
+            return {
+              emoji: match[1]?.trim(),
+              count: parseInt(match[2] || "0", 10),
+            };
+          });
         }
         result.posts.push(post);
         postCount++;

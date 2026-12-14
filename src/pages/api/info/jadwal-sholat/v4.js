@@ -84,7 +84,11 @@ class KemenagPrayer {
           data: [],
         };
       }
-      const matchProv = provs.find((p) => this.toSnakeCase(p.name)?.includes(normalizedProv) || p.value === prov);
+      const matchProv = provs.find(
+        function (p) {
+          return this.toSnakeCase(p.name)?.includes(normalizedProv) || p.value === prov;
+        }.bind(this)
+      );
       if (!matchProv) {
         console.log("[Search] Province not found");
         return {
@@ -117,7 +121,11 @@ class KemenagPrayer {
       }
       let kabId = "";
       if (kab) {
-        const matchKab = kabs.find((k) => this.toSnakeCase(k.name)?.includes(normalizedKab) || k.value === kab);
+        const matchKab = kabs.find(
+          function (k) {
+            return this.toSnakeCase(k.name)?.includes(normalizedKab) || k.value === kab;
+          }.bind(this)
+        );
         if (matchKab) {
           kabId = matchKab.value;
         } else {
@@ -137,7 +145,12 @@ class KemenagPrayer {
         }
       }
       if (!kabId && kabs.length > 0) {
-        const defaultKab = kabs.find((k) => this.toSnakeCase(k.name).includes("kota")) || kabs[0];
+        const defaultKab =
+          kabs.find(
+            function (k) {
+              return this.toSnakeCase(k.name).includes("kota");
+            }.bind(this)
+          ) || kabs[0];
         kabId = defaultKab.value;
         console.log(`[Search] No city specified or found, defaulting to ${defaultKab.name}`);
       }
@@ -179,7 +192,10 @@ class KemenagPrayer {
           cities: kabs,
           location: {
             province: matchProv.name,
-            city: kabs.find((k) => k.value === kabId)?.name || null,
+            city:
+              kabs.find(function (k) {
+                return k.value === kabId;
+              })?.name || null,
           },
           month: m,
           year: y,
@@ -188,30 +204,34 @@ class KemenagPrayer {
       }
       let prayerData = [];
       if (Array.isArray(result.data)) {
-        prayerData = result.data.map((d) => ({
-          date: d.tanggal || null,
-          imsak: d.imsak || null,
-          fajr: d.subuh || null,
-          sunrise: d.terbit || null,
-          dhuha: d.dhuha || null,
-          dhuhr: d.dzuhur || null,
-          asr: d.ashar || null,
-          maghrib: d.maghrib || null,
-          isha: d.isya || null,
-        }));
+        prayerData = result.data.map(function (d) {
+          return {
+            date: d.tanggal || null,
+            imsak: d.imsak || null,
+            fajr: d.subuh || null,
+            sunrise: d.terbit || null,
+            dhuha: d.dhuha || null,
+            dhuhr: d.dzuhur || null,
+            asr: d.ashar || null,
+            maghrib: d.maghrib || null,
+            isha: d.isya || null,
+          };
+        });
       } else if (result.data && typeof result.data === "object") {
         console.log("[Search] Converting object-based data to array");
-        prayerData = Object.keys(result.data).map((date) => ({
-          date: result.data[date].tanggal || date,
-          imsak: result.data[date].imsak || null,
-          fajr: result.data[date].subuh || null,
-          sunrise: result.data[date].terbit || null,
-          dhuha: result.data[date].dhuha || null,
-          dhuhr: result.data[date].dzuhur || null,
-          asr: result.data[date].ashar || null,
-          maghrib: result.data[date].maghrib || null,
-          isha: result.data[date].isya || null,
-        }));
+        prayerData = Object.keys(result.data).map(function (date) {
+          return {
+            date: result.data[date].tanggal || date,
+            imsak: result.data[date].imsak || null,
+            fajr: result.data[date].subuh || null,
+            sunrise: result.data[date].terbit || null,
+            dhuha: result.data[date].dhuha || null,
+            dhuhr: result.data[date].dzuhur || null,
+            asr: result.data[date].ashar || null,
+            maghrib: result.data[date].maghrib || null,
+            isha: result.data[date].isya || null,
+          };
+        });
       } else {
         console.error("[Search] Error: result.data is not an array or object, received:", result.data);
         return {
@@ -220,7 +240,10 @@ class KemenagPrayer {
           cities: kabs,
           location: {
             province: matchProv.name,
-            city: kabs.find((k) => k.value === kabId)?.name || null,
+            city:
+              kabs.find(function (k) {
+                return k.value === kabId;
+              })?.name || null,
           },
           month: m,
           year: y,
@@ -234,7 +257,10 @@ class KemenagPrayer {
         cities: kabs,
         location: {
           province: matchProv.name,
-          city: kabs.find((k) => k.value === kabId)?.name || null,
+          city:
+            kabs.find(function (k) {
+              return k.value === kabId;
+            })?.name || null,
         },
         month: m,
         year: y,
@@ -261,7 +287,7 @@ class KemenagPrayer {
       });
       const $ = cheerio.load(html);
       const list = [];
-      $("#search_prov option").each((i, el) => {
+      $("#search_prov option").each(function (i, el) {
         const val = $(el).attr("value");
         const name = $(el).text()?.trim();
         if (val && name && name !== "PILIH PROVINSI") {
@@ -290,7 +316,7 @@ class KemenagPrayer {
       });
       const $ = cheerio.load(html || "");
       const list = [];
-      $("option").each((i, el) => {
+      $("option").each(function (i, el) {
         const val = $(el).attr("value");
         const name = $(el).text()?.trim();
         if (val && name) {

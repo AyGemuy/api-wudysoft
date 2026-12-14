@@ -4,7 +4,7 @@ import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
-import { delay } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 class Flux {
   constructor() {
@@ -85,7 +85,7 @@ class Flux {
           }
         }
         process.stdout.write(`...menunggu OTP (percobaan ke-${i + 1})\r`);
-        await delay(3e3);
+        await sleep(3e3);
       }
       throw new Error("Gagal mendapatkan OTP setelah beberapa kali percobaan.");
     } catch (error) {
@@ -146,7 +146,7 @@ class Flux {
   async upload(imageUrl) {
     return !imageUrl
       ? null
-      : await (async () => {
+      : await async function () {
           console.log("Proses: Mengunggah gambar...");
           try {
             let imageBuffer;
@@ -179,7 +179,7 @@ class Flux {
             console.error("Error [upload]:", error.message);
             throw error;
           }
-        })();
+        }.bind(this)();
   }
   async generate({ prompt, imageUrl, ...rest }) {
     console.log("\n===== MEMULAI PROSES GENERATE GAMBAR =====");

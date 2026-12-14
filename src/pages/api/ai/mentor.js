@@ -116,7 +116,9 @@ class MentorChat {
         };
       }
       let currentCfg = this.cfg[md];
-      const missingInputs = currentCfg.req.filter((f) => (f === "prompt" ? !prompt : f === "image" ? !image : false));
+      const missingInputs = currentCfg.req.filter(function (f) {
+        return f === "prompt" ? !prompt : f === "image" ? !image : false;
+      });
       if (missingInputs.length > 0) {
         return {
           success: false,

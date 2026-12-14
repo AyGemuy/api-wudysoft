@@ -13,8 +13,8 @@ class TurnstileSolver {
       {
         name: "shannz",
         sup: ["turnstile", "turnstile-min"],
-        run: (url, siteKey, mode, rest) =>
-          this.cli
+        run: function (url, siteKey, mode, rest) {
+          return this.cli
             .post(
               "https://shannz.zone.id/api/solve-turnstile-min",
               {
@@ -31,46 +31,58 @@ class TurnstileSolver {
                 },
               }
             )
-            .then((res) => res.data?.data),
+            .then(function (res) {
+              return res.data?.data;
+            });
+        }.bind(this),
       },
       {
         name: "kanaa",
         sup: ["turnstile", "turnstile-min", "turnstile-max", "waf-session", "source"],
-        run: (url, siteKey, mode, rest) =>
-          this.cli
+        run: function (url, siteKey, mode, rest) {
+          return this.cli
             .post("https://cf.kanaa.eu.cc/solve", {
               url: url,
               siteKey: siteKey,
               mode: mode === "turnstile" ? "turnstile-min" : mode,
               ...rest,
             })
-            .then((res) => res.data?.token),
+            .then(function (res) {
+              return res.data?.token;
+            });
+        }.bind(this),
       },
       {
         name: "ikyyxd",
         sup: ["turnstile", "turnstile-min"],
-        run: (url, siteKey) =>
-          this.cli
+        run: function (url, siteKey) {
+          return this.cli
             .get("https://api.ikyyxd.my.id/bypass/turnstile-cf-min", {
               params: {
                 url: url,
                 sitekey: siteKey,
               },
             })
-            .then((res) => res.data?.result?.token),
+            .then(function (res) {
+              return res.data?.result?.token;
+            });
+        }.bind(this),
       },
       {
         name: "nbteam",
         sup: ["turnstile", "turnstile-min"],
-        run: (url, siteKey) =>
-          this.cli
+        run: function (url, siteKey) {
+          return this.cli
             .get("https://nbteam.dev/turnstilemin", {
               params: {
                 url: url,
                 sitekey: siteKey,
               },
             })
-            .then((res) => res.data?.token),
+            .then(function (res) {
+              return res.data?.token;
+            });
+        }.bind(this),
       },
     ];
   }
@@ -80,13 +92,17 @@ class TurnstileSolver {
         error: "Parameter 'url' dan 'sitekey' wajib diisi.",
       };
     }
-    const active = this.provs.filter((p) => p.sup.includes(mode));
+    const active = this.provs.filter(function (p) {
+      return p.sup.includes(mode);
+    });
     if (!active.length) {
       return {
         error: `Mode '${mode}' tidak didukung oleh provider manapun.`,
       };
     }
-    const rotated = [...active].sort(() => Math.random() - 0.5);
+    const rotated = [...active].sort(function () {
+      return Math.random() - 0.5;
+    });
     let lastErr = "Unknown error";
     for (const p of rotated) {
       const t = Date.now();

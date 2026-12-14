@@ -115,14 +115,16 @@ class NinjaAPI {
           }),
         }
       );
-      return new Promise(async (resolve, reject) => {
-        this.resultPromiseResolve = resolve;
-        try {
-          await this.connectWebSocket(data.payload);
-        } catch (error) {
-          reject(error);
-        }
-      });
+      return new Promise(
+        async function (resolve, reject) {
+          this.resultPromiseResolve = resolve;
+          try {
+            await this.connectWebSocket(data.payload);
+          } catch (error) {
+            reject(error);
+          }
+        }.bind(this)
+      );
     } catch (error) {
       console.error("Gagal mengirim pesan:", error);
       throw error;
@@ -136,29 +138,29 @@ class NinjaAPI {
       }
       const protocols = ["ninja.ws", this.accessToken, this.userId];
       this.ws = new WebSocket(this.websocketEndpoint, protocols);
-      this.ws.onopen = () => {
+      this.ws.onopen = function () {
         console.log("WebSocket terhubung.");
         this.isConnected = true;
         this.finalResult = null;
-        this.sendPayloadWebSocket(payload);
-      };
-      this.ws.onmessage = (event) => {
+        this.sendPldWebSocket(payload);
+      }.bind(this);
+      this.ws.onmessage = function (event) {
         const data = JSON.parse(event.data);
         console.log("Menerima pesan WebSocket:", data);
         this.processMessage(data);
-      };
-      this.ws.onclose = () => {
+      }.bind(this);
+      this.ws.onclose = function () {
         console.log("WebSocket terputus.");
         this.isConnected = false;
         this.ws = null;
         this.resultPromiseResolve = null;
-      };
-      this.ws.onerror = (error) => {
+      }.bind(this);
+      this.ws.onerror = function (error) {
         console.error("Error WebSocket:", error);
         this.isConnected = false;
         this.ws = null;
         this.resultPromiseResolve = null;
-      };
+      }.bind(this);
     } catch (error) {
       console.error("Gagal menghubungkan ke WebSocket", error);
       throw error;
@@ -187,7 +189,7 @@ class NinjaAPI {
       console.log("Other message", message);
     }
   }
-  async sendPayloadWebSocket(payload) {
+  async sendPldWebSocket(payload) {
     if (!this.isConnected || !this.ws || this.ws.readyState !== WebSocket.OPEN) {
       console.error("WebSocket tidak terhubung. Tidak dapat mengirim payload.");
       return;

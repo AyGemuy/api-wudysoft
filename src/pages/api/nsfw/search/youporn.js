@@ -30,7 +30,7 @@ export default {
         const body = await response.text();
         const $ = cheerio.load(body);
         const results = $(".video-box.pc.js_video-box")
-          .map((_, el) => {
+          .map(function (_, el) {
             const $el = $(el);
             return {
               videoId: $el.attr("data-video-id"),

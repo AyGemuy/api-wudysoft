@@ -89,7 +89,7 @@ class SayHiApi {
   }
   setupInterceptors() {
     this.client.interceptors.request.use(
-      (config) => {
+      function (config) {
         console.log(`🚀 ${config.method?.toUpperCase()} ${config.baseURL}${config.url}`);
         config.headers = {
           ...config.headers,
@@ -100,14 +100,14 @@ class SayHiApi {
           config.headers["Content-Type"] = "application/json";
         }
         return config;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         console.error("❌ Request error:", error.message);
         return Promise.reject(error);
       }
     );
     this.client.interceptors.response.use(
-      (response) => {
+      function (response) {
         console.log(`✅ ${response.status} ${response.config.url}`);
         if (response.config.url.startsWith("bot/chat_new")) {
           console.log("📦 Chat response, skipping decryption in interceptor.");
@@ -123,8 +123,8 @@ class SayHiApi {
           }
         }
         return response;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         console.error("❌ Response error:", error.message);
         return Promise.reject(error);
       }
@@ -249,7 +249,7 @@ class SayHiApi {
       throw error;
     }
   }
-  parseChatResponse(rawData) {
+  prsChatResp(rawData) {
     if (typeof rawData !== "string")
       return {
         result: "",
@@ -303,7 +303,7 @@ class SayHiApi {
       let finalData;
       if (isStream) {
         console.log("📊 Parsing stream response...");
-        finalData = this.parseChatResponse(response.data);
+        finalData = this.prsChatResp(response.data);
       } else {
         console.log("📦 Non-stream response, mengembalikan data mentah.");
         finalData = response.data;

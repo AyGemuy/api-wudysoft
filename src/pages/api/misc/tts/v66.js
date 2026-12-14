@@ -25,7 +25,9 @@ export class VoiceAiMax {
     return crypto.randomBytes(8).toString("hex");
   }
   slp(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   enc(deviceId) {
     const ts = Date.now();
@@ -121,33 +123,36 @@ export class VoiceAiMax {
       let rawVoices = data?.voices || [];
       if (query?.trim()) {
         const q = query.toLowerCase();
-        rawVoices = rawVoices.filter(
-          (v) =>
+        rawVoices = rawVoices.filter(function (v) {
+          return (
             v?.name?.toLowerCase()?.includes(q) ||
             v?.description?.toLowerCase()?.includes(q) ||
             v?.category?.toLowerCase()?.includes(q) ||
             v?.use_case?.toLowerCase()?.includes(q)
-        );
+          );
+        });
       }
-      const formattedVoices = rawVoices.map((v) => ({
-        voice_id: v?.voice_id || "",
-        name: v?.name || "",
-        name_vi: v?.name_vi || "",
-        description: v?.description || "",
-        gender: v?.gender || "",
-        age: v?.age || "",
-        accent: v?.accent || "",
-        language: v?.language || "",
-        category: v?.category || "",
-        use_case: v?.use_case || "",
-        descriptive: v?.descriptive || "",
-        preview_url: v?.preview_url || "",
-        provider: v?.provider || "",
-        cloned_by_count: v?.cloned_by_count ?? 0,
-        rate: v?.rate ?? 1,
-        free_users_allowed: v?.free_users_allowed ?? true,
-        created_at: v?.created_at || "",
-      }));
+      const formattedVoices = rawVoices.map(function (v) {
+        return {
+          voice_id: v?.voice_id || "",
+          name: v?.name || "",
+          name_vi: v?.name_vi || "",
+          description: v?.description || "",
+          gender: v?.gender || "",
+          age: v?.age || "",
+          accent: v?.accent || "",
+          language: v?.language || "",
+          category: v?.category || "",
+          use_case: v?.use_case || "",
+          descriptive: v?.descriptive || "",
+          preview_url: v?.preview_url || "",
+          provider: v?.provider || "",
+          cloned_by_count: v?.cloned_by_count ?? 0,
+          rate: v?.rate ?? 1,
+          free_users_allowed: v?.free_users_allowed ?? true,
+          created_at: v?.created_at || "",
+        };
+      });
       console.log(`[+] Ditemukan ${formattedVoices.length} suara.`);
       return {
         status: true,

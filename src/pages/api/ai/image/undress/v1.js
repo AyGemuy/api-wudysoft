@@ -32,7 +32,7 @@ class UndressAI {
   md5(str) {
     return crypto.createHash("md5").update(str).digest("hex");
   }
-  genBaseFingerprint() {
+  genBaseFinge() {
     let result = "";
     for (let i = 0; i < 16; i++) result += Math.floor(Math.random() * 10);
     return result;
@@ -119,7 +119,7 @@ class UndressAI {
       body: JSON.stringify({
         idToken: data.idToken,
       }),
-    }).catch(() => {});
+    }).catch(function () {});
     return {
       uid: data.localId,
       email: data.email,
@@ -181,7 +181,11 @@ class UndressAI {
           "X-Client": "fantasy-new",
         },
       });
-      const gem = Array.isArray(dataBal) ? dataBal.find((x) => x.amount >= 0) : null;
+      const gem = Array.isArray(dataBal)
+        ? dataBal.find(function (x) {
+            return x.amount >= 0;
+          })
+        : null;
       return gem ? gem.amount : -1;
     } catch (e) {
       return -1;
@@ -238,7 +242,7 @@ class UndressAI {
     }
   }
   async generate({ prompt = "", imageUrl, ...rest }) {
-    const baseFp = this.genBaseFingerprint();
+    const baseFp = this.genBaseFinge();
     const guestId = await this.stepGuest(baseFp);
     const b64 = await this.processImg(imageUrl);
     if (!b64) throw new Error("Invalid Image");

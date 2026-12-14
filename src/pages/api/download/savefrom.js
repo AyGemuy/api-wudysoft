@@ -112,24 +112,24 @@ class SaveFromNet {
       let errorMessage = null;
       const sfMock = {
         videoResult: {
-          show: (res) => {
+          show(res) {
             resultData = res;
           },
-          showRows: (res) => {
+          showRows(res) {
             resultData = res;
           },
         },
-        finishRequest: () => {},
-        enableElement: () => {},
+        finishRequest() {},
+        enableElement() {},
         result: {
-          show: (res) => {
+          show(res) {
             if (res && res.success === false) {
               errorMessage = res.html || "Download links not found";
             } else {
               resultData = res;
             }
           },
-          showEmptyResult: (res) => {
+          showEmptyResult(res) {
             errorMessage = (res && res.html) || "Download link not found";
           },
         },
@@ -140,8 +140,12 @@ class SaveFromNet {
           hostname: "en1.savefrom.net",
         },
         frameElement: {},
-        atob: (base64) => Buffer.from(base64, "base64").toString(),
-        _decodeURIComponent: (uri) => decodeURIComponent(uri),
+        atob(base64) {
+          return Buffer.from(base64, "base64").toString();
+        },
+        _decodeURIComponent(uri) {
+          return decodeURIComponent(uri);
+        },
       };
       context.window = context;
       context.parent = {
@@ -150,12 +154,14 @@ class SaveFromNet {
           location: {
             hostname: "en1.savefrom.net",
           },
-          getElementById: () => ({
-            innerHTML: "mock",
-          }),
+          getElementById() {
+            return {
+              innerHTML: "mock",
+            };
+          },
           body: {
             firstChild: null,
-            removeChild: () => {},
+            removeChild() {},
           },
         },
       };

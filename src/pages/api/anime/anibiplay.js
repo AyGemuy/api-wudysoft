@@ -21,52 +21,60 @@ class AnibiPlay {
         Accept: "text/html, application/xhtml+xml, application/json",
       },
     });
-    this.client.interceptors.request.use(async (config) => {
-      try {
-        if (!this.isInitialized && !config.skipInit) {
-          await this.initSession();
+    this.client.interceptors.request.use(
+      async function (config) {
+        try {
+          if (!this.isInitialized && !config.skipInit) {
+            await this.initSession();
+          }
+          if (this.cookies.size > 0) {
+            config.headers["Cookie"] = Array.from(this.cookies.entries())
+              .map(function ([k, v]) {
+                return `${k}=${v}`;
+              })
+              .join("; ");
+          }
+          if (this.csrfToken) {
+            config.headers["X-XSRF-TOKEN"] = this.csrfToken;
+          }
+          return config;
+        } catch (err) {
+          console.error(`[INTERCEPTOR REQUEST ERROR]: ${err.message}`);
+          return config;
         }
-        if (this.cookies.size > 0) {
-          config.headers["Cookie"] = Array.from(this.cookies.entries())
-            .map(([k, v]) => `${k}=${v}`)
-            .join("; ");
-        }
-        if (this.csrfToken) {
-          config.headers["X-XSRF-TOKEN"] = this.csrfToken;
-        }
-        return config;
-      } catch (err) {
-        console.error(`[INTERCEPTOR REQUEST ERROR]: ${err.message}`);
-        return config;
-      }
-    });
+      }.bind(this)
+    );
     this.client.interceptors.response.use(
-      (response) => {
+      function (response) {
         try {
           const setCookie = response.headers["set-cookie"];
           if (setCookie && Array.isArray(setCookie)) {
-            setCookie.forEach((cookieStr) => {
-              const [pair] = cookieStr.split(";");
-              const [key, ...val] = pair.split("=");
-              if (key && val.length) {
-                const rawVal = val.join("=");
-                this.cookies.set(key.trim(), rawVal.trim());
-                if (key.trim() === "XSRF-TOKEN") {
-                  try {
-                    this.csrfToken = decodeURIComponent(rawVal.trim());
-                  } catch {
-                    this.csrfToken = rawVal.trim();
+            setCookie.forEach(
+              function (cookieStr) {
+                const [pair] = cookieStr.split(";");
+                const [key, ...val] = pair.split("=");
+                if (key && val.length) {
+                  const rawVal = val.join("=");
+                  this.cookies.set(key.trim(), rawVal.trim());
+                  if (key.trim() === "XSRF-TOKEN") {
+                    try {
+                      this.csrfToken = decodeURIComponent(rawVal.trim());
+                    } catch {
+                      this.csrfToken = rawVal.trim();
+                    }
                   }
                 }
-              }
-            });
+              }.bind(this)
+            );
           }
         } catch (err) {
           console.error(`[INTERCEPTOR RESPONSE ERROR]: ${err.message}`);
         }
         return response;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
   }
   async initSession() {
@@ -148,27 +156,31 @@ class AnibiPlay {
         },
         filters: props.filters || {},
         genres: props.genres || [],
-        items: (animesData.data || []).map((item) => ({
-          id: item.id,
-          anilist_id: item.anilist_id,
-          title: item.title,
-          slug: item.slug,
-          synopsis: item.synopsis,
-          status: item.status,
-          poster: item.poster,
-          type: item.type,
-          episodes_count: item.episodes_count,
-          rating: item.rating,
-          release_year: item.release_year,
-          studio: item.studio,
-          views_count: item.views_count,
-          genres: (item.genres || []).map((g) => ({
-            id: g.id,
-            name: g.name,
-            slug: g.slug,
-            icon: g.icon || null,
-          })),
-        })),
+        items: (animesData.data || []).map(function (item) {
+          return {
+            id: item.id,
+            anilist_id: item.anilist_id,
+            title: item.title,
+            slug: item.slug,
+            synopsis: item.synopsis,
+            status: item.status,
+            poster: item.poster,
+            type: item.type,
+            episodes_count: item.episodes_count,
+            rating: item.rating,
+            release_year: item.release_year,
+            studio: item.studio,
+            views_count: item.views_count,
+            genres: (item.genres || []).map(function (g) {
+              return {
+                id: g.id,
+                name: g.name,
+                slug: g.slug,
+                icon: g.icon || null,
+              };
+            }),
+          };
+        }),
       };
     } catch (error) {
       console.error(`[ERROR] animeList: ${error.message}`);
@@ -199,20 +211,24 @@ class AnibiPlay {
         studio: anime.studio,
         views_count: anime.views_count,
         is_featured: anime.is_featured,
-        genres: (anime.genres || []).map((g) => ({
-          id: g.id,
-          name: g.name,
-          slug: g.slug,
-          icon: g.icon || null,
-        })),
-        episodes: (anime.episodes || []).map((ep) => ({
-          id: ep.id,
-          title: ep.title,
-          number: ep.number,
-          video_url: ep.video_url,
-          mirror_streams: ep.mirror_streams || [],
-          download_urls: ep.download_urls || [],
-        })),
+        genres: (anime.genres || []).map(function (g) {
+          return {
+            id: g.id,
+            name: g.name,
+            slug: g.slug,
+            icon: g.icon || null,
+          };
+        }),
+        episodes: (anime.episodes || []).map(function (ep) {
+          return {
+            id: ep.id,
+            title: ep.title,
+            number: ep.number,
+            video_url: ep.video_url,
+            mirror_streams: ep.mirror_streams || [],
+            download_urls: ep.download_urls || [],
+          };
+        }),
       };
     } catch (error) {
       console.error(`[ERROR] animeDetail: ${error.message}`);
@@ -243,14 +259,16 @@ class AnibiPlay {
           mirror_streams: currentEp.mirror_streams || [],
           download_urls: currentEp.download_urls || [],
         },
-        episode_list: (props.allEpisodes || []).map((ep) => ({
-          id: ep.id,
-          number: ep.number,
-          title: ep.title,
-          default_video_url: ep.video_url,
-          mirror_streams: ep.mirror_streams || [],
-          download_urls: ep.download_urls || [],
-        })),
+        episode_list: (props.allEpisodes || []).map(function (ep) {
+          return {
+            id: ep.id,
+            number: ep.number,
+            title: ep.title,
+            default_video_url: ep.video_url,
+            mirror_streams: ep.mirror_streams || [],
+            download_urls: ep.download_urls || [],
+          };
+        }),
       };
     } catch (error) {
       console.error(`[ERROR] animeStream: ${error.message}`);
@@ -275,35 +293,39 @@ class AnibiPlay {
         },
         filters: props.filters || {},
         genres: props.genres || [],
-        items: (mangasData.data || []).map((item) => ({
-          id: item.id,
-          title: item.title,
-          slug: item.slug,
-          synopsis: item.synopsis,
-          status: item.status,
-          poster: item.poster,
-          type: item.type,
-          author: item.author || "-",
-          artist: item.artist || "-",
-          rating: item.rating,
-          release_year: item.release_year,
-          views_count: item.views_count,
-          source_url: item.source_url,
-          genres: (item.genres || []).map((g) => ({
-            id: g.id,
-            name: g.name,
-            slug: g.slug,
-            icon: g.icon || null,
-          })),
-          last_chapter: item.last_chapter
-            ? {
-                id: item.last_chapter.id,
-                title: item.last_chapter.title,
-                slug: item.last_chapter.slug,
-                chapter_number: item.last_chapter.chapter_number,
-              }
-            : null,
-        })),
+        items: (mangasData.data || []).map(function (item) {
+          return {
+            id: item.id,
+            title: item.title,
+            slug: item.slug,
+            synopsis: item.synopsis,
+            status: item.status,
+            poster: item.poster,
+            type: item.type,
+            author: item.author || "-",
+            artist: item.artist || "-",
+            rating: item.rating,
+            release_year: item.release_year,
+            views_count: item.views_count,
+            source_url: item.source_url,
+            genres: (item.genres || []).map(function (g) {
+              return {
+                id: g.id,
+                name: g.name,
+                slug: g.slug,
+                icon: g.icon || null,
+              };
+            }),
+            last_chapter: item.last_chapter
+              ? {
+                  id: item.last_chapter.id,
+                  title: item.last_chapter.title,
+                  slug: item.last_chapter.slug,
+                  chapter_number: item.last_chapter.chapter_number,
+                }
+              : null,
+          };
+        }),
       };
     } catch (error) {
       console.error(`[ERROR] mangaList: ${error.message}`);
@@ -333,31 +355,37 @@ class AnibiPlay {
         views_count: manga.views_count,
         rank: props.mangaRank || null,
         source_url: manga.source_url,
-        genres: (manga.genres || []).map((g) => ({
-          id: g.id,
-          name: g.name,
-          slug: g.slug,
-          icon: g.icon || null,
-        })),
+        genres: (manga.genres || []).map(function (g) {
+          return {
+            id: g.id,
+            name: g.name,
+            slug: g.slug,
+            icon: g.icon || null,
+          };
+        }),
         first_chapter: props.firstChapter || null,
         chapters_count: (manga.chapters || []).length,
-        chapters: (manga.chapters || []).map((ch) => ({
-          id: ch.id,
-          title: ch.title,
-          slug: ch.slug,
-          chapter_number: ch.chapter_number,
-          views_count: ch.views_count,
-          created_at: ch.created_at,
-        })),
-        related_mangas: (props.relatedMangas || []).map((rel) => ({
-          id: rel.id,
-          title: rel.title,
-          slug: rel.slug,
-          poster: rel.poster,
-          type: rel.type,
-          status: rel.status,
-          last_chapter: rel.last_chapter ? rel.last_chapter.title : null,
-        })),
+        chapters: (manga.chapters || []).map(function (ch) {
+          return {
+            id: ch.id,
+            title: ch.title,
+            slug: ch.slug,
+            chapter_number: ch.chapter_number,
+            views_count: ch.views_count,
+            created_at: ch.created_at,
+          };
+        }),
+        related_mangas: (props.relatedMangas || []).map(function (rel) {
+          return {
+            id: rel.id,
+            title: rel.title,
+            slug: rel.slug,
+            poster: rel.poster,
+            type: rel.type,
+            status: rel.status,
+            last_chapter: rel.last_chapter ? rel.last_chapter.title : null,
+          };
+        }),
       };
     } catch (error) {
       console.error(`[ERROR] mangaDetail: ${error.message}`);
@@ -384,22 +412,26 @@ class AnibiPlay {
           chapter_number: props.chapter.chapter_number,
           slug: props.chapter.slug,
           images_count: (props.chapter.images || []).length,
-          images: (props.chapter.images || []).map((img) => ({
-            id: img.id,
-            order: img.order,
-            image_url: img.image_path,
-          })),
+          images: (props.chapter.images || []).map(function (img) {
+            return {
+              id: img.id,
+              order: img.order,
+              image_url: img.image_path,
+            };
+          }),
         },
         navigation: {
           prev_chapter: props.prev ? props.prev.chapter_number : null,
           next_chapter: props.next ? props.next.chapter_number : null,
         },
-        all_chapters: (props.chapters || []).map((c) => ({
-          id: c.id,
-          title: c.title,
-          chapter_number: c.chapter_number,
-          slug: c.slug,
-        })),
+        all_chapters: (props.chapters || []).map(function (c) {
+          return {
+            id: c.id,
+            title: c.title,
+            chapter_number: c.chapter_number,
+            slug: c.slug,
+          };
+        }),
       };
     } catch (error) {
       console.error(`[ERROR] mangaRead: ${error.message}`);
@@ -425,7 +457,7 @@ class AnibiPlay {
         },
         filters: props.filters || {},
         genres: props.genres || [],
-        items: (novelsData.data || []).map((item) => {
+        items: (novelsData.data || []).map(function (item) {
           const rawSynopsis = item.synopsis || "";
           const cleanSynopsis = cheerio.load(rawSynopsis).text().trim();
           return {
@@ -442,12 +474,14 @@ class AnibiPlay {
             views_count: item.views_count,
             chapters_count: item.chapters_count || 0,
             source_url: item.source_url,
-            genres: (item.genres || []).map((g) => ({
-              id: g.id,
-              name: g.name,
-              slug: g.slug,
-              icon: g.icon || null,
-            })),
+            genres: (item.genres || []).map(function (g) {
+              return {
+                id: g.id,
+                name: g.name,
+                slug: g.slug,
+                icon: g.icon || null,
+              };
+            }),
             last_chapter: item.last_chapter
               ? {
                   id: item.last_chapter.id,
@@ -487,31 +521,37 @@ class AnibiPlay {
         views_count: novel.views_count,
         rank: props.mangaRank || null,
         source_url: novel.source_url,
-        genres: (novel.genres || []).map((g) => ({
-          id: g.id,
-          name: g.name,
-          slug: g.slug,
-          icon: g.icon || null,
-        })),
+        genres: (novel.genres || []).map(function (g) {
+          return {
+            id: g.id,
+            name: g.name,
+            slug: g.slug,
+            icon: g.icon || null,
+          };
+        }),
         first_chapter: props.firstChapter || null,
         chapters_count: (novel.chapters || []).length,
-        chapters: (novel.chapters || []).map((ch) => ({
-          id: ch.id,
-          title: ch.title,
-          slug: ch.slug,
-          position: ch.position,
-          views_count: ch.views_count,
-          created_at: ch.created_at,
-        })),
-        related_novels: (props.relatedNovels || props.relatedMangas || []).map((rel) => ({
-          id: rel.id,
-          title: rel.title,
-          slug: rel.slug,
-          poster: rel.poster,
-          type: rel.type,
-          status: rel.status,
-          last_chapter: rel.last_chapter ? rel.last_chapter.title : null,
-        })),
+        chapters: (novel.chapters || []).map(function (ch) {
+          return {
+            id: ch.id,
+            title: ch.title,
+            slug: ch.slug,
+            position: ch.position,
+            views_count: ch.views_count,
+            created_at: ch.created_at,
+          };
+        }),
+        related_novels: (props.relatedNovels || props.relatedMangas || []).map(function (rel) {
+          return {
+            id: rel.id,
+            title: rel.title,
+            slug: rel.slug,
+            poster: rel.poster,
+            type: rel.type,
+            status: rel.status,
+            last_chapter: rel.last_chapter ? rel.last_chapter.title : null,
+          };
+        }),
       };
     } catch (error) {
       console.error(`[ERROR] novelDetail: ${error.message}`);
@@ -530,7 +570,9 @@ class AnibiPlay {
       const rawContent = props.chapter.content || "";
       const $ = cheerio.load(rawContent);
       const contentText = $("p")
-        .map((_, el) => $(el).text()?.trim())
+        .map(function (_, el) {
+          return $(el).text()?.trim();
+        })
         .get()
         .filter(Boolean)
         .join("\n\n");
@@ -552,12 +594,14 @@ class AnibiPlay {
           prev_chapter: props.prev ? props.prev.slug : null,
           next_chapter: props.next ? props.next.slug : null,
         },
-        all_chapters: (props.chapters || []).map((c) => ({
-          id: c.id,
-          title: c.title,
-          slug: c.slug,
-          position: c.position,
-        })),
+        all_chapters: (props.chapters || []).map(function (c) {
+          return {
+            id: c.id,
+            title: c.title,
+            slug: c.slug,
+            position: c.position,
+          };
+        }),
       };
     } catch (error) {
       console.error(`[ERROR] novelRead: ${error.message}`);

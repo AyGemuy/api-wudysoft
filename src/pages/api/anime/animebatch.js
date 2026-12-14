@@ -13,12 +13,14 @@ class AnimeBatch {
       const html = await axios.get(`${this.baseUrl}/?s=${encodeURIComponent(q)}`, this.header),
         $ = cheerio.load(html.data),
         data = $("div.animepost")
-          .map((i, e) => ({
-            title: $(e).find("div.title").text().trim(),
-            score: $(e).find("div.score").text().trim(),
-            type: $(e).find("div.type").text().trim() || "–",
-            url: $(e).find("a").attr("href"),
-          }))
+          .map(function (i, e) {
+            return {
+              title: $(e).find("div.title").text().trim(),
+              score: $(e).find("div.score").text().trim(),
+              type: $(e).find("div.type").text().trim() || "–",
+              url: $(e).find("a").attr("href"),
+            };
+          })
           .get();
       return data.length === 0
         ? {
@@ -44,24 +46,32 @@ class AnimeBatch {
         $ = cheerio.load(html.data),
         genre = $($("div.spe").find("span")[9])
           .find("a")
-          .map((i, e) => $(e).text().trim())
+          .map(function (i, e) {
+            return $(e).text().trim();
+          })
           .get(),
         h1 = $("div.download-content")
           .find("h1")
-          .map((i, e) => $(e).text())
+          .map(function (i, e) {
+            return $(e).text();
+          })
           .get(),
         h4 = $("div.download-content")
           .find("h4")
-          .map((i, e) => $(e).text())
+          .map(function (i, e) {
+            return $(e).text();
+          })
           .get(),
         link = $("div.download-content ul")
-          .map((i, e) => {
+          .map(function (i, e) {
             const url = $(e)
               .find("li a")
-              .map((b, c) => ({
-                server: $(c).text().trim(),
-                url: $(c).attr("href"),
-              }))
+              .map(function (b, c) {
+                return {
+                  server: $(c).text().trim(),
+                  url: $(c).attr("href"),
+                };
+              })
               .get();
             return {
               index: i,
@@ -70,24 +80,38 @@ class AnimeBatch {
             };
           })
           .get(),
-        epsTitle = h1.concat(h4).filter((v) => "Episode" !== v && "MP4" !== v),
-        episode = epsTitle.map((e, i) => ({
-          episode: e,
-          link: link.filter((v) => v.index === i).filter((v) => v.url.length !== 0),
-        }));
+        epsTitle = h1.concat(h4).filter(function (v) {
+          return "Episode" !== v && "MP4" !== v;
+        }),
+        episode = epsTitle.map(function (e, i) {
+          return {
+            episode: e,
+            link: link
+              .filter(function (v) {
+                return v.index === i;
+              })
+              .filter(function (v) {
+                return v.url.length !== 0;
+              }),
+          };
+        });
       if (episode.length === 0) {
         $("div.dlx")
           .find("h4")
-          .each((i, e) => h4.push($(e).text()));
+          .each(function (i, e) {
+            return h4.push($(e).text());
+          });
         $("div.dlx")
           .find("ul")
-          .each((i, e) => {
+          .each(function (i, e) {
             const url = $(e)
               .find("li a")
-              .map((b, c) => ({
-                server: $(c).text().trim(),
-                url: $(c).attr("href"),
-              }))
+              .map(function (b, c) {
+                return {
+                  server: $(c).text().trim(),
+                  url: $(c).attr("href"),
+                };
+              })
               .get();
             link.push({
               index: i,
@@ -95,10 +119,20 @@ class AnimeBatch {
               url: url,
             });
           });
-        epsTitle.push(...h4.filter((v) => v !== "Episode" && v !== "MP4"));
+        epsTitle.push(
+          ...h4.filter(function (v) {
+            return v !== "Episode" && v !== "MP4";
+          })
+        );
         episode.push({
           episode: epsTitle[0],
-          link: link.filter((v) => v.index === 0).filter((v) => v.url.length !== 0),
+          link: link
+            .filter(function (v) {
+              return v.index === 0;
+            })
+            .filter(function (v) {
+              return v.url.length !== 0;
+            }),
         });
       }
       return {

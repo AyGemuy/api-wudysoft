@@ -7,21 +7,29 @@ class HideProxy {
       "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Mobile Safari/537.36";
     this.client = axios.create({
       maxRedirects: 0,
-      validateStatus: (status) => status >= 200 && status < 400,
+      validateStatus(status) {
+        return status >= 200 && status < 400;
+      },
     });
     this.client.interceptors.response.use(
-      (res) => {
+      function (res) {
         const rawCookies = res.headers["set-cookie"];
         if (rawCookies) {
           this.cookies = [
-            ...this.cookies.filter((c) => !rawCookies.some((rc) => rc.split("=")[0] === c.split("=")[0])),
+            ...this.cookies.filter(function (c) {
+              return !rawCookies.some(function (rc) {
+                return rc.split("=")[0] === c.split("=")[0];
+              });
+            }),
             ...rawCookies,
           ];
           console.log(`[COOKIE] Berhasil memperbarui cookie store. Total: ${this.cookies.length}`);
         }
         return res;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
   }
   _gPrx(custom) {

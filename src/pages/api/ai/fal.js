@@ -10,7 +10,7 @@ class FalApi {
       },
     });
   }
-  async _executeWithRotation(fn, customKey = null) {
+  async _runWithRotation(fn, customKey = null) {
     let lastError = null;
     const keysToTry = customKey ? [customKey.trim()] : this.apiKeys;
     if (!keysToTry.length) {
@@ -115,107 +115,124 @@ class FalApi {
       if (statusRes.status === "ERROR" || statusRes.status === "CANCELLED") {
         throw new Error(`Fal.ai Error: ${statusRes.status} - ${JSON.stringify(statusRes.logs)}`);
       }
-      await new Promise((resolve) => setTimeout(resolve, 5e3));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, 5e3);
+      });
     }
     throw new Error("Polling Timeout: Proses terlalu lama.");
   }
   async listModels(params) {
     const customKey = params.key || params.api_key;
-    return this._executeWithRotation(async (key) => {
-      const { data } = await this.axios.get(`https://api.fal.ai/v1/models?limit=${params.limit || 10}`, {
-        headers: {
-          Authorization: `Key ${key}`,
-        },
-      });
-      return data;
-    }, customKey);
+    return this._runWithRotation(
+      async function (key) {
+        const { data } = await this.axios.get(`https://api.fal.ai/v1/models?limit=${params.limit || 10}`, {
+          headers: {
+            Authorization: `Key ${key}`,
+          },
+        });
+        return data;
+      }.bind(this),
+      customKey
+    );
   }
   async txt2img(params) {
     const customKey = params.key || params.api_key;
-    return this._executeWithRotation(async (key) => {
-      const model = params.model || "fal-ai/flux/schnell";
-      const { data: queue } = await this.axios.post(
-        `https://queue.fal.run/${model}`,
-        {
-          prompt: params.prompt,
-          image_size: params.image_size || "landscape_4_3",
-          seed: params.seed || Math.floor(Math.random() * 1e6),
-        },
-        {
-          headers: {
-            Authorization: `Key ${key}`,
+    return this._runWithRotation(
+      async function (key) {
+        const model = params.model || "fal-ai/flux/schnell";
+        const { data: queue } = await this.axios.post(
+          `https://queue.fal.run/${model}`,
+          {
+            prompt: params.prompt,
+            image_size: params.image_size || "landscape_4_3",
+            seed: params.seed || Math.floor(Math.random() * 1e6),
           },
-        }
-      );
-      if (params.async === "true" || params.async === true) return queue;
-      return await this._pollResult(model, queue.request_id, key);
-    }, customKey);
+          {
+            headers: {
+              Authorization: `Key ${key}`,
+            },
+          }
+        );
+        if (params.async === "true" || params.async === true) return queue;
+        return await this._pollResult(model, queue.request_id, key);
+      }.bind(this),
+      customKey
+    );
   }
   async img2img(params) {
     const customKey = params.key || params.api_key;
-    return this._executeWithRotation(async (key) => {
-      const model = params.model || "fal-ai/flux/dev/image-to-image";
-      const uploadedUrl = await this._uploadToFal(params.imageUrl, key);
-      const { data: queue } = await this.axios.post(
-        `https://queue.fal.run/${model}`,
-        {
-          prompt: params.prompt || "",
-          image_url: uploadedUrl,
-          strength: params.strength || 0.85,
-        },
-        {
-          headers: {
-            Authorization: `Key ${key}`,
+    return this._runWithRotation(
+      async function (key) {
+        const model = params.model || "fal-ai/flux/dev/image-to-image";
+        const uploadedUrl = await this._uploadToFal(params.imageUrl, key);
+        const { data: queue } = await this.axios.post(
+          `https://queue.fal.run/${model}`,
+          {
+            prompt: params.prompt || "",
+            image_url: uploadedUrl,
+            strength: params.strength || 0.85,
           },
-        }
-      );
-      if (params.async === "true" || params.async === true) return queue;
-      return await this._pollResult(model, queue.request_id, key);
-    }, customKey);
+          {
+            headers: {
+              Authorization: `Key ${key}`,
+            },
+          }
+        );
+        if (params.async === "true" || params.async === true) return queue;
+        return await this._pollResult(model, queue.request_id, key);
+      }.bind(this),
+      customKey
+    );
   }
   async img2vid(params) {
     const customKey = params.key || params.api_key;
-    return this._executeWithRotation(async (key) => {
-      const model = params.model || "fal-ai/wan-pro/image-to-video";
-      const uploadedUrl = await this._uploadToFal(params.imageUrl, key);
-      const { data: queue } = await this.axios.post(
-        `https://queue.fal.run/${model}`,
-        {
-          prompt: params.prompt || "Cinematic movement, 4k",
-          image_url: uploadedUrl,
-        },
-        {
-          headers: {
-            Authorization: `Key ${key}`,
+    return this._runWithRotation(
+      async function (key) {
+        const model = params.model || "fal-ai/wan-pro/image-to-video";
+        const uploadedUrl = await this._uploadToFal(params.imageUrl, key);
+        const { data: queue } = await this.axios.post(
+          `https://queue.fal.run/${model}`,
+          {
+            prompt: params.prompt || "Cinematic movement, 4k",
+            image_url: uploadedUrl,
           },
-        }
-      );
-      if (params.async === "true" || params.async === true) return queue;
-      return await this._pollResult(model, queue.request_id, key);
-    }, customKey);
+          {
+            headers: {
+              Authorization: `Key ${key}`,
+            },
+          }
+        );
+        if (params.async === "true" || params.async === true) return queue;
+        return await this._pollResult(model, queue.request_id, key);
+      }.bind(this),
+      customKey
+    );
   }
   async checkStatus(params) {
     const customKey = params.key || params.api_key;
-    return this._executeWithRotation(async (key) => {
-      const { model, request_id } = params;
-      const headers = {
-        Authorization: `Key ${key}`,
-      };
-      const { data: status } = await this.axios.get(`https://queue.fal.run/${model}/requests/${request_id}/status`, {
-        headers: headers,
-      });
-      let result = null;
-      if (status.status === "COMPLETED") {
-        const { data } = await this.axios.get(`https://queue.fal.run/${model}/requests/${request_id}`, {
+    return this._runWithRotation(
+      async function (key) {
+        const { model, request_id } = params;
+        const headers = {
+          Authorization: `Key ${key}`,
+        };
+        const { data: status } = await this.axios.get(`https://queue.fal.run/${model}/requests/${request_id}/status`, {
           headers: headers,
         });
-        result = data;
-      }
-      return {
-        status: status.status,
-        result: result,
-      };
-    }, customKey);
+        let result = null;
+        if (status.status === "COMPLETED") {
+          const { data } = await this.axios.get(`https://queue.fal.run/${model}/requests/${request_id}`, {
+            headers: headers,
+          });
+          result = data;
+        }
+        return {
+          status: status.status,
+          result: result,
+        };
+      }.bind(this),
+      customKey
+    );
   }
 }
 export default {

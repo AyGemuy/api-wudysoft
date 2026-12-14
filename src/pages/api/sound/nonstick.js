@@ -24,28 +24,34 @@ class NonStick {
   async v1() {
     const $ = await this.fetchHtml(`${this.base}/soundsource/`);
     return $("div.column.two-third.column_column table tbody tr")
-      .map((_, el) => ({
-        name: $(el).find("td a").text().trim(),
-        link: $(el).find("td a").attr("href"),
-      }))
+      .map(function (_, el) {
+        return {
+          name: $(el).find("td a").text().trim(),
+          link: $(el).find("td a").attr("href"),
+        };
+      })
       .get()
-      .filter(({ name, link }) => name !== "" && link !== undefined);
+      .filter(function ({ name, link }) {
+        return name !== "" && link !== undefined;
+      });
   }
   async v2() {
     const $ = await this.fetchHtml(`${this.base}/sound-archive/`);
     return $("div.column.one.column_column")
-      .map((_, el) =>
-        $(el)
+      .map(function (_, el) {
+        return $(el)
           .parent()
           .find("a")
-          .map((_, a) => ({
-            link: $(a).attr("href"),
-            name: $(el).text().trim(),
-            quality: $(a).next("b").text().trim(),
-            text: $(a).text().trim(),
-          }))
-          .get()
-      )
+          .map(function (_, a) {
+            return {
+              link: $(a).attr("href"),
+              name: $(el).text().trim(),
+              quality: $(a).next("b").text().trim(),
+              text: $(a).text().trim(),
+            };
+          })
+          .get();
+      })
       .get()
       .flat();
   }
@@ -58,13 +64,17 @@ class NonStick {
       );
     const $ = await this.fetchHtml(url);
     return $("div.column.one.column_column table tbody tr")
-      .map((_, el) => ({
-        link: $(el).find("td a").attr("href"),
-        name: $(el).find("td a b").text().trim(),
-        quality: $(el).find("td b").last().text().trim(),
-      }))
+      .map(function (_, el) {
+        return {
+          link: $(el).find("td a").attr("href"),
+          name: $(el).find("td a b").text().trim(),
+          quality: $(el).find("td b").last().text().trim(),
+        };
+      })
       .get()
-      .filter(({ name, link, quality }) => name !== "" && link !== undefined && quality !== "");
+      .filter(function ({ name, link, quality }) {
+        return name !== "" && link !== undefined && quality !== "";
+      });
   }
   async generate(params = {}) {
     const { type } = params;

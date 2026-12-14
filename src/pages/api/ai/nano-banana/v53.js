@@ -43,15 +43,17 @@ class NanoBanana {
     console.log(`[${t}] [${type}] ${msg}`);
   }
   async wait(ms) {
-    return new Promise((r) => setTimeout(r, ms || 1e3));
+    return new Promise(function (r) {
+      return setTimeout(r, ms || 1e3);
+    });
   }
-  validateAspectRatio(ratio) {
+  chkAspectRatio(ratio) {
     if (!CONFIG.ASPECT_RATIOS.includes(ratio)) {
       throw new Error(`Invalid aspect ratio: ${ratio}. Valid ratios: ${CONFIG.ASPECT_RATIOS.join(", ")}`);
     }
     return ratio;
   }
-  validateResolution(resolution) {
+  chkResolution(resolution) {
     if (!CONFIG.RESOLUTIONS.includes(resolution)) {
       throw new Error(`Invalid resolution: ${resolution}. Valid resolutions: ${CONFIG.RESOLUTIONS.join(", ")}`);
     }
@@ -63,10 +65,12 @@ class NanoBanana {
     }
     return mode;
   }
-  async updateUidFromSession() {
+  async updateUidFromSess() {
     try {
       const cookies = await this.jar.getCookies("https://nanobanana.uk");
-      const sessData = cookies.find((c) => c.key.includes("session_data"));
+      const sessData = cookies.find(function (c) {
+        return c.key.includes("session_data");
+      });
       if (sessData) {
         const raw = decodeURIComponent(sessData.value);
         const jsonStr = Buffer.from(raw, "base64").toString("utf-8");
@@ -83,7 +87,9 @@ class NanoBanana {
   async hasSession() {
     try {
       const cookies = await this.jar.getCookies("https://nanobanana.uk");
-      return cookies.some((c) => c.key.includes("session_token"));
+      return cookies.some(function (c) {
+        return c.key.includes("session_token");
+      });
     } catch {
       return false;
     }
@@ -136,7 +142,9 @@ class NanoBanana {
     while (i < 60) {
       try {
         const { data } = await axios.get(`${this.mailUrl}?action=message&email=${this.mail}`);
-        const msg = data?.data?.find((m) => m.text_content?.includes("verify-email"));
+        const msg = data?.data?.find(function (m) {
+          return m.text_content?.includes("verify-email");
+        });
         if (msg) {
           const match = msg.text_content.match(/https:\/\/nanobanana\.uk\/api\/auth\/verify-email[^\s\n]+/);
           if (match && match[0]) return match[0];
@@ -169,7 +177,7 @@ class NanoBanana {
         },
       });
       if (await this.hasSession()) {
-        await this.updateUidFromSession();
+        await this.updateUidFromSess();
         this.log("Login Success.");
         return true;
       }
@@ -201,7 +209,9 @@ class NanoBanana {
       const line = data
         .toString()
         .split("\n")
-        .find((l) => l.startsWith("1:"));
+        .find(function (l) {
+          return l.startsWith("1:");
+        });
       const result = line ? JSON.parse(line.slice(2))?.data : null;
       console.log(result);
       return result;
@@ -221,7 +231,9 @@ class NanoBanana {
     const line = data
       .toString()
       .split("\n")
-      .find((l) => l.startsWith("1:"));
+      .find(function (l) {
+        return l.startsWith("1:");
+      });
     const result = line ? JSON.parse(line.slice(2))?.data : null;
     console.log(result);
     return result;
@@ -249,17 +261,17 @@ class NanoBanana {
       const finalMode = this.validateMode(mode);
       let finalAspectRatio, finalResolution;
       if (finalMode === "pro") {
-        finalAspectRatio = this.validateAspectRatio(aspectRatio || "1:1");
-        finalResolution = this.validateResolution(resolution || "2K");
+        finalAspectRatio = this.chkAspectRatio(aspectRatio || "1:1");
+        finalResolution = this.chkResolution(resolution || "2K");
       } else {
-        finalAspectRatio = this.validateAspectRatio(aspectRatio || "1:1");
+        finalAspectRatio = this.chkAspectRatio(aspectRatio || "1:1");
         finalResolution = undefined;
       }
       if (!(await this.hasSession())) {
         const ok = await this.auth();
         if (!ok && finalMode === "pro") throw new Error("Auth required for pro mode");
       } else {
-        if (this.uid === "guest") await this.updateUidFromSession();
+        if (this.uid === "guest") await this.updateUidFromSess();
       }
       const inputs = [];
       if (image) {
@@ -288,7 +300,9 @@ class NanoBanana {
         }),
         ...opts,
       };
-      Object.keys(pl).forEach((k) => pl[k] === undefined && delete pl[k]);
+      Object.keys(pl).forEach(function (k) {
+        return pl[k] === undefined && delete pl[k];
+      });
       this.log(
         `Task [${finalMode}]: ${prompt.slice(0, 15)}... Ratio: ${finalAspectRatio}${finalMode === "pro" ? `, Res: ${finalResolution}` : ""}`
       );

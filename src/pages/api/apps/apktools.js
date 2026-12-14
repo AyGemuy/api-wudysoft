@@ -13,14 +13,18 @@ class ApkTools {
       const res = await axios.get(this.baseHtml + (this.baseSearch + q));
       const $ = cheerio.load(res.data);
       return $(".main-list .col-3")
-        .map((_, el) => ({
-          title: $(el).find("h2").text(),
-          rating: $(el).find(".star-ratings small span").text(),
-          category: $(el).find(".info-list div span").last().text(),
-          version: $(el).find(".info-list div span").first().text(),
-          icon: $(el).find("img").attr("data-src"),
-          link: this.resultBaseLink + $(el).find("a").attr("href"),
-        }))
+        .map(
+          function (_, el) {
+            return {
+              title: $(el).find("h2").text(),
+              rating: $(el).find(".star-ratings small span").text(),
+              category: $(el).find(".info-list div span").last().text(),
+              version: $(el).find(".info-list div span").first().text(),
+              icon: $(el).find("img").attr("data-src"),
+              link: this.resultBaseLink + $(el).find("a").attr("href"),
+            };
+          }.bind(this)
+        )
         .get();
     } catch (e) {
       return {
@@ -44,16 +48,22 @@ class ApkTools {
         os: $('.tech-info td:contains("OS") + td').text(),
         description: $('.desc-hide[itemprop="description"]').html(),
         screenshots: $(".screenshots img")
-          .map((_, img) => $(img).attr("data-src"))
+          .map(function (_, img) {
+            return $(img).attr("data-src");
+          })
           .get(),
         downloadLink: downloadLink,
         oldVersions: $(".old-versions tbody tr")
-          .map((_, row) => ({
-            version: $(row).find("td").first().text().trim(),
-            size: $(row).find("td").eq(1).text().trim(),
-            update: $(row).find("td").eq(2).text().trim(),
-            link: this.resultBaseLink + $(row).find("a.link").attr("href"),
-          }))
+          .map(
+            function (_, row) {
+              return {
+                version: $(row).find("td").first().text().trim(),
+                size: $(row).find("td").eq(1).text().trim(),
+                update: $(row).find("td").eq(2).text().trim(),
+                link: this.resultBaseLink + $(row).find("a.link").attr("href"),
+              };
+            }.bind(this)
+          )
           .get(),
       };
       if (downloadLink) details.variants = await this.getVariant(downloadLink);
@@ -69,20 +79,28 @@ class ApkTools {
       const res = await axios.get(this.baseHtmlV + link);
       const $ = cheerio.load(res.data);
       const variants = $(".variants tbody tr")
-        .map((_, row) => ({
-          version: $(row).find("td").first().text().trim(),
-          size: $(row).find("td").eq(1).text().trim(),
-          os: $(row).find("td").eq(2).text().trim() || "N/A",
-          cpu: $(row).find("td").eq(3).text().trim() || "N/A",
-          update: $(row).find("td").eq(4).text().trim(),
-          link: this.resultBaseLink + $(row).find("a.link").attr("href"),
-        }))
+        .map(
+          function (_, row) {
+            return {
+              version: $(row).find("td").first().text().trim(),
+              size: $(row).find("td").eq(1).text().trim(),
+              os: $(row).find("td").eq(2).text().trim() || "N/A",
+              cpu: $(row).find("td").eq(3).text().trim() || "N/A",
+              update: $(row).find("td").eq(4).text().trim(),
+              link: this.resultBaseLink + $(row).find("a.link").attr("href"),
+            };
+          }.bind(this)
+        )
         .get();
       return await Promise.all(
-        variants.map(async (v) => ({
-          ...v,
-          ...(await this.getVariantDetail(v.link)),
-        }))
+        variants.map(
+          async function (v) {
+            return {
+              ...v,
+              ...(await this.getVariantDetail(v.link)),
+            };
+          }.bind(this)
+        )
       );
     } catch (e) {
       return {
@@ -104,7 +122,9 @@ class ApkTools {
           $('.tech-info td:contains("Permissions") + td')
             .html()
             ?.split("<br>")
-            .map((p) => p.trim()) || [],
+            .map(function (p) {
+              return p.trim();
+            }) || [],
         downloadLink: this.resultBaseLink + $(".app-box .tc .link").attr("href") || "",
       };
     } catch (e) {

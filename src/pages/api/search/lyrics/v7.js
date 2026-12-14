@@ -5,24 +5,28 @@ class Lyrics {
     try {
       const response = await axios.get(baseUrl);
       const songs = response.data?.data || [];
-      return songs.map((song) => ({
-        id: song.id,
-        title: this.toSlug(song.title),
-        title_short: song.title_short,
-        artist: {
-          name: this.toSlug(song.artist.name),
-          link: song.artist.link,
-          picture: song.artist.picture,
-        },
-        album: {
-          title: song.album.title,
-          cover: song.album.cover,
-        },
-        duration: song.duration,
-        preview: song.preview,
-        explicit_lyrics: song.explicit_lyrics,
-        rank: song.rank,
-      }));
+      return songs.map(
+        function (song) {
+          return {
+            id: song.id,
+            title: this.toSlug(song.title),
+            title_short: song.title_short,
+            artist: {
+              name: this.toSlug(song.artist.name),
+              link: song.artist.link,
+              picture: song.artist.picture,
+            },
+            album: {
+              title: song.album.title,
+              cover: song.album.cover,
+            },
+            duration: song.duration,
+            preview: song.preview,
+            explicit_lyrics: song.explicit_lyrics,
+            rank: song.rank,
+          };
+        }.bind(this)
+      );
     } catch (error) {
       console.error("Error fetching data:", error);
       return [];

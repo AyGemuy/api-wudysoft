@@ -23,34 +23,38 @@ class MindtripChat {
         "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Mobile Safari/537.36",
     };
     this.axiosInstance = axios.create();
-    this.setupResponseInterceptor();
+    this.setupRespInter();
   }
-  setupResponseInterceptor() {
+  setupRespInter() {
     this.axiosInstance.interceptors.response.use(
-      (response) => {
+      function (response) {
         const setCookieHeaders = response.headers["set-cookie"];
         if (setCookieHeaders) {
-          setCookieHeaders.forEach((cookie) => {
-            const [nameValue] = cookie.split(";");
-            const [name, value] = nameValue.split("=");
-            if (name && value) {
-              this.cookieJar.set(name.trim(), value.trim());
-            }
-          });
+          setCookieHeaders.forEach(
+            function (cookie) {
+              const [nameValue] = cookie.split(";");
+              const [name, value] = nameValue.split("=");
+              if (name && value) {
+                this.cookieJar.set(name.trim(), value.trim());
+              }
+            }.bind(this)
+          );
         }
         return response;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         return Promise.reject(error);
       }
     );
   }
-  getCookieString() {
+  getCkStr() {
     return Array.from(this.cookieJar.entries())
-      .map(([name, value]) => `${name}=${value}`)
+      .map(function ([name, value]) {
+        return `${name}=${value}`;
+      })
       .join("; ");
   }
-  async createAnonymousUser() {
+  async createAnonyUsr() {
     try {
       const response = await this.axiosInstance.post(
         `${this.baseUrl}/api/create-anonymous-user`,
@@ -92,7 +96,7 @@ class MindtripChat {
           origin: this.baseUrl,
           priority: "u=1, i",
           referer: `${this.baseUrl}/`,
-          cookie: this.getCookieString(),
+          cookie: this.getCkStr(),
         },
       });
       return response.data;
@@ -113,7 +117,7 @@ class MindtripChat {
           "sec-fetch-dest": "document",
           "sec-fetch-mode": "navigate",
           "upgrade-insecure-requests": "1",
-          cookie: this.getCookieString(),
+          cookie: this.getCkStr(),
         },
       });
       const $ = cheerio.load(response.data);
@@ -136,7 +140,7 @@ class MindtripChat {
   async chat({ prompt, ...rest }) {
     try {
       if (!this.apiServerToken || !this.chatId || !this.userLocation) {
-        await this.createAnonymousUser();
+        await this.createAnonyUsr();
         await this.authenticateUser();
         await this.initializeChat();
       }
@@ -150,7 +154,7 @@ class MindtripChat {
         ...rest,
       };
       console.log("Sending message with payload:", JSON.stringify(messageData, null, 2));
-      console.log("Using cookies:", this.getCookieString());
+      console.log("Using cookies:", this.getCkStr());
       const initialResponse = await this.axiosInstance.post(
         `${this.apiUrl}/api/chats/${this.chatId}/message`,
         messageData,
@@ -163,7 +167,7 @@ class MindtripChat {
             priority: "u=1, i",
             referer: `${this.baseUrl}/`,
             "sec-fetch-site": "same-site",
-            cookie: this.getCookieString(),
+            cookie: this.getCkStr(),
           },
         }
       );
@@ -175,82 +179,84 @@ class MindtripChat {
       }
       const streamUrl = `${this.baseUrl}/api/events?chat_id=${chatId}&stream_id=${streamId}`;
       console.log("Streaming from URL:", streamUrl);
-      return new Promise(async (resolve, reject) => {
-        try {
-          const streamResponse = await this.axiosInstance.get(streamUrl, {
-            headers: {
-              accept: "text/event-stream",
-              "accept-language": "id-ID,id;q=0.9",
-              "cache-control": "no-cache",
-              priority: "u=1, i",
-              referer: `${this.baseUrl}/chat/${chatId}`,
-              "sec-ch-ua": '"Lemur";v="135", "", "", "Microsoft Edge Simulate";v="135"',
-              "sec-ch-ua-mobile": "?1",
-              "sec-ch-ua-platform": '"Android"',
-              "sec-fetch-dest": "empty",
-              "sec-fetch-mode": "cors",
-              "sec-fetch-site": "same-origin",
-              "user-agent":
-                "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Mobile Safari/537.36",
-              cookie: this.getCookieString(),
-            },
-            responseType: "stream",
-            timeout: 6e4,
-          });
-          let fullResponse = "";
-          let buffer = "";
-          streamResponse.data.on("data", (chunk) => {
-            buffer += chunk.toString();
-            const events = buffer.split("\n\n");
-            buffer = events.pop() || "";
-            events.forEach((event) => {
-              if (event.trim()) {
-                const lines = event.split("\n");
-                let eventData = null;
-                lines.forEach((line) => {
-                  if (line.startsWith("data: ")) {
-                    try {
-                      eventData = JSON.parse(line.slice(6));
-                    } catch (e) {
-                      console.log("Non-JSON data:", line.slice(6));
+      return new Promise(
+        async function (resolve, reject) {
+          try {
+            const streamResponse = await this.axiosInstance.get(streamUrl, {
+              headers: {
+                accept: "text/event-stream",
+                "accept-language": "id-ID,id;q=0.9",
+                "cache-control": "no-cache",
+                priority: "u=1, i",
+                referer: `${this.baseUrl}/chat/${chatId}`,
+                "sec-ch-ua": '"Lemur";v="135", "", "", "Microsoft Edge Simulate";v="135"',
+                "sec-ch-ua-mobile": "?1",
+                "sec-ch-ua-platform": '"Android"',
+                "sec-fetch-dest": "empty",
+                "sec-fetch-mode": "cors",
+                "sec-fetch-site": "same-origin",
+                "user-agent":
+                  "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Mobile Safari/537.36",
+                cookie: this.getCkStr(),
+              },
+              responseType: "stream",
+              timeout: 6e4,
+            });
+            let fullResponse = "";
+            let buffer = "";
+            streamResponse.data.on("data", function (chunk) {
+              buffer += chunk.toString();
+              const events = buffer.split("\n\n");
+              buffer = events.pop() || "";
+              events.forEach(function (event) {
+                if (event.trim()) {
+                  const lines = event.split("\n");
+                  let eventData = null;
+                  lines.forEach(function (line) {
+                    if (line.startsWith("data: ")) {
+                      try {
+                        eventData = JSON.parse(line.slice(6));
+                      } catch (e) {
+                        console.log("Non-JSON data:", line.slice(6));
+                      }
+                    }
+                  });
+                  if (eventData) {
+                    console.log("Stream event:", eventData);
+                    if (eventData.message_body) {
+                      fullResponse += eventData.message_body;
+                    }
+                    if (eventData.status === "done") {
+                      resolve({
+                        ...eventData,
+                        full_message: fullResponse,
+                      });
+                      return;
                     }
                   }
-                });
-                if (eventData) {
-                  console.log("Stream event:", eventData);
-                  if (eventData.message_body) {
-                    fullResponse += eventData.message_body;
-                  }
-                  if (eventData.status === "done") {
-                    resolve({
-                      ...eventData,
-                      full_message: fullResponse,
-                    });
-                    return;
-                  }
                 }
+              });
+            });
+            streamResponse.data.on("end", function () {
+              if (fullResponse) {
+                resolve({
+                  status: "done",
+                  full_message: fullResponse,
+                });
+              } else {
+                reject(new Error("Stream ended without complete response"));
               }
             });
-          });
-          streamResponse.data.on("end", () => {
-            if (fullResponse) {
-              resolve({
-                status: "done",
-                full_message: fullResponse,
-              });
-            } else {
-              reject(new Error("Stream ended without complete response"));
-            }
-          });
-          streamResponse.data.on("error", (err) => {
-            console.error("Stream error:", err);
-            reject(new Error(`Stream error: ${err.message}`));
-          });
-        } catch (error) {
-          console.error("Streaming request failed:", error.response?.status, error.response?.statusText);
-          reject(new Error(`Streaming failed: ${error.message}`));
-        }
-      });
+            streamResponse.data.on("error", function (err) {
+              console.error("Stream error:", err);
+              reject(new Error(`Stream error: ${err.message}`));
+            });
+          } catch (error) {
+            console.error("Streaming request failed:", error.response?.status, error.response?.statusText);
+            reject(new Error(`Streaming failed: ${error.message}`));
+          }
+        }.bind(this)
+      );
     } catch (error) {
       throw new Error(`Gagal mengirim atau streaming pesan obrolan: ${error.message}`);
     }
@@ -261,7 +267,7 @@ class MindtripChat {
       chatId: this.chatId,
       userRef: this.userRef,
       userLocation: this.userLocation,
-      cookies: this.getCookieString(),
+      cookies: this.getCkStr(),
     };
   }
 }

@@ -8,7 +8,7 @@ async function searchCaraqu(query) {
     const $ = cheerio.load(html);
     return (
       $("#posts-container .post-item")
-        .map((_, el) => {
+        .map(function (_, el) {
           const postElement = $(el);
           return {
             title: postElement.find(".post-title a").text().trim() || "",
@@ -35,7 +35,9 @@ async function detailCaraqu(url) {
     content
       .find("*")
       .contents()
-      .filter((_, el) => el.nodeType === 3 && !el.nodeValue.trim())
+      .filter(function (_, el) {
+        return el.nodeType === 3 && !el.nodeValue.trim();
+      })
       .remove();
     return {
       title: $(".post-title.entry-title").text().trim() || "",
@@ -45,10 +47,12 @@ async function detailCaraqu(url) {
       ogImage: $('meta[property="og:image"]').attr("content") || "",
       breadcrumb:
         $("#breadcrumb a")
-          .map((_, el) => ({
-            text: $(el).text().trim() || "",
-            url: $(el).attr("href") || "",
-          }))
+          .map(function (_, el) {
+            return {
+              text: $(el).text().trim() || "",
+              url: $(el).attr("href") || "",
+            };
+          })
           .get() || [],
     };
   } catch (error) {

@@ -10,10 +10,10 @@ class TypliLyricsGenerator {
       Referer: "https://typli.ai/ai-writer/song-lyric-generator",
       "Accept-Encoding": "gzip, deflate, br",
     };
-    this.generatorId = this._generateRandomId();
+    this.generatorId = this._genRndId();
     this.slug = "ai-writer/song-lyric-generator";
   }
-  _generateRandomId() {
+  _genRndId() {
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     let result = "";
     for (let i = 0; i < 16; i++) {
@@ -66,8 +66,10 @@ class TypliLyricsGenerator {
     if (typeof data === "string") {
       const extractedText = data
         .split("\n")
-        .filter((line) => line.trim().startsWith('0:"'))
-        .map((line) => {
+        .filter(function (line) {
+          return line.trim().startsWith('0:"');
+        })
+        .map(function (line) {
           try {
             const startIndex = line.indexOf('0:"') + 3;
             const endIndex = line.lastIndexOf('"');

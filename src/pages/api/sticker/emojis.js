@@ -102,7 +102,14 @@ class EmojisAPI {
     w: width = 1024,
     h: height = null,
   } = {}) {
-    const validCat = this.CAT[Object.keys(this.CAT).find((k) => this.CAT[k] === cat)] || null;
+    const validCat =
+      this.CAT[
+        Object.keys(this.CAT).find(
+          function (k) {
+            return this.CAT[k] === cat;
+          }.bind(this)
+        )
+      ] || null;
     const imgOpts = {
       f: f,
       q: quality,
@@ -195,19 +202,23 @@ class EmojisAPI {
       total: s.totalCount,
       next: s.pageInfo.hasNextPage,
       cursor: s.pageInfo.endCursor,
-      items: s.nodes.map((n) => ({
-        id: n.id,
-        slug: n.slug,
-        prompt: n.prompt,
-        cat: n.model?.category || "unknown",
-        model: n.model
-          ? {
-              id: n.model.id,
-              slug: n.model.slug,
-            }
-          : null,
-        img: this.fmtBlob(n.blob, imgOpts),
-      })),
+      items: s.nodes.map(
+        function (n) {
+          return {
+            id: n.id,
+            slug: n.slug,
+            prompt: n.prompt,
+            cat: n.model?.category || "unknown",
+            model: n.model
+              ? {
+                  id: n.model.id,
+                  slug: n.model.slug,
+                }
+              : null,
+            img: this.fmtBlob(n.blob, imgOpts),
+          };
+        }.bind(this)
+      ),
     };
   }
   async models({ first = 1e3, slugs = [] } = {}) {
@@ -294,41 +305,51 @@ class EmojisAPI {
     );
     const m = res?.data?.models;
     if (!m) return null;
-    return m.nodes.map((model) => ({
-      id: model.id,
-      slug: model.slug,
-      name: model.name,
-      description: model.description,
-      promptPrefix: model.promptPrefix,
-      visibility: model.visibility,
-      cat: model.category,
-      createdAt: model.createdAt,
-      canEdit: model.canEdit,
-      count: model.emojisCount,
-      aspectRatios: model.supportedAspectRatios,
-      backgrounds: model.supportedBackgrounds,
-      qualities: model.supportedQualities,
-      defaultAspect: model.defaultAspectRatio,
-      defaultBg: model.defaultBackground,
-      defaultQuality: model.defaultQuality,
-      owner: model.owner
-        ? {
-            id: model.owner.id,
-            username: model.owner.username,
-            image: model.owner.image,
-          }
-        : null,
-      supportsRef: model.supportsReferenceImages,
-      refImages: model.referenceImages.map((r) => ({
-        id: r.id,
-        url: r.url,
-      })),
-      featured: model.featuredEmojis.nodes.map((e) => ({
-        id: e.id,
-        prompt: e.prompt,
-        img: this.fmtBlob(e.blob),
-      })),
-    }));
+    return m.nodes.map(
+      function (model) {
+        return {
+          id: model.id,
+          slug: model.slug,
+          name: model.name,
+          description: model.description,
+          promptPrefix: model.promptPrefix,
+          visibility: model.visibility,
+          cat: model.category,
+          createdAt: model.createdAt,
+          canEdit: model.canEdit,
+          count: model.emojisCount,
+          aspectRatios: model.supportedAspectRatios,
+          backgrounds: model.supportedBackgrounds,
+          qualities: model.supportedQualities,
+          defaultAspect: model.defaultAspectRatio,
+          defaultBg: model.defaultBackground,
+          defaultQuality: model.defaultQuality,
+          owner: model.owner
+            ? {
+                id: model.owner.id,
+                username: model.owner.username,
+                image: model.owner.image,
+              }
+            : null,
+          supportsRef: model.supportsReferenceImages,
+          refImages: model.referenceImages.map(function (r) {
+            return {
+              id: r.id,
+              url: r.url,
+            };
+          }),
+          featured: model.featuredEmojis.nodes.map(
+            function (e) {
+              return {
+                id: e.id,
+                prompt: e.prompt,
+                img: this.fmtBlob(e.blob),
+              };
+            }.bind(this)
+          ),
+        };
+      }.bind(this)
+    );
   }
   async related({ emoji_id: emojiId, tags = [], first = 56, after = null } = {}) {
     if (!emojiId) throw new Error("emojiId is required");
@@ -408,19 +429,23 @@ class EmojisAPI {
     return {
       next: r.pageInfo.hasNextPage,
       cursor: r.pageInfo.endCursor,
-      items: r.nodes.map((n) => ({
-        id: n.id,
-        slug: n.slug,
-        prompt: n.prompt,
-        cat: n.model?.category || "unknown",
-        model: n.model
-          ? {
-              id: n.model.id,
-              slug: n.model.slug,
-            }
-          : null,
-        img: this.fmtBlob(n.blob),
-      })),
+      items: r.nodes.map(
+        function (n) {
+          return {
+            id: n.id,
+            slug: n.slug,
+            prompt: n.prompt,
+            cat: n.model?.category || "unknown",
+            model: n.model
+              ? {
+                  id: n.model.id,
+                  slug: n.model.slug,
+                }
+              : null,
+            img: this.fmtBlob(n.blob),
+          };
+        }.bind(this)
+      ),
     };
   }
 }

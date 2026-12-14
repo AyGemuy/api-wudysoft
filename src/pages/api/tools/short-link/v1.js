@@ -146,11 +146,17 @@ class ShortLink {
     try {
       const response = await fetch("https://short-link-api.vercel.app/?query=" + url),
         result = await response.json(),
-        linkList = Object.entries(result).map(([name, link]) => ({
-          nama: name,
-          link: link,
-        }));
-      return `${linkList.map((v, index) => "  ○ " + v.link).join("\n")}`;
+        linkList = Object.entries(result).map(function ([name, link]) {
+          return {
+            nama: name,
+            link: link,
+          };
+        });
+      return `${linkList
+        .map(function (v, index) {
+          return "  ○ " + v.link;
+        })
+        .join("\n")}`;
     } catch (error) {
       return (console.error(error), null);
     }
@@ -159,8 +165,14 @@ class ShortLink {
     try {
       const response = await fetch(`https://api.shrtco.de/v2/shorten?url=${url}`),
         result = await response.json(),
-        linkArray = Object.values(result.result).filter((value) => !value.startsWith("https"));
-      return `${linkArray.map((v, index) => "  ○ " + v).join("\n")}`;
+        linkArray = Object.values(result.result).filter(function (value) {
+          return !value.startsWith("https");
+        });
+      return `${linkArray
+        .map(function (v, index) {
+          return "  ○ " + v;
+        })
+        .join("\n")}`;
     } catch (error) {
       return (console.error(error), null);
     }
@@ -328,10 +340,10 @@ class ShortLink {
     }
   }
 }
-const shortlink = async (url, index) => {
+async function shortlink(url, index) {
   const shortLink = new ShortLink();
   return await shortLink.gen(url, index);
-};
+}
 export default {
   name: "short-link-v1",
   aliases: [],

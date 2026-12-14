@@ -101,7 +101,7 @@ class DesignClient {
       const totalSearchResult = rawData?.searchTelemetry?.totalResults || 0;
       const rawGroups = rawData?.designGroups || [];
       const currentResultCount = rawGroups.length;
-      const groupedResult = rawGroups.map((group) => {
+      const groupedResult = rawGroups.map(function (group) {
         const logoData = group?.logo || {};
         const itemsData = group?.designs || [];
         return {
@@ -111,14 +111,16 @@ class DesignClient {
             is_free: logoData?.isFree || false,
             is_ai: logoData?.isAiGenerated || false,
           },
-          mockups: itemsData.map((item) => ({
-            design_token: item?.token || "",
-            design_name: item?.designName || "Unknown",
-            image_url: item?.imageUrl || "",
-            action_path: item?.actionPath || "",
-            edit_path: item?.editPath || "",
-            content_key: item?.contentKey || "",
-          })),
+          mockups: itemsData.map(function (item) {
+            return {
+              design_token: item?.token || "",
+              design_name: item?.designName || "Unknown",
+              image_url: item?.imageUrl || "",
+              action_path: item?.actionPath || "",
+              edit_path: item?.editPath || "",
+              content_key: item?.contentKey || "",
+            };
+          }),
         };
       });
       return {

@@ -42,8 +42,10 @@ class Veo3Service {
       })
     );
     this.axiosInstance.interceptors.response.use(
-      (response) => response,
-      (error) => {
+      function (response) {
+        return response;
+      },
+      function (error) {
         console.error("Request failed:", error.message);
         if (error.response) {
           console.error("Response status:", error.response.status);
@@ -67,10 +69,12 @@ class Veo3Service {
     });
     return decryptedJson.text;
   }
-  async extractAuthDataFromCookie() {
+  async extractAuthDataFromCk() {
     try {
       const cookies = await this.cookieJar.getCookies("https://veo3.studio");
-      const authCookie = cookies.find((cookie) => cookie.key === "sb-cmqnphdipomuuwsplfgv-auth-token");
+      const authCookie = cookies.find(function (cookie) {
+        return cookie.key === "sb-cmqnphdipomuuwsplfgv-auth-token";
+      });
       if (!authCookie) {
         throw new Error("Auth cookie tidak ditemukan");
       }
@@ -84,10 +88,10 @@ class Veo3Service {
       throw error;
     }
   }
-  generateCodeVerifier() {
+  genCodeVerifier() {
     return crypto.randomBytes(32).toString("base64url");
   }
-  generateCodeChallenge(verifier) {
+  genCodeChallenge(verifier) {
     return crypto.createHash("sha256").update(verifier).digest("base64url");
   }
   async createTempMail() {
@@ -131,7 +135,9 @@ class Veo3Service {
           return otp;
         }
         console.log(`⏳ Menunggu OTP... (${attempt + 1}/${maxAttempts})`);
-        await new Promise((resolve) => setTimeout(resolve, interval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, interval);
+        });
       } catch (error) {
         console.error("❌ Error saat menunggu OTP:", error.message);
       }
@@ -143,8 +149,8 @@ class Veo3Service {
       throw new Error("Email belum dibuat");
     }
     try {
-      this.codeVerifier = this.generateCodeVerifier();
-      const codeChallenge = this.generateCodeChallenge(this.codeVerifier);
+      this.codeVerifier = this.genCodeVerifier();
+      const codeChallenge = this.genCodeChallenge(this.codeVerifier);
       const response = await this.axiosInstance.post(
         this.supabaseUrl,
         {
@@ -204,7 +210,7 @@ class Veo3Service {
         }
       );
       console.log(response.data);
-      const authData = await this.extractAuthDataFromCookie();
+      const authData = await this.extractAuthDataFromCk();
       if (authData.access_token) {
         this.accessToken = authData.access_token;
       }
@@ -406,7 +412,7 @@ class Veo3Service {
       hasAccessToken: !!this.accessToken,
     };
   }
-  async getCookiesString() {
+  async getCksStr() {
     return await this.cookieJar.getCookieString("https://veo3.studio");
   }
 }

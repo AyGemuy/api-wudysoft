@@ -30,23 +30,33 @@ class AetheraLyrics {
     };
   }
   setupInterceptors() {
-    this.client.interceptors.response.use((response) => {
-      const setCookieHeaders = response.headers["set-cookie"];
-      if (setCookieHeaders) {
-        setCookieHeaders.forEach((header) => {
-          const [cookie] = header.split(";");
-          const [name, value] = cookie.split("=");
-          this.cookieJar.set(name, value);
-        });
-      }
-      return response;
-    });
-    this.client.interceptors.request.use((config) => {
-      if (this.cookieJar.size > 0) {
-        config.headers.Cookie = [...this.cookieJar].map(([name, value]) => `${name}=${value}`).join("; ");
-      }
-      return config;
-    });
+    this.client.interceptors.response.use(
+      function (response) {
+        const setCookieHeaders = response.headers["set-cookie"];
+        if (setCookieHeaders) {
+          setCookieHeaders.forEach(
+            function (header) {
+              const [cookie] = header.split(";");
+              const [name, value] = cookie.split("=");
+              this.cookieJar.set(name, value);
+            }.bind(this)
+          );
+        }
+        return response;
+      }.bind(this)
+    );
+    this.client.interceptors.request.use(
+      function (config) {
+        if (this.cookieJar.size > 0) {
+          config.headers.Cookie = [...this.cookieJar]
+            .map(function ([name, value]) {
+              return `${name}=${value}`;
+            })
+            .join("; ");
+        }
+        return config;
+      }.bind(this)
+    );
   }
   async generate({ prompt, genre = "pop", mood, ...otherParams }) {
     try {

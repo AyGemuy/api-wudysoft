@@ -57,7 +57,7 @@ class ApiVirtuAI {
   }
   async _chat({ prompt, botCode = "ai-virtu", conversationId = null, persist = true, fileUrls = null }) {
     if (!prompt) throw new Error("Prompt is required");
-    const targetConversationId = await this._getOrCreateConversation(botCode, conversationId);
+    const targetConversationId = await this._getOrCreateConve(botCode, conversationId);
     let processedFileUrls = null;
     if (fileUrls) {
       processedFileUrls = Array.isArray(fileUrls) ? fileUrls : [fileUrls];
@@ -72,7 +72,7 @@ class ApiVirtuAI {
     const response = await this._apiRequest("POST", endpoint, {
       body: JSON.stringify(payload),
     });
-    const messageResult = await this._processSSEStream(response);
+    const messageResult = await this._procSseStrm(response);
     return {
       result: messageResult,
       conversationId: targetConversationId,
@@ -80,7 +80,7 @@ class ApiVirtuAI {
   }
   async _image({ prompt, botCode = "ai-virtu", conversationId = null, persist = true, fileUrls = null }) {
     if (!prompt) throw new Error("Prompt is required for image generation");
-    const targetConversationId = await this._getOrCreateConversation(botCode, conversationId);
+    const targetConversationId = await this._getOrCreateConve(botCode, conversationId);
     let processedFileUrls = null;
     if (fileUrls) {
       processedFileUrls = Array.isArray(fileUrls) ? fileUrls : [fileUrls];
@@ -102,7 +102,7 @@ class ApiVirtuAI {
   }
   async _apiRequest(method, endpoint, options = {}) {
     try {
-      const signatureHeaders = await this._createSignatureHeaders();
+      const signatureHeaders = await this._createSigHdrs();
       const url = `${this.config.baseURL}${endpoint}`;
       const headers = {
         ...signatureHeaders,
@@ -150,7 +150,7 @@ class ApiVirtuAI {
   }
   async signUp({ referId = "ai-virtu", applicationCode = "ai-virtu" } = {}) {
     try {
-      const signatureHeaders = await this._createSignatureHeaders();
+      const signatureHeaders = await this._createSigHdrs();
       const url = `${this.config.baseURL}api/v1/auth/sign-up`;
       const response = await fetch(url, {
         method: "POST",
@@ -186,7 +186,7 @@ class ApiVirtuAI {
     }
     this.isRefreshing = true;
     try {
-      const signatureHeaders = await this._createSignatureHeaders();
+      const signatureHeaders = await this._createSigHdrs();
       const url = `${this.config.baseURL}api/v1/auth/refresh`;
       const response = await fetch(url, {
         method: "POST",
@@ -217,9 +217,9 @@ class ApiVirtuAI {
       this.isRefreshing = false;
     }
   }
-  async _createSignatureHeaders() {
+  async _createSigHdrs() {
     try {
-      const timestamp = await this._fetchServerTimestamp();
+      const timestamp = await this._fetchSrvTs();
       const randomNumber = Math.floor(Math.random() * 1e6);
       const { apiKey, publicKey, bundleId, appName } = this.config;
       const plainText = `${timestamp}@@@${apiKey}@@@${randomNumber}`;
@@ -244,7 +244,7 @@ class ApiVirtuAI {
       throw error;
     }
   }
-  async _fetchServerTimestamp() {
+  async _fetchSrvTs() {
     try {
       const response = await fetch(`${this.config.baseURL}api/timestamp`);
       if (response.ok) {
@@ -258,7 +258,7 @@ class ApiVirtuAI {
     }
     return Date.now();
   }
-  async _getOrCreateConversation(botCode, conversationId) {
+  async _getOrCreateConve(botCode, conversationId) {
     if (conversationId) return conversationId;
     console.log("[PROSES] Membuat conversation baru...");
     const endpoint = `api/v1/ai-virtu/${botCode}-message/conversation`;
@@ -268,15 +268,15 @@ class ApiVirtuAI {
     console.log("[SUKSES] Conversation dibuat dengan ID:", newId);
     return newId;
   }
-  async _processSSEStream(response) {
-    return new Promise((resolve, reject) => {
+  async _procSseStrm(response) {
+    return new Promise(function (resolve, reject) {
       if (!response.body) {
         return reject(new Error("Response body is null"));
       }
       let fullMessage = "";
       let buffer = "";
       console.log("[SSE] Memulai proses stream...");
-      response.body.on("data", (chunk) => {
+      response.body.on("data", function (chunk) {
         buffer += chunk.toString("utf8");
         const lines = buffer.split("\n");
         buffer = lines.pop() || "";
@@ -296,11 +296,11 @@ class ApiVirtuAI {
           }
         }
       });
-      response.body.on("end", () => {
+      response.body.on("end", function () {
         console.log("\n[SSE] Stream selesai.");
         resolve(fullMessage);
       });
-      response.body.on("error", (err) => {
+      response.body.on("error", function (err) {
         console.error("[SSE GAGAL] Terjadi error pada stream:", err);
         reject(err);
       });

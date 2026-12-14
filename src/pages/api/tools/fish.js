@@ -305,9 +305,9 @@ export default {
         }
         return res.status(200).send(response);
       } else {
-        const availableEndpoints = Object.getOwnPropertyNames(FshApi.prototype).filter(
-          (method) => method !== "constructor"
-        );
+        const availableEndpoints = Object.getOwnPropertyNames(FshApi.prototype).filter(function (method) {
+          return method !== "constructor";
+        });
         return res.status(400).json({
           error: "Invalid endpoint.",
           message: `Available endpoints: ${availableEndpoints.join(", ")}`,

@@ -48,7 +48,9 @@ class CloudDriveClient {
       headers: { "content-type": "application/json" },
       body: JSON.stringify(body),
     });
-    const json = await res.json().catch(() => ({}));
+    const json = await res.json().catch(function () {
+      return {};
+    });
     if (!res.ok) throw new Error(json.error?.message || `HTTP ${res.status}`);
     return json;
   }
@@ -116,7 +118,9 @@ class CloudDriveClient {
       return this.signed(c, url, init, false);
     }
 
-    const json = await res.json().catch(() => ({}));
+    const json = await res.json().catch(function () {
+      return {};
+    });
     if (!res.ok) throw new Error(json.error?.message || `HTTP ${res.status}`);
     return json;
   }
@@ -134,24 +138,32 @@ class CloudDriveClient {
     const f = doc.fields || {};
     return {
       id: doc.name.split("/").pop(),
-      ...Object.fromEntries(Object.entries(f).map(([k, v]) => [k, this.scalar(v)])),
+      ...Object.fromEntries(
+        Object.entries(f).map(
+          function ([k, v]) {
+            return [k, this.scalar(v)];
+          }.bind(this)
+        )
+      ),
     };
   }
 
   toFields(o) {
     return Object.fromEntries(
-      Object.entries(o).map(([k, v]) => [
-        k,
-        v == null
-          ? { nullValue: null }
-          : typeof v === "boolean"
-            ? { booleanValue: v }
-            : typeof v === "number"
-              ? Number.isInteger(v)
-                ? { integerValue: String(v) }
-                : { doubleValue: v }
-              : { stringValue: String(v) },
-      ])
+      Object.entries(o).map(function ([k, v]) {
+        return [
+          k,
+          v == null
+            ? { nullValue: null }
+            : typeof v === "boolean"
+              ? { booleanValue: v }
+              : typeof v === "number"
+                ? Number.isInteger(v)
+                  ? { integerValue: String(v) }
+                  : { doubleValue: v }
+                : { stringValue: String(v) },
+        ];
+      })
     );
   }
 
@@ -163,7 +175,15 @@ class CloudDriveClient {
       headers: { "content-type": "application/json" },
       body: JSON.stringify(q),
     });
-    return (Array.isArray(json) ? json : []).filter((r) => r.document).map((r) => this.mapDoc(r.document));
+    return (Array.isArray(json) ? json : [])
+      .filter(function (r) {
+        return r.document;
+      })
+      .map(
+        function (r) {
+          return this.mapDoc(r.document);
+        }.bind(this)
+      );
   }
 
   async res_file(input, customName = "", customMime = "") {
@@ -312,7 +332,11 @@ class CloudDriveClient {
         : undefined;
 
       const rows = await this.query(c, "files", where);
-      const files = incDel ? rows : rows.filter((r) => !r.deleted);
+      const files = incDel
+        ? rows
+        : rows.filter(function (r) {
+            return !r.deleted;
+          });
       const b64 = this.b64e(c);
 
       return {
@@ -343,7 +367,11 @@ class CloudDriveClient {
       const incDel =
         includeDeleted === true || includeDeleted === "true" || include_deleted === true || include_deleted === "true";
       const rows = await this.query(c, "folders");
-      const folders = incDel ? rows : rows.filter((r) => !r.deleted);
+      const folders = incDel
+        ? rows
+        : rows.filter(function (r) {
+            return !r.deleted;
+          });
       const b64 = this.b64e(c);
 
       return {
@@ -420,7 +448,9 @@ class CloudDriveClient {
         });
       }
 
-      const up = await res.json().catch(() => ({}));
+      const up = await res.json().catch(function () {
+        return {};
+      });
       if (!res.ok) throw new Error(up.error?.message || `HTTP ${res.status}`);
 
       const size = buffer.byteLength ?? Buffer.byteLength(buffer);
@@ -551,7 +581,9 @@ class CloudDriveClient {
 
       if (!targetName) {
         const listed = await this.query(c, "files");
-        const found = listed.find((f) => f.id === String(targetDocId));
+        const found = listed.find(function (f) {
+          return f.id === String(targetDocId);
+        });
         if (found?.name) targetName = found.name;
       }
 

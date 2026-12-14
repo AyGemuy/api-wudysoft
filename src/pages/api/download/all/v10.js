@@ -39,7 +39,7 @@ class AioDl {
   }
   parse($) {
     const result = {};
-    $(".dl-horizontal dt").each((i, el) => {
+    $(".dl-horizontal dt").each(function (i, el) {
       const key = $(el).text().replace(":", "").trim().toLowerCase().replace(/\s+/g, "");
       const value = $(el).next("dd").text().trim();
       if (key && value) result[key] = value;
@@ -59,7 +59,7 @@ class AioDl {
       };
     }
     result["formats"] = [];
-    $(".table-hover tbody tr").each((i, el) => {
+    $(".table-hover tbody tr").each(function (i, el) {
       const cells = $(el).find("td");
       if (cells.length >= 3) {
         const format = $(cells[0])

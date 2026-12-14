@@ -5,7 +5,7 @@ class SmallSeoToolsAI {
     this.apiUrl = `${this.baseUrl}/index.php`;
     this.cookie = "";
   }
-  async getSessionCookie() {
+  async getSessCk() {
     try {
       const response = await axios.get(this.baseUrl, {
         headers: {
@@ -13,7 +13,11 @@ class SmallSeoToolsAI {
         },
       });
       const setCookie = response.headers["set-cookie"] || [];
-      this.cookie = setCookie.map((c) => c.split(";")[0]).join("; ");
+      this.cookie = setCookie
+        .map(function (c) {
+          return c.split(";")[0];
+        })
+        .join("; ");
       return this.cookie;
     } catch (error) {
       console.error("Gagal mendapatkan cookie sesi:", error.message);
@@ -32,7 +36,7 @@ class SmallSeoToolsAI {
     pp = 0,
     stop = "",
   }) {
-    if (!this.cookie) await this.getSessionCookie();
+    if (!this.cookie) await this.getSessCk();
     try {
       const params = new URLSearchParams({
         wpaicg_stream: "yes",
@@ -73,10 +77,16 @@ class SmallSeoToolsAI {
       });
       const result = response.data
         .split("\n")
-        .filter((line) => line.startsWith("data:"))
-        .map((line) => line.slice(5))
-        .filter((data) => data && data !== "[DONE]")
-        .map((data) => {
+        .filter(function (line) {
+          return line.startsWith("data:");
+        })
+        .map(function (line) {
+          return line.slice(5);
+        })
+        .filter(function (data) {
+          return data && data !== "[DONE]";
+        })
+        .map(function (data) {
           try {
             return JSON.parse(data).choices?.[0]?.delta?.content || "";
           } catch {

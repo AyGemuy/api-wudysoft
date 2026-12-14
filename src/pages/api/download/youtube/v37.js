@@ -24,7 +24,7 @@ class VideoDownloader {
       "zmh-tzint": "8",
     };
   }
-  generateTempKeys() {
+  genTmpKeys() {
     const e = new Date().getTime();
     const t = "qiluomite_XYZ_654321^&";
     const a = e + t;
@@ -38,7 +38,7 @@ class VideoDownloader {
     return crypto.createHash("md5").update(str).digest("hex");
   }
   async downloadVideo(url) {
-    const { tempKey, tempSecret } = this.generateTempKeys();
+    const { tempKey, tempSecret } = this.genTmpKeys();
     const data = {
       url: url,
       videoSource: 3,

@@ -48,46 +48,52 @@ class AiImageEdit {
     console.log(`${color}[${time}] [${type}] ${msg}\x1b[0m`);
   }
   setupInterceptors() {
-    this.client.interceptors.request.use((config) => {
-      this.log(`>> ${config.method.toUpperCase()} ${config.url}`, "REQ");
-      if (config.data && !(config.data instanceof FormData)) {
-        try {
-          console.log("[90m%s[0m", JSON.stringify(config.data));
-        } catch {}
-      }
-      const cookieString = Object.entries(this.cookieStore)
-        .map(([k, v]) => `${k}=${v}`)
-        .join("; ");
-      if (cookieString) config.headers["cookie"] = cookieString;
-      return config;
-    });
+    this.client.interceptors.request.use(
+      function (config) {
+        this.log(`>> ${config.method.toUpperCase()} ${config.url}`, "REQ");
+        if (config.data && !(config.data instanceof FormData)) {
+          try {
+            console.log("[90m%s[0m", JSON.stringify(config.data));
+          } catch {}
+        }
+        const cookieString = Object.entries(this.cookieStore)
+          .map(function ([k, v]) {
+            return `${k}=${v}`;
+          })
+          .join("; ");
+        if (cookieString) config.headers["cookie"] = cookieString;
+        return config;
+      }.bind(this)
+    );
     this.client.interceptors.response.use(
-      (response) => {
+      function (response) {
         this.log(`<< ${response.status} ${response.config.url}`, "RES");
         if (response.data) {
           console.log("[90m%s[0m", JSON.stringify(response.data, null, 2));
         }
         const setCookie = response.headers["set-cookie"];
         if (Array.isArray(setCookie)) {
-          setCookie.forEach((c) => {
-            const mainPart = c.split(";")[0];
-            const idx = mainPart.indexOf("=");
-            if (idx !== -1) {
-              const key = mainPart.substring(0, idx).trim();
-              const val = mainPart.substring(idx + 1).trim();
-              this.cookieStore[key] = val;
-            }
-          });
+          setCookie.forEach(
+            function (c) {
+              const mainPart = c.split(";")[0];
+              const idx = mainPart.indexOf("=");
+              if (idx !== -1) {
+                const key = mainPart.substring(0, idx).trim();
+                const val = mainPart.substring(idx + 1).trim();
+                this.cookieStore[key] = val;
+              }
+            }.bind(this)
+          );
         }
         return response;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         if (error.response) {
           this.log(`<< ERROR ${error.response.status} ${error.config.url}`, "ERROR");
           console.log("[31m%s[0m", JSON.stringify(error.response.data, null, 2));
         }
         return Promise.reject(error);
-      }
+      }.bind(this)
     );
   }
   async resolve(img) {
@@ -191,7 +197,7 @@ class AiImageEdit {
       const status = body.code === 0 ? data.status || "unknown" : "waiting_server";
       this.log(`Attempt ${i + 1}/${max} -> Status: ${status}`, "WAIT");
       if (status === "success") {
-        ["taskResult", "taskInfo", "options"].forEach((k) => {
+        ["taskResult", "taskInfo", "options"].forEach(function (k) {
           if (typeof data[k] === "string") {
             try {
               data[k] = JSON.parse(data[k]);
@@ -201,7 +207,9 @@ class AiImageEdit {
         return data;
       }
       if (["failed", "error"].includes(status)) throw new Error(`Task Failed on Server: ${status}`);
-      await new Promise((r) => setTimeout(r, 3e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 3e3);
+      });
     }
     throw new Error("Polling Timeout");
   }

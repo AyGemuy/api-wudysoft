@@ -253,15 +253,17 @@ class ChatAPI {
     return formattedPrompt;
   }
   getModels() {
-    return this.models.map((model, index) => ({
-      id: model.id,
-      index: index,
-      name: model.name,
-      apiUrl: model.apiUrl,
-      maxTokens: model.maxTokens,
-      maxPredict: model.maxPredict,
-      premium: model.premium,
-    }));
+    return this.models.map(function (model, index) {
+      return {
+        id: model.id,
+        index: index,
+        name: model.name,
+        apiUrl: model.apiUrl,
+        maxTokens: model.maxTokens,
+        maxPredict: model.maxPredict,
+        premium: model.premium,
+      };
+    });
   }
   getModelInfo(modelIdentifier) {
     let model;
@@ -271,7 +273,9 @@ class ChatAPI {
       }
       model = this.models[modelIdentifier];
     } else {
-      model = this.models.find((m) => m.id === modelIdentifier);
+      model = this.models.find(function (m) {
+        return m.id === modelIdentifier;
+      });
       if (!model) {
         throw new Error(`Model with ID ${modelIdentifier} not found.`);
       }
@@ -291,11 +295,13 @@ class ChatAPI {
       premium: model.premium,
     };
   }
-  setDefaultSystemPrompt(prompt) {
+  setDefSystemPrompt(prompt) {
     this.defaultSystemPrompt = prompt;
   }
   getModelByName(modelName) {
-    const model = this.models.find((m) => m.name === modelName);
+    const model = this.models.find(function (m) {
+      return m.name === modelName;
+    });
     if (!model) {
       throw new Error(`Model with name ${modelName} not found.`);
     }
@@ -304,7 +310,7 @@ class ChatAPI {
   getModelByIndex(index) {
     return this.getModelInfo(index);
   }
-  estimateTokenCount(text) {
+  estimTokenCount(text) {
     return Math.ceil(text.length / 4);
   }
 }

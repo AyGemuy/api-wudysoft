@@ -92,7 +92,9 @@ class Lyrixer {
         console.log(`[wait] ${i + 1}/${max}`, res?.status || "unknown");
         if (res?.status === "completed") return res;
         if (res?.status === "failed") throw new Error("job failed");
-        await new Promise((r) => setTimeout(r, delay));
+        await new Promise(function (r) {
+          return setTimeout(r, delay);
+        });
       }
       throw new Error("timeout");
     } catch (e) {

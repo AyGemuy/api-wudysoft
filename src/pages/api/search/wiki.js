@@ -53,7 +53,7 @@ class WikiClient {
   extractImages($) {
     try {
       const images = [];
-      $(".infobox img, .thumbimage, .gallery img, .mw-parser-output > div > a > img").each((i, el) => {
+      $(".infobox img, .thumbimage, .gallery img, .mw-parser-output > div > a > img").each(function (i, el) {
         let src = $(el).attr("src");
         const alt = $(el).attr("alt") || "";
         if (src) {
@@ -67,7 +67,13 @@ class WikiClient {
           }
         }
       });
-      return [...new Map(images.map((item) => [item.url, item])).values()];
+      return [
+        ...new Map(
+          images.map(function (item) {
+            return [item.url, item];
+          })
+        ).values(),
+      ];
     } catch (e) {
       return [];
     }
@@ -77,39 +83,41 @@ class WikiClient {
     const taxonomy = {};
     let isTaxonomyMode = false;
     try {
-      $(".infobox tr").each((i, row) => {
-        const $row = $(row);
-        if ($row.find("th[colspan]").length > 0) {
-          const header = this.cleanText($, $row.find("th"));
-          if (header) {
-            if (header.toLowerCase().includes("klasifikasi") || header.toLowerCase().includes("scientific")) {
-              isTaxonomyMode = true;
+      $(".infobox tr").each(
+        function (i, row) {
+          const $row = $(row);
+          if ($row.find("th[colspan]").length > 0) {
+            const header = this.cleanText($, $row.find("th"));
+            if (header) {
+              if (header.toLowerCase().includes("klasifikasi") || header.toLowerCase().includes("scientific")) {
+                isTaxonomyMode = true;
+              } else {
+                isTaxonomyMode = false;
+              }
+            }
+            return;
+          }
+          let key = null,
+            value = null;
+          if ($row.find("th").length > 0 && $row.find("td").length > 0) {
+            key = this.cleanText($, $row.find("th").first());
+            value = this.cleanText($, $row.find("td").first());
+          } else if ($row.find("td").length > 1) {
+            key = this.cleanText($, $row.find("td").eq(0));
+            value = this.cleanText($, $row.find("td").eq(1));
+          }
+          if (key && value && key.length > 1 && value.length > 0) {
+            key = key.replace(/:$/, "").trim();
+            if (isTaxonomyMode) {
+              taxonomy[key] = value;
             } else {
-              isTaxonomyMode = false;
+              if (key.toLowerCase() !== value.toLowerCase()) {
+                infobox[key] = value;
+              }
             }
           }
-          return;
-        }
-        let key = null,
-          value = null;
-        if ($row.find("th").length > 0 && $row.find("td").length > 0) {
-          key = this.cleanText($, $row.find("th").first());
-          value = this.cleanText($, $row.find("td").first());
-        } else if ($row.find("td").length > 1) {
-          key = this.cleanText($, $row.find("td").eq(0));
-          value = this.cleanText($, $row.find("td").eq(1));
-        }
-        if (key && value && key.length > 1 && value.length > 0) {
-          key = key.replace(/:$/, "").trim();
-          if (isTaxonomyMode) {
-            taxonomy[key] = value;
-          } else {
-            if (key.toLowerCase() !== value.toLowerCase()) {
-              infobox[key] = value;
-            }
-          }
-        }
-      });
+        }.bind(this)
+      );
     } catch (e) {
       console.error(`[WARN] Parse components: ${e.message}`);
     }
@@ -132,45 +140,63 @@ class WikiClient {
     try {
       const $containers = $("section[data-mw-section-id]");
       if ($containers.length > 0) {
-        $containers.each((i, el) => {
-          const $sec = $(el);
-          const heading = $sec.find("h2, h3, .mw-heading").first().text().trim();
-          if (!heading || ignoreList.some((x) => heading.includes(x))) return;
-          const paragraphs = [];
-          $sec.find("p, ul, ol").each((j, node) => {
-            if ($(node).parents(".infobox, .navbox, .hatnote, table").length === 0) {
-              const txt = this.cleanText($, node);
-              if (txt && txt.length > 5) paragraphs.push(txt);
+        $containers.each(
+          function (i, el) {
+            const $sec = $(el);
+            const heading = $sec.find("h2, h3, .mw-heading").first().text().trim();
+            if (
+              !heading ||
+              ignoreList.some(function (x) {
+                return heading.includes(x);
+              })
+            )
+              return;
+            const paragraphs = [];
+            $sec.find("p, ul, ol").each(
+              function (j, node) {
+                if ($(node).parents(".infobox, .navbox, .hatnote, table").length === 0) {
+                  const txt = this.cleanText($, node);
+                  if (txt && txt.length > 5) paragraphs.push(txt);
+                }
+              }.bind(this)
+            );
+            if (paragraphs.length > 0) {
+              sections.push({
+                heading: heading,
+                content: paragraphs.join("\n\n"),
+              });
             }
-          });
-          if (paragraphs.length > 0) {
-            sections.push({
-              heading: heading,
-              content: paragraphs.join("\n\n"),
-            });
-          }
-        });
+          }.bind(this)
+        );
       }
       if (sections.length === 0) {
-        $(".mw-parser-output > h2, .mw-parser-output > h3").each((i, el) => {
-          const heading = $(el).text().trim();
-          if (!heading || ignoreList.some((x) => heading.includes(x))) return;
-          const paragraphs = [];
-          let $next = $(el).next();
-          while ($next.length && !$next.is("h2, h3, .mw-heading")) {
-            if ($next.is("p, ul, ol") && !$next.hasClass("mw-empty-elt")) {
-              const txt = this.cleanText($, $next);
-              if (txt && txt.length > 5) paragraphs.push(txt);
+        $(".mw-parser-output > h2, .mw-parser-output > h3").each(
+          function (i, el) {
+            const heading = $(el).text().trim();
+            if (
+              !heading ||
+              ignoreList.some(function (x) {
+                return heading.includes(x);
+              })
+            )
+              return;
+            const paragraphs = [];
+            let $next = $(el).next();
+            while ($next.length && !$next.is("h2, h3, .mw-heading")) {
+              if ($next.is("p, ul, ol") && !$next.hasClass("mw-empty-elt")) {
+                const txt = this.cleanText($, $next);
+                if (txt && txt.length > 5) paragraphs.push(txt);
+              }
+              $next = $next.next();
             }
-            $next = $next.next();
-          }
-          if (paragraphs.length > 0) {
-            sections.push({
-              heading: heading,
-              content: paragraphs.join("\n\n"),
-            });
-          }
-        });
+            if (paragraphs.length > 0) {
+              sections.push({
+                heading: heading,
+                content: paragraphs.join("\n\n"),
+              });
+            }
+          }.bind(this)
+        );
       }
     } catch (e) {
       console.error(`[WARN] Section parse: ${e.message}`);
@@ -189,12 +215,14 @@ class WikiClient {
         piprop: "thumbnail",
         pithumbsize: 200,
       });
-      return Object.values(data?.query?.pages || {}).map((p) => ({
-        title: p.title,
-        description: p.description || null,
-        thumbnail: p.thumbnail?.source || null,
-        url: `https://id.wikipedia.org/wiki/${encodeURIComponent(p.title)}`,
-      }));
+      return Object.values(data?.query?.pages || {}).map(function (p) {
+        return {
+          title: p.title,
+          description: p.description || null,
+          thumbnail: p.thumbnail?.source || null,
+          url: `https://id.wikipedia.org/wiki/${encodeURIComponent(p.title)}`,
+        };
+      });
     } catch (e) {
       return [];
     }
@@ -220,10 +248,12 @@ class WikiClient {
       const sections = this.parseSections($);
       const images = this.extractImages($);
       let intro = null;
-      $(".mw-parser-output > p").each((i, el) => {
-        const t = this.cleanText($, el);
-        if (t && t.length > 50 && !intro) intro = t;
-      });
+      $(".mw-parser-output > p").each(
+        function (i, el) {
+          const t = this.cleanText($, el);
+          if (t && t.length > 50 && !intro) intro = t;
+        }.bind(this)
+      );
       const refCount = $(".reference").length;
       return {
         ...result,

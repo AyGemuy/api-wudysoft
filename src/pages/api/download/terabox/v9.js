@@ -37,13 +37,17 @@ class TeraboxDownloader {
       );
       const $ = cheerio.load(data);
       return $(".res_item")
-        .map((_, el) => ({
-          img: $(el).find(".res_imgw").attr("src") || "",
-          title: $(el).find("h3").text() || "No Title",
-          size: $(el).find(".res_size").text() || "Unknown Size",
-          download: this.urlFixer + ($(el).find(".btn_down").attr("href") || ""),
-          fastDownload: this.urlFixer + ($(el).find(".fbtn_down").attr("href") || ""),
-        }))
+        .map(
+          function (_, el) {
+            return {
+              img: $(el).find(".res_imgw").attr("src") || "",
+              title: $(el).find("h3").text() || "No Title",
+              size: $(el).find(".res_size").text() || "Unknown Size",
+              download: this.urlFixer + ($(el).find(".btn_down").attr("href") || ""),
+              fastDownload: this.urlFixer + ($(el).find(".fbtn_down").attr("href") || ""),
+            };
+          }.bind(this)
+        )
         .get();
     } catch (error) {
       throw new Error(error.message);

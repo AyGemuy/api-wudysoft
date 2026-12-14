@@ -66,9 +66,11 @@ class QuizAPI {
       },
     });
     if (!Array.isArray(data)) return [];
-    return data.map((item) => ({
-      ...item,
-    }));
+    return data.map(function (item) {
+      return {
+        ...item,
+      };
+    });
   }
   async generate({ take = 2, ...rest }) {
     const type = rest.type || "daily";

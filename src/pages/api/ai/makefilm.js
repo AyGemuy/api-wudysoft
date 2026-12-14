@@ -1,5 +1,5 @@
 import axios from "axios";
-import { Blob, FormData } from "@/utils/form";
+import { Blob, FormData } from "@/utils/helper/formdata";
 import * as cfg from "@/config/api";
 import * as cx from "@/lib/encoder";
 import SpoofHead from "@/lib/spoof-head";
@@ -7,7 +7,7 @@ class MakeFilm {
   constructor() {
     this.baseURL = "https://makefilm.ai/api";
   }
-  getDynamicHeaders(isFormData = false) {
+  getDynamicHdrs(isFormData = false) {
     const dynamicHeaders = {
       accept: "application/json, text/plain, */*",
       origin: "https://makefilm.ai",
@@ -68,7 +68,7 @@ class MakeFilm {
       form.append("isCameraFixed", isCameraFixed);
       form.append("enhancePrompt", enhancePrompt);
       const requestHeaders = {
-        ...this.getDynamicHeaders(true),
+        ...this.getDynamicHdrs(true),
         ...form.headers,
       };
       const { data } = await axios.post(`${this.baseURL}/process-video-generation`, form, {
@@ -114,7 +114,7 @@ class MakeFilm {
       form.append("isCameraFixed", isCameraFixed);
       form.append("enhancePrompt", enhancePrompt);
       const requestHeaders = {
-        ...this.getDynamicHeaders(true),
+        ...this.getDynamicHdrs(true),
         ...form.headers,
       };
       const { data } = await axios.post(`${this.baseURL}/process-video-generation`, form, {
@@ -140,7 +140,7 @@ class MakeFilm {
     try {
       if (!task_id) throw new Error("task_id wajib diisi");
       const { mid } = await this.dec(task_id);
-      const requestHeaders = this.getDynamicHeaders(false);
+      const requestHeaders = this.getDynamicHdrs(false);
       const { data } = await axios.post(
         `${this.baseURL}/get-processed-video-generation`,
         {

@@ -6,7 +6,7 @@ async function Calendar(year = new Date().getFullYear()) {
     const { data } = await axios.get(url);
     const $ = cheerio.load(data);
     const holidays = [];
-    $("table.publicholidays.phgtable tbody tr").each((_, el) => {
+    $("table.publicholidays.phgtable tbody tr").each(function (_, el) {
       const date = $(el).find("td:nth-child(1)").text().trim();
       if (/^\d/.test(date)) {
         holidays.push({

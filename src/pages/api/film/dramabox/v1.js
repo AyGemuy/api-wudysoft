@@ -127,7 +127,7 @@ class Dramabox {
       baseURL: this.cfg.base,
     });
     inst.interceptors.request.use(
-      async (cfg) => {
+      async function (cfg) {
         if (cfg.url?.includes("/bootstrap")) return cfg;
         if (!this.state.token) {
           console.log("[Req] No token, bootstrapping...");
@@ -145,15 +145,17 @@ class Dramabox {
         }
         console.log(`[Req] ${cfg.url}`);
         return cfg;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
     inst.interceptors.response.use(
-      (res) => {
+      function (res) {
         console.log(`[Res] ${res.config.url}`, res.data?.code || "OK");
         return res;
       },
-      (err) => {
+      function (err) {
         console.error(`[Err] ${err.config?.url}:`, err.response?.data?.msg || err.message);
         return Promise.reject(err);
       }

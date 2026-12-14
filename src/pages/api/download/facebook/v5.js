@@ -14,7 +14,7 @@ class FVDownloader {
       timeout: 3e4,
     });
     this.axiosInstance.interceptors.request.use(
-      (config) => {
+      function (config) {
         const spoofedHeaders = this.buildHeaders(config.headers);
         config.headers = {
           ...config.headers,
@@ -24,20 +24,24 @@ class FVDownloader {
           config.headers["cookie"] = this.sessionCookies;
         }
         return config;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         return Promise.reject(error);
       }
     );
     this.axiosInstance.interceptors.response.use(
-      (response) => {
+      function (response) {
         const setCookieHeaders = response.headers["set-cookie"];
         if (setCookieHeaders) {
-          this.sessionCookies = setCookieHeaders.map((s) => s.split(";")[0]).join("; ");
+          this.sessionCookies = setCookieHeaders
+            .map(function (s) {
+              return s.split(";")[0];
+            })
+            .join("; ");
         }
         return response;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         return Promise.reject(error);
       }
     );
@@ -54,7 +58,7 @@ class FVDownloader {
       "sec-fetch-site": "same-origin",
       "x-requested-with": "XMLHttpRequest",
     };
-    this.initializeCookies();
+    this.initCks();
   }
   randomID(length = 16) {
     return crypto.randomBytes(length).toString("hex");
@@ -70,7 +74,7 @@ class FVDownloader {
       ...extra,
     };
   }
-  parseResultHtml(htmlString) {
+  prsRsltHtml(htmlString) {
     const $ = cheerio.load(htmlString);
     const result = {
       title: null,
@@ -79,7 +83,7 @@ class FVDownloader {
     };
     result.title = $('.meta strong:contains("Title:") + a').text().trim() || null;
     result.thumbnail = $("#video-clip img").attr("src") || null;
-    $(".meta ul.list-unstyled li a.btn-blue").each((i, el) => {
+    $(".meta ul.list-unstyled li a.btn-blue").each(function (i, el) {
       const url = $(el).attr("href");
       const quality = $(el).find("small").text().replace(/[()]/g, "").trim();
       if (url && quality) {
@@ -91,7 +95,7 @@ class FVDownloader {
     });
     return result;
   }
-  async initializeCookies() {
+  async initCks() {
     try {
       await this.axiosInstance.get(this.baseURL);
     } catch (error) {
@@ -125,19 +129,23 @@ class FVDownloader {
           console.log(
             `Attempt ${attempts} failed: HTML content not found. Retrying in ${RETRY_DELAY_MS / 1e3} seconds...`
           );
-          await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, RETRY_DELAY_MS);
+          });
         }
       } catch (error) {
         responseError = `An error occurred during request: ${error.message}`;
         console.error(`Attempt ${attempts} failed: ${responseError}. Retrying in ${RETRY_DELAY_MS / 1e3} seconds...`);
         if (attempts < MAX_RETRIES) {
-          await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, RETRY_DELAY_MS);
+          });
         }
       }
     }
     let parsedResult = null;
     if (json && json.html) {
-      parsedResult = this.parseResultHtml(json.html);
+      parsedResult = this.prsRsltHtml(json.html);
     } else {
       responseError = responseError || "Failed to retrieve HTML content after multiple attempts.";
     }

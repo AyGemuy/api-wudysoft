@@ -5,7 +5,7 @@ import { randomBytes, createHash } from "crypto";
 import * as cfg from "@/config/api";
 import SpoofHead from "@/lib/spoof-head";
 import PROMPT from "@/config/ai-prompt";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 const AVAILABLE_MODELS = [
   {
@@ -339,10 +339,12 @@ const AVAILABLE_MODELS = [
 ];
 
 function findModel(model, type = null) {
-  return AVAILABLE_MODELS.find((s) => s.model === model && (!type || s.supportTypes.includes(type)));
+  return AVAILABLE_MODELS.find(function (s) {
+    return s.model === model && (!type || s.supportTypes.includes(type));
+  });
 }
 
-function getDefaultConfig(model, type) {
+function getDefConfig(model, type) {
   const modelData = findModel(model, type);
   if (!modelData) {
     throw Error(`Model ${model} not found`);
@@ -516,15 +518,27 @@ class ShotAIAPI {
   _validateModel(model, type = null) {
     const modelData = findModel(model, type);
     if (!modelData) {
-      const availableModels = AVAILABLE_MODELS.filter((m) => !type || m.supportTypes.includes(type)).map((m) => ({
-        model: m.model,
-        supportTypes: m.supportTypes,
-        maxImages: m.images.max,
-        minImages: m.images.min,
-        aspectRatios: m.aspectRatios.options.map((opt) => opt.value),
-        durations: m.durations?.options?.map((opt) => opt.value) || [],
-        resolutions: m.resolutions?.options?.map((opt) => opt.value) || [],
-      }));
+      const availableModels = AVAILABLE_MODELS.filter(function (m) {
+        return !type || m.supportTypes.includes(type);
+      }).map(function (m) {
+        return {
+          model: m.model,
+          supportTypes: m.supportTypes,
+          maxImages: m.images.max,
+          minImages: m.images.min,
+          aspectRatios: m.aspectRatios.options.map(function (opt) {
+            return opt.value;
+          }),
+          durations:
+            m.durations?.options?.map(function (opt) {
+              return opt.value;
+            }) || [],
+          resolutions:
+            m.resolutions?.options?.map(function (opt) {
+              return opt.value;
+            }) || [],
+        };
+      });
       throw {
         error: `Model '${model}' tidak ditemukan${type ? ` untuk tipe '${type}'` : ""}`,
         availableModels: availableModels,
@@ -533,15 +547,27 @@ class ShotAIAPI {
     return modelData;
   }
   getAvailableModels(type = null) {
-    return AVAILABLE_MODELS.filter((model) => !type || model.supportTypes.includes(type)).map((model) => ({
-      model: model.model,
-      supportTypes: model.supportTypes,
-      maxImages: model.images.max,
-      minImages: model.images.min,
-      aspectRatios: model.aspectRatios.options.map((opt) => opt.value),
-      durations: model.durations?.options?.map((opt) => opt.value) || [],
-      resolutions: model.resolutions?.options?.map((opt) => opt.value) || [],
-    }));
+    return AVAILABLE_MODELS.filter(function (model) {
+      return !type || model.supportTypes.includes(type);
+    }).map(function (model) {
+      return {
+        model: model.model,
+        supportTypes: model.supportTypes,
+        maxImages: model.images.max,
+        minImages: model.images.min,
+        aspectRatios: model.aspectRatios.options.map(function (opt) {
+          return opt.value;
+        }),
+        durations:
+          model.durations?.options?.map(function (opt) {
+            return opt.value;
+          }) || [],
+        resolutions:
+          model.resolutions?.options?.map(function (opt) {
+            return opt.value;
+          }) || [],
+      };
+    });
   }
   async _getTokenFromKey(key) {
     console.log(`Proses: Memuat sesi dari kunci: ${key}`);
@@ -556,7 +582,7 @@ class ShotAIAPI {
       throw new Error(`Gagal memuat sesi: ${e.message}`);
     }
   }
-  async _verifyAndFollowRedirects(response, operation) {
+  async _verifyAndFollowRedir(response, operation) {
     if ([301, 302, 303, 307, 308].includes(response.status)) {
       console.log(`Proses: Mengikuti redirect untuk ${operation}...`);
       const redirectUrl = response.headers.location;
@@ -586,7 +612,7 @@ class ShotAIAPI {
         callbackURL: "/dashboard",
       };
       const loginResponse = await this.api.post(this.config.endpoints.auth.signIn, loginPayload);
-      await this._verifyAndFollowRedirects(loginResponse, "login");
+      await this._verifyAndFollowRedir(loginResponse, "login");
       const newSessionResponse = await this.api.get(this.config.endpoints.auth.getSession);
       if (!newSessionResponse.data?.session?.token) {
         throw new Error("Login ulang gagal - tidak dapat mendapatkan session token");
@@ -598,7 +624,7 @@ class ShotAIAPI {
       return false;
     }
   }
-  async _performRegistration() {
+  async _performReg() {
     console.log("\n====== MEMULAI PROSES REGISTRASI SHOTAI ======");
     const email = await this.wudysoft.createEmail();
     if (!email) throw new Error("Gagal membuat email sementara.");
@@ -612,7 +638,7 @@ class ShotAIAPI {
     };
     console.log("Proses: Melakukan pendaftaran...");
     const signupResponse = await this.api.post(this.config.endpoints.auth.signUp, signupPayload);
-    await this._verifyAndFollowRedirects(signupResponse, "signup");
+    await this._verifyAndFollowRedir(signupResponse, "signup");
     console.log("Proses: Menunggu email verifikasi...");
     let verificationToken = null;
     for (let i = 0; i < 60; i++) {
@@ -624,7 +650,7 @@ class ShotAIAPI {
     if (!verificationToken) throw new Error("Gagal menemukan token verifikasi setelah 3 menit.");
     console.log("Proses: Memverifikasi email...");
     const verifyResponse = await this.api.get(`${this.config.endpoints.auth.verifyEmail}?token=${verificationToken}`);
-    await this._verifyAndFollowRedirects(verifyResponse, "email verification");
+    await this._verifyAndFollowRedir(verifyResponse, "email verification");
     console.log("Proses: Melakukan login setelah verifikasi...");
     const loginPayload = {
       email: email,
@@ -633,7 +659,7 @@ class ShotAIAPI {
       callbackURL: "/dashboard",
     };
     const loginResponse = await this.api.post(this.config.endpoints.auth.signIn, loginPayload);
-    await this._verifyAndFollowRedirects(loginResponse, "post-verification login");
+    await this._verifyAndFollowRedir(loginResponse, "post-verification login");
     const sessionResponse = await this.api.get(this.config.endpoints.auth.getSession);
     if (!sessionResponse.data?.session?.token) {
       throw new Error("Gagal mendapatkan session token setelah login.");
@@ -650,7 +676,7 @@ class ShotAIAPI {
   async register() {
     try {
       console.log("Proses: Mendaftarkan sesi ShotAI baru...");
-      const sessionData = await this._performRegistration();
+      const sessionData = await this._performReg();
       const sessionToSave = JSON.stringify({
         session: sessionData.session,
         user: sessionData.user,
@@ -682,7 +708,7 @@ class ShotAIAPI {
         callbackURL: "/dashboard",
       };
       const loginResponse = await this.api.post(this.config.endpoints.auth.signIn, loginPayload);
-      await this._verifyAndFollowRedirects(loginResponse, "login");
+      await this._verifyAndFollowRedir(loginResponse, "login");
       const sessionResponse = await this.api.get(this.config.endpoints.auth.getSession);
       if (!sessionResponse.data?.session?.token) {
         throw new Error("Gagal mendapatkan session token setelah login.");
@@ -711,7 +737,7 @@ class ShotAIAPI {
       throw new Error(errorMessage);
     }
   }
-  async _ensureValidSession({ key }) {
+  async _ensureValidSess({ key }) {
     let sessionData;
     let currentKey = key;
     if (key) {
@@ -766,7 +792,7 @@ class ShotAIAPI {
       throw error;
     }
   }
-  async _processImageInput(imageInput) {
+  async _procImgInput(imageInput) {
     if (Buffer.isBuffer(imageInput) || typeof imageInput === "string") {
       return [imageInput];
     }
@@ -775,7 +801,7 @@ class ShotAIAPI {
     }
     return [imageInput];
   }
-  async _uploadMultipleImages(imageInputs) {
+  async _uplMultipleImgs(imageInputs) {
     const imageIds = [];
     for (const imageInput of imageInputs) {
       try {
@@ -804,7 +830,7 @@ class ShotAIAPI {
   async txt2img({ key, prompt, model = "gemini-2.5-flash-image", aspectRatio = "auto" }) {
     try {
       const modelData = this._validateModel(model, "TEXT_TO_IMAGE");
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Membuat gambar dari teks dengan model ${model}...`);
@@ -832,13 +858,13 @@ class ShotAIAPI {
   async img2img({ key, prompt = PROMPT.text, imageUrl, model = "gemini-2.5-flash-image", aspectRatio = "auto" }) {
     try {
       const modelData = this._validateModel(model, "IMAGE_TO_IMAGE");
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Membuat gambar dari gambar dengan model ${model}...`);
-      const imageInputs = await this._processImageInput(imageUrl);
+      const imageInputs = await this._procImgInput(imageUrl);
       console.log(`Proses: Mengunggah ${imageInputs.length} gambar...`);
-      const imageIds = await this._uploadMultipleImages(imageInputs);
+      const imageIds = await this._uplMultipleImgs(imageInputs);
       if (imageIds.length === 0) {
         throw new Error(`Model ${model} membutuhkan minimal 1 gambar`);
       }
@@ -878,15 +904,15 @@ class ShotAIAPI {
   }) {
     try {
       const modelData = this._validateModel(model, imageUrl ? "IMAGE_TO_VIDEO" : "TEXT_TO_VIDEO");
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Membuat video dari ${imageUrl ? "gambar" : "teks"} dengan model ${model}...`);
       let imageIds = [];
       if (imageUrl) {
-        const imageInputs = await this._processImageInput(imageUrl);
+        const imageInputs = await this._procImgInput(imageUrl);
         console.log(`Proses: Mengunggah ${imageInputs.length} gambar...`);
-        imageIds = await this._uploadMultipleImages(imageInputs);
+        imageIds = await this._uplMultipleImgs(imageInputs);
         if (imageIds.length === 0) {
           throw new Error(`Model ${model} membutuhkan minimal 1 gambar`);
         }
@@ -940,7 +966,7 @@ class ShotAIAPI {
   }
   async status({ key, task_id }) {
     try {
-      const { key: currentKey } = await this._ensureValidSession({
+      const { key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`Proses: Mengecek status untuk task_id ${task_id}...`);
@@ -961,8 +987,12 @@ class ShotAIAPI {
       console.log("Proses: Mengambil daftar semua kunci sesi ShotAI...");
       const allPastes = await this.wudysoft.listPastes();
       return allPastes
-        .filter((paste) => paste.title && paste.title.startsWith("shotai-session-"))
-        .map((paste) => paste.key);
+        .filter(function (paste) {
+          return paste.title && paste.title.startsWith("shotai-session-");
+        })
+        .map(function (paste) {
+          return paste.key;
+        });
     } catch (error) {
       console.error("Gagal mengambil daftar kunci:", error.message);
       throw error;

@@ -29,7 +29,9 @@ class Twibbonize {
     return th ? `${BASE.campaign}/${th}` : null;
   }
   parseFrames(frames = []) {
-    return frames.map((f) => `${BASE.frame}/${f}`);
+    return frames.map(function (f) {
+      return `${BASE.frame}/${f}`;
+    });
   }
   parseCampaign(c) {
     return {
@@ -49,13 +51,17 @@ class Twibbonize {
       const res = await this.client.get(`/campaign/${url}`);
       const d = res?.data?.data;
       const campaign = this.parseCampaign(d?.campaign || {});
-      const modules = (d?.modules || []).map((m) => ({
-        ...m,
-        data: {
-          ...m?.data,
-          frames: this.parseFrames(m?.data?.frames || []),
-        },
-      }));
+      const modules = (d?.modules || []).map(
+        function (m) {
+          return {
+            ...m,
+            data: {
+              ...m?.data,
+              frames: this.parseFrames(m?.data?.frames || []),
+            },
+          };
+        }.bind(this)
+      );
       console.log(`[detail] ok: ${url}`);
       return {
         ...d,
@@ -84,7 +90,11 @@ class Twibbonize {
       const raw = res?.data?.data?.campaigns || [];
       const total = res?.data?.data?.total || 0;
       console.log(`[search] total=${total} raw=${raw.length}`);
-      let campaigns = raw.map((c) => this.parseCampaign(c));
+      let campaigns = raw.map(
+        function (c) {
+          return this.parseCampaign(c);
+        }.bind(this)
+      );
       if (detail) {
         const detailed = [];
         let count = 0;

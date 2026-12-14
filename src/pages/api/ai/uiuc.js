@@ -258,7 +258,7 @@ class UIUCChatClient {
   generateUUID() {
     return crypto.randomUUID();
   }
-  _createConversation({
+  _createConve({
     id,
     name,
     messages = [],
@@ -346,7 +346,7 @@ class UIUCChatClient {
       ];
       const finalConversation =
         conversation ||
-        this._createConversation({
+        this._createConve({
           name: prompt,
           messages: payloadMessages,
           model: model,

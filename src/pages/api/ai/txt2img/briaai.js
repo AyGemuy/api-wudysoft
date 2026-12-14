@@ -19,7 +19,7 @@ class Animagine {
       ...newPayload,
     };
   }
-  generatePayload() {
+  genPld() {
     return JSON.stringify({
       data: [this.payload.prompt, this.payload.seed, `${this.payload.width} ${this.payload.height}`],
       event_data: null,
@@ -29,7 +29,7 @@ class Animagine {
     });
   }
   async request() {
-    const data = this.generatePayload();
+    const data = this.genPld();
     const config = {
       method: "POST",
       url: "https://briaai-bria-2-3-fast-lora.hf.space/queue/join?__theme=system",
@@ -56,27 +56,29 @@ class Animagine {
     }
   }
   cekStatus() {
-    return new Promise((resolve, reject) => {
-      const eventSource = new EventSource(
-        "https://briaai-bria-2-3-fast-lora.hf.space/queue/data?session_hash=" + this.session_hash
-      );
-      eventSource.onmessage = (event) => {
-        const data = JSON.parse(event.data);
-        if (data.msg === "process_completed") {
-          resolve(data);
+    return new Promise(
+      function (resolve, reject) {
+        const eventSource = new EventSource(
+          "https://briaai-bria-2-3-fast-lora.hf.space/queue/data?session_hash=" + this.session_hash
+        );
+        eventSource.onmessage = function (event) {
+          const data = JSON.parse(event.data);
+          if (data.msg === "process_completed") {
+            resolve(data);
+            eventSource.close();
+          } else if (data.msg === "error") {
+            reject(data);
+            eventSource.close();
+          } else {
+            console.log("Event:", data);
+          }
+        };
+        eventSource.onerror = function (err) {
+          reject(err);
           eventSource.close();
-        } else if (data.msg === "error") {
-          reject(data);
-          eventSource.close();
-        } else {
-          console.log("Event:", data);
-        }
-      };
-      eventSource.onerror = (err) => {
-        reject(err);
-        eventSource.close();
-      };
-    });
+        };
+      }.bind(this)
+    );
   }
   async create(params) {
     try {

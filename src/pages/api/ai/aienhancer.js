@@ -14,17 +14,19 @@ class AiEnhancer {
           ratios: ["match_input_image", "1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"],
           defaultRatio: "match_input_image",
           ratioKey: "aspect_ratio",
-          getFn: () => ({
-            name: "nano-banana",
-            cost: 6,
-          }),
+          getFn() {
+            return {
+              name: "nano-banana",
+              cost: 6,
+            };
+          },
         },
         GPT_IMAGE_2: {
           id: 14,
           ratios: ["1:1", "3:2", "2:3"],
           defaultRatio: "1:1",
           ratioKey: "aspect_ratio",
-          getFn: (opts) => {
+          getFn(opts) {
             const q = String(opts.quality || "medium").toLowerCase();
             if (q === "high")
               return {
@@ -47,7 +49,7 @@ class AiEnhancer {
           ratios: ["1:1", "3:2", "2:3"],
           defaultRatio: "1:1",
           ratioKey: "aspect_ratio",
-          getFn: (opts) => {
+          getFn(opts) {
             const q = String(opts.quality || "medium").toLowerCase();
             if (q === "high")
               return {
@@ -65,7 +67,7 @@ class AiEnhancer {
           ratios: ["auto", "9:16", "16:9", "1:1", "4:5", "5:4", "4:3", "3:4", "3:2", "2:3", "21:9"],
           defaultRatio: "auto",
           ratioKey: "aspect_ratio",
-          getFn: (opts) => {
+          getFn(opts) {
             const r = String(opts.resolution || "1k").toLowerCase();
             if (r === "4k")
               return {
@@ -88,7 +90,7 @@ class AiEnhancer {
           ratios: ["auto", "9:16", "16:9", "1:1", "4:5", "5:4", "4:3", "3:4", "3:2", "2:3", "21:9"],
           defaultRatio: "auto",
           ratioKey: "aspect_ratio",
-          getFn: (opts) => {
+          getFn(opts) {
             const r = String(opts.resolution || "1k").toLowerCase();
             if (r === "4k")
               return {
@@ -121,10 +123,12 @@ class AiEnhancer {
           ],
           defaultRatio: "2K",
           ratioKey: "size",
-          getFn: () => ({
-            name: "seedream-4",
-            cost: 6,
-          }),
+          getFn() {
+            return {
+              name: "seedream-4",
+              cost: 6,
+            };
+          },
         },
         SEEDREAM_4_5: {
           id: 12,
@@ -141,10 +145,12 @@ class AiEnhancer {
           ],
           defaultRatio: "2K",
           ratioKey: "size",
-          getFn: () => ({
-            name: "seedream-4-5",
-            cost: 6,
-          }),
+          getFn() {
+            return {
+              name: "seedream-4-5",
+              cost: 6,
+            };
+          },
         },
         SEEDREAM_5_LITE: {
           id: 19,
@@ -161,30 +167,36 @@ class AiEnhancer {
           ],
           defaultRatio: "2K",
           ratioKey: "size",
-          getFn: () => ({
-            name: "seedream-5-lite",
-            cost: 6,
-          }),
+          getFn() {
+            return {
+              name: "seedream-5-lite",
+              cost: 6,
+            };
+          },
         },
         QWEN_IMAGE_EDIT_PLUS: {
           id: 9,
           ratios: ["match_input_image", "1:1", "16:9", "9:16", "4:3", "3:4"],
           defaultRatio: "match_input_image",
           ratioKey: "aspect_ratio",
-          getFn: () => ({
-            name: "qwen-image-edit-plus",
-            cost: 6,
-          }),
+          getFn() {
+            return {
+              name: "qwen-image-edit-plus",
+              cost: 6,
+            };
+          },
         },
         QWEN_IMAGE: {
           id: 11,
           ratios: ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3"],
           defaultRatio: "1:1",
           ratioKey: "aspect_ratio",
-          getFn: () => ({
-            name: "qwen-image",
-            cost: 6,
-          }),
+          getFn() {
+            return {
+              name: "qwen-image",
+              cost: 6,
+            };
+          },
         },
         FLUX_KONTEXT_PRO: {
           id: 8,
@@ -206,10 +218,12 @@ class AiEnhancer {
           ],
           defaultRatio: "match_input_image",
           ratioKey: "aspect_ratio",
-          getFn: () => ({
-            name: "flux-kontext-pro",
-            cost: 6,
-          }),
+          getFn() {
+            return {
+              name: "flux-kontext-pro",
+              cost: 6,
+            };
+          },
         },
         FLUX_KONTEXT_MAX: {
           id: 21,
@@ -231,10 +245,12 @@ class AiEnhancer {
           ],
           defaultRatio: "match_input_image",
           ratioKey: "aspect_ratio",
-          getFn: () => ({
-            name: "flux-kontext-max",
-            cost: 8,
-          }),
+          getFn() {
+            return {
+              name: "flux-kontext-max",
+              cost: 8,
+            };
+          },
         },
         FLUX_KONTEXT_DEV: {
           id: 22,
@@ -254,20 +270,24 @@ class AiEnhancer {
           ],
           defaultRatio: "match_input_image",
           ratioKey: "aspect_ratio",
-          getFn: () => ({
-            name: "flux-kontext-dev",
-            cost: 6,
-          }),
+          getFn() {
+            return {
+              name: "flux-kontext-dev",
+              cost: 6,
+            };
+          },
         },
         FLUX_2_MAX: {
           id: 20,
           ratios: ["match_input_image", "1:1", "16:9", "3:2", "2:3", "4:5", "5:4", "9:16", "3:4", "4:3"],
           defaultRatio: "match_input_image",
           ratioKey: "aspect_ratio",
-          getFn: () => ({
-            name: "flux-2-max",
-            cost: 8,
-          }),
+          getFn() {
+            return {
+              name: "flux-2-max",
+              cost: 8,
+            };
+          },
         },
         RECRAFT_V4: {
           id: 23,
@@ -290,10 +310,12 @@ class AiEnhancer {
           ],
           defaultRatio: "Not set",
           ratioKey: "aspect_ratio",
-          getFn: () => ({
-            name: "recraft-v4",
-            cost: 6,
-          }),
+          getFn() {
+            return {
+              name: "recraft-v4",
+              cost: 6,
+            };
+          },
         },
         IDEOGRAM_V4: {
           id: 24,
@@ -323,10 +345,12 @@ class AiEnhancer {
           ],
           defaultRatio: "None",
           ratioKey: "resolution",
-          getFn: () => ({
-            name: "ideogram-v4-quality",
-            cost: 12,
-          }),
+          getFn() {
+            return {
+              name: "ideogram-v4-quality",
+              cost: 12,
+            };
+          },
         },
       };
       this.client = axios.create({
@@ -363,7 +387,9 @@ class AiEnhancer {
   }
   _wait(ms) {
     try {
-      return new Promise((r) => setTimeout(r, ms || 1e3));
+      return new Promise(function (r) {
+        return setTimeout(r, ms || 1e3);
+      });
     } catch {
       return Promise.resolve();
     }
@@ -392,7 +418,9 @@ class AiEnhancer {
     if (!modelInput) return null;
     if (typeof modelInput === "number" || !isNaN(Number(modelInput))) {
       const numericId = Number(modelInput);
-      const match = Object.entries(this.available_models).find(([_, info]) => info.id === numericId);
+      const match = Object.entries(this.available_models).find(function ([_, info]) {
+        return info.id === numericId;
+      });
       if (match) {
         return {
           name: match[0],
@@ -410,9 +438,9 @@ class AiEnhancer {
         ...this.available_models[normalizedInput],
       };
     }
-    const fuzzyMatch = Object.entries(this.available_models).find(([name, _]) =>
-      name.replace(/_/g, "").includes(normalizedInput.replace(/_/g, ""))
-    );
+    const fuzzyMatch = Object.entries(this.available_models).find(function ([name, _]) {
+      return name.replace(/_/g, "").includes(normalizedInput.replace(/_/g, ""));
+    });
     if (fuzzyMatch) {
       return {
         name: fuzzyMatch[0],

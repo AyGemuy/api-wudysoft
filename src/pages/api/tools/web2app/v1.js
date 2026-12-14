@@ -364,7 +364,9 @@ class WebToApp {
         ...override,
       };
       const updateMaskParams = Object.keys(fields)
-        .map((key) => `updateMask.fieldPaths=${key}`)
+        .map(function (key) {
+          return `updateMask.fieldPaths=${key}`;
+        })
         .join("&");
       const pathUrl = `/apps/${ctx.doc_id}?${updateMaskParams}`;
       await this.client.patch(

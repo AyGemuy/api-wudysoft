@@ -29,81 +29,97 @@ class AnimeKompi {
       console.log("[LOG] Memulai scraping halaman Home Lengkap...");
       const $ = await this._get(this.baseUrl);
       const slider = [];
-      $(".slide-item").each((i, el) => {
-        const $el = $(el);
-        slider.push({
-          title: $el.find(".info-left .title .ellipsis a").text().trim(),
-          url: $el.find(".info-left .title .ellipsis a").attr("href"),
-          image: this._img($el.find(".slide-bg img")),
-          releaseYear: $el.find(".release-year").text().trim() || "Unknown",
-          genres: $el
-            .find(".extras .extra-category a")
-            .map((_, g) => $(g).text().trim())
-            .get(),
-          summary: $el.find(".excerpt .story").text().trim(),
-          status: $el.find(".cast .director").text().replace("Status:", "").trim(),
-          type: $el.find(".cast .actor").text().replace("Tipe:", "").trim(),
-        });
-      });
+      $(".slide-item").each(
+        function (i, el) {
+          const $el = $(el);
+          slider.push({
+            title: $el.find(".info-left .title .ellipsis a").text().trim(),
+            url: $el.find(".info-left .title .ellipsis a").attr("href"),
+            image: this._img($el.find(".slide-bg img")),
+            releaseYear: $el.find(".release-year").text().trim() || "Unknown",
+            genres: $el
+              .find(".extras .extra-category a")
+              .map(function (_, g) {
+                return $(g).text().trim();
+              })
+              .get(),
+            summary: $el.find(".excerpt .story").text().trim(),
+            status: $el.find(".cast .director").text().replace("Status:", "").trim(),
+            type: $el.find(".cast .actor").text().replace("Tipe:", "").trim(),
+          });
+        }.bind(this)
+      );
       const latest = [];
-      $(".listupd.normal .excstf article.bs").each((i, el) => {
-        const $el = $(el);
-        latest.push({
-          title: $el.find(".tt h2").text().trim(),
-          url: $el.find("a.tip").attr("href"),
-          image: this._img($el.find("img")),
-          episode: $el.find(".bt .epx").text().trim() || "?",
-          type: $el.find(".typez").text().trim(),
-          isHot: $el.find(".hotbadge").length > 0,
-          uploadTime: $el.find(".timeago").text().trim(),
-        });
-      });
-      const latestBatch = [];
-      $(".listupd .bs").each((i, el) => {
-        const $el = $(el);
-        const label = $el.find(".bt .epx").text().trim();
-        if (label.toLowerCase().includes("batch")) {
-          latestBatch.push({
+      $(".listupd.normal .excstf article.bs").each(
+        function (i, el) {
+          const $el = $(el);
+          latest.push({
             title: $el.find(".tt h2").text().trim(),
             url: $el.find("a.tip").attr("href"),
             image: this._img($el.find("img")),
-            status: $el.find(".status").text().trim(),
+            episode: $el.find(".bt .epx").text().trim() || "?",
             type: $el.find(".typez").text().trim(),
+            isHot: $el.find(".hotbadge").length > 0,
+            uploadTime: $el.find(".timeago").text().trim(),
           });
-        }
-      });
-      const trending = {};
-      ["weekly", "monthly", "alltime"].forEach((range) => {
-        const list = [];
-        $(`.wpop-${range} ul li`).each((i, el) => {
+        }.bind(this)
+      );
+      const latestBatch = [];
+      $(".listupd .bs").each(
+        function (i, el) {
           const $el = $(el);
-          list.push({
-            rank: $el.find(".ctr").text().trim(),
-            title: $el.find(".leftseries h4 a").text().trim(),
-            url: $el.find(".leftseries h4 a").attr("href"),
-            image: this._img($el.find(".imgseries img")),
-            genres: $el
-              .find(".leftseries span a")
-              .map((_, g) => $(g).text().trim())
-              .get(),
-            rating: $el.find(".numscore").text().trim(),
-          });
-        });
-        if (list.length > 0) trending[range] = list;
-      });
+          const label = $el.find(".bt .epx").text().trim();
+          if (label.toLowerCase().includes("batch")) {
+            latestBatch.push({
+              title: $el.find(".tt h2").text().trim(),
+              url: $el.find("a.tip").attr("href"),
+              image: this._img($el.find("img")),
+              status: $el.find(".status").text().trim(),
+              type: $el.find(".typez").text().trim(),
+            });
+          }
+        }.bind(this)
+      );
+      const trending = {};
+      ["weekly", "monthly", "alltime"].forEach(
+        function (range) {
+          const list = [];
+          $(`.wpop-${range} ul li`).each(
+            function (i, el) {
+              const $el = $(el);
+              list.push({
+                rank: $el.find(".ctr").text().trim(),
+                title: $el.find(".leftseries h4 a").text().trim(),
+                url: $el.find(".leftseries h4 a").attr("href"),
+                image: this._img($el.find(".imgseries img")),
+                genres: $el
+                  .find(".leftseries span a")
+                  .map(function (_, g) {
+                    return $(g).text().trim();
+                  })
+                  .get(),
+                rating: $el.find(".numscore").text().trim(),
+              });
+            }.bind(this)
+          );
+          if (list.length > 0) trending[range] = list;
+        }.bind(this)
+      );
       const newSeries = [];
-      $(".section .serieslist ul li").each((i, el) => {
-        const $el = $(el);
-        if ($el.find(".ctr").length === 0) {
-          newSeries.push({
-            title: $el.find(".leftseries h4 a").text().trim(),
-            url: $el.find(".leftseries h4 a").attr("href"),
-            image: this._img($el.find(".imgseries img")),
-            genres: $el.find(".leftseries span").first().text().replace("Genres:", "").trim(),
-            studio: $el.find(".leftseries span").last().text().trim(),
-          });
-        }
-      });
+      $(".section .serieslist ul li").each(
+        function (i, el) {
+          const $el = $(el);
+          if ($el.find(".ctr").length === 0) {
+            newSeries.push({
+              title: $el.find(".leftseries h4 a").text().trim(),
+              url: $el.find(".leftseries h4 a").attr("href"),
+              image: this._img($el.find(".imgseries img")),
+              genres: $el.find(".leftseries span").first().text().replace("Genres:", "").trim(),
+              studio: $el.find(".leftseries span").last().text().trim(),
+            });
+          }
+        }.bind(this)
+      );
       console.log(`[LOG] Selesai. Home parsed.`);
       return {
         status: true,
@@ -129,19 +145,21 @@ class AnimeKompi {
       console.log(`[LOG] Searching: "${query}"...`);
       const $ = await this._get(searchUrl);
       const results = [];
-      $(".listupd article.bs").each((i, el) => {
-        const $el = $(el);
-        results.push({
-          title: $el.find(".tt h2").text().trim(),
-          url: $el.find("a.tip").attr("href"),
-          image: this._img($el.find("img")),
-          status: $el.find(".bt .epx").text().trim(),
-          type: $el.find(".typez").text().trim(),
-          rating: $el.find(".numscore").text().trim() || null,
-        });
-      });
+      $(".listupd article.bs").each(
+        function (i, el) {
+          const $el = $(el);
+          results.push({
+            title: $el.find(".tt h2").text().trim(),
+            url: $el.find("a.tip").attr("href"),
+            image: this._img($el.find("img")),
+            status: $el.find(".bt .epx").text().trim(),
+            type: $el.find(".typez").text().trim(),
+            rating: $el.find(".numscore").text().trim() || null,
+          });
+        }.bind(this)
+      );
       const pagination = [];
-      $(".pagination a").each((i, el) => {
+      $(".pagination a").each(function (i, el) {
         pagination.push({
           text: $(el).text().trim(),
           url: $(el).attr("href"),
@@ -171,7 +189,7 @@ class AnimeKompi {
       const synopsis = $('.entry-content[itemprop="description"] p').text().trim();
       const rating = $(".rating .numscore").text().trim();
       const info = {};
-      $content.find(".info-content .spe span").each((i, el) => {
+      $content.find(".info-content .spe span").each(function (i, el) {
         const key = $(el).find("b").text().replace(":", "").trim();
         let value = $(el).clone().children().remove().end().text().trim();
         if (!value && $(el).find("a, time, i").length) {
@@ -180,10 +198,12 @@ class AnimeKompi {
         if (key) info[key.toLowerCase().replace(/\s/g, "_")] = value;
       });
       const genres = $(".genxed a")
-        .map((_, el) => $(el).text().trim())
+        .map(function (_, el) {
+          return $(el).text().trim();
+        })
         .get();
       const episodes = [];
-      $(".eplister ul li").each((i, el) => {
+      $(".eplister ul li").each(function (i, el) {
         const $el = $(el);
         episodes.push({
           number: $el.find(".epl-num").text().trim(),
@@ -193,15 +213,17 @@ class AnimeKompi {
         });
       });
       const recommendations = [];
-      $("#sidebar .listupd article.bs").each((i, el) => {
-        const $el = $(el);
-        recommendations.push({
-          title: $el.find(".tt h2").text().trim(),
-          url: $el.find("a").attr("href"),
-          image: this._img($el.find("img")),
-          status: $el.find(".status").text().trim(),
-        });
-      });
+      $("#sidebar .listupd article.bs").each(
+        function (i, el) {
+          const $el = $(el);
+          recommendations.push({
+            title: $el.find(".tt h2").text().trim(),
+            url: $el.find("a").attr("href"),
+            image: this._img($el.find("img")),
+            status: $el.find(".status").text().trim(),
+          });
+        }.bind(this)
+      );
       console.log(`[LOG] Selesai. Detail diambil.`);
       return {
         status: true,
@@ -240,7 +262,7 @@ class AnimeKompi {
       if (gridData) {
         try {
           const jsonEps = JSON.parse(gridData);
-          jsonEps.forEach((ep) => {
+          jsonEps.forEach(function (ep) {
             episodeList.push({
               title: ep.episode_title,
               url: ep.episode_url,
@@ -252,7 +274,7 @@ class AnimeKompi {
           console.error("Gagal parse JSON episode grid");
         }
       } else {
-        $(".episode-scroll a").each((i, el) => {
+        $(".episode-scroll a").each(function (i, el) {
           episodeList.push({
             number: $(el).text().trim(),
             url: $(el).attr("href"),
@@ -261,7 +283,7 @@ class AnimeKompi {
         });
       }
       const streams = [];
-      $("select.mirror option").each((i, el) => {
+      $("select.mirror option").each(function (i, el) {
         const name = $(el).text().trim();
         const value = $(el).val();
         if (value) {
@@ -282,7 +304,9 @@ class AnimeKompi {
       });
       const defaultEmbed = $("#pembed iframe").attr("src");
       if (defaultEmbed) {
-        const exists = streams.find((s) => s.url === defaultEmbed);
+        const exists = streams.find(function (s) {
+          return s.url === defaultEmbed;
+        });
         if (!exists)
           streams.unshift({
             server: "Default",
@@ -290,12 +314,12 @@ class AnimeKompi {
           });
       }
       const downloads = [];
-      $(".soraddlx").each((i, el) => {
+      $(".soraddlx").each(function (i, el) {
         const serverType = $(el).find(".sorattlx h3").text().trim();
         const links = [];
         $(el)
           .find(".soraurlx a")
-          .each((j, al) => {
+          .each(function (j, al) {
             links.push({
               label: $(al).text().trim() || $(al).find("strong").text().trim(),
               url: $(al).attr("href"),

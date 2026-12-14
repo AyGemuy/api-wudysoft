@@ -4,7 +4,7 @@ class BraveDownloader {
     this.dlType = "tiktok";
     this.axiosInstance = axios.create({
       baseURL: "https://bravedown.com",
-      headers: this._getDefaultHeaders(this.dlType),
+      headers: this._getDefHdrs(this.dlType),
       withCredentials: true,
     });
     this.axiosInstance.interceptors.response.use(this._cookieUpdateInterceptor);
@@ -12,10 +12,10 @@ class BraveDownloader {
     this.livewireSnapshots = [];
     this.xsrfTokenCookie = null;
     this.cookies = {};
-    this.defaultHeaders = this._getDefaultHeaders(this.dlType);
+    this.defaultHeaders = this._getDefHdrs(this.dlType);
     this.isInitialized = false;
   }
-  _getDefaultHeaders(dlType) {
+  _getDefHdrs(dlType) {
     return {
       accept: "*/*",
       "accept-language": "id-ID,id;q=0.9",
@@ -45,10 +45,12 @@ class BraveDownloader {
     this.axiosInstance.defaults.headers.common = this.defaultHeaders;
   }
   _updateCookie(cookieString) {
-    const [name, value] = cookieString.split("=").map((part) => part.trim());
+    const [name, value] = cookieString.split("=").map(function (part) {
+      return part.trim();
+    });
     if (name && value) {
       this.cookies[name] = value;
-      this._syncAxiosCookies();
+      this._syncAxiosCks();
       if (name === "XSRF-TOKEN") {
         this.xsrfTokenCookie = value;
         this.updateHeaders({
@@ -57,28 +59,30 @@ class BraveDownloader {
       }
     }
   }
-  _syncAxiosCookies() {
+  _syncAxiosCks() {
     let cookieHeader = "";
     for (const name in this.cookies) {
       cookieHeader += `${name}=${this.cookies[name]}; `;
     }
     this.axiosInstance.defaults.headers.common["Cookie"] = cookieHeader.trimEnd();
   }
-  _cookieUpdateInterceptor = (response) => {
+  _cookieUpdateInterceptor = function (response) {
     const setCookieHeader = response.headers["set-cookie"];
     if (setCookieHeader) {
-      setCookieHeader.forEach((cookie) => {
-        const parts = cookie.split(";");
-        const [nameValuePair] = parts;
-        const [name, value] = nameValuePair.split("=");
-        if (name && value) {
-          this._updateCookie(`${name.trim()}=${value.trim()}`);
-        }
-      });
+      setCookieHeader.forEach(
+        function (cookie) {
+          const parts = cookie.split(";");
+          const [nameValuePair] = parts;
+          const [name, value] = nameValuePair.split("=");
+          if (name && value) {
+            this._updateCookie(`${name.trim()}=${value.trim()}`);
+          }
+        }.bind(this)
+      );
     }
     return response;
-  };
-  _isValidJSONString(str) {
+  }.bind(this);
+  _isValidJsonStr(str) {
     try {
       JSON.parse(str);
     } catch (e) {
@@ -104,9 +108,11 @@ class BraveDownloader {
           try {
             const snapshotString = match[1]
               .replace(/&quot;/g, '"')
-              .replace(/&#(\d+);/g, (m, dec) => String.fromCharCode(dec))
+              .replace(/&#(\d+);/g, function (m, dec) {
+                return String.fromCharCode(dec);
+              })
               .replace(/\\\\/g, "\\");
-            if (this._isValidJSONString(snapshotString)) {
+            if (this._isValidJsonStr(snapshotString)) {
               const snapshotObject = JSON.parse(snapshotString);
               this.livewireSnapshots.push(snapshotObject);
             } else {
@@ -139,9 +145,9 @@ class BraveDownloader {
         throw new Error("Pengunduhan gagal: Inisialisasi tidak berhasil.");
       }
     }
-    const downloadSnapshot = this.livewireSnapshots.find(
-      (snapshot) => snapshot.memo.name === "public.tool.downloader-public"
-    );
+    const downloadSnapshot = this.livewireSnapshots.find(function (snapshot) {
+      return snapshot.memo.name === "public.tool.downloader-public";
+    });
     if (!downloadSnapshot) {
       console.warn("Tidak menemukan snapshot yang sesuai untuk komponen downloader.");
       return null;
@@ -186,7 +192,7 @@ class BraveDownloader {
       }
       if (response.data && Array.isArray(response.data.components)) {
         return response.data.components
-          .map((component) => {
+          .map(function (component) {
             try {
               return JSON.parse(component.snapshot);
             } catch (error) {
@@ -194,7 +200,9 @@ class BraveDownloader {
               return null;
             }
           })
-          .filter((item) => item !== null);
+          .filter(function (item) {
+            return item !== null;
+          });
       } else {
         console.warn("Struktur respons pengunduhan tidak sesuai yang diharapkan:", response.data);
         return null;

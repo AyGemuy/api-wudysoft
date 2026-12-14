@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 class MagicStudio {
   constructor() {
     this.eraseApiUrl = "https://ai-api.magicstudio.com/api/magic-erase/upload";

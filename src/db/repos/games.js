@@ -8,9 +8,13 @@ import * as d from "../client.js";
 
 const TTL_MS = 24 * 60 * 60 * 1000;
 const FRESH = "updated_at > ?";
-const cutoff = () => Date.now() - TTL_MS;
+function cutoff() {
+  return Date.now() - TTL_MS;
+}
 
-const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
+function clone(v) {
+  return v === undefined ? undefined : JSON.parse(JSON.stringify(v));
+}
 
 /** Lengkapi nilai yang hilang dari `defaults` secara rekursif (objek saja; array/primitif dipertahankan). */
 function fill(defaults, value) {
@@ -29,14 +33,14 @@ function fill(defaults, value) {
   return value;
 }
 
-function validationError(model, problems) {
+function chkErr(model, problems) {
   const e = new Error(`${model} validation failed: ${problems.join(", ")}`);
   e.name = "ValidationError";
   return e;
 }
 
 function makeStore(kind, { model, defaults, idFn = d.nid, validate, extend }) {
-  const hydrate = (row) => {
+  function hydrate(row) {
     const data = JSON.parse(row.data);
     const doc = {
       _id: row.id,
@@ -47,11 +51,11 @@ function makeStore(kind, { model, defaults, idFn = d.nid, validate, extend }) {
     };
     if (extend) extend(doc);
     return doc;
-  };
-  const payload = (doc) => {
+  }
+  function payload(doc) {
     const { _id, createdAt, updatedAt, __v, ...rest } = doc;
     return JSON.stringify(rest);
-  };
+  }
 
   const store = {
     kind,
@@ -68,10 +72,10 @@ function makeStore(kind, { model, defaults, idFn = d.nid, validate, extend }) {
       const doc = store.build(input);
       if (validate) {
         const problems = validate(doc);
-        if (problems.length) throw validationError(model, problems);
+        if (problems.length) throw chkErr(model, problems);
       }
       try {
-        await d.exec("INSERT INTO game_sessions(kind,id,data,created_at,updated_at) VALUES(?,?,?,?,?)", [
+        await d.exec("INSERT INTO wd_game_sessions(kind,id,data,created_at,updated_at) VALUES(?,?,?,?,?)", [
           kind,
           String(doc._id),
           payload(doc),
@@ -90,7 +94,7 @@ function makeStore(kind, { model, defaults, idFn = d.nid, validate, extend }) {
     },
     async getById(id) {
       if (id === undefined || id === null || id === "") return null;
-      const row = await d.one(`SELECT * FROM game_sessions WHERE kind=? AND id=? AND ${FRESH}`, [
+      const row = await d.one(`SELECT * FROM wd_game_sessions WHERE kind=? AND id=? AND ${FRESH}`, [
         kind,
         String(id),
         cutoff(),
@@ -101,10 +105,10 @@ function makeStore(kind, { model, defaults, idFn = d.nid, validate, extend }) {
     async save(doc) {
       if (validate) {
         const problems = validate(doc);
-        if (problems.length) throw validationError(model, problems);
+        if (problems.length) throw chkErr(model, problems);
       }
       const t = Date.now();
-      await d.exec("UPDATE game_sessions SET data=?, updated_at=? WHERE kind=? AND id=?", [
+      await d.exec("UPDATE wd_game_sessions SET data=?, updated_at=? WHERE kind=? AND id=?", [
         payload(doc),
         t,
         kind,
@@ -115,12 +119,12 @@ function makeStore(kind, { model, defaults, idFn = d.nid, validate, extend }) {
     },
     /** Hapus satu dokumen; mengembalikan true bila ada yang terhapus. */
     async deleteById(id) {
-      const r = await d.exec("DELETE FROM game_sessions WHERE kind=? AND id=?", [kind, String(id)]);
+      const r = await d.exec("DELETE FROM wd_game_sessions WHERE kind=? AND id=?", [kind, String(id)]);
       return r.changes > 0;
     },
     /** Hapus semua; mengembalikan jumlah terhapus. */
     async deleteAll() {
-      const r = await d.exec("DELETE FROM game_sessions WHERE kind=?", [kind]);
+      const r = await d.exec("DELETE FROM wd_game_sessions WHERE kind=?", [kind]);
       return r.changes;
     },
     async list({ sort = "updated", dir = "desc", skip = 0, limit = 0 } = {}) {
@@ -128,13 +132,13 @@ function makeStore(kind, { model, defaults, idFn = d.nid, validate, extend }) {
       const order = dir === "asc" ? "ASC" : "DESC";
       const lim = limit > 0 ? `LIMIT ${Math.floor(limit)} OFFSET ${Math.max(0, Math.floor(skip))}` : "";
       const rows = await d.all(
-        `SELECT * FROM game_sessions WHERE kind=? AND ${FRESH} ORDER BY ${col} ${order}, id ${order} ${lim}`,
+        `SELECT * FROM wd_game_sessions WHERE kind=? AND ${FRESH} ORDER BY ${col} ${order}, id ${order} ${lim}`,
         [kind, cutoff()]
       );
       return rows.map(hydrate);
     },
     async count() {
-      const r = await d.one(`SELECT COUNT(*) AS n FROM game_sessions WHERE kind=? AND ${FRESH}`, [kind, cutoff()]);
+      const r = await d.one(`SELECT COUNT(*) AS n FROM wd_game_sessions WHERE kind=? AND ${FRESH}`, [kind, cutoff()]);
       return Number(r?.n || 0);
     },
   };
@@ -142,18 +146,22 @@ function makeStore(kind, { model, defaults, idFn = d.nid, validate, extend }) {
 }
 
 /* ---------------- TicTacToe ---------------- */
-const ticTacToe = (() => {
+const ticTacToe = (function () {
   const base = makeStore("tictactoe", {
     model: "TicTacToe",
     // _id (ObjectId) terpisah dari gameId; kunci tabel = gameId.
-    defaults: () => ({
-      gameId: "",
-      board: Array.from({ length: 3 }, () => Array(3).fill(null)),
-      currentPlayer: "X",
-      winner: null,
-      _oid: "",
-    }),
-    validate: (d) => {
+    defaults() {
+      return {
+        gameId: "",
+        board: Array.from({ length: 3 }, function () {
+          return Array(3).fill(null);
+        }),
+        currentPlayer: "X",
+        winner: null,
+        _oid: "",
+      };
+    },
+    validate(d) {
       const p = [];
       if (!d.gameId) p.push("gameId: Path `gameId` is required.");
       if (!["X", "O"].includes(d.currentPlayer))
@@ -163,7 +171,7 @@ const ticTacToe = (() => {
       return p;
     },
     // `_id` publik adalah ObjectId; id baris = gameId.
-    extend: (d) => {
+    extend(d) {
       Object.defineProperty(d, "toJSON", {
         enumerable: false,
         value() {
@@ -176,8 +184,12 @@ const ticTacToe = (() => {
   return {
     build: base.build,
     /** Kunci baris = gameId; `_id` publik (ObjectId) disimpan di `_oid` dan dikembalikan lewat toJSON. */
-    create: (input) => base.create({ ...input, _id: String(input.gameId), _oid: d.nid() }),
-    findByGameId: (gameId) => base.getById(gameId),
+    create(input) {
+      return base.create({ ...input, _id: String(input.gameId), _oid: d.nid() });
+    },
+    findByGameId(gameId) {
+      return base.getById(gameId);
+    },
     save: base.save,
     deleteByGameId: base.deleteById,
   };
@@ -186,8 +198,10 @@ const ticTacToe = (() => {
 /* ---------------- Chess ---------------- */
 const chess = makeStore("chess", {
   model: "Chess",
-  defaults: () => ({ boardConfiguration: "", turn: "white", isFinished: false, winner: null, moves: [] }),
-  validate: (d) => {
+  defaults() {
+    return { boardConfiguration: "", turn: "white", isFinished: false, winner: null, moves: [] };
+  },
+  validate(d) {
     const p = [];
     if (!d.boardConfiguration) p.push("boardConfiguration: Path `boardConfiguration` is required.");
     if (!["white", "black"].includes(d.turn))
@@ -197,24 +211,28 @@ const chess = makeStore("chess", {
 });
 
 /** Tambah langkah catur (komentar default []). */
-const chessMove = ({ from, to, san }) => ({ from, to, san, comments: [] });
+function chessMove({ from, to, san }) {
+  return { from, to, san, comments: [] };
+}
 
 /* ---------------- Deck (blackjack) ---------------- */
 const DECK_STATUSES = ["active", "player_bust", "dealer_bust", "player_win", "dealer_win", "push", "cleared"];
 const deck = makeStore("deck", {
   model: "Deck",
   idFn: randomUUID,
-  defaults: () => ({
-    deckApiId: "",
-    playerHand: [],
-    dealerHand: [],
-    playerScore: 0,
-    dealerScore: 0,
-    status: "active",
-    message: "New game created. Player's turn to 'hit' or 'stand'.",
-    winner: null,
-  }),
-  validate: (d) => {
+  defaults() {
+    return {
+      deckApiId: "",
+      playerHand: [],
+      dealerHand: [],
+      playerScore: 0,
+      dealerScore: 0,
+      status: "active",
+      message: "New game created. Player's turn to 'hit' or 'stand'.",
+      winner: null,
+    };
+  },
+  validate(d) {
     const p = [];
     if (!d.deckApiId) p.push("deckApiId: Path `deckApiId` is required.");
     if (!DECK_STATUSES.includes(d.status))
@@ -224,12 +242,16 @@ const deck = makeStore("deck", {
 });
 
 /* ---------------- Ludo ---------------- */
-const pieces = () => ({ a: 0, b: 0, c: 0, d: 0 });
+function pieces() {
+  return { a: 0, b: 0, c: 0, d: 0 };
+}
 const ludo = makeStore("ludo", {
   model: "Ludo",
   idFn: randomUUID,
-  defaults: () => ({ bg: "", totalPlayers: 2, state: { p1: pieces(), p2: pieces(), p3: null, p4: null }, meta: {} }),
-  validate: (d) => {
+  defaults() {
+    return { bg: "", totalPlayers: 2, state: { p1: pieces(), p2: pieces(), p3: null, p4: null }, meta: {} };
+  },
+  validate(d) {
     const p = [];
     if (!d.bg) p.push("bg: Path `bg` is required.");
     if (![2, 3, 4].includes(d.totalPlayers))
@@ -243,41 +265,43 @@ const UA =
   "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36";
 const akinatorV1 = makeStore("akinator_v1", {
   model: "AkinatorSession",
-  defaults: () => ({
-    session: "",
-    signature: "",
-    step: 0,
-    progression: 0,
-    region: "id",
-    gameState: {
-      cookieJar: {},
-      finished: false,
-      currentTheme: "",
-      childMode: "false",
-      stepLastProposition: "",
-      proposition: {
-        pid: "",
-        pidbase: "",
-        name: "",
-        description: "",
-        photo: "",
-        flagPhoto: "",
-        nbElements: "0",
-        noQuestion: "0",
+  defaults() {
+    return {
+      session: "",
+      signature: "",
+      step: 0,
+      progression: 0,
+      region: "id",
+      gameState: {
+        cookieJar: {},
+        finished: false,
+        currentTheme: "",
+        childMode: "false",
+        stepLastProposition: "",
+        proposition: {
+          pid: "",
+          pidbase: "",
+          name: "",
+          description: "",
+          photo: "",
+          flagPhoto: "",
+          nbElements: "0",
+          noQuestion: "0",
+        },
       },
-    },
-    userAgent: UA,
-    ipAddress: "",
-    gameHistory: [],
-  }),
-  validate: (d) => {
+      userAgent: UA,
+      ipAddress: "",
+      gameHistory: [],
+    };
+  },
+  validate(d) {
     const p = [];
     if (!d.session) p.push("session: Path `session` is required.");
     if (!d.signature) p.push("signature: Path `signature` is required.");
     return p;
   },
   // toJSON ala skema lama: `session_id` menggantikan `_id`, virtual `id` & `gameDuration`, tanpa `__v`.
-  extend: (d) => {
+  extend(d) {
     Object.defineProperty(d, "toJSON", {
       enumerable: false,
       value() {
@@ -289,24 +313,26 @@ const akinatorV1 = makeStore("akinator_v1", {
 });
 
 /* ---------------- Akinator v2 & v4 ---------------- */
-const akiDefaults = () => ({
-  region: "",
-  childMode: false,
-  currentStep: 0,
-  stepLastProposition: "",
-  progress: "0.00000",
-  answers: [],
-  question: null,
-  session: "",
-  signature: "",
-  guessed: { id: null, name: null, description: null, photo: null },
-  akiWin: null,
-});
+function akiDefaults() {
+  return {
+    region: "",
+    childMode: false,
+    currentStep: 0,
+    stepLastProposition: "",
+    progress: "0.00000",
+    answers: [],
+    question: null,
+    session: "",
+    signature: "",
+    guessed: { id: null, name: null, description: null, photo: null },
+    akiWin: null,
+  };
+}
 
 const akinatorV2 = makeStore("akinator_v2", {
   model: "AkinatorV2",
   defaults: akiDefaults,
-  validate: (d) => {
+  validate(d) {
     const p = [];
     if (!d.region) p.push("region: Path `region` is required.");
     if (!d.session) p.push("session: Path `session` is required.");
@@ -319,7 +345,7 @@ const AKI_V4_REGIONS = ["en", "ar", "cn", "de", "es", "fr", "il", "it", "jp", "k
 const akinatorV4 = makeStore("akinator_v4", {
   model: "AkinatorV4",
   defaults: akiDefaults,
-  validate: (d) => {
+  validate(d) {
     const p = [];
     if (!d.region) p.push("region: Path `region` is required.");
     else if (!AKI_V4_REGIONS.includes(d.region))

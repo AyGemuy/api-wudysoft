@@ -93,20 +93,24 @@ class LulaStoryClient {
     });
     console.log(raw);
     return Array.isArray(raw)
-      ? raw.map((item) => ({
-          id: item?.id ?? "0",
-          title: item?.video_url?.replace(".mp4", "") || "Untitled",
-          category: item?.cat_name || "Unknown",
-          video: this.makeUrl(item?.video_url, "video"),
-          thumb: this.makeUrl(item?.thumb_image, "thumb"),
-          stats: {
-            downloads: parseInt(item?.downloads) || 0,
-            likes: parseInt(item?.likes) || 0,
-            shares: parseInt(item?.shares) || 0,
-          },
-          uploaded: item?.uploaded_on || null,
-          isLiked: item?.is_liked || false,
-        }))
+      ? raw.map(
+          function (item) {
+            return {
+              id: item?.id ?? "0",
+              title: item?.video_url?.replace(".mp4", "") || "Untitled",
+              category: item?.cat_name || "Unknown",
+              video: this.makeUrl(item?.video_url, "video"),
+              thumb: this.makeUrl(item?.thumb_image, "thumb"),
+              stats: {
+                downloads: parseInt(item?.downloads) || 0,
+                likes: parseInt(item?.likes) || 0,
+                shares: parseInt(item?.shares) || 0,
+              },
+              uploaded: item?.uploaded_on || null,
+              isLiked: item?.is_liked || false,
+            };
+          }.bind(this)
+        )
       : [];
   }
   async status_cats() {

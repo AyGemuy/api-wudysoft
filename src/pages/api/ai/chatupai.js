@@ -5,7 +5,7 @@ class ChatUpAI {
   constructor(options = {}) {
     this.cfg = {
       apiBase: "https://api.chatupai.org/api/v1/",
-      deviceId: this.generateCryptoId(),
+      deviceId: this.genCryptoId(),
       debug: options.debug ?? true,
     };
     this.schema = {
@@ -31,7 +31,7 @@ class ChatUpAI {
       console.log(`[${new Date().toLocaleTimeString()}] [ChatUp-AI] [${step}]: ${message}`);
     }
   }
-  generateCryptoId() {
+  genCryptoId() {
     return crypto.randomBytes(8).toString("hex");
   }
   async solveMedia(input) {
@@ -63,7 +63,11 @@ class ChatUpAI {
         console.log(err);
         return err;
       }
-      const hasRequired = requiredParams.length === 0 || requiredParams.some((key) => rest[key]);
+      const hasRequired =
+        requiredParams.length === 0 ||
+        requiredParams.some(function (key) {
+          return rest[key];
+        });
       if (!hasRequired) {
         const err = {
           status: false,
@@ -99,7 +103,11 @@ class ChatUpAI {
             ],
             ...rest,
           };
-          if (!config.data.messages.some((m) => m.role === "system")) {
+          if (
+            !config.data.messages.some(function (m) {
+              return m.role === "system";
+            })
+          ) {
             config.data.messages.push(defaultSystem);
           }
           break;

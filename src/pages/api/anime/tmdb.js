@@ -408,7 +408,9 @@ export default {
       });
     }
     const api = new TMDB();
-    const parseBool = (val) => val === true || val === "true";
+    function parseBool(val) {
+      return val === true || val === "true";
+    }
     if (params.detail !== undefined) params.detail = parseBool(params.detail);
     if (params.stream !== undefined) params.stream = parseBool(params.stream);
     if (params.limit) params.limit = parseInt(params.limit, 10);

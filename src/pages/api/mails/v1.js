@@ -21,7 +21,7 @@ class Inboxes {
       },
     });
     this.client.interceptors.request.use(
-      (config) => {
+      function (config) {
         if (config.method === "post" && config.url === "/inbox") {
           config.headers["Content-Type"] = "application/json";
           if (config.data === null || config.data === undefined) {
@@ -31,7 +31,7 @@ class Inboxes {
         }
         return config;
       },
-      (error) => {
+      function (error) {
         return Promise.reject(error);
       }
     );

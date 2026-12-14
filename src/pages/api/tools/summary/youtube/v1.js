@@ -1,12 +1,12 @@
 import axios from "axios";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 import SpoofHead from "@/lib/spoof-head";
 class RecapioGPT {
   constructor(apiKey = "") {
     this.apiKey = apiKey;
     this.baseURL = "https://api.recapiogpt.com/summary";
   }
-  getRandomUserAgent() {
+  getRndUsrAgent() {
     const userAgents = [
       "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
       "Mozilla/5.0 (Linux; Android 11; SM-G991B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36",
@@ -14,7 +14,7 @@ class RecapioGPT {
     ];
     return userAgents[Math.floor(Math.random() * userAgents.length)];
   }
-  getRandomDeviceFingerprint() {
+  getRndDevFinge() {
     return Math.random().toString(36).substring(2, 18);
   }
   async generate({ url, length = "medium-3-paragraphs", tone = "creative", style = "creative", lang = "Indonesian" }) {
@@ -42,9 +42,9 @@ class RecapioGPT {
           "sec-fetch-dest": "empty",
           "sec-fetch-mode": "cors",
           "sec-fetch-site": "same-site",
-          "user-agent": this.getRandomUserAgent(),
+          "user-agent": this.getRndUsrAgent(),
           "x-app-language": "en",
-          "x-device-fingerprint": this.getRandomDeviceFingerprint(),
+          "x-device-fingerprint": this.getRndDevFinge(),
           "sec-ch-ua": '"Chromium";v="131", "Not_A Brand";v="24", "Microsoft Edge Simulate";v="131", "Lemur";v="131"',
           "sec-ch-ua-mobile": "?1",
           "sec-ch-ua-platform": '"Android"',

@@ -22,19 +22,21 @@ class ThumbSnap {
     ];
     this.defaultHeaders = {};
   }
-  getRandomUserAgent() {
+  getRndUsrAgent() {
     const randomIndex = Math.floor(Math.random() * this.userAgents.length);
     return this.userAgents[randomIndex];
   }
-  getRandomIpAddress() {
+  getRndIpAddr() {
     return Array(4)
       .fill(0)
-      .map(() => Math.floor(Math.random() * 255))
+      .map(function () {
+        return Math.floor(Math.random() * 255);
+      })
       .join(".");
   }
-  updateRandomHeaders() {
-    const userAgent = this.getRandomUserAgent();
-    const randomIp = this.getRandomIpAddress();
+  updateRndHdrs() {
+    const userAgent = this.getRndUsrAgent();
+    const randomIp = this.getRndIpAddr();
     this.defaultHeaders = {
       "accept-language": "id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7",
       "user-agent": userAgent,
@@ -57,8 +59,8 @@ class ThumbSnap {
       "Cache-Control": "no-cache",
     };
   }
-  async createDisposableEmail() {
-    this.updateRandomHeaders();
+  async createDispoEmail() {
+    this.updateRndHdrs();
     console.log("[STEP 1] Membuat email sementara...");
     try {
       const response = await this.client.get(`https://${cfg.DOMAIN_URL}/api/mails/v9?action=create`, {
@@ -81,7 +83,7 @@ class ThumbSnap {
     }
   }
   async getSignupPageInfo() {
-    this.updateRandomHeaders();
+    this.updateRndHdrs();
     console.log("[STEP 2] Mengambil informasi halaman pendaftaran untuk captcha...");
     try {
       const response = await this.client.get("https://thumbsnap.com/users/signup", {
@@ -118,7 +120,7 @@ class ThumbSnap {
     if (!this.email || !this.password) {
       throw new Error("Email atau password belum dibuat. Harap panggil createDisposableEmail terlebih dahulu.");
     }
-    this.updateRandomHeaders();
+    this.updateRndHdrs();
     const { cap, yep } = await this.getSignupPageInfo();
     console.log("[STEP 3] Mendaftar di ThumbSnap...");
     try {
@@ -146,7 +148,9 @@ class ThumbSnap {
             "upgrade-insecure-requests": "1",
           },
           maxRedirects: 0,
-          validateStatus: (status) => status >= 200 && status < 303,
+          validateStatus(status) {
+            return status >= 200 && status < 303;
+          },
         }
       );
       if (response.status === 302 || response.status === 303) {
@@ -161,13 +165,13 @@ class ThumbSnap {
       throw error;
     }
   }
-  async checkVerificationEmail(maxRetries = 60, delay = 3e3) {
+  async checkVerifEmail(maxRetries = 60, delay = 3e3) {
     if (!this.email) {
       throw new Error("Email belum dibuat. Harap panggil createDisposableEmail terlebih dahulu.");
     }
     console.log(`[STEP 4] Mencari link verifikasi email untuk ${this.email}...`);
     for (let i = 0; i < maxRetries; i++) {
-      this.updateRandomHeaders();
+      this.updateRndHdrs();
       try {
         const response = await this.client.get(
           `https://${cfg.DOMAIN_URL}/api/mails/v9?action=message&email=${this.email}`,
@@ -190,15 +194,17 @@ class ThumbSnap {
         console.error(`[WARNING] Gagal memeriksa email (percobaan ${i + 1}/${maxRetries}):`, error.message);
       }
       console.log(`[INFO] Link verifikasi belum ditemukan. Mengulang dalam ${delay / 1e3} detik...`);
-      await new Promise((resolve) => setTimeout(resolve, delay));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, delay);
+      });
     }
     throw new Error("Gagal menemukan link verifikasi setelah beberapa percobaan.");
   }
-  async activateAccount() {
+  async activateAcct() {
     if (!this.verificationLink) {
       throw new Error("Link verifikasi belum ditemukan. Harap panggil checkVerificationEmail terlebih dahulu.");
     }
-    this.updateRandomHeaders();
+    this.updateRndHdrs();
     console.log(`[STEP 5] Mengaktifkan akun menggunakan link: ${this.verificationLink}`);
     try {
       const response = await this.client.get(this.verificationLink, {
@@ -226,7 +232,7 @@ class ThumbSnap {
     }
   }
   async claimDailyBonus(claim) {
-    this.updateRandomHeaders();
+    this.updateRndHdrs();
     console.log("[STEP 6] Melakukan klaim bonus harian...");
     try {
       const response = await this.client.post(
@@ -259,7 +265,7 @@ class ThumbSnap {
     if (!this.email) {
       throw new Error("Anda harus login/mengaktifkan akun terlebih dahulu.");
     }
-    this.updateRandomHeaders();
+    this.updateRndHdrs();
     console.log("[STEP 7] Mengirim prompt ke Art Generator...");
     const base64Prompt = Buffer.from(prompt).toString("base64");
     try {
@@ -290,10 +296,10 @@ class ThumbSnap {
       throw error;
     }
   }
-  async pollGenerationStatus(jobIds, maxRetries = 60, delay = 3e3) {
+  async pollGenerStatus(jobIds, maxRetries = 60, delay = 3e3) {
     console.log(`[STEP 8] Memulai polling status generasi untuk ID: ${jobIds.join(", ")}`);
     for (let i = 0; i < maxRetries; i++) {
-      this.updateRandomHeaders();
+      this.updateRndHdrs();
       try {
         const response = await this.client.post(
           "https://thumbsnap.com/api/gen",
@@ -315,37 +321,45 @@ class ThumbSnap {
           }
         );
         if (response.data && response.data.jobs) {
-          const allDone = response.data.jobs.every((job) => job.status === "DONE");
+          const allDone = response.data.jobs.every(function (job) {
+            return job.status === "DONE";
+          });
           console.log(
             `[INFO] Status polling (percobaan ${i + 1}/${maxRetries}):`,
             JSON.stringify(
-              response.data.jobs.map((j) => ({
-                id: j.id,
-                status: j.status,
-              })),
+              response.data.jobs.map(function (j) {
+                return {
+                  id: j.id,
+                  status: j.status,
+                };
+              }),
               null,
               2
             )
           );
           if (allDone) {
             console.log("[SUCCESS] Semua tugas generasi gambar telah selesai!");
-            return response.data.jobs.filter((job) => job.status === "DONE");
+            return response.data.jobs.filter(function (job) {
+              return job.status === "DONE";
+            });
           }
         }
       } catch (error) {
         console.error(`[WARNING] Gagal polling status (percobaan ${i + 1}/${maxRetries}):`, error.message);
       }
       console.log(`[INFO] Tugas belum selesai. Mengulang polling dalam ${delay / 1e3} detik...`);
-      await new Promise((resolve) => setTimeout(resolve, delay));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, delay);
+      });
     }
     throw new Error("Generasi gambar tidak selesai setelah beberapa percobaan.");
   }
   async generate({ prompt = "" }) {
     try {
-      await this.createDisposableEmail();
+      await this.createDispoEmail();
       await this.signup();
-      await this.checkVerificationEmail();
-      await this.activateAccount();
+      await this.checkVerifEmail();
+      await this.activateAcct();
       await this.claimDailyBonus(false);
       await this.claimDailyBonus(true);
       const generationResult = await this.generateImage(prompt);
@@ -353,11 +367,13 @@ class ThumbSnap {
       if (!jobIds || jobIds.length === 0) {
         throw new Error("Tidak ada ID tugas yang diterima dari Art Generator.");
       }
-      const finalJobs = await this.pollGenerationStatus(jobIds);
-      const resultsWithUrls = finalJobs.map((job) => ({
-        ...job,
-        url: `https://thumbsnap.com/art-out/${job.id}.jpg`,
-      }));
+      const finalJobs = await this.pollGenerStatus(jobIds);
+      const resultsWithUrls = finalJobs.map(function (job) {
+        return {
+          ...job,
+          url: `https://thumbsnap.com/art-out/${job.id}.jpg`,
+        };
+      });
       return resultsWithUrls;
     } catch (error) {
       console.error("[AUTOMATION FAILED] Otomatisasi gagal:", error);

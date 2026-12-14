@@ -37,7 +37,9 @@ class VocalisRepo {
       if (this.uid) {
         await this.bonus({
           uid: this.uid,
-        }).catch(() => null);
+        }).catch(function () {
+          return null;
+        });
       }
     }
     return {
@@ -116,7 +118,9 @@ class VocalisRepo {
         const r = await axios.get(src, {
           responseType: "arraybuffer",
           timeout: 6e4,
-          validateStatus: () => true,
+          validateStatus() {
+            return true;
+          },
         });
         if (r.status < 200 || r.status >= 300) {
           return {
@@ -162,12 +166,12 @@ class VocalisRepo {
     }
   }
   async search(params = {}) {
-    return this.searchVoiceLibrary(params);
+    return this.searchVoiceLib(params);
   }
   async generate(params = {}) {
-    return this.generateVoiceAudio(params);
+    return this.genVoiceAud(params);
   }
-  async searchVoiceLibrary({ query, language, pageNumber = 1, pageSize = 20, ...rest } = {}) {
+  async searchVoiceLib({ query, language, pageNumber = 1, pageSize = 20, ...rest } = {}) {
     const authCheck = await this.ensureAuth();
     if (authCheck.status !== 200) return authCheck;
     try {
@@ -191,7 +195,7 @@ class VocalisRepo {
       return this.perr(e, "search");
     }
   }
-  async generateVoiceAudio({ text = "", referenceId, options = {}, ...rest } = {}) {
+  async genVoiceAud({ text = "", referenceId, options = {}, ...rest } = {}) {
     const authCheck = await this.ensureAuth();
     if (authCheck.status !== 200) return authCheck;
     if (!text || typeof text !== "string" || !text.trim()) {
@@ -213,7 +217,9 @@ class VocalisRepo {
           "Content-Type": "application/json",
         }),
         responseType: "arraybuffer",
-        validateStatus: () => true,
+        validateStatus() {
+          return true;
+        },
       });
       if (r.status >= 200 && r.status < 300) {
         const buf = Buffer.isBuffer(r.data) ? r.data : Buffer.from(r.data);
@@ -277,7 +283,9 @@ class VocalisRepo {
         },
         responseType: "arraybuffer",
         maxBodyLength: Infinity,
-        validateStatus: () => true,
+        validateStatus() {
+          return true;
+        },
       });
       if (r.status >= 200 && r.status < 300) {
         const buf = Buffer.isBuffer(r.data) ? r.data : Buffer.from(r.data);
@@ -401,7 +409,9 @@ class VocalisRepo {
         headers: this.h({
           Accept: "application/vnd.pgrst.object+json",
         }),
-        validateStatus: () => true,
+        validateStatus() {
+          return true;
+        },
       });
       if (r.status === 200)
         return {

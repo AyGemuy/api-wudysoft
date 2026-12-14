@@ -18,7 +18,7 @@ class Downloader {
       });
       const $ = cheerio.load(html);
       const results = [];
-      $(".thumb-list__item.video-thumb").each((i, el) => {
+      $(".thumb-list__item.video-thumb").each(function (i, el) {
         const title = $(el).find(".video-thumb-info__name").text().trim() || "Tidak ada judul";
         const url = $(el).find(".video-thumb__image-container").attr("href") || "Tidak ada URL";
         const thumbnail = $(el).find(".thumb-image-container__image").attr("src") || "Tidak ada thumbnail";
@@ -72,7 +72,7 @@ class Downloader {
           }
         : null;
       const tags = [];
-      $("nav#video-tags-list-container a").each((i, el) => {
+      $("nav#video-tags-list-container a").each(function (i, el) {
         const href = $(el).attr("href") || "";
         if (!href.includes("/creators/")) {
           const tag = $(el).find("span.body-8643e.label-5984a.label-96c3e").text().trim() || "Tidak ada tag";

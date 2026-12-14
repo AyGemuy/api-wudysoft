@@ -36,7 +36,7 @@ class PiaxClient {
       },
     });
     this.http.interceptors.request.use(
-      (config) => {
+      function (config) {
         try {
           if (this.token && !config.headers?.authorization) {
             config.headers.authorization = this.token;
@@ -50,14 +50,15 @@ class PiaxClient {
         } catch {
           return config;
         }
-      },
-      (error) =>
-        Promise.resolve({
+      }.bind(this),
+      function (error) {
+        return Promise.resolve({
           error: error?.message,
-        })
+        });
+      }
     );
     this.http.interceptors.response.use(
-      (response) => {
+      function (response) {
         try {
           if (this.debug) {
             console.log(`\x1b[32m[DEBUG-RES]\x1b[0m ${response.config.url} [${response.status}]`);
@@ -66,8 +67,8 @@ class PiaxClient {
         } catch {
           return response;
         }
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         try {
           console.error(
             `\x1b[31m[DEBUG-HTTP-ERR]\x1b[0m ${error?.config?.url} ->`,
@@ -1576,7 +1577,9 @@ class PiaxClient {
   }
   _slp(ms) {
     try {
-      return new Promise((r) => setTimeout(r, ms));
+      return new Promise(function (r) {
+        return setTimeout(r, ms);
+      });
     } catch {
       return Promise.resolve();
     }
@@ -1655,10 +1658,14 @@ class PiaxClient {
     try {
       if (!model_name) return true;
       if (mode === "chat") {
-        return this.chat_models.some((m) => m?.model_name?.toLowerCase() === model_name?.toLowerCase());
+        return this.chat_models.some(function (m) {
+          return m?.model_name?.toLowerCase() === model_name?.toLowerCase();
+        });
       }
       if (mode === "image") {
-        return this.task_models.some((m) => m?.model_name?.toLowerCase() === model_name?.toLowerCase());
+        return this.task_models.some(function (m) {
+          return m?.model_name?.toLowerCase() === model_name?.toLowerCase();
+        });
       }
       return true;
     } catch {

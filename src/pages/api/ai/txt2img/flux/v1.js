@@ -1,7 +1,7 @@
 import axios from "axios";
 const fluximg = {
   ratios: ["1:1", "16:9", "2:3", "3:2", "4:5", "5:4", "9:16", "21:9", "9:21"],
-  create: async (prompt, ration = 2) => {
+  async create(prompt, ration = 2) {
     if (ration < 1 || ration > fluximg.ratios.length) {
       console.log("Rasio image tidak valid!");
       return null;

@@ -10,7 +10,7 @@ class Komikindo {
       const $ = cheerio.load(html);
       const results = $(".postbody .film-list .animepost")
         .get()
-        .map((el) => {
+        .map(function (el) {
           const $el = $(el);
           const title = $el.find(".bigors .tt h4").text().trim();
           const href = $el.find(".animposx a").attr("href");
@@ -27,7 +27,9 @@ class Komikindo {
             type: type || "Unknown",
           };
         });
-      return results.filter((em) => em.title && em.href);
+      return results.filter(function (em) {
+        return em.title && em.href;
+      });
     } catch (error) {
       console.error("Error fetching data:", error.message);
       return [];
@@ -46,10 +48,14 @@ class Komikindo {
         author: $('div.spe span:contains("Pengarang:")').text().replace("Pengarang:", "").trim() || "N/A",
         illustrator: $('div.spe span:contains("Ilustrator:")').text().replace("Ilustrator:", "").trim() || "N/A",
         genre: $(".genre-info a")
-          .map((i, el) => $(el).text().trim())
+          .map(function (i, el) {
+            return $(el).text().trim();
+          })
           .get() || ["N/A"],
         theme: $('div.spe span:contains("Tema:") a')
-          .map((i, el) => $(el).text().trim())
+          .map(function (i, el) {
+            return $(el).text().trim();
+          })
           .get() || ["N/A"],
         type: $('div.spe span:contains("Jenis Komik:") a').text().trim() || "N/A",
         rating: $('div.archiveanime-rating i[itemprop="ratingValue"]').text().trim() || "N/A",
@@ -62,25 +68,31 @@ class Komikindo {
         lastChapterLink: $("div.epsbr a").last().attr("href") || "#",
       };
       const spoilerImages = $("#spoiler .spoiler-img img")
-        .map((i, el) => ({
-          imageUrl: $(el).attr("src"),
-          altText: $(el).attr("alt") || "No Alt Text",
-        }))
+        .map(function (i, el) {
+          return {
+            imageUrl: $(el).attr("src"),
+            altText: $(el).attr("alt") || "No Alt Text",
+          };
+        })
         .get();
       const relatedPosts = $("#mirip .widget-post .serieslist ul li")
-        .map((i, el) => ({
-          title: $(el).find(".leftseries h4 a").text().trim() || "No Title",
-          link: $(el).find(".leftseries h4 a").attr("href") || "#",
-          imageUrl: $(el).find(".imgseries img").attr("src") || "",
-          description: $(el).find(".excerptmirip").text().trim() || "No Description",
-        }))
+        .map(function (i, el) {
+          return {
+            title: $(el).find(".leftseries h4 a").text().trim() || "No Title",
+            link: $(el).find(".leftseries h4 a").attr("href") || "#",
+            imageUrl: $(el).find(".imgseries img").attr("src") || "",
+            description: $(el).find(".excerptmirip").text().trim() || "No Description",
+          };
+        })
         .get();
       const chapters = $("#chapter_list ul li")
-        .map((i, el) => ({
-          chapterNumber: $(el).find(".lchx a").text().trim().replace("Chapter", "").trim() || "N/A",
-          chapterUrl: $(el).find(".lchx a").attr("href") || "#",
-          timeAgo: $(el).find(".dt a").text().trim() || "N/A",
-        }))
+        .map(function (i, el) {
+          return {
+            chapterNumber: $(el).find(".lchx a").text().trim().replace("Chapter", "").trim() || "N/A",
+            chapterUrl: $(el).find(".lchx a").attr("href") || "#",
+            timeAgo: $(el).find(".dt a").text().trim() || "N/A",
+          };
+        })
         .get();
       return {
         mangaData: mangaData,
@@ -103,7 +115,9 @@ class Komikindo {
         prevChapterLink: $('a[rel="prev"]').attr("href") ? $('a[rel="prev"]').attr("href") : null,
         nextChapterLink: $('a[rel="next"]').attr("href") ? $('a[rel="next"]').attr("href") : null,
         chapterImages: $(".chapter-image img")
-          .map((_, el) => $(el).attr("src") || "")
+          .map(function (_, el) {
+            return $(el).attr("src") || "";
+          })
           .get(),
       };
     } catch (err) {

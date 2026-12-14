@@ -25,13 +25,19 @@ class BansosCrawler {
           "sec-ch-ua-platform": '"Android"',
           "sec-ch-ua": '"Lemur";v="135", "", "", "Microsoft Edge Simulate";v="135"',
         },
-        validateStatus: () => true,
+        validateStatus() {
+          return true;
+        },
       })
     );
   }
   toSnakeCase(obj) {
     if (Array.isArray(obj)) {
-      return obj.map((item) => this.toSnakeCase(item));
+      return obj.map(
+        function (item) {
+          return this.toSnakeCase(item);
+        }.bind(this)
+      );
     } else if (obj !== null && typeof obj === "object") {
       const converted = {};
       for (const [key, value] of Object.entries(obj)) {
@@ -132,7 +138,7 @@ class BansosCrawler {
     );
     const $ = cheerio.load(response.data);
     const provinces = [];
-    $("option").each((i, el) => {
+    $("option").each(function (i, el) {
       const value = $(el).attr("value");
       const text = $(el).text();
       if (value && text !== "=== Pilih Provinsi ===") {
@@ -167,14 +173,16 @@ class BansosCrawler {
         if (jsonMatch) {
           const parsed = JSON.parse(jsonMatch[0]);
           if (parsed?.Data) {
-            regenciesData = parsed.Data.map((item) => ({
-              KODE_KABUPATEN: item.KODE_KABUPATEN,
-              NAMA_KABUPATEN: item.NAMA_KABUPATEN,
-            }));
+            regenciesData = parsed.Data.map(function (item) {
+              return {
+                KODE_KABUPATEN: item.KODE_KABUPATEN,
+                NAMA_KABUPATEN: item.NAMA_KABUPATEN,
+              };
+            });
           }
         } else {
           const $ = cheerio.load(response.data);
-          $("option").each((i, el) => {
+          $("option").each(function (i, el) {
             const value = $(el).attr("value");
             const text = $(el).text();
             if (value && text !== "=== Pilih Kab/kota ===") {
@@ -186,10 +194,12 @@ class BansosCrawler {
           });
         }
       } else if (response.data?.Data) {
-        regenciesData = response.data.Data.map((item) => ({
-          KODE_KABUPATEN: item.KODE_KABUPATEN,
-          NAMA_KABUPATEN: item.NAMA_KABUPATEN,
-        }));
+        regenciesData = response.data.Data.map(function (item) {
+          return {
+            KODE_KABUPATEN: item.KODE_KABUPATEN,
+            NAMA_KABUPATEN: item.NAMA_KABUPATEN,
+          };
+        });
       }
     } catch (e) {
       console.error(`[ERR] Failed to parse /kabupaten response: ${e.message}`);
@@ -214,7 +224,7 @@ class BansosCrawler {
     });
     const $ = cheerio.load(response.data);
     const districts = [];
-    $("option").each((i, el) => {
+    $("option").each(function (i, el) {
       const value = $(el).attr("value");
       const text = $(el).text();
       if (value && text !== "=== Pilih Kecamatan ===") {
@@ -244,7 +254,7 @@ class BansosCrawler {
     });
     const $ = cheerio.load(response.data);
     const villages = [];
-    $("option").each((i, el) => {
+    $("option").each(function (i, el) {
       const value = $(el).attr("value");
       const text = $(el).text();
       if (value && text !== "=== Pilih Desa ===" && value !== "0") {
@@ -321,14 +331,16 @@ class BansosCrawler {
       return null;
     }
   }
-  findLocationByName(locations, targetName) {
+  findLocByName(locations, targetName) {
     if (!locations?.length || !targetName) return null;
     const cleanTarget = targetName.toLowerCase().trim();
-    let match = locations.find((item) => item.name.toLowerCase().trim() === cleanTarget);
+    let match = locations.find(function (item) {
+      return item.name.toLowerCase().trim() === cleanTarget;
+    });
     if (match) return match;
-    match = locations.find(
-      (item) => item.name.toLowerCase().includes(cleanTarget) || cleanTarget.includes(item.name.toLowerCase())
-    );
+    match = locations.find(function (item) {
+      return item.name.toLowerCase().includes(cleanTarget) || cleanTarget.includes(item.name.toLowerCase());
+    });
     return match;
   }
   async search({ prov, kab, kec, desa, nama }) {
@@ -356,56 +368,66 @@ class BansosCrawler {
           return {
             status: false,
             message: "Input Provinsi belum diisi. Silakan pilih dari daftar berikut:",
-            available_data: provinces.map((p) => ({
-              code: p.code,
-              name: p.name,
-            })),
+            available_data: provinces.map(function (p) {
+              return {
+                code: p.code,
+                name: p.name,
+              };
+            }),
             level: "province",
           };
         }
-        const targetProvince = this.findLocationByName(provinces, lowerProv);
+        const targetProvince = this.findLocByName(provinces, lowerProv);
         if (!targetProvince) {
           console.error(`[ERR] Province '${prov}' not found or no close match.`);
           return {
             status: false,
             message: `Provinsi '${prov}' tidak ditemukan. Silakan pilih dari daftar berikut:`,
-            available_data: provinces.map((p) => ({
-              code: p.code,
-              name: p.name,
-            })),
+            available_data: provinces.map(function (p) {
+              return {
+                code: p.code,
+                name: p.name,
+              };
+            }),
             level: "province",
           };
         }
         console.log(`[SUCCESS] Found Province: ${targetProvince.name} (Code: ${targetProvince.code})`);
         const regencies = await this.getRegencies(csrfToken, targetProvince.code);
-        const normalizedRegencies = regencies.map((r) => ({
-          code: r.KODE_KABUPATEN,
-          name: r.NAMA_KABUPATEN,
-        }));
+        const normalizedRegencies = regencies.map(function (r) {
+          return {
+            code: r.KODE_KABUPATEN,
+            name: r.NAMA_KABUPATEN,
+          };
+        });
         if (!lowerKab) {
           return {
             status: false,
             message: `Input Kabupaten/Kota belum diisi untuk provinsi ${targetProvince.name}. Silakan pilih dari daftar berikut:`,
-            available_data: normalizedRegencies.map((r) => ({
-              code: r.code,
-              name: r.name,
-            })),
+            available_data: normalizedRegencies.map(function (r) {
+              return {
+                code: r.code,
+                name: r.name,
+              };
+            }),
             level: "regency",
             parent_location: {
               province: targetProvince.name,
             },
           };
         }
-        const targetRegency = this.findLocationByName(normalizedRegencies, lowerKab);
+        const targetRegency = this.findLocByName(normalizedRegencies, lowerKab);
         if (!targetRegency) {
           console.error(`[ERR] Regency '${kab}' not found or no close match in '${targetProvince.name}'.`);
           return {
             status: false,
             message: `Kabupaten/Kota '${kab}' tidak ditemukan di ${targetProvince.name}. Silakan pilih dari daftar berikut:`,
-            available_data: normalizedRegencies.map((r) => ({
-              code: r.code,
-              name: r.name,
-            })),
+            available_data: normalizedRegencies.map(function (r) {
+              return {
+                code: r.code,
+                name: r.name,
+              };
+            }),
             level: "regency",
             parent_location: {
               province: targetProvince.name,
@@ -418,10 +440,12 @@ class BansosCrawler {
           return {
             status: false,
             message: `Input Kecamatan belum diisi untuk kabupaten ${targetRegency.name}. Silakan pilih dari daftar berikut:`,
-            available_data: districts.map((d) => ({
-              code: d.code,
-              name: d.name,
-            })),
+            available_data: districts.map(function (d) {
+              return {
+                code: d.code,
+                name: d.name,
+              };
+            }),
             level: "district",
             parent_location: {
               province: targetProvince.name,
@@ -429,16 +453,18 @@ class BansosCrawler {
             },
           };
         }
-        const targetDistrict = this.findLocationByName(districts, lowerKec);
+        const targetDistrict = this.findLocByName(districts, lowerKec);
         if (!targetDistrict) {
           console.error(`[ERR] District '${kec}' not found or no close match in '${targetRegency.name}'.`);
           return {
             status: false,
             message: `Kecamatan '${kec}' tidak ditemukan di ${targetRegency.name}. Silakan pilih dari daftar berikut:`,
-            available_data: districts.map((d) => ({
-              code: d.code,
-              name: d.name,
-            })),
+            available_data: districts.map(function (d) {
+              return {
+                code: d.code,
+                name: d.name,
+              };
+            }),
             level: "district",
             parent_location: {
               province: targetProvince.name,
@@ -457,10 +483,12 @@ class BansosCrawler {
           return {
             status: false,
             message: `Input Desa/Kelurahan belum diisi untuk kecamatan ${targetDistrict.name}. Silakan pilih dari daftar berikut:`,
-            available_data: villages.map((v) => ({
-              code: v.code,
-              name: v.name,
-            })),
+            available_data: villages.map(function (v) {
+              return {
+                code: v.code,
+                name: v.name,
+              };
+            }),
             level: "village",
             parent_location: {
               province: targetProvince.name,
@@ -469,16 +497,18 @@ class BansosCrawler {
             },
           };
         }
-        const targetVillage = this.findLocationByName(villages, lowerDesa);
+        const targetVillage = this.findLocByName(villages, lowerDesa);
         if (!targetVillage) {
           console.error(`[ERR] Village '${desa}' not found or no close match in '${targetDistrict.name}'.`);
           return {
             status: false,
             message: `Desa/Kelurahan '${desa}' tidak ditemukan di ${targetDistrict.name}. Silakan pilih dari daftar berikut:`,
-            available_data: villages.map((v) => ({
-              code: v.code,
-              name: v.name,
-            })),
+            available_data: villages.map(function (v) {
+              return {
+                code: v.code,
+                name: v.name,
+              };
+            }),
             level: "village",
             parent_location: {
               province: targetProvince.name,
@@ -558,7 +588,9 @@ class BansosCrawler {
             matched: null,
           };
         }
-        await new Promise((resolve) => setTimeout(resolve, 2e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 2e3);
+        });
       }
     }
   }

@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 class AdobePdf {
   _baseHeaders = {
     Accept: "*/*",
@@ -50,12 +50,18 @@ class AdobePdf {
     const cookies = Array.isArray(setCookieHeader) ? setCookieHeader : [setCookieHeader];
     return (
       cookies
-        .flatMap((cookie) => cookie.split(";"))
-        .map((part) => part.trim())
-        .find((part) => part.startsWith(`${cookieName}=`)) || null
+        .flatMap(function (cookie) {
+          return cookie.split(";");
+        })
+        .map(function (part) {
+          return part.trim();
+        })
+        .find(function (part) {
+          return part.startsWith(`${cookieName}=`);
+        }) || null
     );
   }
-  async _ensureAuthAndDiscovery() {
+  async _ensureAuthAndDisco() {
     if (!this._bearerToken) {
       this._bearerToken = await this._getAdobeToken();
       console.log("🚀 Adobe Token Retrieved:", this._bearerToken.substring(0, 20) + "...");
@@ -88,7 +94,9 @@ class AdobePdf {
       },
       {
         maxRedirects: 0,
-        validateStatus: (status) => status >= 200 && status < 400,
+        validateStatus(status) {
+          return status >= 200 && status < 400;
+        },
       }
     );
     const akBmscCookie = this._getCookie(resp1.headers["set-cookie"], "ak_bmsc");
@@ -133,7 +141,7 @@ class AdobePdf {
       throw new Error("Discovery data or resources not found in response.");
     return response.data.resources;
   }
-  _getExtensionFromMime(mimeType) {
+  _getExtFromMime(mimeType) {
     if (!mimeType) return "bin";
     const mime = mimeType.toLowerCase().split(";")[0];
     const mapping = {
@@ -167,7 +175,13 @@ class AdobePdf {
       png: ["png"],
       pdf: ["pdf"],
     };
-    const getGroup = (ext) => Object.keys(groups).find((key) => groups[key].includes(ext)) || null;
+    function getGroup(ext) {
+      return (
+        Object.keys(groups).find(function (key) {
+          return groups[key].includes(ext);
+        }) || null
+      );
+    }
     const from = getGroup(inputExt);
     const to = getGroup(outputExtOrOperation);
     if (!from || !to) return null;
@@ -188,7 +202,7 @@ class AdobePdf {
     const conv = `${from}-to-${to}`;
     return validConversions.includes(conv) ? conv : null;
   }
-  async _uploadToAdobeAssets(mediaBuffer, inExt, targetExtOrOperation, mime, uploadUri) {
+  async _uplToAdobeAssets(mediaBuffer, inExt, targetExtOrOperation, mime, uploadUri) {
     const action = await this._getActionType(inExt, targetExtOrOperation);
     if (!action) throw new Error(`Unsupported upload action: ${inExt} to ${targetExtOrOperation}`);
     const formData = new FormData();
@@ -410,10 +424,12 @@ class AdobePdf {
       if (!["in progress", "pending"].includes(data.status))
         throw new Error(`Unexpected job status: ${data.status}, Details: ${JSON.stringify(data)}`);
       console.log(`⏳ Job status: ${data.status}, waiting...`);
-      await new Promise((resolve) => setTimeout(resolve, 3e3));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, 3e3);
+      });
     }
   }
-  async _getDownloadUrl(resultAssetUri, downloadUriTemplate) {
+  async _getDlUrl(resultAssetUri, downloadUriTemplate) {
     const queryParamMarker = downloadUriTemplate.indexOf("{?");
     const baseUrl = queryParamMarker !== -1 ? downloadUriTemplate.substring(0, queryParamMarker) : downloadUriTemplate;
     const fullUrl = `${baseUrl}?asset_uri=${encodeURIComponent(resultAssetUri)}&make_direct_storage_uri=true`;
@@ -468,7 +484,7 @@ class AdobePdf {
   }
   async transform({ inputUrl, inputBuffer, type = "convert", ...operationOptions }) {
     try {
-      await this._ensureAuthAndDiscovery();
+      await this._ensureAuthAndDisco();
       const isUrlInput = !!inputUrl;
       const mediaInput = inputUrl || inputBuffer;
       if (!mediaInput) throw new Error("Either 'inputUrl' or 'inputBuffer' must be provided.");
@@ -482,7 +498,7 @@ class AdobePdf {
         );
       }
       const sourceMime = rawMime.split(";")[0].trim();
-      const sourceExt = this._getExtensionFromMime(sourceMime);
+      const sourceExt = this._getExtFromMime(sourceMime);
       if (!sourceExt || sourceExt === "bin")
         throw new Error(`Could not determine valid file extension from MIME: ${sourceMime}.`);
       const uploadActionTargetExt = type === "ocr" ? "pdf" : type === "compress" ? "compress" : operationOptions.format;
@@ -490,7 +506,7 @@ class AdobePdf {
         throw new Error(`'format' is required in operationOptions for type '${type}'`);
       }
       console.log(`📤 Uploading ${sourceExt} file for ${type} operation...`);
-      const assetUri = await this._uploadToAdobeAssets(
+      const assetUri = await this._uplToAdobeAssets(
         resolvedBuffer,
         sourceExt,
         uploadActionTargetExt,
@@ -505,10 +521,7 @@ class AdobePdf {
       console.log(`🔄 ${type} job started! Job URI: ${jobUri.substring(0, 50)}...`);
       const resultAssetUri = await this._checkJobStatus(jobUri, this._discoveryResources.jobs.status.uri);
       console.log(`✅ Job completed! Result Asset URI: ${resultAssetUri}`);
-      const directDownloadUrl = await this._getDownloadUrl(
-        resultAssetUri,
-        this._discoveryResources.assets.download_uri.uri
-      );
+      const directDownloadUrl = await this._getDlUrl(resultAssetUri, this._discoveryResources.assets.download_uri.uri);
       console.log(`🎉 Direct Download URL: ${directDownloadUrl.substring(0, 80)}...`);
       return directDownloadUrl;
     } catch (error) {

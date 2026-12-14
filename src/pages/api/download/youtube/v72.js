@@ -29,13 +29,13 @@ class Y2Meta {
       headers: this.baseHeaders,
     });
     this.cli.interceptors.request.use(
-      (cfg) => {
+      function (cfg) {
         try {
           console.log(`[REQ] > ${cfg?.method?.toUpperCase() || "GET"} ${cfg?.url}`);
         } catch (_) {}
         return cfg;
       },
-      (err) => {
+      function (err) {
         try {
           console.log(`[REQ-ERR] > ${err?.message || "Request Failed"}`);
         } catch (_) {}
@@ -43,13 +43,13 @@ class Y2Meta {
       }
     );
     this.cli.interceptors.response.use(
-      (res) => {
+      function (res) {
         try {
           console.log(`[RES] < ${res?.status || 200} ${res?.config?.url}`);
         } catch (_) {}
         return res;
       },
-      (err) => {
+      function (err) {
         try {
           console.log(`[RES-ERR] < ${err?.response?.status || 500} - ${err?.message || "Response Failed"}`);
         } catch (_) {}

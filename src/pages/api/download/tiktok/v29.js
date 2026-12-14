@@ -41,7 +41,7 @@ class TikSave {
       const thumbnail = $(".thumbnail .image-tik img").eq(0).attr("src") || "";
       const tiktokId = $("#TikTokId").eq(0).val() || "";
       const links = $(".dl-action p a")
-        .map((em, el) => {
+        .map(function (em, el) {
           const item = $(el);
           const text = item.text().replace(/\s+/g, " ").trim();
           const url = item.attr("href") || "";
@@ -59,7 +59,7 @@ class TikSave {
         })
         .get();
       const images = $(".photo-list .download-items")
-        .map((em, item) => {
+        .map(function (em, item) {
           const $item = $(item);
           return {
             thumbnail: $item.find("img").eq(0).attr("src") || "",

@@ -66,7 +66,9 @@ class Nano {
     };
     await this.req("POST", "/api/auth/sign-up/email", payload);
     const cookies = await this.jar.getCookies("https://www.nanobananapro.fun");
-    return cookies.some((c) => c.key.includes("session_token"));
+    return cookies.some(function (c) {
+      return c.key.includes("session_token");
+    });
   }
   async generate({ prompt, ...rest }) {
     const cookies = await this.jar.getCookies("https://www.nanobananapro.fun");

@@ -12,7 +12,7 @@ class SasangeyouScraper {
       });
       const $ = cheerio.load(data);
       const searchResults = [];
-      $(".bsx").each((_, element) => {
+      $(".bsx").each(function (_, element) {
         const title = $(element).find(".tt").text().trim();
         const link = $(element).find("a").attr("href");
         const thumb = $(element).find("img").attr("src");
@@ -39,7 +39,7 @@ class SasangeyouScraper {
       });
       const $ = cheerio.load(data);
       const mangaList = [];
-      $(".bsx").each((_, element) => {
+      $(".bsx").each(function (_, element) {
         const title = $(element).find(".tt").text().trim();
         const link = $(element).find("a").attr("href");
         const thumb = $(element).find("img").attr("src");
@@ -82,16 +82,18 @@ class SasangeyouScraper {
         count: $('meta[itemprop="ratingCount"]').attr("content"),
       };
       const infoTable = {};
-      $(".infotable tbody tr").each((_, row) => {
+      $(".infotable tbody tr").each(function (_, row) {
         const key = $(row).find("td:first-child").text().trim();
         const value = $(row).find("td:last-child").text().trim();
         infoTable[key] = value;
       });
       const genres = $(".seriestugenre a")
-        .map((_, el) => $(el).text().trim())
+        .map(function (_, el) {
+          return $(el).text().trim();
+        })
         .get();
       const chapterList = [];
-      $(".eplister li").each((_, el) => {
+      $(".eplister li").each(function (_, el) {
         chapterList.push({
           title: $(el).find(".chapternum").text().trim(),
           date: $(el).find(".chapterdate").text().trim(),

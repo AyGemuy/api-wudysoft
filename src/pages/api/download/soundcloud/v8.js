@@ -44,7 +44,7 @@ class SoundCloudDownloader {
       );
       const $ = cheerio.load(data);
       const downloads = [];
-      $("ul.my-4 li").each((_, element) => {
+      $("ul.my-4 li").each(function (_, element) {
         const format = $(element).find("span").first().text().trim();
         const link = $(element).find("a").attr("href") || $(element).find("button").attr("hx-get") || "";
         if (link && link.startsWith("https")) {
@@ -55,25 +55,27 @@ class SoundCloudDownloader {
         }
       });
       const downloadLinks = await Promise.allSettled(
-        downloads.map(async ({ format, link }) => {
-          try {
-            console.log(`Processing ${format} from ${link}...`);
-            const response = await this.client.get(link);
-            if (response.data) {
-              const $$ = cheerio.load(response.data);
-              const downloadUrl = $$('a[href*="download/file"]').attr("href");
-              if (downloadUrl) {
-                console.log(`Download link found: ${downloadUrl}`);
-                return {
-                  url: downloadUrl,
-                  format: format,
-                };
+        downloads.map(
+          async function ({ format, link }) {
+            try {
+              console.log(`Processing ${format} from ${link}...`);
+              const response = await this.client.get(link);
+              if (response.data) {
+                const $$ = cheerio.load(response.data);
+                const downloadUrl = $$('a[href*="download/file"]').attr("href");
+                if (downloadUrl) {
+                  console.log(`Download link found: ${downloadUrl}`);
+                  return {
+                    url: downloadUrl,
+                    format: format,
+                  };
+                }
               }
+            } catch (error) {
+              console.error(`Failed to process ${format} from ${link}: ${error.message}`);
             }
-          } catch (error) {
-            console.error(`Failed to process ${format} from ${link}: ${error.message}`);
-          }
-        })
+          }.bind(this)
+        )
       );
       return {
         image: $("img").attr("src") || "",
@@ -81,8 +83,12 @@ class SoundCloudDownloader {
         artist: $("span").first().text().trim() || "Unknown Artist",
         duration: $('span:contains("Duration")').text().replace("Duration: ", "").trim() || "N/A",
         downloadLinks: downloadLinks
-          .filter((result) => result.status === "fulfilled" && result.value)
-          .map((result) => result.value),
+          .filter(function (result) {
+            return result.status === "fulfilled" && result.value;
+          })
+          .map(function (result) {
+            return result.value;
+          }),
       };
     } catch (error) {
       console.error("Error during download process:", error.message);

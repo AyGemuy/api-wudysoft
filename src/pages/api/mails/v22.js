@@ -54,20 +54,24 @@ class AkunLamaMail {
     if (!Array.isArray(data)) {
       return [];
     }
-    return data.map((item) => ({
-      id: item.id || this._genShortId(),
-      subject: item.message?.headers?.subject || "No Subject",
-      timestamp: item.timestamp || 0,
-      recipient: item.recipient || "N/A",
-      sender: item.envelope?.sender || item.sender || "Unknown Sender",
-      recipient_domain: item["recipient-domain"] || this.DOMAIN,
-      storage: {
-        region: item.storage?.region || null,
-        key: item.storage?.key || null,
-        url: item.storage?.url || null,
-      },
-      status: item.event === "accepted" ? "Accepted" : item.event || "Unknown",
-    }));
+    return data.map(
+      function (item) {
+        return {
+          id: item.id || this._genShortId(),
+          subject: item.message?.headers?.subject || "No Subject",
+          timestamp: item.timestamp || 0,
+          recipient: item.recipient || "N/A",
+          sender: item.envelope?.sender || item.sender || "Unknown Sender",
+          recipient_domain: item["recipient-domain"] || this.DOMAIN,
+          storage: {
+            region: item.storage?.region || null,
+            key: item.storage?.key || null,
+            url: item.storage?.url || null,
+          },
+          status: item.event === "accepted" ? "Accepted" : item.event || "Unknown",
+        };
+      }.bind(this)
+    );
   }
   async create({ id, ...rest }) {
     console.log("Proses: Memanggil fungsi create (buat).");
@@ -127,10 +131,12 @@ class AkunLamaMail {
       $("style").remove();
       extracted.text = $("body").text()?.trim() || "Tidak dapat mengekstrak teks.";
       extracted.links = $("a")
-        .map((i, el) => ({
-          href: $(el).attr("href") || null,
-          text: $(el).text()?.trim() || "Link Tanpa Teks",
-        }))
+        .map(function (i, el) {
+          return {
+            href: $(el).attr("href") || null,
+            text: $(el).text()?.trim() || "Link Tanpa Teks",
+          };
+        })
         .get();
     } catch (e) {
       console.error("ERROR: Gagal memproses HTML dengan Cheerio:", e.message);

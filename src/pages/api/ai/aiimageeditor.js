@@ -72,13 +72,21 @@ class AIImageEditor {
       },
     };
     this.logger = logger || {
-      info: (message, data) => console.log(`[INFO] ${message}`, data || ""),
-      error: (message, data) => console.error(`[ERROR] ${message}`, data || ""),
-      warn: (message, data) => console.warn(`[WARN] ${message}`, data || ""),
+      info(message, data) {
+        return console.log(`[INFO] ${message}`, data || "");
+      },
+      error(message, data) {
+        return console.error(`[ERROR] ${message}`, data || "");
+      },
+      warn(message, data) {
+        return console.warn(`[WARN] ${message}`, data || "");
+      },
     };
   }
   pickApiDomain() {
-    const totalWeight = API_DOMAINS_CONFIG.reduce((sum, config) => sum + config.weight, 0);
+    const totalWeight = API_DOMAINS_CONFIG.reduce(function (sum, config) {
+      return sum + config.weight;
+    }, 0);
     const random = Math.random() * totalWeight;
     let currentWeight = 0;
     for (const config of API_DOMAINS_CONFIG) {
@@ -101,7 +109,7 @@ class AIImageEditor {
       });
       const $ = cheerio.load(response.data);
       const styles = [];
-      $(".style-option").each((i, elem) => {
+      $(".style-option").each(function (i, elem) {
         styles.push({
           style: $(elem).data("style"),
           name: $(elem).data("name"),
@@ -216,7 +224,7 @@ class AIImageEditor {
         const uploadedUrls = [];
         for (const [index, image] of statusData.picArr.entries()) {
           try {
-            const uploadResult = await this.uploadResultImage(image.url);
+            const uploadResult = await this.uplRsltImg(image.url);
             if (uploadResult?.result) {
               uploadedUrls.push(uploadResult.result);
               this.logger.info(`Berhasil mengunggah gambar ${index + 1}`, {
@@ -248,7 +256,7 @@ class AIImageEditor {
       throw error;
     }
   }
-  async uploadResultImage(base64Data) {
+  async uplRsltImg(base64Data) {
     try {
       const base64String = base64Data.split(",")[1] || base64Data;
       const imageBuffer = Buffer.from(base64String, "base64");

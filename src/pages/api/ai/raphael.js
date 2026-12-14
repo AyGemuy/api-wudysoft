@@ -25,16 +25,22 @@ class RaphaelApp {
       baseURL: this.base,
     });
     this.client.interceptors.response.use(
-      (res) => {
+      function (res) {
         const setCookie = res.headers["set-cookie"];
         if (setCookie) {
           console.log(`[PROSES] Menangkap set-cookie baru dari server...`);
-          const parsed = setCookie.map((c) => c.split(";")[0]).join("; ");
+          const parsed = setCookie
+            .map(function (c) {
+              return c.split(";")[0];
+            })
+            .join("; ");
           this.headers.cookie = this.headers.cookie ? `${this.headers.cookie}; ${parsed}` : parsed;
         }
         return res;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
   }
   async init() {
@@ -94,9 +100,9 @@ class RaphaelApp {
         ratio: 5 / 4,
       },
     ];
-    return list.reduce((prev, curr) =>
-      Math.abs(Math.log(current / prev.ratio)) < Math.abs(Math.log(current / curr.ratio)) ? prev : curr
-    ).value;
+    return list.reduce(function (prev, curr) {
+      return Math.abs(Math.log(current / prev.ratio)) < Math.abs(Math.log(current / curr.ratio)) ? prev : curr;
+    }).value;
   }
   async toB64(input) {
     try {

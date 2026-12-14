@@ -53,7 +53,10 @@ class SlideSaver {
       console.log(`[START] Download: quality=${quality}, type=${finalType}`);
       const imgData = await this.getImages(url);
       const slides = imgData?.all_slides || [];
-      const selected = slides.find((s) => s?.quality == quality) || slides[0];
+      const selected =
+        slides.find(function (s) {
+          return s?.quality == quality;
+        }) || slides[0];
       const images = selected?.images || [];
       if (!images.length) throw new Error("No images found");
       const result = await this.createSlide(images, finalType);

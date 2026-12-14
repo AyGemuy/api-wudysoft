@@ -23,10 +23,11 @@ const client = axios.create({
   headers: HEADERS,
   httpsAgent: agent,
   timeout: 6e4,
-  paramsSerializer: (p) =>
-    qs.stringify(p, {
+  paramsSerializer(p) {
+    return qs.stringify(p, {
       arrayFormat: "brackets",
-    }),
+    });
+  },
 });
 class Upscaler {
   constructor(hosts = HOSTS) {

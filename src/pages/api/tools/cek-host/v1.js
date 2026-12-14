@@ -76,54 +76,66 @@ class HostingCheck {
         },
         web: {
           ips:
-            response.data.web?.lookups?.map((ip) => ({
-              address: ip.address,
-              is_ipv6: ip.isIPv6,
-              location: ip.location,
-              provider: ip.provider,
-            })) || [],
+            response.data.web?.lookups?.map(function (ip) {
+              return {
+                address: ip.address,
+                is_ipv6: ip.isIPv6,
+                location: ip.location,
+                provider: ip.provider,
+              };
+            }) || [],
           providers: response.data.web?.providers || [],
         },
         nameserver: {
           ipv6_support: response.data.nameserver?.ipV6Support,
           servers:
-            response.data.nameserver?.lookups?.map((ns) => ({
-              domain: ns.domain,
-              ips:
-                ns.lookups?.map((ip) => ({
-                  address: ip.address,
-                  is_ipv6: ip.isIPv6,
-                  location: ip.location,
-                  provider: ip.provider,
-                })) || [],
-            })) || [],
+            response.data.nameserver?.lookups?.map(function (ns) {
+              return {
+                domain: ns.domain,
+                ips:
+                  ns.lookups?.map(function (ip) {
+                    return {
+                      address: ip.address,
+                      is_ipv6: ip.isIPv6,
+                      location: ip.location,
+                      provider: ip.provider,
+                    };
+                  }) || [],
+              };
+            }) || [],
           providers: response.data.nameserver?.providers || [],
         },
         mail: {
           incoming: {
             ipv6_support: response.data.incomingMail?.ipV6Support,
             servers:
-              response.data.incomingMail?.lookups?.map((mail) => ({
-                domain: mail.domain,
-                ips:
-                  mail.lookups?.map((ip) => ({
-                    address: ip.address,
-                    is_ipv6: ip.isIPv6,
-                    location: ip.location,
-                    provider: ip.provider,
-                  })) || [],
-              })) || [],
+              response.data.incomingMail?.lookups?.map(function (mail) {
+                return {
+                  domain: mail.domain,
+                  ips:
+                    mail.lookups?.map(function (ip) {
+                      return {
+                        address: ip.address,
+                        is_ipv6: ip.isIPv6,
+                        location: ip.location,
+                        provider: ip.provider,
+                      };
+                    }) || [],
+                };
+              }) || [],
             providers: response.data.incomingMail?.providers || [],
           },
           outgoing: {
             ipv6_support: response.data.outgoingMail?.ipV6Support,
             ips:
-              response.data.outgoingMail?.lookups?.map((ip) => ({
-                address: ip.address,
-                is_ipv6: ip.isIPv6,
-                location: ip.location,
-                provider: ip.provider,
-              })) || [],
+              response.data.outgoingMail?.lookups?.map(function (ip) {
+                return {
+                  address: ip.address,
+                  is_ipv6: ip.isIPv6,
+                  location: ip.location,
+                  provider: ip.provider,
+                };
+              }) || [],
             providers: response.data.outgoingMail?.providers || [],
           },
         },

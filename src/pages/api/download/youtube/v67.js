@@ -43,14 +43,27 @@ class AxiosDownloader {
       const gB = eval(gB_m);
       const html_m = html.match(/<script>(.+?)<\/script>/)?.[1];
       const hiddenGc = eval(html_m + "gC");
-      const gC = Object.fromEntries(Object.getOwnPropertyNames(hiddenGc).map((key) => [key, hiddenGc[key]]));
-      const decodeBin = (d) => d.split(" ").map((v) => parseInt(v, 2));
-      const decodeHex = (d) =>
-        d
+      const gC = Object.fromEntries(
+        Object.getOwnPropertyNames(hiddenGc).map(function (key) {
+          return [key, hiddenGc[key]];
+        })
+      );
+      function decodeBin(d) {
+        return d.split(" ").map(function (v) {
+          return parseInt(v, 2);
+        });
+      }
+      function decodeHex(d) {
+        return d
           .match(/0x[a-fA-F0-9]{2}/g)
-          .map((v) => String.fromCharCode(v))
+          .map(function (v) {
+            return String.fromCharCode(v);
+          })
           .join("");
-      const getTimestamp = () => Math.floor(new Date().getTime() / 1e3);
+      }
+      function getTimestamp() {
+        return Math.floor(new Date().getTime() / 1e3);
+      }
 
       function authorization() {
         var dec = decodeBin(gC.d(1)[0]);
@@ -135,7 +148,9 @@ class AxiosDownloader {
             this._log(`Proses unduh selesai untuk: ${result.title}`);
             return result;
           }
-          await new Promise((resolve) => setTimeout(resolve, 3e3));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, 3e3);
+          });
         } while ((j3b?.progress ?? 0) != 3);
       }
     } catch (error) {

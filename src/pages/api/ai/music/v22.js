@@ -91,9 +91,9 @@ class SunoraClient {
         headers: this._hdrs(stateObj),
       });
       const tasks = taskRes?.data?.data || [];
-      const targetTask = tasks.find(
-        (t) => (t.identifier === "free_check_in" || t.name?.toLowerCase().includes("free")) && !t.claimed
-      );
+      const targetTask = tasks.find(function (t) {
+        return (t.identifier === "free_check_in" || t.name?.toLowerCase().includes("free")) && !t.claimed;
+      });
       if (targetTask?._id) {
         console.log(`[Process] Claiming free task reward for ID: ${targetTask._id}`);
         await axios.get(`${this.baseUrl}/task/claim_reward/${targetTask._id}`, {

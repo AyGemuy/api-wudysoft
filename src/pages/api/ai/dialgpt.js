@@ -35,7 +35,9 @@ class DialGPT {
     console.log(`[${tag}] ${msg}`);
   }
   sleep(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
   encState(msgs = []) {
     const b64 = Buffer.from(

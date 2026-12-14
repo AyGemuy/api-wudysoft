@@ -4,10 +4,10 @@ import FormData from "form-data";
 class ResembleAICloner {
   constructor() {
     this.baseUrl = "https://resembleai-chatterbox.hf.space/gradio_api";
-    this.sessionHash = this.generateSessionHash();
+    this.sessionHash = this.genSessHash();
     this.axios = axios;
   }
-  generateSessionHash() {
+  genSessHash() {
     const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
     let result = "";
     for (let i = 0; i < 11; i++) {
@@ -16,7 +16,7 @@ class ResembleAICloner {
     return result;
   }
   async uploadAudio(audioUrl) {
-    const uploadId = this.generateSessionHash();
+    const uploadId = this.genSessHash();
     const url = `${this.baseUrl}/upload?upload_id=${uploadId}`;
     let audioBuffer;
     let fileName = "audio.wav";
@@ -126,39 +126,41 @@ class ResembleAICloner {
     }
   }
   async pollTask(eventId) {
-    return new Promise((resolve, reject) => {
-      try {
-        const eventSource = new EventSource(`${this.baseUrl}/queue/data?session_hash=${this.sessionHash}`);
-        eventSource.onmessage = (event) => {
-          const data = JSON.parse(event.data);
-          switch (data.msg) {
-            case "process_starts":
-              console.log("Proses dimulai...");
-              break;
-            case "process_completed":
-              eventSource.close();
-              if (data.success && data.output) {
-                resolve(data.output);
-              } else {
-                reject(new Error("Proses selesai tetapi gagal atau format output tidak valid."));
-              }
-              break;
-            case "close_stream":
-              eventSource.close();
-              break;
-          }
-        };
-        eventSource.onerror = (error) => {
-          eventSource.close();
-          reject(new Error("Koneksi EventSource gagal atau terjadi kesalahan."));
-        };
-      } catch (initializationError) {
-        reject(new Error(`Gagal menginisialisasi EventSource: ${initializationError.message}`));
-      }
-    });
+    return new Promise(
+      function (resolve, reject) {
+        try {
+          const eventSource = new EventSource(`${this.baseUrl}/queue/data?session_hash=${this.sessionHash}`);
+          eventSource.onmessage = function (event) {
+            const data = JSON.parse(event.data);
+            switch (data.msg) {
+              case "process_starts":
+                console.log("Proses dimulai...");
+                break;
+              case "process_completed":
+                eventSource.close();
+                if (data.success && data.output) {
+                  resolve(data.output);
+                } else {
+                  reject(new Error("Proses selesai tetapi gagal atau format output tidak valid."));
+                }
+                break;
+              case "close_stream":
+                eventSource.close();
+                break;
+            }
+          };
+          eventSource.onerror = function (error) {
+            eventSource.close();
+            reject(new Error("Koneksi EventSource gagal atau terjadi kesalahan."));
+          };
+        } catch (initializationError) {
+          reject(new Error(`Gagal menginisialisasi EventSource: ${initializationError.message}`));
+        }
+      }.bind(this)
+    );
   }
-  regenerateSession() {
-    this.sessionHash = this.generateSessionHash();
+  regenerateSess() {
+    this.sessionHash = this.genSessHash();
     return this.sessionHash;
   }
   getSessionHash() {

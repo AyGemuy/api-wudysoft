@@ -1,7 +1,7 @@
 import axios from "axios";
 import { CookieJar } from "tough-cookie";
 import { wrapper } from "axios-cookiejar-support";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 import * as cheerio from "cheerio";
 class TeraboxDownloader {
   constructor() {
@@ -22,7 +22,7 @@ class TeraboxDownloader {
       referer: this.baseUrl + "/",
     };
   }
-  async fetchDownloadPage(url) {
+  async fetchDlPage(url) {
     try {
       const response = await this.client.get(`${this.baseUrl}/download.php?url=${encodeURIComponent(url)}`, {
         headers: this.headers,
@@ -41,7 +41,7 @@ class TeraboxDownloader {
       throw new Error(`Gagal mengambil halaman download: ${error.message}`);
     }
   }
-  async requestDownload(downloadUrl, filename) {
+  async rqstDl(downloadUrl, filename) {
     try {
       const formData = new FormData();
       formData.append("download_url", downloadUrl);
@@ -62,8 +62,8 @@ class TeraboxDownloader {
   }
   async getDownloadFile(teraboxUrl) {
     try {
-      const { downloadUrl, filename } = await this.fetchDownloadPage(teraboxUrl);
-      const finalLink = await this.requestDownload(downloadUrl, filename);
+      const { downloadUrl, filename } = await this.fetchDlPage(teraboxUrl);
+      const finalLink = await this.rqstDl(downloadUrl, filename);
       return {
         buffer: finalLink,
         filename: filename,

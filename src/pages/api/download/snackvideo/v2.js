@@ -29,7 +29,7 @@ class Downloader {
       const thumbnail = $(".img_thumb img")?.attr("src") || null;
       const description = $(".infotext")?.first()?.text()?.trim() || "Deskripsi tidak ditemukan";
       const downloadLinks = $(".table-result tbody tr")
-        .map((index, element) => {
+        .map(function (index, element) {
           const row = $(element);
           const quality = row.find("td:first-child .download_links")?.text()?.trim();
           const link = row.find("td:last-child a.download_link")?.attr("href");

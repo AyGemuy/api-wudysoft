@@ -213,7 +213,9 @@ class Downsub {
   }
   async getSubtitles(url) {
     try {
-      const videoMatch = this.platform.find(({ regex }) => regex.test(url));
+      const videoMatch = this.platform.find(function ({ regex }) {
+        return regex.test(url);
+      });
       if (!videoMatch) throw new Error("Unsupported platform");
       const videoId = url.match(videoMatch.regex)[1];
       const urlEncrypt = this.encData(url);
@@ -236,19 +238,27 @@ class Downsub {
       const result = await this.getSubtitles(url);
       if (result.state !== 2) throw new Error("Failed to fetch subtitles");
       const subtitle = name
-        ? result.subtitlesAutoTrans.find((sub) => sub.name === name) || result.subtitles[0]
+        ? result.subtitlesAutoTrans.find(function (sub) {
+            return sub.name === name;
+          }) || result.subtitles[0]
         : result.subtitlesAutoTrans[index] || result.subtitles[index] || result.subtitles[0];
       const downloadUrl = `https://download.subtitle.to/?title=${encodeURIComponent(`[${subtitle.name}] ${result.title} [DownSub.com]`)}&url=${subtitle.url}${type ? `&type=${type}` : ""}`;
-      const decode = (url) => this.decData(url);
+      const decode = function (url) {
+        return this.decData(url);
+      }.bind(this);
       result.downloadUrl = downloadUrl;
-      result.subtitles = result.subtitles.map((sub) => ({
-        ...sub,
-        decUrl: decode(sub.url),
-      }));
-      result.subtitlesAutoTrans = result.subtitlesAutoTrans.map((sub) => ({
-        ...sub,
-        decUrl: decode(sub.url),
-      }));
+      result.subtitles = result.subtitles.map(function (sub) {
+        return {
+          ...sub,
+          decUrl: decode(sub.url),
+        };
+      });
+      result.subtitlesAutoTrans = result.subtitlesAutoTrans.map(function (sub) {
+        return {
+          ...sub,
+          decUrl: decode(sub.url),
+        };
+      });
       return result;
     } catch (error) {
       throw error;

@@ -32,8 +32,10 @@ class MailTickingAPI {
     this.activationCode = null;
     this._initialPageLoaded = false;
     this.axiosInstance.interceptors.response.use(
-      (response) => response,
-      (error) => {
+      function (response) {
+        return response;
+      },
+      function (error) {
         if (error.response) {
           console.error(
             `MAILTICKING_API ERROR: Request to ${error.config.url} failed with status ${error.response.status}. Response Data:`,

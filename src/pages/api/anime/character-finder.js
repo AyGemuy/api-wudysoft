@@ -1,12 +1,12 @@
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 class AnimeCharacterFinder {
   constructor() {
     this.uploadUrl = "https://smilingwolf-wd-tagger.hf.space/gradio_api/upload";
     this.queueUrl = "https://smilingwolf-wd-tagger.hf.space/gradio_api/queue/join?";
     this.dataUrl = "https://smilingwolf-wd-tagger.hf.space/gradio_api/queue/data?session_hash=";
   }
-  generateSessionHash() {
+  genSessHash() {
     const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
     let hash = "guid";
     for (let i = 0; i < 8; i++) {
@@ -55,7 +55,7 @@ class AnimeCharacterFinder {
   }
   async processImage(filePath) {
     try {
-      const sessionHash = this.generateSessionHash();
+      const sessionHash = this.genSessHash();
       console.log("[INFO] Processing image:", filePath, "Session:", sessionHash);
       const requestData = {
         data: [
@@ -92,13 +92,13 @@ class AnimeCharacterFinder {
         return null;
       }
       console.log("[INFO] Processing result:", response.data);
-      return await this.getProcessingResult(sessionHash);
+      return await this.getProcRslt(sessionHash);
     } catch (error) {
       console.error("[ERROR] Processing failed:", error.message);
       return null;
     }
   }
-  async getProcessingResult(sessionHash) {
+  async getProcRslt(sessionHash) {
     try {
       console.log("[INFO] Fetching processing result for session:", sessionHash);
       const response = await axios.get(`${this.dataUrl}${sessionHash}`, {
@@ -112,9 +112,15 @@ class AnimeCharacterFinder {
       });
       const lines = response.data
         .split("\n")
-        .filter((line) => line.startsWith("data: "))
-        .map((line) => JSON.parse(line.slice(6)));
-      const completedData = lines.find((item) => item.msg === "process_completed");
+        .filter(function (line) {
+          return line.startsWith("data: ");
+        })
+        .map(function (line) {
+          return JSON.parse(line.slice(6));
+        });
+      const completedData = lines.find(function (item) {
+        return item.msg === "process_completed";
+      });
       if (completedData && completedData.output) {
         console.log("[INFO] Final processing result:", completedData.output.data);
         return completedData.output;

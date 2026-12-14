@@ -59,10 +59,12 @@ class InLoader {
       if (!target) throw new Error("URL is required");
       this.token = this.token ? this.token : await this.reg();
       const { media, ...info } = await this.get(target, rest);
-      const result = [media].filter(Boolean).map((item) => ({
-        ...item,
-        timestamp: Date.now(),
-      }));
+      const result = [media].filter(Boolean).map(function (item) {
+        return {
+          ...item,
+          timestamp: Date.now(),
+        };
+      });
       console.log(`[LOG] Process Done. Result count: ${result.length}`);
       return {
         result: result,

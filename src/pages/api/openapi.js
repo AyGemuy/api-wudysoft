@@ -25,7 +25,12 @@ export default function handler(req, res) {
   const prod = String(cfg.DOMAIN_URL || "").replace(/\/$/, "");
   if (prod) {
     const prodUrl = prod.startsWith("http") ? prod : `https://${prod}`;
-    if (!servers.some((s) => s.url === prodUrl)) servers.push({ url: prodUrl, description: "Production" });
+    if (
+      !servers.some(function (s) {
+        return s.url === prodUrl;
+      })
+    )
+      servers.push({ url: prodUrl, description: "Production" });
   }
 
   res.setHeader("Cache-Control", "public, max-age=60");

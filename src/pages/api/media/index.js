@@ -12,10 +12,10 @@ export const config = { api: { bodyParser: false } };
 const MAX_BYTES = 4 * 1024 * 1024;
 
 function readBody(req, limit) {
-  return new Promise((resolve, reject) => {
+  return new Promise(function (resolve, reject) {
     const chunks = [];
     let n = 0;
-    req.on("data", (c) => {
+    req.on("data", function (c) {
       n += c.length;
       if (n > limit) {
         reject(Object.assign(new Error("too_large"), { code: "too_large" }));
@@ -24,7 +24,9 @@ function readBody(req, limit) {
       }
       chunks.push(c);
     });
-    req.on("end", () => resolve(Buffer.concat(chunks)));
+    req.on("end", function () {
+      return resolve(Buffer.concat(chunks));
+    });
     req.on("error", reject);
   });
 }
@@ -35,7 +37,9 @@ function readBody(req, limit) {
  */
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ success: false, message: "Method Not Allowed" });
-  const session = await getServerSession(req, res, auth.authOptions).catch(() => null);
+  const session = await getServerSession(req, res, auth.authOptions).catch(function () {
+    return null;
+  });
   if (!session?.user?.id)
     return res.status(401).json({ success: false, message: "Masuk dulu untuk mengunggah media." });
   if (Number(req.headers["content-length"] || 0) > MAX_BYTES) {

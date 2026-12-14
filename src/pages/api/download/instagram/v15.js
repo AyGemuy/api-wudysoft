@@ -25,7 +25,9 @@ class InstaDownloader {
         },
         withCredentials: true,
         maxRedirects: 0,
-        validateStatus: (s) => s >= 200 && s < 303,
+        validateStatus(s) {
+          return s >= 200 && s < 303;
+        },
       })
     );
   }
@@ -34,7 +36,7 @@ class InstaDownloader {
     const j = d
       .split("")
       .reverse()
-      .reduce((acc, char, i) => {
+      .reduce(function (acc, char, i) {
         const ci = h.indexOf(char);
         return ci !== -1 ? acc + ci * (Math.pow(e, i) || 0) : acc;
       }, 0);
@@ -104,7 +106,7 @@ class InstaDownloader {
       media: [],
       thumb: [],
     };
-    $(".download-items").each((i, el) => {
+    $(".download-items").each(function (i, el) {
       const $i = $(el);
       const $t = $i.find(".download-items__thumb img");
       const ts = $t.attr("src") || "";
@@ -134,16 +136,20 @@ class InstaDownloader {
         if (ts) res.thumb.push(ts);
       }
     });
-    $("ul.download-box li").each((i, el) => {
+    $("ul.download-box li").each(function (i, el) {
       const $li = $(el);
-      $li.find("a[href]").each((j, le) => {
+      $li.find("a[href]").each(function (j, le) {
         const $l = $(le);
         const h = $l.attr("href") || "";
         if (
           h &&
           (h.includes("dl.snapcdn.app") || h.includes("/get?token=") || h.includes("/d/") || h.includes("/v/"))
         ) {
-          if (!res.media.find((m) => m.url === h)) {
+          if (
+            !res.media.find(function (m) {
+              return m.url === h;
+            })
+          ) {
             const iv = h.includes(".mp4") || h.includes("/v/") || $l.text().toLowerCase().includes("video");
             res.media.push({
               i: res.media.length,
@@ -159,10 +165,15 @@ class InstaDownloader {
         }
       });
     });
-    $('a[href*="dl.snapcdn.app"], a[href*="/get?token="]').each((i, el) => {
+    $('a[href*="dl.snapcdn.app"], a[href*="/get?token="]').each(function (i, el) {
       const $l = $(el);
       const h = $l.attr("href") || "";
-      if (h && !res.media.find((m) => m.url === h)) {
+      if (
+        h &&
+        !res.media.find(function (m) {
+          return m.url === h;
+        })
+      ) {
         const iv = h.includes(".mp4") || $l.text().toLowerCase().includes("video");
         res.media.push({
           i: res.media.length,
@@ -183,7 +194,7 @@ class InstaDownloader {
     try {
       const u =
         url ||
-        (() => {
+        (function () {
           throw new Error("URL required");
         })();
       console.log(`\n>>> [Log] Start: ${u}`);
@@ -240,8 +251,12 @@ class InstaDownloader {
           media: pr.media,
           thumb: pr.thumb,
           total: pr.media.length,
-          vid: pr.media.filter((m) => m.typ === "video").length,
-          img: pr.media.filter((m) => m.typ === "image").length,
+          vid: pr.media.filter(function (m) {
+            return m.typ === "video";
+          }).length,
+          img: pr.media.filter(function (m) {
+            return m.typ === "image";
+          }).length,
           ts: new Date().toISOString(),
         },
       };

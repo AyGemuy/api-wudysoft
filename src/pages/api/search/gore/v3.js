@@ -24,28 +24,30 @@ class GoreCenter {
     return parts[parts.length - 1] || "";
   }
   _mapCards($, selector) {
-    return [...$(selector)].map((el) => {
-      const link = $(el);
-      const url = link.attr("href") || "";
-      const slug = this._getSlug(url);
-      const article = link.find("article.article");
-      const postId = article.attr("id")?.replace("post-", "") || "";
-      const title = link.find("#header007").text()?.trim() || "";
-      const thumbnail = link.find("#thumb007 img").attr("src") || "";
-      const isBlur = article.hasClass("blur-effect");
-      const uploader = link.find("#uploader007").text()?.trim() || "";
-      const date = link.find("#date007").text()?.trim() || "";
-      return {
-        post_id: postId,
-        title: title,
-        slug: slug,
-        url: url,
-        thumbnail: thumbnail,
-        is_blur: isBlur,
-        uploader: uploader,
-        uploaded_date: date,
-      };
-    });
+    return [...$(selector)].map(
+      function (el) {
+        const link = $(el);
+        const url = link.attr("href") || "";
+        const slug = this._getSlug(url);
+        const article = link.find("article.article");
+        const postId = article.attr("id")?.replace("post-", "") || "";
+        const title = link.find("#header007").text()?.trim() || "";
+        const thumbnail = link.find("#thumb007 img").attr("src") || "";
+        const isBlur = article.hasClass("blur-effect");
+        const uploader = link.find("#uploader007").text()?.trim() || "";
+        const date = link.find("#date007").text()?.trim() || "";
+        return {
+          post_id: postId,
+          title: title,
+          slug: slug,
+          url: url,
+          thumbnail: thumbnail,
+          is_blur: isBlur,
+          uploader: uploader,
+          uploaded_date: date,
+        };
+      }.bind(this)
+    );
   }
   async home({ page = 1, ...rest } = {}) {
     console.log(`[INFO] Memulai proses pengambilan konten terbaru GoreCenter (Halaman: ${page})`);
@@ -125,7 +127,7 @@ class GoreCenter {
       const postId = $('article[id^="post-"]').attr("id")?.replace("post-", "") || "";
       const title = $("h1.entry-title").text()?.trim() || "";
       const meta = {};
-      [...$("head meta")].map((el) => {
+      [...$("head meta")].map(function (el) {
         const m = $(el);
         const name = m.attr("name") || m.attr("property") || m.attr("itemprop") || m.attr("charset") || "";
         const content = m.attr("content") || "";
@@ -139,11 +141,11 @@ class GoreCenter {
       if (canonical) {
         meta["canonical"] = canonical;
       }
-      const descriptions = [...$("div.entry-content > p, div.entry-content blockquote p")].map(
-        (el) => $(el).text()?.trim() || ""
-      );
+      const descriptions = [...$("div.entry-content > p, div.entry-content blockquote p")].map(function (el) {
+        return $(el).text()?.trim() || "";
+      });
       const description = descriptions
-        .filter((t) => {
+        .filter(function (t) {
           return (
             t &&
             !t.startsWith("Date:") &&
@@ -176,7 +178,7 @@ class GoreCenter {
       const images = [
         ...new Set(
           [...$('div.entry-content img[src*="/uploads/"], div.entry-content a[href*="/uploads/"]')]
-            .map((el) => {
+            .map(function (el) {
               const item = $(el);
               const src = item.attr("href") || item.attr("src") || "";
               return /\.(jpg|jpeg|png|webp|gif)/i.test(src) ? src : null;
@@ -189,29 +191,41 @@ class GoreCenter {
       );
       const categories = [
         ...new Set(
-          [...categoriesSelectors].map((el) => {
-            const cat = $(el);
-            const href = cat.attr("href") || "";
-            return JSON.stringify({
-              name: cat.text()?.trim() || "",
-              url: href,
-              slug: this._getSlug(href),
-            });
+          [...categoriesSelectors].map(
+            function (el) {
+              const cat = $(el);
+              const href = cat.attr("href") || "";
+              return JSON.stringify({
+                name: cat.text()?.trim() || "",
+                url: href,
+                slug: this._getSlug(href),
+              });
+            }.bind(this)
+          )
+        ),
+      ].map(function (item) {
+        return JSON.parse(item);
+      });
+      const tags = [
+        ...new Set(
+          [...$('p:contains("Tags:") a, .tags-links a')].map(function (el) {
+            return $(el).text()?.trim() || "";
           })
         ),
-      ].map((item) => JSON.parse(item));
-      const tags = [...new Set([...$('p:contains("Tags:") a, .tags-links a')].map((el) => $(el).text()?.trim() || ""))];
-      const relatedPosts = [...$(".related-post .owl-carousel .item")].map((el) => {
-        const item = $(el);
-        const a = item.find("a.title");
-        const relativeUrl = a.attr("href") || "";
-        return {
-          title: a.text()?.trim() || "",
-          slug: this._getSlug(relativeUrl),
-          url: relativeUrl,
-          thumbnail: item.find("img").attr("src") || "",
-        };
-      });
+      ];
+      const relatedPosts = [...$(".related-post .owl-carousel .item")].map(
+        function (el) {
+          const item = $(el);
+          const a = item.find("a.title");
+          const relativeUrl = a.attr("href") || "";
+          return {
+            title: a.text()?.trim() || "",
+            slug: this._getSlug(relativeUrl),
+            url: relativeUrl,
+            thumbnail: item.find("img").attr("src") || "",
+          };
+        }.bind(this)
+      );
       const type = videoUrl ? "video" : images.length > 0 ? "image" : "unknown";
       const result = {
         post_id: postId,

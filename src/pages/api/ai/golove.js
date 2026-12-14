@@ -71,7 +71,7 @@ class GoloveAI {
       throw error;
     }
   }
-  parseWebSocketMessage(msg) {
+  prsWebSocketMsg(msg) {
     try {
       if (/^\d+/.test(msg)) {
         const prefixMatch = msg.match(/^(\d+)/);
@@ -119,7 +119,7 @@ class GoloveAI {
       };
     }
   }
-  handleWebSocketMessage(parsed) {
+  handleWebSocketMsg(parsed) {
     if (parsed.prefix === "42" && Array.isArray(parsed.data)) {
       const [event, payload] = parsed.data;
       if (event === "characterMessage" && payload?.chat_id === this.chatId) {
@@ -141,46 +141,57 @@ class GoloveAI {
     }
   }
   async connectWS() {
-    return new Promise((resolve, reject) => {
-      try {
-        const wsUrl = `${this.wsURL}?token=${this.token}&EIO=4&transport=websocket`;
-        console.log("Connecting WS...");
-        this.ws = new WebSocket(wsUrl, {
-          headers: {
-            Origin: "https://golove.ai",
-            Connection: "Upgrade",
-            Upgrade: "websocket",
-          },
-        });
-        this.ws.on("open", () => {
-          console.log("WS connected");
-          resolve();
-        });
-        this.ws.on("message", (data) => {
-          const msg = data.toString();
-          console.log("WS received:", msg);
-          this.handleWebSocketMessage(this.parseWebSocketMessage(msg));
-        });
-        this.ws.on("error", (error) => {
-          console.error("WS error:", error);
-          this.pendingReject?.(error);
-          this.pendingResolve = null;
-          this.pendingReject = null;
+    return new Promise(
+      function (resolve, reject) {
+        try {
+          const wsUrl = `${this.wsURL}?token=${this.token}&EIO=4&transport=websocket`;
+          console.log("Connecting WS...");
+          this.ws = new WebSocket(wsUrl, {
+            headers: {
+              Origin: "https://golove.ai",
+              Connection: "Upgrade",
+              Upgrade: "websocket",
+            },
+          });
+          this.ws.on("open", function () {
+            console.log("WS connected");
+            resolve();
+          });
+          this.ws.on(
+            "message",
+            function (data) {
+              const msg = data.toString();
+              console.log("WS received:", msg);
+              this.handleWebSocketMsg(this.prsWebSocketMsg(msg));
+            }.bind(this)
+          );
+          this.ws.on(
+            "error",
+            function (error) {
+              console.error("WS error:", error);
+              this.pendingReject?.(error);
+              this.pendingResolve = null;
+              this.pendingReject = null;
+              reject(error);
+            }.bind(this)
+          );
+          this.ws.on(
+            "close",
+            function () {
+              console.log("WS disconnected");
+              if (this.pendingReject) {
+                this.pendingReject(new Error("Connection closed before receiving response"));
+                this.pendingResolve = null;
+                this.pendingReject = null;
+              }
+            }.bind(this)
+          );
+        } catch (error) {
+          console.error("WS connect error:", error);
           reject(error);
-        });
-        this.ws.on("close", () => {
-          console.log("WS disconnected");
-          if (this.pendingReject) {
-            this.pendingReject(new Error("Connection closed before receiving response"));
-            this.pendingResolve = null;
-            this.pendingReject = null;
-          }
-        });
-      } catch (error) {
-        console.error("WS connect error:", error);
-        reject(error);
-      }
-    });
+        }
+      }.bind(this)
+    );
   }
   async join(chatId) {
     try {
@@ -190,7 +201,9 @@ class GoloveAI {
       const msg = `420["joinRoom","${chatId}"]`;
       console.log("Joining room:", chatId);
       this.ws.send(msg);
-      await new Promise((resolve) => setTimeout(resolve, 1e3));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, 1e3);
+      });
     } catch (error) {
       console.error("Join error:", error);
       throw error;
@@ -213,22 +226,27 @@ class GoloveAI {
       const msg = `421["sendMessage",${JSON.stringify(msgPayload)}]`;
       console.log("Sending:", prompt);
       this.ws.send(msg);
-      return new Promise((resolve, reject) => {
-        const timeout = setTimeout(() => {
-          this.pendingResolve = null;
-          this.pendingReject = null;
-          reject(new Error("Timeout waiting for response (30 seconds)"));
-          this.disconnect();
-        }, 3e4);
-        this.pendingResolve = (message) => {
-          clearTimeout(timeout);
-          resolve(message);
-        };
-        this.pendingReject = (error) => {
-          clearTimeout(timeout);
-          reject(error);
-        };
-      });
+      return new Promise(
+        function (resolve, reject) {
+          const timeout = setTimeout(
+            function () {
+              this.pendingResolve = null;
+              this.pendingReject = null;
+              reject(new Error("Timeout waiting for response (30 seconds)"));
+              this.disconnect();
+            }.bind(this),
+            3e4
+          );
+          this.pendingResolve = function (message) {
+            clearTimeout(timeout);
+            resolve(message);
+          };
+          this.pendingReject = function (error) {
+            clearTimeout(timeout);
+            reject(error);
+          };
+        }.bind(this)
+      );
     } catch (error) {
       console.error("Chat error:", error);
       this.disconnect();

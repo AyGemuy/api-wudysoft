@@ -29,7 +29,7 @@ class Zoro {
       const $ = cheerio.load(res.html);
       let episodes = [];
       const zoroAnimeId = $("#episodes-page-1 a").attr("href").slice(7).split("?")[0];
-      $("a").each((i, el) => {
+      $("a").each(function (i, el) {
         episodes.push({
           id: $(el).attr("data-id"),
           epNum: $(el).attr("data-number"),

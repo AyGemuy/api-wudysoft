@@ -87,7 +87,11 @@ class CopilotClient {
       );
       const setCookie = res.headers["set-cookie"];
       if (setCookie && setCookie.length > 0) {
-        const newCookies = setCookie.map((c) => c.split(";")[0]).join("; ");
+        const newCookies = setCookie
+          .map(function (c) {
+            return c.split(";")[0];
+          })
+          .join("; ");
         this.activeCookie = this.activeCookie ? `${this.activeCookie}; ${newCookies}` : newCookies;
       }
       let activeConvId = conversationId;
@@ -174,80 +178,104 @@ class CopilotClient {
       } else if (imageUrl && imageUrl.startsWith("/attachments/")) {
         attachmentPath = imageUrl;
       }
-      return new Promise((resolve) => {
-        console.log("[WEBSOCKET] Initiating live connection to Copilot chat endpoint...");
-        const wsUrl = `wss://copilot.microsoft.com/c/api/chat?api-version=2&clientSessionId=${this.activeSessionId}`;
-        const ws = new WebSocket(wsUrl, {
-          headers: {
-            "User-Agent": this.cfg.ua,
-            "X-Search-UILang": "en",
-            Cookie: this.activeCookie || "",
-          },
-        });
-        let fullText = "";
-        let messageId = null;
-        let isResolved = false;
-        ws.on("open", () => {
-          console.log("[WEBSOCKET] Connected. Writing handshake option frame...");
-          ws.send(
-            JSON.stringify({
-              event: "setOptions",
-              supportedCards: [
-                "consentV2",
-                "finance",
-                "flashcard",
-                "image",
-                "local",
-                "personalArtifacts",
-                "quiz",
-                "recipe",
-                "safetyHelpline",
-                "sports",
-                "navigation",
-              ],
-              supportedActions: [],
-              supportedFeatures: [
-                "composer-prefill-conversation-action",
-                "composer-send-conversation-action-v2",
-                "short-conversation-action",
-                "session-duration-nudge",
-              ],
-            })
-          );
-          const contentPayload = [];
-          if (attachmentPath) {
-            contentPayload.push({
-              type: "image",
-              url: attachmentPath,
-            });
-          }
-          if (question) {
-            contentPayload.push({
-              type: "text",
-              text: question,
-            });
-          }
-          const sendPayload = {
-            event: "send",
-            content: contentPayload,
-            conversationId: conversationId,
-          };
-          if (mode !== "default") {
-            sendPayload.mode = mode;
-          }
-          ws.send(JSON.stringify(sendPayload));
-        });
-        ws.on("message", (event) => {
-          try {
-            const data = JSON.parse(event.toString());
-            if (data.event === "appendText" && data.text) {
-              fullText += data.text;
-              process.stdout.write(data.text);
+      return new Promise(
+        function (resolve) {
+          console.log("[WEBSOCKET] Initiating live connection to Copilot chat endpoint...");
+          const wsUrl = `wss://copilot.microsoft.com/c/api/chat?api-version=2&clientSessionId=${this.activeSessionId}`;
+          const ws = new WebSocket(wsUrl, {
+            headers: {
+              "User-Agent": this.cfg.ua,
+              "X-Search-UILang": "en",
+              Cookie: this.activeCookie || "",
+            },
+          });
+          let fullText = "";
+          let messageId = null;
+          let isResolved = false;
+          ws.on("open", function () {
+            console.log("[WEBSOCKET] Connected. Writing handshake option frame...");
+            ws.send(
+              JSON.stringify({
+                event: "setOptions",
+                supportedCards: [
+                  "consentV2",
+                  "finance",
+                  "flashcard",
+                  "image",
+                  "local",
+                  "personalArtifacts",
+                  "quiz",
+                  "recipe",
+                  "safetyHelpline",
+                  "sports",
+                  "navigation",
+                ],
+                supportedActions: [],
+                supportedFeatures: [
+                  "composer-prefill-conversation-action",
+                  "composer-send-conversation-action-v2",
+                  "short-conversation-action",
+                  "session-duration-nudge",
+                ],
+              })
+            );
+            const contentPayload = [];
+            if (attachmentPath) {
+              contentPayload.push({
+                type: "image",
+                url: attachmentPath,
+              });
             }
-            if (data.event === "done") {
-              messageId = data.messageId;
+            if (question) {
+              contentPayload.push({
+                type: "text",
+                text: question,
+              });
+            }
+            const sendPayload = {
+              event: "send",
+              content: contentPayload,
+              conversationId: conversationId,
+            };
+            if (mode !== "default") {
+              sendPayload.mode = mode;
+            }
+            ws.send(JSON.stringify(sendPayload));
+          });
+          ws.on("message", function (event) {
+            try {
+              const data = JSON.parse(event.toString());
+              if (data.event === "appendText" && data.text) {
+                fullText += data.text;
+                process.stdout.write(data.text);
+              }
+              if (data.event === "done") {
+                messageId = data.messageId;
+                isResolved = true;
+                ws.close();
+                resolve({
+                  status: "success",
+                  result: {
+                    text: fullText.trim(),
+                    conversationId: conversationId,
+                    parentMessageId: messageId,
+                  },
+                });
+              }
+            } catch (err) {}
+          });
+          ws.on("error", function (err) {
+            if (!isResolved) {
               isResolved = true;
-              ws.close();
+              resolve({
+                status: "failed",
+                result: `WebSocket error: ${err.message || err}`,
+              });
+            }
+          });
+          ws.on("close", function () {
+            if (!isResolved) {
+              isResolved = true;
               resolve({
                 status: "success",
                 result: {
@@ -257,31 +285,9 @@ class CopilotClient {
                 },
               });
             }
-          } catch (err) {}
-        });
-        ws.on("error", (err) => {
-          if (!isResolved) {
-            isResolved = true;
-            resolve({
-              status: "failed",
-              result: `WebSocket error: ${err.message || err}`,
-            });
-          }
-        });
-        ws.on("close", () => {
-          if (!isResolved) {
-            isResolved = true;
-            resolve({
-              status: "success",
-              result: {
-                text: fullText.trim(),
-                conversationId: conversationId,
-                parentMessageId: messageId,
-              },
-            });
-          }
-        });
-      });
+          });
+        }.bind(this)
+      );
     } catch (error) {
       console.error(`[CHAT CONTROL ERR] Live chat session crashed: ${error.message}`);
       return {

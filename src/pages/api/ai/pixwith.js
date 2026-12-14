@@ -205,7 +205,9 @@ class PixWith {
         const isNetworkError = e.code === "ECONNRESET" || e.code === "ETIMEDOUT" || !e.response;
         if (isNetworkError) {
           this.log("RETRY", `Koneksi terputus, mencoba ulang (${i + 1}/${retries})...`);
-          await new Promise((r) => setTimeout(r, delay));
+          await new Promise(function (r) {
+            return setTimeout(r, delay);
+          });
           continue;
         }
         throw e;
@@ -216,46 +218,58 @@ class PixWith {
     return crypto.randomBytes(len).toString("hex");
   }
   async dailyCheckIn(token) {
-    return this.attempt(async () => {
-      this.log("CLAIM", "Mencoba Daily Check-in...");
-      const { data } = await this.api.post(
-        `${this.base}/user/daily_check_in`,
-        {},
-        {
-          headers: {
-            ...this.h,
-            "x-session-token": token,
-          },
+    return this.attempt(
+      async function () {
+        this.log("CLAIM", "Mencoba Daily Check-in...");
+        const { data } = await this.api.post(
+          `${this.base}/user/daily_check_in`,
+          {},
+          {
+            headers: {
+              ...this.h,
+              "x-session-token": token,
+            },
+          }
+        );
+        if (data.code === 1) {
+          this.log("CLAIM", `Berhasil! Bonus: +${data.data?.add_credits || 0} credits`, "success");
+        } else {
+          this.log("CLAIM", `Info: ${data.message || "Sudah diklaim hari ini"}`);
         }
-      );
-      if (data.code === 1) {
-        this.log("CLAIM", `Berhasil! Bonus: +${data.data?.add_credits || 0} credits`, "success");
-      } else {
-        this.log("CLAIM", `Info: ${data.message || "Sudah diklaim hari ini"}`);
-      }
-    });
+      }.bind(this)
+    );
   }
   async createMail() {
-    return this.attempt(async () => {
-      this.log("AUTH", "Membuat email sementara (v22)...");
-      const { data } = await this.api.get(`${this.mailApi}?action=create`);
-      if (!data?.email) throw new Error("Gagal mendapatkan email");
-      return data.email;
-    });
+    return this.attempt(
+      async function () {
+        this.log("AUTH", "Membuat email sementara (v22)...");
+        const { data } = await this.api.get(`${this.mailApi}?action=create`);
+        if (!data?.email) throw new Error("Gagal mendapatkan email");
+        return data.email;
+      }.bind(this)
+    );
   }
   async waitOtp(email) {
     this.log("AUTH", `Menunggu OTP untuk ${email}...`);
     const id = email.split("@")[0];
     for (let i = 0; i < 60; i++) {
-      await new Promise((r) => setTimeout(r, 3e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 3e3);
+      });
       try {
-        const inboxRes = await this.attempt(() => this.api.get(`${this.mailApi}?action=inbox&id=${id}`));
+        const inboxRes = await this.attempt(
+          function () {
+            return this.api.get(`${this.mailApi}?action=inbox&id=${id}`);
+          }.bind(this)
+        );
         if (inboxRes.data?.messages?.length > 0) {
           const latest = inboxRes.data.messages[0];
           const { region, key } = latest.storage;
           if (region && key) {
-            const msgRes = await this.attempt(() =>
-              this.api.get(`${this.mailApi}?action=message&region=${region}&key=${key}`)
+            const msgRes = await this.attempt(
+              function () {
+                return this.api.get(`${this.mailApi}?action=message&region=${region}&key=${key}`);
+              }.bind(this)
             );
             const msg = msgRes.data?.text_content || "";
             const match = msg.match(/Verification code:\s*([A-Z0-9]+)/);
@@ -276,60 +290,68 @@ class PixWith {
     try {
       const ses = this.rand(16) + "0";
       const email = await this.createMail();
-      await this.attempt(() =>
-        this.api.post(
-          `${this.base}/user/send_email_code`,
-          {
-            email: email,
-          },
-          {
-            headers: {
-              ...this.h,
-              "x-session-token": ses,
+      await this.attempt(
+        function () {
+          return this.api.post(
+            `${this.base}/user/send_email_code`,
+            {
+              email: email,
             },
-          }
-        )
+            {
+              headers: {
+                ...this.h,
+                "x-session-token": ses,
+              },
+            }
+          );
+        }.bind(this)
       );
       const code = await this.waitOtp(email);
       this.log("AUTH", "Verifikasi kode...");
-      const v = await this.attempt(() =>
-        this.api.post(
-          `${this.base}/user/verify_email_code`,
-          {
-            email: email,
-            code: code,
-          },
-          {
-            headers: {
-              ...this.h,
-              "x-session-token": ses,
+      const v = await this.attempt(
+        function () {
+          return this.api.post(
+            `${this.base}/user/verify_email_code`,
+            {
+              email: email,
+              code: code,
             },
-          }
-        )
+            {
+              headers: {
+                ...this.h,
+                "x-session-token": ses,
+              },
+            }
+          );
+        }.bind(this)
       );
-      const ex = await this.attempt(() =>
-        this.api.post(
-          "https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=AIzaSyAoRsni0q79r831sDrUjUTynjAEG2ai-EY",
-          {
-            token: v.data?.data?.custom_token,
-            returnSecureToken: true,
-          }
-        )
+      const ex = await this.attempt(
+        function () {
+          return this.api.post(
+            "https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=AIzaSyAoRsni0q79r831sDrUjUTynjAEG2ai-EY",
+            {
+              token: v.data?.data?.custom_token,
+              returnSecureToken: true,
+            }
+          );
+        }.bind(this)
       );
-      const l = await this.attempt(() =>
-        this.api.post(
-          `${this.base}/user/get_user`,
-          {
-            token: ex.data?.idToken,
-            ref: "-1",
-          },
-          {
-            headers: {
-              ...this.h,
-              "x-session-token": ses,
+      const l = await this.attempt(
+        function () {
+          return this.api.post(
+            `${this.base}/user/get_user`,
+            {
+              token: ex.data?.idToken,
+              ref: "-1",
             },
-          }
-        )
+            {
+              headers: {
+                ...this.h,
+                "x-session-token": ses,
+              },
+            }
+          );
+        }.bind(this)
       );
       const token = l.data?.data?.session_token;
       this.log("AUTH", `Login Berhasil! Credits: ${l.data?.data?.credits || 0}`, "success");
@@ -344,10 +366,12 @@ class PixWith {
     try {
       if (Buffer.isBuffer(input)) return input;
       if (typeof input === "string" && input.startsWith("http")) {
-        const res = await this.attempt(() =>
-          this.api.get(input, {
-            responseType: "arraybuffer",
-          })
+        const res = await this.attempt(
+          function () {
+            return this.api.get(input, {
+              responseType: "arraybuffer",
+            });
+          }.bind(this)
         );
         return Buffer.from(res.data);
       }
@@ -358,34 +382,36 @@ class PixWith {
     }
   }
   async upload(img, token) {
-    return this.attempt(async () => {
-      this.log("UPLOAD", "Menyiapkan URL upload...");
-      const { data: p } = await this.api.post(
-        `${this.base}/chats/pre_url`,
-        {
-          image_name: `${this.rand(8)}.jpg`,
-          content_type: "image/jpeg",
-        },
-        {
-          headers: {
-            ...this.h,
-            "x-session-token": token,
+    return this.attempt(
+      async function () {
+        this.log("UPLOAD", "Menyiapkan URL upload...");
+        const { data: p } = await this.api.post(
+          `${this.base}/chats/pre_url`,
+          {
+            image_name: `${this.rand(8)}.jpg`,
+            content_type: "image/jpeg",
           },
-        }
-      );
-      const { url, fields } = p?.data?.url || {};
-      const form = new FormData();
-      for (const [k, v] of Object.entries(fields)) form.append(k, v);
-      const buffer = await this.solveImg(img);
-      form.append("file", buffer, {
-        filename: "file.jpg",
-        contentType: "image/jpeg",
-      });
-      await this.api.post(url, form, {
-        headers: form.getHeaders(),
-      });
-      return fields.key;
-    });
+          {
+            headers: {
+              ...this.h,
+              "x-session-token": token,
+            },
+          }
+        );
+        const { url, fields } = p?.data?.url || {};
+        const form = new FormData();
+        for (const [k, v] of Object.entries(fields)) form.append(k, v);
+        const buffer = await this.solveImg(img);
+        form.append("file", buffer, {
+          filename: "file.jpg",
+          contentType: "image/jpeg",
+        });
+        await this.api.post(url, form, {
+          headers: form.getHeaders(),
+        });
+        return fields.key;
+      }.bind(this)
+    );
   }
   async generate({ prompt, image, model = "banana", ...customOpt }) {
     try {
@@ -413,35 +439,41 @@ class PixWith {
         }
       }
       this.log("GENERATE", `Membuat task → model_id: ${model_id}`);
-      const createRes = await this.attempt(() =>
-        this.api.post(`${this.base}/items/create`, payload, {
-          headers: {
-            ...this.h,
-            "x-session-token": token,
-          },
-        })
+      const createRes = await this.attempt(
+        function () {
+          return this.api.post(`${this.base}/items/create`, payload, {
+            headers: {
+              ...this.h,
+              "x-session-token": token,
+            },
+          });
+        }.bind(this)
       );
       console.log("[CREATE RESPONSE]", createRes.data);
       if (createRes.data.code !== 1) throw new Error(createRes.data.message || "Gagal membuat task");
       this.log("POLLING", `Task dibuat. Polling hasil... (tool_type: ${histToolType})`);
       for (let i = 0; i < 120; i++) {
-        await new Promise((r) => setTimeout(r, 3e3));
-        const his = await this.attempt(() =>
-          this.api.post(
-            `${this.base}/items/history`,
-            {
-              tool_type: histToolType,
-              page: 0,
-              tag: "",
-              page_size: 10,
-            },
-            {
-              headers: {
-                ...this.h,
-                "x-session-token": token,
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
+        const his = await this.attempt(
+          function () {
+            return this.api.post(
+              `${this.base}/items/history`,
+              {
+                tool_type: histToolType,
+                page: 0,
+                tag: "",
+                page_size: 10,
               },
-            }
-          )
+              {
+                headers: {
+                  ...this.h,
+                  "x-session-token": token,
+                },
+              }
+            );
+          }.bind(this)
         );
         const task = his.data?.data?.items?.[0];
         if (task && task.status === 2) {
@@ -450,7 +482,13 @@ class PixWith {
             success: true,
             model_name: cfg.name,
             model_id: model_id,
-            urls: task.result_urls.filter((u) => !u.is_input).map((u) => u.hd),
+            urls: task.result_urls
+              .filter(function (u) {
+                return !u.is_input;
+              })
+              .map(function (u) {
+                return u.hd;
+              }),
             credits_left: createRes.data.data?.user_credits,
           };
         }

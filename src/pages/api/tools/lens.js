@@ -35,16 +35,16 @@ async function Lens(imgUrl) {
       const jsonData = `[${str?.slice(str.indexOf("["), str.lastIndexOf("]") + 1) || "[]"}]`;
       const dataArray = JSON.parse(jsonData)[0]?.[1]?.[0]?.[1]?.[8]?.[8]?.[0] || [];
       return dataArray
-        .flatMap((item) =>
-          Array.isArray(item)
-            ? item.flatMap((subItem) =>
-                Array.isArray(subItem) &&
-                subItem[3] &&
-                subItem[7] &&
-                subItem[0]?.[0] &&
-                subItem[5] &&
-                subItem[11] &&
-                subItem[14]
+        .flatMap(function (item) {
+          return Array.isArray(item)
+            ? item.flatMap(function (subItem) {
+                return Array.isArray(subItem) &&
+                  subItem[3] &&
+                  subItem[7] &&
+                  subItem[0]?.[0] &&
+                  subItem[5] &&
+                  subItem[11] &&
+                  subItem[14]
                   ? [
                       {
                         title: subItem[3] || "",
@@ -56,11 +56,13 @@ async function Lens(imgUrl) {
                         pcnt: subItem[1] || "",
                       },
                     ]
-                  : []
-              )
-            : []
-        )
-        .filter((item) => item.thumbnail);
+                  : [];
+              })
+            : [];
+        })
+        .filter(function (item) {
+          return item.thumbnail;
+        });
     }
     return "Script element not found";
   } catch (error) {

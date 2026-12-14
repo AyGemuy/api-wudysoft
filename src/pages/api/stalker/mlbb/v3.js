@@ -81,7 +81,7 @@ class GameChecker {
   parse(html) {
     const $ = cheerio.load(html);
     const result = {};
-    $(".table-custom tr").each((_, row) => {
+    $(".table-custom tr").each(function (_, row) {
       const k = $(row).find("th").text().trim();
       const v = $(row).find("td").text().trim();
       if (k && v) result[k.toLowerCase().replace(/\s+/g, "_")] = v;

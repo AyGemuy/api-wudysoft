@@ -28,7 +28,9 @@ class ZImage {
     console.log(`[${t.toUpperCase()}]`, ...a);
   }
   sleep(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
   rnd(n = 10) {
     return crypto.randomBytes(n).toString("base64url").slice(0, n);
@@ -95,38 +97,40 @@ class ZImage {
     }
   }
   listenSSE(url, hdrs, timeout = 12e4) {
-    return new Promise((resolve, reject) => {
-      try {
-        const es = new EventSource(url, {
-          headers: hdrs,
-        });
-        const timer = setTimeout(() => {
-          es.close();
-          reject(new Error("SSE timeout"));
-        }, timeout);
-        es.onmessage = (e) => {
-          try {
-            const d = JSON.parse(e.data);
-            this.log("sse", d?.msg || "heartbeat");
-            if (d?.msg === "process_completed" || d?.msg === "complete") {
-              clearTimeout(timer);
-              es.close();
-              resolve(d);
-            }
-            if (d?.msg === "process_errored") {
-              clearTimeout(timer);
-              es.close();
-              reject(new Error(d?.output?.error || "Process Errored"));
-            }
-          } catch (err) {}
-        };
-        es.onerror = () => {
-          if (es.readyState === 2) this.log("sse", "Connection closed");
-        };
-      } catch (e) {
-        reject(e);
-      }
-    });
+    return new Promise(
+      function (resolve, reject) {
+        try {
+          const es = new EventSource(url, {
+            headers: hdrs,
+          });
+          const timer = setTimeout(function () {
+            es.close();
+            reject(new Error("SSE timeout"));
+          }, timeout);
+          es.onmessage = function (e) {
+            try {
+              const d = JSON.parse(e.data);
+              this.log("sse", d?.msg || "heartbeat");
+              if (d?.msg === "process_completed" || d?.msg === "complete") {
+                clearTimeout(timer);
+                es.close();
+                resolve(d);
+              }
+              if (d?.msg === "process_errored") {
+                clearTimeout(timer);
+                es.close();
+                reject(new Error(d?.output?.error || "Process Errored"));
+              }
+            } catch (err) {}
+          }.bind(this);
+          es.onerror = function () {
+            if (es.readyState === 2) this.log("sse", "Connection closed");
+          }.bind(this);
+        } catch (e) {
+          reject(e);
+        }
+      }.bind(this)
+    );
   }
   async generate({ prompt, base = "tongyi", seed, steps, guidance, enhance = true, size, width, height } = {}) {
     try {
@@ -158,17 +162,21 @@ class ZImage {
         "content-type": "application/json",
       };
       if (base === "tongyi") joinHdrs["x-zerogpu-uuid"] = this.rnd(20);
-      await this.attempt(() =>
-        ax.post(joinUrl, body, {
+      await this.attempt(function () {
+        return ax.post(joinUrl, body, {
           headers: joinHdrs,
-        })
-      );
+        });
+      });
       const sseHdrs = {
         ...this.SEC,
         accept: "text/event-stream",
       };
       const sseUrl = `${url}/gradio_api/queue/data?session_hash=${session}`;
-      const rawResult = await this.attempt(() => this.listenSSE(sseUrl, sseHdrs));
+      const rawResult = await this.attempt(
+        function () {
+          return this.listenSSE(sseUrl, sseHdrs);
+        }.bind(this)
+      );
       const images = this.parseImgs(rawResult);
       this.log(base, `Success! Found ${images.length} images`);
       return {

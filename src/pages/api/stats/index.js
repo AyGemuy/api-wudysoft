@@ -53,7 +53,11 @@ async function handler(req, res) {
     osHostname: authed ? os.hostname() : "—",
     cpuModel,
     cpuCores,
-    loadAverage: loadAvg.map((l) => l.toFixed(2)).join(", "),
+    loadAverage: loadAvg
+      .map(function (l) {
+        return l.toFixed(2);
+      })
+      .join(", "),
     uptimeSeconds: Math.floor(os.uptime()),
     processUptime: Math.floor(process.uptime()),
     nodeVersion: process.version,
@@ -95,16 +99,18 @@ async function handler(req, res) {
         successRate: Number(rate),
         recentLogs: !authed
           ? []
-          : rows.map((l) => ({
-              id: String(l.id),
-              path: l.path,
-              method: l.method,
-              statusCode: l.status_code,
-              latencyMs: l.latency_ms,
-              isSuccess: !!l.is_success,
-              ip: l.ip,
-              time: new Date(l.ts).toLocaleTimeString(),
-            })),
+          : rows.map(function (l) {
+              return {
+                id: String(l.id),
+                path: l.path,
+                method: l.method,
+                statusCode: l.status_code,
+                latencyMs: l.latency_ms,
+                isSuccess: !!l.is_success,
+                ip: l.ip,
+                time: new Date(l.ts).toLocaleTimeString(),
+              };
+            }),
       };
     }
   } catch (err) {

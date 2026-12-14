@@ -59,44 +59,54 @@ class ChatLoanAI {
       const res = await axios.post(this.url, body, {
         headers: headers,
         responseType: "stream",
-        validateStatus: (status) => status < 500,
+        validateStatus(status) {
+          return status < 500;
+        },
       });
       console.log(`[Chat] Koneksi berhasil (${res?.status || 200}), membaca stream data...`);
       let full_text = "";
       let raw_response = "";
       let buffer = "";
       let chunks = [];
-      await new Promise((resolve, reject) => {
-        res.data.on("data", (chunk) => {
-          const str = chunk.toString("utf-8");
-          raw_response += str;
-          buffer += str;
-          const lines = buffer.split("\n");
-          buffer = lines.pop() || "";
-          for (const line of lines) {
-            const text = this._p(line);
-            if (text) {
-              full_text += text;
-              chunks.push(text);
-            }
-          }
-        });
-        res.data.on("end", () => {
-          if (buffer) {
-            const text = this._p(buffer);
-            if (text) {
-              full_text += text;
-              chunks.push(text);
-            }
-          }
-          console.log("[Chat] Stream data selesai dibaca.");
-          resolve();
-        });
-        res.data.on("error", (err) => {
-          console.error("[Stream Error]", err?.message || err);
-          reject(err);
-        });
-      });
+      await new Promise(
+        function (resolve, reject) {
+          res.data.on(
+            "data",
+            function (chunk) {
+              const str = chunk.toString("utf-8");
+              raw_response += str;
+              buffer += str;
+              const lines = buffer.split("\n");
+              buffer = lines.pop() || "";
+              for (const line of lines) {
+                const text = this._p(line);
+                if (text) {
+                  full_text += text;
+                  chunks.push(text);
+                }
+              }
+            }.bind(this)
+          );
+          res.data.on(
+            "end",
+            function () {
+              if (buffer) {
+                const text = this._p(buffer);
+                if (text) {
+                  full_text += text;
+                  chunks.push(text);
+                }
+              }
+              console.log("[Chat] Stream data selesai dibaca.");
+              resolve();
+            }.bind(this)
+          );
+          res.data.on("error", function (err) {
+            console.error("[Stream Error]", err?.message || err);
+            reject(err);
+          });
+        }.bind(this)
+      );
       if (res.headers["content-type"]?.includes("application/json") || res.status !== 200) {
         try {
           const json_err = JSON.parse(raw_response);

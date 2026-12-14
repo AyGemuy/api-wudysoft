@@ -29,13 +29,22 @@ class MateAIClient {
         return obj;
       }
       if (Array.isArray(obj)) {
-        return obj.map((item) => this._k(item));
+        return obj.map(
+          function (item) {
+            return this._k(item);
+          }.bind(this)
+        );
       }
-      return Object.keys(obj).reduce((acc, key) => {
-        const snakeKey = key.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
-        acc[snakeKey] = this._k(obj[key]);
-        return acc;
-      }, {});
+      return Object.keys(obj).reduce(
+        function (acc, key) {
+          const snakeKey = key.replace(/[A-Z]/g, function (letter) {
+            return `_${letter.toLowerCase()}`;
+          });
+          acc[snakeKey] = this._k(obj[key]);
+          return acc;
+        }.bind(this),
+        {}
+      );
     } catch (err) {
       console.error("[LOG] Gagal memformat key menjadi snake_case:", err?.message || err);
       return obj;
@@ -168,72 +177,74 @@ class MateAIClient {
     }
   }
   _w(payload) {
-    return new Promise((resolve) => {
-      console.log("[LOG] Menghubungkan sesi WebSocket...");
-      try {
-        let fullText = "";
-        const chunks = [];
-        const ws = new WebSocket(this.wsUrl);
-        ws.on("open", () => {
-          console.log("[LOG] WebSocket terbuka. Mengirim payload...");
-          try {
-            ws.send(JSON.stringify(payload));
-          } catch (sendErr) {
-            console.error("[LOG] Gagal mengirim pesan:", sendErr?.message || sendErr);
-            ws.close();
+    return new Promise(
+      function (resolve) {
+        console.log("[LOG] Menghubungkan sesi WebSocket...");
+        try {
+          let fullText = "";
+          const chunks = [];
+          const ws = new WebSocket(this.wsUrl);
+          ws.on("open", function () {
+            console.log("[LOG] WebSocket terbuka. Mengirim payload...");
+            try {
+              ws.send(JSON.stringify(payload));
+            } catch (sendErr) {
+              console.error("[LOG] Gagal mengirim pesan:", sendErr?.message || sendErr);
+              ws.close();
+              resolve({
+                error: sendErr?.message || "WebSocket write failed",
+                chunks: chunks,
+              });
+            }
+          });
+          ws.on("message", function (msg) {
+            try {
+              const data = JSON.parse(msg.toString());
+              if (data?.type === "chat") {
+                if (data?.status === 400) {
+                  ws.close();
+                  resolve({
+                    error: data?.content || "Format tidak didukung",
+                    chunks: chunks,
+                  });
+                }
+                chunks.push(data);
+                if (data?.content) {
+                  fullText += data.content;
+                }
+                if (data?.status === 200) {
+                  ws.close();
+                  resolve({
+                    data: fullText,
+                    chunks: chunks,
+                  });
+                }
+              }
+            } catch (parseErr) {}
+          });
+          ws.on("error", function (err) {
+            console.error("[LOG] Error terjadi di saluran WebSocket:", err?.message || err);
             resolve({
-              error: sendErr?.message || "WebSocket write failed",
+              error: err?.message || "WebSocket connection error",
               chunks: chunks,
             });
-          }
-        });
-        ws.on("message", (msg) => {
-          try {
-            const data = JSON.parse(msg.toString());
-            if (data?.type === "chat") {
-              if (data?.status === 400) {
-                ws.close();
-                resolve({
-                  error: data?.content || "Format tidak didukung",
-                  chunks: chunks,
-                });
-              }
-              chunks.push(data);
-              if (data?.content) {
-                fullText += data.content;
-              }
-              if (data?.status === 200) {
-                ws.close();
-                resolve({
-                  data: fullText,
-                  chunks: chunks,
-                });
-              }
-            }
-          } catch (parseErr) {}
-        });
-        ws.on("error", (err) => {
-          console.error("[LOG] Error terjadi di saluran WebSocket:", err?.message || err);
-          resolve({
-            error: err?.message || "WebSocket connection error",
-            chunks: chunks,
           });
-        });
-        ws.on("close", () => {
-          console.log("[LOG] Sesi WebSocket ditutup.");
-          resolve({
-            data: fullText || "Tidak ada respon yang diterima",
-            chunks: chunks,
+          ws.on("close", function () {
+            console.log("[LOG] Sesi WebSocket ditutup.");
+            resolve({
+              data: fullText || "Tidak ada respon yang diterima",
+              chunks: chunks,
+            });
           });
-        });
-      } catch (err) {
-        console.error("[LOG] Kesalahan pada helper _w:", err?.message || err);
-        resolve({
-          error: err?.message || String(err),
-          chunks: [],
-        });
-      }
-    });
+        } catch (err) {
+          console.error("[LOG] Kesalahan pada helper _w:", err?.message || err);
+          resolve({
+            error: err?.message || String(err),
+            chunks: [],
+          });
+        }
+      }.bind(this)
+    );
   }
   async chat({ prompt, messages, token, ...rest }) {
     console.log("[LOG] Memproses permintaan obrolan...");

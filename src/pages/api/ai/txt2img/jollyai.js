@@ -1,7 +1,7 @@
 import axios from "axios";
 import crypto from "crypto";
 import qs from "qs";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 import SpoofHead from "@/lib/spoof-head";
 class JollyAIRequest {
   constructor() {
@@ -113,7 +113,7 @@ class JollyAIRequest {
         const base64Image = res.data.data.base64_image;
         console.log("Base64 Image:", base64Image);
         console.log("[5] Sending base64 image to upload...");
-        const uploadResult = await this.uploadBase64Image(base64Image);
+        const uploadResult = await this.uplBase64Img(base64Image);
         console.log("[6] Upload completed!");
         return uploadResult;
       }
@@ -122,7 +122,7 @@ class JollyAIRequest {
       throw new Error("Request failed to submit: " + err.message);
     }
   }
-  async uploadBase64Image(base64Image) {
+  async uplBase64Img(base64Image) {
     try {
       console.log("[5.1] Sending base64 image to upload endpoint...");
       const url = "https://jollyai.online/service/upload-base64.php";

@@ -14,7 +14,7 @@ class HanimeAPI {
     this.sessionToken = token;
     console.log("[HanimeAPI] Session token has been set.");
   }
-  _getAuthHeaders() {
+  _getAuthHdrs() {
     if (!this.sessionToken) {
       throw new Error("Token sesi tidak diatur. Harap login atau berikan token.");
     }
@@ -80,7 +80,7 @@ class HanimeAPI {
   async getVideo(id) {
     console.log(`[HanimeAPI] Fetching video streams for ID: ${id}`);
     try {
-      const headers = this.sessionToken ? this._getAuthHeaders() : {};
+      const headers = this.sessionToken ? this._getAuthHdrs() : {};
       const response = await this.api.get(`/getVideo/${id}`, {
         headers: headers,
       });
@@ -228,7 +228,7 @@ class HanimeAPI {
   async getMyUser() {
     console.log(`[HanimeAPI] Fetching current user's profile.`);
     try {
-      const headers = this._getAuthHeaders();
+      const headers = this._getAuthHdrs();
       const response = await this.api.get("/user", {
         headers: headers,
       });

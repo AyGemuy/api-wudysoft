@@ -17,13 +17,15 @@ class Downloader {
       });
       const $ = cheerio.load(html);
       const albums = $(".album")
-        .map((i, el) => ({
-          title: $(el).find(".album-title").text().trim(),
-          url: $(el).find(".album-title").attr("href"),
-          user: $(el).find(".album-user").text().trim(),
-          thumbnail: $(el).find(".album-thumbnail").data("src"),
-          views: $(el).find(".album-bottom-views").text().trim(),
-        }))
+        .map(function (i, el) {
+          return {
+            title: $(el).find(".album-title").text().trim(),
+            url: $(el).find(".album-title").attr("href"),
+            user: $(el).find(".album-user").text().trim(),
+            thumbnail: $(el).find(".album-thumbnail").data("src"),
+            views: $(el).find(".album-bottom-views").text().trim(),
+          };
+        })
         .get();
       return albums.length
         ? albums
@@ -61,14 +63,18 @@ class Downloader {
         reposts: $(".album-repost b").text().trim(),
         videoUrl: $("video source").attr("src"),
         tags: $("p.mt-10 a")
-          .map((i, el) => $(el).text().trim())
+          .map(function (i, el) {
+            return $(el).text().trim();
+          })
           .get(),
         media: $(".media-group")
-          .map((i, el) => ({
-            img: $(el).find(".img").data("src") || null,
-            video: $(el).find("video source").attr("src") || null,
-            caption: $(el).find("img").attr("alt") || "No Text",
-          }))
+          .map(function (i, el) {
+            return {
+              img: $(el).find(".img").data("src") || null,
+              video: $(el).find("video source").attr("src") || null,
+              caption: $(el).find("img").attr("alt") || "No Text",
+            };
+          })
           .get(),
       };
     } catch (error) {

@@ -44,7 +44,7 @@ class ILoveIMG {
       });
       const $ = cheerio.load(data);
       const list = [];
-      $(".tools__item").each((i, el) => {
+      $(".tools__item").each(function (i, el) {
         const href = $(el).find("a").attr("href");
         if (href)
           list.push({
@@ -74,7 +74,9 @@ class ILoveIMG {
       const servers = script
         .match(/"servers":\s*\[([^\]]+)\]/)?.[1]
         ?.match(/"api\d+g?"/g)
-        ?.map((s) => s.replace(/"/g, "")) || ["api1"];
+        ?.map(function (s) {
+          return s.replace(/"/g, "");
+        }) || ["api1"];
       if (!token || !task || !tool) throw new Error("API config not found");
       return {
         token: token,
@@ -181,10 +183,10 @@ class ILoveIMG {
         ...base,
         ...opts,
       };
-      Object.entries(merged).forEach(([k, v]) => {
+      Object.entries(merged).forEach(function ([k, v]) {
         if (!["output", "media", "mode"].includes(k)) fm.append(k, String(v));
       });
-      sfs.forEach((file, i) => {
+      sfs.forEach(function (file, i) {
         fm.append(`files[${i}][server_filename]`, file.sf);
         fm.append(`files[${i}][filename]`, file.fn);
         if (["upscaleimage", "blurfaceimage", "removebackgroundimage", "htmlimage"].includes(tool)) {
@@ -222,7 +224,9 @@ class ILoveIMG {
           status: false,
           message: "Mode required",
           info: {
-            available: available.map((v) => v.mode),
+            available: available.map(function (v) {
+              return v.mode;
+            }),
           },
         };
       }

@@ -68,7 +68,9 @@ class AsciiArtGen {
       }
       if (data.includes("error") && !data.includes('class="error hide"'))
         throw new Error("Server returned error inside polling.");
-      await new Promise((r) => setTimeout(r, 2e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 2e3);
+      });
     }
     throw new Error("Timeout waiting for result.");
   }
@@ -104,7 +106,9 @@ class AsciiArtGen {
         user_screen_width: "414",
         ...rest,
       };
-      Object.keys(params).forEach((k) => form.append(k, params[k]));
+      Object.keys(params).forEach(function (k) {
+        return form.append(k, params[k]);
+      });
       const resUpload = await this.req(this.host + "/", "POST", form, form.getHeaders());
       if (!resUpload) throw new Error("Failed to upload data.");
       const html = resUpload.data;

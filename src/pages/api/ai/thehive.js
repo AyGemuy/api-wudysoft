@@ -157,7 +157,13 @@ class HiveAI {
   async listKeys() {
     console.log("Mengambil daftar kunci...");
     const allPastes = await this.wudysoftClient.listPastes();
-    const hiveKeys = allPastes.filter((paste) => paste?.title?.startsWith("hiveai-")).map((paste) => paste.key);
+    const hiveKeys = allPastes
+      .filter(function (paste) {
+        return paste?.title?.startsWith("hiveai-");
+      })
+      .map(function (paste) {
+        return paste.key;
+      });
     console.log(`Ditemukan ${hiveKeys.length} kunci hiveai.`);
     return hiveKeys;
   }
@@ -168,7 +174,9 @@ class HiveAI {
       const result = await fn();
       if (result) return result;
       console.log("Mengecek ulang...");
-      await new Promise((resolve) => setTimeout(resolve, ms));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, ms);
+      });
     }
     throw new Error("Batas waktu polling (1 menit) tercapai. Gagal mendapatkan hasil.");
   }
@@ -221,7 +229,11 @@ class HiveAI {
       const email = await this.wudysoftClient.createEmail();
       if (!email) throw new Error("Gagal membuat email sementara.");
       await this.rgstr(email);
-      const verificationLink = await this.poll(() => this.wudysoftClient.checkMessages(email));
+      const verificationLink = await this.poll(
+        function () {
+          return this.wudysoftClient.checkMessages(email);
+        }.bind(this)
+      );
       const token = await this.vrfy(verificationLink);
       const orgId = await this.auth(token);
       if (!orgId) throw new Error("Registrasi gagal: Tidak mendapatkan ID Organisasi.");

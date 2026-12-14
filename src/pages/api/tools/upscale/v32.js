@@ -166,14 +166,20 @@ class ImageUpscaler {
       const maxAttempts = 60;
       console.log("[Process] Waiting for processing...");
       while (!finalUrl && attempts < maxAttempts) {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         await this.getPendingCount();
         const statusData = await this.getStatus();
-        const doneItem = statusData?.processed?.find((url) => url.includes(uploadId));
+        const doneItem = statusData?.processed?.find(function (url) {
+          return url.includes(uploadId);
+        });
         if (doneItem) {
           finalUrl = doneItem;
         } else {
-          const isPending = statusData?.pending?.some((url) => url.includes(uploadId));
+          const isPending = statusData?.pending?.some(function (url) {
+            return url.includes(uploadId);
+          });
           console.log(`[Process] Waiting... (Attempt ${attempts + 1}) [${isPending ? "Pending" : "Processing"}]`);
         }
         attempts++;
@@ -189,7 +195,9 @@ class ImageUpscaler {
           mediaData = meta;
         } else {
           console.log(`[Process] File not ready/propagated yet... (${checkAttempts + 1}/${maxCheckAttempts})`);
-          await new Promise((r) => setTimeout(r, 3e3));
+          await new Promise(function (r) {
+            return setTimeout(r, 3e3);
+          });
           checkAttempts++;
         }
       }

@@ -33,14 +33,16 @@ async function toDataURI(input) {
     throw error;
   }
 }
-async function convertImagesToDataURI(images) {
+async function cvtImgsToDataUri(images) {
   if (!images) {
     return [];
   }
   if (!Array.isArray(images)) {
     images = [images];
   }
-  images = images.filter((img) => img !== null && img !== undefined && img !== "");
+  images = images.filter(function (img) {
+    return img !== null && img !== undefined && img !== "";
+  });
   const results = [];
   for (let i = 0; i < images.length; i++) {
     const img = images[i];
@@ -70,18 +72,20 @@ class ApiClient {
       baseURL: this.config.baseURL,
       timeout: 12e4,
     });
-    this.axiosInstance.interceptors.request.use(async (config) => {
-      try {
-        console.log("🔄 Memulai proses attach token ke request...");
-        const token = await this.getAutoIdToken();
-        config.headers = config.headers || {};
-        config.headers.Authorization = `Bearer ${token}`;
-        console.log("✅ Token berhasil dilampirkan ke header request");
-      } catch (error) {
-        console.error("❌ Gagal melampirkan token:", error.message);
-      }
-      return config;
-    });
+    this.axiosInstance.interceptors.request.use(
+      async function (config) {
+        try {
+          console.log("🔄 Memulai proses attach token ke request...");
+          const token = await this.getAutoIdToken();
+          config.headers = config.headers || {};
+          config.headers.Authorization = `Bearer ${token}`;
+          console.log("✅ Token berhasil dilampirkan ke header request");
+        } catch (error) {
+          console.error("❌ Gagal melampirkan token:", error.message);
+        }
+        return config;
+      }.bind(this)
+    );
   }
   async getAutoIdToken() {
     try {
@@ -126,22 +130,24 @@ class ApiClient {
       throw error;
     }
   }
-  async uploadImagesPresign(images) {
+  async uplImgsPresign(images) {
     try {
       console.log("📤 Memulai upload images dengan presign...");
       if (!images || (Array.isArray(images) && images.length === 0)) {
         throw new Error("Images tidak boleh kosong");
       }
-      const dataURIs = await convertImagesToDataURI(images);
+      const dataURIs = await cvtImgsToDataUri(images);
       if (dataURIs.length === 0) {
         throw new Error("Tidak ada image yang valid untuk di-upload");
       }
       console.log(`✅ Berhasil konversi ${dataURIs.length} image(s) ke data URI`);
       const presignPayload = {
-        images: dataURIs.map((_, index) => ({
-          name: `image_${Date.now()}_${index}.jpg`,
-          type: "image/jpeg",
-        })),
+        images: dataURIs.map(function (_, index) {
+          return {
+            name: `image_${Date.now()}_${index}.jpg`,
+            type: "image/jpeg",
+          };
+        }),
       };
       const presignResponse = await this.postRequest(this.config.endpoints.uploadImages, presignPayload);
       console.log("✅ Presigned URLs berhasil didapatkan");
@@ -206,7 +212,7 @@ class ApiClient {
   } = {}) {
     try {
       console.log("🎨 Memulai generate portrait...");
-      const dataURIs = await convertImagesToDataURI(image);
+      const dataURIs = await cvtImgsToDataUri(image);
       console.log(`✅ ${dataURIs.length} user input image(s) berhasil dikonversi`);
       const payload = {
         idSimilary: idSimilary,
@@ -243,7 +249,7 @@ class ApiClient {
   } = {}) {
     try {
       console.log("🌟 Memulai super enhance image...");
-      const dataURIs = await convertImagesToDataURI(image);
+      const dataURIs = await cvtImgsToDataUri(image);
       console.log(`✅ ${dataURIs.length} input image(s) berhasil dikonversi`);
       const payload = {
         scale: scale,

@@ -10,42 +10,44 @@ class DeepArena {
     this.client = axios.create({
       baseURL: BASE,
     });
-    this.client.interceptors.request.use((cfg) => {
-      try {
-        const currentCookie = cfg?.state?.cookie || this.cookie || "";
-        const sc = cfg?.state?.sessionCode;
-        const referer = sc ? `${REF}&sessionCode=${sc}` : REF;
-        cfg.headers = cfg.headers || {};
-        const customHeaders = {
-          accept: cfg.headers["accept"] || "*/*",
-          "accept-language": "id-ID",
-          "cache-control": "no-cache",
-          origin: "https://prod.deeparena.ai",
-          pragma: "no-cache",
-          priority: "u=1, i",
-          referer: referer,
-          "sec-ch-ua": '"Chromium";v="127", "Not)A;Brand";v="99", "Microsoft Edge Simulate";v="127", "Lemur";v="127"',
-          "sec-ch-ua-mobile": "?1",
-          "sec-ch-ua-platform": '"Android"',
-          "sec-fetch-dest": "empty",
-          "sec-fetch-mode": "cors",
-          "sec-fetch-site": "same-origin",
-          "user-agent": UA,
-        };
-        if (!cfg.headers["content-type"] && !cfg.headers["Content-Type"]) {
-          customHeaders["content-type"] = "application/json";
+    this.client.interceptors.request.use(
+      function (cfg) {
+        try {
+          const currentCookie = cfg?.state?.cookie || this.cookie || "";
+          const sc = cfg?.state?.sessionCode;
+          const referer = sc ? `${REF}&sessionCode=${sc}` : REF;
+          cfg.headers = cfg.headers || {};
+          const customHeaders = {
+            accept: cfg.headers["accept"] || "*/*",
+            "accept-language": "id-ID",
+            "cache-control": "no-cache",
+            origin: "https://prod.deeparena.ai",
+            pragma: "no-cache",
+            priority: "u=1, i",
+            referer: referer,
+            "sec-ch-ua": '"Chromium";v="127", "Not)A;Brand";v="99", "Microsoft Edge Simulate";v="127", "Lemur";v="127"',
+            "sec-ch-ua-mobile": "?1",
+            "sec-ch-ua-platform": '"Android"',
+            "sec-fetch-dest": "empty",
+            "sec-fetch-mode": "cors",
+            "sec-fetch-site": "same-origin",
+            "user-agent": UA,
+          };
+          if (!cfg.headers["content-type"] && !cfg.headers["Content-Type"]) {
+            customHeaders["content-type"] = "application/json";
+          }
+          if (currentCookie) {
+            customHeaders["cookie"] = currentCookie;
+          }
+          Object.assign(cfg.headers, customHeaders);
+        } catch (e) {
+          this.log("req interceptor err:", e?.message);
         }
-        if (currentCookie) {
-          customHeaders["cookie"] = currentCookie;
-        }
-        Object.assign(cfg.headers, customHeaders);
-      } catch (e) {
-        this.log("req interceptor err:", e?.message);
-      }
-      return cfg;
-    });
+        return cfg;
+      }.bind(this)
+    );
     this.client.interceptors.response.use(
-      (res) => {
+      function (res) {
         try {
           const sc = res?.headers?.["set-cookie"];
           if (Array.isArray(sc) && sc.length) {
@@ -61,14 +63,20 @@ class DeepArena {
               const [k, ...v] = pair.trim().split("=");
               if (k) map.set(k, v.join("="));
             }
-            this.cookie = [...map.entries()].map(([k, v]) => `${k}=${v}`).join("; ");
+            this.cookie = [...map.entries()]
+              .map(function ([k, v]) {
+                return `${k}=${v}`;
+              })
+              .join("; ");
           }
         } catch (e) {
           this.log("res interceptor err:", e?.message);
         }
         return res;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
   }
   log(...a) {
@@ -236,92 +244,94 @@ class DeepArena {
         A: {},
         B: {},
       };
-      return await new Promise((resolve, reject) => {
-        let buffer = "";
-        let currentEvent = "message";
-        let settled = false;
-        const finish = (fn, arg) => {
-          if (settled) return;
-          settled = true;
-          try {
-            r?.data?.destroy?.();
-          } catch (_) {}
-          try {
-            r?.data?.removeAllListeners?.();
-          } catch (_) {}
-          fn(arg);
-        };
-        const onData = (chunk) => {
-          try {
-            buffer += chunk?.toString("utf8") ?? "";
-            const lines = buffer.split(/\r?\n/);
-            buffer = lines.pop() || "";
-            for (const line of lines) {
-              const trimmed = line.trim();
-              if (!trimmed) {
-                currentEvent = "message";
-                continue;
-              }
-              if (trimmed.startsWith("event:")) {
-                currentEvent = trimmed.replace("event:", "").trim();
-              } else if (trimmed.startsWith("data:")) {
-                const raw = trimmed.replace("data:", "").trim();
-                if (!raw) continue;
-                try {
-                  const data = JSON.parse(raw);
-                  chunks.push({
-                    event: currentEvent,
-                    data: data,
-                  });
-                  if (currentEvent === "delta" && data?.content) {
-                    const side = data?.side || "B";
-                    result[side] = (result[side] || "") + data.content;
-                  } else if (currentEvent === "reasoning" && data?.content) {
-                    const side = data?.side || "B";
-                    reasoning[side] = (reasoning[side] || "") + data.content;
-                  }
-                  if (currentEvent === "done" && data?.side) {
-                    meta[data.side] = {
-                      latencyMs: data?.latencyMs ?? 0,
-                      firstTokenMs: data?.firstTokenMs ?? 0,
-                    };
-                  }
-                  if (currentEvent === "stream-end") {
-                    this.log("step5 stream-end");
-                    finish(resolve, {
-                      ...state,
-                      chunks: chunks,
-                      result: result,
-                      reasoning: reasoning,
-                      meta: meta,
-                    });
-                    return;
-                  }
-                } catch (_) {}
-              }
-            }
-          } catch (e) {
-            this.log("stream onData err:", e?.message);
+      return await new Promise(
+        function (resolve, reject) {
+          let buffer = "";
+          let currentEvent = "message";
+          let settled = false;
+          function finish(fn, arg) {
+            if (settled) return;
+            settled = true;
+            try {
+              r?.data?.destroy?.();
+            } catch (_) {}
+            try {
+              r?.data?.removeAllListeners?.();
+            } catch (_) {}
+            fn(arg);
           }
-        };
-        const onErr = (err) => {
-          this.log("stream err:", err?.message);
-          finish(reject, err);
-        };
-        const onEnd = () => {
-          this.log("step5 stream closed");
-          finish(resolve, {
-            ...state,
-            chunks: chunks,
-            result: result,
-            reasoning: reasoning,
-            meta: meta,
-          });
-        };
-        r?.data?.on?.("data", onData);
-        r?.data?.on?.("error", onErr);
-        r?.data?.on?.("end", onEnd);
-      });
+          const onData = function (chunk) {
+            try {
+              buffer += chunk?.toString("utf8") ?? "";
+              const lines = buffer.split(/\r?\n/);
+              buffer = lines.pop() || "";
+              for (const line of lines) {
+                const trimmed = line.trim();
+                if (!trimmed) {
+                  currentEvent = "message";
+                  continue;
+                }
+                if (trimmed.startsWith("event:")) {
+                  currentEvent = trimmed.replace("event:", "").trim();
+                } else if (trimmed.startsWith("data:")) {
+                  const raw = trimmed.replace("data:", "").trim();
+                  if (!raw) continue;
+                  try {
+                    const data = JSON.parse(raw);
+                    chunks.push({
+                      event: currentEvent,
+                      data: data,
+                    });
+                    if (currentEvent === "delta" && data?.content) {
+                      const side = data?.side || "B";
+                      result[side] = (result[side] || "") + data.content;
+                    } else if (currentEvent === "reasoning" && data?.content) {
+                      const side = data?.side || "B";
+                      reasoning[side] = (reasoning[side] || "") + data.content;
+                    }
+                    if (currentEvent === "done" && data?.side) {
+                      meta[data.side] = {
+                        latencyMs: data?.latencyMs ?? 0,
+                        firstTokenMs: data?.firstTokenMs ?? 0,
+                      };
+                    }
+                    if (currentEvent === "stream-end") {
+                      this.log("step5 stream-end");
+                      finish(resolve, {
+                        ...state,
+                        chunks: chunks,
+                        result: result,
+                        reasoning: reasoning,
+                        meta: meta,
+                      });
+                      return;
+                    }
+                  } catch (_) {}
+                }
+              }
+            } catch (e) {
+              this.log("stream onData err:", e?.message);
+            }
+          }.bind(this);
+          const onErr = function (err) {
+            this.log("stream err:", err?.message);
+            finish(reject, err);
+          }.bind(this);
+          const onEnd = function () {
+            this.log("step5 stream closed");
+            finish(resolve, {
+              ...state,
+              chunks: chunks,
+              result: result,
+              reasoning: reasoning,
+              meta: meta,
+            });
+          }.bind(this);
+          r?.data?.on?.("data", onData);
+          r?.data?.on?.("error", onErr);
+          r?.data?.on?.("end", onEnd);
+        }.bind(this)
+      );
     } catch (e) {
       this.log("stream error:", e?.message);
       throw e;

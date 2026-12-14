@@ -61,7 +61,9 @@ class VideoDownloader {
     console.log("[LOG: DETECT] Memulai analisis pencocokan pola URL...");
     try {
       const targetUrl = url || "";
-      const matchedRule = this.rules.find((rule) => rule.pattern.test(targetUrl));
+      const matchedRule = this.rules.find(function (rule) {
+        return rule.pattern.test(targetUrl);
+      });
       const id = matchedRule ? matchedRule.id : "0";
       console.log(`[LOG: DETECT] Pola cocok ditemukan. ID Downloader: "${id}"`);
       return id;

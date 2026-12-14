@@ -73,7 +73,7 @@ class LineShop {
       const items = data?.items || [];
       const isAnim = data?.isAnim || false;
       const isPopup = data?.isPopup || false;
-      const images = items.map((num) => {
+      const images = items.map(function (num) {
         if (isEmoji) {
           const pad = String(num).padStart(3, "0");
           return {

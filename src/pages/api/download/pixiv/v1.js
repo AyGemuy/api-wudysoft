@@ -22,24 +22,26 @@ class UgoiraDownloader {
         ...SpoofHead(),
       },
       timeout: 3e4,
-      validateStatus: (status) => status >= 200 && status < 500,
+      validateStatus(status) {
+        return status >= 200 && status < 500;
+      },
     });
     this.client.interceptors.request.use(
-      (config) => {
+      function (config) {
         console.log(`Making request to: ${config.url}`);
         return config;
       },
-      (error) => {
+      function (error) {
         console.error("Request error:", error.message);
         return Promise.reject(error);
       }
     );
     this.client.interceptors.response.use(
-      (response) => {
+      function (response) {
         console.log(`Received response with status: ${response.status}`);
         return response;
       },
-      (error) => {
+      function (error) {
         console.error("Response error:", error.message);
         return Promise.reject(error);
       }
@@ -69,7 +71,7 @@ class UgoiraDownloader {
         .replace(/ /g, "\n")
         .replace(/\/en/gi, "");
       const lines = text.split("\n");
-      lines.forEach((line) => {
+      lines.forEach(function (line) {
         if (!line.trim()) return;
         try {
           const url = new URL(line);

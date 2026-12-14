@@ -195,11 +195,16 @@ class AlpImg {
         const data = await this._fetchData();
         const result = {
           total: this._flat.length,
-          categories: data.map((cat) => ({
-            name: cat.name_category,
-            id: cat.id_category,
-            styles: cat.items?.map((i) => i.type) || [],
-          })),
+          categories: data.map(function (cat) {
+            return {
+              name: cat.name_category,
+              id: cat.id_category,
+              styles:
+                cat.items?.map(function (i) {
+                  return i.type;
+                }) || [],
+            };
+          }),
         };
         console.log(`[style] return ${result.categories.length} categories, total ${result.total} styles`);
         return result;

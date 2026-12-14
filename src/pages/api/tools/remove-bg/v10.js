@@ -1,6 +1,6 @@
 import axios from "axios";
 import { EventSource } from "eventsource";
-import { Blob, FormData } from "@/utils/form";
+import { Blob, FormData } from "@/utils/helper/formdata";
 class BackgroundRemover {
   constructor() {
     this.uploadEndpoint = "https://tuan2308-background-removal.hf.space/upload";
@@ -55,20 +55,22 @@ class BackgroundRemover {
         },
       });
       if (!queueResponse.data?.event_id) return;
-      return new Promise((resolve, reject) => {
-        const eventSource = new EventSource(`${this.queueDataEndpoint}?session_hash=${session}`);
-        eventSource.onmessage = ({ data }) => {
-          const parsed = JSON.parse(data);
-          if (parsed.msg === "process_completed") {
-            resolve(parsed.output);
+      return new Promise(
+        function (resolve, reject) {
+          const eventSource = new EventSource(`${this.queueDataEndpoint}?session_hash=${session}`);
+          eventSource.onmessage = function ({ data }) {
+            const parsed = JSON.parse(data);
+            if (parsed.msg === "process_completed") {
+              resolve(parsed.output);
+              eventSource.close();
+            }
+          };
+          eventSource.onerror = function () {
+            reject("Error processing image");
             eventSource.close();
-          }
-        };
-        eventSource.onerror = () => {
-          reject("Error processing image");
-          eventSource.close();
-        };
-      });
+          };
+        }.bind(this)
+      );
     } catch (error) {
       console.error("Background removal failed:", error);
       return null;

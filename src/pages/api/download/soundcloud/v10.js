@@ -1,6 +1,6 @@
 import axios from "axios";
 import { wrapper } from "axios-cookiejar-support";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 import * as cheerio from "cheerio";
 import { CookieJar } from "tough-cookie";
 class SoundcloudMe {
@@ -25,7 +25,9 @@ class SoundcloudMe {
       axios.create({
         jar: new CookieJar(),
         timeout: 3e4,
-        validateStatus: (s) => s >= 200 && s < 500,
+        validateStatus(s) {
+          return s >= 200 && s < 500;
+        },
         responseType: "arraybuffer",
       })
     );
@@ -104,7 +106,7 @@ class SoundcloudMe {
   }
   parsePlaylistMeta($) {
     const tracks = [];
-    $(".custom-track-container").each((i, el) => {
+    $(".custom-track-container").each(function (i, el) {
       const $track = cheerio.load(el);
       tracks.push({
         title: $track(".custom-track-title").text().trim(),

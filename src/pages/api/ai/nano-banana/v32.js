@@ -92,7 +92,11 @@ class NanoBanana {
           verifyLink = match[0];
           break;
         }
-        await new Promise((r) => setTimeout(r, this.cfg.pollDelay));
+        await new Promise(
+          function (r) {
+            return setTimeout(r, this.cfg.pollDelay);
+          }.bind(this)
+        );
       }
       if (!verifyLink) throw new Error("Link verifikasi tidak ditemukan (Timeout).");
       await this.client.get(verifyLink);
@@ -177,10 +181,18 @@ class NanoBanana {
           return res.urls || res.output?.urls || [res.url];
         }
         if (res.status === "failed") throw new Error(res.error || "Server merepresentasikan kegagalan.");
-        await new Promise((r) => setTimeout(r, this.cfg.pollDelay));
+        await new Promise(
+          function (r) {
+            return setTimeout(r, this.cfg.pollDelay);
+          }.bind(this)
+        );
       } catch (e) {
         if (i === this.cfg.maxAttempts - 1) throw e;
-        await new Promise((r) => setTimeout(r, this.cfg.pollDelay));
+        await new Promise(
+          function (r) {
+            return setTimeout(r, this.cfg.pollDelay);
+          }.bind(this)
+        );
       }
     }
     throw new Error("Polling Timeout.");

@@ -30,7 +30,11 @@ class ShinigamiAPI {
   }
   _prs(val) {
     if (Array.isArray(val)) {
-      return val.map((item) => this._prs(item));
+      return val.map(
+        function (item) {
+          return this._prs(item);
+        }.bind(this)
+      );
     }
     if (val && typeof val === "object") {
       const out = {};
@@ -166,7 +170,9 @@ class ShinigamiAPI {
         const base = d?.base_url ? d.base_url : "https://assets.shngm.id";
         const path = d?.chapter?.path ? d.chapter.path : "";
         const files = Array.isArray(d?.chapter?.data) ? d.chapter.data : [];
-        const images = files.map((f) => `${base}${path}${f}`);
+        const images = files.map(function (f) {
+          return `${base}${path}${f}`;
+        });
         body.data.images = images;
         body.data.total_images = images?.length || 0;
       }

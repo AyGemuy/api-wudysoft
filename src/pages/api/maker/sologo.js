@@ -65,15 +65,17 @@ class SologoAI {
       if (!logoList?.length) throw new Error("Tidak ada logo yang ditemukan");
       const limitedLogos = logoList.slice(0, limit);
       const logos = await Promise.all(
-        limitedLogos.map(async (logo) => {
-          const { logoKey, logo_thumb } = logo;
-          const preview = await this.getLogoPreview(logoKey);
-          return {
-            key: logoKey,
-            thumb: logo_thumb,
-            style: preview.data.logoStyle,
-          };
-        })
+        limitedLogos.map(
+          async function (logo) {
+            const { logoKey, logo_thumb } = logo;
+            const preview = await this.getLogoPreview(logoKey);
+            return {
+              key: logoKey,
+              thumb: logo_thumb,
+              style: preview.data.logoStyle,
+            };
+          }.bind(this)
+        )
       );
       return {
         session_id: session_id,

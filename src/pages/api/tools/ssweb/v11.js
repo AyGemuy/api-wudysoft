@@ -74,7 +74,9 @@ class Page2Images {
         } else if (data.status === "processing") {
           attempts++;
           console.log(`[Page2Images] Attempt ${attempts}/${maxAttempts}: Still processing...`);
-          await new Promise((resolve) => setTimeout(resolve, staticWait));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, staticWait);
+          });
         } else {
           throw new Error(data.msg || "Server error");
         }

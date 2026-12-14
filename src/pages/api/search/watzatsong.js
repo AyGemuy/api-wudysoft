@@ -51,21 +51,25 @@ class WatzatSong {
       const $ = cheerio.load(data);
       const genres = $(".genres-menu-dropdown ul li")
         .get()
-        .map((el, idx) => {
-          const $el = $(el);
-          const $link = $el.find("a");
-          const href = $link.attr("href") || "";
-          const slug = href.split("/").filter(Boolean).pop() || "";
-          const name = $link.text()?.trim() || "";
-          return {
-            idx: idx + 1,
-            name: name,
-            slug: slug,
-            link: this.url(href),
-            is_quiz: name.toLowerCase().includes("quiz"),
-          };
-        })
-        .filter((g) => g.slug && !g.is_quiz);
+        .map(
+          function (el, idx) {
+            const $el = $(el);
+            const $link = $el.find("a");
+            const href = $link.attr("href") || "";
+            const slug = href.split("/").filter(Boolean).pop() || "";
+            const name = $link.text()?.trim() || "";
+            return {
+              idx: idx + 1,
+              name: name,
+              slug: slug,
+              link: this.url(href),
+              is_quiz: name.toLowerCase().includes("quiz"),
+            };
+          }.bind(this)
+        )
+        .filter(function (g) {
+          return g.slug && !g.is_quiz;
+        });
       this._genres_cache = genres;
       this.log(`Found ${genres.length} genres`);
       return {
@@ -101,22 +105,30 @@ class WatzatSong {
       const $ = cheerio.load(data);
       const sorts = $(".listened-menu-dropdown ul li")
         .get()
-        .map((el, idx) => {
-          const $el = $(el);
-          const $link = $el.find("a");
-          const href = $link.attr("href") || "";
-          const parts = href.split("/").filter(Boolean);
-          const slug = parts[parts.length - 1] || "";
-          const name = $link.text()?.trim() || "";
-          return {
-            idx: idx + 1,
-            name: name,
-            slug: slug,
-            link: this.url(href),
-          };
+        .map(
+          function (el, idx) {
+            const $el = $(el);
+            const $link = $el.find("a");
+            const href = $link.attr("href") || "";
+            const parts = href.split("/").filter(Boolean);
+            const slug = parts[parts.length - 1] || "";
+            const name = $link.text()?.trim() || "";
+            return {
+              idx: idx + 1,
+              name: name,
+              slug: slug,
+              link: this.url(href),
+            };
+          }.bind(this)
+        )
+        .filter(function (s) {
+          return s.slug;
+        });
+      if (
+        !sorts.find(function (s) {
+          return s.slug === "last";
         })
-        .filter((s) => s.slug);
-      if (!sorts.find((s) => s.slug === "last")) {
+      ) {
         sorts.unshift({
           idx: 0,
           name: "Newest",
@@ -153,71 +165,81 @@ class WatzatSong {
       const $ = cheerio.load(data);
       const songs = $(".sample-box")
         .get()
-        .map((el, idx) => {
-          const $el = $(el);
-          const $genre = $el.find(".sample-box-genre");
-          const $comment = $el.find(".sample-box-comment a");
-          const $play = $el.find(".play");
-          const $user = $el.find(".sample-box-by-line .user");
-          const $user_img = $el.find(".sample-box-profile-pict");
-          const $time = $el.find(".sample-box__posted-ago .italic");
-          const $counters = $el.find(".sample-box-actions__counter");
-          const $followers = $el.find(".nb-followers");
-          const $comments = $el.find(".sample-box-actions-comments");
-          const genre_text = $genre.text()?.trim() || "";
-          const genre_parts = genre_text.split("-").map((p) => p.trim());
-          const bg_img = $user_img.css("background-image") || "";
-          const img_match = bg_img.match(/url\(['"]?([^'"]+)['"]?\)/) || [];
-          return {
-            idx: idx + 1,
-            id: $play.attr("sample_id")?.trim() || "",
-            title: $comment.attr("title")?.trim() || "",
-            title_short: $comment.text()?.trim().replace(/^"|"$/g, "") || "",
-            link: this.url($comment.attr("href")),
-            user_name: $user.text()?.trim() || "",
-            user_link: this.url($user.attr("href")),
-            user_img: img_match[1] || "",
-            user_profile: this.url($user_img.attr("href")),
-            genre_main: genre_parts[0] || "",
-            genre_lang: genre_parts[1] || "",
-            genre_full: genre_text,
-            audio: $play.attr("sample")?.trim() || "",
-            audio_id: $play.attr("sample_id")?.trim() || "",
-            listens: $counters.eq(0).text()?.replace(/[()]/g, "").trim() || "0",
-            answers: $counters.eq(1).text()?.replace(/[()]/g, "").trim() || "0",
-            followers: $followers.text()?.trim() || "0",
-            comments: $comments.text()?.match(/\d+/)?.[0] || "0",
-            time_ago: $time.text()?.trim() || "",
-          };
-        });
+        .map(
+          function (el, idx) {
+            const $el = $(el);
+            const $genre = $el.find(".sample-box-genre");
+            const $comment = $el.find(".sample-box-comment a");
+            const $play = $el.find(".play");
+            const $user = $el.find(".sample-box-by-line .user");
+            const $user_img = $el.find(".sample-box-profile-pict");
+            const $time = $el.find(".sample-box__posted-ago .italic");
+            const $counters = $el.find(".sample-box-actions__counter");
+            const $followers = $el.find(".nb-followers");
+            const $comments = $el.find(".sample-box-actions-comments");
+            const genre_text = $genre.text()?.trim() || "";
+            const genre_parts = genre_text.split("-").map(function (p) {
+              return p.trim();
+            });
+            const bg_img = $user_img.css("background-image") || "";
+            const img_match = bg_img.match(/url\(['"]?([^'"]+)['"]?\)/) || [];
+            return {
+              idx: idx + 1,
+              id: $play.attr("sample_id")?.trim() || "",
+              title: $comment.attr("title")?.trim() || "",
+              title_short: $comment.text()?.trim().replace(/^"|"$/g, "") || "",
+              link: this.url($comment.attr("href")),
+              user_name: $user.text()?.trim() || "",
+              user_link: this.url($user.attr("href")),
+              user_img: img_match[1] || "",
+              user_profile: this.url($user_img.attr("href")),
+              genre_main: genre_parts[0] || "",
+              genre_lang: genre_parts[1] || "",
+              genre_full: genre_text,
+              audio: $play.attr("sample")?.trim() || "",
+              audio_id: $play.attr("sample_id")?.trim() || "",
+              listens: $counters.eq(0).text()?.replace(/[()]/g, "").trim() || "0",
+              answers: $counters.eq(1).text()?.replace(/[()]/g, "").trim() || "0",
+              followers: $followers.text()?.trim() || "0",
+              comments: $comments.text()?.match(/\d+/)?.[0] || "0",
+              time_ago: $time.text()?.trim() || "",
+            };
+          }.bind(this)
+        );
       const pagination = $("#page-numbers li")
         .get()
-        .map((el, idx) => {
-          const $el = $(el);
-          const $link = $el.find("a");
-          return {
-            idx: idx + 1,
-            text: $el.text()?.trim() || "",
-            page: $link.length ? $link.text()?.trim() : $el.text()?.trim(),
-            link: this.url($link.attr("href")),
-            active: $el.hasClass("selected"),
-          };
-        });
+        .map(
+          function (el, idx) {
+            const $el = $(el);
+            const $link = $el.find("a");
+            return {
+              idx: idx + 1,
+              text: $el.text()?.trim() || "",
+              page: $link.length ? $link.text()?.trim() : $el.text()?.trim(),
+              link: this.url($link.attr("href")),
+              active: $el.hasClass("selected"),
+            };
+          }.bind(this)
+        );
       const genres = $(".genres-menu-dropdown ul li")
         .get()
-        .map((el, idx) => {
-          const $el = $(el);
-          const $link = $el.find("a");
-          const href = $link.attr("href") || "";
-          const slug = href.split("/").filter(Boolean).pop() || "";
-          return {
-            idx: idx + 1,
-            name: $link.text()?.trim() || "",
-            slug: slug,
-            link: this.url(href),
-          };
-        })
-        .filter((g) => g.slug && !g.name.toLowerCase().includes("quiz"));
+        .map(
+          function (el, idx) {
+            const $el = $(el);
+            const $link = $el.find("a");
+            const href = $link.attr("href") || "";
+            const slug = href.split("/").filter(Boolean).pop() || "";
+            return {
+              idx: idx + 1,
+              name: $link.text()?.trim() || "",
+              slug: slug,
+              link: this.url(href),
+            };
+          }.bind(this)
+        )
+        .filter(function (g) {
+          return g.slug && !g.name.toLowerCase().includes("quiz");
+        });
       this.log(`Found ${songs.length} songs`);
       return {
         ok: true,
@@ -244,7 +266,9 @@ class WatzatSong {
           msg: "Failed to get genres",
         };
       }
-      const genres = genres_result.data.map((g) => g.slug);
+      const genres = genres_result.data.map(function (g) {
+        return g.slug;
+      });
       const q_lower = q.toLowerCase();
       const all_songs = [];
       for (const genre of genres) {
@@ -260,20 +284,28 @@ class WatzatSong {
             if (result.ok && result.data) {
               all_songs.push(...result.data);
             }
-            await new Promise((r) => setTimeout(r, 300));
+            await new Promise(function (r) {
+              return setTimeout(r, 300);
+            });
           } catch (err) {
             this.log(`Skip ${genre} p${page}: ${err.message}`);
           }
         }
       }
-      const filtered = all_songs.filter((song) => {
+      const filtered = all_songs.filter(function (song) {
         const in_title = song.title?.toLowerCase().includes(q_lower);
         const in_short = song.title_short?.toLowerCase().includes(q_lower);
         const in_user = song.user_name?.toLowerCase().includes(q_lower);
         const in_genre = song.genre_full?.toLowerCase().includes(q_lower);
         return in_title || in_short || in_user || in_genre;
       });
-      const unique = filtered.filter((item, idx, arr) => arr.findIndex((i) => i.id === item.id) === idx);
+      const unique = filtered.filter(function (item, idx, arr) {
+        return (
+          arr.findIndex(function (i) {
+            return i.id === item.id;
+          }) === idx
+        );
+      });
       this.log(`Found ${unique.length} results from ${all_songs.length} songs`);
       return {
         ok: true,
@@ -305,56 +337,60 @@ class WatzatSong {
       const $ = cheerio.load(data);
       const proposals = $(".proposal")
         .get()
-        .map((el, idx) => {
-          const $el = $(el);
-          const $artist = $el.find(".artist");
-          const $song = $el.find(".song-title");
-          const $user = $el.find(".proposal__user-name .user");
-          const $user_link = $el.find(".proposal__author .profile-pict-medium");
-          const $user_img = $user_link.find("img");
-          const $cover = $el.find(".cover-medium img");
-          const $yt = $el.find(".toggle-youtube-player");
-          const $votes = $el.find(".thumb-up-counter");
-          const $badge = $user_link.find(".ribbon");
-          const $time = $el.find(".ago .italic");
-          const yt_id = $yt.attr("data-youtube-id") || "";
-          return {
-            idx: idx + 1,
-            artist: $artist.text()?.trim() || "",
-            artist_link: this.url($artist.attr("href")),
-            song: $song.text()?.trim().replace(/^"|"$/g, "") || "",
-            song_link: this.url($song.attr("href")),
-            user_name: $user.text()?.trim() || "",
-            user_link: this.url($user.attr("href")),
-            user_img: $user_img.attr("src") || "",
-            user_badge: $badge.attr("title") || "",
-            has_badge: $badge.length > 0,
-            yt_id: yt_id,
-            yt_url: yt_id ? `https://youtube.com/watch?v=${yt_id}` : "",
-            yt_target: $yt.attr("data-target") || "",
-            thumb: $cover.attr("src") || "",
-            votes: parseInt($votes.text()?.trim() || "0", 10),
-            time_ago: $time.text()?.trim() || "",
-          };
-        });
+        .map(
+          function (el, idx) {
+            const $el = $(el);
+            const $artist = $el.find(".artist");
+            const $song = $el.find(".song-title");
+            const $user = $el.find(".proposal__user-name .user");
+            const $user_link = $el.find(".proposal__author .profile-pict-medium");
+            const $user_img = $user_link.find("img");
+            const $cover = $el.find(".cover-medium img");
+            const $yt = $el.find(".toggle-youtube-player");
+            const $votes = $el.find(".thumb-up-counter");
+            const $badge = $user_link.find(".ribbon");
+            const $time = $el.find(".ago .italic");
+            const yt_id = $yt.attr("data-youtube-id") || "";
+            return {
+              idx: idx + 1,
+              artist: $artist.text()?.trim() || "",
+              artist_link: this.url($artist.attr("href")),
+              song: $song.text()?.trim().replace(/^"|"$/g, "") || "",
+              song_link: this.url($song.attr("href")),
+              user_name: $user.text()?.trim() || "",
+              user_link: this.url($user.attr("href")),
+              user_img: $user_img.attr("src") || "",
+              user_badge: $badge.attr("title") || "",
+              has_badge: $badge.length > 0,
+              yt_id: yt_id,
+              yt_url: yt_id ? `https://youtube.com/watch?v=${yt_id}` : "",
+              yt_target: $yt.attr("data-target") || "",
+              thumb: $cover.attr("src") || "",
+              votes: parseInt($votes.text()?.trim() || "0", 10),
+              time_ago: $time.text()?.trim() || "",
+            };
+          }.bind(this)
+        );
       const comments = $(".comments-list > li")
         .get()
-        .map((el, idx) => {
-          const $el = $(el);
-          const $user = $el.find(".comment__author .user");
-          const $user_img = $el.find(".comment__author img");
-          const $content = $el.find(".comment__content");
-          const $time = $el.find(".comment__ago .italic");
-          return {
-            idx: idx + 1,
-            user_name: $user.text()?.trim() || "",
-            user_link: this.url($user.attr("href")),
-            user_img: $user_img.attr("src") || "",
-            content_html: $content.html()?.trim() || "",
-            content_text: $content.text()?.trim() || "",
-            time_ago: $time.text()?.trim() || "",
-          };
-        });
+        .map(
+          function (el, idx) {
+            const $el = $(el);
+            const $user = $el.find(".comment__author .user");
+            const $user_img = $el.find(".comment__author img");
+            const $content = $el.find(".comment__content");
+            const $time = $el.find(".comment__ago .italic");
+            return {
+              idx: idx + 1,
+              user_name: $user.text()?.trim() || "",
+              user_link: this.url($user.attr("href")),
+              user_img: $user_img.attr("src") || "",
+              content_html: $content.html()?.trim() || "",
+              content_text: $content.text()?.trim() || "",
+              time_ago: $time.text()?.trim() || "",
+            };
+          }.bind(this)
+        );
       const $box = $(".sample-box").eq(0);
       const $genre = $box.find(".sample-box-genre");
       const $comment = $box.find(".sample-box-comment a");
@@ -365,7 +401,9 @@ class WatzatSong {
       const $counters = $box.find(".sample-box-actions__counter");
       const $followers = $box.find(".nb-followers");
       const genre_text = $genre.text()?.trim() || "";
-      const genre_parts = genre_text.split("-").map((p) => p.trim());
+      const genre_parts = genre_text.split("-").map(function (p) {
+        return p.trim();
+      });
       const bg_img = $user_img.css("background-image") || "";
       const img_match = bg_img.match(/url\(['"]?([^'"]+)['"]?\)/) || [];
       this.log(`Found ${proposals.length} proposals, ${comments.length} comments`);

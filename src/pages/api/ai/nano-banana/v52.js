@@ -28,7 +28,9 @@ class NanoBanana {
     console.log(`[${new Date().toLocaleTimeString()}] [${tag}] ${msg}`);
   }
   async sleep(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
   async mail() {
     try {
@@ -81,7 +83,11 @@ class NanoBanana {
       this.log(`Verifying: ${link}`, "AUTH");
       await this.client.get(link);
       const cookies = await this.jar.getCookies("https://bananaai.studio");
-      if (cookies.some((c) => c.key.includes("session_token"))) {
+      if (
+        cookies.some(function (c) {
+          return c.key.includes("session_token");
+        })
+      ) {
         this.isAuth = true;
         this.log("Login success", "AUTH");
         return true;

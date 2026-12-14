@@ -1,12 +1,12 @@
 import * as cheerio from "cheerio";
-const getTikPornData = async () => {
+async function getTikPornData() {
   try {
     const response = await fetch("https://tikporntok.com/?random=1");
     if (!response.ok) throw new Error(`Failed to fetch page: ${response.statusText}`);
     const htmlText = await response.text();
     const $ = cheerio.load(htmlText);
     const results = [];
-    $(".swiper-slide").each((index, element) => {
+    $(".swiper-slide").each(function (index, element) {
       const title = $(element).attr("data-title") || "No title available";
       const video = $(element).find("source").attr("src") || $(element).find("video").attr("src");
       const thumb = $(element).find("img").attr("src") || "No thumbnail available";
@@ -25,7 +25,7 @@ const getTikPornData = async () => {
   } catch (error) {
     throw new Error(`Error fetching TikPornTok data: ${error.message}`);
   }
-};
+}
 export default {
   name: "tikporntok",
   aliases: [],

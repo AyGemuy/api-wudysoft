@@ -33,7 +33,7 @@ class HDWallpapersIN {
       };
     }
   }
-  _normalizeThumbnailUrl(thumbUrl) {
+  _normaThumbUrl(thumbUrl) {
     if (!thumbUrl) return null;
     try {
       if (thumbUrl.startsWith("http")) {
@@ -45,7 +45,7 @@ class HDWallpapersIN {
       return thumbUrl;
     }
   }
-  async _getWallpaperDetail(detailUrl) {
+  async _getWallpDetail(detailUrl) {
     try {
       const { data } = await axios.get(detailUrl, {
         headers: this.headers,
@@ -56,48 +56,54 @@ class HDWallpapersIN {
       const dateMatch = categoryInfo.match(/Added\s+([^in]+)\s+in/);
       const addedDate = dateMatch ? dateMatch[1].trim() : null;
       const categories = [];
-      $(".section-wrapper.review .section a").each((i, el) => {
+      $(".section-wrapper.review .section a").each(function (i, el) {
         categories.push($(el).text()?.trim());
       });
       const preview = $(".wallpaper-thumb img").attr("src");
-      const normalizedPreview = this._normalizeThumbnailUrl(preview);
+      const normalizedPreview = this._normaThumbUrl(preview);
       const downloadLinks = [];
-      $("a[href*='/download/']").each((i, el) => {
-        const href = $(el).attr("href");
-        const text = $(el).text()?.trim();
-        if (href && href.includes("/download/")) {
-          const fullUrl = href.startsWith("http") ? href : `${this.base}${href}`;
-          downloadLinks.push({
-            resolution: text || "HD",
-            url: fullUrl,
-            filename: href.split("/").pop(),
-          });
-        }
-      });
+      $("a[href*='/download/']").each(
+        function (i, el) {
+          const href = $(el).attr("href");
+          const text = $(el).text()?.trim();
+          if (href && href.includes("/download/")) {
+            const fullUrl = href.startsWith("http") ? href : `${this.base}${href}`;
+            downloadLinks.push({
+              resolution: text || "HD",
+              url: fullUrl,
+              filename: href.split("/").pop(),
+            });
+          }
+        }.bind(this)
+      );
       const navigation = {
         previous: null,
         next: null,
       };
-      $(".navigation_thumb a.prev").each((i, el) => {
-        const href = $(el).attr("href");
-        const thumb = $(el).find("img").attr("src");
-        if (href) {
-          navigation.previous = {
-            url: href.startsWith("http") ? href : `${this.base}${href}`,
-            thumbnail: this._normalizeThumbnailUrl(thumb),
-          };
-        }
-      });
-      $(".navigation_thumb a.next").each((i, el) => {
-        const href = $(el).attr("href");
-        const thumb = $(el).find("img").attr("src");
-        if (href) {
-          navigation.next = {
-            url: href.startsWith("http") ? href : `${this.base}${href}`,
-            thumbnail: this._normalizeThumbnailUrl(thumb),
-          };
-        }
-      });
+      $(".navigation_thumb a.prev").each(
+        function (i, el) {
+          const href = $(el).attr("href");
+          const thumb = $(el).find("img").attr("src");
+          if (href) {
+            navigation.previous = {
+              url: href.startsWith("http") ? href : `${this.base}${href}`,
+              thumbnail: this._normaThumbUrl(thumb),
+            };
+          }
+        }.bind(this)
+      );
+      $(".navigation_thumb a.next").each(
+        function (i, el) {
+          const href = $(el).attr("href");
+          const thumb = $(el).find("img").attr("src");
+          if (href) {
+            navigation.next = {
+              url: href.startsWith("http") ? href : `${this.base}${href}`,
+              thumbnail: this._normaThumbUrl(thumb),
+            };
+          }
+        }.bind(this)
+      );
       return {
         title: title,
         added_date: addedDate,
@@ -125,40 +131,46 @@ class HDWallpapersIN {
       });
       const $ = cheerio.load(data);
       const items = [];
-      $("ul.wallpapers li.wall").each((i, el) => {
-        if (i >= limit) return false;
-        const $el = $(el);
-        const link = $el.find('a[href*="-wallpapers.html"]').attr("href");
-        const img = $el.find("img.thumb_img").attr("src");
-        const alt = $el.find("img.thumb_img").attr("alt");
-        const title = $el.find("em1").text()?.trim() || alt;
-        const srcset = $el.find("img.thumb_img").attr("srcset");
-        const fullUrl = link ? (link.startsWith("http") ? link : `${this.base}${link}`) : null;
-        const normalizedImg = this._normalizeThumbnailUrl(img);
-        let thumbnails = {
-          standard: normalizedImg,
-        };
-        if (srcset) {
-          const srcsetParts = srcset.split(",").map((part) => part.trim());
-          srcsetParts.forEach((part) => {
-            const [url, resolution] = part.split(" ");
-            if (url && resolution) {
-              thumbnails[resolution] = this._normalizeThumbnailUrl(url);
-            }
+      $("ul.wallpapers li.wall").each(
+        function (i, el) {
+          if (i >= limit) return false;
+          const $el = $(el);
+          const link = $el.find('a[href*="-wallpapers.html"]').attr("href");
+          const img = $el.find("img.thumb_img").attr("src");
+          const alt = $el.find("img.thumb_img").attr("alt");
+          const title = $el.find("em1").text()?.trim() || alt;
+          const srcset = $el.find("img.thumb_img").attr("srcset");
+          const fullUrl = link ? (link.startsWith("http") ? link : `${this.base}${link}`) : null;
+          const normalizedImg = this._normaThumbUrl(img);
+          let thumbnails = {
+            standard: normalizedImg,
+          };
+          if (srcset) {
+            const srcsetParts = srcset.split(",").map(function (part) {
+              return part.trim();
+            });
+            srcsetParts.forEach(
+              function (part) {
+                const [url, resolution] = part.split(" ");
+                if (url && resolution) {
+                  thumbnails[resolution] = this._normaThumbUrl(url);
+                }
+              }.bind(this)
+            );
+          }
+          items.push({
+            title: title,
+            thumbnail: normalizedImg,
+            thumbnails: thumbnails,
+            alt: alt,
+            url: fullUrl,
           });
-        }
-        items.push({
-          title: title,
-          thumbnail: normalizedImg,
-          thumbnails: thumbnails,
-          alt: alt,
-          url: fullUrl,
-        });
-      });
+        }.bind(this)
+      );
       if (detail) {
         for (let item of items) {
           if (item.url) {
-            item.detail = await this._getWallpaperDetail(item.url);
+            item.detail = await this._getWallpDetail(item.url);
             if (download && item.detail && item.detail.download_links) {
               item.downloads = item.detail.download_links;
             }
@@ -184,40 +196,46 @@ class HDWallpapersIN {
       });
       const $ = cheerio.load(data);
       const items = [];
-      $("ul.wallpapers li.wall").each((i, el) => {
-        if (i >= limit) return false;
-        const $el = $(el);
-        const link = $el.find('a[href*="-wallpapers.html"]').attr("href");
-        const img = $el.find("img.thumb_img").attr("src");
-        const alt = $el.find("img.thumb_img").attr("alt");
-        const title = $el.find("em1").text()?.trim() || alt;
-        const srcset = $el.find("img.thumb_img").attr("srcset");
-        const fullUrl = link ? (link.startsWith("http") ? link : `${this.base}${link}`) : null;
-        const normalizedImg = this._normalizeThumbnailUrl(img);
-        let thumbnails = {
-          standard: normalizedImg,
-        };
-        if (srcset) {
-          const srcsetParts = srcset.split(",").map((part) => part.trim());
-          srcsetParts.forEach((part) => {
-            const [url, resolution] = part.split(" ");
-            if (url && resolution) {
-              thumbnails[resolution] = this._normalizeThumbnailUrl(url);
-            }
+      $("ul.wallpapers li.wall").each(
+        function (i, el) {
+          if (i >= limit) return false;
+          const $el = $(el);
+          const link = $el.find('a[href*="-wallpapers.html"]').attr("href");
+          const img = $el.find("img.thumb_img").attr("src");
+          const alt = $el.find("img.thumb_img").attr("alt");
+          const title = $el.find("em1").text()?.trim() || alt;
+          const srcset = $el.find("img.thumb_img").attr("srcset");
+          const fullUrl = link ? (link.startsWith("http") ? link : `${this.base}${link}`) : null;
+          const normalizedImg = this._normaThumbUrl(img);
+          let thumbnails = {
+            standard: normalizedImg,
+          };
+          if (srcset) {
+            const srcsetParts = srcset.split(",").map(function (part) {
+              return part.trim();
+            });
+            srcsetParts.forEach(
+              function (part) {
+                const [url, resolution] = part.split(" ");
+                if (url && resolution) {
+                  thumbnails[resolution] = this._normaThumbUrl(url);
+                }
+              }.bind(this)
+            );
+          }
+          items.push({
+            title: title,
+            thumbnail: normalizedImg,
+            thumbnails: thumbnails,
+            alt: alt,
+            url: fullUrl,
           });
-        }
-        items.push({
-          title: title,
-          thumbnail: normalizedImg,
-          thumbnails: thumbnails,
-          alt: alt,
-          url: fullUrl,
-        });
-      });
+        }.bind(this)
+      );
       if (detail) {
         for (let item of items) {
           if (item.url) {
-            item.detail = await this._getWallpaperDetail(item.url);
+            item.detail = await this._getWallpDetail(item.url);
             if (download && item.detail && item.detail.download_links) {
               item.downloads = item.detail.download_links;
             }
@@ -237,7 +255,7 @@ class HDWallpapersIN {
   }
   async detail({ url }) {
     try {
-      return await this._getWallpaperDetail(url);
+      return await this._getWallpDetail(url);
     } catch (e) {
       console.error("❌ Detail error:", e.message);
       return null;
@@ -245,7 +263,7 @@ class HDWallpapersIN {
   }
   async download({ url, resolution = null }) {
     try {
-      const detail = await this._getWallpaperDetail(url);
+      const detail = await this._getWallpDetail(url);
       if (!detail || !detail.download_links.length) {
         return {
           error: "No download links found",
@@ -253,15 +271,17 @@ class HDWallpapersIN {
         };
       }
       if (resolution) {
-        const target = detail.download_links.find((link) =>
-          link.resolution.toLowerCase().includes(resolution.toLowerCase())
-        );
+        const target = detail.download_links.find(function (link) {
+          return link.resolution.toLowerCase().includes(resolution.toLowerCase());
+        });
         if (target) {
           return {
             resolution: target.resolution,
             download_url: target.url,
             filename: target.filename,
-            all_resolutions: detail.download_links.map((link) => link.resolution),
+            all_resolutions: detail.download_links.map(function (link) {
+              return link.resolution;
+            }),
           };
         } else {
           console.log(`⚠️ Resolution ${resolution} not found, returning all downloads`);
@@ -286,17 +306,19 @@ class HDWallpapersIN {
       });
       const $ = cheerio.load(data);
       const categories = [];
-      $("a[href*='-desktop-wallpapers.html']").each((i, el) => {
-        const href = $(el).attr("href");
-        const text = $(el).text()?.trim();
-        if (href && text && !text.includes("Home") && !text.includes("RSS")) {
-          const fullUrl = href.startsWith("http") ? href : `${this.base}${href}`;
-          categories.push({
-            name: text,
-            url: fullUrl,
-          });
-        }
-      });
+      $("a[href*='-desktop-wallpapers.html']").each(
+        function (i, el) {
+          const href = $(el).attr("href");
+          const text = $(el).text()?.trim();
+          if (href && text && !text.includes("Home") && !text.includes("RSS")) {
+            const fullUrl = href.startsWith("http") ? href : `${this.base}${href}`;
+            categories.push({
+              name: text,
+              url: fullUrl,
+            });
+          }
+        }.bind(this)
+      );
       return {
         total_categories: categories.length,
         categories: categories,

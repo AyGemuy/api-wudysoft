@@ -110,12 +110,14 @@ class VlipsyAPI {
   extract(obj) {
     const result = {};
     const clips = [];
-    const find = (current, key) => {
+    function find(current, key) {
       const found = [];
-      const search = (node) => {
+      function search(node) {
         if (!node || typeof node !== "object") return;
         if (Array.isArray(node)) {
-          node.forEach((item) => search(item));
+          node.forEach(function (item) {
+            return search(item);
+          });
         } else {
           if (node?.[key] !== undefined) {
             found.push(node[key]);
@@ -126,19 +128,21 @@ class VlipsyAPI {
             }
           }
         }
-      };
+      }
       search(current);
       return found;
-    };
+    }
     const allData = find(obj, "data");
     const allClips = find(obj, "clip");
     for (const item of allData) {
       if (Array.isArray(item)) {
-        item.forEach((clip) => {
-          if (clip && typeof clip === "object") {
-            clips.push(this.simplify(clip));
-          }
-        });
+        item.forEach(
+          function (clip) {
+            if (clip && typeof clip === "object") {
+              clips.push(this.simplify(clip));
+            }
+          }.bind(this)
+        );
       }
     }
     for (const item of allClips) {
@@ -147,11 +151,13 @@ class VlipsyAPI {
       }
     }
     if (Array.isArray(obj)) {
-      obj.forEach((item) => {
-        if (item && typeof item === "object" && item?.id) {
-          clips.push(this.simplify(item));
-        }
-      });
+      obj.forEach(
+        function (item) {
+          if (item && typeof item === "object" && item?.id) {
+            clips.push(this.simplify(item));
+          }
+        }.bind(this)
+      );
     } else if (obj?.id && obj?.duration) {
       clips.push(this.simplify(obj));
     }

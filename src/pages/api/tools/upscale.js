@@ -1,6 +1,6 @@
 import axios from "axios";
 import sizeOf from "image-size";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import { fileTypeFromBuffer } from "file-type";
 class Upscale {
   availableScales = [2, 4, 6, 8, 16];
@@ -28,7 +28,7 @@ class Upscale {
   }
   async upscaleV4(mediaURL, scale) {
     try {
-      const imageBuffer = await this.fetchImageBuffer(mediaURL);
+      const imageBuffer = await this.fetchImgBuf(mediaURL);
       const { ext, mime } = (await fileTypeFromBuffer(imageBuffer)) || {
         ext: "jpg",
         mime: "image/jpeg",
@@ -54,7 +54,7 @@ class Upscale {
   }
   async upscaleV5(mediaURL, scale = 2, level = "None") {
     try {
-      const imageBuffer = await this.fetchImageBuffer(mediaURL);
+      const imageBuffer = await this.fetchImgBuf(mediaURL);
       const fileType = await fileTypeFromBuffer(imageBuffer);
       const mimeType = fileType?.mime || "image/jpeg";
       const dimensions = sizeOf(imageBuffer);
@@ -85,7 +85,7 @@ class Upscale {
   }
   async upscaleV6(mediaURL) {
     try {
-      const imageBuffer = await this.fetchImageBuffer(mediaURL);
+      const imageBuffer = await this.fetchImgBuf(mediaURL);
       const { ext, mime } = (await fileTypeFromBuffer(imageBuffer)) || {
         ext: "jpg",
         mime: "image/jpeg",
@@ -119,7 +119,7 @@ class Upscale {
       return null;
     }
   }
-  async fetchImageBuffer(url) {
+  async fetchImgBuf(url) {
     try {
       const response = await axios.get(url, {
         responseType: "arraybuffer",

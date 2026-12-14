@@ -1597,7 +1597,9 @@ export default {
         valid_actions: Object.keys(ACTION_MAP),
       });
     }
-    const missing = actionDef.required.filter((k) => params[k] === undefined || params[k] === null || params[k] === "");
+    const missing = actionDef.required.filter(function (k) {
+      return params[k] === undefined || params[k] === null || params[k] === "";
+    });
     if (missing.length > 0) {
       return res.status(400).json({
         status: false,

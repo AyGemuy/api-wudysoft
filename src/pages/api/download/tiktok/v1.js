@@ -53,44 +53,48 @@ class LoveTik {
       },
       media: {
         images:
-          output.images?.map((url) => ({
-            url: url,
-          })) || [],
+          output.images?.map(function (url) {
+            return {
+              url: url,
+            };
+          }) || [],
         videos: [],
         audios: [],
       },
     };
-    output.links?.forEach((link) => {
-      const type = this.clean(link.t);
-      if (type?.includes("MP4") || type?.includes("Video")) {
-        result.media.videos.push({
-          type: type,
-          format: link.ft,
-          size: link.s,
-          url: link.a,
-          converting: !!link.c,
-          c: link.c,
-        });
-      } else if (type?.includes("MP3") || type?.includes("Audio")) {
-        result.media.audios.push({
-          type: type,
-          format: link.ft,
-          title: link.s,
-          url: link.a,
-          converting: !!link.c,
-          c: link.c,
-        });
-      } else if (link.c) {
-        result.media.videos.push({
-          type: type || "Video",
-          format: link.ft,
-          size: link.s,
-          url: link.a,
-          converting: true,
-          c: link.c,
-        });
-      }
-    });
+    output.links?.forEach(
+      function (link) {
+        const type = this.clean(link.t);
+        if (type?.includes("MP4") || type?.includes("Video")) {
+          result.media.videos.push({
+            type: type,
+            format: link.ft,
+            size: link.s,
+            url: link.a,
+            converting: !!link.c,
+            c: link.c,
+          });
+        } else if (type?.includes("MP3") || type?.includes("Audio")) {
+          result.media.audios.push({
+            type: type,
+            format: link.ft,
+            title: link.s,
+            url: link.a,
+            converting: !!link.c,
+            c: link.c,
+          });
+        } else if (link.c) {
+          result.media.videos.push({
+            type: type || "Video",
+            format: link.ft,
+            size: link.s,
+            url: link.a,
+            converting: true,
+            c: link.c,
+          });
+        }
+      }.bind(this)
+    );
     return result;
   }
   async download(url) {
@@ -100,14 +104,16 @@ class LoveTik {
       const result = this.process(output);
       const converts = [...result.media.videos, ...result.media.audios];
       await Promise.all(
-        converts.map(async (media) => {
-          if (media.converting) {
-            const response = await this.convert(media.c);
-            media.url = response.link;
-            delete media.converting;
-            delete media.c;
-          }
-        })
+        converts.map(
+          async function (media) {
+            if (media.converting) {
+              const response = await this.convert(media.c);
+              media.url = response.link;
+              delete media.converting;
+              delete media.c;
+            }
+          }.bind(this)
+        )
       );
       return result;
     } catch (err) {

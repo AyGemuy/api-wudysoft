@@ -11,12 +11,12 @@ class BananaGen {
       referer: "https://bananaai.me/",
       "user-agent":
         "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
-      cookie: `ba_client_id=${this.generateClientId()}`,
+      cookie: `ba_client_id=${this.genClientId()}`,
       ...SpoofHead(),
     };
     console.log("Kelas BananaGen telah diinisialisasi.");
   }
-  generateClientId() {
+  genClientId() {
     return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
       var r = (Math.random() * 16) | 0,
         v = c == "x" ? r : (r & 3) | 8;
@@ -61,7 +61,9 @@ class BananaGen {
         const response = await axios.get(`${this.baseApiUrl}/get-list`, {
           headers: this.headers,
         });
-        const task = response.data.data.find((t) => t.uuid === taskUuid);
+        const task = response.data.data.find(function (t) {
+          return t.uuid === taskUuid;
+        });
         if (task) {
           console.log(`Status tugas ${taskUuid}: ${task.status_human}`);
           if (task.status === 2) {
@@ -76,7 +78,9 @@ class BananaGen {
         console.error("Error saat polling:", error?.response?.data || error?.message || error);
       }
       attempts++;
-      await new Promise((resolve) => setTimeout(resolve, pollInterval));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, pollInterval);
+      });
     }
     console.error(`Tugas ${taskUuid} tidak selesai dalam waktu yang ditentukan.`);
     return null;
@@ -89,7 +93,10 @@ class BananaGen {
         prompt: "Tidak diketahui",
       };
     }
-    const resultUrls = task.result?.resultUrls?.map((url) => `https://bananaai.me${url}`) || [];
+    const resultUrls =
+      task.result?.resultUrls?.map(function (url) {
+        return `https://bananaai.me${url}`;
+      }) || [];
     return {
       status: task.status_human || "Tidak diketahui",
       result: resultUrls,

@@ -27,7 +27,9 @@ class KieAI {
   _findModel(modelName) {
     const allGroups = this.models();
     for (const key in allGroups) {
-      const found = allGroups[key].find((m) => m.model === modelName);
+      const found = allGroups[key].find(function (m) {
+        return m.model === modelName;
+      });
       if (found) return found;
     }
     return null;
@@ -635,7 +637,9 @@ class KieAI {
     let isComplete = false;
     let resultData = null;
     while (!isComplete) {
-      await new Promise((r) => setTimeout(r, 3e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 3e3);
+      });
       try {
         const { data: checkData } = await axios.get(`${this.baseUrl}/jobs/recordInfo`, {
           params: {

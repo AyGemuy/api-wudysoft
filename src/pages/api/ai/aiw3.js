@@ -25,34 +25,44 @@ class Aiw3Client {
       },
       withCredentials: false,
     });
-    this.api.interceptors.request.use((config) => {
-      const cookieStr = Object.entries(this.cookies)
-        .map(([k, v]) => `${k}=${v}`)
-        .join("; ");
-      if (cookieStr) config.headers["cookie"] = cookieStr;
-      return config;
-    });
-    this.api.interceptors.response.use((res) => {
-      const setCookie = res.headers["set-cookie"];
-      if (setCookie) {
-        const cookiesArr = Array.isArray(setCookie) ? setCookie : [setCookie];
-        cookiesArr.forEach((c) => {
-          const match = c.match(/^([^=]+)=([^;]+)/);
-          if (match) this.cookies[match[1]] = match[2];
-        });
-      }
-      return res;
-    });
+    this.api.interceptors.request.use(
+      function (config) {
+        const cookieStr = Object.entries(this.cookies)
+          .map(function ([k, v]) {
+            return `${k}=${v}`;
+          })
+          .join("; ");
+        if (cookieStr) config.headers["cookie"] = cookieStr;
+        return config;
+      }.bind(this)
+    );
+    this.api.interceptors.response.use(
+      function (res) {
+        const setCookie = res.headers["set-cookie"];
+        if (setCookie) {
+          const cookiesArr = Array.isArray(setCookie) ? setCookie : [setCookie];
+          cookiesArr.forEach(
+            function (c) {
+              const match = c.match(/^([^=]+)=([^;]+)/);
+              if (match) this.cookies[match[1]] = match[2];
+            }.bind(this)
+          );
+        }
+        return res;
+      }.bind(this)
+    );
   }
-  setCookieString(cookieString) {
-    cookieString.split(";").forEach((c) => {
-      const parts = c.split("=");
-      if (parts.length >= 2) {
-        const key = parts[0].trim();
-        const value = parts.slice(1).join("=").trim();
-        this.cookies[key] = value;
-      }
-    });
+  setCkStr(cookieString) {
+    cookieString.split(";").forEach(
+      function (c) {
+        const parts = c.split("=");
+        if (parts.length >= 2) {
+          const key = parts[0].trim();
+          const value = parts.slice(1).join("=").trim();
+          this.cookies[key] = value;
+        }
+      }.bind(this)
+    );
   }
   async init() {
     if (this.isInitialized)
@@ -102,11 +112,11 @@ class Aiw3Client {
       const res = await this.api.post("/api/claw/openai-chat", payload, {
         responseType: "stream",
       });
-      return new Promise((resolve) => {
+      return new Promise(function (resolve) {
         const stream = res.data;
         let buffer = "";
         let fullResponse = "";
-        stream.on("data", (chunk) => {
+        stream.on("data", function (chunk) {
           buffer += chunk.toString();
           const lines = buffer.split("\n");
           buffer = lines.pop();
@@ -125,14 +135,14 @@ class Aiw3Client {
             }
           }
         });
-        stream.on("end", () => {
+        stream.on("end", function () {
           console.log("\n[SUCCESS] Stream selesai.");
           resolve({
             success: true,
             result: fullResponse,
           });
         });
-        stream.on("error", (err) => {
+        stream.on("error", function (err) {
           console.error("[STREAM ERROR]:", err.message);
           resolve({
             success: false,

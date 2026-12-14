@@ -40,23 +40,25 @@ class YouTubeMP4Downloader {
           headers: headers,
         }
       );
-      return this.parseDownloadPage(data);
+      return this.prsDlPage(data);
     } catch {
       return null;
     }
   }
-  parseDownloadPage(data) {
+  prsDlPage(data) {
     const $ = cheerio.load(data?.result || "");
     return {
       title: $(".meta h2").text().trim() || "Unknown",
       thumbnail: $(".poster img").attr("src") || "",
       main: $(".meta .btn-red").attr("href") || "",
       other: $(".results-other table tbody tr")
-        .map((_, el) => ({
-          quality: $(el).find("td:first-child").text().trim() || "Unknown",
-          size: $(el).find("td:nth-child(2)").text().trim() || "Unknown",
-          link: $(el).find("td:last-child a").attr("href") || "",
-        }))
+        .map(function (_, el) {
+          return {
+            quality: $(el).find("td:first-child").text().trim() || "Unknown",
+            size: $(el).find("td:nth-child(2)").text().trim() || "Unknown",
+            link: $(el).find("td:last-child a").attr("href") || "",
+          };
+        })
         .get(),
     };
   }

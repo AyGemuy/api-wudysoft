@@ -21,36 +21,40 @@ class ImageEditorAPI {
         Pragma: "no-cache",
       },
     });
-    this.initAnonymousUserId();
+    this.initAnonyUsrId();
     this.setupInterceptors();
   }
   setupInterceptors() {
-    this.axios.interceptors.request.use(async (config) => {
-      console.log(`Proses: ${config.method?.toUpperCase()} ${config.url}`);
-      const cookies = await this.cookieJar.getCookieString(config.baseURL || this.baseURL);
-      if (cookies) {
-        config.headers.Cookie = config.headers.Cookie ? `${config.headers.Cookie}; ${cookies}` : cookies;
-      }
-      return config;
-    });
+    this.axios.interceptors.request.use(
+      async function (config) {
+        console.log(`Proses: ${config.method?.toUpperCase()} ${config.url}`);
+        const cookies = await this.cookieJar.getCookieString(config.baseURL || this.baseURL);
+        if (cookies) {
+          config.headers.Cookie = config.headers.Cookie ? `${config.headers.Cookie}; ${cookies}` : cookies;
+        }
+        return config;
+      }.bind(this)
+    );
     this.axios.interceptors.response.use(
-      (response) => {
+      function (response) {
         const setCookie = response.headers["set-cookie"];
         if (setCookie) {
-          setCookie.forEach((cookie) => {
-            this.cookieJar.setCookieSync(cookie, response.config.baseURL || this.baseURL);
-          });
+          setCookie.forEach(
+            function (cookie) {
+              this.cookieJar.setCookieSync(cookie, response.config.baseURL || this.baseURL);
+            }.bind(this)
+          );
         }
         return response;
-      },
-      async (error) => {
+      }.bind(this),
+      async function (error) {
         if (error.response?.data?.code === 100002) {
           console.log("Login expired, regenerating anonymous user ID...");
-          await this.regenerateAnonymousUserId();
+          await this.regenAnonyUsrId();
           return this.axios(error.config);
         }
         return Promise.reject(error);
-      }
+      }.bind(this)
     );
   }
   generateUUID() {
@@ -60,13 +64,13 @@ class ImageEditorAPI {
       return v.toString(16);
     });
   }
-  initAnonymousUserId() {
+  initAnonyUsrId() {
     let anonymousId = this.generateUUID();
     const cookie = `anonymous_user_id=${anonymousId}; Path=/; Domain=.imageeditor.online`;
     this.cookieJar.setCookieSync(cookie, this.baseURL);
     console.log("Generated anonymous user ID:", anonymousId);
   }
-  async regenerateAnonymousUserId() {
+  async regenAnonyUsrId() {
     const newAnonymousId = this.generateUUID();
     const cookie = `anonymous_user_id=${newAnonymousId}; Path=/; Domain=.imageeditor.online`;
     this.cookieJar.setCookieSync(cookie, this.baseURL);
@@ -133,12 +137,18 @@ class ImageEditorAPI {
       console.log("Membuat signature...");
       const sortedKeys = Object.keys(params)
         .sort()
-        .filter((key) => params[key] !== undefined && params[key] !== null);
+        .filter(function (key) {
+          return params[key] !== undefined && params[key] !== null;
+        });
       const paramString = sortedKeys
-        .map((key) => {
+        .map(function (key) {
           const value = params[key];
           if (Array.isArray(value)) {
-            return `${key}=[${value.map((item) => `${item}`).join(", ")}]`;
+            return `${key}=[${value
+              .map(function (item) {
+                return `${item}`;
+              })
+              .join(", ")}]`;
           }
           return `${key}=${value}`;
         })
@@ -231,7 +241,9 @@ class ImageEditorAPI {
           return urls;
         }
         if (attempt < maxAttempts) {
-          await new Promise((resolve) => setTimeout(resolve, interval));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, interval);
+          });
         }
       } catch (error) {
         console.error(`Error pada attempt ${attempt}:`, error.message);
@@ -239,13 +251,15 @@ class ImageEditorAPI {
           throw error;
         }
         if (attempt < maxAttempts) {
-          await new Promise((resolve) => setTimeout(resolve, interval));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, interval);
+          });
         }
       }
     }
     throw new Error("Timeout menunggu hasil generate");
   }
-  async processImageInput(imageInput) {
+  async procImgInput(imageInput) {
     console.log("Memproses input image...");
     try {
       if (Buffer.isBuffer(imageInput)) {
@@ -289,7 +303,7 @@ class ImageEditorAPI {
         for (const input of imageInputs) {
           try {
             console.log(`Memproses image ${imageUrls.length + 1}/${imageInputs.length}...`);
-            const buffer = await this.processImageInput(input);
+            const buffer = await this.procImgInput(input);
             const filename = `${Date.now()}-${Math.random().toString(36).substring(2, 10)}.jpg`;
             const url = await this.uploadToOSS(buffer, filename, stsData);
             imageUrls.push(url);
@@ -329,7 +343,9 @@ class ImageEditorAPI {
         }
         retryCount++;
         console.log(`Login expired, retrying (${retryCount}/${maxRetries})...`);
-        await new Promise((resolve) => setTimeout(resolve, 1e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 1e3);
+        });
       }
     }
   }

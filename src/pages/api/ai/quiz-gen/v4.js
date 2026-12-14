@@ -65,11 +65,13 @@ class QuizGenerator {
       } catch (err) {
         console.warn("Cek OTP gagal (attempt " + (i + 1) + "):", err.message);
       }
-      await new Promise((r) => setTimeout(r, delay));
+      await new Promise(function (r) {
+        return setTimeout(r, delay);
+      });
     }
     throw new Error("OTP tidak ditemukan setelah 60 detik");
   }
-  async sendVerificationCode(email, sessionId, uniqueId) {
+  async sendVerifCode(email, sessionId, uniqueId) {
     const payload = {
       email: email,
       sessionId: sessionId,
@@ -110,7 +112,7 @@ class QuizGenerator {
     const sessionId = "session_" + this.uniqueId;
     const uniqueId = this.uniqueId;
     const email = await this.createTempMail();
-    await this.sendVerificationCode(email, sessionId, uniqueId);
+    await this.sendVerifCode(email, sessionId, uniqueId);
     const otp = await this.getOTP(email);
     await this.emailSignup({
       email: email,
@@ -143,10 +145,10 @@ class QuizGenerator {
     let questions = [];
     let fullLog = [];
     let quizName = "Untitled Quiz";
-    return new Promise((resolve) => {
-      stream.on("data", (chunk) => {
+    return new Promise(function (resolve) {
+      stream.on("data", function (chunk) {
         const lines = chunk.toString().split("\n").filter(Boolean);
-        lines.forEach((line) => {
+        lines.forEach(function (line) {
           if (line.startsWith("data: ") || line.startsWith('{"type"')) {
             const dataStr = line.startsWith("data: ") ? line.slice(6) : line;
             try {
@@ -162,7 +164,7 @@ class QuizGenerator {
           }
         });
       });
-      stream.on("end", () => {
+      stream.on("end", function () {
         console.log(`Quiz selesai! ${questions.length} soal dibuat.`);
         resolve({
           success: true,
@@ -173,7 +175,7 @@ class QuizGenerator {
           rawLog: fullLog,
         });
       });
-      stream.on("error", (err) => {
+      stream.on("error", function (err) {
         resolve({
           success: false,
           error: true,

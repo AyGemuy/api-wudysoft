@@ -37,7 +37,7 @@ class CapcutDownloader {
           Cookie: kukis,
         },
       });
-      ["originalVideoUrl", "authorUrl", "coverUrl"].forEach((key) => {
+      ["originalVideoUrl", "authorUrl", "coverUrl"].forEach(function (key) {
         data[key] = data[key] ? `${BASE_URL}${data[key]}` : "";
       });
       return data || "No result";

@@ -10,22 +10,38 @@ class DeepSeek {
     this.endpoint = "/api/chat";
     this.csrf = "";
     this.ck = "";
-    this.ax.interceptors.response.use((res) => {
-      try {
-        const sc = res.headers?.["set-cookie"];
-        if (sc) {
-          console.log(`[AskAi] [Interceptor] Mendeteksi set-cookie dari server.`);
-          const parsed = (Array.isArray(sc) ? sc : [sc]).map((c) => c.split(";")[0].trim()).join("; ");
-          this.ck = [...new Map(`${this.ck}; ${parsed}`.split(";").map((v) => v.split("=").map((s) => s.trim())))]
-            .map(([k, v]) => `${k}=${v}`)
-            .join("; ");
-          console.log(`[AskAi] [Interceptor] Cookie berhasil diperbarui secara lokal.`);
+    this.ax.interceptors.response.use(
+      function (res) {
+        try {
+          const sc = res.headers?.["set-cookie"];
+          if (sc) {
+            console.log(`[AskAi] [Interceptor] Mendeteksi set-cookie dari server.`);
+            const parsed = (Array.isArray(sc) ? sc : [sc])
+              .map(function (c) {
+                return c.split(";")[0].trim();
+              })
+              .join("; ");
+            this.ck = [
+              ...new Map(
+                `${this.ck}; ${parsed}`.split(";").map(function (v) {
+                  return v.split("=").map(function (s) {
+                    return s.trim();
+                  });
+                })
+              ),
+            ]
+              .map(function ([k, v]) {
+                return `${k}=${v}`;
+              })
+              .join("; ");
+            console.log(`[AskAi] [Interceptor] Cookie berhasil diperbarui secara lokal.`);
+          }
+        } catch (err) {
+          console.error(`[AskAi] [Interceptor] Error saat memproses cookie:`, err.message);
         }
-      } catch (err) {
-        console.error(`[AskAi] [Interceptor] Error saat memproses cookie:`, err.message);
-      }
-      return res;
-    });
+        return res;
+      }.bind(this)
+    );
   }
   _load(st) {
     try {

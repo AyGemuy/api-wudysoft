@@ -125,7 +125,11 @@ class AIImageGenerator {
         } else if (status === "FAILED") {
           throw new Error("Generation failed");
         }
-        await new Promise((resolve) => setTimeout(resolve, this.pollInterval));
+        await new Promise(
+          function (resolve) {
+            return setTimeout(resolve, this.pollInterval);
+          }.bind(this)
+        );
       } catch (error) {
         console.error(`⚠️ Poll attempt ${attempt} error:`, error?.message || error);
         if (attempt === this.maxPollAttempts) throw error;

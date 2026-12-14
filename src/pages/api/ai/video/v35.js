@@ -1,6 +1,6 @@
 import { Agent as HttpsAgent } from "https";
 import FormData from "form-data";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 const httpsAgent = new HttpsAgent({
   keepAlive: true,
 });
@@ -13,7 +13,7 @@ async function downloadImage(url) {
   return Buffer.from(arrayBuffer);
 }
 
-function getFilenameFromUrl(url) {
+function getFnameFromUrl(url) {
   try {
     return url.split("/").pop().split("?")[0] || "image.jpg";
   } catch {
@@ -35,7 +35,7 @@ class PolloAIService {
     this.apiKey = apiKey;
     this.config.defaultHeaders["x-api-key"] = apiKey;
   }
-  _validateRequired(obj, fields) {
+  _chkRequired(obj, fields) {
     const errors = [];
     for (const field of fields) {
       if (obj[field] === undefined || obj[field] === null || obj[field] === "") {
@@ -68,7 +68,7 @@ class PolloAIService {
     if (typeof imageInput === "string") {
       if (imageInput.startsWith("http://") || imageInput.startsWith("https://")) {
         buffer = await downloadImage(imageInput);
-        filename = getFilenameFromUrl(imageInput);
+        filename = getFnameFromUrl(imageInput);
       } else if (imageInput.startsWith("data:")) {
         const matches = imageInput.match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
         if (!matches) throw new Error("Format base64 tidak valid");
@@ -144,7 +144,7 @@ class PolloAIService {
     seed = 123,
     webhookUrl = "",
   }) {
-    const errors = this._validateRequired(
+    const errors = this._chkRequired(
       {
         prompt: prompt,
       },
@@ -181,7 +181,7 @@ class PolloAIService {
     mode = "std",
     webhookUrl = "",
   }) {
-    const errors = this._validateRequired(
+    const errors = this._chkRequired(
       {
         image: image,
         prompt: prompt,
@@ -209,7 +209,7 @@ class PolloAIService {
     });
   }
   async soraGeneration({ image, prompt, length = 4, aspectRatio = "16:9", resolution = "1080p", webhookUrl = "" }) {
-    const errors = this._validateRequired(
+    const errors = this._chkRequired(
       {
         prompt: prompt,
       },
@@ -236,7 +236,7 @@ class PolloAIService {
     });
   }
   async runwayGeneration({ image, prompt, length = 5, aspectRatio = "16:9", seed = 123, webhookUrl = "" }) {
-    const errors = this._validateRequired(
+    const errors = this._chkRequired(
       {
         image: image,
         prompt: prompt,
@@ -273,7 +273,7 @@ class PolloAIService {
     style = "auto",
     webhookUrl = "",
   }) {
-    const errors = this._validateRequired(
+    const errors = this._chkRequired(
       {
         prompt: prompt,
       },
@@ -303,7 +303,7 @@ class PolloAIService {
     });
   }
   async veoGeneration({ images = [], prompt, resolution = "720p", seed = 123, generateAudio = true, webhookUrl = "" }) {
-    const errors = this._validateRequired(
+    const errors = this._chkRequired(
       {
         prompt: prompt,
       },
@@ -337,7 +337,7 @@ class PolloAIService {
     length = 5,
     webhookUrl = "",
   }) {
-    const errors = this._validateRequired(
+    const errors = this._chkRequired(
       {
         image: image,
         prompt: prompt,
@@ -365,7 +365,7 @@ class PolloAIService {
     });
   }
   async minimaxGeneration({ image, prompt, promptOptimizer = true, resolution = "768P", length = 6, webhookUrl = "" }) {
-    const errors = this._validateRequired(
+    const errors = this._chkRequired(
       {
         image: image,
         prompt: prompt,
@@ -402,7 +402,7 @@ class PolloAIService {
     generateAudio = true,
     webhookUrl = "",
   }) {
-    const errors = this._validateRequired(
+    const errors = this._chkRequired(
       {
         prompt: prompt,
       },
@@ -440,7 +440,7 @@ class PolloAIService {
     image,
     webhookUrl = "",
   }) {
-    const errors = this._validateRequired(
+    const errors = this._chkRequired(
       {
         prompt: prompt,
       },
@@ -479,7 +479,7 @@ class PolloAIService {
     wanAudio = true,
     webhookUrl = "",
   }) {
-    const errors = this._validateRequired(
+    const errors = this._chkRequired(
       {
         image: image,
         prompt: prompt,
@@ -520,7 +520,7 @@ class PolloAIService {
     cameraFixed = false,
     webhookUrl = "",
   }) {
-    const errors = this._validateRequired(
+    const errors = this._chkRequired(
       {
         image: image,
         prompt: prompt,
@@ -558,7 +558,7 @@ class PolloAIService {
     soundEffects = true,
     webhookUrl = "",
   }) {
-    const errors = this._validateRequired(
+    const errors = this._chkRequired(
       {
         image: image,
         prompt: prompt,
@@ -586,7 +586,7 @@ class PolloAIService {
     });
   }
   async getTaskStatus({ taskId }) {
-    const errors = this._validateRequired(
+    const errors = this._chkRequired(
       {
         taskId: taskId,
       },

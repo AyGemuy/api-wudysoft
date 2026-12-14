@@ -4,7 +4,9 @@ import crypto from "crypto";
 import WebSocket from "ws";
 const BASE = "https://gpt-solve-api.chatartpro.com";
 const WSS = "wss://gpt-solve-ws.chatartpro.com";
-const L = (t, ...a) => console.log(`[${t}]`, ...a);
+function L(t, ...a) {
+  return console.log(`[${t}]`, ...a);
+}
 const MODELS = [
   "gpt-4",
   "gpt-4o",
@@ -229,77 +231,82 @@ class GptSolve {
   }
   async strm(sess, streamId) {
     L("strm", "connect · streamId:", streamId);
-    return new Promise((res, rej) => {
-      try {
-        const ws = new WebSocket(WSS, {
-          headers: {
-            token: sess.token,
-            Language: "TW",
-            Identity: sess.deviceId,
-            "App-Type": "1",
-            version: "1.3.0",
-            "User-Type": "android",
-            "User-Agent": "okhttp/4.12.0",
-          },
-        });
-        let acc = {},
-          done = false;
-        const fin = () => {
-          if (done) return;
-          done = true;
-          process.stdout.write("\n");
-          L("strm", "done · keys:", Object.keys(acc).join(", "));
-          L("strm", "chars:", acc.message?.length ?? 0);
-          ws.close();
-          res(acc);
-        };
-        ws.on("open", () => {
-          try {
-            L("strm", "open · subscribe streamId:", streamId);
-            ws.send(
-              JSON.stringify({
-                chat_type: 1,
-                identity_id: sess.deviceId,
-                stream_id: streamId,
-              })
-            );
-          } catch (e) {
-            L("strm", "send err:", e.message);
+    return new Promise(
+      function (res, rej) {
+        try {
+          const ws = new WebSocket(WSS, {
+            headers: {
+              token: sess.token,
+              Language: "TW",
+              Identity: sess.deviceId,
+              "App-Type": "1",
+              version: "1.3.0",
+              "User-Type": "android",
+              "User-Agent": "okhttp/4.12.0",
+            },
+          });
+          let acc = {},
+            done = false;
+          function fin() {
+            if (done) return;
+            done = true;
+            process.stdout.write("\n");
+            L("strm", "done · keys:", Object.keys(acc).join(", "));
+            L("strm", "chars:", acc.message?.length ?? 0);
+            ws.close();
+            res(acc);
+          }
+          ws.on("open", function () {
+            try {
+              L("strm", "open · subscribe streamId:", streamId);
+              ws.send(
+                JSON.stringify({
+                  chat_type: 1,
+                  identity_id: sess.deviceId,
+                  stream_id: streamId,
+                })
+              );
+            } catch (e) {
+              L("strm", "send err:", e.message);
+              rej(e);
+            }
+          });
+          ws.on(
+            "message",
+            function (raw) {
+              try {
+                const str = raw.toString();
+                if (str === "链接成功") {
+                  L("strm", "confirmed");
+                  return;
+                }
+                const m = JSON.parse(str);
+                if (m?.status === "end" || m?.message?.includes("[Txx-DONE]")) {
+                  fin();
+                  return;
+                }
+                if (m?.status === "running") {
+                  process.stdout.write(m?.message || "");
+                  this.mrg(acc, m);
+                }
+              } catch (e) {
+                L("strm", "msg skip:", e.message);
+              }
+            }.bind(this)
+          );
+          ws.on("error", function (e) {
+            L("strm", "err:", e.message);
             rej(e);
-          }
-        });
-        ws.on("message", (raw) => {
-          try {
-            const str = raw.toString();
-            if (str === "链接成功") {
-              L("strm", "confirmed");
-              return;
-            }
-            const m = JSON.parse(str);
-            if (m?.status === "end" || m?.message?.includes("[Txx-DONE]")) {
-              fin();
-              return;
-            }
-            if (m?.status === "running") {
-              process.stdout.write(m?.message || "");
-              this.mrg(acc, m);
-            }
-          } catch (e) {
-            L("strm", "msg skip:", e.message);
-          }
-        });
-        ws.on("error", (e) => {
-          L("strm", "err:", e.message);
+          });
+          ws.on("close", function () {
+            if (!done) fin();
+          });
+        } catch (e) {
+          L("strm", "init err:", e.message);
           rej(e);
-        });
-        ws.on("close", () => {
-          if (!done) fin();
-        });
-      } catch (e) {
-        L("strm", "init err:", e.message);
-        rej(e);
-      }
-    });
+        }
+      }.bind(this)
+    );
   }
   async chat({ state, prompt, model, fast, search, think, media, roomId, ...rest }) {
     L("chat", "start");

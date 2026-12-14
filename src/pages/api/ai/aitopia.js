@@ -23,7 +23,7 @@ class Aitopia {
       },
     });
     this.http.interceptors.response.use(
-      (res) => {
+      function (res) {
         try {
           for (const raw of res.headers["set-cookie"] || []) {
             const [pair] = raw.split(";");
@@ -35,14 +35,18 @@ class Aitopia {
           this.log("cookie", "parse error", e.message);
         }
         return res;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
     this.http.interceptors.request.use(
-      (cfg) => {
+      function (cfg) {
         try {
           const str = Object.entries(this.cookies)
-            .map(([k, v]) => `${k}=${v}`)
+            .map(function ([k, v]) {
+              return `${k}=${v}`;
+            })
             .join("; ");
           if (str) cfg.headers["cookie"] = str;
           if (this.cookies.hopekey) cfg.headers["hopekey"] = this.cookies.hopekey;
@@ -50,8 +54,10 @@ class Aitopia {
           this.log("req", "inject error", e.message);
         }
         return cfg;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
   }
   log(tag, msg, data = "") {
@@ -156,7 +162,7 @@ class Aitopia {
   }
   validateSchema(params) {
     try {
-      this.missingFields = this.schemaRequired.filter((key) => {
+      this.missingFields = this.schemaRequired.filter(function (key) {
         const v = params[key];
         return (
           v === undefined ||
@@ -167,7 +173,13 @@ class Aitopia {
       });
       if (this.missingFields.length) {
         throw new Error(
-          `[validate] missing required: ${this.missingFields.map((k) => `${k}(${this.schemaProps[k]?.type || "any"})`).join(", ")}`
+          `[validate] missing required: ${this.missingFields
+            .map(
+              function (k) {
+                return `${k}(${this.schemaProps[k]?.type || "any"})`;
+              }.bind(this)
+            )
+            .join(", ")}`
         );
       }
     } catch (e) {

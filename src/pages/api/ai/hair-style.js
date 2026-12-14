@@ -3,7 +3,7 @@ import SpoofHead from "@/lib/spoof-head";
 class HairStyleChanger {
   constructor() {
     this.cookie = null;
-    this.axiosInstance = this.createAxiosInstance();
+    this.axiosInstance = this.createAxiosInst();
     this.setupInterceptors();
     this.validOptions = {
       male: [
@@ -170,7 +170,7 @@ class HairStyleChanger {
       ],
     };
   }
-  createAxiosInstance() {
+  createAxiosInst() {
     const baseHeaders = {
       accept: "*/*",
       "accept-language": "id-ID,id;q=0.9",
@@ -197,7 +197,7 @@ class HairStyleChanger {
   }
   setupInterceptors() {
     this.axiosInstance.interceptors.request.use(
-      (config) => {
+      function (config) {
         console.log(`Making ${config.method?.toUpperCase()} request to: ${config.url}`);
         if (this.cookie) {
           config.headers.Cookie = this.cookie;
@@ -206,20 +206,20 @@ class HairStyleChanger {
           config.headers.referer = "https://hairstyleai.ai/?utm_source=toolify";
         }
         return config;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         console.error("Request error:", error);
         return Promise.reject(error);
       }
     );
     this.axiosInstance.interceptors.response.use(
-      (response) => {
+      function (response) {
         if (response.headers["set-cookie"]) {
           this.cookie = response.headers["set-cookie"].join("; ");
         }
         return response;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         console.error("Response error:", error.message);
         if (error.response) {
           console.error("API Response error:", error.response.status, error.response.data);

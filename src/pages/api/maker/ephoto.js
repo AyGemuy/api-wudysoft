@@ -34,7 +34,12 @@ class Ephoto {
     console.log(`[Ephoto] ${msg}`);
   }
   mergeCookie(old, headers) {
-    const fresh = headers?.["set-cookie"]?.map((c) => c.split(";")[0]).join("; ") || "";
+    const fresh =
+      headers?.["set-cookie"]
+        ?.map(function (c) {
+          return c.split(";")[0];
+        })
+        .join("; ") || "";
     return old ? `${old}; ${fresh}` : fresh;
   }
   async search({ query, ...rest }) {
@@ -45,23 +50,27 @@ class Ephoto {
           q: query,
           ...rest,
         },
-        paramsSerializer: (p) => qs.stringify(p, this.cfg.qs),
+        paramsSerializer: function (p) {
+          return qs.stringify(p, this.cfg.qs);
+        }.bind(this),
         headers: this.cfg.headers.nav,
       });
       const $ = cheerio.load(data);
       const results = [];
-      $(".div-effect a").each((_, el) => {
-        const href = $(el).attr("href");
-        const title = $(el).find(".title-effect-home").text()?.trim() || "";
-        const img = $(el).find("img").attr("src") || "";
-        if (href) {
-          results.push({
-            title: title,
-            url: href.startsWith("http") ? href : `${this.cfg.base}${href}`,
-            thumb: img.startsWith("http") ? img : `${this.cfg.base}${img}`,
-          });
-        }
-      });
+      $(".div-effect a").each(
+        function (_, el) {
+          const href = $(el).attr("href");
+          const title = $(el).find(".title-effect-home").text()?.trim() || "";
+          const img = $(el).find("img").attr("src") || "";
+          if (href) {
+            results.push({
+              title: title,
+              url: href.startsWith("http") ? href : `${this.cfg.base}${href}`,
+              thumb: img.startsWith("http") ? img : `${this.cfg.base}${img}`,
+            });
+          }
+        }.bind(this)
+      );
       this.log(`Found ${results.length} results`);
       return {
         success: true,
@@ -89,7 +98,7 @@ class Ephoto {
         image: [],
         hidden: {},
       };
-      form.find('input[name="text[]"]').each((i, el) => {
+      form.find('input[name="text[]"]').each(function (i, el) {
         const label = $(el).closest(".item-content").find("label").text()?.trim() || `Text ${i + 1}`;
         const ph = $(el).attr("placeholder") || "";
         inputs.text.push({
@@ -98,14 +107,14 @@ class Ephoto {
           required: label.includes("*"),
         });
       });
-      form.find('input[name="image[]"]').each((i, el) => {
+      form.find('input[name="image[]"]').each(function (i, el) {
         const label = $(el).closest(".item-content").find(".choose_file_button").text()?.trim() || `Image ${i + 1}`;
         inputs.image.push({
           label: label,
           required: true,
         });
       });
-      form.find('input[type="hidden"]').each((_, el) => {
+      form.find('input[type="hidden"]').each(function (_, el) {
         const name = $(el).attr("name");
         const val = $(el).attr("value");
         if (name && !name.includes("[]")) inputs.hidden[name] = val;

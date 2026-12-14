@@ -26,21 +26,31 @@ class GroupScraper {
     const $ = await this.fetchPage(`${this.baseUrl}${this.groupioUrl}/groups/tag/${encodeURIComponent(query)}`);
     if (!$) return [];
     const results = $(".groups-items-list .group-item")
-      .map((_, el) => ({
-        title: $(el).find("h2 a").attr("title") || "No Title",
-        url: $(el).data("group-link") || "#",
-        category: $(el).find(".cat").text() || "No Category",
-        hashtags: $(el).find(".hashtags").text().trim() || "No Hashtags",
-        date: $(el).find(".info .box.left").text() || "No Date",
-      }))
+      .map(function (_, el) {
+        return {
+          title: $(el).find("h2 a").attr("title") || "No Title",
+          url: $(el).data("group-link") || "#",
+          category: $(el).find(".cat").text() || "No Category",
+          hashtags: $(el).find(".hashtags").text().trim() || "No Hashtags",
+          date: $(el).find(".info .box.left").text() || "No Date",
+        };
+      })
       .get()
       .slice(0, limit);
     try {
-      const infoResults = await Promise.all(results.map((result) => this.info(result.url)));
-      return results.map((result, index) => ({
-        ...result,
-        ...infoResults[index],
-      }));
+      const infoResults = await Promise.all(
+        results.map(
+          function (result) {
+            return this.info(result.url);
+          }.bind(this)
+        )
+      );
+      return results.map(function (result, index) {
+        return {
+          ...result,
+          ...infoResults[index],
+        };
+      });
     } catch (error) {
       console.error("Error during info fetching:", error.message);
       return results;

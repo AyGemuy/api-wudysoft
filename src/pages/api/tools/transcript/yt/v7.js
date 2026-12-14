@@ -9,18 +9,20 @@ class Recapio {
     this.fingerprint = null;
     this.store = {
       _data: {},
-      getItem: (key) => this.store._data[key] || null,
-      setItem: (key, value) => {
+      getItem: function (key) {
+        return this.store._data[key] || null;
+      }.bind(this),
+      setItem: function (key, value) {
         this.store._data[key] = value;
-      },
-      removeItem: (key) => {
+      }.bind(this),
+      removeItem: function (key) {
         delete this.store._data[key];
-      },
-      init: (data) => {
+      }.bind(this),
+      init: function (data) {
         this.store._data = {
           ...data,
         };
-      },
+      }.bind(this),
     };
     this.isRefreshing = false;
     this.failedQueue = [];
@@ -40,22 +42,34 @@ class Recapio {
     this._log("Store initialized with temporary access token");
   }
   _camelToSnakeCase(key) {
-    return key.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
+    return key.replace(/[A-Z]/g, function (letter) {
+      return `_${letter.toLowerCase()}`;
+    });
   }
-  _convertKeysToSnakeCase(obj) {
+  _cvtKeysToSnakeCase(obj) {
     if (typeof obj !== "object" || obj === null) return obj;
-    if (Array.isArray(obj)) return obj.map((item) => this._convertKeysToSnakeCase(item));
+    if (Array.isArray(obj))
+      return obj.map(
+        function (item) {
+          return this._cvtKeysToSnakeCase(item);
+        }.bind(this)
+      );
     const newObj = {};
     for (const key in obj) {
       if (Object.prototype.hasOwnProperty.call(obj, key)) {
-        newObj[this._camelToSnakeCase(key)] = this._convertKeysToSnakeCase(obj[key]);
+        newObj[this._camelToSnakeCase(key)] = this._cvtKeysToSnakeCase(obj[key]);
       }
     }
     return newObj;
   }
   _deepParseJsonStrings(obj) {
     if (typeof obj !== "object" || obj === null) return obj;
-    if (Array.isArray(obj)) return obj.map((item) => this._deepParseJsonStrings(item));
+    if (Array.isArray(obj))
+      return obj.map(
+        function (item) {
+          return this._deepParseJsonStrings(item);
+        }.bind(this)
+      );
     const newObj = {};
     for (const key in obj) {
       if (Object.prototype.hasOwnProperty.call(obj, key)) {
@@ -76,7 +90,7 @@ class Recapio {
     return newObj;
   }
   _processQueue(error, token = null) {
-    this.failedQueue.forEach((prom) => {
+    this.failedQueue.forEach(function (prom) {
       if (error) {
         prom.reject(error);
       } else {
@@ -101,16 +115,18 @@ class Recapio {
       throw refreshError;
     }
   }
-  _randomCryptoIP() {
+  _rndCryptoIp() {
     const bytes = crypto.randomBytes(4);
     return Array.from(bytes)
-      .map((b) => b % 256)
+      .map(function (b) {
+        return b % 256;
+      })
       .join(".");
   }
   _randomID(length = 16) {
     return crypto.randomBytes(length).toString("hex");
   }
-  async _generateComplexFingerprint() {
+  async _genComplexFinge() {
     try {
       const complexID = this._randomID(32);
       this._log(`Generated fingerprint: ${complexID.substring(0, 8)}...`);
@@ -122,7 +138,7 @@ class Recapio {
     }
   }
   _buildHeaders(extra = {}) {
-    const ip = this._randomCryptoIP();
+    const ip = this._rndCryptoIp();
     return {
       Origin: this.webURL,
       Referer: `${this.webURL}/`,
@@ -144,7 +160,7 @@ class Recapio {
     wrapper(this.api);
     this.api.defaults.jar = this.cookieJar;
     this.api.interceptors.request.use(
-      async (config) => {
+      async function (config) {
         this._log(`Preparing request to ${config.url}`);
         config.headers["X-App-Language"] = this.store.getItem("NEXT_LOCALE") || "en";
         const accessToken = this.store.getItem("access_token");
@@ -152,7 +168,7 @@ class Recapio {
           config.headers["Authorization"] = `Bearer ${accessToken}`;
         }
         if (!this.fingerprint) {
-          this.fingerprint = await this._generateComplexFingerprint();
+          this.fingerprint = await this._genComplexFinge();
         }
         const isMessagePostRequest = config.url === "/youtube-chat/message" && config.method?.toLowerCase() === "post";
         if (!isMessagePostRequest) {
@@ -180,18 +196,18 @@ class Recapio {
         Object.assign(config.headers, spoofedHeaders);
         this._log(`Request prepared: ${config.method?.toUpperCase()} ${config.url}`);
         return config;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         this._log(`Request error: ${error.message}`, "ERROR");
         return Promise.reject(error);
-      }
+      }.bind(this)
     );
     this.api.interceptors.response.use(
-      (response) => {
+      function (response) {
         this._log(`Received response from ${response.config.url}`);
         return response;
-      },
-      async (error) => {
+      }.bind(this),
+      async function (error) {
         this._log(
           `Response error from ${error.config?.url}: ${error.response ? error.response.status : error.message}`,
           "ERROR"
@@ -221,12 +237,14 @@ class Recapio {
             }
           } else {
             this._log("Token refresh in progress, queuing request...");
-            return new Promise((resolve, reject) => {
-              this.failedQueue.push({
-                resolve: resolve,
-                reject: reject,
-              });
-            });
+            return new Promise(
+              function (resolve, reject) {
+                this.failedQueue.push({
+                  resolve: resolve,
+                  reject: reject,
+                });
+              }.bind(this)
+            );
           }
         }
         if (error.response?.status === 429) {
@@ -257,7 +275,7 @@ class Recapio {
           throw new Error("An unexpected API error occurred");
         }
         return Promise.reject(error);
-      }
+      }.bind(this)
     );
   }
   async _req(method, endpoint, data = {}, headers = {}) {
@@ -274,31 +292,41 @@ class Recapio {
       if (endpoint.includes("/message")) {
         let rawData = "";
         const chunks = [];
-        await new Promise((resolve, reject) => {
-          res.data.on("data", (chunk) => (rawData += chunk.toString()));
-          res.data.on("end", () => {
-            rawData.split("\n").forEach((line) => {
-              if (line.startsWith("data: ")) {
-                try {
-                  const parsed = JSON.parse(line.substring(6));
-                  if (parsed.chunk !== undefined) chunks.push(parsed.chunk);
-                } catch (e) {}
-              }
+        await new Promise(
+          function (resolve, reject) {
+            res.data.on("data", function (chunk) {
+              return (rawData += chunk.toString());
             });
-            this._log(`SSE message stream fully received from ${endpoint}`);
-            resolve();
-          });
-          res.data.on("error", (err) => {
-            this._log(`SSE Stream error from ${endpoint}: ${err.message}`, "ERROR");
-            reject(err);
-          });
-        });
+            res.data.on(
+              "end",
+              function () {
+                rawData.split("\n").forEach(function (line) {
+                  if (line.startsWith("data: ")) {
+                    try {
+                      const parsed = JSON.parse(line.substring(6));
+                      if (parsed.chunk !== undefined) chunks.push(parsed.chunk);
+                    } catch (e) {}
+                  }
+                });
+                this._log(`SSE message stream fully received from ${endpoint}`);
+                resolve();
+              }.bind(this)
+            );
+            res.data.on(
+              "error",
+              function (err) {
+                this._log(`SSE Stream error from ${endpoint}: ${err.message}`, "ERROR");
+                reject(err);
+              }.bind(this)
+            );
+          }.bind(this)
+        );
         return {
           message_response_text: chunks.join(""),
         };
       }
       this._log(`Request successful: ${endpoint}`);
-      return this._convertKeysToSnakeCase(res.data);
+      return this._cvtKeysToSnakeCase(res.data);
     } catch (error) {
       this._log(`Request failed: ${method.toUpperCase()} ${endpoint} - ${error.message}`, "ERROR");
       throw error;
@@ -370,7 +398,7 @@ class Recapio {
   async _sendMsg(videoId, message, referer) {
     this._log(`Sending message "${message}" for video ID: ${videoId}`);
     if (!this.fingerprint) {
-      this.fingerprint = await this._generateComplexFingerprint();
+      this.fingerprint = await this._genComplexFinge();
     }
     try {
       const res = await this._req(
@@ -467,11 +495,11 @@ class Recapio {
     if (!results || !results.chat_status || !results.chat_status.transcript) return null;
     return results.chat_status.transcript;
   }
-  getProcessingStatus(results) {
+  getProcStatus(results) {
     if (!results || !results.chat_status) return null;
     return results.chat_status.processing_status;
   }
-  getMessageResponse(results) {
+  getMsgResp(results) {
     if (!results || !results.message_response_text) return null;
     return results.message_response_text;
   }
@@ -481,10 +509,10 @@ class Recapio {
       const results = await this.inspect(url, message);
       console.log("\n--- INSPECTION RESULTS ---");
       console.log("Video Info:", this.getVideoInfo(results));
-      console.log("Processing Status:", this.getProcessingStatus(results));
+      console.log("Processing Status:", this.getProcStatus(results));
       console.log("Summary Available:", !!this.getSummary(results));
       console.log("Transcript Available:", !!this.getTranscript(results));
-      console.log("Message Response Available:", !!this.getMessageResponse(results));
+      console.log("Message Response Available:", !!this.getMsgResp(results));
       this._log("=== QUICK INSPECT COMPLETE ===");
       return results;
     } catch (error) {

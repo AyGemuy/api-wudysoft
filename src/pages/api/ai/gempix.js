@@ -71,7 +71,9 @@ class Gempix {
     console.log(`[Gempix] ${msg}`, ...args);
   }
   async sleep(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
   load(str) {
     try {
@@ -87,7 +89,9 @@ class Gempix {
     }
   }
   check() {
-    return this.jar.getCookiesSync(this.cfg.base.api).some((c) => c.key.includes("session-token"));
+    return this.jar.getCookiesSync(this.cfg.base.api).some(function (c) {
+      return c.key.includes("session-token");
+    });
   }
   async req(method, url, data = null, headers = {}) {
     try {
@@ -191,7 +195,9 @@ class Gempix {
     if (!this.check()) await this.login();
     try {
       const mKey =
-        Object.keys(this.cfg.endpoints.models).find((k) => model?.toLowerCase().includes(k)) || this.cfg.defaults.model;
+        Object.keys(this.cfg.endpoints.models).find(function (k) {
+          return model?.toLowerCase().includes(k);
+        }) || this.cfg.defaults.model;
       const mCfg = this.cfg.endpoints.models[mKey];
       const pText = prompt || this.cfg.defaults.prompt;
       this.log(`Mode: ${mKey.toUpperCase()}`);
@@ -255,7 +261,10 @@ class Gempix {
   async status({ session, task_id, mode }) {
     if (session) this.load(session);
     try {
-      const mKey = Object.keys(this.cfg.endpoints.models).find((k) => mode?.toLowerCase().includes(k)) || "nano";
+      const mKey =
+        Object.keys(this.cfg.endpoints.models).find(function (k) {
+          return mode?.toLowerCase().includes(k);
+        }) || "nano";
       const url = `${this.cfg.endpoints.models[mKey].status}${task_id}`;
       return (await this.req("GET", url))?.data;
     } catch {
@@ -293,7 +302,10 @@ class Gempix {
   wrap(d, mode) {
     const r = d.result || d.task?.result || {};
     let media = [];
-    if (r.images) media = r.images.map((x) => x.url);
+    if (r.images)
+      media = r.images.map(function (x) {
+        return x.url;
+      });
     else if (r.result_urls) media = r.result_urls;
     else if (d.task?.video_720p_url) media = [d.task.video_720p_url];
     return {

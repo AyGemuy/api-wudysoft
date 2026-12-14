@@ -34,7 +34,9 @@ class QuizAPI {
         headers: this.headers(),
       });
       const cookies = await this.jar.getCookies(this.cfg.base);
-      const xsrf = cookies.find((c) => c.key === "XSRF-TOKEN");
+      const xsrf = cookies.find(function (c) {
+        return c.key === "XSRF-TOKEN";
+      });
       if (xsrf) {
         this.token = decodeURIComponent(xsrf.value);
         console.log("[INIT] Token obtained");

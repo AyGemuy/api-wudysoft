@@ -51,7 +51,7 @@ class SakuraNovel {
         popular: [],
         latest: [],
       };
-      $(".flexbox-item").each((i, el) => {
+      $(".flexbox-item").each(function (i, el) {
         const title = $(el).find(".flexbox-title").text()?.trim();
         if (!title) return;
         result.popular.push({
@@ -61,7 +61,7 @@ class SakuraNovel {
           rank: $(el).find(".flexbox-number").text()?.trim() || null,
         });
       });
-      $(".flexbox3-item").each((i, el) => {
+      $(".flexbox3-item").each(function (i, el) {
         const title = $(el).find(".title a").text()?.trim();
         const latestChapEl = $(el).find(".chapter li").first();
         if (!title) return;
@@ -91,7 +91,7 @@ class SakuraNovel {
         keyword: keyword,
       });
       let results = [];
-      $(".searchbox").each((i, el) => {
+      $(".searchbox").each(function (i, el) {
         const title = $(el).find(".searchbox-title").text()?.trim();
         const link = $(el).find("a").attr("href");
         if (link) {
@@ -144,7 +144,9 @@ class SakuraNovel {
         if (jsonLd) {
           const parsed = JSON.parse(jsonLd);
           const graph = parsed["@graph"] || [];
-          const webPage = graph.find((g) => g["@type"] === "WebPage" || g["@type"] === "BlogPosting");
+          const webPage = graph.find(function (g) {
+            return g["@type"] === "WebPage" || g["@type"] === "BlogPosting";
+          });
           if (webPage) {
             schemaData = {
               datePublished: webPage.datePublished,
@@ -155,7 +157,7 @@ class SakuraNovel {
         }
       } catch (e) {}
       const infoList = {};
-      $(".series-infolist li").each((i, el) => {
+      $(".series-infolist li").each(function (i, el) {
         const key = $(el).find("b").text()?.replace(/:/g, "").trim();
         const valEl = $(el).clone();
         valEl.find("b").remove();
@@ -163,13 +165,17 @@ class SakuraNovel {
         if (key) infoList[key.toLowerCase()] = value;
       });
       const genres = $(".series-genres a")
-        .map((i, el) => $(el).text()?.trim())
+        .map(function (i, el) {
+          return $(el).text()?.trim();
+        })
         .get();
       const tags = $('.series-infolist li:contains("Tags") a')
-        .map((i, el) => $(el).text()?.trim())
+        .map(function (i, el) {
+          return $(el).text()?.trim();
+        })
         .get();
       const chapters = $(".series-chapterlists li")
-        .map((i, el) => {
+        .map(function (i, el) {
           const a = $(el).find(".flexch-infoz a");
           const rawTitle = a.find("span").first().text();
           const cleanTitle = rawTitle
@@ -219,7 +225,7 @@ class SakuraNovel {
       const contentArea = $(".tldariinggrissendiribrojangancopy");
       const images = contentArea
         .find("img")
-        .map((i, el) => {
+        .map(function (i, el) {
           const src = $(el).attr("src") || $(el).attr("data-src") || $(el).attr("srcset");
           return src?.split(" ")[0]?.split("?")[0] || null;
         })
@@ -227,7 +233,7 @@ class SakuraNovel {
         .filter(Boolean);
       const textLines = contentArea
         .find("p")
-        .map((i, el) => {
+        .map(function (i, el) {
           const text = $(el).text()?.trim();
           if (!text) return null;
           if (text.includes("Baca novel lain") || text.includes("sakuranovel")) return null;
@@ -258,15 +264,19 @@ class SakuraNovel {
     try {
       const $ = await this.req("/genre/");
       const genres = $(".achlist li a")
-        .map((i, el) => ({
-          name: $(el)
-            .contents()
-            .filter((_, t) => t.type === "text")
-            .text()
-            ?.trim(),
-          count: $(el).find("span").text()?.trim() || "0",
-          url: $(el).attr("href"),
-        }))
+        .map(function (i, el) {
+          return {
+            name: $(el)
+              .contents()
+              .filter(function (_, t) {
+                return t.type === "text";
+              })
+              .text()
+              ?.trim(),
+            count: $(el).find("span").text()?.trim() || "0",
+            url: $(el).attr("href"),
+          };
+        })
         .get();
       console.log(`[LOG] Fetched ${genres.length} genres`);
       return genres;

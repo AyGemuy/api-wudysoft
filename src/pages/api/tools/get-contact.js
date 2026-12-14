@@ -17,8 +17,8 @@ class TurnstileSolver {
       {
         name: "shannz",
         sup: ["turnstile", "turnstile-min"],
-        run: (url, siteKey, mode, rest) =>
-          this.cli
+        run: function (url, siteKey, mode, rest) {
+          return this.cli
             .post(
               "https://shannz.zone.id/api/solve-turnstile-min",
               {
@@ -35,20 +35,26 @@ class TurnstileSolver {
                 },
               }
             )
-            .then((res) => res.data?.data),
+            .then(function (res) {
+              return res.data?.data;
+            });
+        }.bind(this),
       },
       {
         name: "kanaa",
         sup: ["turnstile", "turnstile-min", "turnstile-max", "waf-session", "source"],
-        run: (url, siteKey, mode, rest) =>
-          this.cli
+        run: function (url, siteKey, mode, rest) {
+          return this.cli
             .post("https://cf.kanaa.eu.cc/solve", {
               url: url,
               siteKey: siteKey,
               mode: mode === "turnstile" ? "turnstile-min" : mode,
               ...rest,
             })
-            .then((res) => res.data?.token),
+            .then(function (res) {
+              return res.data?.token;
+            });
+        }.bind(this),
       },
     ];
   }
@@ -58,13 +64,17 @@ class TurnstileSolver {
         error: "Parameter 'url' dan 'sitekey' wajib diisi.",
       };
     }
-    const active = this.provs.filter((p) => p.sup.includes(mode));
+    const active = this.provs.filter(function (p) {
+      return p.sup.includes(mode);
+    });
     if (!active.length) {
       return {
         error: `Mode '${mode}' tidak didukung oleh provider manapun.`,
       };
     }
-    const rotated = [...active].sort(() => Math.random() - 0.5);
+    const rotated = [...active].sort(function () {
+      return Math.random() - 0.5;
+    });
     let lastErr = "Unknown error";
     for (const p of rotated) {
       const t = Date.now();
@@ -104,21 +114,21 @@ class GetContact {
   }
   initInterceptors() {
     this.client.interceptors.request.use(
-      (config) => {
+      function (config) {
         console.log(`[HTTP Request] Mengirim ${config.method?.toUpperCase()} ke: ${config.url}`);
         return config;
       },
-      (error) => {
+      function (error) {
         console.error("[HTTP Request Error]", error?.message || error);
         return Promise.reject(error);
       }
     );
     this.client.interceptors.response.use(
-      (response) => {
+      function (response) {
         console.log(`[HTTP Response] Status ${response.status} dari: ${response.config?.url}`);
         return response;
       },
-      (error) => {
+      function (error) {
         console.error("[HTTP Response Error]", error?.message || error);
         return Promise.reject(error);
       }
@@ -254,14 +264,14 @@ class GetContact {
         image: $('img[alt="Profile Image"]').attr("src") || null,
       };
       $("dl.row dt")
-        .map((_, elem) => {
+        .map(function (_, elem) {
           const key = $(elem).text().trim().toLowerCase().replace(/\s+/g, "_");
           const val = $(elem).next("dd").text().trim() || "-";
           profile[key] = val;
         })
         .get();
       const tags = $("table tbody tr")
-        .map((_, elem) => {
+        .map(function (_, elem) {
           const $tr = $(elem);
           return {
             index: parseInt($tr.find("th").text().trim(), 10) || 0,

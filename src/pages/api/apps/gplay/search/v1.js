@@ -34,31 +34,33 @@ class GPlayScraper {
       const $ = cheerio.load(html);
       const data = [];
       console.log(`[LOG] Parsing elemen HTML...`);
-      $(".ULeU3b").each((i, el) => {
-        const node = $(el);
-        const title = node.find(".DdYX5").text()?.trim() || "Tanpa Judul";
-        const dev = node.find(".wMUdtb").text()?.trim() || "Unknown Dev";
-        const rateText = node.find(".w2kbF").text();
-        const rate = rateText ? rateText.trim() : "0.0";
-        const linkRaw = node.find("a.Si6A0c").attr("href");
-        const link = linkRaw ? `${this.host}${linkRaw}` : null;
-        const id = linkRaw?.split("id=")[1]?.split("&")[0] || null;
-        const icon = node.find("img.stzEZd").attr("data-src") || node.find("img.stzEZd").attr("src") || "";
-        const cover = node.find("img.T75of").attr("data-src") || node.find("img.T75of").attr("src") || "";
-        if (link && title) {
-          data.push({
-            title: title,
-            id: id,
-            dev: dev,
-            rate: rate,
-            link: link,
-            img: {
-              icon: icon,
-              cover: cover,
-            },
-          });
-        }
-      });
+      $(".ULeU3b").each(
+        function (i, el) {
+          const node = $(el);
+          const title = node.find(".DdYX5").text()?.trim() || "Tanpa Judul";
+          const dev = node.find(".wMUdtb").text()?.trim() || "Unknown Dev";
+          const rateText = node.find(".w2kbF").text();
+          const rate = rateText ? rateText.trim() : "0.0";
+          const linkRaw = node.find("a.Si6A0c").attr("href");
+          const link = linkRaw ? `${this.host}${linkRaw}` : null;
+          const id = linkRaw?.split("id=")[1]?.split("&")[0] || null;
+          const icon = node.find("img.stzEZd").attr("data-src") || node.find("img.stzEZd").attr("src") || "";
+          const cover = node.find("img.T75of").attr("data-src") || node.find("img.T75of").attr("src") || "";
+          if (link && title) {
+            data.push({
+              title: title,
+              id: id,
+              dev: dev,
+              rate: rate,
+              link: link,
+              img: {
+                icon: icon,
+                cover: cover,
+              },
+            });
+          }
+        }.bind(this)
+      );
       console.log(`[LOG] Selesai. Ditemukan ${data.length} hasil.`);
       return {
         result: data,

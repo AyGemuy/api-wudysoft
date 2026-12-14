@@ -34,7 +34,7 @@ class SamehadakuScraper {
     try {
       const $ = await this.fetchPage(this.base);
       const top10 = [];
-      $(".widget-post .topten-animesu li").each((i, el) => {
+      $(".widget-post .topten-animesu li").each(function (i, el) {
         const $a = $(el).find("a.series");
         const rankText = $a.find("b.is-topten b:last-child").text().trim();
         const ratingText = $a
@@ -54,7 +54,7 @@ class SamehadakuScraper {
         }
       });
       const latestAnime = [];
-      $('.widget_senction:has(.widget-title:contains("Anime Terbaru")) .post-show ul li').each((i, el) => {
+      $('.widget_senction:has(.widget-title:contains("Anime Terbaru")) .post-show ul li').each(function (i, el) {
         const $el = $(el);
         const $link = $el.find(".thumb a");
         const $dtla = $el.find(".dtla");
@@ -96,7 +96,7 @@ class SamehadakuScraper {
       const url = `${this.base}/jadwal-rilis/`;
       const $ = await this.fetchPage(url);
       const days = [];
-      $("#the-days ul li div").each((i, el) => {
+      $("#the-days ul li div").each(function (i, el) {
         const $el = $(el);
         days.push({
           dayId: $el.attr("data-day"),
@@ -105,7 +105,7 @@ class SamehadakuScraper {
         });
       });
       const schedule = [];
-      $(".result-schedule .animepost").each((i, el) => {
+      $(".result-schedule .animepost").each(function (i, el) {
         const $el = $(el);
         const $a = $el.find(".animposx > a");
         const scoreText =
@@ -152,7 +152,7 @@ class SamehadakuScraper {
       const url = `${this.base}/?s=${encodeURIComponent(query)}`;
       const $ = await this.fetchPage(url);
       const searchResults = [];
-      $("main#main.site-main article.animpost").each((i, el) => {
+      $("main#main.site-main article.animpost").each(function (i, el) {
         const $el = $(el);
         const $link = $el.find(".animposx a");
         const $stooltip = $el.find(".stooltip");
@@ -166,7 +166,7 @@ class SamehadakuScraper {
         viewsText = viewsText.replace("Views", "").trim();
         const postId = $el.attr("id")?.replace("post-", "") || null;
         const genres = [];
-        $stooltip.find(".genres a").each((i, el) => {
+        $stooltip.find(".genres a").each(function (i, el) {
           genres.push({
             name: $(el).text().trim(),
             url: $(el).attr("href"),
@@ -220,14 +220,14 @@ class SamehadakuScraper {
         ?.match(/width:(\d+)%/);
       const ratingPercent = ratingPercentMatch ? parseInt(ratingPercentMatch[1]) : 0;
       const genres = [];
-      $(".infoanime .infox .genre-info a").each((i, el) => {
+      $(".infoanime .infox .genre-info a").each(function (i, el) {
         genres.push({
           name: $(el).text().trim(),
           url: $(el).attr("href"),
         });
       });
       const animeDetails = {};
-      $(".anim-senct .right-senc .spe span").each((i, el) => {
+      $(".anim-senct .right-senc .spe span").each(function (i, el) {
         const $el = $(el);
         const rawText = $el.text().trim();
         const parts = rawText.split(":");
@@ -237,7 +237,7 @@ class SamehadakuScraper {
           let value = parts.slice(1).join(":").trim();
           if ($el.find("a").length > 0) {
             const items = [];
-            $el.find("a").each((i, a) => {
+            $el.find("a").each(function (i, a) {
               items.push({
                 name: $(a).text().trim(),
                 url: $(a).attr("href"),
@@ -253,7 +253,7 @@ class SamehadakuScraper {
         }
       });
       const episodes = [];
-      $(".lstepsiode.listeps ul li").each((i, el) => {
+      $(".lstepsiode.listeps ul li").each(function (i, el) {
         const $el = $(el);
         const $rightLink = $el.find(".epsright .eps a");
         const $leftLink = $el.find(".epsleft .lchx a");
@@ -267,7 +267,7 @@ class SamehadakuScraper {
         }
       });
       const relatedSeries = [];
-      $(".widget-post .rand-animesu li").each((i, el) => {
+      $(".widget-post .rand-animesu li").each(function (i, el) {
         const $a = $(el).find("a.series");
         const ratingText =
           $a
@@ -330,7 +330,7 @@ class SamehadakuScraper {
       const allEpisodesUrl = $(".naveps .nvsc a").attr("href") || null;
       const animeTitle = $(".naveps .nvsc a").text().trim().replace("All Episode", "").trim();
       const videoServers = [];
-      $("#server ul li").each((i, el) => {
+      $("#server ul li").each(function (i, el) {
         const $div = $(el).find("div.east_player_option");
         if ($div.length) {
           videoServers.push({
@@ -343,11 +343,11 @@ class SamehadakuScraper {
         }
       });
       const downloadLinks = [];
-      $("#downloadb ul li").each((i, el) => {
+      $("#downloadb ul li").each(function (i, el) {
         const $el = $(el);
         const quality = $el.find("strong").text().trim();
         const mirrors = [];
-        $el.find("span a").each((j, a) => {
+        $el.find("span a").each(function (j, a) {
           mirrors.push({
             host: $(a).text().trim(),
             url: $(a).attr("href"),
@@ -362,7 +362,7 @@ class SamehadakuScraper {
       });
       const playerEmbedUrl = $("#player_embed .pframe iframe").attr("src") || null;
       const moreEpisodes = [];
-      $(".episode-lainnya .lstepsiode.listeps ul li").each((i, el) => {
+      $(".episode-lainnya .lstepsiode.listeps ul li").each(function (i, el) {
         const $el = $(el);
         const $link = $el.find(".epsleft .lchx a");
         if ($link.attr("href")) {

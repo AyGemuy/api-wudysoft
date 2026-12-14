@@ -70,7 +70,12 @@ class ChatAPI {
         "timestamp",
         "version",
       ];
-      const signStr = signKeys.map((k) => `${k}=${payload[k] || ""}`).join("&") + this.SHA1_MAGIC_STRING;
+      const signStr =
+        signKeys
+          .map(function (k) {
+            return `${k}=${payload[k] || ""}`;
+          })
+          .join("&") + this.SHA1_MAGIC_STRING;
       const signature = createHash("sha1").update(signStr, "utf8").digest("hex").toLowerCase();
       payload.signature = signature;
       const json = JSON.stringify(payload);

@@ -100,7 +100,9 @@ class Downloader {
     }
   }
   sleep(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   validateUrl(url) {
     if (!url || typeof url !== "string") {
@@ -121,7 +123,7 @@ class Downloader {
   validateFormat(format) {
     return ["mp3", "mp4"].includes(format);
   }
-  async extractSignature() {
+  async extractSig() {
     try {
       if (this.log) console.log(`Mendapatkan HTML dari https://y2mate.nu...`);
       const response = await axios.get("https://y2mate.nu", {
@@ -195,7 +197,7 @@ class Downloader {
     }
   }
   async getSignature() {
-    const extractedData = await this.extractSignature();
+    const extractedData = await this.extractSig();
     if (extractedData) {
       this.dynamicG0 = extractedData.g0;
       this.dynamicGO = extractedData.gO;

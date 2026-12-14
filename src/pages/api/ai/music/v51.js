@@ -109,7 +109,9 @@ class MusicSeed {
     ];
     this.http = axios.create({
       timeout: 35e3,
-      validateStatus: () => true,
+      validateStatus() {
+        return true;
+      },
     });
   }
   _log(m) {
@@ -121,7 +123,7 @@ class MusicSeed {
   }
   _uuid() {
     try {
-      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
         const r = (Math.random() * 16) | 0;
         return (c === "x" ? r : (r & 3) | 8).toString(16);
       });
@@ -131,7 +133,9 @@ class MusicSeed {
   }
   _slp(ms) {
     try {
-      return new Promise((r) => setTimeout(r, ms || 1e3));
+      return new Promise(function (r) {
+        return setTimeout(r, ms || 1e3);
+      });
     } catch {
       return Promise.resolve();
     }
@@ -142,9 +146,9 @@ class MusicSeed {
         .trim()
         .toLowerCase();
       if (this.modelMapping[raw]) return this.modelMapping[raw];
-      const found = this.modelDefs.find(
-        (m) => m.id.toLowerCase() === raw || m.name.toLowerCase() === raw || m.api_model.toLowerCase() === raw
-      );
+      const found = this.modelDefs.find(function (m) {
+        return m.id.toLowerCase() === raw || m.name.toLowerCase() === raw || m.api_model.toLowerCase() === raw;
+      });
       if (found) return found.api_model;
       if (Object.values(this.apiModels).includes(raw)) return raw;
       return this.apiModels.CHIRP_V4_5;
@@ -167,19 +171,26 @@ class MusicSeed {
         return typeof data === "string" ? this._prsJson(data) : data;
       }
       if (Array.isArray(data)) {
-        return data.map((item) => this._snake(item));
+        return data.map(
+          function (item) {
+            return this._snake(item);
+          }.bind(this)
+        );
       }
-      return Object.entries(data).reduce((acc, [k, v]) => {
-        const sKey = k
-          .replace(/([A-Z])/g, "_$1")
-          .toLowerCase()
-          .replace(/^_/, "");
-        const rawVal = typeof v === "string" ? this._prsJson(v) : v;
-        return {
-          ...acc,
-          [sKey]: typeof rawVal === "object" && rawVal !== null ? this._snake(rawVal) : rawVal,
-        };
-      }, {});
+      return Object.entries(data).reduce(
+        function (acc, [k, v]) {
+          const sKey = k
+            .replace(/([A-Z])/g, "_$1")
+            .toLowerCase()
+            .replace(/^_/, "");
+          const rawVal = typeof v === "string" ? this._prsJson(v) : v;
+          return {
+            ...acc,
+            [sKey]: typeof rawVal === "object" && rawVal !== null ? this._snake(rawVal) : rawVal,
+          };
+        }.bind(this),
+        {}
+      );
     } catch {
       return data || {};
     }
@@ -201,7 +212,9 @@ class MusicSeed {
   _bldCks(cksObj) {
     try {
       return Object.entries(cksObj || {})
-        .map(([k, v]) => `${k}=${v}`)
+        .map(function ([k, v]) {
+          return `${k}=${v}`;
+        })
         .join("; ");
     } catch {
       return "";
@@ -213,7 +226,7 @@ class MusicSeed {
       const merged = {
         ...(existingCks || {}),
       };
-      raw.forEach((cookieStr) => {
+      raw.forEach(function (cookieStr) {
         const parts = cookieStr.split(";")[0]?.split("=") || [];
         if (parts.length >= 2) {
           const k = parts[0]?.trim();
@@ -320,9 +333,13 @@ class MusicSeed {
       });
       const _ = cheerio.load(res?.data || "");
       const raw = _(".app-ssr-slot, script")
-        .map((i, el) => _(el).text())
+        .map(function (i, el) {
+          return _(el).text();
+        })
         .get()
-        .find((t) => t?.includes("window.NUXT") || t?.includes("fieldEncryptKey"));
+        .find(function (t) {
+          return t?.includes("window.NUXT") || t?.includes("fieldEncryptKey");
+        });
       return {
         fb_key: raw?.match(/firebaseApiKey:"([^"]+)"/)?.[1] || raw?.match(/apiKey:"([^"]+)"/)?.[1] || this.defFbKey,
         api_base: raw?.match(/apiBase:"([^"]+)"/)?.[1] || this.defApiBase,
@@ -648,11 +665,15 @@ class MusicSeed {
       sess.cookies = this._prsCks(res?.headers, sess.cookies);
       const body = res?.data || {};
       const d = body?.data || {};
-      const processedAssets = (d?.assets || []).map((asset) => ({
-        ...asset,
-        audio_url: this._decUrl(asset?.audioUrl, sess.enc_key, sess.enc_iv),
-        audio_url_raw: asset?.audioUrl,
-      }));
+      const processedAssets = (d?.assets || []).map(
+        function (asset) {
+          return {
+            ...asset,
+            audio_url: this._decUrl(asset?.audioUrl, sess.enc_key, sess.enc_iv),
+            audio_url_raw: asset?.audioUrl,
+          };
+        }.bind(this)
+      );
       const finalData = {
         code: body?.code || "200",
         message: body?.message || "success",

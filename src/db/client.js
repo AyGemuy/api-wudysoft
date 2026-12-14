@@ -22,7 +22,7 @@ const OPEN_TIMEOUT = 6000;
 /* ---------------- id & nilai ---------------- */
 let seq = randomBytes(3).readUIntBE(0, 3);
 /** ID 24 hex berprefiks waktu (bentuk & urutan seperti ObjectId). */
-const nid = () => {
+function nid() {
   seq = (seq + 1) & 0xffffff;
   return (
     Math.floor(Date.now() / 1000)
@@ -31,51 +31,74 @@ const nid = () => {
     randomBytes(5).toString("hex") +
     seq.toString(16).padStart(6, "0")
   );
-};
-const isId = (v) => typeof v === "string" && /^[0-9a-f]{24}$/i.test(v);
-const now = () => Date.now();
-const dt = (n) => (n == null ? null : new Date(Number(n)));
-const ms = (d) => (d == null ? null : new Date(d).getTime());
-const js = (v) => JSON.stringify(v ?? null);
-const pj = (s, d = null) => {
+}
+function isId(v) {
+  return typeof v === "string" && /^[0-9a-f]{24}$/i.test(v);
+}
+function now() {
+  return Date.now();
+}
+function dt(n) {
+  return n == null ? null : new Date(Number(n));
+}
+function ms(d) {
+  return d == null ? null : new Date(d).getTime();
+}
+function js(v) {
+  return JSON.stringify(v ?? null);
+}
+function pj(s, d = null) {
   if (s == null || s === "") return d;
   try {
     return JSON.parse(s);
   } catch {
     return d;
   }
-};
-const esc = (s) => String(s).replace(/[\\%_]/g, "\\$&");
+}
+function esc(s) {
+  return String(s).replace(/[\\%_]/g, "\\$&");
+}
 
 /* ---------------- driver ---------------- */
 // Driver seragam: { all(sql,args) → rows[], run(sql,args) → changes, batch([[sql,args]]) → rows[][], close() }.
-const rowsOf = (rs) => {
+function rowsOf(rs) {
   const cols = rs.columns;
-  return rs.rows.map((r) => {
+  return rs.rows.map(function (r) {
     const o = {};
     for (let i = 0; i < cols.length; i++) o[cols[i]] = r[i] instanceof ArrayBuffer ? Buffer.from(r[i]) : r[i];
     return o;
   });
-};
+}
 
 /** Turso/libSQL jarak jauh lewat HTTP (tanpa binary native). */
 async function remote(url, authToken) {
   const c = (await import("@libsql/client/web")).createClient({ url, authToken });
   return {
-    all: async (sql, args) => rowsOf(await c.execute({ sql, args })),
-    run: async (sql, args) => (await c.execute({ sql, args })).rowsAffected,
-    batch: async (list) =>
-      (
+    async all(sql, args) {
+      return rowsOf(await c.execute({ sql, args }));
+    },
+    async run(sql, args) {
+      return (await c.execute({ sql, args })).rowsAffected;
+    },
+    async batch(list) {
+      return (
         await c.batch(
-          list.map(([sql, args = []]) => ({ sql, args })),
+          list.map(function ([sql, args = []]) {
+            return { sql, args };
+          }),
           "write"
         )
-      ).map(rowsOf),
-    close: () => c.close(),
+      ).map(rowsOf);
+    },
+    close() {
+      return c.close();
+    },
   };
 }
 
-const arg = (v) => (v === undefined ? null : typeof v === "boolean" ? +v : v);
+function arg(v) {
+  return v === undefined ? null : typeof v === "boolean" ? +v : v;
+}
 
 /** SQLite lokal lewat better-sqlite3: sinkron, WAL, prepared statement di-cache (maks 256). */
 async function local(file) {
@@ -91,7 +114,7 @@ async function local(file) {
   h.pragma("temp_store = MEMORY");
   h.pragma("foreign_keys = ON");
   const cache = new Map();
-  const prep = (sql) => {
+  function prep(sql) {
     let st = cache.get(sql);
     if (!st) {
       if (cache.size >= 256) cache.delete(cache.keys().next().value);
@@ -99,46 +122,84 @@ async function local(file) {
       cache.set(sql, st);
     }
     return st;
-  };
-  const exe = (sql, args = []) => {
+  }
+  function exe(sql, args = []) {
     const st = prep(sql),
       a = args.map(arg);
     return st.reader ? { rows: st.all(a), changes: 0 } : { rows: [], changes: st.run(a).changes };
-  };
-  const tr = h.transaction((list) => list.map(([sql, args]) => exe(sql, args).rows));
+  }
+  const tr = h.transaction(function (list) {
+    return list.map(function ([sql, args]) {
+      return exe(sql, args).rows;
+    });
+  });
   return {
-    all: async (sql, args) => exe(sql, args).rows,
-    run: async (sql, args) => exe(sql, args).changes,
-    batch: async (list) => tr(list),
-    close: () => h.close(),
+    async all(sql, args) {
+      return exe(sql, args).rows;
+    },
+    async run(sql, args) {
+      return exe(sql, args).changes;
+    },
+    async batch(list) {
+      return tr(list);
+    },
+    close() {
+      return h.close();
+    },
   };
 }
 
-const cfgDb = () => {
+function cfgDb() {
   const t = cfg.turso || {};
   return {
     url: String(t.url || "").trim(),
     token: String(t.token || "").trim(),
     file: String(t.fallback || "./.data/wudysoft.db").trim(),
   };
-};
-const isLocalUrl = (u) => /^(file:|:memory:)/.test(u);
-const filePath = (u) => (u === ":memory:" ? u : u.replace(/^file:/, ""));
+}
+function isLocalUrl(u) {
+  return /^(file:|:memory:)/.test(u);
+}
+function filePath(u) {
+  return u === ":memory:" ? u : u.replace(/^file:/, "");
+}
 
-const withTimeout = (p, t) => {
+function withTimeout(p, t) {
   let id;
   return Promise.race([
     p,
-    new Promise((_, rj) => {
-      id = setTimeout(() => rj(new Error("timeout buka database")), t);
+    new Promise(function (_, rj) {
+      id = setTimeout(function () {
+        return rj(new Error("timeout buka database"));
+      }, t);
     }),
-  ]).finally(() => clearTimeout(id));
-};
+  ]).finally(function () {
+    return clearTimeout(id);
+  });
+}
 
-const boot = async (drv) => {
-  await drv.batch(sch.ddl.map((sql) => [sql, []]));
+/** Pastikan skema `wd_*` terbaru (versi dicatat di wd_meta; tidak menyentuh tabel lain). */
+async function boot(drv) {
+  await drv.run(sch.metaDdl, []);
+  const cur = await drv.all(`SELECT value FROM ${sch.META} WHERE key = 'schema_version'`, []);
+  let have = Number(cur[0]?.value || 0);
+  if (have >= sch.VERSION) return drv;
+  for (const m of sch.migrations) {
+    if (m.v <= have) continue;
+    await drv.batch(
+      m.sql.map(function (sql) {
+        return [sql, []];
+      })
+    );
+    have = m.v;
+  }
+  await drv.batch([
+    [`INSERT OR REPLACE INTO ${sch.META} (key, value) VALUES ('schema_version', ?)`, [String(sch.VERSION)]],
+    [`INSERT OR IGNORE INTO ${sch.META} (key, value) VALUES ('app', 'wudysoft-api')`, []],
+    [`INSERT OR IGNORE INTO ${sch.META} (key, value) VALUES ('created_at', ?)`, [String(Date.now())]],
+  ]);
   return drv;
-};
+}
 
 async function openRemote() {
   const { url, token } = cfgDb();
@@ -186,11 +247,11 @@ async function open() {
   }
   if (S.bad && Date.now() - S.bad < BAD_MS) throw new Error("Database tidak tersedia (mencoba lagi sebentar lagi)");
   S.ready ||= start()
-    .catch((e) => {
+    .catch(function (e) {
       S.bad = Date.now();
       throw e;
     })
-    .finally(() => {
+    .finally(function () {
       S.ready = null;
     });
   await S.ready;
@@ -198,20 +259,30 @@ async function open() {
 }
 
 /** "turso" | "local" | "" (belum terbuka). */
-const mode = () => S.mode;
-const ok = () => Boolean(S.c);
+function mode() {
+  return S.mode;
+}
+function ok() {
+  return Boolean(S.c);
+}
 
 /** Bersihkan data kedaluwarsa (pengganti TTL index) & coba kembali Turso bila sedang di lokal. */
 function sweep() {
   const t = Date.now();
   if (t - S.purged >= PURGE_MS) {
     S.purged = t;
-    S.c.batch(sch.purge.map((sql) => [sql, []])).catch(() => {});
+    S.c
+      .batch(
+        sch.purge.map(function (sql) {
+          return [sql, []];
+        })
+      )
+      .catch(function () {});
   }
   if (S.mode === "local" && !isLocalUrl(cfgDb().url) && t - S.probe >= PROBE_MS) {
     S.probe = t;
     openRemote().then(
-      (c) => {
+      function (c) {
         const old = S.c;
         S.c = c;
         S.mode = "turso";
@@ -220,7 +291,7 @@ function sweep() {
         } catch {}
         console.log("[DB] Turso pulih");
       },
-      () => {}
+      function () {}
     );
   }
 }
@@ -249,15 +320,31 @@ async function go(fn) {
 }
 
 /** SELECT → array objek. */
-const all = (sql, args = []) => go((c) => c.all(sql, args));
+function all(sql, args = []) {
+  return go(function (c) {
+    return c.all(sql, args);
+  });
+}
 /** SELECT → satu objek atau null. */
-const one = async (sql, args = []) => (await all(sql, args))[0] ?? null;
+async function one(sql, args = []) {
+  return (await all(sql, args))[0] ?? null;
+}
 /** INSERT/UPDATE/DELETE → { changes }. Pernyataan ber-RETURNING dibaca lewat all(). */
-const exec = async (sql, args = []) => ({ changes: await go((c) => c.run(sql, args)) });
+async function exec(sql, args = []) {
+  return {
+    changes: await go(function (c) {
+      return c.run(sql, args);
+    }),
+  };
+}
 /** Transaksi: tx([[sql, args], ...]) → array hasil per pernyataan. */
-const tx = (list) => go((c) => c.batch(list));
+function tx(list) {
+  return go(function (c) {
+    return c.batch(list);
+  });
+}
 /** Tutup koneksi (tes/skrip). */
-const close = async () => {
+async function close() {
   try {
     S.c?.close();
   } finally {
@@ -265,6 +352,6 @@ const close = async () => {
     S.mode = "";
     S.ready = null;
   }
-};
+}
 
 export { open, all, one, exec, tx, close, mode, ok, nid, isId, now, dt, ms, js, pj, esc };

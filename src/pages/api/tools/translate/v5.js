@@ -110,23 +110,23 @@ class Transcat {
     };
   }
   async check(text, sourceLang = "auto", targetLang = "en") {
-    const input = () => {
+    const input = function () {
       if (!text) throw new Error("Teks nya mana? masa iya mau translate kagak ada teks nya 😬");
       if (!this.languages[sourceLang] && sourceLang !== "auto")
         throw new Error(`Source Language "${sourceLang}" nya kagak ada, coba cek lagi dah 😂`);
       if (!this.languages[targetLang])
         throw new Error(`Target Language "${targetLang}" nya kagak ada, coba cek lagi dah 😂`);
-    };
+    }.bind(this);
     try {
       input();
-      const tokens = async () => {
+      async function tokens() {
         const response = await axios.get("https://www.translatecat.com/");
         const $ = cheerio.load(response.data);
         return {
           token: $('input[name="_token"]').val(),
           cookies: response.headers["set-cookie"],
         };
-      };
+      }
       const { token, cookies } = await tokens();
       const response = await axios.post(
         "https://www.translatecat.com/",

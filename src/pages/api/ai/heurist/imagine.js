@@ -1,7 +1,9 @@
 import axios from "axios";
-const parseResponse = (response) => {
+function parseResponse(response) {
   const lines = response.split("\n");
-  const line = lines.find((line) => line.startsWith("1:"));
+  const line = lines.find(function (line) {
+    return line.startsWith("1:");
+  });
   if (line) {
     const jsonString = line.slice(2).trim();
     try {
@@ -12,7 +14,7 @@ const parseResponse = (response) => {
     }
   }
   return null;
-};
+}
 class Heurist {
   constructor() {
     this.url = "https://imagine.heurist.ai/models/";

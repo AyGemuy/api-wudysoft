@@ -19,15 +19,21 @@ class LoqalClient {
       timeout: 0,
     });
     this.http.interceptors.request.use(
-      (cfg) => {
+      function (cfg) {
         cfg.headers = cfg?.headers || {};
         return cfg;
       },
-      (err) => Promise.reject(err)
+      function (err) {
+        return Promise.reject(err);
+      }
     );
     this.http.interceptors.response.use(
-      (res) => res,
-      (err) => Promise.reject(err)
+      function (res) {
+        return res;
+      },
+      function (err) {
+        return Promise.reject(err);
+      }
     );
   }
   b64Enc(data) {

@@ -112,7 +112,9 @@ export default {
         availableModels: availableModels,
       });
     }
-    const validModelValues = availableModels.map((model) => model.value);
+    const validModelValues = availableModels.map(function (model) {
+      return model.value;
+    });
     if (params.model && !validModelValues.includes(params.model)) {
       return res.status(400).json({
         error: `Model "${params.model}" tidak valid.`,

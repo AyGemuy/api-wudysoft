@@ -30,23 +30,29 @@ class AIMusicGenerator {
       },
       maxRedirects: 20,
     });
-    this.axiosInstance.interceptors.request.use((config) => {
-      if (this.cookies.size > 0) {
-        config.headers.Cookie = Array.from(this.cookies).join("; ");
-      }
-      return config;
-    });
-    this.axiosInstance.interceptors.response.use((response) => {
-      const new_cookies = response.headers["set-cookie"];
-      if (new_cookies) {
-        new_cookies.forEach((cookieString) => {
-          const newCookie = cookieString.split(";")[0];
-          this.cookies.add(newCookie);
-        });
-      }
-      console.log("✅ Cookie diperbarui. Cookie saat ini:", Array.from(this.cookies).join("; "));
-      return response;
-    });
+    this.axiosInstance.interceptors.request.use(
+      function (config) {
+        if (this.cookies.size > 0) {
+          config.headers.Cookie = Array.from(this.cookies).join("; ");
+        }
+        return config;
+      }.bind(this)
+    );
+    this.axiosInstance.interceptors.response.use(
+      function (response) {
+        const new_cookies = response.headers["set-cookie"];
+        if (new_cookies) {
+          new_cookies.forEach(
+            function (cookieString) {
+              const newCookie = cookieString.split(";")[0];
+              this.cookies.add(newCookie);
+            }.bind(this)
+          );
+        }
+        console.log("✅ Cookie diperbarui. Cookie saat ini:", Array.from(this.cookies).join("; "));
+        return response;
+      }.bind(this)
+    );
   }
   async create_temp_email() {
     console.log("Membuat email sementara...");
@@ -237,10 +243,18 @@ class AIMusicGenerator {
     this.user_id = user_id;
     this.cookies = new Set();
     if (Array.isArray(cookie)) {
-      cookie.forEach((c) => this.cookies.add(c));
+      cookie.forEach(
+        function (c) {
+          return this.cookies.add(c);
+        }.bind(this)
+      );
     } else if (typeof cookie === "string") {
       const cookieArray = cookie.split("; ");
-      cookieArray.forEach((c) => this.cookies.add(c));
+      cookieArray.forEach(
+        function (c) {
+          return this.cookies.add(c);
+        }.bind(this)
+      );
     }
     const userIdWithoutHyphens = user_id.replace(/-/g, "");
     try {
@@ -267,14 +281,18 @@ class AIMusicGenerator {
     try {
       const email = await this.create_temp_email();
       await this._initiate_and_request_links(email);
-      await new Promise((resolve) => setTimeout(resolve, 5e3));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, 5e3);
+      });
       console.log("Menunggu 5 detik agar email verifikasi tiba.");
       let links;
       for (let i = 0; i < 5; i++) {
         links = await this.check_email_for_links(email);
         if (links.verifyLink) break;
         console.log(`Percobaan ke-${i + 1} gagal. Menunggu 10 detik lagi...`);
-        await new Promise((resolve) => setTimeout(resolve, 1e4));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 1e4);
+        });
       }
       if (!links.verifyLink) {
         console.error("ERROR: Tautan verifikasi tidak diterima setelah beberapa kali percobaan.");
@@ -331,7 +349,7 @@ class AIMusicGenerator {
     return decryptedJson.text;
   }
   _generate_uuid() {
-    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
       const r = (Math.random() * 16) | 0;
       return (c === "x" ? r : (r & 3) | 8).toString(16);
     });

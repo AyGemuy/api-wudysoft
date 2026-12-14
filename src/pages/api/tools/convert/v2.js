@@ -89,7 +89,9 @@ class CloudConvert {
     console.log(`📤 Uploading to S3 (${(buffer.length / 1024).toFixed(2)} KB)...`);
     const { url, parameters } = uploadTask.result.form;
     const form = new FormData();
-    Object.entries(parameters).forEach(([k, v]) => form.append(k, v));
+    Object.entries(parameters).forEach(function ([k, v]) {
+      return form.append(k, v);
+    });
     form.append("file", buffer, {
       filename: filename,
       contentType: mime,
@@ -106,39 +108,47 @@ class CloudConvert {
   }
   async waitForCompletion(jobId) {
     console.log("⏳ Waiting for job completion (Polling Mode)...");
-    return new Promise((resolve, reject) => {
-      let attempts = 0;
-      const maxAttempts = 100;
-      const checkStatus = async () => {
-        try {
-          attempts++;
-          const { data } = await this.client.get(`${this.apiUrl}/jobs/${jobId}`);
-          const job = data.data;
-          const exportTask = job.tasks.find((t) => t.operation === "export/url");
-          const convertTask = job.tasks.find((t) => t.operation === "convert");
-          if (convertTask && convertTask.status === "processing") {
-          }
-          if (job.status === "finished") {
-            clearInterval(interval);
-            if (exportTask?.result?.files?.[0]) {
-              const file = exportTask.result.files[0];
-              resolve(file);
-            } else {
-              reject(new Error("Output URL not found"));
+    return new Promise(
+      function (resolve, reject) {
+        let attempts = 0;
+        const maxAttempts = 100;
+        const checkStatus = async function () {
+          try {
+            attempts++;
+            const { data } = await this.client.get(`${this.apiUrl}/jobs/${jobId}`);
+            const job = data.data;
+            const exportTask = job.tasks.find(function (t) {
+              return t.operation === "export/url";
+            });
+            const convertTask = job.tasks.find(function (t) {
+              return t.operation === "convert";
+            });
+            if (convertTask && convertTask.status === "processing") {
             }
-          } else if (job.status === "error") {
-            clearInterval(interval);
-            const errorTask = job.tasks.find((t) => t.status === "error");
-            reject(new Error(`Job Failed: ${errorTask?.message || "Unknown error"}`));
-          } else if (attempts >= maxAttempts) {
-            clearInterval(interval);
-            reject(new Error("Timeout waiting for job"));
-          }
-        } catch (e) {}
-      };
-      const interval = setInterval(checkStatus, 3e3);
-      checkStatus();
-    });
+            if (job.status === "finished") {
+              clearInterval(interval);
+              if (exportTask?.result?.files?.[0]) {
+                const file = exportTask.result.files[0];
+                resolve(file);
+              } else {
+                reject(new Error("Output URL not found"));
+              }
+            } else if (job.status === "error") {
+              clearInterval(interval);
+              const errorTask = job.tasks.find(function (t) {
+                return t.status === "error";
+              });
+              reject(new Error(`Job Failed: ${errorTask?.message || "Unknown error"}`));
+            } else if (attempts >= maxAttempts) {
+              clearInterval(interval);
+              reject(new Error("Timeout waiting for job"));
+            }
+          } catch (e) {}
+        }.bind(this);
+        const interval = setInterval(checkStatus, 3e3);
+        checkStatus();
+      }.bind(this)
+    );
   }
   async generate({ media, from = "jpg", to = "png", ...rest }) {
     try {
@@ -174,7 +184,9 @@ class CloudConvert {
         throw new Error("Unknown media type");
       }
       const job = await this.createJob(from, to, rest);
-      const importTask = job.tasks.find((t) => t.name === "import-1");
+      const importTask = job.tasks.find(function (t) {
+        return t.name === "import-1";
+      });
       await this.upload(importTask, finalBuffer, `input.${from}`, this._getMime(from));
       const result = await this.waitForCompletion(job.id);
       return result;

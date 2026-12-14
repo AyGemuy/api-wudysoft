@@ -29,27 +29,35 @@ class SparkPix {
       },
     });
     this.client.interceptors.request.use(
-      (config) => {
+      function (config) {
         console.log(`[PROSES] Mengirim request ke: ${config.url}`);
         if (this.cookie) {
           config.headers.cookie = this.cookie;
         }
         return config;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
     this.client.interceptors.response.use(
-      (res) => {
+      function (res) {
         console.log(`[PROSES] Response diterima dengan status: ${res.status}`);
         const rawCookies = res.headers?.["set-cookie"] || [];
         if (rawCookies.length > 0) {
-          const newCookies = rawCookies.map((c) => c.split(";")[0]).join("; ");
+          const newCookies = rawCookies
+            .map(function (c) {
+              return c.split(";")[0];
+            })
+            .join("; ");
           this.cookie = this.cookie ? `${this.cookie}; ${newCookies}` : newCookies;
           console.log("[PROSES] Cookie diperbarui otomatis via interceptor");
         }
         return res;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
   }
   async initCookie() {
@@ -104,7 +112,7 @@ class SparkPix {
       });
       form.append("scale", String(finalScale));
       form.append("face_enhance", String(rest?.face_enhance || false));
-      Object.keys(rest).forEach((key) => {
+      Object.keys(rest).forEach(function (key) {
         if (key !== "face_enhance") form.append(key, String(rest[key]));
       });
       const response = await this.client.post(path, form, {

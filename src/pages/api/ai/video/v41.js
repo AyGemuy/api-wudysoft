@@ -134,14 +134,14 @@ class AIVideo {
       console.error("[Upload] Form-data failed:", e?.response?.data || e.message);
       try {
         console.log("[Upload] Retry with resumable...");
-        return await this.uploadResumable(token, buf, name);
+        return await this.uplResumable(token, buf, name);
       } catch (e2) {
         console.error("[Upload] Resumable failed:", e2?.response?.data || e2.message);
         throw e2;
       }
     }
   }
-  async uploadResumable(token, buffer, name) {
+  async uplResumable(token, buffer, name) {
     try {
       const init = await axios.post(
         `https://firebasestorage.googleapis.com/v0/b/${BUCKET}/o?name=${name}&uploadType=resumable`,
@@ -308,7 +308,9 @@ class AIVideo {
           console.log("[Status] ⏱️ Timeout");
           throw new Error(`Polling timeout after ${timeout}ms`);
         }
-        await new Promise((resolve) => setTimeout(resolve, interval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, interval);
+        });
       } catch (e) {
         if (e.message?.includes("timeout") || e.message?.includes("failed")) {
           throw e;

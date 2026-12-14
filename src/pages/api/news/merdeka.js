@@ -9,7 +9,7 @@ class MerdekaNews {
       const { data } = await axios.get(this.baseURL);
       const $ = cheerio.load(data);
       const hasil = [];
-      $("div.box-headline ul li.item").each((i, el) => {
+      $("div.box-headline ul li.item").each(function (i, el) {
         if (hasil.length >= limit) return false;
         const anchor = $(el).find('a[data-track="mav_sub_click_track"]').first();
         const url = anchor.attr("href");
@@ -26,9 +26,13 @@ class MerdekaNews {
           });
         }
       });
-      const detailPromises = hasil.map((item) => this.getDetail(item.url));
+      const detailPromises = hasil.map(
+        function (item) {
+          return this.getDetail(item.url);
+        }.bind(this)
+      );
       const details = await Promise.all(detailPromises);
-      details.forEach((detail, index) => {
+      details.forEach(function (detail, index) {
         hasil[index].detail = detail;
       });
       return hasil;
@@ -50,7 +54,7 @@ class MerdekaNews {
       const content = [];
       $("div.article-detail-text")
         .find("p")
-        .each((i, el) => {
+        .each(function (i, el) {
           const text = $(el).text().trim();
           if (text) content.push(text);
         });

@@ -7,19 +7,23 @@ class Downloader {
       "Mozilla/5.0 (iPhone; CPU iPhone OS 16_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Mobile/15E148 Safari/604.1";
     this.cookies = new Map();
   }
-  interceptCookies(headers) {
+  interceptCks(headers) {
     if (headers["set-cookie"]) {
       const cookieHeaders = Array.isArray(headers["set-cookie"]) ? headers["set-cookie"] : [headers["set-cookie"]];
-      cookieHeaders.forEach((cookieHeader) => {
-        const [cookie] = cookieHeader.split(";");
-        const [name, value] = cookie.trim().split("=");
-        if (name && value) this.cookies.set(name, value);
-      });
+      cookieHeaders.forEach(
+        function (cookieHeader) {
+          const [cookie] = cookieHeader.split(";");
+          const [name, value] = cookie.trim().split("=");
+          if (name && value) this.cookies.set(name, value);
+        }.bind(this)
+      );
     }
   }
-  getCookieString() {
+  getCkStr() {
     return Array.from(this.cookies)
-      .map(([name, value]) => `${name}=${value}`)
+      .map(function ([name, value]) {
+        return `${name}=${value}`;
+      })
       .join("; ");
   }
   async download({ url }) {
@@ -60,13 +64,13 @@ class Downloader {
       const response = await axios.get(embedUrl, {
         headers: {
           "User-Agent": this.userAgent,
-          Cookie: this.getCookieString(),
+          Cookie: this.getCkStr(),
           Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
           "Accept-Language": "en-US,en;q=0.5",
         },
         timeout: 3e4,
       });
-      this.interceptCookies(response.headers);
+      this.interceptCks(response.headers);
       if (response.status !== 200) {
         throw new Error(`HTTP ${response.status} - ${response.statusText}`);
       }
@@ -107,10 +111,14 @@ class Downloader {
       metadata: {
         pageTitle: $("title").text().trim(),
         scripts: $("script[src]")
-          .map((i, el) => $(el).attr("src"))
+          .map(function (i, el) {
+            return $(el).attr("src");
+          })
           .get(),
         styles: $('link[rel="stylesheet"]')
-          .map((i, el) => $(el).attr("href"))
+          .map(function (i, el) {
+            return $(el).attr("href");
+          })
           .get(),
         hasThreadline: $(".ThreadlineContainer").length > 0,
         hasSwirl: $(".Swirl").length > 0,
@@ -164,32 +172,34 @@ class Downloader {
   getEngagementData($) {
     const stats = {};
     const icons = $(".ActionBarIcon");
-    icons.each((i, icon) => {
-      const $icon = $(icon);
-      const count = $icon.find(".ActionBarCount").text().trim();
-      const svg = $icon.find("svg").html() || "";
-      if (svg.includes('d="M1 7.65954')) {
-        stats.likes = {
-          count: this.parseCount(count),
-          raw: count,
-        };
-      } else if (svg.includes('d="M20.65647,17.00793')) {
-        stats.comments = {
-          count: this.parseCount(count),
-          raw: count,
-        };
-      } else if (svg.includes('d="M19.99805,9.49707')) {
-        stats.reposts = {
-          count: this.parseCount(count),
-          raw: count,
-        };
-      } else if (svg.includes('x1="22" y1="2.9996"')) {
-        stats.shares = {
-          count: this.parseCount(count),
-          raw: count,
-        };
-      }
-    });
+    icons.each(
+      function (i, icon) {
+        const $icon = $(icon);
+        const count = $icon.find(".ActionBarCount").text().trim();
+        const svg = $icon.find("svg").html() || "";
+        if (svg.includes('d="M1 7.65954')) {
+          stats.likes = {
+            count: this.parseCount(count),
+            raw: count,
+          };
+        } else if (svg.includes('d="M20.65647,17.00793')) {
+          stats.comments = {
+            count: this.parseCount(count),
+            raw: count,
+          };
+        } else if (svg.includes('d="M19.99805,9.49707')) {
+          stats.reposts = {
+            count: this.parseCount(count),
+            raw: count,
+          };
+        } else if (svg.includes('x1="22" y1="2.9996"')) {
+          stats.shares = {
+            count: this.parseCount(count),
+            raw: count,
+          };
+        }
+      }.bind(this)
+    );
     return stats;
   }
   parseCount(text) {
@@ -203,11 +213,13 @@ class Downloader {
   extractHashtags(text) {
     if (!text) return [];
     const hashtags = text.match(/#[\w\u0590-\u05ff]+/g) || [];
-    return hashtags.map((tag) => tag.replace("#", ""));
+    return hashtags.map(function (tag) {
+      return tag.replace("#", "");
+    });
   }
   extractScriptData($) {
     const data = {};
-    $("script").each((i, script) => {
+    $("script").each(function (i, script) {
       const content = $(script).html();
       if (content) {
         const videoMatch = content.match(/"video_url":"([^"]+)"/);

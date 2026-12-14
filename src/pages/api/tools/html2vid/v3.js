@@ -52,7 +52,9 @@ class UrlToVideo {
   }
   async pollRecording(id, maxRetries = 60, interval = 3e3) {
     for (let i = 0; i < maxRetries; i++) {
-      await new Promise((resolve) => setTimeout(resolve, interval));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, interval);
+      });
       const res = await this.videoCli.get(`/${id}`);
       const data = res?.data;
       if (data?.status === "completed") {

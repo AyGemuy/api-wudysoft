@@ -54,7 +54,7 @@ class StickerScraper {
           const setInfo = stickerData?.set;
           const stickers = stickerData?.stickers;
           if (setInfo && stickers) {
-            stickerDetails.stickers = stickers.map((sticker) => {
+            stickerDetails.stickers = stickers.map(function (sticker) {
               const isVideo = sticker.video === "1";
               const fileExtension = isVideo ? "webm" : "webp";
               const stickerUrl = `https://stickers.fullyst.com/${setInfo.uuid}/${isVideo ? "full" : "thumb"}/${isVideo ? sticker.file_uid : sticker.thumb_uid}.${fileExtension}`;

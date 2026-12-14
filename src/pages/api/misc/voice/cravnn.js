@@ -8,7 +8,9 @@ class DazedVoice {
     this.poll_max = 60;
   }
   slp(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
   b64e(obj) {
     try {
@@ -85,7 +87,12 @@ class DazedVoice {
   }
   fix_obj(data) {
     if (!data || typeof data !== "object") return data;
-    if (Array.isArray(data)) return data.map((item) => this.fix_obj(item));
+    if (Array.isArray(data))
+      return data.map(
+        function (item) {
+          return this.fix_obj(item);
+        }.bind(this)
+      );
     const obj = {
       ...data,
     };
@@ -158,7 +165,9 @@ class DazedVoice {
         headers: headers,
         data: data,
         params: params,
-        validateStatus: () => true,
+        validateStatus() {
+          return true;
+        },
       });
       if (res.status === 401 && retry_auth) {
         console.warn("[HTTP 401] Token expired. Re-authenticating via GET /auth/device...");
@@ -214,7 +223,9 @@ class DazedVoice {
       );
       if (!r.ok) continue;
       const list = r.data?.generations || (Array.isArray(r.data) ? r.data : []);
-      const item = list.find((x) => (x?.id || x?.generation_id) === task_id);
+      const item = list.find(function (x) {
+        return (x?.id || x?.generation_id) === task_id;
+      });
       if (item) {
         const s = item?.status?.toLowerCase();
         if (s === "completed" || s === "ready") {
@@ -366,8 +377,12 @@ class DazedVoice {
       uploads = this.fix_obj(uploads);
       if (search) {
         const q = search.toLowerCase();
-        presets = presets.filter((x) => x?.name?.toLowerCase().includes(q));
-        uploads = uploads.filter((x) => x?.name?.toLowerCase().includes(q));
+        presets = presets.filter(function (x) {
+          return x?.name?.toLowerCase().includes(q);
+        });
+        uploads = uploads.filter(function (x) {
+          return x?.name?.toLowerCase().includes(q);
+        });
       }
       const b64 = this.b64e(c);
       return {
@@ -782,7 +797,9 @@ class DazedVoice {
           State: b64,
         };
       const list = r.data?.generations || (Array.isArray(r.data) ? r.data : []);
-      const item = list.find((x) => (x?.id || x?.generation_id) === task_id);
+      const item = list.find(function (x) {
+        return (x?.id || x?.generation_id) === task_id;
+      });
       if (!item) {
         return {
           status: false,

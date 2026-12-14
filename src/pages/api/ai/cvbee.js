@@ -1,8 +1,10 @@
-const extractData = (input) => {
+function extractData(input) {
   return input
     .split("\n")
-    .filter((line) => line.startsWith("{"))
-    .map((line) => {
+    .filter(function (line) {
+      return line.startsWith("{");
+    })
+    .map(function (line) {
       try {
         const json = JSON.parse(line.trim());
         return json.data.message || "";
@@ -12,7 +14,7 @@ const extractData = (input) => {
     })
     .join("")
     .trim();
-};
+}
 export default {
   name: "cvbee",
   aliases: [],

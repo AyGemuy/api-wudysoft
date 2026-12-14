@@ -88,7 +88,9 @@ class NSFWChecker {
   }
   slp(ms = 1e3) {
     try {
-      return new Promise((res) => setTimeout(res, ms || 1e3));
+      return new Promise(function (res) {
+        return setTimeout(res, ms || 1e3);
+      });
     } catch (err) {
       console.log(`[ERROR slp]: ${err?.message}`);
       return Promise.resolve();
@@ -143,8 +145,12 @@ class NSFWChecker {
       });
       const rawList = Array.isArray(res?.data) ? res.data : [];
       const banned = new Set(["qwen-safety", "jev"]);
-      const filtered = rawList.filter((m) => {
-        const isBanned = banned.has(m?.name) || (m?.aliases || []).some((a) => banned.has(a));
+      const filtered = rawList.filter(function (m) {
+        const isBanned =
+          banned.has(m?.name) ||
+          (m?.aliases || []).some(function (a) {
+            return banned.has(a);
+          });
         const isComm = m?.community === true;
         const price =
           typeof m?.pricing?.completionTextTokens === "string"
@@ -153,12 +159,14 @@ class NSFWChecker {
         const isCheap = !isFinite(price) || price < 4e-5;
         return !isComm && !isBanned && isCheap;
       });
-      const models = filtered.map((m) => ({
-        value: m?.name || m?.id,
-        label: (m?.title || m?.description || m?.name || "").split(" ")[0],
-        vision: m?.vision === true || (m?.input_modalities || []).includes("image") || false,
-        aliases: m?.aliases || [],
-      }));
+      const models = filtered.map(function (m) {
+        return {
+          value: m?.name || m?.id,
+          label: (m?.title || m?.description || m?.name || "").split(" ")[0],
+          vision: m?.vision === true || (m?.input_modalities || []).includes("image") || false,
+          aliases: m?.aliases || [],
+        };
+      });
       this.cache = {
         ts: now,
         data: models?.length ? models : this.fallbackModels,
@@ -178,10 +186,12 @@ class NSFWChecker {
       console.log(`[PROSES] Memvalidasi kompatibilitas model: "${targetModel || this.defModel}"...`);
       const models = await this.mdl();
       const query = (targetModel || this.defModel || "mistral").toLowerCase().trim();
-      const matched = models.find((m) => {
+      const matched = models.find(function (m) {
         const valMatch = (m?.value || "").toLowerCase() === query;
         const lblMatch = (m?.label || "").toLowerCase() === query;
-        const aliasMatch = (m?.aliases || []).some((a) => a.toLowerCase() === query);
+        const aliasMatch = (m?.aliases || []).some(function (a) {
+          return a.toLowerCase() === query;
+        });
         return (valMatch || lblMatch || aliasMatch) && m?.vision === true;
       });
       if (matched) {

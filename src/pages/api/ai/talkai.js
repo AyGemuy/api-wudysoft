@@ -7,7 +7,7 @@ class Talkai {
       "User-Agent": fakeUserAgent(),
     };
   }
-  generateRandomHeader() {
+  genRndHdr() {
     return crypto.randomBytes(4).join(".");
   }
   async chat(id = "fb2e159b-da56-431c-b856-3a691a4a9d3c", message = "Halo", model = "gpt-4o-mini", temperature = 0.7) {
@@ -27,7 +27,7 @@ class Talkai {
     };
     const headers = {
       ...this.headers,
-      "X-Forwarded-For": this.generateRandomHeader(),
+      "X-Forwarded-For": this.genRndHdr(),
       Referer: "https://talkai.info/chat/",
     };
     try {
@@ -60,7 +60,7 @@ class Talkai {
     };
     const headers = {
       ...this.headers,
-      "X-Forwarded-For": this.generateRandomHeader(),
+      "X-Forwarded-For": this.genRndHdr(),
       Referer: "https://talkai.info/image/",
     };
     try {

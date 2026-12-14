@@ -5,7 +5,7 @@ function toSnakeCase(obj) {
   if (Array.isArray(obj)) {
     return obj.map(toSnakeCase);
   } else if (obj !== null && typeof obj === "object" && obj.constructor === Object) {
-    return Object.keys(obj).reduce((acc, key) => {
+    return Object.keys(obj).reduce(function (acc, key) {
       const snakeKey = key.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase();
       acc[snakeKey] = toSnakeCase(obj[key]);
       return acc;
@@ -108,10 +108,14 @@ class AiConvert {
             error: "TTS Generation failed on remote server",
           };
         }
-        await new Promise((resolve) => setTimeout(resolve, interval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, interval);
+        });
       } catch (err) {
         console.error(`[AiConvert] [POLL ERROR] Attempt ${attempt}:`, err.message);
-        await new Promise((resolve) => setTimeout(resolve, interval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, interval);
+        });
       }
     }
     return {

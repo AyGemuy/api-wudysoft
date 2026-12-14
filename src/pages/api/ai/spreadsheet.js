@@ -93,7 +93,9 @@ class ApiChat {
     await this.ensureReady();
     const modelIndex = parseInt(model, 10);
     if (isNaN(modelIndex) || modelIndex < 0 || modelIndex >= VALID_MODELS.length) {
-      const validOptions = VALID_MODELS.map((name, index) => `${index}: ${name}`).join(", ");
+      const validOptions = VALID_MODELS.map(function (name, index) {
+        return `${index}: ${name}`;
+      }).join(", ");
       return {
         success: false,
         data: null,
@@ -138,7 +140,7 @@ class ApiChat {
       rawResponse
         .replace(/}\s*{/g, "}\n{")
         .split("\n")
-        .forEach((chunk) => {
+        .forEach(function (chunk) {
           try {
             const json = JSON.parse(chunk);
             if (json?.content) {

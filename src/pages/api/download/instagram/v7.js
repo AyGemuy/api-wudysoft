@@ -1,6 +1,6 @@
 import axios from "axios";
 import https from "https";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 class IgDownloader {
   constructor(config = {}) {

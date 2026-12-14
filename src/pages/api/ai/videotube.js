@@ -34,34 +34,40 @@ class VideoTube {
     this._setupInterceptors();
   }
   _setupInterceptors() {
-    this.api.interceptors.request.use((config) => {
-      if (this.cookies) {
-        config.headers["Cookie"] = this.cookies;
-      }
-      return config;
-    });
+    this.api.interceptors.request.use(
+      function (config) {
+        if (this.cookies) {
+          config.headers["Cookie"] = this.cookies;
+        }
+        return config;
+      }.bind(this)
+    );
     this.api.interceptors.response.use(
-      (response) => {
+      function (response) {
         this._updateCookies(response.headers["set-cookie"]);
         return response;
-      },
-      (error) => {
+      }.bind(this),
+      function (error) {
         if (error.response?.headers?.["set-cookie"]) {
           this._updateCookies(error.response.headers["set-cookie"]);
         }
         return Promise.reject(error);
-      }
+      }.bind(this)
     );
   }
   _updateCookies(setCookieHeader) {
     if (!setCookieHeader) return;
-    setCookieHeader.forEach((cookie) => {
-      const newCookie = cookie.split(";")[0];
-      const [cookieName] = newCookie.split("=");
-      const cookieParts = this.cookies.split("; ").filter((c) => !c.startsWith(`${cookieName}=`));
-      cookieParts.push(newCookie);
-      this.cookies = cookieParts.join("; ");
-    });
+    setCookieHeader.forEach(
+      function (cookie) {
+        const newCookie = cookie.split(";")[0];
+        const [cookieName] = newCookie.split("=");
+        const cookieParts = this.cookies.split("; ").filter(function (c) {
+          return !c.startsWith(`${cookieName}=`);
+        });
+        cookieParts.push(newCookie);
+        this.cookies = cookieParts.join("; ");
+      }.bind(this)
+    );
     if (this.cookies.includes("_identity=")) {
       this.isAuthenticated = true;
     }
@@ -73,7 +79,11 @@ class VideoTube {
       } catch (error) {
         console.log(`⚠️ Percobaan ${i + 1}/${retries} gagal: ${error.message}`);
         if (i === retries - 1) throw error;
-        await new Promise((resolve) => setTimeout(resolve, this.retryDelay));
+        await new Promise(
+          function (resolve) {
+            return setTimeout(resolve, this.retryDelay);
+          }.bind(this)
+        );
       }
     }
   }
@@ -91,7 +101,7 @@ class VideoTube {
     });
     return decryptedJson.text;
   }
-  async _performPostAuthenticationRequests() {
+  async _performPostAuthReque() {
     console.log("🚀 Menjalankan permintaan setelah autentikasi...");
     const endpoints = [
       "https://videotube.ai/api/v1/subscription",
@@ -117,7 +127,7 @@ class VideoTube {
     console.log(`✅ Email dibuat: ${email}`);
     return email;
   }
-  async _sendVerificationLink(email) {
+  async _sendVerifLink(email) {
     console.log("📤 Mengirim tautan verifikasi...");
     const password = `Secure${Math.random().toString(36).substring(2, 12)}`;
     const body = new URLSearchParams({
@@ -135,7 +145,7 @@ class VideoTube {
     console.log("✅ Tautan verifikasi terkirim");
     return password;
   }
-  async _waitForVerificationLink(email, maxWaitTime = 12e4) {
+  async _waitForVerifLink(email, maxWaitTime = 12e4) {
     const startTime = Date.now();
     let attempt = 1;
     const pollInterval = 3e3;
@@ -176,11 +186,15 @@ class VideoTube {
         console.log(
           `⏳ Belum ada tautan verifikasi. Menunggu ${pollInterval / 1e3}s... (${Math.round((Date.now() - startTime) / 1e3)}s berlalu)`
         );
-        await new Promise((resolve) => setTimeout(resolve, pollInterval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, pollInterval);
+        });
         attempt++;
       } catch (error) {
         console.error(`❌ Error saat memeriksa email (percobaan ${attempt}):`, error.message);
-        await new Promise((resolve) => setTimeout(resolve, pollInterval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, pollInterval);
+        });
         attempt++;
       }
     }
@@ -196,7 +210,9 @@ class VideoTube {
     console.log("🔗 Menggunakan tautan verifikasi bersih:", cleanLink);
     await this.api.get(cleanLink, {
       maxRedirects: 10,
-      validateStatus: (status) => status >= 200 && status < 400,
+      validateStatus(status) {
+        return status >= 200 && status < 400;
+      },
       headers: {
         referer: "https://videotube.ai/user/register",
         origin: "https://videotube.ai",
@@ -228,19 +244,21 @@ class VideoTube {
       return true;
     }
     console.log("🔐 Memulai proses autentikasi...");
-    const success = await this._retryWithDelay(async () => {
-      const email = await this._createMail();
-      console.log(`[1/3] 📧 Email: ${email}`);
-      await this._sendVerificationLink(email);
-      console.log(`[2/3] 📤 Tautan verifikasi terkirim`);
-      const verificationLink = await this._waitForVerificationLink(email);
-      console.log(`[3/3] 🔗 Tautan verifikasi diterima`);
-      await this._confirmEmail(verificationLink);
-      console.log(`✅ Autentikasi selesai!`);
-      return true;
-    });
+    const success = await this._retryWithDelay(
+      async function () {
+        const email = await this._createMail();
+        console.log(`[1/3] 📧 Email: ${email}`);
+        await this._sendVerifLink(email);
+        console.log(`[2/3] 📤 Tautan verifikasi terkirim`);
+        const verificationLink = await this._waitForVerifLink(email);
+        console.log(`[3/3] 🔗 Tautan verifikasi diterima`);
+        await this._confirmEmail(verificationLink);
+        console.log(`✅ Autentikasi selesai!`);
+        return true;
+      }.bind(this)
+    );
     if (success && this.isAuthenticated) {
-      await this._performPostAuthenticationRequests();
+      await this._performPostAuthReque();
     }
     return success;
   }
@@ -256,7 +274,7 @@ class VideoTube {
       console.log("🔄 Token STS akan segera kedaluwarsa, sedang menyegarkan...");
     }
     await this.authenticate();
-    await this.checkAvailableCoupons();
+    await this.checkAvailCoupons();
     console.log("🔑 Mendapatkan token STS baru...");
     const response = await this.api.get(`${this.videoTubeApiUrl}/oss/sts-token`, {
       headers: {
@@ -324,39 +342,41 @@ class VideoTube {
     const imageName = filename || `${uuidv4().replace(/-/g, "")}.jpg`;
     const ossPath = `videotube/cover/${imageName}`;
     console.log(`☁️ Mengunggah ke path OSS: ${ossPath}`);
-    return await this._retryWithDelay(async () => {
-      const ossClient = await this._createOSSClient();
-      try {
-        const result = await ossClient.put(ossPath, imageBuffer, {
-          headers: {
-            "Content-Type": "image/jpeg",
-            "Cache-Control": "no-cache",
-            "x-oss-storage-class": "Standard",
-          },
-          timeout: 9e4,
-        });
-        if (!result || !result.name) {
-          throw new Error("Hasil unggahan tidak valid");
+    return await this._retryWithDelay(
+      async function () {
+        const ossClient = await this._createOSSClient();
+        try {
+          const result = await ossClient.put(ossPath, imageBuffer, {
+            headers: {
+              "Content-Type": "image/jpeg",
+              "Cache-Control": "no-cache",
+              "x-oss-storage-class": "Standard",
+            },
+            timeout: 9e4,
+          });
+          if (!result || !result.name) {
+            throw new Error("Hasil unggahan tidak valid");
+          }
+          console.log(`✅ Gambar berhasil diunggah: ${result.name}`);
+          console.log(`🔗 URL OSS: ${result.url}`);
+          return result.name;
+        } catch (ossError) {
+          console.error("❌ Error unggah ali-oss:", ossError.message);
+          if (
+            ossError.code === "SecurityTokenExpired" ||
+            ossError.code === "InvalidAccessKeyId" ||
+            ossError.message.includes("token") ||
+            ossError.message.includes("expired")
+          ) {
+            console.log("🔄 Token kedaluwarsa, sedang menyegarkan...");
+            this.stsToken = null;
+            this.ossClient = null;
+            throw new Error("Token kedaluwarsa, perlu coba lagi");
+          }
+          throw new Error(`Unggahan OSS gagal: ${ossError.code || ossError.message}`);
         }
-        console.log(`✅ Gambar berhasil diunggah: ${result.name}`);
-        console.log(`🔗 URL OSS: ${result.url}`);
-        return result.name;
-      } catch (ossError) {
-        console.error("❌ Error unggah ali-oss:", ossError.message);
-        if (
-          ossError.code === "SecurityTokenExpired" ||
-          ossError.code === "InvalidAccessKeyId" ||
-          ossError.message.includes("token") ||
-          ossError.message.includes("expired")
-        ) {
-          console.log("🔄 Token kedaluwarsa, sedang menyegarkan...");
-          this.stsToken = null;
-          this.ossClient = null;
-          throw new Error("Token kedaluwarsa, perlu coba lagi");
-        }
-        throw new Error(`Unggahan OSS gagal: ${ossError.code || ossError.message}`);
-      }
-    });
+      }.bind(this)
+    );
   }
   async img2vid({ prompt, imageUrl, duration = 6, ...options }) {
     await this.authenticate();
@@ -438,7 +458,7 @@ class VideoTube {
     });
     return response.data;
   }
-  async checkAvailableCoupons() {
+  async checkAvailCoupons() {
     try {
       await this.authenticate();
       console.log("🎫 Memeriksa kupon yang tersedia...");

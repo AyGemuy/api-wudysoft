@@ -60,7 +60,9 @@ class BudgetQuiz {
       const fake_pagu = Math.round((correct_pagu * multiplier) / 1e3) * 1e3;
       if (!options.includes(fake_pagu)) options.push(fake_pagu);
     }
-    return options.sort(() => Math.random() - 0.5);
+    return options.sort(function () {
+      return Math.random() - 0.5;
+    });
   }
   async generate() {
     try {
@@ -143,7 +145,9 @@ class BudgetQuiz {
         timeout: 15e3,
       });
       const $ = cheerio.load(html);
-      const getVal = (label) => $(`.label-left:contains("${label}")`).next().text().trim();
+      function getVal(label) {
+        return $(`.label-left:contains("${label}")`).next().text().trim();
+      }
       const choices = this._opt(paket.pagu);
       return {
         status: 200,
@@ -154,7 +158,11 @@ class BudgetQuiz {
           `🏢 Satker: ${paket.satuanKerja}\n` +
           `📍 Lokasi: ${paket.lokasi}\n` +
           `📏 Volume: ${getVal("Volume Pekerjaan") || "-"}`,
-        options: choices.map((p) => this._idr(p)),
+        options: choices.map(
+          function (p) {
+            return this._idr(p);
+          }.bind(this)
+        ),
         answer: this._idr(paket.pagu),
         hint: {
           message: `Dikelola oleh ${paket.kldi} dengan metode ${paket.metode}.`,

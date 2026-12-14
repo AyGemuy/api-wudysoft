@@ -9,7 +9,7 @@ class Tribun {
       const { data } = await axios.get(this.baseURL);
       const $ = cheerio.load(data);
       const hasil = [];
-      $("#latestul li").each((i, el) => {
+      $("#latestul li").each(function (i, el) {
         const beritaUrl = $(el).find("a").attr("href");
         const beritaTitle = $(el).find("h3 a").text().trim();
         const beritaCategory = $(el).find("h4 a").text().trim();
@@ -26,9 +26,13 @@ class Tribun {
         hasil.push(result);
       });
       const filteredResults = hasil.slice(0, limit);
-      const detailPromises = filteredResults.map((item) => this.getDetail(item.url));
+      const detailPromises = filteredResults.map(
+        function (item) {
+          return this.getDetail(item.url);
+        }.bind(this)
+      );
       const details = await Promise.all(detailPromises);
-      details.forEach((detail, index) => {
+      details.forEach(function (detail, index) {
         filteredResults[index].detail = detail;
       });
       return filteredResults;
@@ -47,7 +51,7 @@ class Tribun {
       const description = $('meta[property="og:description"]').attr("content") || "";
       const image = $('meta[property="og:image"]').attr("content") || "";
       const content = [];
-      $("div.txt-article.multi-fontsize.mb20").each((i, el) => {
+      $("div.txt-article.multi-fontsize.mb20").each(function (i, el) {
         const text = $(el).text().trim();
         if (text) content.push(text);
       });

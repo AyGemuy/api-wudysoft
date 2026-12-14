@@ -46,23 +46,31 @@ async function compilers() {
   return listCache.data;
 }
 function pick(list, lang) {
-  const all = list.filter((c) => c.language === LANG[lang]);
+  const all = list.filter(function (c) {
+    return c.language === LANG[lang];
+  });
   if (!all.length) return null;
-  const pref = all.filter((c) => PREFER[lang]?.test(c.name));
+  const pref = all.filter(function (c) {
+    return PREFER[lang]?.test(c.name);
+  });
   const pool = pref.length ? pref : all;
-  const stable = pool.filter((c) => !/head|HEAD|git/.test(c.name));
+  const stable = pool.filter(function (c) {
+    return !/head|HEAD|git/.test(c.name);
+  });
   return (stable.length ? stable : pool)[0];
 }
 
 const hits = new Map();
-const limited = (ip) => {
+function limited(ip) {
   const now = Date.now();
-  const a = (hits.get(ip) || []).filter((t) => now - t < 60_000);
+  const a = (hits.get(ip) || []).filter(function (t) {
+    return now - t < 60_000;
+  });
   a.push(now);
   hits.set(ip, a);
   if (hits.size > 5000) hits.clear();
   return a.length > 12;
-};
+}
 
 export const config = { api: { bodyParser: { sizeLimit: "128kb" } } };
 
@@ -87,7 +95,9 @@ export default async function handler(req, res) {
         .status(502)
         .json({ ok: false, error: `Compiler ${LANG[lang]} tidak tersedia di layanan eksekusi saat ini` });
     const ctl = new AbortController();
-    const t = setTimeout(() => ctl.abort(), 20_000);
+    const t = setTimeout(function () {
+      return ctl.abort();
+    }, 20_000);
     const r = await fetch(`${BASE}/compile.json`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

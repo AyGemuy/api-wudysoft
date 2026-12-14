@@ -44,7 +44,9 @@ class ScDl {
       const entities = json?.props?.pageProps?.initialStoreState?.entities?.tracks || {};
       const trackData = Object.values(entities)[0]?.data;
       if (!trackData) throw new Error("Track data not found");
-      const pUrl = trackData.media?.transcodings?.find((a) => a.format?.protocol === "progressive")?.url;
+      const pUrl = trackData.media?.transcodings?.find(function (a) {
+        return a.format?.protocol === "progressive";
+      })?.url;
       if (!pUrl) throw new Error("Progressive URL not found");
       const params = new URLSearchParams({
         client_id: json?.runtimeConfig?.clientId,
@@ -56,7 +58,10 @@ class ScDl {
       });
       return {
         title: trackData.title || "Unknown Title",
-        user: json.head?.find((p) => p?.[1]?.name === "twitter:audio:artist_name")?.[1]?.content || "Unknown Artist",
+        user:
+          json.head?.find(function (p) {
+            return p?.[1]?.name === "twitter:audio:artist_name";
+          })?.[1]?.content || "Unknown Artist",
         like: trackData.likes_count || 0,
         comment: trackData.comment_count || 0,
         imageUrl: trackData.artwork_url?.replace("large", "t1080x1080") || "",

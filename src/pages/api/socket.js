@@ -18,7 +18,7 @@ async function startChat(socket, nickname) {
   if (!(await anon.get(socket.id))) return;
   await anon.set(socket.id, { nickname: nickname || "Anonymous", playing: false });
   let timedOut = false;
-  const timer = setTimeout(async () => {
+  const timer = setTimeout(async function () {
     timedOut = true;
     const u = await anon.get(socket.id);
     if (u && !u.playing) socket.emit("noPartner", { message: "Tidak ada pasangan yang tersedia. Coba lagi nanti." });
@@ -80,12 +80,20 @@ export default async function handler(req, res) {
       cors: { origin: `https://${cfg.DOMAIN_URL}`, methods: ["GET", "POST"] },
     });
     srv.io = io;
-    io.on("connection", async (socket) => {
+    io.on("connection", async function (socket) {
       await anon.add(socket.id);
-      socket.on("startChat", ({ nickname }) => startChat(socket, nickname));
-      socket.on("sendMessage", ({ message }) => sendMsg(socket, message));
-      socket.on("skipChat", () => skip(socket));
-      socket.on("disconnect", () => leave(socket));
+      socket.on("startChat", function ({ nickname }) {
+        return startChat(socket, nickname);
+      });
+      socket.on("sendMessage", function ({ message }) {
+        return sendMsg(socket, message);
+      });
+      socket.on("skipChat", function () {
+        return skip(socket);
+      });
+      socket.on("disconnect", function () {
+        return leave(socket);
+      });
     });
   }
   res.end();

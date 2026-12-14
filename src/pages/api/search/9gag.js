@@ -6,7 +6,7 @@ class NineGag {
       const { data } = await axios.get(`https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`);
       const $ = cheerio.load(data);
       const jsonData = {};
-      $('script[type="application/ld+json"]').each((i, script) => {
+      $('script[type="application/ld+json"]').each(function (i, script) {
         try {
           jsonData[i] = JSON.parse($(script).html());
         } catch (error) {}

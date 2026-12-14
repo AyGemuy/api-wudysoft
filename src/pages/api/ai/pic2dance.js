@@ -83,7 +83,7 @@ class AIVideoGen {
       },
     };
   }
-  validateTemplate({ provider, applyId, templateId, template, model, sampler, featureType }) {
+  chkTpl({ provider, applyId, templateId, template, model, sampler, featureType }) {
     console.log(`🔍 Validating template for provider: ${provider}`);
     switch (provider) {
       case "seaart":
@@ -168,7 +168,7 @@ class AIVideoGen {
   async generate({ provider = "seaart", prompt, image, ...rest }) {
     console.log(`ℹ️ [${provider}] Starting generation...`);
     try {
-      this.validateTemplate({
+      this.chkTpl({
         provider: provider,
         ...rest,
       });
@@ -719,7 +719,9 @@ class AIVideoGen {
       {
         length: len,
       },
-      () => chars[Math.floor(Math.random() * chars.length)]
+      function () {
+        return chars[Math.floor(Math.random() * chars.length)];
+      }
     ).join("");
   }
 }

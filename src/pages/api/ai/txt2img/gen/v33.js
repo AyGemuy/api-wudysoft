@@ -4,7 +4,7 @@ class GradioClient {
   constructor() {
     this.baseUrl = "https://nech-c-wainsfwillustrious-v140.hf.space";
   }
-  generateSessionHash() {
+  genSessHash() {
     const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
     let result = "";
     for (let i = 0; i < 11; i++) {
@@ -13,7 +13,7 @@ class GradioClient {
     return result;
   }
   async generate(options = {}) {
-    const sessionHash = this.generateSessionHash();
+    const sessionHash = this.genSessHash();
     const defaults = {
       model: "v140",
       prompt: "a beautiful anime landscape",
@@ -34,59 +34,61 @@ class GradioClient {
     if (!config.prompt) {
       return Promise.reject(new Error("Prompt harus disediakan."));
     }
-    return new Promise(async (resolve, reject) => {
-      try {
-        const headers = {
-          accept: "*/*",
-          "content-type": "application/json",
-          origin: this.baseUrl,
-          referer: `${this.baseUrl}/`,
-          "user-agent":
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36",
-        };
-        const joinPayload = {
-          data: [
-            config.model,
-            config.prompt,
-            config.qualityPrompt,
-            config.negativePrompt,
-            config.seed,
-            config.useQualityPrompt,
-            config.width,
-            config.height,
-            config.guidanceScale,
-            config.steps,
-            config.generations,
-            null,
-            true,
-          ],
-          event_data: null,
-          fn_index: 9,
-          trigger_id: 18,
-          session_hash: sessionHash,
-        };
-        await axios.post(`${this.baseUrl}/gradio_api/queue/join?`, joinPayload, {
-          headers: headers,
-        });
-        const eventSource = new EventSource(`${this.baseUrl}/gradio_api/queue/data?session_hash=${sessionHash}`);
-        eventSource.onmessage = (event) => {
-          if (!event.data) return;
-          const data = JSON.parse(event.data);
-          if (data.msg === "process_completed") {
+    return new Promise(
+      async function (resolve, reject) {
+        try {
+          const headers = {
+            accept: "*/*",
+            "content-type": "application/json",
+            origin: this.baseUrl,
+            referer: `${this.baseUrl}/`,
+            "user-agent":
+              "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36",
+          };
+          const joinPayload = {
+            data: [
+              config.model,
+              config.prompt,
+              config.qualityPrompt,
+              config.negativePrompt,
+              config.seed,
+              config.useQualityPrompt,
+              config.width,
+              config.height,
+              config.guidanceScale,
+              config.steps,
+              config.generations,
+              null,
+              true,
+            ],
+            event_data: null,
+            fn_index: 9,
+            trigger_id: 18,
+            session_hash: sessionHash,
+          };
+          await axios.post(`${this.baseUrl}/gradio_api/queue/join?`, joinPayload, {
+            headers: headers,
+          });
+          const eventSource = new EventSource(`${this.baseUrl}/gradio_api/queue/data?session_hash=${sessionHash}`);
+          eventSource.onmessage = function (event) {
+            if (!event.data) return;
+            const data = JSON.parse(event.data);
+            if (data.msg === "process_completed") {
+              eventSource.close();
+              resolve(data.output);
+            } else if (data.msg === "process_starts") {
+              console.log("Proses dimulai...");
+            }
+          };
+          eventSource.onerror = function (error) {
             eventSource.close();
-            resolve(data.output);
-          } else if (data.msg === "process_starts") {
-            console.log("Proses dimulai...");
-          }
-        };
-        eventSource.onerror = (error) => {
-          eventSource.close();
+            reject(error);
+          };
+        } catch (error) {
           reject(error);
-        };
-      } catch (error) {
-        reject(error);
-      }
-    });
+        }
+      }.bind(this)
+    );
   }
 }
 export default {

@@ -21,24 +21,32 @@ class SnapTik {
       headers: headers,
       maxRedirects: 5,
     });
-    this.cli.interceptors.request.use((req) => {
-      const cookies = Array.from(this.jar.entries())
-        .map(([k, v]) => `${k}=${v}`)
-        .join("; ");
-      if (cookies) req.headers["cookie"] = cookies;
-      return req;
-    });
-    this.cli.interceptors.response.use((res) => {
-      const setCookie = res.headers["set-cookie"];
-      if (setCookie) {
-        setCookie.forEach((cookie) => {
-          const [pair] = cookie.split(";");
-          const [key, ...val] = pair.split("=");
-          if (key) this.jar.set(key.trim(), val.join("=").trim());
-        });
-      }
-      return res;
-    });
+    this.cli.interceptors.request.use(
+      function (req) {
+        const cookies = Array.from(this.jar.entries())
+          .map(function ([k, v]) {
+            return `${k}=${v}`;
+          })
+          .join("; ");
+        if (cookies) req.headers["cookie"] = cookies;
+        return req;
+      }.bind(this)
+    );
+    this.cli.interceptors.response.use(
+      function (res) {
+        const setCookie = res.headers["set-cookie"];
+        if (setCookie) {
+          setCookie.forEach(
+            function (cookie) {
+              const [pair] = cookie.split(";");
+              const [key, ...val] = pair.split("=");
+              if (key) this.jar.set(key.trim(), val.join("=").trim());
+            }.bind(this)
+          );
+        }
+        return res;
+      }.bind(this)
+    );
   }
   _r(s, r = null) {
     return {
@@ -51,16 +59,24 @@ class SnapTik {
   }
   _sc(obj) {
     try {
-      if (Array.isArray(obj)) return obj.map((i) => this._sc(i));
+      if (Array.isArray(obj))
+        return obj.map(
+          function (i) {
+            return this._sc(i);
+          }.bind(this)
+        );
       if (obj !== null && typeof obj === "object") {
-        return Object.keys(obj).reduce((acc, k) => {
-          const sk = k
-            .replace(/([A-Z])/g, "_$1")
-            .toLowerCase()
-            .replace(/^_/, "");
-          acc[sk] = this._sc(obj[k]);
-          return acc;
-        }, {});
+        return Object.keys(obj).reduce(
+          function (acc, k) {
+            const sk = k
+              .replace(/([A-Z])/g, "_$1")
+              .toLowerCase()
+              .replace(/^_/, "");
+            acc[sk] = this._sc(obj[k]);
+            return acc;
+          }.bind(this),
+          {}
+        );
       }
       return obj;
     } catch (err) {
@@ -71,7 +87,11 @@ class SnapTik {
   _key() {
     try {
       const l = String.fromCharCode(115, 110, 52, 112);
-      const s = [..."s0j^"].map((c) => String.fromCharCode(c.charCodeAt(0) + 1)).join("");
+      const s = [..."s0j^"]
+        .map(function (c) {
+          return String.fromCharCode(c.charCodeAt(0) + 1);
+        })
+        .join("");
       const n = Buffer.from("djNyMQ==", "base64").toString();
       return l + s + n + "fy20" + String.fromCharCode(50, 54);
     } catch (err) {
@@ -82,11 +102,27 @@ class SnapTik {
   _math(t) {
     try {
       const m = {
-        b: () => ((t.a ^ t.b) >> t.s) & 255,
-        r: () => t.n.reduce((h, f) => h + f, 0) * 2 + 1,
-        c: () => t.w.charCodeAt(t.i) * t.m,
-        m: () => ((t.a + t.b) % 100) * t.c,
-        n: () => t.a * t.b + t.b * t.c + t.c * t.a - t.a,
+        b() {
+          return ((t.a ^ t.b) >> t.s) & 255;
+        },
+        r() {
+          return (
+            t.n.reduce(function (h, f) {
+              return h + f;
+            }, 0) *
+              2 +
+            1
+          );
+        },
+        c() {
+          return t.w.charCodeAt(t.i) * t.m;
+        },
+        m() {
+          return ((t.a + t.b) % 100) * t.c;
+        },
+        n() {
+          return t.a * t.b + t.b * t.c + t.c * t.a - t.a;
+        },
       };
       if (!m[t.t]) throw new Error("Unknown challenge");
       return m[t.t]();

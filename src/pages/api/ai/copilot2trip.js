@@ -5,7 +5,9 @@ class Copilot2TripChat {
   async chat({ prompt, messages = [], ...rest }) {
     try {
       const dateCreated = new Date().toISOString();
-      const generateHash = (input) => crypto.createHash("md5").update(input).digest("hex");
+      function generateHash(input) {
+        return crypto.createHash("md5").update(input).digest("hex");
+      }
       let payload = [];
       if (messages.length === 0) {
         const defaultContent =

@@ -22,7 +22,10 @@ class AllFileTools {
     try {
       await this.client.get("/website-screenshot-generator/");
       const cookies = await this.jar.getCookies(this.baseURL);
-      const csrfToken = cookies.find((c) => c.key === "csrftoken")?.value || "";
+      const csrfToken =
+        cookies.find(function (c) {
+          return c.key === "csrftoken";
+        })?.value || "";
       const form = new FormData();
       form.append("url", targetUrl);
       form.append("screenshot_type", type || "full");

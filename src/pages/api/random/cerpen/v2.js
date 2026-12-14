@@ -26,7 +26,11 @@ class CerpenAPI {
           msg: "Data empty",
         };
       const searchTitle = title?.toLowerCase() || "";
-      const filtered = searchTitle ? data.filter((item) => item?.title?.toLowerCase().includes(searchTitle)) : [];
+      const filtered = searchTitle
+        ? data.filter(function (item) {
+            return item?.title?.toLowerCase().includes(searchTitle);
+          })
+        : [];
       const result = filtered.length > 0 ? filtered[0] : this.rnd(data);
       console.log(`[Proses] Berhasil menemukan: ${result?.title}`);
       return {

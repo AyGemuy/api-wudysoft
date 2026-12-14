@@ -8,12 +8,14 @@ class ChatGPTClient {
   _pc(arr) {
     try {
       return Object.fromEntries(
-        (arr || []).map((c) =>
-          c
+        (arr || []).map(function (c) {
+          return c
             .split(";")[0]
             .split("=")
-            .map((s) => s.trim())
-        )
+            .map(function (s) {
+              return s.trim();
+            });
+        })
       );
     } catch (err) {
       console.error("[EROR] Cookie parse fail:", err.message);
@@ -108,7 +110,9 @@ class ChatGPTClient {
       );
       const cookies = this._pc(res.headers["set-cookie"]);
       const cStr = Object.entries(cookies)
-        .map(([k, v]) => `${k}=${v}`)
+        .map(function ([k, v]) {
+          return `${k}=${v}`;
+        })
         .join("; ");
       let oaiSc = cookies["oai-sc"] || (res.data?.token ? `0${res.data.token}` : null);
       const cookie = oaiSc && !cStr.includes("oai-sc") ? `oai-sc=${oaiSc}; ${cStr}` : cStr;
@@ -188,79 +192,86 @@ class ChatGPTClient {
         headers: hdrs,
         responseType: "stream",
       });
-      return new Promise((resolve, reject) => {
-        let txt = "",
-          buf = "",
-          lPath = null,
-          lOp = null,
-          fCid = cid,
-          camId = null;
-        const chks = [];
-        rStream.data.on("data", (chunk) => {
-          try {
-            buf += chunk.toString();
-            const lines = buf.split("\n");
-            buf = lines.pop() || "";
-            for (const line of lines) {
-              const trm = line.trim();
-              if (!trm || trm === "data: [DONE]") continue;
-              if (trm.startsWith("data: ")) {
-                try {
-                  const data = JSON.parse(trm.substring(6));
-                  chks.push(data);
-                  if (data?.conversation_id) fCid = data.conversation_id;
-                  const p = data?.p !== undefined ? data.p : lPath;
-                  const o = data?.o !== undefined ? data.o : lOp;
-                  if (data?.p !== undefined) lPath = data.p;
-                  if (data?.o !== undefined) lOp = data.o;
-                  if (o === "add" && data?.v?.message) {
-                    if (data.v.message.author?.role === "assistant") {
-                      camId = data.v.message.id;
-                      const parts = data.v.message.content?.parts;
-                      if (parts?.[0]) txt = parts[0];
-                    }
-                  } else if (o === "patch" && Array.isArray(data?.v)) {
-                    for (const op of data.v) {
-                      if (op?.o === "append" && op?.p?.startsWith("/message/content/parts/")) {
-                        txt += op.v;
+      return new Promise(
+        function (resolve, reject) {
+          let txt = "",
+            buf = "",
+            lPath = null,
+            lOp = null,
+            fCid = cid,
+            camId = null;
+          const chks = [];
+          rStream.data.on("data", function (chunk) {
+            try {
+              buf += chunk.toString();
+              const lines = buf.split("\n");
+              buf = lines.pop() || "";
+              for (const line of lines) {
+                const trm = line.trim();
+                if (!trm || trm === "data: [DONE]") continue;
+                if (trm.startsWith("data: ")) {
+                  try {
+                    const data = JSON.parse(trm.substring(6));
+                    chks.push(data);
+                    if (data?.conversation_id) fCid = data.conversation_id;
+                    const p = data?.p !== undefined ? data.p : lPath;
+                    const o = data?.o !== undefined ? data.o : lOp;
+                    if (data?.p !== undefined) lPath = data.p;
+                    if (data?.o !== undefined) lOp = data.o;
+                    if (o === "add" && data?.v?.message) {
+                      if (data.v.message.author?.role === "assistant") {
+                        camId = data.v.message.id;
+                        const parts = data.v.message.content?.parts;
+                        if (parts?.[0]) txt = parts[0];
                       }
+                    } else if (o === "patch" && Array.isArray(data?.v)) {
+                      for (const op of data.v) {
+                        if (op?.o === "append" && op?.p?.startsWith("/message/content/parts/")) {
+                          txt += op.v;
+                        }
+                      }
+                    } else if (
+                      o === "append" &&
+                      p?.startsWith("/message/content/parts/") &&
+                      typeof data?.v === "string"
+                    ) {
+                      txt += data.v;
                     }
-                  } else if (
-                    o === "append" &&
-                    p?.startsWith("/message/content/parts/") &&
-                    typeof data?.v === "string"
-                  ) {
-                    txt += data.v;
-                  }
-                } catch (e) {}
+                  } catch (e) {}
+                }
               }
-            }
-          } catch (e) {}
-        });
-        rStream.data.on("end", () => {
-          try {
-            if (camId) aa.parentMessageId = camId;
-            const nextState = Buffer.from(
-              JSON.stringify({
-                auth: aa,
-                chatId: fCid,
-              })
-            ).toString("base64");
-            resolve({
-              status: true,
-              result: {
-                response: this._cln(txt),
-                chatId: fCid,
-                chunks: chks,
-              },
-              state: nextState,
-            });
-          } catch (endErr) {
-            reject(endErr);
-          }
-        });
-        rStream.data.on("error", (err) => reject(err));
-      });
+            } catch (e) {}
+          });
+          rStream.data.on(
+            "end",
+            function () {
+              try {
+                if (camId) aa.parentMessageId = camId;
+                const nextState = Buffer.from(
+                  JSON.stringify({
+                    auth: aa,
+                    chatId: fCid,
+                  })
+                ).toString("base64");
+                resolve({
+                  status: true,
+                  result: {
+                    response: this._cln(txt),
+                    chatId: fCid,
+                    chunks: chks,
+                  },
+                  state: nextState,
+                });
+              } catch (endErr) {
+                reject(endErr);
+              }
+            }.bind(this)
+          );
+          rStream.data.on("error", function (err) {
+            return reject(err);
+          });
+        }.bind(this)
+      );
     } catch (err) {
       throw err;
     }

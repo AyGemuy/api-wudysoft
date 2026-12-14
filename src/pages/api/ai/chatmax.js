@@ -86,7 +86,9 @@ class ChatMax {
       }
       const list = await this.fMod(id);
       const inputMod = model || ctx?.model || this.def;
-      const match = list.find((m) => m.name?.toLowerCase() === inputMod.toLowerCase());
+      const match = list.find(function (m) {
+        return m.name?.toLowerCase() === inputMod.toLowerCase();
+      });
       if (model && !match) {
         this._log("WARN", `Model '${model}' invalid.`);
         return {
@@ -94,7 +96,9 @@ class ChatMax {
           result: `Model '${model}' tidak ditemukan. Silakan pilih opsi model yang valid.`,
           chunks: [],
           state: state || null,
-          availableModels: list.map((m) => m.name),
+          availableModels: list.map(function (m) {
+            return m.name;
+          }),
         };
       }
       let target = match ? match.name : this.def;

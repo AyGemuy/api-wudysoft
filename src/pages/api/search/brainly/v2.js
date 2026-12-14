@@ -42,14 +42,18 @@ class Brainly {
     try {
       const response = await axios.request(config);
       const { edges } = response.data.data.questionSearch;
-      const results = edges.map((edge) => ({
-        question: edge.node.content.replace(/(<br \/>)/gi, "\n"),
-        attachments: edge.node.attachments,
-        answers: edge.node.answers.nodes.map((node) => ({
-          text: node.content.replace(/(<br \/>)/gi, "\n").replace(/(<([^>]+)>)/gi, ""),
-          attachments: node.attachments,
-        })),
-      }));
+      const results = edges.map(function (edge) {
+        return {
+          question: edge.node.content.replace(/(<br \/>)/gi, "\n"),
+          attachments: edge.node.attachments,
+          answers: edge.node.answers.nodes.map(function (node) {
+            return {
+              text: node.content.replace(/(<br \/>)/gi, "\n").replace(/(<([^>]+)>)/gi, ""),
+              attachments: node.attachments,
+            };
+          }),
+        };
+      });
       return {
         status: "Success",
         total: results.length,

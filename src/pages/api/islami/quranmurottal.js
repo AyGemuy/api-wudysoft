@@ -641,7 +641,9 @@ class QuranMurattal {
     try {
       if (!q) return this.rec[2];
       if (typeof q === "number" || !isNaN(q)) return this.rec?.[parseInt(q)] || null;
-      const f = Object.values(this.rec).find((v) => v?.name?.toLowerCase()?.includes(String(q)?.toLowerCase()));
+      const f = Object.values(this.rec).find(function (v) {
+        return v?.name?.toLowerCase()?.includes(String(q)?.toLowerCase());
+      });
       return f || null;
     } catch {
       return null;
@@ -652,18 +654,22 @@ class QuranMurattal {
       if (!s) return null;
       if (typeof s === "number" || !isNaN(s)) {
         const n = parseInt(s);
-        return this.sMeta.find((item) => item.id === n) || null;
+        return (
+          this.sMeta.find(function (item) {
+            return item.id === n;
+          }) || null
+        );
       }
       const clean = String(s)
         .toLowerCase()
         .replace(/[^a-z]/g, "");
       return (
-        this.sMeta.find((item) =>
-          item.name
+        this.sMeta.find(function (item) {
+          return item.name
             .toLowerCase()
             .replace(/[^a-z]/g, "")
-            .includes(clean)
-        ) || null
+            .includes(clean);
+        }) || null
       );
     } catch {
       return null;
@@ -747,11 +753,13 @@ class QuranMurattal {
   async murattal({ surah, ayat, qori, format = "url", extract = false, info = false, ...rest } = {}) {
     try {
       await this.syncSrv();
-      const qoriList = Object.values(this.rec).map((q) => ({
-        qori_id: q?.id,
-        qori_name: q?.name,
-        folder_path: q?.path,
-      }));
+      const qoriList = Object.values(this.rec).map(function (q) {
+        return {
+          qori_id: q?.id,
+          qori_name: q?.name,
+          folder_path: q?.path,
+        };
+      });
       if (!surah && (!ayat || rest?.list)) {
         console.log("[PROCESS] Mengembalikan info Qari dan Surah yang tersedia...");
         return {
@@ -762,11 +770,13 @@ class QuranMurattal {
             total_surah: 114,
             total_qori: qoriList.length,
             available_qori: qoriList,
-            available_surah: this.sMeta.map((s) => ({
-              surah_number: s.id,
-              surah_name: s.name,
-              total_ayat: s.ayas,
-            })),
+            available_surah: this.sMeta.map(function (s) {
+              return {
+                surah_number: s.id,
+                surah_name: s.name,
+                total_ayat: s.ayas,
+              };
+            }),
           },
         };
       }
@@ -779,7 +789,9 @@ class QuranMurattal {
           result: {
             error_type: "INVALID_SURAH",
             error_message: `Surah '${surah}' tidak ditemukan. Masukkan nomor surah (1 - 114) atau nama surah valid.`,
-            available_surah: this.sMeta.slice(0, 10).map((s) => `${s.id}. ${s.name}`),
+            available_surah: this.sMeta.slice(0, 10).map(function (s) {
+              return `${s.id}. ${s.name}`;
+            }),
           },
         };
       }
@@ -827,7 +839,9 @@ class QuranMurattal {
               {
                 length: sObj.ayas,
               },
-              (_, i) => i + 1
+              function (_, i) {
+                return i + 1;
+              }
             ),
           },
         };

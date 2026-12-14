@@ -16,7 +16,7 @@ class FontScraper {
   parseFonts(html) {
     const $ = cheerio.load(html);
     return $("#font-list .font-list-item")
-      .map((index, element) => {
+      .map(function (index, element) {
         const name = $(element).find(".title h5 a").text().trim() || "No Name";
         const link = $(element).find(".title h5 a").attr("href") || "";
         const description = $(element).find(".title p").text().trim() || "No description available";

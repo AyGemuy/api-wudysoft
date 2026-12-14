@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 import crypto from "crypto";
 class PhotoGridAPI {
   constructor() {
@@ -59,7 +59,7 @@ class PhotoGridAPI {
   sha256(input) {
     return crypto.createHash("sha256").update(input).digest("hex");
   }
-  async generateHashedString(params) {
+  async genHashedStr(params) {
     const prefix = "XX";
     const sortedKeys = Object.keys(params).sort();
     let concatenated = "";
@@ -73,7 +73,7 @@ class PhotoGridAPI {
       return prefix + this.generateMd5(concatenated + this.SALT);
     }
   }
-  getDefaultHeader() {
+  getDefHdr() {
     return {
       "X-AppID": this.APP_ID,
       "X-Platform": this.PLATFORM,
@@ -86,51 +86,60 @@ class PhotoGridAPI {
   }
   setupInterceptors() {
     this.axiosInstance.interceptors.request.use(
-      (config) => {
+      function (config) {
         if (this.cookies.size > 0) {
           const cookieString = Array.from(this.cookies.entries())
-            .map(([key, value]) => `${key}=${value}`)
+            .map(function ([key, value]) {
+              return `${key}=${value}`;
+            })
             .join("; ");
           config.headers["Cookie"] = cookieString;
           console.log(`Attaching Cookie header: ${cookieString}`);
         }
         return config;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
     this.axiosInstance.interceptors.response.use(
-      (response) => {
+      function (response) {
         const setCookieHeaders = response.headers["set-cookie"];
         if (setCookieHeaders) {
           console.log(`Found Set-Cookie headers:`, setCookieHeaders);
-          setCookieHeaders.forEach((cookieStr) => {
-            const parts = cookieStr.split(";");
-            const nameValue = parts[0];
-            const [name, value] = nameValue.split("=");
-            this.cookies.set(name, value);
-            console.log(`Stored cookie: ${name}=${value}`);
-          });
+          setCookieHeaders.forEach(
+            function (cookieStr) {
+              const parts = cookieStr.split(";");
+              const nameValue = parts[0];
+              const [name, value] = nameValue.split("=");
+              this.cookies.set(name, value);
+              console.log(`Stored cookie: ${name}=${value}`);
+            }.bind(this)
+          );
         }
         return response;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
   }
   async makeRequest(endpoint, data, method, contentType = "FORM") {
     console.log(`\n--- Requesting: ${endpoint} ---`);
     const baseUrl = "https://api.grid.plus";
     const url = baseUrl + endpoint;
-    const defaultHeaders = this.getDefaultHeader();
+    const defaultHeaders = this.getDefHdr();
     const ghostId = await this.getGhostIdForNode();
     const xHeadersForSig = Object.entries(defaultHeaders)
-      .filter(([key]) => key.startsWith("X-"))
-      .reduce(
-        (acc, [key, value]) => ({
+      .filter(function ([key]) {
+        return key.startsWith("X-");
+      })
+      .reduce(function (acc, [key, value]) {
+        return {
           ...acc,
           [key]: value,
-        }),
-        {}
-      );
+        };
+      }, {});
     let dataForSignature = {};
     let requestBody;
     let finalContentTypeHeader = "application/x-www-form-urlencoded";
@@ -153,14 +162,15 @@ class PhotoGridAPI {
       requestBody = formData;
       finalContentTypeHeader = "multipart/form-data";
       dataForSignature = Object.entries(data || {})
-        .filter(([, value]) => !(value instanceof Buffer))
-        .reduce(
-          (acc, [key, value]) => ({
+        .filter(function ([, value]) {
+          return !(value instanceof Buffer);
+        })
+        .reduce(function (acc, [key, value]) {
+          return {
             ...acc,
             [key]: value,
-          }),
-          {}
-        );
+          };
+        }, {});
     } else if (contentType === "JSON") {
       requestBody = JSON.stringify(data);
       finalContentTypeHeader = "application/json";
@@ -175,7 +185,7 @@ class PhotoGridAPI {
       "X-GhostID": ghostId,
       ...dataForSignature,
     };
-    const sig = await this.generateHashedString(sigParams);
+    const sig = await this.genHashedStr(sigParams);
     const headers = {
       ...defaultHeaders,
       sig: sig,
@@ -228,7 +238,7 @@ class PhotoGridAPI {
     };
     return this.makeRequest("/v1/ai/web/nologin/getuploadurl", data, "POST", "MULTIPART");
   }
-  async uploadImageToS3(uploadUrl, imageUrl) {
+  async uplImgToS3(uploadUrl, imageUrl) {
     console.log("\n--- Step 2: Uploading Image to S3 ---");
     console.log(`Workspaceing image from: ${imageUrl}`);
     const imageResponse = await axios.get(imageUrl, {
@@ -250,7 +260,7 @@ class PhotoGridAPI {
     console.log("Response Data for S3 PUT:", response.data);
     return response.data;
   }
-  async submitImageForSuperResolution(imgUrl, method) {
+  async submitImgForSuperResol(imgUrl, method) {
     const data = {
       url: imgUrl,
       method: method,
@@ -262,35 +272,37 @@ class PhotoGridAPI {
       task_ids: [taskId],
     };
     const startTime = Date.now();
-    return new Promise(async (resolve, reject) => {
-      const checkStatus = async () => {
-        console.log(`Polling for task ID: ${taskId}. Elapsed time: ${Date.now() - startTime}ms`);
-        try {
-          const responseData = await this.makeRequest(
-            "/v1/ai/web/super_resolution/nologinbatchresult",
-            data,
-            "POST",
-            "JSON"
-          );
-          const taskData = responseData.data[0];
-          if (taskData && taskData.status === 2) {
-            console.log(`Task ${taskId} completed!`);
-            resolve(taskData);
-          } else if (Date.now() - startTime > timeout) {
-            reject(new Error(`Polling timed out for task_id: ${taskId}`));
-          } else {
-            console.log(
-              `Task ${taskId} not yet completed (status: ${taskData?.status}). Retrying in ${interval / 1e3} seconds...`
+    return new Promise(
+      async function (resolve, reject) {
+        const checkStatus = async function () {
+          console.log(`Polling for task ID: ${taskId}. Elapsed time: ${Date.now() - startTime}ms`);
+          try {
+            const responseData = await this.makeRequest(
+              "/v1/ai/web/super_resolution/nologinbatchresult",
+              data,
+              "POST",
+              "JSON"
             );
-            setTimeout(checkStatus, interval);
+            const taskData = responseData.data[0];
+            if (taskData && taskData.status === 2) {
+              console.log(`Task ${taskId} completed!`);
+              resolve(taskData);
+            } else if (Date.now() - startTime > timeout) {
+              reject(new Error(`Polling timed out for task_id: ${taskId}`));
+            } else {
+              console.log(
+                `Task ${taskId} not yet completed (status: ${taskData?.status}). Retrying in ${interval / 1e3} seconds...`
+              );
+              setTimeout(checkStatus, interval);
+            }
+          } catch (error) {
+            console.error("Error polling task result:", error);
+            reject(error);
           }
-        } catch (error) {
-          console.error("Error polling task result:", error);
-          reject(error);
-        }
-      };
-      checkStatus();
-    });
+        }.bind(this);
+        checkStatus();
+      }.bind(this)
+    );
   }
   async upscale({ imageUrl }) {
     console.log("\n--- Starting Full Super Resolution Process ---");
@@ -299,9 +311,9 @@ class PhotoGridAPI {
       const { img_url: finalImgUrl, upload_url: s3UploadUrl } = getUploadUrlResponse.data;
       console.log(`Resolved finalImgUrl: ${finalImgUrl}`);
       console.log(`Resolved s3UploadUrl: ${s3UploadUrl}`);
-      await this.uploadImageToS3(s3UploadUrl, imageUrl);
+      await this.uplImgToS3(s3UploadUrl, imageUrl);
       console.log("Image uploaded to S3 successfully.");
-      const submitResponse = await this.submitImageForSuperResolution(finalImgUrl, "wn_superresolution");
+      const submitResponse = await this.submitImgForSuperResol(finalImgUrl, "wn_superresolution");
       const { task_id: taskId } = submitResponse;
       console.log(`Image submitted for super resolution, Task ID: ${taskId}`);
       const result = await this.pollTaskResult(taskId);

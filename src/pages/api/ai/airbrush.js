@@ -1,5 +1,5 @@
 import axios from "axios";
-import { wait } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 const UA = "okhttp/5.3.2";
 const FBASE = "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=AIzaSyB8XaGLKyMR1t8jT_NSMhsVi0acvtGL0Vk";
 const STS = "https://airbrush.com/core-api/v1/upload/sts";
@@ -35,19 +35,29 @@ const MODES = {
       "sketchAuto",
       "ghibby",
     ],
-    creat: (src, style) => ({
-      url: "https://airbrush.com/core-api/v1/anime/create",
-      body: {
-        styleName: style || "dreamAnime",
-        source: src,
-      },
-    }),
-    query: (tid) => ({
-      url: `https://airbrush.com/core-api/v1/anime/query/${tid}`,
-    }),
-    result: (d) => d?.effectUrl,
-    done: (d) => d?.status === "success",
-    pending: (d) => d?.status === "pending",
+    creat(src, style) {
+      return {
+        url: "https://airbrush.com/core-api/v1/anime/create",
+        body: {
+          styleName: style || "dreamAnime",
+          source: src,
+        },
+      };
+    },
+    query(tid) {
+      return {
+        url: `https://airbrush.com/core-api/v1/anime/query/${tid}`,
+      };
+    },
+    result(d) {
+      return d?.effectUrl;
+    },
+    done(d) {
+      return d?.status === "success";
+    },
+    pending(d) {
+      return d?.status === "pending";
+    },
   },
   cartoon: {
     styles: [
@@ -60,19 +70,29 @@ const MODES = {
       "pixel-world",
       "dreamAnime",
     ],
-    creat: (src, style) => ({
-      url: "https://airbrush.com/core-api/v1/cartoon/create",
-      body: {
-        styleName: style || "cartoon",
-        source: src,
-      },
-    }),
-    query: (tid) => ({
-      url: `https://airbrush.com/core-api/v1/cartoon/query/${tid}`,
-    }),
-    result: (d) => d?.effectUrl,
-    done: (d) => d?.status === "success",
-    pending: (d) => d?.status === "pending",
+    creat(src, style) {
+      return {
+        url: "https://airbrush.com/core-api/v1/cartoon/create",
+        body: {
+          styleName: style || "cartoon",
+          source: src,
+        },
+      };
+    },
+    query(tid) {
+      return {
+        url: `https://airbrush.com/core-api/v1/cartoon/query/${tid}`,
+      };
+    },
+    result(d) {
+      return d?.effectUrl;
+    },
+    done(d) {
+      return d?.status === "success";
+    },
+    pending(d) {
+      return d?.status === "pending";
+    },
   },
   filter: {
     styles: [
@@ -97,87 +117,137 @@ const MODES = {
       "Color Pencil",
       "Pixel World",
     ],
-    creat: (src, style) => ({
-      url: "https://airbrush.com/core-api/v1/ai-filter/task",
-      body: {
-        sourceUrl: src,
-        styleId: style || "anime-yummy",
-      },
-    }),
-    query: (tid) => ({
-      url: `https://airbrush.com/core-api/v1/ai-filter/query-sse/${tid}`,
-      sse: true,
-    }),
-    result: (d) => d?.resultUrl,
-    done: (d) => d?.status === "success" || !!d?.resultUrl,
-    pending: (d) => d?.status === "pending" || d?.status === "processing",
+    creat(src, style) {
+      return {
+        url: "https://airbrush.com/core-api/v1/ai-filter/task",
+        body: {
+          sourceUrl: src,
+          styleId: style || "anime-yummy",
+        },
+      };
+    },
+    query(tid) {
+      return {
+        url: `https://airbrush.com/core-api/v1/ai-filter/query-sse/${tid}`,
+        sse: true,
+      };
+    },
+    result(d) {
+      return d?.resultUrl;
+    },
+    done(d) {
+      return d?.status === "success" || !!d?.resultUrl;
+    },
+    pending(d) {
+      return d?.status === "pending" || d?.status === "processing";
+    },
   },
   toy: {
     styles: ["default"],
-    creat: (src) => ({
-      url: "https://airbrush.com/core-api/v1/three-d-toy/task",
-      body: {
-        sourceUrl: src,
-      },
-    }),
-    query: (tid) => ({
-      url: `https://airbrush.com/core-api/v1/three-d-toy/task/${tid}`,
-    }),
-    result: (d) => d?.url,
-    done: (d) => d?.status === "success" || !!d?.url,
-    pending: (d) => d?.status === "pending" || d?.status === "processing",
+    creat(src) {
+      return {
+        url: "https://airbrush.com/core-api/v1/three-d-toy/task",
+        body: {
+          sourceUrl: src,
+        },
+      };
+    },
+    query(tid) {
+      return {
+        url: `https://airbrush.com/core-api/v1/three-d-toy/task/${tid}`,
+      };
+    },
+    result(d) {
+      return d?.url;
+    },
+    done(d) {
+      return d?.status === "success" || !!d?.url;
+    },
+    pending(d) {
+      return d?.status === "pending" || d?.status === "processing";
+    },
   },
   restore: {
     styles: ["default"],
-    creat: (src) => ({
-      url: "https://airbrush.com/core-api/v1/image-restore/restore",
-      body: {
-        sourceUrl: src,
-      },
-    }),
-    query: (tid) => ({
-      url: `https://airbrush.com/core-api/v1/image-restore/query-sse/${tid}`,
-      sse: true,
-    }),
-    result: (d) => d?.restoreUrl,
-    done: (d) => d?.status === "success" || !!d?.restoreUrl,
-    pending: (d) => d?.status === "pending" || d?.status === "processing",
+    creat(src) {
+      return {
+        url: "https://airbrush.com/core-api/v1/image-restore/restore",
+        body: {
+          sourceUrl: src,
+        },
+      };
+    },
+    query(tid) {
+      return {
+        url: `https://airbrush.com/core-api/v1/image-restore/query-sse/${tid}`,
+        sse: true,
+      };
+    },
+    result(d) {
+      return d?.restoreUrl;
+    },
+    done(d) {
+      return d?.status === "success" || !!d?.restoreUrl;
+    },
+    pending(d) {
+      return d?.status === "pending" || d?.status === "processing";
+    },
   },
   upscale: {
     styles: ["HD", "AI_HD", "Portrait", "Object", "Scenery", "Pets", "Text"],
-    creat: (src, style, extra = {}) => ({
-      url: "https://airbrush.com/core-api/v1/image-upscaler/task",
-      body: {
-        sourceUrl: src,
-        scene: style || "AI_HD",
-        ratio: extra?.ratio ?? 1,
-      },
-    }),
-    query: (tid) => ({
-      url: `https://airbrush.com/core-api/v1/image-upscaler/query-sse/${tid}`,
-      sse: true,
-    }),
-    result: (d) => d?.effectUrl,
-    done: (d) => d?.status === "success" || !!d?.effectUrl,
-    pending: (d) => d?.status === "pending" || d?.status === "processing",
+    creat(src, style, extra = {}) {
+      return {
+        url: "https://airbrush.com/core-api/v1/image-upscaler/task",
+        body: {
+          sourceUrl: src,
+          scene: style || "AI_HD",
+          ratio: extra?.ratio ?? 1,
+        },
+      };
+    },
+    query(tid) {
+      return {
+        url: `https://airbrush.com/core-api/v1/image-upscaler/query-sse/${tid}`,
+        sse: true,
+      };
+    },
+    result(d) {
+      return d?.effectUrl;
+    },
+    done(d) {
+      return d?.status === "success" || !!d?.effectUrl;
+    },
+    pending(d) {
+      return d?.status === "pending" || d?.status === "processing";
+    },
   },
   enhance: {
     styles: ["AI_HD", "AI_ULTRA_HD", "Portrait", "Object", "Scenery", "Pets", "Text"],
-    creat: (src, style) => ({
-      url: "https://airbrush.com/core-api/v2/img-enhancer/task",
-      body: {
-        sourceUrl: src,
-        scene: style || "AI_HD",
-        ratio: 1,
-      },
-    }),
-    query: (tid) => ({
-      url: `https://airbrush.com/core-api/v2/img-enhancer/query-sse/${tid}`,
-      sse: true,
-    }),
-    result: (d) => d?.effectUrl,
-    done: (d) => d?.status === "success" || !!d?.effectUrl,
-    pending: (d) => d?.status === "pending" || d?.status === "processing",
+    creat(src, style) {
+      return {
+        url: "https://airbrush.com/core-api/v2/img-enhancer/task",
+        body: {
+          sourceUrl: src,
+          scene: style || "AI_HD",
+          ratio: 1,
+        },
+      };
+    },
+    query(tid) {
+      return {
+        url: `https://airbrush.com/core-api/v2/img-enhancer/query-sse/${tid}`,
+        sse: true,
+      };
+    },
+    result(d) {
+      return d?.effectUrl;
+    },
+    done(d) {
+      return d?.status === "success" || !!d?.effectUrl;
+    },
+    pending(d) {
+      return d?.status === "pending" || d?.status === "processing";
+    },
   },
   clothes: {
     styles: [
@@ -189,45 +259,67 @@ const MODES = {
       "top-pearl-heart",
       "top-glamour",
     ],
-    creat: (src, style) => ({
-      url: "https://airbrush.com/core-api/v1/clothes-changer/task",
-      body: {
-        sourceUrl: src,
-        styleName: style || "top-butterfly",
-      },
-    }),
-    query: (tid) => ({
-      url: `https://airbrush.com/core-api/v1/clothes-changer/query-sse/${tid}`,
-      sse: true,
-    }),
-    result: (d) => d?.resultUrl,
-    done: (d) => d?.status === "success" || !!d?.resultUrl,
-    pending: (d) => d?.status === "pending" || d?.status === "processing",
+    creat(src, style) {
+      return {
+        url: "https://airbrush.com/core-api/v1/clothes-changer/task",
+        body: {
+          sourceUrl: src,
+          styleName: style || "top-butterfly",
+        },
+      };
+    },
+    query(tid) {
+      return {
+        url: `https://airbrush.com/core-api/v1/clothes-changer/query-sse/${tid}`,
+        sse: true,
+      };
+    },
+    result(d) {
+      return d?.resultUrl;
+    },
+    done(d) {
+      return d?.status === "success" || !!d?.resultUrl;
+    },
+    pending(d) {
+      return d?.status === "pending" || d?.status === "processing";
+    },
   },
   remove: {
     styles: ["default"],
-    creat: (src) => ({
-      url: "https://airbrush.com/core-api/v1/image-rmbg",
-      body: {
-        sourceUrl: src,
-      },
-    }),
-    query: (tid) => ({
-      url: `https://airbrush.com/core-api/v1/image-rmbg/query-sse/${tid}`,
-      sse: true,
-    }),
-    result: (d) => d?.resultUrl,
-    done: (d) => d?.status === "success" || !!d?.resultUrl,
-    pending: (d) => d?.status === "pending" || d?.status === "processing",
+    creat(src) {
+      return {
+        url: "https://airbrush.com/core-api/v1/image-rmbg",
+        body: {
+          sourceUrl: src,
+        },
+      };
+    },
+    query(tid) {
+      return {
+        url: `https://airbrush.com/core-api/v1/image-rmbg/query-sse/${tid}`,
+        sse: true,
+      };
+    },
+    result(d) {
+      return d?.resultUrl;
+    },
+    done(d) {
+      return d?.status === "success" || !!d?.resultUrl;
+    },
+    pending(d) {
+      return d?.status === "pending" || d?.status === "processing";
+    },
   },
 };
-const hdr = (tok, extra = {}) => ({
-  "User-Agent": UA,
-  "x-anonymous-uid": tok,
-  "Content-Type": "application/json",
-  "x-tenant": "ab",
-  ...extra,
-});
+function hdr(tok, extra = {}) {
+  return {
+    "User-Agent": UA,
+    "x-anonymous-uid": tok,
+    "Content-Type": "application/json",
+    "x-tenant": "ab",
+    ...extra,
+  };
+}
 
 class Airbrush {
   constructor() {
@@ -344,7 +436,7 @@ class Airbrush {
   }
   async _pollSSE(tok, url, tries = 60, ms = 3e3) {
     for (let i = 0; i < tries; i++) {
-      await wait(ms);
+      await sleep(ms);
       console.log(`[sse] attempt ${i + 1}/${tries}`);
       try {
         const res = await axios.get(url, {
@@ -357,7 +449,9 @@ class Airbrush {
           timeout: 6e4,
         });
         const lines = String(res?.data || "").split("\n");
-        const dlines = lines.filter((l) => l.startsWith("data:"));
+        const dlines = lines.filter(function (l) {
+          return l.startsWith("data:");
+        });
         for (const line of dlines.reverse()) {
           try {
             const txt = line.replace(/^data:\s*/, "").trim();
@@ -382,7 +476,7 @@ class Airbrush {
     const { url, sse } = cfg.query(tid);
     console.log(`[poll] mode:${mode} taskId:${tid}`);
     for (let i = 0; i < tries; i++) {
-      await wait(ms);
+      await sleep(ms);
       try {
         let data;
         if (sse) {

@@ -165,7 +165,7 @@ class Olmo {
     ];
   }
   parse(raw) {
-    return raw.split("\n").reduce((acc, line) => {
+    return raw.split("\n").reduce(function (acc, line) {
       try {
         const parsed = JSON.parse(line);
         return parsed?.message?.startsWith("msg_") ? acc + (parsed.content || "") : acc;
@@ -182,9 +182,17 @@ class Olmo {
       await this.whoami();
     }
     const models = this.getModels();
-    const sm = models.find((m) => m.id === model);
+    const sm = models.find(function (m) {
+      return m.id === model;
+    });
     if (!sm) {
-      throw new Error(`Model tidak ditemukan. Pilih: ${models.map((m) => m.id).join(", ")}`);
+      throw new Error(
+        `Model tidak ditemukan. Pilih: ${models
+          .map(function (m) {
+            return m.id;
+          })
+          .join(", ")}`
+      );
     }
     if (host !== sm.host) {
       throw new Error(`Host salah. Gunakan: ${sm.host}`);
@@ -214,12 +222,21 @@ class Olmo {
         },
       }
     );
-    return new Promise((resolve, reject) => {
-      let raw = "";
-      data.on("data", (chunk) => (raw += chunk.toString()));
-      data.on("end", () => resolve(this.parse(raw)));
-      data.on("error", reject);
-    });
+    return new Promise(
+      function (resolve, reject) {
+        let raw = "";
+        data.on("data", function (chunk) {
+          return (raw += chunk.toString());
+        });
+        data.on(
+          "end",
+          function () {
+            return resolve(this.parse(raw));
+          }.bind(this)
+        );
+        data.on("error", reject);
+      }.bind(this)
+    );
   }
   getOptions() {
     return this.options;

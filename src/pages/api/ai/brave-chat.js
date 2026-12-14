@@ -121,7 +121,9 @@ class BraveChat {
       const keyB64 = await this.fl();
       if (!keyB64) throw new Error("failed generate key");
       const u = new URL(`${BASE}/new`);
-      ["language", "country", "ui_lang"].forEach((p) => u.searchParams.append(p, "id"));
+      ["language", "country", "ui_lang"].forEach(function (p) {
+        return u.searchParams.append(p, "id");
+      });
       u.searchParams.append("symmetric_key", keyB64);
       u.searchParams.append("source", "llmSuggest");
       u.searchParams.append("query", prompt);
@@ -180,7 +182,9 @@ class BraveChat {
         u.searchParams.append("id", cid);
         u.searchParams.append("query", prompt);
         u.searchParams.append("symmetric_key", keyB64);
-        ["language", "country", "ui_lang"].forEach((p) => u.searchParams.append(p, "id"));
+        ["language", "country", "ui_lang"].forEach(function (p) {
+          return u.searchParams.append(p, "id");
+        });
         const ref = `https://search.brave.com/ask?q=${encodeURIComponent(prompt)}&conversation=${cid}`;
         const res = await axios({
           method: "get",

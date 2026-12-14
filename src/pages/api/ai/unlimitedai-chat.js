@@ -41,18 +41,22 @@ class UnlimitedAI {
     const activeChatId = chatId || this.generateUUID();
     let payloadMessages;
     if (messages?.length) {
-      payloadMessages = messages.map((msg) => ({
-        id: msg.id || this.generateUUID(),
-        role: msg.role || "user",
-        content: msg.content || "",
-        parts: msg.parts || [
-          {
-            type: "text",
-            text: msg.content || "",
-          },
-        ],
-        createdAt: msg.createdAt || this.getTimestamp(),
-      }));
+      payloadMessages = messages.map(
+        function (msg) {
+          return {
+            id: msg.id || this.generateUUID(),
+            role: msg.role || "user",
+            content: msg.content || "",
+            parts: msg.parts || [
+              {
+                type: "text",
+                text: msg.content || "",
+              },
+            ],
+            createdAt: msg.createdAt || this.getTimestamp(),
+          };
+        }.bind(this)
+      );
     } else {
       const userContent = prompt || "Halo";
       payloadMessages = [

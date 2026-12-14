@@ -155,153 +155,172 @@ class FlippedChat {
       this._log(`Chat ke ${targetBot}: "${prompt.slice(0, 50)}..."`);
       const msgId = Math.random().toString(36).substring(2, 15);
       const sendTime = Date.now() * 1e3;
-      return new Promise((resolve) => {
-        const ws = new WebSocket(this.wsUrl, "xmpp");
-        let resolved = false;
-        let step = "init";
-        const chunks = [];
-        const timeout = setTimeout(() => {
-          if (!resolved) {
-            ws.close();
-            resolve({
-              status: "error",
-              result: null,
-              chunks: chunks,
-              token: this.token,
-              state: this._saveState(),
-              message: "WebSocket timeout 30s",
-            });
-          }
-        }, 3e4);
-        ws.on("open", () => {
-          this._log("WS open, kirim open stream");
-          ws.send('<open xmlns="urn:ietf:params:xml:ns:xmpp-framing" xml:lang="en" to="chat.iher.ai" version="1.0"/>');
-          step = "open_sent";
-        });
-        ws.on("message", async (data) => {
-          const raw = data.toString();
-          chunks.push(raw);
-          this._log(`WS recv: ${raw.slice(0, 200)}`);
-          if ((raw.includes("<stream:features") || raw.includes("<mechanisms")) && step === "open_sent") {
-            this._log("Mengirim auth PLAIN...");
-            const authB64 = Buffer.from(`\x00${this.userId}\x00${this.xmppPwd}`).toString("base64");
-            ws.send(`<auth xmlns="urn:ietf:params:xml:ns:xmpp-sasl" mechanism="PLAIN">${authB64}</auth>`);
-            step = "auth_sent";
-            return;
-          }
-          if (raw.includes("<success") && step === "auth_sent") {
-            this._log("Auth success, kirim open stream kedua");
-            ws.send(
-              '<open xmlns="urn:ietf:params:xml:ns:xmpp-framing" xml:lang="en" to="chat.iher.ai" version="1.0"/>'
-            );
-            step = "second_open";
-            return;
-          }
-          if ((raw.includes("<stream:features") || raw.includes("<bind")) && step === "second_open") {
-            this._log("Mengirim bind resource");
-            ws.send(
-              `<iq id="b1" type="set"><bind xmlns="urn:ietf:params:xml:ns:xmpp-bind"><resource>Flipped_Web</resource></bind></iq>`
-            );
-            step = "bind_sent";
-            return;
-          }
-          if (raw.includes("<jid") && step === "bind_sent") {
-            this._log("Bind success, mengirim carbons, presence, sm");
-            ws.send('<iq id="c1" type="set"><enable xmlns="urn:xmpp:carbons:2"/></iq>');
-            ws.send("<presence/>");
-            ws.send('<enable xmlns="urn:xmpp:sm:3" resume="true"/>');
-            ws.send('<r xmlns="urn:xmpp:sm:3"/>');
-            const payload = {
-              user_id: this.userId,
-              bot_id: targetBot,
-              client_msg_id: msgId,
-              msg_from: 100,
-              sender_platform_id: 5,
-              session_type: 1,
-              content_type: 101,
-              content: prompt,
-              send_time: sendTime,
-              ex: JSON.stringify({
-                analyticsParam: {
-                  sessionId: `${this.userId}-${targetBot}-${Date.now()}`,
-                  sessionType: "Normal",
-                  chatTimes: 0,
-                },
-              }),
-              ...rest,
-            };
-            this._log("Mengirim pesan chat...");
-            ws.send(
-              `<message to="${targetBot}@chat.iher.ai" type="chat" id="${msgId}"><body>${JSON.stringify(payload)}</body></message>`
-            );
-            ws.send('<r xmlns="urn:xmpp:sm:3"/>');
-            step = "msg_sent";
-            return;
-          }
-          if (step === "msg_sent") {
-            let xml;
-            try {
-              xml = await this.xmlParser.parseStringPromise(raw);
-            } catch (e) {}
-            if (xml?.message?.body) {
-              try {
-                const json = JSON.parse(xml.message.body);
-                if (json.content_type !== 114 && json.content) {
-                  this._log("Menerima balasan bot");
-                  let fullResult = json;
+      return new Promise(
+        function (resolve) {
+          const ws = new WebSocket(this.wsUrl, "xmpp");
+          let resolved = false;
+          let step = "init";
+          const chunks = [];
+          const timeout = setTimeout(
+            function () {
+              if (!resolved) {
+                ws.close();
+                resolve({
+                  status: "error",
+                  result: null,
+                  chunks: chunks,
+                  token: this.token,
+                  state: this._saveState(),
+                  message: "WebSocket timeout 30s",
+                });
+              }
+            }.bind(this),
+            3e4
+          );
+          ws.on(
+            "open",
+            function () {
+              this._log("WS open, kirim open stream");
+              ws.send(
+                '<open xmlns="urn:ietf:params:xml:ns:xmpp-framing" xml:lang="en" to="chat.iher.ai" version="1.0"/>'
+              );
+              step = "open_sent";
+            }.bind(this)
+          );
+          ws.on(
+            "message",
+            async function (data) {
+              const raw = data.toString();
+              chunks.push(raw);
+              this._log(`WS recv: ${raw.slice(0, 200)}`);
+              if ((raw.includes("<stream:features") || raw.includes("<mechanisms")) && step === "open_sent") {
+                this._log("Mengirim auth PLAIN...");
+                const authB64 = Buffer.from(`\x00${this.userId}\x00${this.xmppPwd}`).toString("base64");
+                ws.send(`<auth xmlns="urn:ietf:params:xml:ns:xmpp-sasl" mechanism="PLAIN">${authB64}</auth>`);
+                step = "auth_sent";
+                return;
+              }
+              if (raw.includes("<success") && step === "auth_sent") {
+                this._log("Auth success, kirim open stream kedua");
+                ws.send(
+                  '<open xmlns="urn:ietf:params:xml:ns:xmpp-framing" xml:lang="en" to="chat.iher.ai" version="1.0"/>'
+                );
+                step = "second_open";
+                return;
+              }
+              if ((raw.includes("<stream:features") || raw.includes("<bind")) && step === "second_open") {
+                this._log("Mengirim bind resource");
+                ws.send(
+                  `<iq id="b1" type="set"><bind xmlns="urn:ietf:params:xml:ns:xmpp-bind"><resource>Flipped_Web</resource></bind></iq>`
+                );
+                step = "bind_sent";
+                return;
+              }
+              if (raw.includes("<jid") && step === "bind_sent") {
+                this._log("Bind success, mengirim carbons, presence, sm");
+                ws.send('<iq id="c1" type="set"><enable xmlns="urn:xmpp:carbons:2"/></iq>');
+                ws.send("<presence/>");
+                ws.send('<enable xmlns="urn:xmpp:sm:3" resume="true"/>');
+                ws.send('<r xmlns="urn:xmpp:sm:3"/>');
+                const payload = {
+                  user_id: this.userId,
+                  bot_id: targetBot,
+                  client_msg_id: msgId,
+                  msg_from: 100,
+                  sender_platform_id: 5,
+                  session_type: 1,
+                  content_type: 101,
+                  content: prompt,
+                  send_time: sendTime,
+                  ex: JSON.stringify({
+                    analyticsParam: {
+                      sessionId: `${this.userId}-${targetBot}-${Date.now()}`,
+                      sessionType: "Normal",
+                      chatTimes: 0,
+                    },
+                  }),
+                  ...rest,
+                };
+                this._log("Mengirim pesan chat...");
+                ws.send(
+                  `<message to="${targetBot}@chat.iher.ai" type="chat" id="${msgId}"><body>${JSON.stringify(payload)}</body></message>`
+                );
+                ws.send('<r xmlns="urn:xmpp:sm:3"/>');
+                step = "msg_sent";
+                return;
+              }
+              if (step === "msg_sent") {
+                let xml;
+                try {
+                  xml = await this.xmlParser.parseStringPromise(raw);
+                } catch (e) {}
+                if (xml?.message?.body) {
                   try {
-                    const inner = JSON.parse(json.content);
-                    fullResult = {
-                      ...json,
-                      ...inner,
-                    };
+                    const json = JSON.parse(xml.message.body);
+                    if (json.content_type !== 114 && json.content) {
+                      this._log("Menerima balasan bot");
+                      let fullResult = json;
+                      try {
+                        const inner = JSON.parse(json.content);
+                        fullResult = {
+                          ...json,
+                          ...inner,
+                        };
+                      } catch (e) {}
+                      resolved = true;
+                      clearTimeout(timeout);
+                      ws.close();
+                      resolve({
+                        status: "success",
+                        result: fullResult,
+                        chunks: chunks,
+                        token: this.token,
+                        state: this._saveState(),
+                      });
+                    }
                   } catch (e) {}
-                  resolved = true;
-                  clearTimeout(timeout);
-                  ws.close();
-                  resolve({
-                    status: "success",
-                    result: fullResult,
-                    chunks: chunks,
-                    token: this.token,
-                    state: this._saveState(),
-                  });
                 }
-              } catch (e) {}
-            }
-          }
-        });
-        ws.on("error", (err) => {
-          this._log(`WS error: ${err.message}`);
-          if (!resolved) {
-            resolved = true;
-            clearTimeout(timeout);
-            resolve({
-              status: "error",
-              result: null,
-              chunks: chunks,
-              token: this.token,
-              state: this._saveState(),
-              message: err.message,
-            });
-          }
-        });
-        ws.on("close", (code, reason) => {
-          this._log(`WS close: ${code} ${reason || ""}`);
-          if (!resolved) {
-            resolved = true;
-            clearTimeout(timeout);
-            resolve({
-              status: "error",
-              result: null,
-              chunks: chunks,
-              token: this.token,
-              state: this._saveState(),
-              message: `WS closed: ${code}`,
-            });
-          }
-        });
-      });
+              }
+            }.bind(this)
+          );
+          ws.on(
+            "error",
+            function (err) {
+              this._log(`WS error: ${err.message}`);
+              if (!resolved) {
+                resolved = true;
+                clearTimeout(timeout);
+                resolve({
+                  status: "error",
+                  result: null,
+                  chunks: chunks,
+                  token: this.token,
+                  state: this._saveState(),
+                  message: err.message,
+                });
+              }
+            }.bind(this)
+          );
+          ws.on(
+            "close",
+            function (code, reason) {
+              this._log(`WS close: ${code} ${reason || ""}`);
+              if (!resolved) {
+                resolved = true;
+                clearTimeout(timeout);
+                resolve({
+                  status: "error",
+                  result: null,
+                  chunks: chunks,
+                  token: this.token,
+                  state: this._saveState(),
+                  message: `WS closed: ${code}`,
+                });
+              }
+            }.bind(this)
+          );
+        }.bind(this)
+      );
     } catch (err) {
       this._log(`Chat error: ${err.message}`);
       return {

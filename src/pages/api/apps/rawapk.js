@@ -35,7 +35,7 @@ class RawAPKBeta {
     console.log("Proses: Memulai parsing data pencarian...");
     const $ = cheerio.load(html);
     const results = [];
-    $("div.article-container article").each((i, el) => {
+    $("div.article-container article").each(function (i, el) {
       const element = $(el);
       const title = element.find("h2.entry-title a")?.attr("title") || "N/A";
       const url = element.find("h2.entry-title a")?.attr("href") || null;
@@ -50,7 +50,9 @@ class RawAPKBeta {
       const tags = (
         element
           .find(".tag-links a")
-          ?.map((i, tag) => $(tag).text().trim())
+          ?.map(function (i, tag) {
+            return $(tag).text().trim();
+          })
           .get() || []
       ).join(", ");
       const description = element.find(".entry-content p")?.text()?.trim() || "N/A";
@@ -87,11 +89,13 @@ class RawAPKBeta {
     const tags = (
       mainArticle
         .find(".tag-links a")
-        ?.map((i, tag) => $(tag).text().trim())
+        ?.map(function (i, tag) {
+          return $(tag).text().trim();
+        })
         .get() || []
     ).join(", ");
     const fileInfo = {};
-    mainArticle.find("div.entry-content table tr").each((i, el) => {
+    mainArticle.find("div.entry-content table tr").each(function (i, el) {
       const row = $(el);
       const fullText = row.find("td").first()?.text()?.trim();
       const parts = fullText.split(/:(.*)/s);
@@ -102,7 +106,7 @@ class RawAPKBeta {
       }
     });
     const downloads = [];
-    mainArticle.find('form[method="get"]').each((i, el) => {
+    mainArticle.find('form[method="get"]').each(function (i, el) {
       const form = $(el);
       const url = form.attr("action");
       const text = form.find("button").text().trim();
@@ -116,14 +120,16 @@ class RawAPKBeta {
     });
     const description = mainArticle
       .find("div.entry-content > p")
-      .filter((i, el) => {
+      .filter(function (i, el) {
         const p = $(el);
         const hasScript = p.find("script").length > 0;
         const text = p.text().trim();
         const isUnwanted = text.includes("Previous Versions:") || text.includes("All .APK files found");
         return !hasScript && !isUnwanted && text.length > 0;
       })
-      .map((i, el) => $(el).text().trim())
+      .map(function (i, el) {
+        return $(el).text().trim();
+      })
       .get()
       .join("\n");
     console.log("Proses: Parsing detail selesai.");

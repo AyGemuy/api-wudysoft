@@ -51,7 +51,7 @@ class NikProcessor {
     }
     try {
       const { data } = await axios.get(url);
-      data.forEach((item) => {
+      data.forEach(function (item) {
         targetMap[item.id] = item.name;
       });
       loadedSet.add(id || "all_provinces");
@@ -95,7 +95,9 @@ class NikProcessor {
     await this._loadRegionData(null, "province");
     await this._loadRegionData(provId, "regency");
     await this._loadRegionData(cityId, "district");
-    let exactKecamatanId = Object.keys(this.kecamatans).find((id) => id.startsWith(kecIdPrefix) && id.length === 7);
+    let exactKecamatanId = Object.keys(this.kecamatans).find(function (id) {
+      return id.startsWith(kecIdPrefix) && id.length === 7;
+    });
     if (exactKecamatanId) {
       await this._loadRegionData(exactKecamatanId, "village");
     }

@@ -62,8 +62,10 @@ class ChatAPI {
       const data = response?.data || "";
       const lines = data.split("\n");
       const result = lines
-        .filter((line) => line.trim() && !line.startsWith("e:") && !line.startsWith("d:"))
-        .map((line) => {
+        .filter(function (line) {
+          return line.trim() && !line.startsWith("e:") && !line.startsWith("d:");
+        })
+        .map(function (line) {
           const colonIndex = line.indexOf(":");
           if (colonIndex !== -1) {
             const content = line.slice(colonIndex + 1).trim();
@@ -74,9 +76,17 @@ class ChatAPI {
           }
           return line;
         })
-        .filter((text) => text && text !== "null")
+        .filter(function (text) {
+          return text && text !== "null";
+        })
         .join("");
-      const eventLine = lines.find((line) => line.startsWith("e:")) || lines.find((line) => line.startsWith("d:"));
+      const eventLine =
+        lines.find(function (line) {
+          return line.startsWith("e:");
+        }) ||
+        lines.find(function (line) {
+          return line.startsWith("d:");
+        });
       const eventData = eventLine ? JSON.parse(eventLine.slice(2)) : {};
       const usage = eventData?.usage || {
         promptTokens: 0,

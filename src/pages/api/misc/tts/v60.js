@@ -1,7 +1,7 @@
 import axios from "axios";
 import { WebSocket } from "ws";
 
-function createWavBuffer(pcmBuffer, sampleRate = 24e3, numChannels = 1, bitDepth = 16) {
+function createWavBuf(pcmBuffer, sampleRate = 24e3, numChannels = 1, bitDepth = 16) {
   const byteRate = sampleRate * numChannels * (bitDepth / 8);
   const blockAlign = numChannels * (bitDepth / 8);
   const dataSize = pcmBuffer.length;
@@ -38,23 +38,31 @@ class AiNarrator {
         Referer: `${this.base_url}/`,
       },
     });
-    this.client.interceptors.request.use((req) => {
-      const ck = Object.entries(this.jar)
-        .map(([k, v]) => `${k}=${v}`)
-        .join("; ");
-      if (ck) req.headers["Cookie"] = ck;
-      return req;
-    });
-    this.client.interceptors.response.use((res) => {
-      const raw = res.headers?.["set-cookie"] || [];
-      (Array.isArray(raw) ? raw : [raw]).forEach((c) => {
-        if (!c) return;
-        const [pair] = c.split(";");
-        const [k, ...v] = pair.split("=");
-        if (k?.trim()) this.jar[k.trim()] = v.join("=").trim();
-      });
-      return res;
-    });
+    this.client.interceptors.request.use(
+      function (req) {
+        const ck = Object.entries(this.jar)
+          .map(function ([k, v]) {
+            return `${k}=${v}`;
+          })
+          .join("; ");
+        if (ck) req.headers["Cookie"] = ck;
+        return req;
+      }.bind(this)
+    );
+    this.client.interceptors.response.use(
+      function (res) {
+        const raw = res.headers?.["set-cookie"] || [];
+        (Array.isArray(raw) ? raw : [raw]).forEach(
+          function (c) {
+            if (!c) return;
+            const [pair] = c.split(";");
+            const [k, ...v] = pair.split("=");
+            if (k?.trim()) this.jar[k.trim()] = v.join("=").trim();
+          }.bind(this)
+        );
+        return res;
+      }.bind(this)
+    );
     this.voices = [
       {
         name: "Zephyr",
@@ -367,7 +375,9 @@ class AiNarrator {
       let filtered = [...this.voices];
       if (gender) {
         const targetGender = String(gender).trim().toLowerCase();
-        filtered = filtered.filter((v) => v.gender === targetGender);
+        filtered = filtered.filter(function (v) {
+          return v.gender === targetGender;
+        });
       }
       return {
         status: true,
@@ -386,76 +396,82 @@ class AiNarrator {
       };
     }
   }
-  async _generateViaWss(payload) {
+  async _genViaWss(payload) {
     const WS = WebSocket;
     const cookieHeader = Object.entries(this.jar)
-      .map(([k, v]) => `${k}=${v}`)
+      .map(function ([k, v]) {
+        return `${k}=${v}`;
+      })
       .join("; ");
-    return new Promise((resolve, reject) => {
-      console.log(`[PROSES] Membuka koneksi WSS: ${this.wss_url}...`);
-      const ws = new WS(this.wss_url, {
-        headers: {
-          "User-Agent": this.client.defaults.headers["User-Agent"],
-          Origin: this.base_url,
-          Cookie: cookieHeader,
-        },
-      });
-      if ("binaryType" in ws) {
-        ws.binaryType = "arraybuffer";
-      }
-      const audioChunks = [];
-      const timeout = setTimeout(() => {
-        try {
-          ws.close();
-        } catch {}
-        reject(new Error("Timeout: Server WSS tidak merespons dalam 35 detik"));
-      }, 35e3);
-      ws.onopen = () => {
-        console.log("[PROSES] WSS tersambung, menunggu handshake...");
-      };
-      ws.onmessage = (event) => {
-        const raw = event.data;
-        if (raw instanceof ArrayBuffer || Buffer.isBuffer(raw)) {
-          const buf = raw instanceof ArrayBuffer ? Buffer.from(raw) : raw;
-          audioChunks.push(buf);
-          return;
+    return new Promise(
+      function (resolve, reject) {
+        console.log(`[PROSES] Membuka koneksi WSS: ${this.wss_url}...`);
+        const ws = new WS(this.wss_url, {
+          headers: {
+            "User-Agent": this.client.defaults.headers["User-Agent"],
+            Origin: this.base_url,
+            Cookie: cookieHeader,
+          },
+        });
+        if ("binaryType" in ws) {
+          ws.binaryType = "arraybuffer";
         }
-        const msg = String(raw);
-        if (msg.startsWith("0")) {
-          ws.send("40");
-        } else if (msg.includes('["ready"')) {
-          console.log(`[PROSES] Server ready. Mengirim pesan generate-tts [${payload.voice} - ${payload.language}]...`);
-          ws.send("42" + JSON.stringify(["generate-tts", payload]));
-        } else if (msg.includes('["tts-done"')) {
-          console.log(`[PROSES] Sinyal 'tts-done' diterima via WSS. Total chunk terkumpul: ${audioChunks.length}`);
-          clearTimeout(timeout);
+        const audioChunks = [];
+        const timeout = setTimeout(function () {
           try {
             ws.close();
           } catch {}
-          const pcmBuffer = Buffer.concat(audioChunks);
-          const wavBuffer = createWavBuffer(pcmBuffer, 24e3, 1, 16);
-          resolve(wavBuffer);
-        } else if (msg.includes('["tts-error"')) {
+          reject(new Error("Timeout: Server WSS tidak merespons dalam 35 detik"));
+        }, 35e3);
+        ws.onopen = function () {
+          console.log("[PROSES] WSS tersambung, menunggu handshake...");
+        };
+        ws.onmessage = function (event) {
+          const raw = event.data;
+          if (raw instanceof ArrayBuffer || Buffer.isBuffer(raw)) {
+            const buf = raw instanceof ArrayBuffer ? Buffer.from(raw) : raw;
+            audioChunks.push(buf);
+            return;
+          }
+          const msg = String(raw);
+          if (msg.startsWith("0")) {
+            ws.send("40");
+          } else if (msg.includes('["ready"')) {
+            console.log(
+              `[PROSES] Server ready. Mengirim pesan generate-tts [${payload.voice} - ${payload.language}]...`
+            );
+            ws.send("42" + JSON.stringify(["generate-tts", payload]));
+          } else if (msg.includes('["tts-done"')) {
+            console.log(`[PROSES] Sinyal 'tts-done' diterima via WSS. Total chunk terkumpul: ${audioChunks.length}`);
+            clearTimeout(timeout);
+            try {
+              ws.close();
+            } catch {}
+            const pcmBuffer = Buffer.concat(audioChunks);
+            const wavBuffer = createWavBuf(pcmBuffer, 24e3, 1, 16);
+            resolve(wavBuffer);
+          } else if (msg.includes('["tts-error"')) {
+            clearTimeout(timeout);
+            try {
+              ws.close();
+            } catch {}
+            reject(new Error(`WSS Error: ${msg}`));
+          } else if (msg === "2") {
+            ws.send("3");
+          }
+        };
+        ws.onerror = function (err) {
           clearTimeout(timeout);
-          try {
-            ws.close();
-          } catch {}
-          reject(new Error(`WSS Error: ${msg}`));
-        } else if (msg === "2") {
-          ws.send("3");
-        }
-      };
-      ws.onerror = (err) => {
-        clearTimeout(timeout);
-        reject(new Error(`Koneksi WSS Error: ${err?.message || err}`));
-      };
-      ws.onclose = (event) => {
-        if (audioChunks.length === 0 && !event.wasClean) {
-          clearTimeout(timeout);
-          reject(new Error(`Koneksi WSS terputus tidak normal (code: ${event.code})`));
-        }
-      };
-    });
+          reject(new Error(`Koneksi WSS Error: ${err?.message || err}`));
+        };
+        ws.onclose = function (event) {
+          if (audioChunks.length === 0 && !event.wasClean) {
+            clearTimeout(timeout);
+            reject(new Error(`Koneksi WSS terputus tidak normal (code: ${event.code})`));
+          }
+        };
+      }.bind(this)
+    );
   }
   async create({ text, voice = "Kore", lang = "indonesian", systemPrompt = "", ...rest } = {}) {
     try {
@@ -476,7 +492,9 @@ class AiNarrator {
           },
         };
       }
-      const voiceObj = this.voices.find((v) => v.name.toLowerCase() === String(voice).trim().toLowerCase());
+      const voiceObj = this.voices.find(function (v) {
+        return v.name.toLowerCase() === String(voice).trim().toLowerCase();
+      });
       const selectedVoice = voiceObj ? voiceObj.name : "Kore";
       const selectedLang = this.languages.includes(String(lang).toLowerCase())
         ? String(lang).toLowerCase()
@@ -493,7 +511,7 @@ class AiNarrator {
         tool: "tts",
       };
       console.log(`[PROSES] Memulai generate TTS via WSS (${selectedVoice} - ${selectedLang})...`);
-      const wavBuffer = await this._generateViaWss(payload);
+      const wavBuffer = await this._genViaWss(payload);
       if (!wavBuffer || wavBuffer.length <= 44) {
         throw new Error("Gagal menerima chunk audio dari server WSS.");
       }

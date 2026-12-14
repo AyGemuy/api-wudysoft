@@ -127,19 +127,22 @@ class BorliChat {
     });
     let chunks = [];
     let finalMsg = null;
-    socket.on("open", () => {
-      console.log("[borli] ws open, auth...");
-      socket.send(
-        JSON.stringify({
-          type: "auth",
-          data: {
-            token: tok,
-            device_id: this.dev_id,
-          },
-        })
-      );
-    });
-    socket.on("message", (raw) => {
+    socket.on(
+      "open",
+      function () {
+        console.log("[borli] ws open, auth...");
+        socket.send(
+          JSON.stringify({
+            type: "auth",
+            data: {
+              token: tok,
+              device_id: this.dev_id,
+            },
+          })
+        );
+      }.bind(this)
+    );
+    socket.on("message", function (raw) {
       let msg;
       try {
         msg = JSON.parse(raw.toString());
@@ -175,8 +178,12 @@ class BorliChat {
         return;
       }
     });
-    socket.on("close", () => resolve(finalMsg || chunks.join("")));
-    socket.on("error", (err) => reject(err));
+    socket.on("close", function () {
+      return resolve(finalMsg || chunks.join(""));
+    });
+    socket.on("error", function (err) {
+      return reject(err);
+    });
   }
   async chat({ prompt, ...rest } = {}) {
     if (!prompt) throw new Error("[borli] prompt wajib diisi");
@@ -192,9 +199,11 @@ class BorliChat {
         uuidChat = chat.uuid;
       }
       await this.send_chat(uuidChat, prompt, tok);
-      return new Promise((resolve, reject) => {
-        this.ws(tok, uuidChat, resolve, reject);
-      });
+      return new Promise(
+        function (resolve, reject) {
+          this.ws(tok, uuidChat, resolve, reject);
+        }.bind(this)
+      );
     } catch (err) {
       console.error("[borli] chat error:", err?.response?.data ?? err.message);
       throw err;

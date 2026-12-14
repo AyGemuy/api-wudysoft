@@ -39,7 +39,7 @@ class InstagramDownloader {
       const { data } = searchResult;
       const $ = cheerio.load(data);
       const downloadLinks = [];
-      $(".download-items").each((i, el) => {
+      $(".download-items").each(function (i, el) {
         const videoLink = $(el).find(".download-items__btn a").attr("href");
         const thumbUrl = $(el).find(".download-items__thumb img").attr("src");
         if (videoLink && thumbUrl) {

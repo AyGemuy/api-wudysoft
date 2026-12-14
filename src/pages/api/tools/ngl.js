@@ -1,10 +1,10 @@
 import axios from "axios";
-const deviceIDs = () => {
-  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+function deviceIDs() {
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
     const r = (Math.random() * 16) | 0;
     return (c === "x" ? r : (r & 3) | 8).toString(16);
   });
-};
+}
 const typeMsg = {
   anonymous: "",
   confessions: "confess",
@@ -17,7 +17,7 @@ const typeMsg = {
   dealbreaker: "dealbreaker",
 };
 const ngl = {
-  send: async (link, message, type = "anonymous") => {
+  async send(link, message, type = "anonymous") {
     const username = link.split("/").pop();
     let referrer, gameSlug;
     if (type === "anonymous") {

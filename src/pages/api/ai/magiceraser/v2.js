@@ -8,7 +8,7 @@ class MagicEraser {
     this.validModels = ["magiceraser_v1", "flux_kontext", "seedream", "nano_banana"];
   }
   uuid() {
-    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (e) => {
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (e) {
       const t = (Math.random() * 16) | 0;
       return (e === "x" ? t : (t & 3) | 8).toString(16);
     });
@@ -47,7 +47,9 @@ class MagicEraser {
     }
   }
   wait(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   async req(endpoint, form) {
     try {

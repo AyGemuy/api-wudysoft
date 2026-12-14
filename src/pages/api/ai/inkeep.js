@@ -58,7 +58,7 @@ class InkeepService {
     console.error(`Solusi tidak ditemukan setelah mencoba hingga ${maxnumber}.`);
     return null;
   }
-  async solveAndEncodeChallenge(challengeData) {
+  async solveAndEncChall(challengeData) {
     if (!challengeData) {
       console.error("Data challenge tidak valid.");
       return null;
@@ -88,7 +88,7 @@ class InkeepService {
       }
       const challengeData = await this.getChallenge();
       if (!challengeData) return null;
-      const challengeSolution = await this.solveAndEncodeChallenge(challengeData);
+      const challengeSolution = await this.solveAndEncChall(challengeData);
       if (!challengeSolution) return null;
       const chatHeaders = {
         accept: "application/json",

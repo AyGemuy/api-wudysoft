@@ -1,6 +1,6 @@
 import { EventSource } from "eventsource";
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import SpoofHead from "@/lib/spoof-head";
 class GhibliAI {
   constructor() {
@@ -17,7 +17,9 @@ class GhibliAI {
     };
   }
   genId(parts = 1) {
-    const randomString = () => Math.random().toString(36).substring(2, 15);
+    function randomString() {
+      return Math.random().toString(36).substring(2, 15);
+    }
     let id = "";
     for (let i = 0; i < parts; i++) {
       id += randomString();
@@ -92,36 +94,38 @@ class GhibliAI {
         },
       });
       console.log("Berhasil mengirim data ke antrean.");
-      return new Promise((resolve, reject) => {
-        const eventSource = new EventSource(`${this.baseUrl}/queue/data?session_hash=${this.sessionId}`, {
-          headers: this.headers,
-        });
-        console.log("Menunggu hasil dari EventSource...");
-        eventSource.onmessage = (event) => {
-          try {
-            const parsedData = JSON.parse(event.data);
-            console.log("Data diterima dari EventSource:", parsedData);
-            if (parsedData.msg === "process_completed" && parsedData.output?.data?.[0]) {
+      return new Promise(
+        function (resolve, reject) {
+          const eventSource = new EventSource(`${this.baseUrl}/queue/data?session_hash=${this.sessionId}`, {
+            headers: this.headers,
+          });
+          console.log("Menunggu hasil dari EventSource...");
+          eventSource.onmessage = function (event) {
+            try {
+              const parsedData = JSON.parse(event.data);
+              console.log("Data diterima dari EventSource:", parsedData);
+              if (parsedData.msg === "process_completed" && parsedData.output?.data?.[0]) {
+                eventSource.close();
+                resolve(parsedData.output.data[0]);
+                console.log("Proses selesai, hasil dikirim.");
+              } else if (parsedData.msg === "close_stream") {
+                eventSource.close();
+                resolve(null);
+                console.log("Stream ditutup tanpa hasil.");
+              }
+            } catch (error) {
+              console.error("Error saat memproses data EventSource:", error);
               eventSource.close();
-              resolve(parsedData.output.data[0]);
-              console.log("Proses selesai, hasil dikirim.");
-            } else if (parsedData.msg === "close_stream") {
-              eventSource.close();
-              resolve(null);
-              console.log("Stream ditutup tanpa hasil.");
+              reject(error);
             }
-          } catch (error) {
-            console.error("Error saat memproses data EventSource:", error);
+          };
+          eventSource.onerror = function (error) {
+            console.error("Error pada EventSource:", error);
             eventSource.close();
             reject(error);
-          }
-        };
-        eventSource.onerror = (error) => {
-          console.error("Error pada EventSource:", error);
-          eventSource.close();
-          reject(error);
-        };
-      });
+          };
+        }.bind(this)
+      );
     } catch (error) {
       console.error("Terjadi kesalahan selama proses generate:", error);
       throw error;

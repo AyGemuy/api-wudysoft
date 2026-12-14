@@ -58,7 +58,14 @@ class ChirpTTS {
   }
   findLang(voice) {
     for (const [code, voices] of Object.entries(VOICES)) {
-      if (voices.map((v) => v.toLowerCase()).includes(voice?.toLowerCase())) return code;
+      if (
+        voices
+          .map(function (v) {
+            return v.toLowerCase();
+          })
+          .includes(voice?.toLowerCase())
+      )
+        return code;
     }
     return "en-us";
   }

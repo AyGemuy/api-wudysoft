@@ -29,7 +29,9 @@ class MLSound {
     if (lang !== "en") return `${this.fandom}/${hero}/Audio/${lang}`;
     const xml = await this.fetchText(this.sitemap);
     const result = await parseStringPromise(xml);
-    const url = result.urlset.url.find((u) => u.loc[0].includes("sound/" + hero))?.loc[0];
+    const url = result.urlset.url.find(function (u) {
+      return u.loc[0].includes("sound/" + hero);
+    })?.loc[0];
     if (!url)
       throw new Error(
         JSON.stringify({
@@ -49,7 +51,9 @@ class MLSound {
     const html = await this.fetchText(url);
     const $ = cheerio.load(html);
     const sounds = $("audio")
-      .map((_, el) => $(el).attr("src"))
+      .map(function (_, el) {
+        return $(el).attr("src");
+      })
       .get();
     if (!sounds.length)
       throw new Error(

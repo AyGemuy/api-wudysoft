@@ -30,10 +30,12 @@ class Dracinema {
     if (!vttText) return [];
     return vttText
       .split(/\n\s*\n/)
-      .map((block) => {
+      .map(function (block) {
         const lines = block
           .split("\n")
-          .map((line) => line.trim())
+          .map(function (line) {
+            return line.trim();
+          })
           .filter(Boolean);
         if (lines.length >= 2 && lines[0].includes("--\x3e")) {
           return {
@@ -78,7 +80,7 @@ class Dracinema {
             }
           : null;
       result.featured_dramas = $('[data-swipe-list="true"] div[data-index]')
-        .map((_, element) => {
+        .map(function (_, element) {
           const linkEl = $(element).find("a");
           const imgEl = $(element).find("img");
           return {
@@ -94,7 +96,7 @@ class Dracinema {
         popularSection.length > 0
           ? popularSection
               .find("article")
-              .map((_, element) => {
+              .map(function (_, element) {
                 const linkEl = $(element).find("a");
                 const imgEl = $(element).find("img");
                 const titleEl = $(element).find("p");
@@ -111,22 +113,26 @@ class Dracinema {
         genreSection.length > 0
           ? genreSection
               .find("a")
-              .map((_, element) => ({
-                name: $(element).text().replace("→", "").trim() || "",
-                url: $(element).attr("href") || "",
-              }))
+              .map(function (_, element) {
+                return {
+                  name: $(element).text().replace("→", "").trim() || "",
+                  url: $(element).attr("href") || "",
+                };
+              })
               .get()
           : [];
       result.schema_item_list = [];
-      $('script[type="application/ld+json"]').each((_, element) => {
+      $('script[type="application/ld+json"]').each(function (_, element) {
         try {
           const json = JSON.parse($(element).html());
           if (json["@type"] === "ItemList") {
-            result.schema_item_list = (json.itemListElement || []).map((item) => ({
-              position: item.position || 0,
-              name: item.name || "",
-              url: item.url || "",
-            }));
+            result.schema_item_list = (json.itemListElement || []).map(function (item) {
+              return {
+                position: item.position || 0,
+                name: item.name || "",
+                url: item.url || "",
+              };
+            });
           }
         } catch (e) {}
       });
@@ -151,24 +157,26 @@ class Dracinema {
         headers: this.headers,
         ...rest,
       });
-      const result = (data || []).map((book) => {
-        const slugName = this.slug(book.bookName || book.replacedBookName);
-        const bookId = book.bookId || book.originalBookId;
-        return {
-          book_id: bookId || "",
-          original_book_id: book.originalBookId || "",
-          language_id: book.languageId || "",
-          book_name: book.bookName || "",
-          cover: book.cover || "",
-          introduction: book.introduction || "",
-          chapter_count: book.chapterCount || 0,
-          categories: book.typeTwoNames || [],
-          author: book.author || "",
-          replaced_book_name: book.replacedBookName || "",
-          detail_url: `${this.base}/movie/${slugName}-${bookId}`,
-          play_url: `${this.base}/play/${slugName}-${bookId}`,
-        };
-      });
+      const result = (data || []).map(
+        function (book) {
+          const slugName = this.slug(book.bookName || book.replacedBookName);
+          const bookId = book.bookId || book.originalBookId;
+          return {
+            book_id: bookId || "",
+            original_book_id: book.originalBookId || "",
+            language_id: book.languageId || "",
+            book_name: book.bookName || "",
+            cover: book.cover || "",
+            introduction: book.introduction || "",
+            chapter_count: book.chapterCount || 0,
+            categories: book.typeTwoNames || [],
+            author: book.author || "",
+            replaced_book_name: book.replacedBookName || "",
+            detail_url: `${this.base}/movie/${slugName}-${bookId}`,
+            play_url: `${this.base}/play/${slugName}-${bookId}`,
+          };
+        }.bind(this)
+      );
       return {
         status: true,
         result: result,
@@ -190,20 +198,22 @@ class Dracinema {
         ...rest,
       });
       const rawList = responseData?.data || [];
-      const result = rawList.map((book) => {
-        const slugName = this.slug(book.bookName);
-        const bookId = book.originalBookId;
-        return {
-          original_book_id: bookId || "",
-          book_name: book.bookName || "",
-          cover: book.cover || "",
-          introduction: book.introduction || "",
-          chapter_count: book.chapterCount || 0,
-          sim: book.sim || 0,
-          detail_url: `${this.base}/movie/${slugName}-${bookId}`,
-          play_url: `${this.base}/play/${slugName}-${bookId}`,
-        };
-      });
+      const result = rawList.map(
+        function (book) {
+          const slugName = this.slug(book.bookName);
+          const bookId = book.originalBookId;
+          return {
+            original_book_id: bookId || "",
+            book_name: book.bookName || "",
+            cover: book.cover || "",
+            introduction: book.introduction || "",
+            chapter_count: book.chapterCount || 0,
+            sim: book.sim || 0,
+            detail_url: `${this.base}/movie/${slugName}-${bookId}`,
+            play_url: `${this.base}/play/${slugName}-${bookId}`,
+          };
+        }.bind(this)
+      );
       return {
         status: true,
         result: result,
@@ -226,7 +236,7 @@ class Dracinema {
       });
       const $ = cheerio.load(data);
       const jsonLdData = $('script[type="application/ld+json"]')
-        .map((_, el) => {
+        .map(function (_, el) {
           try {
             return JSON.parse($(el).html());
           } catch (e) {
@@ -235,12 +245,17 @@ class Dracinema {
         })
         .get()
         .filter(Boolean);
-      const structuredData = jsonLdData.find((data) => data["@type"] === "TVSeries") || {};
+      const structuredData =
+        jsonLdData.find(function (data) {
+          return data["@type"] === "TVSeries";
+        }) || {};
       const title = $("h1.font-bold.text-2xl").first().text().trim() || structuredData.name || "";
       const synopsis = $('p[itemprop="description"]').text().trim() || structuredData.description || "";
       const poster = $("article").find("img").first().attr("src") || structuredData.image || "";
       const rawGenres = $('a[href^="/genre/"]')
-        .map((_, el) => $(el).text().trim())
+        .map(function (_, el) {
+          return $(el).text().trim();
+        })
         .get();
       const genres = [...new Set(rawGenres)];
       const totalEpisodesText = $('p:contains("Episodes")').find("span").text().trim();
@@ -253,20 +268,22 @@ class Dracinema {
         episodes = episodesHeading
           .next()
           .find("a")
-          .map((_, el) => ({
-            episode: $(el).text().trim(),
-            title: $(el).attr("title") || "",
-            link: $(el).attr("href") || "",
-          }))
+          .map(function (_, el) {
+            return {
+              episode: $(el).text().trim(),
+              title: $(el).attr("title") || "",
+              link: $(el).attr("href") || "",
+            };
+          })
           .get();
       }
-      const getRecSection = (sectionTitle) => {
+      function getRecSection(sectionTitle) {
         const heading = $(`h2:contains("${sectionTitle}")`);
         if (!heading.length) return [];
         return heading
           .next()
           .find("article")
-          .map((_, el) => {
+          .map(function (_, el) {
             const link = $(el).find("a").attr("href") || "";
             const rawTitle = $(el).find("p").text().trim();
             const imgAlt = $(el).find("img").attr("alt") || "";
@@ -279,7 +296,7 @@ class Dracinema {
             };
           })
           .get();
-      };
+      }
       const result = {
         title: title,
         synopsis: synopsis,
@@ -321,7 +338,7 @@ class Dracinema {
       });
       const $ = cheerio.load(data);
       const jsonLdData = $('script[type="application/ld+json"]')
-        .map((_, el) => {
+        .map(function (_, el) {
           try {
             return JSON.parse($(el).html());
           } catch (e) {
@@ -330,12 +347,17 @@ class Dracinema {
         })
         .get()
         .filter(Boolean);
-      const videoObject = jsonLdData.find((d) => d["@type"] === "VideoObject") || {};
+      const videoObject =
+        jsonLdData.find(function (d) {
+          return d["@type"] === "VideoObject";
+        }) || {};
       const title = $("h1.text-white.font-semibold.text-base.truncate").first().text().trim() || videoObject.name || "";
       const currentEpisode = $(".text-white.font-medium.text-base.tracking-widest").first().text().trim() || "EP.1";
       const synopsis = $("p.text-sm.text-justify.text-foreground\\/80").text().trim() || videoObject.description || "";
       const scriptsHtml = $("script")
-        .map((_, el) => $(el).html())
+        .map(function (_, el) {
+          return $(el).html();
+        })
         .get()
         .join("\n");
       let streams = [];
@@ -348,7 +370,7 @@ class Dracinema {
             .replace(/\\\//g, "/")
             .replace(/\\u0026/g, "&");
           const rawStreams = JSON.parse(cleanJsonString);
-          streams = rawStreams.map((item) => {
+          streams = rawStreams.map(function (item) {
             let rawVttUrl = "";
             if (item.cdn) {
               const match = item.cdn.match(/[?&]cdn=([^&]+)/);
@@ -388,7 +410,7 @@ class Dracinema {
       const episodes = $('h2:contains("Semua Episode")')
         .next()
         .find("a")
-        .map((_, el) => {
+        .map(function (_, el) {
           const epNum = $(el).text().trim();
           const isActive = $(el).hasClass("bg-primary/40");
           return {

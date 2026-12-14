@@ -94,7 +94,9 @@ class BuzzFun {
           break;
         }
         console.log("Task manager result is still pending, retrying in 5 seconds...");
-        await new Promise((resolve) => setTimeout(resolve, 3e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 3e3);
+        });
       }
       return taskManagerResult;
     } catch (error) {

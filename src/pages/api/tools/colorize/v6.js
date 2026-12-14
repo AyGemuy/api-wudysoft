@@ -19,7 +19,9 @@ class ImageColorizer {
     };
   }
   slp(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
   rndPw(len = 8) {
     return `Ai_${crypto.randomBytes(len).toString("hex")}@!`;
@@ -27,9 +29,9 @@ class ImageColorizer {
   genAppId() {
     return (
       crypto.randomUUID?.() ||
-      "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) =>
-        (c === "x" ? (Math.random() * 16) | 0 : (Math.random() * 16) | (0 & 3) | 8).toString(16)
-      )
+      "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+        return (c === "x" ? (Math.random() * 16) | 0 : (Math.random() * 16) | (0 & 3) | 8).toString(16);
+      })
     );
   }
   async getBuf(input) {

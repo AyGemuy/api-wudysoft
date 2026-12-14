@@ -63,7 +63,7 @@ snOjvdDb4wiZI8x3UwIDAQAB
     return hash;
   }
   nonce() {
-    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
       const r = (Math.random() * 16) | 0;
       const v = c === "x" ? r : (r & 3) | 8;
       return v.toString(16);
@@ -192,49 +192,58 @@ snOjvdDb4wiZI8x3UwIDAQAB
   async poll(jobId) {
     console.log("🔄 Starting auto polling for job:", jobId);
     let attempts = 0;
-    return new Promise((resolve, reject) => {
-      const interval = setInterval(async () => {
-        attempts++;
-        console.log(`⏳ Poll attempt ${attempts}/${this.pollMax}...`);
-        try {
-          const result = await this.check(jobId);
-          const data = result?.data || {};
-          const imgUrl = data?.generate_url || data?.image_url || data?.url || null;
-          if (imgUrl) {
-            clearInterval(interval);
-            console.log("✅ Job completed!");
-            const fullUrl = imgUrl.startsWith("http") ? imgUrl : `https://art-global.yimeta.ai/${imgUrl}`;
-            console.log("🖼️  Image URL:", fullUrl);
-            const finalResult = {
-              result: fullUrl,
-            };
-            resolve(finalResult);
-          } else if (data?.status === "failed" || data?.status === "error") {
-            clearInterval(interval);
-            console.error("❌ Job failed");
-            reject(new Error("Job failed: " + (data?.error || "Unknown error")));
-          } else if (attempts >= this.pollMax) {
-            clearInterval(interval);
-            console.error("⏰ Polling timeout");
-            reject(new Error("Polling timeout after " + this.pollMax + " attempts"));
-          } else {
-            console.log("⏳ Still processing...");
-          }
-        } catch (err) {
-          console.error("❌ Polling error:", err?.message || err);
-          if (attempts >= this.pollMax) {
-            clearInterval(interval);
-            reject(err);
-          }
-        }
-      }, this.pollInterval);
-    });
+    return new Promise(
+      function (resolve, reject) {
+        const interval = setInterval(
+          async function () {
+            attempts++;
+            console.log(`⏳ Poll attempt ${attempts}/${this.pollMax}...`);
+            try {
+              const result = await this.check(jobId);
+              const data = result?.data || {};
+              const imgUrl = data?.generate_url || data?.image_url || data?.url || null;
+              if (imgUrl) {
+                clearInterval(interval);
+                console.log("✅ Job completed!");
+                const fullUrl = imgUrl.startsWith("http") ? imgUrl : `https://art-global.yimeta.ai/${imgUrl}`;
+                console.log("🖼️  Image URL:", fullUrl);
+                const finalResult = {
+                  result: fullUrl,
+                };
+                resolve(finalResult);
+              } else if (data?.status === "failed" || data?.status === "error") {
+                clearInterval(interval);
+                console.error("❌ Job failed");
+                reject(new Error("Job failed: " + (data?.error || "Unknown error")));
+              } else if (attempts >= this.pollMax) {
+                clearInterval(interval);
+                console.error("⏰ Polling timeout");
+                reject(new Error("Polling timeout after " + this.pollMax + " attempts"));
+              } else {
+                console.log("⏳ Still processing...");
+              }
+            } catch (err) {
+              console.error("❌ Polling error:", err?.message || err);
+              if (attempts >= this.pollMax) {
+                clearInterval(interval);
+                reject(err);
+              }
+            }
+          }.bind(this),
+          this.pollInterval
+        );
+      }.bind(this)
+    );
   }
   validate(model, ratio) {
     console.log("✅ Validating params...");
-    const validModel = this.cfg.styles.find((s) => s.api === model || s.type.toLowerCase() === model?.toLowerCase());
+    const validModel = this.cfg.styles.find(function (s) {
+      return s.api === model || s.type.toLowerCase() === model?.toLowerCase();
+    });
     const m = validModel?.api || this.cfg.styles[0].api;
-    const validRatio = this.cfg.ratios.find((r) => r.name === ratio || (r.w === ratio?.w && r.h === ratio?.h));
+    const validRatio = this.cfg.ratios.find(function (r) {
+      return r.name === ratio || (r.w === ratio?.w && r.h === ratio?.h);
+    });
     const r = validRatio || this.cfg.ratios[0];
     console.log("📐 Model:", m, "| Ratio:", r.name, `(${r.w}x${r.h})`);
     return {

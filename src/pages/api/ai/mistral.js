@@ -18,22 +18,26 @@ class MistralChat {
   }
   _setupInterceptors() {
     axios.interceptors.request.use(
-      (config) => {
+      function (config) {
         if (this._cookie) {
           config.headers.Cookie = this._cookie;
         }
         return config;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
     axios.interceptors.response.use(
-      (response) => {
+      function (response) {
         const setCookie = response.headers["set-cookie"];
         if (setCookie) {
           const cookies = Array.isArray(setCookie) ? setCookie : [setCookie];
           for (const c of cookies) {
             const [keyVal] = c.split(";");
-            const [key, val] = keyVal.split("=").map((s) => s.trim());
+            const [key, val] = keyVal.split("=").map(function (s) {
+              return s.trim();
+            });
             if (key && val !== undefined) {
               const regex = new RegExp(`(^|; )${key}=[^;]*`);
               if (this._cookie.match(regex)) {
@@ -45,8 +49,10 @@ class MistralChat {
           }
         }
         return response;
-      },
-      (error) => Promise.reject(error)
+      }.bind(this),
+      function (error) {
+        return Promise.reject(error);
+      }
     );
   }
   _uuid() {
@@ -298,69 +304,77 @@ class MistralChat {
           Accept: "text/event-stream",
         },
       });
-      return new Promise((resolve) => {
-        let fullText = "";
-        let buffer = "";
-        const chunks = [];
-        const stream = resp.data;
-        stream.on("data", (chunk) => {
-          buffer += chunk.toString("utf8");
-          const lines = buffer.split("\n");
-          buffer = lines.pop() || "";
-          for (const line of lines) {
-            if (!line.trim()) continue;
-            const colonIdx = line.indexOf(":");
-            if (colonIdx === -1) continue;
-            const jsonStr = line.substring(colonIdx + 1);
-            try {
-              const json = JSON.parse(jsonStr);
-              const data = json.json || json;
-              const patches = data?.patches || [];
-              for (const p of patches) {
-                if (p.path && p.path.includes("/text") && typeof p.value === "string") {
-                  fullText += p.value;
-                  chunks.push(p.value);
-                } else {
-                  const walk = (v) => {
-                    if (Array.isArray(v)) {
-                      for (const item of v) walk(item);
-                    } else if (v && typeof v === "object") {
-                      if (v.contentChunks) walk(v.contentChunks);
-                      if (v.type === "text" && v.text) {
-                        fullText += v.text;
-                        chunks.push(v.text);
+      return new Promise(
+        function (resolve) {
+          let fullText = "";
+          let buffer = "";
+          const chunks = [];
+          const stream = resp.data;
+          stream.on("data", function (chunk) {
+            buffer += chunk.toString("utf8");
+            const lines = buffer.split("\n");
+            buffer = lines.pop() || "";
+            for (const line of lines) {
+              if (!line.trim()) continue;
+              const colonIdx = line.indexOf(":");
+              if (colonIdx === -1) continue;
+              const jsonStr = line.substring(colonIdx + 1);
+              try {
+                const json = JSON.parse(jsonStr);
+                const data = json.json || json;
+                const patches = data?.patches || [];
+                for (const p of patches) {
+                  if (p.path && p.path.includes("/text") && typeof p.value === "string") {
+                    fullText += p.value;
+                    chunks.push(p.value);
+                  } else {
+                    function walk(v) {
+                      if (Array.isArray(v)) {
+                        for (const item of v) walk(item);
+                      } else if (v && typeof v === "object") {
+                        if (v.contentChunks) walk(v.contentChunks);
+                        if (v.type === "text" && v.text) {
+                          fullText += v.text;
+                          chunks.push(v.text);
+                        }
+                        if (v.patches) walk(v.patches);
                       }
-                      if (v.patches) walk(v.patches);
                     }
-                  };
-                  walk(p.value);
+                    walk(p.value);
+                  }
                 }
-              }
-            } catch (_) {}
-          }
-        });
-        stream.on("end", () => {
-          console.log("[Mistral] Stream ended.");
-          const newState = this._export();
-          resolve({
-            status: true,
-            result: fullText.trim() || "No response content",
-            chat_id: chatId,
-            state: newState,
-            chunks: chunks,
+              } catch (_) {}
+            }
           });
-        });
-        stream.on("error", (err) => {
-          console.error("[Mistral] Stream error:", err);
-          resolve({
-            status: false,
-            result: err.message,
-            chat_id: chatId,
-            state: this._export(),
-            chunks: [],
-          });
-        });
-      });
+          stream.on(
+            "end",
+            function () {
+              console.log("[Mistral] Stream ended.");
+              const newState = this._export();
+              resolve({
+                status: true,
+                result: fullText.trim() || "No response content",
+                chat_id: chatId,
+                state: newState,
+                chunks: chunks,
+              });
+            }.bind(this)
+          );
+          stream.on(
+            "error",
+            function (err) {
+              console.error("[Mistral] Stream error:", err);
+              resolve({
+                status: false,
+                result: err.message,
+                chat_id: chatId,
+                state: this._export(),
+                chunks: [],
+              });
+            }.bind(this)
+          );
+        }.bind(this)
+      );
     } catch (err) {
       console.error("[Mistral] Chat error:", err);
       return {

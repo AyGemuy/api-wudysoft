@@ -1,12 +1,13 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
 import { fileTypeFromBuffer } from "file-type";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 import fakeUserAgent from "fake-useragent";
-const isUrl = (url) =>
-  url.match(
+function isUrl(url) {
+  return url.match(
     new RegExp(/https?:\/\/(www\.)?[-a-zA-Z0-9@:%.+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%+.~#?&/=]*)/, "gi")
   );
+}
 class PinterestDownloader {
   constructor(url) {
     this.url = url;
@@ -15,7 +16,9 @@ class PinterestDownloader {
     try {
       const response = await axios.get(this.url, {
         maxRedirects: 0,
-        validateStatus: (status) => status >= 200 && status < 400,
+        validateStatus(status) {
+          return status >= 200 && status < 400;
+        },
       });
       this.url = response.headers.location || this.url;
     } catch (error) {
@@ -41,7 +44,7 @@ class PinterestDownloader {
   parseData(body) {
     const $ = cheerio.load(body);
     const formats = [];
-    $("table > tbody > tr").each((_, b) => {
+    $("table > tbody > tr").each(function (_, b) {
       const link = $(b).find("#submiturl").attr("href");
       if (link) {
         formats.push("https://www.savepin.app/" + link);
@@ -74,15 +77,19 @@ class PinterestSearch {
       },
     });
     return data.resource_response.data.results
-      .filter((v) => v.images?.orig)
-      .map((result) => ({
-        upload_by: result.pinner.username,
-        fullname: result.pinner.full_name,
-        followers: result.pinner.follower_count,
-        caption: result.grid_title,
-        image: result.images.orig.url,
-        source: "https://id.pinterest.com/pin/" + result.id,
-      }));
+      .filter(function (v) {
+        return v.images?.orig;
+      })
+      .map(function (result) {
+        return {
+          upload_by: result.pinner.username,
+          fullname: result.pinner.full_name,
+          followers: result.pinner.follower_count,
+          caption: result.grid_title,
+          image: result.images.orig.url,
+          source: "https://id.pinterest.com/pin/" + result.id,
+        };
+      });
   }
 }
 class PinterestReverse {

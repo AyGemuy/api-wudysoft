@@ -40,7 +40,9 @@ class PopTTS {
     };
     const response = await this.request("https://aiapi.poppop.ai/text_to_speech", data);
     if (response) {
-      const lines = response.split("\n").filter((v) => v.startsWith("data:"));
+      const lines = response.split("\n").filter(function (v) {
+        return v.startsWith("data:");
+      });
       const line = lines.pop();
       if (line) {
         try {

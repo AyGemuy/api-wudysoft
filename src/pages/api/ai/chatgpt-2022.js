@@ -27,90 +27,96 @@ class ChatGPT {
     messages = [],
     ...rest
   }) {
-    return new Promise(async (resolve, reject) => {
-      const messageHistory = messages.length
-        ? messages
-        : [
-            {
-              role: "user",
-              content: prompt,
-            },
-          ];
-      const payload = {
-        conversationId: conversation_id,
-        messages: messageHistory,
-        reasoningEffort: reasoning,
-        model: model,
-        ...rest,
-      };
-      try {
-        const response = await axios({
-          method: "post",
-          url: this.apiUrl,
-          headers: this.headers,
-          data: payload,
-          responseType: "stream",
-        });
-        const stream = response.data;
-        let fullText = "";
-        let fullReasoning = "";
-        let finalConversationId = conversation_id;
-        let isResolved = false;
-        stream.on("data", (chunk) => {
-          const chunkStr = chunk.toString();
-          const dataLines = chunkStr
-            .split("\n")
-            .filter((line) => line.startsWith("data: "))
-            .map((line) => line.slice(5));
-          for (const line of dataLines) {
-            if (isResolved || line.trim() === "") continue;
-            try {
-              const parsedData = JSON.parse(line);
-              switch (parsedData.type) {
-                case "gpt35-conversation-id":
-                case "gpt5-conversation-id":
-                  finalConversationId = parsedData.conversationId;
-                  break;
-                case "text-delta":
-                  if (parsedData.textDelta) fullText += parsedData.textDelta;
-                  break;
-                case "reasoning-delta":
-                  if (parsedData.textDelta) fullReasoning += parsedData.textDelta;
-                  break;
-                case "reasoning-done":
-                  if (parsedData.text) fullReasoning = parsedData.text;
-                  break;
-                case "completion":
-                  isResolved = true;
-                  stream.destroy();
-                  resolve({
-                    text: fullText,
-                    reasoning: fullReasoning,
-                    conversation_id: finalConversationId,
-                  });
-                  return;
-              }
-            } catch (error) {}
-          }
-        });
-        stream.on("end", () => {
-          if (!isResolved) {
-            resolve({
-              text: fullText,
-              reasoning: fullReasoning,
-              conversation_id: finalConversationId,
-            });
-          }
-        });
-        stream.on("error", (error) => {
-          if (!isResolved) {
-            reject(error);
-          }
-        });
-      } catch (error) {
-        reject(error);
-      }
-    });
+    return new Promise(
+      async function (resolve, reject) {
+        const messageHistory = messages.length
+          ? messages
+          : [
+              {
+                role: "user",
+                content: prompt,
+              },
+            ];
+        const payload = {
+          conversationId: conversation_id,
+          messages: messageHistory,
+          reasoningEffort: reasoning,
+          model: model,
+          ...rest,
+        };
+        try {
+          const response = await axios({
+            method: "post",
+            url: this.apiUrl,
+            headers: this.headers,
+            data: payload,
+            responseType: "stream",
+          });
+          const stream = response.data;
+          let fullText = "";
+          let fullReasoning = "";
+          let finalConversationId = conversation_id;
+          let isResolved = false;
+          stream.on("data", function (chunk) {
+            const chunkStr = chunk.toString();
+            const dataLines = chunkStr
+              .split("\n")
+              .filter(function (line) {
+                return line.startsWith("data: ");
+              })
+              .map(function (line) {
+                return line.slice(5);
+              });
+            for (const line of dataLines) {
+              if (isResolved || line.trim() === "") continue;
+              try {
+                const parsedData = JSON.parse(line);
+                switch (parsedData.type) {
+                  case "gpt35-conversation-id":
+                  case "gpt5-conversation-id":
+                    finalConversationId = parsedData.conversationId;
+                    break;
+                  case "text-delta":
+                    if (parsedData.textDelta) fullText += parsedData.textDelta;
+                    break;
+                  case "reasoning-delta":
+                    if (parsedData.textDelta) fullReasoning += parsedData.textDelta;
+                    break;
+                  case "reasoning-done":
+                    if (parsedData.text) fullReasoning = parsedData.text;
+                    break;
+                  case "completion":
+                    isResolved = true;
+                    stream.destroy();
+                    resolve({
+                      text: fullText,
+                      reasoning: fullReasoning,
+                      conversation_id: finalConversationId,
+                    });
+                    return;
+                }
+              } catch (error) {}
+            }
+          });
+          stream.on("end", function () {
+            if (!isResolved) {
+              resolve({
+                text: fullText,
+                reasoning: fullReasoning,
+                conversation_id: finalConversationId,
+              });
+            }
+          });
+          stream.on("error", function (error) {
+            if (!isResolved) {
+              reject(error);
+            }
+          });
+        } catch (error) {
+          reject(error);
+        }
+      }.bind(this)
+    );
   }
 }
 export default {

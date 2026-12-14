@@ -1,9 +1,9 @@
 import * as cfg from "@/config/api";
-import { getId } from "@/utils/yt";
+import { ytId } from "@/utils/helper/youtube";
 
-const Ace = async (url) => {
+async function Ace(url) {
   try {
-    const id = getId(url);
+    const id = ytId(url);
     if (!id) throw new Error("Invalid YouTube URL");
     const apiUrl = `https://${cfg.DOMAIN_KOYEB}/ace?id=${id}`;
     const response = await fetch(apiUrl);
@@ -12,7 +12,7 @@ const Ace = async (url) => {
   } catch (error) {
     throw new Error(`AceThinker Fetch Error: ${error.message}`);
   }
-};
+}
 export default {
   name: "youtube-v8",
   aliases: [],

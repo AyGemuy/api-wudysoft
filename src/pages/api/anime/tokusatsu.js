@@ -79,7 +79,7 @@ class TokusatsuClient {
       }
       const _ = cheerio.load(html);
       const updates = _("#gmr-main-load article, .site-main article")
-        .map((idx, el) => {
+        .map(function (idx, el) {
           const item = _(el);
           const anchor = item.find(".entry-title a");
           const title = anchor.text().trim() || "";
@@ -87,10 +87,12 @@ class TokusatsuClient {
           const image = item.find(".content-thumbnail img").attr("src") || "";
           const categories = item
             .find(".gmr-movie-on a")
-            .map((i, cat) => ({
-              name: _(cat).text().trim() || "",
-              url: _(cat).attr("href") || "",
-            }))
+            .map(function (i, cat) {
+              return {
+                name: _(cat).text().trim() || "",
+                url: _(cat).attr("href") || "",
+              };
+            })
             .get();
           return {
             title: title,
@@ -101,7 +103,7 @@ class TokusatsuClient {
         })
         .get();
       const movies = _(".muvipro-posts-module .gmr-item-modulepost")
-        .map((idx, el) => {
+        .map(function (idx, el) {
           const item = _(el);
           const anchor = item.find(".entry-title a");
           const title = anchor.text().trim() || "";
@@ -115,7 +117,7 @@ class TokusatsuClient {
         })
         .get();
       const pagination = _(".pagination ul.page-numbers li")
-        .map((idx, el) => {
+        .map(function (idx, el) {
           const item = _(el);
           return {
             label: item.text().trim() || "",
@@ -176,7 +178,7 @@ class TokusatsuClient {
         const parsed = typeof searchData === "string" ? JSON.parse(searchData) : searchData;
         suggestions = parsed?.suggestions || [];
       } catch {}
-      const results = suggestions.map((item) => {
+      const results = suggestions.map(function (item) {
         const $thumb = cheerio.load(item.thumb || "");
         const imageUrl = $thumb("img").attr("src") || "";
         return {
@@ -239,7 +241,9 @@ class TokusatsuClient {
       const postedOn = _("time.entry-date.published").text().trim() || "";
       const genres = _(".gmr-moviedata").text().includes("Genre")
         ? _('.gmr-moviedata:contains("Genre") a')
-            .map((i, el) => _(el).text().trim())
+            .map(function (i, el) {
+              return _(el).text().trim();
+            })
             .get()
         : [];
       let views = 0;
@@ -258,10 +262,12 @@ class TokusatsuClient {
         } catch {}
       }
       const playerTabs = _("#gmr-tab li a")
-        .map((i, el) => ({
-          id: _(el).attr("href")?.replace("#", "") || "",
-          name: _(el).text().trim() || "",
-        }))
+        .map(function (i, el) {
+          return {
+            id: _(el).attr("href")?.replace("#", "") || "",
+            name: _(el).text().trim() || "",
+          };
+        })
         .get();
       const players = [];
       for (const tab of playerTabs) {
@@ -284,10 +290,12 @@ class TokusatsuClient {
         }
       }
       const downloads = _("#download .gmr-download-list li a")
-        .map((i, el) => ({
-          label: _(el).text().trim() || "",
-          url: _(el).attr("href") || "",
-        }))
+        .map(function (i, el) {
+          return {
+            label: _(el).text().trim() || "",
+            url: _(el).attr("href") || "",
+          };
+        })
         .get();
       if (!title) {
         return {

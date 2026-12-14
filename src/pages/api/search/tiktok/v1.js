@@ -1,8 +1,11 @@
 import axios from "axios";
 import { randomInt } from "crypto";
-const randomString = (length, charset = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789") =>
-    Array.from(new Array(length), () => charset.charAt(randomInt(charset.length))).join(""),
-  formatNumber = (num) => {
+const randomString = function (length, charset = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789") {
+    return Array.from(new Array(length), function () {
+      return charset.charAt(randomInt(charset.length));
+    }).join("");
+  },
+  formatNumber = function (num) {
     const numString = Math.abs(num).toString(),
       numDigits = numString.length;
     return numDigits <= 3
@@ -34,21 +37,23 @@ async function tiktokSearchVideo(searchKeywords, offset = 0) {
     if (response.status < 300) {
       const { has_more, data } = response.data;
       return {
-        results: (data || []).map(({ item }) => ({
-          title: item.desc.match(/(.+?)#/) ? item.desc.match(/(.+?)#/)[1] : item.desc,
-          id: item.id,
-          ratio: item.video.ratio,
-          duration: item.video.duration,
-          nickname: item.author.nickname,
-          uniqueId: item.author.uniqueId,
-          diggCount: item.stats.diggCount,
-          shareCount: item.stats.shareCount,
-          commentCount: item.stats.commentCount,
-          playCount: item.stats.playCount,
-          collectCount: item.stats.collectCount,
-          pic: item.video.cover,
-          playAddr: item.video.playAddr,
-        })),
+        results: (data || []).map(function ({ item }) {
+          return {
+            title: item.desc.match(/(.+?)#/) ? item.desc.match(/(.+?)#/)[1] : item.desc,
+            id: item.id,
+            ratio: item.video.ratio,
+            duration: item.video.duration,
+            nickname: item.author.nickname,
+            uniqueId: item.author.uniqueId,
+            diggCount: item.stats.diggCount,
+            shareCount: item.stats.shareCount,
+            commentCount: item.stats.commentCount,
+            playCount: item.stats.playCount,
+            collectCount: item.stats.collectCount,
+            pic: item.video.cover,
+            playAddr: item.video.playAddr,
+          };
+        }),
         hasMore: 1 === has_more ? 1 : 0,
       };
     }

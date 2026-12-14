@@ -47,13 +47,20 @@ class DuskClient {
   }
   _toSnakeCase(obj) {
     if (Array.isArray(obj)) {
-      return obj.map((v) => this._toSnakeCase(v));
+      return obj.map(
+        function (v) {
+          return this._toSnakeCase(v);
+        }.bind(this)
+      );
     } else if (obj !== null && obj !== undefined && obj.constructor === Object) {
-      return Object.keys(obj).reduce((acc, key) => {
-        const snakeKey = key.replace(/([A-Z])/g, "_$1").toLowerCase();
-        acc[snakeKey] = this._toSnakeCase(obj[key]);
-        return acc;
-      }, {});
+      return Object.keys(obj).reduce(
+        function (acc, key) {
+          const snakeKey = key.replace(/([A-Z])/g, "_$1").toLowerCase();
+          acc[snakeKey] = this._toSnakeCase(obj[key]);
+          return acc;
+        }.bind(this),
+        {}
+      );
     }
     return obj;
   }
@@ -80,7 +87,9 @@ class DuskClient {
     try {
       const cookies = await this.jar.getCookies("https://duskai.io");
       const data = {
-        cookies: cookies.map((c) => c.toString()),
+        cookies: cookies.map(function (c) {
+          return c.toString();
+        }),
         userId: this.uid,
         deviceId: this.did,
       };
@@ -151,7 +160,9 @@ class DuskClient {
         length: 10,
       });
       for (const _ of attempts) {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         const check = await axios.get(`${this.mailUrl}?action=message&email=${email}`);
         const msg = check.data?.data?.[0]?.text_content || "";
         const match = msg.match(/token=([a-f0-9]+)/);
@@ -220,27 +231,37 @@ class DuskClient {
       }
       const combined = [];
       for (const item of rawCharacters) {
-        if (!combined.find((c) => c.id === item.id)) {
+        if (
+          !combined.find(function (c) {
+            return c.id === item.id;
+          })
+        ) {
           combined.push(item);
         }
       }
       const filtered = combined
-        .filter((c) => {
+        .filter(function (c) {
           const q = (query || "").toLowerCase();
           const matchesName = c.name?.toLowerCase().includes(q);
           const matchesDesc = c.descriptionShort?.toLowerCase().includes(q);
-          const matchesTags = c.tags?.some((t) => t.toLowerCase().includes(q));
+          const matchesTags = c.tags?.some(function (t) {
+            return t.toLowerCase().includes(q);
+          });
           return !q || matchesName || matchesDesc || matchesTags;
         })
-        .map((c) => {
-          const normalized = {
-            char_id: c.id,
-            ...c,
-            avatar: this._formatAvatar(c.avatar),
-          };
-          return this._toSnakeCase(normalized);
-        })
-        .sort((a, b) => (b.chat_count || 0) - (a.chat_count || 0));
+        .map(
+          function (c) {
+            const normalized = {
+              char_id: c.id,
+              ...c,
+              avatar: this._formatAvatar(c.avatar),
+            };
+            return this._toSnakeCase(normalized);
+          }.bind(this)
+        )
+        .sort(function (a, b) {
+          return (b.chat_count || 0) - (a.chat_count || 0);
+        });
       return {
         status: true,
         result: filtered,
@@ -282,7 +303,9 @@ class DuskClient {
         try {
           const convRes = await this.api.get(`/conversations?userId=${this.uid || ""}`);
           const list = convRes.data?.conversations || [];
-          const found = list.find((c) => c.characterId === char_id);
+          const found = list.find(function (c) {
+            return c.characterId === char_id;
+          });
           if (found?.id) {
             activeConvId = found.id;
           }
@@ -330,8 +353,8 @@ class DuskClient {
       delete this.api.defaults.headers["referer"];
       let fullText = "";
       let buffer = "";
-      await new Promise((resolve, reject) => {
-        response.data.on("data", (chunk) => {
+      await new Promise(function (resolve, reject) {
+        response.data.on("data", function (chunk) {
           buffer += chunk.toString("utf-8");
           const lines = buffer.split("\n");
           buffer = lines.pop() || "";
@@ -349,7 +372,7 @@ class DuskClient {
             }
           }
         });
-        response.data.on("end", () => {
+        response.data.on("end", function () {
           if (buffer.trim().startsWith("data: ")) {
             const raw = buffer.trim().slice(6).trim();
             try {
@@ -359,7 +382,9 @@ class DuskClient {
           }
           resolve();
         });
-        response.data.on("error", (err) => reject(err));
+        response.data.on("error", function (err) {
+          return reject(err);
+        });
       });
       return {
         status: true,

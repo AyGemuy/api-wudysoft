@@ -44,7 +44,11 @@ class UstadzGen {
     if (paramFont && this.fontPresets[paramFont]) {
       fontConfig = this.fontPresets[paramFont];
     } else if (typeof paramFont === "string") {
-      const foundKey = Object.keys(this.fontPresets).find((key) => this.fontPresets[key].family === paramFont);
+      const foundKey = Object.keys(this.fontPresets).find(
+        function (key) {
+          return this.fontPresets[key].family === paramFont;
+        }.bind(this)
+      );
       if (foundKey) {
         fontConfig = this.fontPresets[foundKey];
       } else {
@@ -89,7 +93,7 @@ class UstadzGen {
     const contentTextAlign = params.content_textAlign || "center";
     const contentFontWeight = params.content_fontWeight || "400";
     const uniqueFonts = new Map();
-    [headerFontConfig, contentFontConfig].forEach((conf) => {
+    [headerFontConfig, contentFontConfig].forEach(function (conf) {
       if (
         conf.name &&
         !["serif", "sans-serif", "monospace", "cursive", "fantasy", "arial", "georgia", "times new roman"].includes(
@@ -99,8 +103,12 @@ class UstadzGen {
         const existingWeights = uniqueFonts.get(conf.name) || [];
         const newWeights = conf.weights
           .split(";")
-          .map((w) => w.trim())
-          .filter((w) => w);
+          .map(function (w) {
+            return w.trim();
+          })
+          .filter(function (w) {
+            return w;
+          });
         const combinedWeights = new Set([...existingWeights, ...newWeights]);
         uniqueFonts.set(conf.name, Array.from(combinedWeights));
       }
@@ -108,7 +116,7 @@ class UstadzGen {
     let dynamicFontLinks = "";
     if (uniqueFonts.size > 0) {
       const fontUrlParams = Array.from(uniqueFonts.entries())
-        .map(([name, weights]) => {
+        .map(function ([name, weights]) {
           let url = `family=${name.replace(/ /g, "+")}`;
           if (weights.length > 0) {
             url += `:wght@${weights.join(";")}`;

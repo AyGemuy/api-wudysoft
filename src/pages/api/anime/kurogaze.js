@@ -5,9 +5,15 @@ class KuroGraveAPI {
     this.api = {
       base: "https://k.kurogaze.moe",
       endpoints: {
-        search: (keyword, page = 1) => `/page/${page}/?s=${encodeURIComponent(keyword)}&post_type=post`,
-        jadwal: () => "/jadwal-rilis/",
-        homepage: () => "/",
+        search(keyword, page = 1) {
+          return `/page/${page}/?s=${encodeURIComponent(keyword)}&post_type=post`;
+        },
+        jadwal() {
+          return "/jadwal-rilis/";
+        },
+        homepage() {
+          return "/";
+        },
       },
     };
     this.headers = {
@@ -41,30 +47,34 @@ class KuroGraveAPI {
       const title = $("h1").text().trim();
       const sinopsis = $(".sinopsis .content").text().trim();
       const info = {};
-      $(".single-data table tr").each((em, el) => {
+      $(".single-data table tr").each(function (em, el) {
         const key = $(el).find("td").first().text().trim().toLowerCase();
         const val = $(el).find("td").last().text().trim();
         info[key] = val;
       });
       const trailer = $(".trailer iframe").attr("src") || null;
       const episodeList = $(".episode-data ul li")
-        .map((em, el) => $(el).text().trim())
+        .map(function (em, el) {
+          return $(el).text().trim();
+        })
         .get();
       const downloadLinks = [];
-      $(".dlcontent .title-dl-anime").each((em, el) => {
+      $(".dlcontent .title-dl-anime").each(function (em, el) {
         const episodeTitle = $(el).text().trim();
         const episodeNumber = episodeTitle.match(/Episode\s+(\d+)/i)?.[1] || null;
         $(el)
           .next(".dl-content-for")
           .find(".reso")
-          .each((eq, r) => {
+          .each(function (eq, r) {
             const resolution = $(r).find("strong").text().trim();
             const mirrors = $(r)
               .find("a")
-              .map((eqq, a) => ({
-                label: $(a).text().trim(),
-                link: $(a).attr("href"),
-              }))
+              .map(function (eqq, a) {
+                return {
+                  label: $(a).text().trim(),
+                  link: $(a).attr("href"),
+                };
+              })
               .get();
             if (resolution && mirrors.length) {
               downloadLinks.push({
@@ -77,14 +87,16 @@ class KuroGraveAPI {
           });
       });
       downloadLinks.length ||
-        $(".content-batch ul li, .dl-content-for .reso").each((em, r) => {
+        $(".content-batch ul li, .dl-content-for .reso").each(function (em, r) {
           const resolution = $(r).find("strong").text().trim();
           const mirrors = $(r)
             .find("a")
-            .map((eqq, a) => ({
-              label: $(a).text().trim(),
-              link: $(a).attr("href"),
-            }))
+            .map(function (eqq, a) {
+              return {
+                label: $(a).text().trim(),
+                link: $(a).attr("href"),
+              };
+            })
             .get();
           if (resolution && mirrors.length)
             downloadLinks.push({
@@ -153,46 +165,53 @@ class KuroGraveAPI {
         };
       }
       const results = await Promise.all(
-        articles.map(async (el) => {
-          const wrap = $(el);
-          const title = wrap.find("h2.title a").text().trim();
-          const link = wrap.find("h2.title a").attr("href");
-          const image = wrap.find(".thumb img").attr("src");
-          const postedBy = wrap.find('td:contains("Posted By") + td.author strong').text().trim();
-          const type = wrap.find('td:contains("Type") + td a').text().trim();
-          const genres = wrap
-            .find('td:contains("Genres") + td a')
-            .map((em, a) => $(a).text().trim())
-            .get();
-          const season = wrap.find('td:contains("Premiered") + td a').text().trim();
-          const status = wrap.find('td:contains("Status") + td a').text().trim();
-          const score = wrap.find(".score").text().trim();
-          const dateInfo = wrap.find(".date").text().trim();
-          const detail =
-            type || season || wrap.find('td:contains("Series")').length ? (await this.details(link)).result : null;
-          return {
-            title: title,
-            link: link,
-            image: image,
-            postedBy: postedBy,
-            type: type,
-            genres: genres,
-            season: season,
-            status: status,
-            score: score,
-            dateInfo: dateInfo,
-            detail: detail,
-          };
-        })
+        articles.map(
+          async function (el) {
+            const wrap = $(el);
+            const title = wrap.find("h2.title a").text().trim();
+            const link = wrap.find("h2.title a").attr("href");
+            const image = wrap.find(".thumb img").attr("src");
+            const postedBy = wrap.find('td:contains("Posted By") + td.author strong').text().trim();
+            const type = wrap.find('td:contains("Type") + td a').text().trim();
+            const genres = wrap
+              .find('td:contains("Genres") + td a')
+              .map(function (em, a) {
+                return $(a).text().trim();
+              })
+              .get();
+            const season = wrap.find('td:contains("Premiered") + td a').text().trim();
+            const status = wrap.find('td:contains("Status") + td a').text().trim();
+            const score = wrap.find(".score").text().trim();
+            const dateInfo = wrap.find(".date").text().trim();
+            const detail =
+              type || season || wrap.find('td:contains("Series")').length ? (await this.details(link)).result : null;
+            return {
+              title: title,
+              link: link,
+              image: image,
+              postedBy: postedBy,
+              type: type,
+              genres: genres,
+              season: season,
+              status: status,
+              score: score,
+              dateInfo: dateInfo,
+              detail: detail,
+            };
+          }.bind(this)
+        )
       );
       const pageNumbers = $("ul.pagination li")
-        .map((em, el) => parseInt($(el).text().trim()))
+        .map(function (em, el) {
+          return parseInt($(el).text().trim());
+        })
         .get()
         .filter(Boolean);
       const totalPages = Math.max(...pageNumbers, page);
       const hasNextPage =
-        $("ul.pagination li").filter((em, el) => $(el).text().trim() === "Next" && !$(el).hasClass("disabled")).length >
-        0;
+        $("ul.pagination li").filter(function (em, el) {
+          return $(el).text().trim() === "Next" && !$(el).hasClass("disabled");
+        }).length > 0;
       console.log("[API Proses] Pencarian berhasil.");
       return {
         success: true,
@@ -226,14 +245,14 @@ class KuroGraveAPI {
     try {
       const $ = await this.fetch(`${this.api.base}${this.api.endpoints.jadwal()}`);
       const jadwal = {};
-      $(".contnet-artikel h3").each((em, h) => {
+      $(".contnet-artikel h3").each(function (em, h) {
         const hari = $(h).text().trim().toUpperCase();
         if (!["SENIN", "SELASA", "RABU", "KAMIS", "JUMAT", "SABTU", "MINGGU"].includes(hari)) return;
         const list = [];
         $(h)
           .next("p")
           .find("a")
-          .each((eq, a) => {
+          .each(function (eq, a) {
             const link = $(a).attr("href");
             const title = $(a).text().trim();
             const wr = $(a).parent().text().trim();
@@ -274,7 +293,7 @@ class KuroGraveAPI {
     try {
       const $ = await this.fetch(`${this.api.base}${this.api.endpoints.homepage()}`);
       const list = [];
-      $(".carousel-wrapp .owl-carousel .article.item").each((em, el) => {
+      $(".carousel-wrapp .owl-carousel .article.item").each(function (em, el) {
         const wrap = $(el);
         list.push({
           title: wrap.find("h3").text().trim(),

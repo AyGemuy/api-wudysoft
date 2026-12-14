@@ -36,7 +36,9 @@ class NHentai {
     }
     const numbers = input.match(/\d+/g);
     if (numbers && numbers.length > 0) {
-      const longestNumber = numbers.reduce((a, b) => (a.length > b.length ? a : b));
+      const longestNumber = numbers.reduce(function (a, b) {
+        return a.length > b.length ? a : b;
+      });
       console.log(`✅ ID dari angka dalam string: ${longestNumber}`);
       return longestNumber;
     }
@@ -95,152 +97,159 @@ class NHentai {
             "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 (KHTML, seperti Gecko) Chrome/127.0.0.0 Mobile Safari/537.36",
         },
       });
-      const result = await new Promise((resolve, reject) => {
-        let done = false;
-        const info = {
-          input: inputId,
-          id: extractedId,
-          status: "pending",
-          progress: {
-            current: 0,
-            total: 0,
-          },
-          timestamp: new Date().toISOString(),
-        };
-        const end = (data, isError = false) => {
-          if (done) return;
-          done = true;
-          if (timeoutId) {
-            clearTimeout(timeoutId);
-            console.log("⏰ Timeout dibersihkan (proses selesai)");
-          }
-          if (ws && ws.readyState === WebSocket.OPEN) {
-            try {
-              ws.terminate();
-              console.log("🔧 WS terminated (dalam end)");
-            } catch (err) {
-              console.warn("⚠️ Gagal terminate WS:", err.message);
+      const result = await new Promise(
+        function (resolve, reject) {
+          let done = false;
+          const info = {
+            input: inputId,
+            id: extractedId,
+            status: "pending",
+            progress: {
+              current: 0,
+              total: 0,
+            },
+            timestamp: new Date().toISOString(),
+          };
+          function end(data, isError = false) {
+            if (done) return;
+            done = true;
+            if (timeoutId) {
+              clearTimeout(timeoutId);
+              console.log("⏰ Timeout dibersihkan (proses selesai)");
             }
-          }
-          if (isError) {
-            reject(data);
-          } else {
-            resolve(data);
-          }
-        };
-        timeoutId = setTimeout(() => {
-          if (!done) {
-            console.error("⏰ Timeout 5 menit, hentikan koneksi.");
-            end(
-              {
-                result: null,
-                success: false,
-                input: inputId,
-                id: extractedId,
-                status: "timeout",
-                error: "Timeout 5 menit",
-              },
-              true
-            );
-          }
-        }, 3e5);
-        ws.on("open", () => console.log("🟢 WS terhubung, menunggu progres..."));
-        ws.on("message", (data) => {
-          try {
-            const buf = Buffer.from(data);
-            const type = buf[0];
-            if (type === 0) {
-              const current = buf.readUInt16BE(1);
-              const total = buf.readUInt16BE(3);
-              info.progress = {
-                current: current,
-                total: total,
-              };
-              console.log(`📥 Progres: ${current}/${total}`);
-              if (current === total && !done) {
-                console.log("⚡ Semua halaman selesai, menunggu file...");
-                if (timeoutId) {
-                  clearTimeout(timeoutId);
-                  timeoutId = setTimeout(() => {
-                    if (!done) {
-                      console.error("⏰ Timeout 30 detik setelah progress 100%, hentikan koneksi.");
-                      end(
-                        {
-                          result: null,
-                          success: false,
-                          input: inputId,
-                          id: extractedId,
-                          status: "file_timeout",
-                          error: "File tidak muncul setelah progress 100%",
-                        },
-                        true
-                      );
-                    }
-                  }, 3e4);
-                }
+            if (ws && ws.readyState === WebSocket.OPEN) {
+              try {
+                ws.terminate();
+                console.log("🔧 WS terminated (dalam end)");
+              } catch (err) {
+                console.warn("⚠️ Gagal terminate WS:", err.message);
               }
-            } else if (type === 32) {
-              const path = buf.toString("utf8", 1).trim();
-              info.status = "completed";
-              info.downloadUrl = path;
-              info.finalUrl = `${this.baseUrl}${path}`;
-              console.log(`✅ Download siap:\n${info.finalUrl}`);
-              end({
-                result: info.finalUrl,
-                success: true,
-                ...info,
-              });
-            } else {
-              console.log(`📨 Message type: 0x${type.toString(16)}`);
             }
-          } catch (err) {
-            console.error("⚠️ Parsing error:", err.message);
+            if (isError) {
+              reject(data);
+            } else {
+              resolve(data);
+            }
+          }
+          timeoutId = setTimeout(function () {
+            if (!done) {
+              console.error("⏰ Timeout 5 menit, hentikan koneksi.");
+              end(
+                {
+                  result: null,
+                  success: false,
+                  input: inputId,
+                  id: extractedId,
+                  status: "timeout",
+                  error: "Timeout 5 menit",
+                },
+                true
+              );
+            }
+          }, 3e5);
+          ws.on("open", function () {
+            return console.log("🟢 WS terhubung, menunggu progres...");
+          });
+          ws.on(
+            "message",
+            function (data) {
+              try {
+                const buf = Buffer.from(data);
+                const type = buf[0];
+                if (type === 0) {
+                  const current = buf.readUInt16BE(1);
+                  const total = buf.readUInt16BE(3);
+                  info.progress = {
+                    current: current,
+                    total: total,
+                  };
+                  console.log(`📥 Progres: ${current}/${total}`);
+                  if (current === total && !done) {
+                    console.log("⚡ Semua halaman selesai, menunggu file...");
+                    if (timeoutId) {
+                      clearTimeout(timeoutId);
+                      timeoutId = setTimeout(function () {
+                        if (!done) {
+                          console.error("⏰ Timeout 30 detik setelah progress 100%, hentikan koneksi.");
+                          end(
+                            {
+                              result: null,
+                              success: false,
+                              input: inputId,
+                              id: extractedId,
+                              status: "file_timeout",
+                              error: "File tidak muncul setelah progress 100%",
+                            },
+                            true
+                          );
+                        }
+                      }, 3e4);
+                    }
+                  }
+                } else if (type === 32) {
+                  const path = buf.toString("utf8", 1).trim();
+                  info.status = "completed";
+                  info.downloadUrl = path;
+                  info.finalUrl = `${this.baseUrl}${path}`;
+                  console.log(`✅ Download siap:\n${info.finalUrl}`);
+                  end({
+                    result: info.finalUrl,
+                    success: true,
+                    ...info,
+                  });
+                } else {
+                  console.log(`📨 Message type: 0x${type.toString(16)}`);
+                }
+              } catch (err) {
+                console.error("⚠️ Parsing error:", err.message);
+                end(
+                  {
+                    result: null,
+                    success: false,
+                    input: inputId,
+                    id: extractedId,
+                    status: "parse_error",
+                    error: err.message,
+                  },
+                  true
+                );
+              }
+            }.bind(this)
+          );
+          ws.on("error", function (err) {
+            console.error("🔥 WS Error:", err.message);
             end(
               {
                 result: null,
                 success: false,
                 input: inputId,
                 id: extractedId,
-                status: "parse_error",
+                status: "error",
                 error: err.message,
               },
               true
             );
-          }
-        });
-        ws.on("error", (err) => {
-          console.error("🔥 WS Error:", err.message);
-          end(
-            {
-              result: null,
-              success: false,
-              input: inputId,
-              id: extractedId,
-              status: "error",
-              error: err.message,
-            },
-            true
-          );
-        });
-        ws.on("close", (code, reason) => {
-          if (!done) {
-            console.warn(`🔒 WS closed (${code}) ${reason ? "- " + reason : ""}`);
-            end(
-              {
-                result: null,
-                success: false,
-                input: inputId,
-                id: extractedId,
-                status: "ws_closed",
-                error: `WebSocket closed unexpectedly: ${code} ${reason || ""}`,
-              },
-              true
-            );
-          } else {
-            console.log("🔒 WS closed (normal)");
-          }
-        });
-      });
+          });
+          ws.on("close", function (code, reason) {
+            if (!done) {
+              console.warn(`🔒 WS closed (${code}) ${reason ? "- " + reason : ""}`);
+              end(
+                {
+                  result: null,
+                  success: false,
+                  input: inputId,
+                  id: extractedId,
+                  status: "ws_closed",
+                  error: `WebSocket closed unexpectedly: ${code} ${reason || ""}`,
+                },
+                true
+              );
+            } else {
+              console.log("🔒 WS closed (normal)");
+            }
+          });
+        }.bind(this)
+      );
       this.result = result;
       return result;
     } catch (err) {

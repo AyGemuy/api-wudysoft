@@ -9,7 +9,7 @@ class DigenClient {
     this.baseUrl = "https://api.digen.ai/v1";
     this.mailApiUrl = `https://${cfg.DOMAIN_URL}/api/mails/v9`;
     this.videoApiUrl = "https://api.digen.ai/v3/video";
-    this.defaultPassword = this.generateRandomPassword(12);
+    this.defaultPassword = this.genRndPwd(12);
     this.defaultName = "";
     this.defaultLanguage = "id-ID";
     this.defaultPlatform = "web";
@@ -23,7 +23,7 @@ class DigenClient {
     this.userId = null;
     this.registerToken = null;
     this.lastOTP = null;
-    this.spoofIp = this.generateRandomIp();
+    this.spoofIp = this.genRndIp();
     this.cookieJar = new CookieJar();
     this.axiosInstance = wrapper(
       axios.create({
@@ -73,11 +73,13 @@ class DigenClient {
       return v.toString(16);
     });
   }
-  generateRandomIp() {
-    const octet = () => Math.floor(Math.random() * 255) + 1;
+  genRndIp() {
+    function octet() {
+      return Math.floor(Math.random() * 255) + 1;
+    }
     return `${octet()}.${octet()}.${octet()}.${octet()}`;
   }
-  generateRandomPassword(length) {
+  genRndPwd(length) {
     const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+";
     let result = "";
     const charactersLength = characters.length;
@@ -92,7 +94,7 @@ class DigenClient {
       const response = await axios.get(`${this.mailApiUrl}?action=create`, {
         headers: {
           accept: "application/json",
-          "X-Forwarded-For": this.generateRandomIp(),
+          "X-Forwarded-For": this.genRndIp(),
         },
       });
       const data = response.data;
@@ -114,7 +116,7 @@ class DigenClient {
         const response = await axios.get(`${this.mailApiUrl}?action=message&email=${this.email}`, {
           headers: {
             accept: "application/json",
-            "X-Forwarded-For": this.generateRandomIp(),
+            "X-Forwarded-For": this.genRndIp(),
           },
         });
         const data = response.data;
@@ -130,11 +132,13 @@ class DigenClient {
       } catch (error) {
         console.warn(`LOG: OTP check attempt ${i + 1} failed: ${error.message}`);
       }
-      await new Promise((resolve) => setTimeout(resolve, delay));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, delay);
+      });
     }
     throw new Error("Failed to retrieve OTP after maximum retries");
   }
-  async sendVerificationCode() {
+  async sendVerifCode() {
     this.sessionId = this.generateUUID();
     try {
       console.log("LOG: Sending verification code...");
@@ -147,7 +151,7 @@ class DigenClient {
           headers: {
             "digen-token": this.token || this.generateUUID(),
             "digen-sessionid": this.sessionId,
-            "X-Forwarded-For": this.generateRandomIp(),
+            "X-Forwarded-For": this.genRndIp(),
           },
         }
       );
@@ -178,7 +182,7 @@ class DigenClient {
           headers: {
             "digen-token": this.token || this.generateUUID(),
             "digen-sessionid": this.sessionId,
-            "X-Forwarded-For": this.generateRandomIp(),
+            "X-Forwarded-For": this.genRndIp(),
           },
         }
       );
@@ -217,7 +221,7 @@ class DigenClient {
           headers: {
             "digen-token": this.token || this.generateUUID(),
             "digen-sessionid": this.sessionId,
-            "X-Forwarded-For": this.generateRandomIp(),
+            "X-Forwarded-For": this.genRndIp(),
           },
         }
       );
@@ -245,7 +249,7 @@ class DigenClient {
           "content-length": "0",
           "digen-token": this.token,
           "digen-sessionid": this.sessionId,
-          "X-Forwarded-For": this.generateRandomIp(),
+          "X-Forwarded-For": this.genRndIp(),
         },
       });
       const data = response.data;
@@ -265,7 +269,7 @@ class DigenClient {
     console.log("LOG: Starting authentication process...");
     try {
       await this.createEmail();
-      await this.sendVerificationCode();
+      await this.sendVerifCode();
       this.lastOTP = await this.checkOTP();
       if (!this.lastOTP) {
         throw new Error("OTP not received, cannot proceed with verification.");
@@ -291,7 +295,7 @@ class DigenClient {
       throw error;
     }
   }
-  async getPresignedUploadUrl(format = "jpeg") {
+  async getPresiUplUrl(format = "jpeg") {
     this.sessionId = this.generateUUID();
     try {
       console.log(`LOG: Getting presigned URL for format: ${format}...`);
@@ -299,7 +303,7 @@ class DigenClient {
         headers: {
           "digen-token": this.token,
           "digen-sessionid": this.sessionId,
-          "X-Forwarded-For": this.generateRandomIp(),
+          "X-Forwarded-For": this.genRndIp(),
         },
       });
       const data = response.data;
@@ -315,7 +319,7 @@ class DigenClient {
       throw error;
     }
   }
-  async uploadImageToS3(uploadUrl, imageData, contentType) {
+  async uplImgToS3(uploadUrl, imageData, contentType) {
     try {
       console.log(`LOG: Uploading image to S3 with content type: ${contentType}...`);
       await axios.put(uploadUrl, imageData, {
@@ -331,7 +335,7 @@ class DigenClient {
           "Sec-Fetch-Mode": "cors",
           "Sec-Fetch-Site": "cross-site",
           "User-Agent": this.defaultUserAgent,
-          "X-Forwarded-For": this.generateRandomIp(),
+          "X-Forwarded-For": this.genRndIp(),
         },
       });
       console.log("LOG: Image uploaded to S3.");
@@ -355,7 +359,7 @@ class DigenClient {
           headers: {
             "digen-token": this.token,
             "digen-sessionid": this.sessionId,
-            "X-Forwarded-For": this.generateRandomIp(),
+            "X-Forwarded-For": this.genRndIp(),
           },
         }
       );
@@ -391,9 +395,9 @@ class DigenClient {
       console.log(`LOG: Detected format: ${format}`);
       const finalFileName = fileName || `uploaded_image.${format}`;
       console.log(`LOG: Using filename: ${finalFileName}`);
-      const uploadUrl = await this.getPresignedUploadUrl(format);
+      const uploadUrl = await this.getPresiUplUrl(format);
       const baseUrlForSync = uploadUrl.split("?")[0];
-      await this.uploadImageToS3(uploadUrl, imageData, detectedContentType);
+      await this.uplImgToS3(uploadUrl, imageData, detectedContentType);
       await this.syncImage(baseUrlForSync, finalFileName);
       console.log("LOG: Image upload and sync completed.");
       return baseUrlForSync;
@@ -420,7 +424,7 @@ class DigenClient {
           headers: {
             "digen-token": this.token,
             "digen-sessionid": this.sessionId,
-            "X-Forwarded-For": this.generateRandomIp(),
+            "X-Forwarded-For": this.genRndIp(),
           },
         }
       );
@@ -470,7 +474,7 @@ class DigenClient {
           headers: {
             "digen-token": this.token,
             "digen-sessionid": this.sessionId,
-            "X-Forwarded-For": this.generateRandomIp(),
+            "X-Forwarded-For": this.genRndIp(),
           },
         }
       );
@@ -582,7 +586,7 @@ class DigenClient {
           headers: {
             "digen-token": this.token,
             "digen-sessionid": this.sessionId,
-            "X-Forwarded-For": this.generateRandomIp(),
+            "X-Forwarded-For": this.genRndIp(),
           },
         }
       );
@@ -630,7 +634,7 @@ class DigenClient {
       const commonHeaders = {
         "digen-token": this.token,
         "digen-sessionid": this.sessionId,
-        "X-Forwarded-For": this.generateRandomIp(),
+        "X-Forwarded-For": this.genRndIp(),
       };
       if (taskType === "txt2vid") {
         response = await this.axiosInstance.get(

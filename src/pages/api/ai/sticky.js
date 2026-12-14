@@ -60,9 +60,11 @@ class Sticky {
   async sendImageData(imgList) {
     const url = "https://api.stipop.com/v4.0.1/sticky/image";
     const data = {
-      imgList: imgList.map((img) => ({
-        url: img.url,
-      })),
+      imgList: imgList.map(function (img) {
+        return {
+          url: img.url,
+        };
+      }),
     };
     try {
       const response = await axios.post(url, data, {
@@ -112,9 +114,11 @@ export default {
               }
             : {
                 imgList: params.imgList
-                  ? params.imgList.map((img) => ({
-                      url: img.url,
-                    }))
+                  ? params.imgList.map(function (img) {
+                      return {
+                        url: img.url,
+                      };
+                    })
                   : [],
               };
         if (req.method === "GET" && !dataSticky.url) {

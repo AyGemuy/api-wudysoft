@@ -5,8 +5,10 @@ class SlotGame {
     this.cfg = {
       pokemon: {
         url: "https://pokeapi.co/api/v2/pokemon?limit=50",
-        path: (r) => r?.data?.results || [],
-        map: async (v) => {
+        path(r) {
+          return r?.data?.results || [];
+        },
+        async map(v) {
           const d = await axios.get(v.url);
           return {
             img: d?.data?.sprites?.other?.["official-artwork"]?.front_default,
@@ -16,27 +18,39 @@ class SlotGame {
       },
       rickmorty: {
         url: "https://rickandmortyapi.com/api/character",
-        path: (r) => r?.data?.results || [],
-        map: (v) => ({
-          img: v?.image,
-          id: v?.name || "R&M",
-        }),
+        path(r) {
+          return r?.data?.results || [];
+        },
+        map(v) {
+          return {
+            img: v?.image,
+            id: v?.name || "R&M",
+          };
+        },
       },
       digimon: {
         url: "https://digimon-api.vercel.app/api/digimon",
-        path: (r) => r?.data || [],
-        map: (v) => ({
-          img: v?.img,
-          id: v?.name || "DGM",
-        }),
+        path(r) {
+          return r?.data || [];
+        },
+        map(v) {
+          return {
+            img: v?.img,
+            id: v?.name || "DGM",
+          };
+        },
       },
       cats: {
         url: "https://api.thecatapi.com/v1/images/search?limit=20",
-        path: (r) => r?.data || [],
-        map: (v) => ({
-          img: v?.url,
-          id: "CAT-" + v?.id?.slice(0, 3),
-        }),
+        path(r) {
+          return r?.data || [];
+        },
+        map(v) {
+          return {
+            img: v?.url,
+            id: "CAT-" + v?.id?.slice(0, 3),
+          };
+        },
       },
     };
     this.pool = [];
@@ -51,8 +65,14 @@ class SlotGame {
       const t = this.cfg[theme] || this.cfg.pokemon;
       const res = await axios.get(t.url);
       const raw = t.path(res);
-      const items = await Promise.all(raw.slice(0, 15).map((v) => t.map(v)));
-      this.pool = items.filter((v) => v.img);
+      const items = await Promise.all(
+        raw.slice(0, 15).map(function (v) {
+          return t.map(v);
+        })
+      );
+      this.pool = items.filter(function (v) {
+        return v.img;
+      });
       this.log("Assets pool loaded.");
     } catch (e) {
       this.log(`Error Pull: ${e?.message}`);
@@ -82,10 +102,10 @@ class SlotGame {
     const flat = g.flat();
     const counts = {};
     let totalScore = 0;
-    flat.forEach((item) => {
+    flat.forEach(function (item) {
       counts[item.id] = (counts[item.id] || 0) + 1;
     });
-    Object.keys(counts).forEach((id) => {
+    Object.keys(counts).forEach(function (id) {
       const count = counts[id];
       totalScore += 10 * count * count;
     });
@@ -102,9 +122,11 @@ class SlotGame {
     const gap = 25;
     const cells = grid
       .flat()
-      .map((item) => {
+      .map(function (item) {
         const isDup = (result.counts[item.id] || 0) > 1;
-        const color = (isMarked) => (isMarked ? green : red);
+        function color(isMarked) {
+          return isMarked ? green : red;
+        }
         const activeColor = color(isDup);
         return `
         <div style="width:${cellSize}px; height:${cellSize}px; background:#0a0a0a; border:1px solid ${activeColor}; border-radius:15px; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; box-shadow:${isDup ? "0 0 30px rgba(46,204,113,0.1)" : "none"};">
@@ -130,13 +152,16 @@ class SlotGame {
         {
           length: size,
         },
-        () =>
-          Array.from(
+        function () {
+          return Array.from(
             {
               length: size,
             },
-            () => this.pick()
-          )
+            function () {
+              return this.pick();
+            }.bind(this)
+          );
+        }.bind(this)
       );
       const result = this.eval(data);
       const imageUrl = await this.up(this.view(data, result), ver);

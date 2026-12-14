@@ -9,12 +9,14 @@ import * as cfg from "@/config/api";
  * Tambahan: action=update (edit), strict=true pada get (404 bila tidak ada, tanpa auto-buat),
  * dan action=clear kini butuh adminKey.
  */
-const generateRandomKey = () => {
+function genRndKey() {
   const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
   return Array.from(crypto.randomBytes(8))
-    .map((byte) => chars[byte % chars.length])
+    .map(function (byte) {
+      return chars[byte % chars.length];
+    })
     .join("");
-};
+}
 export default {
   name: "paste-v1",
   aliases: [],
@@ -32,10 +34,10 @@ export default {
         (req.method === "POST" ? req.body : req.query) || {};
       const isRaw = raw === "true";
       const requestedOutput = output ? String(output).toLowerCase() : "json";
-      const setResponse = (data, statusCode, contentType) => {
+      function setResponse(data, statusCode, contentType) {
         res.setHeader("Content-Type", contentType);
         return res.status(statusCode).send(data);
-      };
+      }
       switch (action) {
         case "create":
           if (!title || !content) {
@@ -47,9 +49,9 @@ export default {
               "application/json"
             );
           }
-          let newKey = key || generateRandomKey();
+          let newKey = key || genRndKey();
           while (await pas.byKey(newKey)) {
-            newKey = generateRandomKey();
+            newKey = genRndKey();
           }
           const expSec = parseInt(expireIn, 10);
           const expirationDate = expSec > 0 ? new Date(Date.now() + expSec * 1e3) : null;
@@ -109,7 +111,7 @@ export default {
             paste = await pas.add({
               title: title || "Untitled",
               content: "This paste was automatically initialized as it was not found.",
-              key: key || generateRandomKey(),
+              key: key || genRndKey(),
               syntax: syntax || "text",
               expiresAt: null,
               createdAt: new Date(),

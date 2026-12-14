@@ -17,7 +17,9 @@ class VidGen {
     });
   }
   rndCred() {
-    const hex = (n) => randomBytes(n).toString("hex");
+    function hex(n) {
+      return randomBytes(n).toString("hex");
+    }
     const email = `${hex(4)}.${hex(3)}@${hex(3)}.com`;
     const pass = hex(8) + "A1!";
     return {

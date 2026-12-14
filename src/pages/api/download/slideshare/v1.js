@@ -95,14 +95,16 @@ class SlideShare {
         }
       );
       return (
-        res?.data?.search?.slideshows?.edges?.map((e) => ({
-          title: e?.node?.title,
-          url: e?.node?.canonicalUrl,
-          thumb: e?.node?.thumbnail,
-          author: e?.node?.user?.name,
-          views: e?.node?.views,
-          count: e?.node?.totalSlides,
-        })) || []
+        res?.data?.search?.slideshows?.edges?.map(function (e) {
+          return {
+            title: e?.node?.title,
+            url: e?.node?.canonicalUrl,
+            thumb: e?.node?.thumbnail,
+            author: e?.node?.user?.name,
+            views: e?.node?.views,
+            count: e?.node?.totalSlides,
+          };
+        }) || []
       );
     } catch (e) {
       return [];
@@ -137,63 +139,71 @@ class SlideShare {
         updated_date: $('meta[itemprop="dateModified"]').attr("content") || null,
       };
       const slides = [];
-      $(".VerticalPlayer_root__K8_YS .slide-item").each((i, el) => {
-        const $img = $(el).find('img[data-testid="vertical-slide-image"]');
-        let imgUrl = null;
-        const srcset = $img.attr("srcset");
-        const src = $img.attr("src");
-        if (srcset) {
-          const sources = srcset
-            .split(",")
-            .map((s) => {
-              const [u, w] = s.trim().split(" ");
-              return {
-                url: u,
-                width: parseInt(w || "0"),
-              };
-            })
-            .sort((a, b) => b.width - a.width);
-          if (sources.length > 0) imgUrl = sources[0].url;
-        }
-        if (!imgUrl && src && !src.startsWith("data:")) {
-          imgUrl = src;
-        }
-        if (imgUrl) {
-          slides.push({
-            index: i + 1,
-            url: imgUrl,
-            alt: this.clean($img.attr("alt")),
-          });
-        }
-      });
+      $(".VerticalPlayer_root__K8_YS .slide-item").each(
+        function (i, el) {
+          const $img = $(el).find('img[data-testid="vertical-slide-image"]');
+          let imgUrl = null;
+          const srcset = $img.attr("srcset");
+          const src = $img.attr("src");
+          if (srcset) {
+            const sources = srcset
+              .split(",")
+              .map(function (s) {
+                const [u, w] = s.trim().split(" ");
+                return {
+                  url: u,
+                  width: parseInt(w || "0"),
+                };
+              })
+              .sort(function (a, b) {
+                return b.width - a.width;
+              });
+            if (sources.length > 0) imgUrl = sources[0].url;
+          }
+          if (!imgUrl && src && !src.startsWith("data:")) {
+            imgUrl = src;
+          }
+          if (imgUrl) {
+            slides.push({
+              index: i + 1,
+              url: imgUrl,
+              alt: this.clean($img.attr("alt")),
+            });
+          }
+        }.bind(this)
+      );
       const transcript = [];
-      $('ul[class*="Transcript_list"] li').each((i, el) => {
-        const $el = $(el);
-        const contentDiv = $el.find("div").first();
-        const text = this.clean(contentDiv.text());
-        if (text) {
-          transcript.push({
-            index: i + 1,
-            text: text,
-          });
-        }
-      });
+      $('ul[class*="Transcript_list"] li').each(
+        function (i, el) {
+          const $el = $(el);
+          const contentDiv = $el.find("div").first();
+          const text = this.clean(contentDiv.text());
+          if (text) {
+            transcript.push({
+              index: i + 1,
+              text: text,
+            });
+          }
+        }.bind(this)
+      );
       const related = [];
-      $(".slideshow-card").each((i, el) => {
-        const $card = $(el);
-        const title = this.clean($card.find('[data-cy="slideshow-title"]').text());
-        const link = $card.find('[data-cy="slideshow-card-link"]').attr("href");
-        const author = this.clean($card.find('[data-testid="slideshow-author"]').text());
-        const format = this.clean($card.find(".ExtensionLabel_root__UXb76").text());
-        if (title && link) {
-          related.push({
-            title: title,
-            url: link.startsWith("http") ? link : this.base + link,
-            author: author,
-            format: format,
-          });
-        }
-      });
+      $(".slideshow-card").each(
+        function (i, el) {
+          const $card = $(el);
+          const title = this.clean($card.find('[data-cy="slideshow-title"]').text());
+          const link = $card.find('[data-cy="slideshow-card-link"]').attr("href");
+          const author = this.clean($card.find('[data-testid="slideshow-author"]').text());
+          const format = this.clean($card.find(".ExtensionLabel_root__UXb76").text());
+          if (title && link) {
+            related.push({
+              title: title,
+              url: link.startsWith("http") ? link : this.base + link,
+              author: author,
+              format: format,
+            });
+          }
+        }.bind(this)
+      );
       let pdfUrl = null;
       try {
         const jsonLd = JSON.parse($('script[type="application/ld+json"]').html() || "{}");
@@ -202,7 +212,11 @@ class SlideShare {
       let downloadLink = null;
       try {
         const finalType = format || type || "pdf";
-        const images = slides.map((s) => s?.url).filter(Boolean);
+        const images = slides
+          .map(function (s) {
+            return s?.url;
+          })
+          .filter(Boolean);
         if (images.length > 0) {
           console.log(`[START] SlideSaver download: type=${finalType}, images=${images.length}`);
           const result = await this.createSlide(images, finalType);

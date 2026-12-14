@@ -15,7 +15,7 @@ class PixVerseImg2Vid {
     this.username = "Pix" + Math.random().toString(36).substring(2, 8);
     this.password = "PixVerse" + Math.random().toString(36).substring(2, 10);
     this.autoRegister = true;
-    this.anonymousId = this.generateAnonymousId();
+    this.anonymousId = this.genAnonymousId();
     this.ossClient = null;
     this.headers = {
       Accept: "application/json, text/plain, */*",
@@ -49,7 +49,7 @@ class PixVerseImg2Vid {
         throw new Error("Authentication required but auto-registration is disabled");
       }
       this.log("AUTH", "No token found, starting auto-registration");
-      await this.registerAccount(this.username, this.password);
+      await this.regAcct(this.username, this.password);
       return true;
     } catch (error) {
       this.log("AUTH", "Authentication check failed", error.message);
@@ -81,7 +81,7 @@ class PixVerseImg2Vid {
       throw new Error(`Email creation error: ${error.message}`);
     }
   }
-  async getVerificationCode() {
+  async getVerifCode() {
     try {
       if (!this.email) {
         throw new Error("No email address available");
@@ -104,7 +104,7 @@ class PixVerseImg2Vid {
       throw new Error(`Verification code error: ${error.message}`);
     }
   }
-  async registerAccount(username = this.username, password = this.password) {
+  async regAcct(username = this.username, password = this.password) {
     try {
       this.username = username;
       this.password = password;
@@ -139,9 +139,11 @@ class PixVerseImg2Vid {
       const delayMs = 3e3;
       while (!code && attempts < maxAttempts) {
         attempts++;
-        await new Promise((resolve) => setTimeout(resolve, delayMs));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, delayMs);
+        });
         try {
-          code = await this.getVerificationCode();
+          code = await this.getVerifCode();
         } catch (error) {
           this.log("REGISTER", `Attempt ${attempts}: ${error.message}`);
         }
@@ -200,7 +202,7 @@ class PixVerseImg2Vid {
   }
   async register() {
     try {
-      const data = await this.registerAccount();
+      const data = await this.regAcct();
       this.cleanup();
       return {
         token: await this.enc(data),
@@ -220,7 +222,7 @@ class PixVerseImg2Vid {
       this.token = data.token;
       this.headers["Token"] = data.token;
       this.accountId = data.accountId;
-      const result = await this.createVideoFromImage(options);
+      const result = await this.createVidFromImg(options);
       this.cleanup();
       return result;
     } catch (error) {
@@ -246,7 +248,7 @@ class PixVerseImg2Vid {
       throw new Error(`Video list error: ${error.message}`);
     }
   }
-  async getUploadCredentials() {
+  async getUplCredentials() {
     try {
       await this.ensureAuth();
       this.log("UPLOAD", "Requesting upload credentials");
@@ -269,10 +271,10 @@ class PixVerseImg2Vid {
       throw new Error(`Upload credentials error: ${error.message}`);
     }
   }
-  async initializeOSSClient() {
+  async initOssClient() {
     try {
       if (!this.uploadCredentials) {
-        await this.getUploadCredentials();
+        await this.getUplCredentials();
       }
       this.log("OSS", "Initializing OSS client");
       this.ossClient = new OSS({
@@ -295,7 +297,7 @@ class PixVerseImg2Vid {
     try {
       await this.ensureAuth();
       if (!this.ossClient) {
-        await this.initializeOSSClient();
+        await this.initOssClient();
       }
       const filename = `${this.generateUUID()}.jpg`;
       const uploadPath = `upload/${filename}`;
@@ -380,7 +382,7 @@ class PixVerseImg2Vid {
       throw new Error(`Image upload error: ${error.message}`);
     }
   }
-  async createVideoFromImage(options) {
+  async createVidFromImg(options) {
     try {
       await this.ensureAuth();
       const {
@@ -471,12 +473,12 @@ class PixVerseImg2Vid {
       return v.toString(16);
     });
   }
-  generateTraceId() {
+  genTraceId() {
     const timestamp = Date.now().toString();
     const random = Math.random().toString(36).substring(2, 15);
     return `${timestamp}_${random}`;
   }
-  generateAnonymousId() {
+  genAnonymousId() {
     const part1 = Math.random().toString(16).substring(2, 15);
     const part2 = Math.random().toString(16).substring(2, 16);
     const part3 = Math.random().toString(16).substring(2, 9);
@@ -499,7 +501,7 @@ class PixVerseImg2Vid {
       username: this.username,
     };
   }
-  setAutoRegister(enabled) {
+  setAutoReg(enabled) {
     this.autoRegister = enabled;
     return this;
   }

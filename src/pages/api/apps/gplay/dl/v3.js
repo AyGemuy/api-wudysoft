@@ -36,7 +36,7 @@ class ApkDl {
     return q ? `?${q}` : "";
   }
   async sse(path, onMsg) {
-    return new Promise((resolve, reject) => {
+    return new Promise(function (resolve, reject) {
       const url = `${BASE}${path}`;
       console.log(`[SSE_CONN] ${url}`);
       const es = new EventSource(url, {
@@ -45,11 +45,11 @@ class ApkDl {
           accept: "text/event-stream",
         },
       });
-      const timeout = setTimeout(() => {
+      const timeout = setTimeout(function () {
         es.close();
         reject(new Error("SSE_TIMEOUT"));
       }, 3e5);
-      es.onmessage = (e) => {
+      es.onmessage = function (e) {
         try {
           const d = JSON.parse(e.data);
           const res = onMsg(d, es);
@@ -63,7 +63,7 @@ class ApkDl {
           reject(err);
         }
       };
-      es.onerror = (err) => {
+      es.onerror = function (err) {
         clearTimeout(timeout);
         es.close();
         reject(new Error(`SSE_ERR: ${err.message || "Connection lost"}`));
@@ -78,7 +78,7 @@ class ApkDl {
         _: Date.now(),
       });
       const path = `/api/download-info-stream/${encodeURIComponent(pkg)}${queryParams}`;
-      return await this.sse(path, (d, es) => {
+      return await this.sse(path, function (d, es) {
         if (d.type === "error") {
           es.close();
           throw new Error(d.message);
@@ -87,10 +87,12 @@ class ApkDl {
           es.close();
           return {
             ...d,
-            splits: (d.splits || []).map((s) => ({
-              ...s,
-              is_config: s.name?.startsWith("config."),
-            })),
+            splits: (d.splits || []).map(function (s) {
+              return {
+                ...s,
+                is_config: s.name?.startsWith("config."),
+              };
+            }),
             total_files: 1 + (d.splits?.length || 0),
           };
         }
@@ -108,7 +110,7 @@ class ApkDl {
         _: Date.now(),
       });
       const path = `/api/download-merged-stream/${encodeURIComponent(pkg)}${queryParams}`;
-      return await this.sse(path, (d, es) => {
+      return await this.sse(path, function (d, es) {
         if (d.type === "error") {
           es.close();
           throw new Error(d.message);

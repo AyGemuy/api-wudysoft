@@ -51,10 +51,11 @@ class GoogleFonts {
       };
     const res = await this.get();
     if (!res?.data?.items) return res;
-    const match = res.data.items.filter(
-      (f) =>
+    const match = res.data.items.filter(function (f) {
+      return (
         f.family.toLowerCase().includes(query.toLowerCase()) || f.category.toLowerCase().includes(query.toLowerCase())
-    );
+      );
+    });
     return {
       status: 200,
       data: {
@@ -78,10 +79,22 @@ class GoogleFonts {
     let sorted;
     switch (type?.toLowerCase()) {
       case "trending":
-        sorted = fonts.filter((f) => f.trending).sort((a, b) => b.trending - a.trending);
+        sorted = fonts
+          .filter(function (f) {
+            return f.trending;
+          })
+          .sort(function (a, b) {
+            return b.trending - a.trending;
+          });
         break;
       case "popular":
-        sorted = fonts.filter((f) => f.popularity).sort((a, b) => b.popularity - a.popularity);
+        sorted = fonts
+          .filter(function (f) {
+            return f.popularity;
+          })
+          .sort(function (a, b) {
+            return b.popularity - a.popularity;
+          });
         break;
       default:
         return {

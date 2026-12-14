@@ -163,14 +163,19 @@ class ImgEditAI {
   _generateEkey() {
     const l1 = "adghko45678";
     const l2 = "012389abcduiopmn";
-    const rn = (min, max) => Math.floor(Math.random() * (max - min) + min);
-    const rc = (len, chars) =>
-      Array.from(
+    function rn(min, max) {
+      return Math.floor(Math.random() * (max - min) + min);
+    }
+    function rc(len, chars) {
+      return Array.from(
         {
           length: len,
         },
-        () => chars[(Math.random() * chars.length) | 0]
+        function () {
+          return chars[(Math.random() * chars.length) | 0];
+        }
       ).join("");
+    }
     return `${rn(7e3, 1e4)}${rc(4, l1)}${rc(4, l2)}${rn(1e3, 4e3)}`;
   }
   _decrypt(data) {
@@ -201,10 +206,14 @@ class ImgEditAI {
         console.log("Decrypt:", result);
         if (result?.code === 0 && result?.msg === "Success" && result?.data?.images) return result.data.images;
         console.log("[POLLING CF] Menunggu...");
-        await new Promise((r) => setTimeout(r, 2e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 2e3);
+        });
       } catch (error) {
         console.error("[POLLING CF] Error:", error.message);
-        await new Promise((r) => setTimeout(r, 2e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 2e3);
+        });
       }
     }
   }
@@ -220,10 +229,14 @@ class ImgEditAI {
         console.log("Decrypt:", result);
         if (result?.code === 0 && result?.msg === "Success" && result?.data?.images) return result.data.images;
         console.log("[POLLING TS] Menunggu...");
-        await new Promise((r) => setTimeout(r, 2e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 2e3);
+        });
       } catch (error) {
         console.error("[POLLING TS] Error:", error.message);
-        await new Promise((r) => setTimeout(r, 2e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 2e3);
+        });
       }
     }
   }
@@ -920,14 +933,14 @@ export default {
       unblur: ["imageUrl"],
       upload: ["imageUrl"],
     };
-    const sendError = (message, status = 400) => {
+    function sendError(message, status = 400) {
       return res.status(status).json({
         success: false,
         message: message,
         available_actions: actionSchema,
       });
-    };
-    const sendImageBuffer = (result) => {
+    }
+    function sendImgBuf(result) {
       if (!result || !result.length) {
         return sendError("Gagal memproses gambar: Data tidak valid dari AI.", 500);
       }
@@ -939,7 +952,7 @@ export default {
       } catch (e) {
         return sendError("Gagal melakukan encoding gambar.", 500);
       }
-    };
+    }
     try {
       if (!action) {
         return sendError("Parameter 'action' diperlukan.");
@@ -966,7 +979,7 @@ export default {
               success: true,
               result: result,
             });
-          return sendImageBuffer(result);
+          return sendImgBuf(result);
         case "eraser":
         case "removewm":
         case "swap":
@@ -974,23 +987,23 @@ export default {
             return sendError(`Aksi '${lowerAction}' memerlukan 'imageUrl' DAN 'markUrl'.`);
           }
           result = await imgEdit[lowerAction](params);
-          return sendImageBuffer(result);
+          return sendImgBuf(result);
         case "replace":
           if (!params.imageUrl || !params.maskUrl) {
             return sendError("Aksi 'replace' memerlukan 'imageUrl' DAN 'maskUrl'.");
           }
           result = await imgEdit.replace(params);
-          return sendImageBuffer(result);
+          return sendImgBuf(result);
         case "nano":
           if (!params.imageUrl && (!params.imageUrls || !params.imageUrls.length)) {
             return sendError("Aksi 'nano' memerlukan 'imageUrl' atau array 'imageUrls'.");
           }
           result = await imgEdit.nano(params);
-          return sendImageBuffer(result);
+          return sendImgBuf(result);
         case "txt2img":
           if (!params.content) return sendError("Aksi 'txt2img' memerlukan parameter 'content' (prompt teks).");
           result = await imgEdit.txt2img(params);
-          return sendImageBuffer(result);
+          return sendImgBuf(result);
         default:
           return sendError(`Action '${action}' tidak dikenali.`);
       }

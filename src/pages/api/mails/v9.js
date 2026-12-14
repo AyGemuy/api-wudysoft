@@ -25,28 +25,34 @@ class WebhookFetcher {
       withCredentials: true,
     });
     this.cookieJar = {};
-    this.updateCookieHeader();
-    this.axiosInstance.interceptors.response.use((response) => {
-      const setCookieHeader = response.headers["set-cookie"];
-      if (setCookieHeader) {
-        (Array.isArray(setCookieHeader) ? setCookieHeader : [setCookieHeader]).forEach((header) => {
-          const parsed = this.parseSetCookie(header);
-          Object.assign(this.cookieJar, parsed);
-        });
-        this.updateCookieHeader();
-      }
-      return response;
-    });
+    this.updateCkHdr();
+    this.axiosInstance.interceptors.response.use(
+      function (response) {
+        const setCookieHeader = response.headers["set-cookie"];
+        if (setCookieHeader) {
+          (Array.isArray(setCookieHeader) ? setCookieHeader : [setCookieHeader]).forEach(
+            function (header) {
+              const parsed = this.parseSetCookie(header);
+              Object.assign(this.cookieJar, parsed);
+            }.bind(this)
+          );
+          this.updateCkHdr();
+        }
+        return response;
+      }.bind(this)
+    );
   }
-  updateCookieHeader() {
+  updateCkHdr() {
     this.axiosInstance.defaults.headers.common["Cookie"] = Object.entries(this.cookieJar)
-      .map(([key, value]) => `${key}=${value}`)
+      .map(function ([key, value]) {
+        return `${key}=${value}`;
+      })
       .join("; ");
   }
   parseSetCookie(cookieString) {
     const cookies = {};
     if (!cookieString) return cookies;
-    cookieString.split(";").forEach((cookie) => {
+    cookieString.split(";").forEach(function (cookie) {
       const parts = cookie.trim().split("=");
       if (parts.length > 1) {
         const key = parts[0].trim();

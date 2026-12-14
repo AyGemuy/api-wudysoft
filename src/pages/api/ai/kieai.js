@@ -14,7 +14,9 @@ class KieAIAPI {
     if (imageUrl) {
       const urls = Array.isArray(imageUrl) ? imageUrl : [imageUrl];
       if (urls.length === 0) throw new Error("imageUrl cannot be empty");
-      body.urls = urls.filter((url) => typeof url === "string" && url.trim());
+      body.urls = urls.filter(function (url) {
+        return typeof url === "string" && url.trim();
+      });
     }
     const res = await fetch(`${this.baseUrl}/gpt4o-image/generate`, {
       method: "POST",

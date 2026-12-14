@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 class Skybox {
   constructor() {
     this.baseUrl = "https://skybox.blockadelabs.com/api";

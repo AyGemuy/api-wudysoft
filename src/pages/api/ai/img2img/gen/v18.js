@@ -74,7 +74,9 @@ class PhotoEditorAI {
           contentType: "image/jpeg",
         });
       }
-      Object.entries(rest).forEach(([k, v]) => v != null && form.append(k, v));
+      Object.entries(rest).forEach(function ([k, v]) {
+        return v != null && form.append(k, v);
+      });
       console.log("[PEAI] Kirim job ke API...");
       const createRes = await this.ax.post(`${this.config.baseUrl}${this.config.endpoint.generate}`, form, {
         headers: {
@@ -112,7 +114,9 @@ class PhotoEditorAI {
       } catch (err) {
         console.warn("[PEAI] Poll error:", err.message || err);
       }
-      await new Promise((r) => setTimeout(r, delay));
+      await new Promise(function (r) {
+        return setTimeout(r, delay);
+      });
     }
     throw new Error("Polling timeout setelah " + max + " kali");
   }

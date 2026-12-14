@@ -18,7 +18,12 @@ class SongFinder {
   _snk(obj) {
     try {
       if (obj === null || typeof obj !== "object") return obj;
-      if (Array.isArray(obj)) return obj.map((v) => this._snk(v));
+      if (Array.isArray(obj))
+        return obj.map(
+          function (v) {
+            return this._snk(v);
+          }.bind(this)
+        );
       const out = {};
       for (const key of Object.keys(obj)) {
         const sKey = key.replace(/([A-Z])/g, "_$1").toLowerCase();

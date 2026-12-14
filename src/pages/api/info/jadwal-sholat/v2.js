@@ -33,7 +33,7 @@ class JadwalSholat {
       .replace(/[-\s]+/g, "_")
       .replace(/[^a-z0-9_]/g, "");
   }
-  _calculateSimilarity(str1, str2) {
+  _calcSimilarity(str1, str2) {
     if (!str1 || !str2) return 0;
     str1 = this._toSnakeCase(str1);
     str2 = this._toSnakeCase(str2);
@@ -42,7 +42,9 @@ class JadwalSholat {
     const len2 = str2.length;
     const matrix = Array(len2 + 1)
       .fill()
-      .map(() => Array(len1 + 1).fill(0));
+      .map(function () {
+        return Array(len1 + 1).fill(0);
+      });
     for (let i = 0; i <= len1; i++) matrix[0][i] = i;
     for (let j = 0; j <= len2; j++) matrix[j][0] = j;
     for (let j = 1; j <= len2; j++) {
@@ -55,7 +57,7 @@ class JadwalSholat {
     const maxLen = Math.max(len1, len2);
     return 1 - distance / maxLen;
   }
-  async getCitySelectOption() {
+  async getCitySelectOpt() {
     this._log("GET_CITY_OPTIONS", "Fetching city select options");
     try {
       const response = await axios.get("https://jadwalsholat.org/jadwal-sholat/monthly.php", {
@@ -76,7 +78,9 @@ class JadwalSholat {
           }.bind(this)
         )
         .get()
-        .sort((a, b) => a.id.localeCompare(b.id));
+        .sort(function (a, b) {
+          return a.id.localeCompare(b.id);
+        });
       this._log("GET_CITY_OPTIONS", `Retrieved ${cities.length} city options`, {
         cityCount: cities.length,
       });
@@ -135,25 +139,35 @@ class JadwalSholat {
       throw new Error("City is required");
     }
     try {
-      const cities = await this.getCitySelectOption();
+      const cities = await this.getCitySelectOpt();
       if (!cities.length) {
         this._log("SEARCH_ERROR", "No city options available");
         return null;
       }
       const matches = cities
-        .map((c) => ({
-          ...c,
-          similarity: this._calculateSimilarity(c.kota, city),
-        }))
-        .filter((c) => c.similarity >= 0.8)
-        .sort((a, b) => b.similarity - a.similarity);
+        .map(
+          function (c) {
+            return {
+              ...c,
+              similarity: this._calcSimilarity(c.kota, city),
+            };
+          }.bind(this)
+        )
+        .filter(function (c) {
+          return c.similarity >= 0.8;
+        })
+        .sort(function (a, b) {
+          return b.similarity - a.similarity;
+        });
       this._log("SEARCH", `Found ${matches.length} matching cities`, {
-        matches: matches.map((m) => ({
-          kota: m.kota,
-          id: m.id,
-          slug: m.slug,
-          similarity: m.similarity.toFixed(2),
-        })),
+        matches: matches.map(function (m) {
+          return {
+            kota: m.kota,
+            id: m.id,
+            slug: m.slug,
+            similarity: m.similarity.toFixed(2),
+          };
+        }),
       });
       if (!matches.length) {
         this._log("SEARCH", "No matching cities found");

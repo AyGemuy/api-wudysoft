@@ -18,7 +18,9 @@ class PlaywrightAPI {
       timeout: times,
       ...rest,
     };
-    const isValid = (res) => res?.data && res?.data?.output;
+    function isValid(res) {
+      return res?.data && res?.data?.output;
+    }
     try {
       console.log(`[PlaywrightAPI] Mencoba Primary Endpoint...`);
       const response = await axios.post(this.url, payload, {

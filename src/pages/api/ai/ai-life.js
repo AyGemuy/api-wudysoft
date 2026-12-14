@@ -188,18 +188,22 @@ class AiClient {
     return Math.floor(Math.min(1536, Math.max(512, d)) / 8) * 8;
   }
   _dl(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
   _ex(d) {
     return (
       d?.candidates?.[0]?.content?.parts
-        ?.map((p) => p.text)
+        ?.map(function (p) {
+          return p.text;
+        })
         .join("")
         ?.trim() || ""
     );
   }
   _bc(h) {
-    return h.map((m) => {
+    return h.map(function (m) {
       if (m.parts) return m;
       let r = m.role === "assistant" ? "model" : "user";
       let t = m.text || "";
@@ -217,8 +221,12 @@ class AiClient {
   _aq(m) {
     return this._ak()
       .split(",")
-      .map((k) => k.trim().toLowerCase())
-      .some((k) => m.toLowerCase().includes(k));
+      .map(function (k) {
+        return k.trim().toLowerCase();
+      })
+      .some(function (k) {
+        return m.toLowerCase().includes(k);
+      });
   }
   _td() {
     return new Date().toLocaleDateString("id-ID", {

@@ -29,14 +29,18 @@ class InfipAI {
   async m(e) {
     const a = new TextEncoder().encode(e + Math.random().toString());
     return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", a)))
-      .map((e) => e.toString(16).padStart(2, "0"))
+      .map(function (e) {
+        return e.toString(16).padStart(2, "0");
+      })
       .join("")
       .slice(0, 16);
   }
   async shaFull(e) {
     const a = new TextEncoder().encode(e);
     return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", a)))
-      .map((e) => e.toString(16).padStart(2, "0"))
+      .map(function (e) {
+        return e.toString(16).padStart(2, "0");
+      })
       .join("");
   }
   async getFingerprint() {
@@ -53,7 +57,9 @@ class InfipAI {
       performance: "no-perf",
     };
     const raw = Object.entries(components)
-      .map(([k, v]) => `${k}:${v}`)
+      .map(function ([k, v]) {
+        return `${k}:${v}`;
+      })
       .join("||");
     return await this.shaFull(raw);
   }
@@ -116,7 +122,11 @@ class InfipAI {
     const l = fp;
     const c = salt;
     const rawKeys =
-      ["R2hvc3Rib3Q=", "V2ViU2VjdXJl", "S2V5MjAyNQ==", "RW5jcnlwdGlvbg=="].map((e) => atob(e)).join("::") + c;
+      ["R2hvc3Rib3Q=", "V2ViU2VjdXJl", "S2V5MjAyNQ==", "RW5jcnlwdGlvbg=="]
+        .map(function (e) {
+          return atob(e);
+        })
+        .join("::") + c;
     const d = btoa(rawKeys);
     const decoys = {};
     for (let k of ["256", "384", "512"]) decoys[`_sha${k}`] = await this.m(`sha${k}-${Date.now()}`);
@@ -181,7 +191,9 @@ class InfipAI {
       const str = e + a + t + s.toString();
       const hash = await crypto.subtle.digest("SHA-256", enc.encode(str));
       n = Array.from(new Uint8Array(hash))
-        .map((b) => b.toString(16).padStart(2, "0"))
+        .map(function (b) {
+          return b.toString(16).padStart(2, "0");
+        })
         .join("");
       if (++s > 2e6) break;
     }
@@ -202,18 +214,19 @@ class InfipAI {
     const sign = await crypto.subtle.sign("HMAC", key, enc.encode(dataStr));
     return btoa(String.fromCharCode(...new Uint8Array(sign)));
   }
-  async generateHeaders(fp, sessionToken, entropy) {
+  async genHdrs(fp, sessionToken, entropy) {
     const t = Date.now().toString(36);
     const sigs = {};
     for (let i = 0; i < 26; i++) {
       const c = String.fromCharCode(97 + i);
       sigs[`x-sig-${c}`] = await this.m(`sig-${c}-${Date.now()}-${i}`);
     }
-    const uuid = () =>
-      "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    function uuid() {
+      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
         const r = (Math.random() * 16) | 0;
         return (c === "x" ? r : (r & 3) | 8).toString(16);
       });
+    }
     return {
       accept: "*/*",
       "accept-language": "id-ID",
@@ -238,12 +251,16 @@ class InfipAI {
       "x-chaos": this.u(80),
       "x-entropy": entropy,
       "x-device-id": this.u(32),
-      "x-phantom": "xx:xx:xx:xx:xx:xx".replace(/x/g, () => Math.floor(Math.random() * 16).toString(16)),
+      "x-phantom": "xx:xx:xx:xx:xx:xx".replace(/x/g, function () {
+        return Math.floor(Math.random() * 16).toString(16);
+      }),
       "x-ghost": Array.from(
         {
           length: 4,
         },
-        () => Math.floor(Math.random() * 256)
+        function () {
+          return Math.floor(Math.random() * 256);
+        }
       ).join("."),
       "x-correlation-id": uuid(),
       "x-request-id": uuid(),
@@ -344,7 +361,7 @@ class InfipAI {
       };
       const sessionToken = this.u(40);
       const entropy = await this.m(Date.now().toString());
-      const headers = await this.generateHeaders(fp, sessionToken, entropy);
+      const headers = await this.genHdrs(fp, sessionToken, entropy);
       const res = await axios.post(`${this.apiBase}/api/generate-image`, body, {
         headers: headers,
       });

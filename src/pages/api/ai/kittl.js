@@ -43,7 +43,9 @@ class KittlAPI {
     }
   }
   sleep(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   async getValidStyles() {
     if (this.cachedStyles) return this.cachedStyles;
@@ -53,7 +55,9 @@ class KittlAPI {
           "user-agent": this.ua,
         },
       });
-      this.cachedStyles = data.results.flatMap((g) => g.styles || []);
+      this.cachedStyles = data.results.flatMap(function (g) {
+        return g.styles || [];
+      });
       return this.cachedStyles;
     } catch (err) {
       this.log("Failed to fetch styles:", err.message);
@@ -65,12 +69,14 @@ class KittlAPI {
     try {
       const styles = await this.getValidStyles();
       const search = String(inputStyle).toLowerCase();
-      const match = styles.find(
-        (s) => String(s.id).toLowerCase() === search || String(s.name).toLowerCase() === search
-      );
+      const match = styles.find(function (s) {
+        return String(s.id).toLowerCase() === search || String(s.name).toLowerCase() === search;
+      });
       if (!match) {
         const available = styles
-          .map((s) => s.name)
+          .map(function (s) {
+            return s.name;
+          })
           .slice(0, 10)
           .join(", ");
         throw new Error(`Style "${inputStyle}" not found. Available: ${available}...`);
@@ -105,7 +111,13 @@ class KittlAPI {
           const { nonce, complexity, success } = resChallenge.data;
           if (!success) throw new Error("Challenge failed");
           const rawCookies = resChallenge.headers["set-cookie"];
-          const cookieHeader = rawCookies ? rawCookies.map((c) => c.split(";")[0]).join("; ") : "";
+          const cookieHeader = rawCookies
+            ? rawCookies
+                .map(function (c) {
+                  return c.split(";")[0];
+                })
+                .join("; ")
+            : "";
           const solutions = this.solve(nonce, complexity, 10);
           const payload = {
             prompt: prompt || "ai artwork",
@@ -115,33 +127,41 @@ class KittlAPI {
             }),
             ...rest,
           };
-          const requests = solutions.map((solution) =>
-            axios
-              .post(`${this.base}/generators/public/image`, payload, {
-                headers: {
-                  accept: "*/*",
-                  "accept-language": "id-ID",
-                  "content-type": "application/json",
-                  origin: "https://www.kittl.com",
-                  "user-agent": this.ua,
-                  cookie: cookieHeader,
-                  "x-challenge-nonce": nonce,
-                  "x-challenge-solution": String(solution),
-                },
-              })
-              .then((res) => ({
-                success: true,
-                solution: solution,
-                data: res.data,
-              }))
-              .catch((err) => ({
-                success: false,
-                solution: solution,
-                error: err.response?.data?.error,
-              }))
+          const requests = solutions.map(
+            function (solution) {
+              return axios
+                .post(`${this.base}/generators/public/image`, payload, {
+                  headers: {
+                    accept: "*/*",
+                    "accept-language": "id-ID",
+                    "content-type": "application/json",
+                    origin: "https://www.kittl.com",
+                    "user-agent": this.ua,
+                    cookie: cookieHeader,
+                    "x-challenge-nonce": nonce,
+                    "x-challenge-solution": String(solution),
+                  },
+                })
+                .then(function (res) {
+                  return {
+                    success: true,
+                    solution: solution,
+                    data: res.data,
+                  };
+                })
+                .catch(function (err) {
+                  return {
+                    success: false,
+                    solution: solution,
+                    error: err.response?.data?.error,
+                  };
+                });
+            }.bind(this)
           );
           const results = await Promise.all(requests);
-          const successResult = results.find((r) => r.success);
+          const successResult = results.find(function (r) {
+            return r.success;
+          });
           if (successResult) {
             this.log(`✓ SUCCESS with solution ${successResult.solution} (attempt ${attempt})!`);
             return successResult.data;

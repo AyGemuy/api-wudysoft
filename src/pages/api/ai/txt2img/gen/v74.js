@@ -45,7 +45,9 @@ class NuelinkAI {
   valStyle(s) {
     try {
       if (!s || typeof s !== "string") return "";
-      const matched = this.styles.find((item) => item.toLowerCase() === s.trim().toLowerCase());
+      const matched = this.styles.find(function (item) {
+        return item.toLowerCase() === s.trim().toLowerCase();
+      });
       return matched || s.trim();
     } catch (err) {
       console.error(`[NuelinkAI] Error pada valStyle: ${err?.message}`);

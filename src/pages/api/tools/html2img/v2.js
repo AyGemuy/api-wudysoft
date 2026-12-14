@@ -48,11 +48,15 @@ class HtmlToImg {
             console.log('Status belum "finished". Menunggu...');
           }
         }
-        await new Promise((resolve) => setTimeout(resolve, 1500));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 1500);
+        });
         attempts++;
       } catch (error) {
         console.error(`Gagal pada percobaan ${attempts + 1}:`, error.message);
-        await new Promise((resolve) => setTimeout(resolve, 3e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 3e3);
+        });
         attempts++;
       }
     }

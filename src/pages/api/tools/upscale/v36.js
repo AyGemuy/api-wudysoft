@@ -1,7 +1,7 @@
 import axios from "axios";
 import crypto from "crypto";
 import OSS from "ali-oss";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 class VidMageClient {
   constructor() {

@@ -45,7 +45,10 @@ class SpeechmaClient {
         const status = statusData.data.status;
         if (status === "completed") completed = true;
         else if (status === "failed") throw new Error(`Pekerjaan gagal: ${JSON.stringify(statusData)}`);
-        else await new Promise((resolve) => setTimeout(resolve, 1e3));
+        else
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, 1e3);
+          });
       }
       const { data: audioData } = await axios.get(`${this.baseUrl}/audio/${jobId}`, {
         headers: this.headers,

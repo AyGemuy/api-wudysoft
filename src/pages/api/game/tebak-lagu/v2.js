@@ -17,7 +17,7 @@ class LaguQuiz {
     if (!name) return "";
     return name
       .split("")
-      .map((char, index) => {
+      .map(function (char, index) {
         if (char === " ") return "  ";
         return index % 2 === 0 ? char : "_";
       })
@@ -39,7 +39,9 @@ class LaguQuiz {
       });
       const list = res?.data?.song || [];
       if (list.length === 0) throw new Error("Database lagu kosong.");
-      const shuffled = list.sort(() => 0.5 - Math.random());
+      const shuffled = list.sort(function () {
+        return 0.5 - Math.random();
+      });
       const final_results = [];
       let count = 0;
       for (const item of shuffled) {

@@ -58,7 +58,9 @@ class RewindClient {
       console.log("[RewindClient] Stringifying cookie object...");
       const target = cookieObj || {};
       return Object.entries(target)
-        .map(([k, v]) => `${k}=${v}`)
+        .map(function ([k, v]) {
+          return `${k}=${v}`;
+        })
         .join("; ");
     } catch (err) {
       console.error(`[RewindClient] Failed to stringify cookies: ${err.message}`);
@@ -68,12 +70,18 @@ class RewindClient {
   _snk(val) {
     try {
       if (Array.isArray(val)) {
-        return val.map((item) => this._snk(item));
+        return val.map(
+          function (item) {
+            return this._snk(item);
+          }.bind(this)
+        );
       }
       if (val !== null && typeof val === "object") {
         const res = {};
         for (const k of Object.keys(val)) {
-          const sk = k.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
+          const sk = k.replace(/[A-Z]/g, function (letter) {
+            return `_${letter.toLowerCase()}`;
+          });
           res[sk] = this._snk(val[k]);
         }
         return res;
@@ -88,7 +96,7 @@ class RewindClient {
     try {
       console.log("[RewindClient] Setting up Axios interceptors...");
       this.client.interceptors.request.use(
-        (config) => {
+        function (config) {
           try {
             console.log(`[Interceptor] Configuring headers for request to: ${config.url}`);
             if (this.token) {
@@ -104,14 +112,14 @@ class RewindClient {
             console.error(`[Interceptor] Request modification failed: ${innerErr.message}`);
             return config;
           }
-        },
-        (error) => {
+        }.bind(this),
+        function (error) {
           console.error(`[Interceptor] Request failure: ${error.message}`);
           return Promise.reject(error);
         }
       );
       this.client.interceptors.response.use(
-        (response) => {
+        function (response) {
           try {
             console.log(`[Interceptor] Inspecting response from: ${response.config?.url}`);
             const xAnonToken = response.headers?.["x-anon-token"];
@@ -134,8 +142,8 @@ class RewindClient {
             console.error(`[Interceptor] Response processing failed: ${innerErr.message}`);
             return response;
           }
-        },
-        (error) => {
+        }.bind(this),
+        function (error) {
           console.error(`[Interceptor] Response received error status: ${error.message}`);
           return Promise.reject(error);
         }
@@ -227,7 +235,9 @@ class RewindClient {
       const modelListRes = await this.listModels();
       const availableModels = modelListRes.result?.models || [];
       if (availableModels.length > 0) {
-        const isValid = availableModels.some((m) => m.id === selectedModel);
+        const isValid = availableModels.some(function (m) {
+          return m.id === selectedModel;
+        });
         if (!isValid) {
           console.warn(`[RewindClient] Selected model ${selectedModel} is not officially found in API list.`);
           return {

@@ -35,7 +35,7 @@ class YtdlLol {
       headers: this.baseHeaders,
     });
     this.cli.interceptors.request.use(
-      (cfg) => {
+      function (cfg) {
         try {
           const base = (cfg?.baseURL || "").replace(/\/+$/, "");
           const endpoint = (cfg?.url || "").replace(/^\/+/, "");
@@ -43,7 +43,7 @@ class YtdlLol {
         } catch (_) {}
         return cfg;
       },
-      (err) => {
+      function (err) {
         try {
           console.log(`[REQ-ERR] > ${err?.message || "Request Failed"}`);
         } catch (_) {}
@@ -51,13 +51,13 @@ class YtdlLol {
       }
     );
     this.cli.interceptors.response.use(
-      (res) => {
+      function (res) {
         try {
           console.log(`[RES] < ${res?.status || 200} ${res?.config?.url}`);
         } catch (_) {}
         return res;
       },
-      (err) => {
+      function (err) {
         try {
           console.log(`[RES-ERR] < ${err?.response?.status || 500} - ${err?.message || "Response Error"}`);
         } catch (_) {}
@@ -83,7 +83,9 @@ class YtdlLol {
     }
   }
   delay(ms = 3e3) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   nUrl(u = "") {
     try {
@@ -136,7 +138,11 @@ class YtdlLol {
       });
       const html = res?.data || "";
       const setCookies = res?.headers?.["set-cookie"] || [];
-      const cookieHeader = setCookies.map((c) => c.split(";")[0]).join("; ");
+      const cookieHeader = setCookies
+        .map(function (c) {
+          return c.split(";")[0];
+        })
+        .join("; ");
       const $ = cheerio.load(html);
       let csrfToken = $('input[name="csrfmiddlewaretoken"]').val() || "";
       if (!csrfToken) {
@@ -160,7 +166,7 @@ class YtdlLol {
       return null;
     }
   }
-  async initiateDownload(targetUrl, action = "video", quality = "best", session = {}) {
+  async initiateDl(targetUrl, action = "video", quality = "best", session = {}) {
     try {
       console.log(`[PROCESS] Initiating download task for [${action.toUpperCase()} - ${quality}]...`);
       const form = new FormData();
@@ -250,7 +256,7 @@ class YtdlLol {
       if (!session) {
         return this.wrap(false, null, "Failed to initialize session & CSRF token from ytdl.lol");
       }
-      const taskId = await this.initiateDownload(targetUrl, params.action, params.quality, session);
+      const taskId = await this.initiateDl(targetUrl, params.action, params.quality, session);
       if (!taskId) {
         return this.wrap(false, null, "Failed to initiate download task on ytdl.lol");
       }

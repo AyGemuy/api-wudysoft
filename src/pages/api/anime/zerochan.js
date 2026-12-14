@@ -32,7 +32,9 @@ class ZerochanScraper {
     };
   }
   async delay(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   async getHtmlFromApi(targetUrl) {
     try {
@@ -73,8 +75,12 @@ class ZerochanScraper {
     }
     if (Array.isArray(obj)) {
       const cleanedArray = obj
-        .map((item) => this.cleanObject(item))
-        .filter((item) => {
+        .map(
+          function (item) {
+            return this.cleanObject(item);
+          }.bind(this)
+        )
+        .filter(function (item) {
           if (typeof item === "string" && item.trim() === "") return false;
           if (Array.isArray(item) && item.length === 0) return false;
           if (item === null || item === undefined) return false;
@@ -109,20 +115,24 @@ class ZerochanScraper {
       console.log(`[FIND] Halaman hasil pencarian berhasil dimuat dari API.`);
       const carouselItems = $(this.selectors.find.carouselItems)
         .get()
-        .map((el) => {
-          const $el = $(el);
-          const link = $el.find(this.selectors.find.carouselLink).attr("href") || "";
-          const imageUrl = $el.find(this.selectors.find.carouselImageUrl).attr("data-src") || "";
-          const title = $el.find(this.selectors.find.carouselTitle).text()?.trim() || "";
-          return link && imageUrl && title
-            ? {
-                title: title,
-                link: `${this.zerochanBaseURL}${link}`,
-                imageUrl: imageUrl,
-              }
-            : null;
-        })
-        .filter((item) => item !== null);
+        .map(
+          function (el) {
+            const $el = $(el);
+            const link = $el.find(this.selectors.find.carouselLink).attr("href") || "";
+            const imageUrl = $el.find(this.selectors.find.carouselImageUrl).attr("data-src") || "";
+            const title = $el.find(this.selectors.find.carouselTitle).text()?.trim() || "";
+            return link && imageUrl && title
+              ? {
+                  title: title,
+                  link: `${this.zerochanBaseURL}${link}`,
+                  imageUrl: imageUrl,
+                }
+              : null;
+          }.bind(this)
+        )
+        .filter(function (item) {
+          return item !== null;
+        });
       console.log(`[FIND] Ditemukan ${carouselItems.length} item di carousel.`);
       const thumbs = $(this.selectors.find.thumbsItems).get();
       const thumbs2 = [];
@@ -234,8 +244,12 @@ class ZerochanScraper {
           if (tagStr) {
             const extractedTags = tagStr
               .split(",")
-              .map((tag) => tag?.trim())
-              .filter((tag) => tag);
+              .map(function (tag) {
+                return tag?.trim();
+              })
+              .filter(function (tag) {
+                return tag;
+              });
             tags.push(...extractedTags);
           }
         }

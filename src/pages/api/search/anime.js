@@ -25,7 +25,7 @@ class Meganei {
         total: $(main).length,
         result: [],
       };
-      main.each((i, element) => {
+      main.each(function (i, element) {
         const thumbnail = $(element)
           .find("img")
           .attr("srcset")
@@ -43,13 +43,21 @@ class Meganei {
           category: $(element)
             .attr("class")
             .split(" ")
-            .filter((v) => v.includes("category"))
-            .map((v) => v.replace("category-", "")),
+            .filter(function (v) {
+              return v.includes("category");
+            })
+            .map(function (v) {
+              return v.replace("category-", "");
+            }),
           tag: $(element)
             .attr("class")
             .split(" ")
-            .filter((v) => v.includes("tag"))
-            .map((v) => v.replace("tag-", "")),
+            .filter(function (v) {
+              return v.includes("tag");
+            })
+            .map(function (v) {
+              return v.replace("tag-", "");
+            }),
           link: $(element).find("a").attr("href"),
         };
         data.result.push(post);
@@ -82,17 +90,23 @@ class Meganei {
         category: $(prime)
           .find(".meta-category")
           .children("a")
-          .map((i, el) => $(el).text().trim().toLowerCase())
+          .map(function (i, el) {
+            return $(el).text().trim().toLowerCase();
+          })
           .get(),
         tag: $(second)
           .find("#tag_cloud-11 > .tagcloud")
           .children("a")
-          .map((i, el) => $(el).text().trim().toLowerCase())
+          .map(function (i, el) {
+            return $(el).text().trim().toLowerCase();
+          })
           .get(),
         genre: $(second)
           .find("#tag_cloud-10 > .tagcloud")
           .children("a")
-          .map((i, el) => $(el).text().trim().toLowerCase())
+          .map(function (i, el) {
+            return $(el).text().trim().toLowerCase();
+          })
           .get(),
         info: [],
         desc: $(prime).find("strong").parent().first().text().trim(),
@@ -102,10 +116,10 @@ class Meganei {
       $(prime)
         .find(".info-komik")
         .children("ul")
-        .each((i, el) => {
+        .each(function (i, el) {
           $(el)
             .children("li")
-            .each((i, el) => {
+            .each(function (i, el) {
               data.info.push({
                 name: $(el).find("b").text().trim().toLowerCase(),
                 data: $(el).find("span").text().trim().toLowerCase(),
@@ -114,12 +128,12 @@ class Meganei {
         });
       $(prime)
         .find(".dwnld > li")
-        .each((i, el) => {
+        .each(function (i, el) {
           const download = {
             range: $(el).find("span.chapter-range").text().trim(),
             link: $(el)
               .find("span.the-link > a")
-              .map((i, el) => {
+              .map(function (i, el) {
                 return {
                   type: $(el).text().trim().toLowerCase(),
                   link: $(el).attr("href"),
@@ -136,15 +150,15 @@ class Meganei {
   }
 }
 class NeoNime {
-  search = async (query, page = 1) => {
-    return new Promise(async (resolve, reject) => {
+  search = async function (query, page = 1) {
+    return new Promise(async function (resolve, reject) {
       try {
         const { data } = await axios.get(
           `https://${cfg.DOMAIN_URL}/api/tools/web/html/v8?url=https://neonime.ink/page/${page}/?s=${query}`
         );
         const $ = cheerio.load(data);
         const result = $("div.item_1.items > div.item.episode-home")
-          .map((_, el) => {
+          .map(function (_, el) {
             const title = $(el).find("a > div.judul-anime span").text().trim();
             if (title) {
               return {
@@ -160,13 +174,13 @@ class NeoNime {
       }
     });
   };
-  ongoing = async (page = 1) => {
-    return new Promise((resolve) => {
+  ongoing = async function (page = 1) {
+    return new Promise(function (resolve) {
       if (!page)
         ((page = 1),
           axios
             .get(`https://${cfg.DOMAIN_URL}/api/tools/web/html/v8?url=https://neonime.cloud/episode/page/${page}/`)
-            .then(({ data }) => {
+            .then(function ({ data }) {
               const $ = cheerio.load(data);
               const result = [];
               $("#episodes > table > tbody > tr").each(function () {
@@ -191,16 +205,16 @@ class NeoNime {
                     }
               );
             })
-            .catch((e) =>
-              resolve({
+            .catch(function (e) {
+              return resolve({
                 status: false,
                 message: "unknown error",
-              })
-            ));
+              });
+            }));
     });
   };
-  getData = async (url) => {
-    return new Promise(async (resolve) => {
+  getData = async function (url) {
+    return new Promise(async function (resolve) {
       const { data } = await axios.get(url);
       const $ = cheerio.load(data);
       const result = {};
@@ -233,8 +247,8 @@ class NeoNime {
 }
 class Anoboy {
   baseURL = `https://${cfg.DOMAIN_URL}/api/tools/web/html/v8?url=https://anoboy.show`;
-  request = (url) => {
-    return new Promise(async (resolve, reject) => {
+  request = function (url) {
+    return new Promise(async function (resolve, reject) {
       try {
         const response = await axios.get(url, {
           headers: {
@@ -250,182 +264,234 @@ class Anoboy {
       }
     });
   };
-  latest = () => {
-    return new Promise(async (resolve, reject) => {
-      const response = await this.request(this.baseURL);
-      const $ = cheerio.load(response);
-      const result = [];
-      $("#jadwal table tr").each((i, el) => {
-        result.push({
-          title: $(el).find("td a").eq(0).text().trim(),
-          url: $(el).find("td a").eq(0).attr("href"),
-        });
-      });
-      resolve(result);
-    });
-  };
-  search = (query) => {
-    return new Promise(async (resolve, reject) => {
-      const response = await this.request(this.baseURL + "/?s=" + query);
-      const $ = cheerio.load(response);
-      const result = [];
-      $("div.container > div.column-content a").each((i, el) => {
-        result.push({
-          title: $(el).attr("title"),
-          upload: $(el).find(".amv .jamup").text().replace("UP", "").trim(),
-          url: $(el).attr("href"),
-        });
-      });
-      resolve(result);
-    });
-  };
-  detail = (url) => {
-    return new Promise(async (resolve, reject) => {
-      const response = await this.request(url);
-      const $ = cheerio.load(response);
-      const result = {};
-      if (/download/.test(url)) {
-        result.title = $(".unduhan .sisi.entry-content h3").text().trim();
-        result.image = $(".unduhan .sisi.entry-content amp-img").attr("src");
-        $(".unduhan .sisi .contenttable table tbody tr").each((i, el) => {
-          const param = $(el).find("th").text().trim().replace(/ /g, "_").toLowerCase();
-          result[param] = $(el).find("td").text().trim();
-        });
-        result.decs = $(".unduhan .sisi .contentdeks").text().trim();
-        result.batch = [];
-        $(".container .unduhan span a").each((i, el) => {
-          result.batch.push({
-            quality: $(el).text(),
-            link: $(el).attr("href"),
+  latest = function () {
+    return new Promise(
+      async function (resolve, reject) {
+        const response = await this.request(this.baseURL);
+        const $ = cheerio.load(response);
+        const result = [];
+        $("#jadwal table tr").each(function (i, el) {
+          result.push({
+            title: $(el).find("td a").eq(0).text().trim(),
+            url: $(el).find("td a").eq(0).attr("href"),
           });
         });
-        result.download = [];
-        $(".container .unduhan table").each((i, el) => {
-          const quality = $(el).prev().text().trim().match(/\d+P/);
-          $(el)
-            .find("tr")
-            .each((rowIndex, row) => {
-              const episodeName = $(row).find("td:first-child").text().trim();
-              const downloadLinks = [];
-              $(row)
-                .find("td:nth-child(n+2) a")
-                .each((linkIndex, linkElement) => {
-                  const downloadLink = $(linkElement).attr("href");
-                  if (downloadLink) {
-                    downloadLinks.push(downloadLink);
-                  }
-                });
-              if (episodeName && quality && downloadLinks.length > 0) {
-                result.download.push({
-                  quality: quality[0],
-                  episode: episodeName,
-                  link: downloadLinks,
-                });
-              }
+        resolve(result);
+      }.bind(this)
+    );
+  }.bind(this);
+  search = function (query) {
+    return new Promise(
+      async function (resolve, reject) {
+        const response = await this.request(this.baseURL + "/?s=" + query);
+        const $ = cheerio.load(response);
+        const result = [];
+        $("div.container > div.column-content a").each(function (i, el) {
+          result.push({
+            title: $(el).attr("title"),
+            upload: $(el).find(".amv .jamup").text().replace("UP", "").trim(),
+            url: $(el).attr("href"),
+          });
+        });
+        resolve(result);
+      }.bind(this)
+    );
+  }.bind(this);
+  detail = function (url) {
+    return new Promise(
+      async function (resolve, reject) {
+        const response = await this.request(url);
+        const $ = cheerio.load(response);
+        const result = {};
+        if (/download/.test(url)) {
+          result.title = $(".unduhan .sisi.entry-content h3").text().trim();
+          result.image = $(".unduhan .sisi.entry-content amp-img").attr("src");
+          $(".unduhan .sisi .contenttable table tbody tr").each(function (i, el) {
+            const param = $(el).find("th").text().trim().replace(/ /g, "_").toLowerCase();
+            result[param] = $(el).find("td").text().trim();
+          });
+          result.decs = $(".unduhan .sisi .contentdeks").text().trim();
+          result.batch = [];
+          $(".container .unduhan span a").each(function (i, el) {
+            result.batch.push({
+              quality: $(el).text(),
+              link: $(el).attr("href"),
             });
-        });
-        resolve(result);
-      } else {
-        result.title = $('.pagetitle a[itemprop="item"] span[itemprop="name"]').text().trim();
-        result.episode = $('.pagetitle a[itemprop="item"] span[itemprop="name"]').eq(2).text().trim();
-        result.upload = $(".postdetails time.updated").text();
-        result.image = $(".unduhan .sisi.entry-content amp-img").attr("src");
-        $(".unduhan .sisi .contenttable table tbody tr").each((i, el) => {
-          const param = $(el).find("th").text().trim().replace(/ /g, "_").toLowerCase();
-          result[param] = $(el).find("td").text().trim();
-        });
-        result.desc = $(".unduhan .sisi .contentdeks").text().trim();
-        result.download = {};
-        const downloadLinks = [];
-        $('span[style*="margin-bottom"]').each((index, element) => {
-          const sourceName = $(element).find("span").first().text().replace(/\s/g, "");
-          const links = $(element)
-            .find("a")
-            .map((i, el) => {
-              const text = $(el).text();
-              const url = $(el).attr("href");
-              return {
-                quality: text,
-                url: url,
-              };
-            })
-            .get();
-          result.download[sourceName] = links;
-        });
-        resolve(result);
-      }
-    });
-  };
+          });
+          result.download = [];
+          $(".container .unduhan table").each(function (i, el) {
+            const quality = $(el).prev().text().trim().match(/\d+P/);
+            $(el)
+              .find("tr")
+              .each(function (rowIndex, row) {
+                const episodeName = $(row).find("td:first-child").text().trim();
+                const downloadLinks = [];
+                $(row)
+                  .find("td:nth-child(n+2) a")
+                  .each(function (linkIndex, linkElement) {
+                    const downloadLink = $(linkElement).attr("href");
+                    if (downloadLink) {
+                      downloadLinks.push(downloadLink);
+                    }
+                  });
+                if (episodeName && quality && downloadLinks.length > 0) {
+                  result.download.push({
+                    quality: quality[0],
+                    episode: episodeName,
+                    link: downloadLinks,
+                  });
+                }
+              });
+          });
+          resolve(result);
+        } else {
+          result.title = $('.pagetitle a[itemprop="item"] span[itemprop="name"]').text().trim();
+          result.episode = $('.pagetitle a[itemprop="item"] span[itemprop="name"]').eq(2).text().trim();
+          result.upload = $(".postdetails time.updated").text();
+          result.image = $(".unduhan .sisi.entry-content amp-img").attr("src");
+          $(".unduhan .sisi .contenttable table tbody tr").each(function (i, el) {
+            const param = $(el).find("th").text().trim().replace(/ /g, "_").toLowerCase();
+            result[param] = $(el).find("td").text().trim();
+          });
+          result.desc = $(".unduhan .sisi .contentdeks").text().trim();
+          result.download = {};
+          const downloadLinks = [];
+          $('span[style*="margin-bottom"]').each(function (index, element) {
+            const sourceName = $(element).find("span").first().text().replace(/\s/g, "");
+            const links = $(element)
+              .find("a")
+              .map(function (i, el) {
+                const text = $(el).text();
+                const url = $(el).attr("href");
+                return {
+                  quality: text,
+                  url: url,
+                };
+              })
+              .get();
+            result.download[sourceName] = links;
+          });
+          resolve(result);
+        }
+      }.bind(this)
+    );
+  }.bind(this);
 }
 class Otakudesu {
   constructor() {
     this.baseurl = `https://${cfg.DOMAIN_URL}/api/tools/web/html/v8?url=https://otakudesu.lol`;
   }
-  latest = () => {
-    return new Promise(async (resolve, reject) => {
-      const { data } = await axios
-        .request({
-          method: "GET",
-          url: this.baseurl,
-          headers: {
-            cookie: "_ga=GA1.2.892220948.1691376515; _gid=GA1.2.64016645.1691376515; _gat=1",
-            "user-agent":
-              "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Mobile Safari/537.36",
-          },
-        })
-        .catch((e) => {
-          reject(e);
+  latest = function () {
+    return new Promise(
+      async function (resolve, reject) {
+        const { data } = await axios
+          .request({
+            method: "GET",
+            url: this.baseurl,
+            headers: {
+              cookie: "_ga=GA1.2.892220948.1691376515; _gid=GA1.2.64016645.1691376515; _gat=1",
+              "user-agent":
+                "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Mobile Safari/537.36",
+            },
+          })
+          .catch(function (e) {
+            reject(e);
+          });
+        const $ = cheerio.load(data);
+        const result = $("div.venz > ul > li > div.detpost")
+          .map(function (_, el) {
+            return {
+              title: $(el).find(".thumb > a > .thumbz > h2").text().trim(),
+              day: $(el).find(".epztipe").text().trim(),
+              date: $(el).find(".newnime").text().trim(),
+              thumbnail: $(el).find(".thumb > a > .thumbz > img").attr("src"),
+              link: $(el).find(".thumb > a").attr("href"),
+            };
+          })
+          .get();
+        resolve(result);
+      }.bind(this)
+    );
+  }.bind(this);
+  search = function (query) {
+    return new Promise(
+      async function (resolve, reject) {
+        const { data } = await axios
+          .request({
+            method: "GET",
+            baseURL: this.baseurl,
+            url: "/?s=" + query + "&post_type=anime",
+            headers: {
+              cookie: "_ga=GA1.2.892220948.1691376515; _gid=GA1.2.64016645.1691376515; _gat=1",
+              "user-agent":
+                "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Mobile Safari/537.36",
+            },
+          })
+          .catch(function (e) {
+            reject(e?.response);
+          });
+        const $ = cheerio.load(data);
+        const result = $(".chivsrc > li")
+          .map(function (_, el) {
+            return {
+              title: $(el).find("h2").text().trim(),
+              genres: $("div.set").eq(0).text().replace("Genres : ", "").trim(),
+              status: $("div.set").eq(1).text().replace("Status : ", "").trim(),
+              rating: $("div.set").eq(2).text().replace("Rating : ", "").trim(),
+              thumbnail: $(el).find("img").attr("src"),
+              link: $(el).find("h2 > a").attr("href"),
+            };
+          })
+          .get();
+        resolve(result);
+      }.bind(this)
+    );
+  }.bind(this);
+  detail = function (url) {
+    return new Promise(
+      async function (resolve, reject) {
+        const rest = await axios
+          .request({
+            method: "GET",
+            url: url,
+            headers: {
+              cookie: "_ga=GA1.2.892220948.1691376515; _gid=GA1.2.64016645.1691376515; _gat=1",
+              "user-agent":
+                "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Mobile Safari/537.36",
+            },
+          })
+          .catch(function (e) {
+            reject(e?.response);
+          });
+        const $ = cheerio.load(rest.data);
+        const result = {};
+        const eps = new Array();
+        const batchLink = $("div.episodelist > ul > li > span a").attr("href");
+        result.title = $("div.venser > div.jdlrx > h1").text().trim();
+        result.image = $("div.fotoanime > img").attr("src");
+        $("div.infozin > div.infozingle p").each(function (a, b) {
+          const param = $(b).find("b").text().replace(/ /g, "_").toLowerCase();
+          const value = $(b).find("span").text().trim();
+          result[param] = value;
         });
-      const $ = cheerio.load(data);
-      const result = $("div.venz > ul > li > div.detpost")
-        .map((_, el) => {
-          return {
-            title: $(el).find(".thumb > a > .thumbz > h2").text().trim(),
-            day: $(el).find(".epztipe").text().trim(),
-            date: $(el).find(".newnime").text().trim(),
-            thumbnail: $(el).find(".thumb > a > .thumbz > img").attr("src"),
-            link: $(el).find(".thumb > a").attr("href"),
-          };
-        })
-        .get();
-      resolve(result);
-    });
-  };
-  search = (query) => {
-    return new Promise(async (resolve, reject) => {
-      const { data } = await axios
-        .request({
-          method: "GET",
-          baseURL: this.baseurl,
-          url: "/?s=" + query + "&post_type=anime",
-          headers: {
-            cookie: "_ga=GA1.2.892220948.1691376515; _gid=GA1.2.64016645.1691376515; _gat=1",
-            "user-agent":
-              "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Mobile Safari/537.36",
-          },
-        })
-        .catch((e) => {
-          reject(e?.response);
+        $("div.episodelist > ul > li").each(function (a, b) {
+          eps.push({
+            judul: $(b).find("span a").text().trim(),
+            link: $(b).find("span a").attr("href"),
+            upload: $(b).find(".zeebr").text().trim(),
+          });
         });
-      const $ = cheerio.load(data);
-      const result = $(".chivsrc > li")
-        .map((_, el) => {
-          return {
-            title: $(el).find("h2").text().trim(),
-            genres: $("div.set").eq(0).text().replace("Genres : ", "").trim(),
-            status: $("div.set").eq(1).text().replace("Status : ", "").trim(),
-            rating: $("div.set").eq(2).text().replace("Rating : ", "").trim(),
-            thumbnail: $(el).find("img").attr("src"),
-            link: $(el).find("h2 > a").attr("href"),
-          };
-        })
-        .get();
-      resolve(result);
-    });
-  };
-  detail = (url) => {
-    return new Promise(async (resolve, reject) => {
-      const rest = await axios
+        result.sinopsis = $("div.sinopc").text().trim();
+        result.batch = batchLink;
+        result.episode = eps;
+        result.download = await this.getBatch(batchLink);
+        resolve(result);
+      }.bind(this)
+    );
+  }.bind(this);
+  getBatch = function (url) {
+    return new Promise(async function (resolve, reject) {
+      const { data } = await axios
         .request({
           method: "GET",
           url: url,
@@ -435,58 +501,18 @@ class Otakudesu {
               "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Mobile Safari/537.36",
           },
         })
-        .catch((e) => {
-          reject(e?.response);
-        });
-      const $ = cheerio.load(rest.data);
-      const result = {};
-      const eps = new Array();
-      const batchLink = $("div.episodelist > ul > li > span a").attr("href");
-      result.title = $("div.venser > div.jdlrx > h1").text().trim();
-      result.image = $("div.fotoanime > img").attr("src");
-      $("div.infozin > div.infozingle p").each((a, b) => {
-        const param = $(b).find("b").text().replace(/ /g, "_").toLowerCase();
-        const value = $(b).find("span").text().trim();
-        result[param] = value;
-      });
-      $("div.episodelist > ul > li").each((a, b) => {
-        eps.push({
-          judul: $(b).find("span a").text().trim(),
-          link: $(b).find("span a").attr("href"),
-          upload: $(b).find(".zeebr").text().trim(),
-        });
-      });
-      result.sinopsis = $("div.sinopc").text().trim();
-      result.batch = batchLink;
-      result.episode = eps;
-      result.download = await this.getBatch(batchLink);
-      resolve(result);
-    });
-  };
-  getBatch = (url) => {
-    return new Promise(async (resolve, reject) => {
-      const { data } = await axios
-        .request({
-          method: "GET",
-          url: url,
-          headers: {
-            cookie: "_ga=GA1.2.892220948.1691376515; _gid=GA1.2.64016645.1691376515; _gat=1",
-            "user-agent":
-              "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Mobile Safari/537.36",
-          },
-        })
-        .catch((e) => {
+        .catch(function (e) {
           reject(e?.response);
         });
       const $ = cheerio.load(data);
       const results = [];
-      $("div.batchlink > ul > li").each((a, b) => {
+      $("div.batchlink > ul > li").each(function (a, b) {
         results.push({
           type: $(b).find("strong").text().replace("MP4", "").trim(),
           size: $(b).find("i").text().trim(),
           links: $(b)
             .find("a")
-            .map((c, d) => {
+            .map(function (c, d) {
               return {
                 name: $(d).text(),
                 link: $(d).attr("href"),
@@ -498,8 +524,8 @@ class Otakudesu {
       resolve(results);
     });
   };
-  getEpsode = (url) => {
-    return new Promise(async (resolve, reject) => {
+  getEpsode = function (url) {
+    return new Promise(async function (resolve, reject) {
       const rest = await axios
         .request({
           method: "GET",
@@ -510,18 +536,18 @@ class Otakudesu {
               "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Mobile Safari/537.36",
           },
         })
-        .catch((e) => {
+        .catch(function (e) {
           reject(e?.response);
         });
       const $ = cheerio.load(rest.data);
       const results = [];
-      $("div.download > ul > li").each((a, b) => {
+      $("div.download > ul > li").each(function (a, b) {
         results.push({
           type: $(b).find("strong").text().replace("MP4", "").trim(),
           size: $(b).find("i").text().trim(),
           links: $(b)
             .find("a")
-            .map((c, d) => {
+            .map(function (c, d) {
               return {
                 name: $(d).text(),
                 link: $(d).attr("href"),
@@ -536,8 +562,8 @@ class Otakudesu {
       });
     });
   };
-  getVideoFromEps = (url) => {
-    return new Promise(async (resolve, reject) => {
+  getVideoFromEps = function (url) {
+    return new Promise(async function (resolve, reject) {
       const rest = await axios
         .request({
           method: "GET",
@@ -548,7 +574,7 @@ class Otakudesu {
               "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Mobile Safari/537.36",
           },
         })
-        .catch((e) => {
+        .catch(function (e) {
           reject(e?.response);
         });
       const $ = cheerio.load(rest.data);
@@ -563,8 +589,8 @@ class Otakudesu {
   };
 }
 class Kiryuu {
-  search = async (query) => {
-    return new Promise((resolve, reject) => {
+  search = async function (query) {
+    return new Promise(function (resolve, reject) {
       axios
         .request({
           url: `https://${cfg.DOMAIN_URL}/api/tools/web/html/v8?url=https://kiryuu.id/?s=` + encodeURIComponent(query),
@@ -574,7 +600,7 @@ class Kiryuu {
               "Mozilla/5.0 (Linux; Android 10; RMX2020) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/93.0.4577.82 Mobile Safari/537.36",
           },
         })
-        .then(({ data }) => {
+        .then(function ({ data }) {
           const $ = cheerio.load(data);
           const hasil = $("div.bs > div.bsx")
             .map(function () {
@@ -590,8 +616,8 @@ class Kiryuu {
         });
     });
   };
-  detail = async (url) => {
-    return new Promise((resolve, reject) => {
+  detail = async function (url) {
+    return new Promise(function (resolve, reject) {
       axios
         .request({
           url: url,
@@ -601,7 +627,7 @@ class Kiryuu {
               "Mozilla/5.0 (Linux; Android 10; RMX2020) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/93.0.4577.82 Mobile Safari/537.36",
           },
         })
-        .then(({ data }) => {
+        .then(function ({ data }) {
           const $ = cheerio.load(data);
           const title = $("div.seriestucon > div.seriestuheader > h1").text();
           const ranting = $("div.rating.bixbox > div.rating-prc > div.num").text();
@@ -616,7 +642,9 @@ class Kiryuu {
           const postedOn = $(".infotable tr:nth-child(8) td:nth-child(2)").text().trim();
           const updatedOn = $(".infotable tr:nth-child(9) td:nth-child(2)").text().trim();
           const genres = $(".seriestugenre a")
-            .map((_, element) => $(element).text().trim())
+            .map(function (_, element) {
+              return $(element).text().trim();
+            })
             .get();
           const chapterList = $("div.eplister > ul > li")
             .map(function () {
@@ -648,8 +676,8 @@ class Kiryuu {
   };
 }
 class MangaToon {
-  search = async (query) => {
-    return new Promise((resolve, reject) => {
+  search = async function (query) {
+    return new Promise(function (resolve, reject) {
       axios
         .request({
           baseURL: `https://${cfg.DOMAIN_URL}/api/tools/web/html/v8?url=https://mangatoon.mobi`,
@@ -660,7 +688,7 @@ class MangaToon {
               "Mozilla/5.0 (Linux; Android 10; RMX2020) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/93.0.4577.82 Mobile Safari/537.36",
           },
         })
-        .then(({ data }) => {
+        .then(function ({ data }) {
           const $ = cheerio.load(data);
           const hasil = $(
             "#page-content > div.search-page > div.have-result > div.comics-result > div.recommended-wrap > div.recommend-comics > div.recommend-item"
@@ -678,8 +706,8 @@ class MangaToon {
         });
     });
   };
-  detail = async (url) => {
-    return new Promise((resolve, reject) => {
+  detail = async function (url) {
+    return new Promise(function (resolve, reject) {
       axios
         .request({
           url: url,
@@ -689,7 +717,7 @@ class MangaToon {
               "Mozilla/5.0 (Linux; Android 10; RMX2020) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/93.0.4577.82 Mobile Safari/537.36",
           },
         })
-        .then(({ data }) => {
+        .then(function ({ data }) {
           const $ = cheerio.load(data);
           const title = $(
             "#page-content > div.detail-wrap > div.detail-top-info > div.detail-info > div.detail-title-bg > span"
@@ -719,8 +747,8 @@ class MangaToon {
   };
 }
 class Kusonime {
-  search = async (query) => {
-    return new Promise((resolve, reject) => {
+  search = async function (query) {
+    return new Promise(function (resolve, reject) {
       axios
         .request({
           url: `https://${cfg.DOMAIN_URL}/api/tools/web/html/v8?url=https://kusonime.com/?s=` + query,
@@ -730,7 +758,7 @@ class Kusonime {
               "Mozilla/5.0 (Linux; Android 10; RMX2020) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/93.0.4577.82 Mobile Safari/537.36",
           },
         })
-        .then(({ data }) => {
+        .then(function ({ data }) {
           const $ = cheerio.load(data);
           const res = $('div[class="content"]')
             .map(function () {
@@ -739,7 +767,9 @@ class Kusonime {
                 release: $(this).find('p:contains("Released")').text().trim(),
                 genre: $(this)
                   .find('p:contains("Genre") > a')
-                  .map((_, element) => $(element).text())
+                  .map(function (_, element) {
+                    return $(element).text();
+                  })
                   .get(),
                 url: $(this).find("h2 > a").attr("href"),
               };
@@ -749,8 +779,8 @@ class Kusonime {
         });
     });
   };
-  detail = async (url) => {
-    return new Promise(async (resolve, reject) => {
+  detail = async function (url) {
+    return new Promise(async function (resolve, reject) {
       await axios
         .get(url, {
           headers: {
@@ -758,7 +788,7 @@ class Kusonime {
               "Mozilla/5.0 (Linux; Android 10; RMX2020) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/93.0.4577.82 Mobile Safari/537.36",
           },
         })
-        .then(({ data }) => {
+        .then(function ({ data }) {
           const $ = cheerio.load(data);
           const rootContent = $('div[class="venser"]');
           const rootBody = rootContent.find('div[class="lexot"]');
@@ -777,12 +807,12 @@ class Kusonime {
           let desk = $('div[class="venser"]').find('div[class="lexot"]').children("p").first().text();
           let producer = $(rootInfo.children("p").get(3)).text().split(":")[1].trim();
           const linkk = {};
-          $(".smokeurlrh").each((index, element) => {
+          $(".smokeurlrh").each(function (index, element) {
             const format = $(element).find("strong").text().trim();
             let linkss = {};
             const links = $(element)
               .find("a[href]")
-              .each((i, link) => {
+              .each(function (i, link) {
                 const name = $(link).text().trim();
                 const href = $(link).attr("href");
                 linkss[name] = href;
@@ -815,90 +845,110 @@ class Komiku {
     ((this.baseURL = `https://${cfg.DOMAIN_URL}/api/tools/web/html/v8?url=https://komiku.id`),
       (this.dataBaseURL = `https://${cfg.DOMAIN_URL}/api/tools/web/html/v8?url=https://data.komiku.id`));
   }
-  latest = () => {
-    return new Promise(async (resolve, reject) => {
-      const { data } = await axios.get(this.baseURL).catch((e) => e?.response);
-      const $ = cheerio.load(data);
-      const result = $("#Terbaru > div.ls4w > .ls4")
-        .map((_, e) => {
-          return {
-            title: $(e).find("div.ls4j > h4 a").text(),
-            chapter: $("div.ls4j > .ls24")
-              .map((_, e) => $(e).text().trim())
-              .get(),
-            img: $(e).find("div.ls4v > a img").attr("data-src"),
-            link: this.baseURL + $(e).find("div.ls4v > a").attr("href"),
-          };
-        })
-        .get();
-      resolve(result);
-    });
-  };
-  search = (query) => {
-    return new Promise(async (resolve, reject) => {
-      const { data } = await axios
-        .get(this.dataBaseURL + "/cari/?post_type=manga&s=" + query)
-        .catch((e) => e?.response);
-      const $ = cheerio.load(data);
-      const result = $("div.daftar > div.bge")
-        .map((_, el) => {
-          return {
-            title: $(el).find("div.kan > a h3").text().trim(),
-            img: $(el).find("div.bgei > a img").attr("data-src"),
-            chapter: {
-              awal: $(el).find("div.kan > div.new1 > a > span").eq(1).text(),
-              akhir: $(el).find("div.kan > div.new1 > a > span").eq(3).text(),
-            },
-            link: $(el).find("div.bgei > a").attr("href"),
-          };
-        })
-        .get();
-      resolve(result);
-    });
-  };
-  detail = (url) => {
-    return new Promise(async (resolve, reject) => {
-      const { data } = await axios.get(url).catch((e) => e?.response);
-      const $ = cheerio.load(data);
-      const result = {};
-      result.title = $("#Judul > h1").text().trim();
-      result.img = $("div.ims > img").attr("src");
-      result.metadata = {};
-      $(".inftable tbody tr").each((a, b) => {
-        const param = $(b).find("td:first-child").text().replace(/ /g, "_").toLowerCase();
-        const value = $(b).find("td:nth-child(2)").text().trim();
-        result.metadata[param] = value;
+  latest = function () {
+    return new Promise(
+      async function (resolve, reject) {
+        const { data } = await axios.get(this.baseURL).catch(function (e) {
+          return e?.response;
+        });
+        const $ = cheerio.load(data);
+        const result = $("#Terbaru > div.ls4w > .ls4")
+          .map(
+            function (_, e) {
+              return {
+                title: $(e).find("div.ls4j > h4 a").text(),
+                chapter: $("div.ls4j > .ls24")
+                  .map(function (_, e) {
+                    return $(e).text().trim();
+                  })
+                  .get(),
+                img: $(e).find("div.ls4v > a img").attr("data-src"),
+                link: this.baseURL + $(e).find("div.ls4v > a").attr("href"),
+              };
+            }.bind(this)
+          )
+          .get();
+        resolve(result);
+      }.bind(this)
+    );
+  }.bind(this);
+  search = function (query) {
+    return new Promise(
+      async function (resolve, reject) {
+        const { data } = await axios.get(this.dataBaseURL + "/cari/?post_type=manga&s=" + query).catch(function (e) {
+          return e?.response;
+        });
+        const $ = cheerio.load(data);
+        const result = $("div.daftar > div.bge")
+          .map(function (_, el) {
+            return {
+              title: $(el).find("div.kan > a h3").text().trim(),
+              img: $(el).find("div.bgei > a img").attr("data-src"),
+              chapter: {
+                awal: $(el).find("div.kan > div.new1 > a > span").eq(1).text(),
+                akhir: $(el).find("div.kan > div.new1 > a > span").eq(3).text(),
+              },
+              link: $(el).find("div.bgei > a").attr("href"),
+            };
+          })
+          .get();
+        resolve(result);
+      }.bind(this)
+    );
+  }.bind(this);
+  detail = function (url) {
+    return new Promise(
+      async function (resolve, reject) {
+        const { data } = await axios.get(url).catch(function (e) {
+          return e?.response;
+        });
+        const $ = cheerio.load(data);
+        const result = {};
+        result.title = $("#Judul > h1").text().trim();
+        result.img = $("div.ims > img").attr("src");
+        result.metadata = {};
+        $(".inftable tbody tr").each(function (a, b) {
+          const param = $(b).find("td:first-child").text().replace(/ /g, "_").toLowerCase();
+          const value = $(b).find("td:nth-child(2)").text().trim();
+          result.metadata[param] = value;
+        });
+        result.metadata.genre = $("#Informasi > .genre li")
+          .map(function (a, b) {
+            return $(b).find("a").text().trim();
+          })
+          .get();
+        result.sinopsis = $(".desc").text().replace(/\n/g, "").trim();
+        result.chapters = [];
+        $("#Daftar_Chapter tbody tr").each(
+          function (a, b) {
+            const chapter = $(b).find("td:first-child > a span").text().trim();
+            const title = $(b).find("td:first-child > a").attr("title");
+            const upload = $(b).find("td:nth-child(2)").text().trim();
+            const url = this.baseURL + $(b).find("td:first-child > a").attr("href");
+            if (chapter !== "" && title !== undefined && upload !== "" && url !== this.baseURL + "undefined") {
+              result.chapters.push({
+                chapter: chapter,
+                title: title,
+                upload: upload,
+                url: url,
+              });
+            }
+          }.bind(this)
+        );
+        resolve(result);
+      }.bind(this)
+    );
+  }.bind(this);
+  getChapter = function (url) {
+    return new Promise(async function (resolve, reject) {
+      const { data } = await axios.get(url).catch(function (e) {
+        return e?.response;
       });
-      result.metadata.genre = $("#Informasi > .genre li")
-        .map((a, b) => $(b).find("a").text().trim())
-        .get();
-      result.sinopsis = $(".desc").text().replace(/\n/g, "").trim();
-      result.chapters = [];
-      $("#Daftar_Chapter tbody tr").each((a, b) => {
-        const chapter = $(b).find("td:first-child > a span").text().trim();
-        const title = $(b).find("td:first-child > a").attr("title");
-        const upload = $(b).find("td:nth-child(2)").text().trim();
-        const url = this.baseURL + $(b).find("td:first-child > a").attr("href");
-        if (chapter !== "" && title !== undefined && upload !== "" && url !== this.baseURL + "undefined") {
-          result.chapters.push({
-            chapter: chapter,
-            title: title,
-            upload: upload,
-            url: url,
-          });
-        }
-      });
-      resolve(result);
-    });
-  };
-  getChapter = (url) => {
-    return new Promise(async (resolve, reject) => {
-      const { data } = await axios.get(url).catch((e) => e?.response);
       const $ = cheerio.load(data);
       const result = {};
       result.title = $(".content > #Judul h1").eq(0).text().trim();
       result.images = [];
-      $("#Baca_Komik img").each((a, b) => {
+      $("#Baca_Komik img").each(function (a, b) {
         result.images.push({
           id: $(b).attr("id"),
           title: $(b).attr("alt"),
@@ -910,14 +960,14 @@ class Komiku {
   };
 }
 class AnimeBatch {
-  search = (query) => {
-    return new Promise(async (resolve, reject) => {
+  search = function (query) {
+    return new Promise(async function (resolve, reject) {
       const { data } = await axios.get(
         `https://${cfg.DOMAIN_URL}/api/tools/web/html/v8?url=https://www.animebatch.id/?s=` + query
       );
       const $ = cheerio.load(data),
         result = [];
-      $("article").each((a, b) => {
+      $("article").each(function (a, b) {
         result.push({
           title: $(b).find("div.animepost > div.animposx a").attr("title"),
           score: $(b).find(".score").text().trim(),
@@ -929,32 +979,36 @@ class AnimeBatch {
       resolve(result);
     });
   };
-  detail = (url) => {
-    return new Promise(async (resolve, reject) => {
+  detail = function (url) {
+    return new Promise(async function (resolve, reject) {
       const { data } = await axios.get(url);
       const $ = cheerio.load(data);
       const result = {};
-      $("div.infox > div.spe span").each((index, el) => {
+      $("div.infox > div.spe span").each(function (index, el) {
         const key = $(el).find("b").text().trim().replace(/ /g, "_").toLowerCase();
         const value = $(el)
           .contents()
-          .filter((_, el) => el.nodeType === 3)
+          .filter(function (_, el) {
+            return el.nodeType === 3;
+          })
           .text()
           .trim();
         if (key.toLowerCase() !== "genre") result[key] = value;
       });
       result.genre = $("div.infox > div.spe .Genrex a")
-        .map((index, element) => $(element).text())
+        .map(function (index, element) {
+          return $(element).text();
+        })
         .get()
         .join(", ");
       result.image = $("div.player-area.widget_senction img").attr("src");
       result.desc = $("div.downman p").text().trim();
       result.batch = [];
-      $(".download-content > .item ul li").each((a, b) => {
+      $(".download-content > .item ul li").each(function (a, b) {
         const download = [];
         $(b)
           .find("a")
-          .each((d, c) => {
+          .each(function (d, c) {
             download.push({
               [$(c).text()]: $(c).attr("href"),
             });
@@ -994,11 +1048,11 @@ class AnimeBatch {
             });
         });
       } else {
-        $(".dl-content-for").each((a, b) => {
+        $(".dl-content-for").each(function (a, b) {
           const link = [];
           $(b)
             .find(".reso")
-            .each((c, d) => {
+            .each(function (c, d) {
               link.push({
                 quality: $(d).find("p").text(),
                 link: $(d).find("a").attr("href"),
@@ -1018,8 +1072,8 @@ class DoujinDesu {
   constructor() {
     this.baseURL = `https://${cfg.DOMAIN_URL}/api/tools/web/html/v8?url=https://doujindesu.tv`;
   }
-  fetchURL = (url) => {
-    return new Promise(async (resolve, reject) => {
+  fetchURL = function (url) {
+    return new Promise(async function (resolve, reject) {
       const { data } = await axios
         .get(url, {
           headers: {
@@ -1031,85 +1085,99 @@ class DoujinDesu {
             Host: "doujindesu.tv",
           },
         })
-        .catch((e) => {
+        .catch(function (e) {
           resolve(e?.["respose"]);
         });
       resolve(data);
     });
   };
-  latest = () => {
-    return new Promise(async (resolve, reject) => {
-      const html = await this.fetchURL(this.baseURL);
-      const $ = cheerio.load(html),
-        arr = [];
-      $("div.entries > .entry").each((a, b) => {
-        arr.push({
-          title: $(b).find("a").attr("title"),
-          image: $(b).find("a > .thumbnail img").attr("src"),
-          url: this.baseURL + $(b).find("a").attr("href"),
+  latest = function () {
+    return new Promise(
+      async function (resolve, reject) {
+        const html = await this.fetchURL(this.baseURL);
+        const $ = cheerio.load(html),
+          arr = [];
+        $("div.entries > .entry").each(
+          function (a, b) {
+            arr.push({
+              title: $(b).find("a").attr("title"),
+              image: $(b).find("a > .thumbnail img").attr("src"),
+              url: this.baseURL + $(b).find("a").attr("href"),
+            });
+          }.bind(this)
+        );
+        resolve(arr);
+      }.bind(this)
+    );
+  }.bind(this);
+  search = function (query) {
+    return new Promise(
+      async function (resolve, reject) {
+        const html = await this.fetchURL(this.baseURL + "/?s=" + query);
+        const $ = cheerio.load(html),
+          arr = [];
+        $("div.entries > .entry").each(
+          function (a, b) {
+            arr.push({
+              title: $(b).find("a").attr("title"),
+              image: $(b).find("a > .thumbnail img").attr("src"),
+              url: this.baseURL + $(b).find("a").attr("href"),
+            });
+          }.bind(this)
+        );
+        resolve(arr);
+      }.bind(this)
+    );
+  }.bind(this);
+  detail = function (url) {
+    return new Promise(
+      async function (resolve, reject) {
+        const html = await this.fetchURL(url);
+        const $ = cheerio.load(html),
+          result = {};
+        result.title = $(".thumbnail a img").attr("title");
+        result.thumbnail = $(".thumbnail a img").attr("src");
+        result.metadata = {};
+        result.metadata.title = $(".metadata > .title")
+          .contents()
+          .filter(function () {
+            return this.type === "text";
+          })
+          .text()
+          .trim();
+        result.metadata.title_japanese = $(".title .alter i").text().trim();
+        result.metadata.title_english = $("h1.title").text().replace(result.metadata.title_japanese, "").trim();
+        $(".metadata table tbody tr").each(function (a, b) {
+          const param = $(b).find("td").eq(0).text().replace(/ /g, "_").toLowerCase();
+          const value = $(b).find("td").eq(1).text().trim();
+          if (value) result.metadata[param] = value;
         });
-      });
-      resolve(arr);
-    });
-  };
-  search = (query) => {
-    return new Promise(async (resolve, reject) => {
-      const html = await this.fetchURL(this.baseURL + "/?s=" + query);
-      const $ = cheerio.load(html),
-        arr = [];
-      $("div.entries > .entry").each((a, b) => {
-        arr.push({
-          title: $(b).find("a").attr("title"),
-          image: $(b).find("a > .thumbnail img").attr("src"),
-          url: this.baseURL + $(b).find("a").attr("href"),
-        });
-      });
-      resolve(arr);
-    });
-  };
-  detail = (url) => {
-    return new Promise(async (resolve, reject) => {
-      const html = await this.fetchURL(url);
-      const $ = cheerio.load(html),
-        result = {};
-      result.title = $(".thumbnail a img").attr("title");
-      result.thumbnail = $(".thumbnail a img").attr("src");
-      result.metadata = {};
-      result.metadata.title = $(".metadata > .title")
-        .contents()
-        .filter(function () {
-          return this.type === "text";
-        })
-        .text()
-        .trim();
-      result.metadata.title_japanese = $(".title .alter i").text().trim();
-      result.metadata.title_english = $("h1.title").text().replace(result.metadata.title_japanese, "").trim();
-      $(".metadata table tbody tr").each((a, b) => {
-        const param = $(b).find("td").eq(0).text().replace(/ /g, "_").toLowerCase();
-        const value = $(b).find("td").eq(1).text().trim();
-        if (value) result.metadata[param] = value;
-      });
-      result.tags = $(".metadata .tags a")
-        .map((a, b) => $(b).text().trim())
-        .get();
-      result.shipnosis = $(".metadata .pb-2 p").eq(0).text().replace("Sinopsis :", "").trim();
-      result.chapters = [];
-      $("div#chapter_list ul li").each((a, b) => {
-        result.chapters.push({
-          judul: $(b).find("div.epsleft span a").attr("title"),
-          link: this.baseURL + $(b).find("div.epsright span a").attr("href"),
-          chapter: $(b).find("div.epsright span a").text().trim(),
-          upload: $(b).find("div.epsleft .date").text().trim(),
-          linkdl: $(b).find("div.chright span a").attr("href"),
-        });
-      });
-      resolve(result);
-    });
-  };
+        result.tags = $(".metadata .tags a")
+          .map(function (a, b) {
+            return $(b).text().trim();
+          })
+          .get();
+        result.shipnosis = $(".metadata .pb-2 p").eq(0).text().replace("Sinopsis :", "").trim();
+        result.chapters = [];
+        $("div#chapter_list ul li").each(
+          function (a, b) {
+            result.chapters.push({
+              judul: $(b).find("div.epsleft span a").attr("title"),
+              link: this.baseURL + $(b).find("div.epsright span a").attr("href"),
+              chapter: $(b).find("div.epsright span a").text().trim(),
+              upload: $(b).find("div.epsleft .date").text().trim(),
+              linkdl: $(b).find("div.chright span a").attr("href"),
+            });
+          }.bind(this)
+        );
+        resolve(result);
+      }.bind(this)
+    );
+  }.bind(this);
 }
 class Nekopoi {
-  latest = () => {
-    return new Promise(async (resolve, reject) => {
+  latest = function () {
+    return new Promise(async function (resolve, reject) {
       const { data } = await axios.get(`https://${cfg.DOMAIN_URL}/api/tools/web/html/v8?url=https://nekopoi.care`, {
         headers: {
           "User-Agent": "Site24x7",
@@ -1135,8 +1203,8 @@ class Nekopoi {
       resolve(result);
     });
   };
-  search = (query, page = 1) => {
-    return new Promise(async (resolve, reject) => {
+  search = function (query, page = 1) {
+    return new Promise(async function (resolve, reject) {
       query = encodeURIComponent(query);
       const { data } = await axios.get(
         `https://${cfg.DOMAIN_URL}/api/tools/web/html/v8?url=https://nekopoi.care/search/${query}/page/${page}`,
@@ -1169,8 +1237,8 @@ class Nekopoi {
       resolve(result);
     });
   };
-  detail = (url) => {
-    return new Promise(async (resolve, reject) => {
+  detail = function (url) {
+    return new Promise(async function (resolve, reject) {
       const { data } = await axios.get(url, {
         headers: {
           "User-Agent": "Site24x7",
@@ -1187,7 +1255,7 @@ class Nekopoi {
       result.title = $("div.eropost > div.eroinfo > h1").text().trim();
       result.info = $("div.eropost > div.eroinfo > p").text().trim();
       result.img = $("div.contentpost > div.thm > img").attr("src");
-      $(".konten p").each((index, element) => {
+      $(".konten p").each(function (index, element) {
         const text = $(element).text();
         if (text.includes("Genre")) {
           result["genre"] = text.replace("Genre", "").replace(":", "").trim();
@@ -1213,7 +1281,7 @@ class Nekopoi {
             title: title,
             links: $(this)
               .find("div.listlink > p a")
-              .map((_, el) => {
+              .map(function (_, el) {
                 return {
                   name: $(el).text().trim(),
                   link: $(el).attr("href"),
@@ -1231,151 +1299,165 @@ class Nhentai {
   constructor() {
     this.baseURL = `https://${cfg.DOMAIN_URL}/api/tools/web/html/v8?url=https://nhentai.to`;
   }
-  latest = () => {
-    return new Promise(async (resolve, reject) => {
-      await axios
-        .request({
-          url: this.baseURL,
-          method: "GET",
-          headers: {
-            "user-agent":
-              "Mozilla/5.0 (Linux; Android 11; RMX3261) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.0.0 Mobile Safari/537.36",
-          },
-        })
-        .then((response) => {
-          const $ = cheerio.load(response.data);
-          const result = $("div.container.index-container > div.gallery")
-            .map((_, el) => {
-              return {
-                id: $(el).find("a").attr("href").match(/\d+/)[0],
-                title: $(el).find("a > div.caption").text().trim(),
-                thumbnail: $(el).find("a > img").attr("data-src"),
-                link: this.baseURL + $(el).find("a").attr("href"),
-              };
-            })
-            .get();
-          resolve(result);
-        })
-        .catch((e) => {
-          reject(e);
-        });
-    });
-  };
-  search = (query) => {
-    return new Promise(async (resolve, reject) => {
-      await axios
-        .request({
-          baseURL: this.baseURL,
-          url: "/search?q=" + encodeURIComponent(query),
-          method: "GET",
-          headers: {
-            "user-agent":
-              "Mozilla/5.0 (Linux; Android 11; RMX3261) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.0.0 Mobile Safari/537.36",
-          },
-        })
-        .then((response) => {
-          const $ = cheerio.load(response.data);
-          const result = $("div.container.index-container > div.gallery")
-            .map((_, el) => {
-              return {
-                id: $(el).find("a").attr("href").match(/\d+/)[0],
-                title: $(el).find("a > div.caption").text().trim(),
-                thumbnail: $(el).find("a > img").attr("src"),
-                link: this.baseURL + $(el).find("a").attr("href"),
-              };
-            })
-            .get();
-          resolve(result);
-        })
-        .catch((e) => {
-          reject(e);
-        });
-    });
-  };
-  get = (id) => {
-    return new Promise(async (resolve, reject) => {
-      await axios
-        .request({
-          url: this.baseURL + "/g/" + id,
-          method: "GET",
-          headers: {
-            "user-agent":
-              "Mozilla/5.0 (Linux; Android 11; RMX3261) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.0.0 Mobile Safari/537.36",
-          },
-        })
-        .then((response) => {
-          const $ = cheerio.load(response.data);
-          const data = {
-            id: "",
-            title: "",
-            titleJa: "",
-            cover: "",
-            parodies: [],
-            characters: [],
-            tags: [],
-            artists: [],
-            groups: [],
-            languages: [],
-            categories: [],
-            uploaded: "",
-            pages: [],
-          };
-          data.id = $("div#info > h3").text().trim();
-          data.title = $("div#info > h1").text().trim();
-          data.cover = $("div#cover > a > img").attr("src");
-          data.titleJa = $("div#info > h2").text().trim();
-          data.uploaded = $("div.tag-container.field-name span.tags time").attr("datetime");
-          $("div#thumbnail-container > div.thumb-container").each((index, element) => {
-            const pages = $(element).find("a > img").attr("data-src");
-            data.pages.push(pages);
+  latest = function () {
+    return new Promise(
+      async function (resolve, reject) {
+        await axios
+          .request({
+            url: this.baseURL,
+            method: "GET",
+            headers: {
+              "user-agent":
+                "Mozilla/5.0 (Linux; Android 11; RMX3261) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.0.0 Mobile Safari/537.36",
+            },
+          })
+          .then(
+            function (response) {
+              const $ = cheerio.load(response.data);
+              const result = $("div.container.index-container > div.gallery")
+                .map(
+                  function (_, el) {
+                    return {
+                      id: $(el).find("a").attr("href").match(/\d+/)[0],
+                      title: $(el).find("a > div.caption").text().trim(),
+                      thumbnail: $(el).find("a > img").attr("data-src"),
+                      link: this.baseURL + $(el).find("a").attr("href"),
+                    };
+                  }.bind(this)
+                )
+                .get();
+              resolve(result);
+            }.bind(this)
+          )
+          .catch(function (e) {
+            reject(e);
           });
-          $("a.tag.tag-66049").each((index, element) => {
-            const parodyName = $(element).find("span.name").text();
-            data.parodies.push(parodyName);
+      }.bind(this)
+    );
+  }.bind(this);
+  search = function (query) {
+    return new Promise(
+      async function (resolve, reject) {
+        await axios
+          .request({
+            baseURL: this.baseURL,
+            url: "/search?q=" + encodeURIComponent(query),
+            method: "GET",
+            headers: {
+              "user-agent":
+                "Mozilla/5.0 (Linux; Android 11; RMX3261) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.0.0 Mobile Safari/537.36",
+            },
+          })
+          .then(
+            function (response) {
+              const $ = cheerio.load(response.data);
+              const result = $("div.container.index-container > div.gallery")
+                .map(
+                  function (_, el) {
+                    return {
+                      id: $(el).find("a").attr("href").match(/\d+/)[0],
+                      title: $(el).find("a > div.caption").text().trim(),
+                      thumbnail: $(el).find("a > img").attr("src"),
+                      link: this.baseURL + $(el).find("a").attr("href"),
+                    };
+                  }.bind(this)
+                )
+                .get();
+              resolve(result);
+            }.bind(this)
+          )
+          .catch(function (e) {
+            reject(e);
           });
-          $("a.tag.tag-62150, a.tag.tag-62151").each((index, element) => {
-            const characterName = $(element).find("span.name").text();
-            data.characters.push(characterName);
-          });
-          $("a.tag")
-            .not(".tag-66049, .tag-62150, .tag-62151")
-            .each((index, element) => {
-              const tagName = $(element).find("span.name").text();
-              data.tags.push(tagName);
+      }.bind(this)
+    );
+  }.bind(this);
+  get = function (id) {
+    return new Promise(
+      async function (resolve, reject) {
+        await axios
+          .request({
+            url: this.baseURL + "/g/" + id,
+            method: "GET",
+            headers: {
+              "user-agent":
+                "Mozilla/5.0 (Linux; Android 11; RMX3261) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.0.0 Mobile Safari/537.36",
+            },
+          })
+          .then(function (response) {
+            const $ = cheerio.load(response.data);
+            const data = {
+              id: "",
+              title: "",
+              titleJa: "",
+              cover: "",
+              parodies: [],
+              characters: [],
+              tags: [],
+              artists: [],
+              groups: [],
+              languages: [],
+              categories: [],
+              uploaded: "",
+              pages: [],
+            };
+            data.id = $("div#info > h3").text().trim();
+            data.title = $("div#info > h1").text().trim();
+            data.cover = $("div#cover > a > img").attr("src");
+            data.titleJa = $("div#info > h2").text().trim();
+            data.uploaded = $("div.tag-container.field-name span.tags time").attr("datetime");
+            $("div#thumbnail-container > div.thumb-container").each(function (index, element) {
+              const pages = $(element).find("a > img").attr("data-src");
+              data.pages.push(pages);
             });
-          $("a.tag.tag-19368").each((index, element) => {
-            const artistName = $(element).find("span.name").text();
-            data.artists.push(artistName);
+            $("a.tag.tag-66049").each(function (index, element) {
+              const parodyName = $(element).find("span.name").text();
+              data.parodies.push(parodyName);
+            });
+            $("a.tag.tag-62150, a.tag.tag-62151").each(function (index, element) {
+              const characterName = $(element).find("span.name").text();
+              data.characters.push(characterName);
+            });
+            $("a.tag")
+              .not(".tag-66049, .tag-62150, .tag-62151")
+              .each(function (index, element) {
+                const tagName = $(element).find("span.name").text();
+                data.tags.push(tagName);
+              });
+            $("a.tag.tag-19368").each(function (index, element) {
+              const artistName = $(element).find("span.name").text();
+              data.artists.push(artistName);
+            });
+            $("a.tag.tag-22152").each(function (index, element) {
+              const groupName = $(element).find("span.name").text();
+              data.groups.push(groupName);
+            });
+            $("a.tag.tag-19, a.tag.tag-17").each(function (index, element) {
+              const languageName = $(element).find("span.name").text();
+              data.languages.push(languageName);
+            });
+            $("a.tag.tag-9").each(function (index, element) {
+              const categoryName = $(element).find("span.name").text();
+              data.categories.push(categoryName);
+            });
+            resolve(data);
+          })
+          .catch(function (e) {
+            reject(e);
           });
-          $("a.tag.tag-22152").each((index, element) => {
-            const groupName = $(element).find("span.name").text();
-            data.groups.push(groupName);
-          });
-          $("a.tag.tag-19, a.tag.tag-17").each((index, element) => {
-            const languageName = $(element).find("span.name").text();
-            data.languages.push(languageName);
-          });
-          $("a.tag.tag-9").each((index, element) => {
-            const categoryName = $(element).find("span.name").text();
-            data.categories.push(categoryName);
-          });
-          resolve(data);
-        })
-        .catch((e) => {
-          reject(e);
-        });
-    });
-  };
+      }.bind(this)
+    );
+  }.bind(this);
 }
 class Komikcast {
-  latest = () => {
-    return new Promise(async (resolve, reject) => {
+  latest = function () {
+    return new Promise(async function (resolve, reject) {
       const response = await axios.get(
         `https://${cfg.DOMAIN_URL}/api/tools/web/html/v8?url=https://komikcast.lol/daftar-komik/?orderby=update`
       );
       const $ = cheerio.load(response.data);
       const result = [];
-      $(".list-update_item").each((index, element) => {
+      $(".list-update_item").each(function (index, element) {
         const link = $(element).find("a").attr("href");
         const title = $(element).find(".title").text().trim();
         const type = $(element).find(".type").text().trim();
@@ -1392,14 +1474,14 @@ class Komikcast {
       resolve(result);
     });
   };
-  search = (query) => {
-    return new Promise(async (resolve, reject) => {
+  search = function (query) {
+    return new Promise(async function (resolve, reject) {
       const response = await axios.get(
         `https://${cfg.DOMAIN_URL}/api/tools/web/html/v8?url=https://komikcast.lol/?s=` + query
       );
       const $ = cheerio.load(response.data);
       const result = [];
-      $(".list-update_item").each((index, element) => {
+      $(".list-update_item").each(function (index, element) {
         const link = $(element).find("a").attr("href");
         const title = $(element).find(".title").text().trim();
         const type = $(element).find(".type").text().trim();
@@ -1416,21 +1498,25 @@ class Komikcast {
       resolve(result);
     });
   };
-  detail = (url) => {
-    return new Promise(async (resolve, reject) => {
+  detail = function (url) {
+    return new Promise(async function (resolve, reject) {
       const response = await axios.get(url);
       const $ = cheerio.load(response.data);
       const result = {};
       result.title = $(".komik_info-content-body-title").text().trim();
       result.alternativeTitle = $(".komik_info-content-native").text().trim();
       result.genres = $(".komik_info-content-genre a")
-        .map((index, element) => $(element).text().trim())
+        .map(function (index, element) {
+          return $(element).text().trim();
+        })
         .get();
-      $(".komik_info-content-meta span").each((index, element) => {
+      $(".komik_info-content-meta span").each(function (index, element) {
         const key = $(element).find("b").text().replace(":", "").replace(/ /g, "_").toLowerCase().trim();
         const value = $(element)
           .contents()
-          .filter((index, el) => el.nodeType === 3)
+          .filter(function (index, el) {
+            return el.nodeType === 3;
+          })
           .text()
           .trim();
         result[key] = value;
@@ -1440,7 +1526,7 @@ class Komikcast {
       result.image = $(".komik_info-cover-image img").attr("src");
       result.synopsis = $(".komik_info-description-sinopsis p").text().trim();
       result.chapters = [];
-      $(".komik_info-chapters-item").each((index, element) => {
+      $(".komik_info-chapters-item").each(function (index, element) {
         const chapterNumber = $(element).find(".chapter-link-item").text().trim().replace(/\s+/g, " ");
         const chapterURL = $(element).find(".chapter-link-item").attr("href");
         const timeAgo = $(element).find(".chapter-link-time").text().trim();
@@ -1454,14 +1540,14 @@ class Komikcast {
       resolve(result);
     });
   };
-  chapter = (url) => {
-    return new Promise(async (resolve, reject) => {
+  chapter = function (url) {
+    return new Promise(async function (resolve, reject) {
       const response = await axios.get(url);
       const $ = cheerio.load(response.data);
       const result = {};
       result.title = $(".chapter_headpost h1").text().trim();
       result.images = [];
-      $("div.main-reading-area img").each((i, el) => {
+      $("div.main-reading-area img").each(function (i, el) {
         result.images.push($(el).attr("src"));
       });
       resolve(result);
@@ -1472,59 +1558,63 @@ class Oploverz {
   constructor() {
     this.baseURL = `https://${cfg.DOMAIN_URL}/api/tools/web/html/v8?url=https://oploverz.life`;
   }
-  latest = (page = 1) => {
-    return new Promise(async (resolve, reject) => {
-      try {
-        const response = await axios.get(`${this.baseURL}/last-episode/page/${page}/`);
-        const $ = cheerio.load(response.data);
-        const results = [];
-        $("article").each((index, element) => {
-          const image = $(element).find(".content-thumb img").attr("src");
-          const title = $(element).find(".dataver2 .title").text();
-          const episode = $(element).find(".data .title h2").text();
-          const url = $(element).find(".animposx a").attr("href");
-          results.push({
-            title: title,
-            image: image,
-            episode: episode,
-            url: url,
+  latest = function (page = 1) {
+    return new Promise(
+      async function (resolve, reject) {
+        try {
+          const response = await axios.get(`${this.baseURL}/last-episode/page/${page}/`);
+          const $ = cheerio.load(response.data);
+          const results = [];
+          $("article").each(function (index, element) {
+            const image = $(element).find(".content-thumb img").attr("src");
+            const title = $(element).find(".dataver2 .title").text();
+            const episode = $(element).find(".data .title h2").text();
+            const url = $(element).find(".animposx a").attr("href");
+            results.push({
+              title: title,
+              image: image,
+              episode: episode,
+              url: url,
+            });
           });
-        });
-        resolve(results);
-      } catch (e) {
-        console.error(e);
-        reject(new Error(e));
-      }
-    });
-  };
-  search = (query) => {
-    return new Promise(async (resolve, reject) => {
-      try {
-        const response = await axios.get(`${this.baseURL}/?s=${query}`);
-        const $ = cheerio.load(response.data);
-        const results = [];
-        $("article").each((index, element) => {
-          const imageUrl = $(element).find(".content-thumb img").attr("src");
-          const title = $(element).find(".data .title h2").text();
-          const status = $(element).find(".data .type").text().trim();
-          const score = $(element).find(".score i").text().trim();
-          const url = $(element).find(".animposx a").attr("href");
-          results.push({
-            title: title,
-            imageUrl: imageUrl,
-            status: status,
-            url: url,
+          resolve(results);
+        } catch (e) {
+          console.error(e);
+          reject(new Error(e));
+        }
+      }.bind(this)
+    );
+  }.bind(this);
+  search = function (query) {
+    return new Promise(
+      async function (resolve, reject) {
+        try {
+          const response = await axios.get(`${this.baseURL}/?s=${query}`);
+          const $ = cheerio.load(response.data);
+          const results = [];
+          $("article").each(function (index, element) {
+            const imageUrl = $(element).find(".content-thumb img").attr("src");
+            const title = $(element).find(".data .title h2").text();
+            const status = $(element).find(".data .type").text().trim();
+            const score = $(element).find(".score i").text().trim();
+            const url = $(element).find(".animposx a").attr("href");
+            results.push({
+              title: title,
+              imageUrl: imageUrl,
+              status: status,
+              url: url,
+            });
           });
-        });
-        resolve(results);
-      } catch (e) {
-        console.error(e);
-        reject(new Error(e));
-      }
-    });
-  };
-  detail = (url) => {
-    return new Promise(async (resolve, reject) => {
+          resolve(results);
+        } catch (e) {
+          console.error(e);
+          reject(new Error(e));
+        }
+      }.bind(this)
+    );
+  }.bind(this);
+  detail = function (url) {
+    return new Promise(async function (resolve, reject) {
       try {
         const response = await axios.get(url);
         const $ = cheerio.load(response.data);
@@ -1538,18 +1628,18 @@ class Oploverz {
           animeInfo.url = url;
           animeInfo.synopsis = $(".desc .entry-content p").text();
           animeInfo.genre = [];
-          $(".genre-info a").each((index, element) => {
+          $(".genre-info a").each(function (index, element) {
             animeInfo.genre.push($(element).text());
           });
           animeInfo.detail = {};
-          $(".anime.infoanime .infox .spe span").each((index, element) => {
+          $(".anime.infoanime .infox .spe span").each(function (index, element) {
             let key = $(element).find("b").text();
             const value = $(element).text().trim().replace(key, "").trim();
             key = key.replace(/ /g, "_").replace(/:/g, "").trim().toLowerCase();
             animeInfo.detail[key] = value;
           });
           animeInfo.episode = [];
-          $(".lstepsiode.listeps li").each((index, element) => {
+          $(".lstepsiode.listeps li").each(function (index, element) {
             const episodeNumber = $(element).find(".eps a").text().trim();
             const episodeTitle = $(element).find(".lchx a").text().trim();
             const episodeDate = $(element).find(".date").text().trim();
@@ -1568,10 +1658,12 @@ class Oploverz {
           animeInfo.releaseSeason = $(".areatitle .alternati span:nth-child(4) a").text().trim();
           animeInfo.sinopsis = $(".desc .entry-content").text().trim();
           animeInfo.genres = $(".genre-info a")
-            .map((index, element) => $(element).text().trim())
+            .map(function (index, element) {
+              return $(element).text().trim();
+            })
             .get();
           animeInfo.download = {};
-          $("table tbody tr").each((index, element) => {
+          $("table tbody tr").each(function (index, element) {
             const quality = $(element).find("td:nth-child(2) strong").text().trim();
             const server = $(element).find("td:nth-child(1) b").text().trim();
             const link = $(element).find("td:nth-child(3) a").attr("href");

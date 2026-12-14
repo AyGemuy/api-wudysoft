@@ -26,7 +26,7 @@ class KbbiScraper {
         timeout: 6e4,
       });
       this.client.interceptors.request.use(
-        (config) => {
+        function (config) {
           try {
             console.log("[Process] Menyiapkan request header...");
             if (this.cookies) {
@@ -38,8 +38,8 @@ class KbbiScraper {
             console.log(`[Process] Gagal menyematkan cookie: ${err?.message || err}`);
             return config;
           }
-        },
-        (error) => {
+        }.bind(this),
+        function (error) {
           try {
             console.log("[Process] Error terdeteksi pada request interceptor");
             return Promise.reject(error);
@@ -49,12 +49,16 @@ class KbbiScraper {
         }
       );
       this.client.interceptors.response.use(
-        (response) => {
+        function (response) {
           try {
             console.log("[Process] Memproses response interceptor...");
             const setCookie = response.headers?.["set-cookie"];
             if (setCookie) {
-              this.cookies = setCookie.map((c) => c.split(";")[0]).join("; ");
+              this.cookies = setCookie
+                .map(function (c) {
+                  return c.split(";")[0];
+                })
+                .join("; ");
               console.log("[Process] Cookie disimpan untuk request berikutnya");
             }
             return response;
@@ -62,8 +66,8 @@ class KbbiScraper {
             console.log(`[Process] Gagal menyimpan cookie dari response: ${err?.message || err}`);
             return response;
           }
-        },
-        (error) => {
+        }.bind(this),
+        function (error) {
           try {
             console.log("[Process] Error terdeteksi pada response interceptor");
             return Promise.reject(error);
@@ -108,7 +112,9 @@ class KbbiScraper {
       const wordClass = $("em").first().text()?.trim() || "";
       const boldTerms =
         $("b")
-          .map((_, element) => $(element).text()?.trim())
+          .map(function (_, element) {
+            return $(element).text()?.trim();
+          })
           .get()
           .filter(Boolean) || [];
       return {

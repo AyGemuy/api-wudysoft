@@ -52,13 +52,18 @@ class InstaSave {
       const rawDp = await this.req("dp", url);
       const rawMedia = await this.req("media", url);
       const rawStory = await this.req("story", url);
-      const parsedDp = this.parseRawResponse(rawDp, "avatar");
-      const parsedMedia = this.parseRawResponse(rawMedia, "post");
-      const parsedStory = this.parseRawResponse(rawStory, "story");
+      const parsedDp = this.prsRawResp(rawDp, "avatar");
+      const parsedMedia = this.prsRawResp(rawMedia, "post");
+      const parsedStory = this.prsRawResp(rawStory, "story");
       const allResults = [...parsedDp, ...parsedMedia, ...parsedStory];
-      const uniqueResults = allResults.filter(
-        (value, index, self) => index === self.findIndex((t) => t.url === value.url)
-      );
+      const uniqueResults = allResults.filter(function (value, index, self) {
+        return (
+          index ===
+          self.findIndex(function (t) {
+            return t.url === value.url;
+          })
+        );
+      });
       console.log(`[InstaSave] Berhasil: ${uniqueResults.length} media.`);
       return {
         status: uniqueResults.length > 0,
@@ -72,14 +77,14 @@ class InstaSave {
       };
     }
   }
-  parseRawResponse(rawJsString, defaultType) {
+  prsRawResp(rawJsString, defaultType) {
     if (!rawJsString || typeof rawJsString !== "string") return [];
     const match = rawJsString.match(/innerHTML\s*=\s*"(.*?)";/);
     if (!match || !match[1]) return [];
     const cleanHtml = match[1].replace(/\\"/g, '"').replace(/\\n/g, "");
     const $ = cheerio.load(cleanHtml);
     const items = [];
-    $(".download-items").each((i, el) => {
+    $(".download-items").each(function (i, el) {
       const $el = $(el);
       const thumb = $el.find("img").attr("src");
       const link = $el.find("a").attr("href");

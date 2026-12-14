@@ -4,9 +4,15 @@ class LubanSMS {
     this.api = {
       base: "https://lubansms.com",
       endpoints: {
-        freeCountries: (lang = "en") => `/v2/api/freeCountries?language=${lang}`,
-        freeNumbers: (countryName = "russia") => `/v2/api/freeNumbers?countries=${countryName}`,
-        freeMessages: (countryName, number) => `/v2/api/freeMessage?countries=${countryName}&number=${number}`,
+        freeCountries(lang = "en") {
+          return `/v2/api/freeCountries?language=${lang}`;
+        },
+        freeNumbers(countryName = "russia") {
+          return `/v2/api/freeNumbers?countries=${countryName}`;
+        },
+        freeMessages(countryName, number) {
+          return `/v2/api/freeMessage?countries=${countryName}&number=${number}`;
+        },
       },
     };
     this.headers = {
@@ -44,7 +50,9 @@ class LubanSMS {
   _getRandomIP() {
     return Array(4)
       .fill(0)
-      .map(() => Math.floor(Math.random() * 255) + 1)
+      .map(function () {
+        return Math.floor(Math.random() * 255) + 1;
+      })
       .join(".");
   }
   _buildHeaders({ spoofIP = false }) {
@@ -87,14 +95,18 @@ class LubanSMS {
         };
       }
       const active = data.msg
-        .filter((n) => !n.is_archive)
-        .map((n) => ({
-          full: n.full_number.toString(),
-          short: n.number.toString(),
-          code: n.code,
-          country: n.country,
-          age: n.data_humans,
-        }));
+        .filter(function (n) {
+          return !n.is_archive;
+        })
+        .map(function (n) {
+          return {
+            full: n.full_number.toString(),
+            short: n.number.toString(),
+            code: n.code,
+            country: n.country,
+            age: n.data_humans,
+          };
+        });
       return {
         success: true,
         code: 200,
@@ -139,15 +151,17 @@ class LubanSMS {
         };
       }
       const i = Array.isArray(data.msg) ? data.msg : [];
-      const messages = i.map((m) => ({
-        id: m.id,
-        from: m.in_number || m.innumber || "",
-        to: m.my_number,
-        text: m.text,
-        code: m.code !== "-" ? m.code : null,
-        received: m.created_at,
-        age: m.data_humans,
-      }));
+      const messages = i.map(function (m) {
+        return {
+          id: m.id,
+          from: m.in_number || m.innumber || "",
+          to: m.my_number,
+          text: m.text,
+          code: m.code !== "-" ? m.code : null,
+          received: m.created_at,
+          age: m.data_humans,
+        };
+      });
       return {
         success: true,
         code: 200,
@@ -189,7 +203,9 @@ class LubanSMS {
           },
         };
       }
-      const target = resCountries.data.msg.find((c) => c.name.toLowerCase() === country.toLowerCase());
+      const target = resCountries.data.msg.find(function (c) {
+        return c.name.toLowerCase() === country.toLowerCase();
+      });
       if (!target) {
         return {
           success: false,
@@ -217,20 +233,24 @@ class LubanSMS {
       const countByCountry = {
         [target.locale]: resNumbers.result.total,
       };
-      const sorted = resNumbers.result.numbers.sort((a, b) => {
-        const ageA = this._atom(a.age);
-        const ageB = this._atom(b.age);
-        return ageA - ageB;
-      });
+      const sorted = resNumbers.result.numbers.sort(
+        function (a, b) {
+          const ageA = this._atom(a.age);
+          const ageB = this._atom(b.age);
+          return ageA - ageB;
+        }.bind(this)
+      );
       return {
         success: true,
         code: 200,
         result: {
           total: sorted.length,
-          numbers: sorted.map((n) => ({
-            ...n,
-            countryName: target.locale,
-          })),
+          numbers: sorted.map(function (n) {
+            return {
+              ...n,
+              countryName: target.locale,
+            };
+          }),
           countByCountry: countByCountry,
           created: new Date().toISOString(),
         },

@@ -30,7 +30,9 @@ class AIAnimePhoto {
   async hasCookie() {
     try {
       const cookies = await this.jar.getCookies(this.base);
-      const hasSession = cookies?.some((c) => c?.key?.includes("session_token"));
+      const hasSession = cookies?.some(function (c) {
+        return c?.key?.includes("session_token");
+      });
       return hasSession || false;
     } catch {
       return false;
@@ -52,7 +54,9 @@ class AIAnimePhoto {
     try {
       console.log("Waiting for OTP...");
       for (let i = 0; i < max; i++) {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         try {
           const { data } = await axios.get(`${this.mailApi}?action=message&email=${this.email}`);
           const msg = data?.data?.[0]?.text_content || "";
@@ -136,7 +140,9 @@ class AIAnimePhoto {
       } catch (e) {
         console.log("Sign in error:", e?.message);
       }
-      await new Promise((r) => setTimeout(r, 2e3));
+      await new Promise(function (r) {
+        return setTimeout(r, 2e3);
+      });
       const hasAuth = await this.hasCookie();
       this.authed = hasAuth;
       console.log(hasAuth ? "Auth success" : "Auth failed");
@@ -201,7 +207,9 @@ class AIAnimePhoto {
     try {
       console.log("Polling task:", id);
       for (let i = 0; i < max; i++) {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         try {
           const { data } = await this.http.get(`${this.base}/api/v1/tasks/${id}`, {
             headers: {
@@ -275,7 +283,9 @@ class AIAnimePhoto {
           "sec-fetch-mode": "cors",
           "sec-fetch-site": "same-origin",
         },
-        validateStatus: (status) => status < 500,
+        validateStatus(status) {
+          return status < 500;
+        },
       });
       if (data?.code !== 0 || !data?.data?.taskId) {
         console.log("Generate failed, response:", data);

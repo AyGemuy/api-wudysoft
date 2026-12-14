@@ -31,23 +31,31 @@ class SnaptikDownloader {
           "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Mobile Safari/537.36",
       },
     });
-    this.client.interceptors.request.use((cfg) => {
-      const cookieHeader = Array.from(this.jar.entries())
-        .map(([k, v]) => `${k}=${v}`)
-        .join("; ");
-      if (cookieHeader) cfg.headers["Cookie"] = cookieHeader;
-      return cfg;
-    });
-    this.client.interceptors.response.use((res) => {
-      const rawCookies = res.headers?.["set-cookie"] || [];
-      const list = Array.isArray(rawCookies) ? rawCookies : [rawCookies];
-      list.forEach((cookieStr) => {
-        const item = cookieStr?.split(";")?.[0] || "";
-        const [k, v] = item.split("=");
-        if (k && v) this.jar.set(k.trim(), v.trim());
-      });
-      return res;
-    });
+    this.client.interceptors.request.use(
+      function (cfg) {
+        const cookieHeader = Array.from(this.jar.entries())
+          .map(function ([k, v]) {
+            return `${k}=${v}`;
+          })
+          .join("; ");
+        if (cookieHeader) cfg.headers["Cookie"] = cookieHeader;
+        return cfg;
+      }.bind(this)
+    );
+    this.client.interceptors.response.use(
+      function (res) {
+        const rawCookies = res.headers?.["set-cookie"] || [];
+        const list = Array.isArray(rawCookies) ? rawCookies : [rawCookies];
+        list.forEach(
+          function (cookieStr) {
+            const item = cookieStr?.split(";")?.[0] || "";
+            const [k, v] = item.split("=");
+            if (k && v) this.jar.set(k.trim(), v.trim());
+          }.bind(this)
+        );
+        return res;
+      }.bind(this)
+    );
   }
   async poll(ticket, startEp, statusEp, fileEp) {
     try {
@@ -72,7 +80,9 @@ class SnaptikDownloader {
       while (tries < maxTries) {
         tries++;
         console.log(`[Task] Memeriksa status task (${tries}/${maxTries})...`);
-        await new Promise((resolve) => setTimeout(resolve, 1500));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 1500);
+        });
         const res = await this.client.get(`${statusUrl}?token=${encodeURIComponent(ticket)}`, {
           headers: {
             accept: "application/json",
@@ -133,7 +143,9 @@ class SnaptikDownloader {
       const videoUrl = $("a[data-media-download]")?.attr("href") || null;
       const audioUrl = $("a[data-audio-download]")?.attr("href") || null;
       const images = $(".img-grid figure.image-item")
-        .map((i, el) => $(el).find("a[data-media-download]")?.attr("href") || $(el).find("img")?.attr("src"))
+        .map(function (i, el) {
+          return $(el).find("a[data-media-download]")?.attr("href") || $(el).find("img")?.attr("src");
+        })
         .get()
         .filter(Boolean);
       let slideshow = null;

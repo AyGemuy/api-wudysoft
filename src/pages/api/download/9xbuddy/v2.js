@@ -2,8 +2,8 @@ import * as cfg from "@/config/api";
 import axios from "axios";
 import * as cheerio from "cheerio";
 class MediaScraper {
-  async parseMediaResults(media) {
-    return media.map((item) => {
+  async prsMediaRslts(media) {
+    return media.map(function (item) {
       const { quality, size, link } = item;
       const baseUrl = "https://9xbuddy.online";
       let formattedLink = link;
@@ -39,7 +39,7 @@ class MediaScraper {
           duration: $("p:contains('Duration') span.text-blue-500").text().trim(),
         };
         const results = [];
-        $("div.lg\\:flex.lg\\:justify-center.items-center").each((_, el) => {
+        $("div.lg\\:flex.lg\\:justify-center.items-center").each(function (_, el) {
           const [quality, size, link] = [
             $(el).find("div:nth-child(2)").text().trim(),
             $(el).find("div:nth-child(3)").text().trim(),
@@ -53,7 +53,7 @@ class MediaScraper {
             });
         });
         if (results.length > 0) {
-          mediaResults = await this.parseMediaResults(results);
+          mediaResults = await this.prsMediaRslts(results);
         }
       } catch (em) {
         console.error("Error:", em.message);

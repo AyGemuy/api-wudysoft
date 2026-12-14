@@ -73,7 +73,9 @@ class JRChord {
       const apiUrl =
         "https://cse.google.com/cse/element/v1?" +
         Object.entries(apiParams)
-          .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
+          .map(function ([k, v]) {
+            return `${k}=${encodeURIComponent(v)}`;
+          })
           .join("&");
       const apiProxyUrl = this.buildUrl(apiUrl);
       const apiRes = await axios.get(apiProxyUrl);
@@ -86,13 +88,15 @@ class JRChord {
         throw new Error("Failed to parse Google CSE response");
       }
       const items = jsonData.results || [];
-      const results = items.map((item) => ({
-        title: item.titleNoFormatting || item.title?.text || "No Title",
-        url: item.unescapedUrl || item.url || "",
-        snippet: item.contentNoFormatting || item.content || "",
-        thumbnail_url: item.richSnippet?.cseImage?.[0]?.src || item.richSnippet?.metatags?.ogImage || null,
-        published_time: item.richSnippet?.metatags?.articlePublishedTime || null,
-      }));
+      const results = items.map(function (item) {
+        return {
+          title: item.titleNoFormatting || item.title?.text || "No Title",
+          url: item.unescapedUrl || item.url || "",
+          snippet: item.contentNoFormatting || item.content || "",
+          thumbnail_url: item.richSnippet?.cseImage?.[0]?.src || item.richSnippet?.metatags?.ogImage || null,
+          published_time: item.richSnippet?.metatags?.articlePublishedTime || null,
+        };
+      });
       console.log(`[LOG] ✅ Found ${results.length} results`);
       return {
         status: true,
@@ -122,14 +126,16 @@ class JRChord {
       const title = $(".song-detail-title").text()?.trim() || $("h1").first().text()?.trim() || "No Title";
       const artist = $(".song-detail-artist").text()?.trim() || "Unknown";
       const breadcrumbs = [];
-      $('script[type="application/ld+json"]').each((i, el) => {
+      $('script[type="application/ld+json"]').each(function (i, el) {
         const jsonLd = $(el).html();
         if (jsonLd && jsonLd.includes("BreadcrumbList")) {
           try {
             const schema = JSON.parse(jsonLd);
-            const breadcrumbList = schema["@graph"]?.find((item) => item["@type"] === "BreadcrumbList");
+            const breadcrumbList = schema["@graph"]?.find(function (item) {
+              return item["@type"] === "BreadcrumbList";
+            });
             if (breadcrumbList?.itemListElement) {
-              breadcrumbList.itemListElement.forEach((item) => {
+              breadcrumbList.itemListElement.forEach(function (item) {
                 if (item.name && item.name !== "Home") {
                   breadcrumbs.push(item.name);
                 }
@@ -139,12 +145,14 @@ class JRChord {
         }
       });
       let published_date = null;
-      $('script[type="application/ld+json"]').each((i, el) => {
+      $('script[type="application/ld+json"]').each(function (i, el) {
         const jsonLd = $(el).html();
         if (jsonLd) {
           try {
             const schema = JSON.parse(jsonLd);
-            const webpage = schema["@graph"]?.find((item) => item["@type"] === "WebPage");
+            const webpage = schema["@graph"]?.find(function (item) {
+              return item["@type"] === "WebPage";
+            });
             if (webpage?.datePublished) {
               published_date = webpage.datePublished;
             }
@@ -187,15 +195,17 @@ class JRChord {
         const chordPattern = /\b([A-G](?:#|b)?(?:m|maj|min|aug|dim|sus)?[0-9]?(?:\/[A-G](?:#|b)?)?)\b/g;
         const matches = chordBody.match(chordPattern) || [];
         const falsePositives = ["Intro", "Chorus", "Outro", "Verse", "Bridge", "Capo", "Interlude", "Reff", "Bait"];
-        const validChords = matches.filter((chord) => /^[A-G]/.test(chord) && !falsePositives.includes(chord));
-        validChords.forEach((chord) => {
+        const validChords = matches.filter(function (chord) {
+          return /^[A-G]/.test(chord) && !falsePositives.includes(chord);
+        });
+        validChords.forEach(function (chord) {
           if (!chords_used.includes(chord)) {
             chords_used.push(chord);
           }
         });
       }
       const related_songs = [];
-      $(".song a, .sidebar-wrapper .song a").each((i, el) => {
+      $(".song a, .sidebar-wrapper .song a").each(function (i, el) {
         const rel_title = $(el).find(".song-title").text()?.trim();
         const rel_artist = $(el).find(".song-artist").text()?.trim();
         const rel_url = $(el).attr("href");

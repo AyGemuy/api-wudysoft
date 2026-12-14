@@ -100,7 +100,12 @@ class KeyDecryptor {
   }
   decrypt(obj) {
     if (!obj || typeof obj !== "object") return obj;
-    if (Array.isArray(obj)) return obj.map((i) => this.decrypt(i));
+    if (Array.isArray(obj))
+      return obj.map(
+        function (i) {
+          return this.decrypt(i);
+        }.bind(this)
+      );
     const res = {};
     for (const [k, v] of Object.entries(obj)) {
       const nk = this.keyMap.get(k) || k;
@@ -240,7 +245,9 @@ class BelleChat {
       this._token =
         readable.token ||
         dec.f8bc5186fdecedcb4687e319306d9074f ||
-        Object.values(dec).find((v) => typeof v === "string" && v.length > 50);
+        Object.values(dec).find(function (v) {
+          return typeof v === "string" && v.length > 50;
+        });
       this._tokenExpiry = Date.now() + 36e5;
       this._log("info", `Token obtained: ${this._token?.substring(0, 20)}...`);
       return this._token;
@@ -326,28 +333,35 @@ class BelleChat {
         throw new Error(`Stream endpoint returned ${res.status}`);
       }
       let full = "";
-      await new Promise((resolve, reject) => {
-        let buf = "";
-        res.data.on("data", (chunk) => {
-          buf += chunk.toString();
-          const lines = buf.split("\n");
-          buf = lines.pop();
-          for (const line of lines) {
-            if (line.startsWith("data: ")) {
-              try {
-                const obj = JSON.parse(line.slice(6));
-                if (obj.type === "end") resolve();
-                else if (obj.type === "error") reject(new Error(obj.message || "Stream error"));
-                else if (obj.message) full += obj.message;
-              } catch (e) {
-                this._log("warn", "Parse SSE error:", e.message);
+      await new Promise(
+        function (resolve, reject) {
+          let buf = "";
+          res.data.on(
+            "data",
+            function (chunk) {
+              buf += chunk.toString();
+              const lines = buf.split("\n");
+              buf = lines.pop();
+              for (const line of lines) {
+                if (line.startsWith("data: ")) {
+                  try {
+                    const obj = JSON.parse(line.slice(6));
+                    if (obj.type === "end") resolve();
+                    else if (obj.type === "error") reject(new Error(obj.message || "Stream error"));
+                    else if (obj.message) full += obj.message;
+                  } catch (e) {
+                    this._log("warn", "Parse SSE error:", e.message);
+                  }
+                }
               }
-            }
-          }
-        });
-        res.data.on("error", reject);
-        res.data.on("end", () => resolve());
-      });
+            }.bind(this)
+          );
+          res.data.on("error", reject);
+          res.data.on("end", function () {
+            return resolve();
+          });
+        }.bind(this)
+      );
       this._log("info", `Chat completed, ${full.length} chars`);
       return {
         result: full,

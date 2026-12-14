@@ -40,7 +40,9 @@ class TeraboxDownloader {
       });
       const $ = cheerio.load(res.data);
       const script = $("script")
-        .filter((i, el) => $(el).html()?.includes("const videoUrl ="))
+        .filter(function (i, el) {
+          return $(el).html()?.includes("const videoUrl =");
+        })
         .first()
         .html();
       if (!script) throw new Error("Script video tidak ditemukan");
@@ -54,7 +56,7 @@ class TeraboxDownloader {
       let videoQualities = {};
       try {
         videoQualities = eval(`(${rawQualities})`);
-        Object.keys(videoQualities).forEach((k) => {
+        Object.keys(videoQualities).forEach(function (k) {
           videoQualities[k] = videoQualities[k].replace(/\\/g, "");
         });
       } catch (e) {
@@ -70,14 +72,18 @@ class TeraboxDownloader {
       const streamUrl = `${baseUrl}/stream?token=${token}&file_name=${encodeURIComponent(fileName)}`;
       const thumbnail = posterUrl || `${baseUrl}/thumbnail?token=${token}`;
       const fastStreamUrls = {};
-      Object.keys(videoQualities).forEach((res) => {
+      Object.keys(videoQualities).forEach(function (res) {
         const qUrl = videoQualities[res];
         const qToken = qUrl.match(/[?&]token=([^&]+)/)?.[1] || token;
         fastStreamUrls[res] = `${baseUrl}/fast_stream?token=${qToken}`;
       });
       const availableQualities = Object.keys(videoQualities)
-        .map((q) => parseInt(q))
-        .filter((n) => !isNaN(n));
+        .map(function (q) {
+          return parseInt(q);
+        })
+        .filter(function (n) {
+          return !isNaN(n);
+        });
       const highestQuality = availableQualities.length > 0 ? `${Math.max(...availableQualities)}p` : "Unknown";
       const result = {
         status: "success",

@@ -61,9 +61,11 @@ class OpenRouterAPI {
         const response = await fetch(url, options);
         if (response.status === 401 || response.status === 402) {
           console.warn(`[Key Failed] Status ${response.status}. Switching to next key...`);
-          const errorData = await response.json().catch(() => ({
-            error: "Unknown error",
-          }));
+          const errorData = await response.json().catch(function () {
+            return {
+              error: "Unknown error",
+            };
+          });
           lastResult = {
             status: response.status,
             data: {

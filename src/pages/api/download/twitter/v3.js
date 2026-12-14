@@ -66,7 +66,7 @@ class SnapSaveTwitter {
     const thumbnail = $(".videotikmate-left img").attr("src");
     const author = $(".videotikmate-middle h1 a").text().trim();
     const description = $(".videotikmate-middle p span").text().trim();
-    $(".abuttons a").each((_, el) => {
+    $(".abuttons a").each(function (_, el) {
       const href = $(el).attr("href");
       let text = $(el).find("span span").text().trim();
       if (!text) text = $(el).text().trim();

@@ -12,12 +12,16 @@ class TubidyScraper {
       const { data } = await axios.get(`${this.baseURL}/search.php?q=${encodeURIComponent(query)}`);
       const $ = cheerio.load(data);
       const results = $(".list-container .media")
-        .map((_, el) => ({
-          title: $(el).find(".media-body a").first().text().trim(),
-          duration: $(el).find(".video-search-footer li").first().text().replace("Duration: ", "").trim(),
-          thumbnail: this.fixUrl($(el).find(".media-left img").attr("src")),
-          link: this.fixUrl($(el).find(".media-body a").first().attr("href")),
-        }))
+        .map(
+          function (_, el) {
+            return {
+              title: $(el).find(".media-body a").first().text().trim(),
+              duration: $(el).find(".video-search-footer li").first().text().replace("Duration: ", "").trim(),
+              thumbnail: this.fixUrl($(el).find(".media-left img").attr("src")),
+              link: this.fixUrl($(el).find(".media-body a").first().attr("href")),
+            };
+          }.bind(this)
+        )
         .get();
       console.log("Search Results:", results);
       return results;
@@ -34,7 +38,11 @@ class TubidyScraper {
       const duration = $(".video-title-selected span").text().replace(/[()]/g, "").trim() || "0:00";
       const thumbnail = this.fixUrl($(".donwload-box .text-center img").attr("src"));
       const downloadLinks = $(".list-group-item a")
-        .map((_, el) => this.fixUrl($(el).attr("href")))
+        .map(
+          function (_, el) {
+            return this.fixUrl($(el).attr("href"));
+          }.bind(this)
+        )
         .get();
       const downloads = [];
       for await (const link of downloadLinks) {
@@ -45,7 +53,13 @@ class TubidyScraper {
         title: title,
         duration: duration,
         thumbnail: thumbnail,
-        media: downloads.filter((v, i, arr) => arr.findIndex((x) => x.link === v.link && v.size.includes("MB")) === i),
+        media: downloads.filter(function (v, i, arr) {
+          return (
+            arr.findIndex(function (x) {
+              return x.link === v.link && v.size.includes("MB");
+            }) === i
+          );
+        }),
       };
       console.log("Detail Result:", result);
       return result;
@@ -59,13 +73,23 @@ class TubidyScraper {
       const { data } = await axios.get(this.fixUrl(url));
       const $ = cheerio.load(data);
       const downloads = $("#donwload_box .list-group-item.big a")
-        .map((_, el) => ({
-          type: $(el).text().trim().split(" ").slice(1)[0].toLowerCase(),
-          size: $(el).find(".mb-text").text().trim() || "Unknown",
-          link: this.fixUrl($(el).attr("href")),
-        }))
+        .map(
+          function (_, el) {
+            return {
+              type: $(el).text().trim().split(" ").slice(1)[0].toLowerCase(),
+              size: $(el).find(".mb-text").text().trim() || "Unknown",
+              link: this.fixUrl($(el).attr("href")),
+            };
+          }.bind(this)
+        )
         .get()
-        .filter((v, i, arr) => arr.findIndex((x) => x.link === v.link && !v.link.includes("send")) === i);
+        .filter(function (v, i, arr) {
+          return (
+            arr.findIndex(function (x) {
+              return x.link === v.link && !v.link.includes("send");
+            }) === i
+          );
+        });
       console.log("Fetch Download Result:", downloads);
       return downloads;
     } catch (error) {
@@ -114,7 +138,9 @@ export default {
         case "random":
           if (query) {
             const randomSearch = await tubidy.search(query);
-            const getRandomIndex = (arr) => Math.floor(Math.random() * arr.length);
+            function getRandomIndex(arr) {
+              return Math.floor(Math.random() * arr.length);
+            }
             const randomIndex = getRandomIndex(randomSearch);
             const randomLink = randomSearch[randomIndex].link;
             const randomResult = await tubidy.detail(randomLink);

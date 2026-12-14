@@ -12,7 +12,9 @@ class YouTubeDownloader {
     };
   }
   async delay(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   async fetchJson(url, description, options = {}) {
     try {
@@ -233,13 +235,13 @@ class YouTubeDownloader {
   async mp3dl(url, { format = "mp3", quality = 128 } = {}) {
     try {
       console.log(`[LOG] Memulai proses mp3dl (format: ${format}, kualitas: ${quality})...`);
-      const generateToken = () => {
+      function generateToken() {
         const payload = JSON.stringify({
           timestamp: Date.now(),
         });
         const key = "dyhQjAtqAyTIf3PdsKcJ6nMX1suz8ksZ";
         return CryptoJS.AES.encrypt(payload, key).toString();
-      };
+      }
       const headers = {
         "content-type": "application/json",
       };
@@ -290,12 +292,14 @@ class YouTubeDownloader {
       }
       console.log(`[LOG] ID Video ytmp3ing: ${videoId}`);
       const availableFormat = ["mp3", "mp4"];
-      const formatIndex = availableFormat.findIndex((v) => v === format.toLowerCase());
+      const formatIndex = availableFormat.findIndex(function (v) {
+        return v === format.toLowerCase();
+      });
       if (formatIndex === -1) {
         throw new Error(`Format tidak valid: ${format}`);
       }
       const chosenUrlPath = ["/audio", "/video"][formatIndex];
-      const getCookieAndToken = async () => {
+      async function getCkAndToken() {
         try {
           console.log("[LOG] Mendapatkan cookie dan token CSRF untuk ytmp3ing...");
           const res = await fetch("https://ytmp3.ing/");
@@ -317,8 +321,8 @@ class YouTubeDownloader {
           console.error(`[ERROR] Gagal mendapatkan cookie/token untuk ytmp3ing: ${error.message}`);
           throw error;
         }
-      };
-      const { cookie, csrfmiddlewaretoken } = await getCookieAndToken();
+      }
+      const { cookie, csrfmiddlewaretoken } = await getCkAndToken();
       console.log("[LOG] Mengirim permintaan unduhan ytmp3ing...");
       const response = await fetch("https://ytmp3.ing" + chosenUrlPath, {
         headers: {
@@ -369,7 +373,7 @@ class YouTubeDownloader {
       const headers = {
         Referer: "https://id.ytmp3.mobi/",
       };
-      const fetchMobiJson = async (fetchUrl, description) => {
+      async function fetchMobiJson(fetchUrl, description) {
         try {
           console.log(`[LOG] Mengambil JSON ytmp3mobi dari: ${fetchUrl} (${description})`);
           const res = await fetch(fetchUrl, {
@@ -385,7 +389,7 @@ class YouTubeDownloader {
           console.error(`[ERROR] Gagal mengambil JSON ytmp3mobi untuk ${description}: ${error.message}`);
           throw error;
         }
-      };
+      }
       console.log("[LOG] Mendapatkan URL konversi ytmp3mobi...");
       const { convertURL } = await fetchMobiJson(
         "https://d.ymcdn.org/api/v1/init?p=y&23=1llum1n471&_=" + Math.random(),

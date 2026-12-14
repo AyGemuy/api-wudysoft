@@ -223,12 +223,14 @@ class SvaraApi {
       },
     ];
     this.voiceMap = new Map();
-    this.v.forEach((voice) => {
-      const lowerId = voice.id.toLowerCase();
-      const lowerName = voice.name.toLowerCase();
-      this.voiceMap.set(lowerId, voice);
-      this.voiceMap.set(lowerName, voice);
-    });
+    this.v.forEach(
+      function (voice) {
+        const lowerId = voice.id.toLowerCase();
+        const lowerName = voice.name.toLowerCase();
+        this.voiceMap.set(lowerId, voice);
+        this.voiceMap.set(lowerName, voice);
+      }.bind(this)
+    );
   }
   voice_list() {
     console.log("Voice List:", JSON.stringify(this.v, null, 2));

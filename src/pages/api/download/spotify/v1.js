@@ -29,12 +29,14 @@ class SpotyLoader {
     try {
       const raw = res?.headers?.["set-cookie"] || [];
       const list = Array.isArray(raw) ? raw : [raw];
-      list.forEach((c) => {
-        if (!c) return;
-        const [pair] = c.split(";");
-        const [k, ...v] = pair.split("=");
-        if (k) this.cookies[k.trim()] = v.join("=").trim();
-      });
+      list.forEach(
+        function (c) {
+          if (!c) return;
+          const [pair] = c.split(";");
+          const [k, ...v] = pair.split("=");
+          if (k) this.cookies[k.trim()] = v.join("=").trim();
+        }.bind(this)
+      );
     } catch (e) {
       console.error("Save Cookie Error:", e?.message || e);
     }
@@ -42,7 +44,9 @@ class SpotyLoader {
   jar() {
     try {
       return Object.entries(this.cookies)
-        .map(([k, v]) => `${k}=${v}`)
+        .map(function ([k, v]) {
+          return `${k}=${v}`;
+        })
         .join("; ");
     } catch (e) {
       return "";
@@ -133,7 +137,9 @@ class SpotyLoader {
       const maxAttempts = 30;
       while (attempts < maxAttempts) {
         attempts++;
-        await new Promise((r) => setTimeout(r, 2e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 2e3);
+        });
         console.log(`[3/3] Memeriksa status unduhan (${attempts}/${maxAttempts})...`);
         const res = await this.req(`/api/spotify/track/status/${jobId}`, "GET");
         if (res?.status && res?.data) {

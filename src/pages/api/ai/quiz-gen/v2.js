@@ -91,18 +91,20 @@ class QuizGenerator {
         }
       }
       const chatHistory = messages?.length
-        ? messages.map((msg) => ({
-            role: msg.role || "user",
-            content: Array.isArray(msg.content)
-              ? msg.content
-              : [
-                  {
-                    type: "text",
-                    text: msg.content || "",
-                  },
-                ],
-            timestamp: msg.timestamp || new Date().toISOString(),
-          }))
+        ? messages.map(function (msg) {
+            return {
+              role: msg.role || "user",
+              content: Array.isArray(msg.content)
+                ? msg.content
+                : [
+                    {
+                      type: "text",
+                      text: msg.content || "",
+                    },
+                  ],
+              timestamp: msg.timestamp || new Date().toISOString(),
+            };
+          })
         : [];
       const payload = {
         message: messageContent,

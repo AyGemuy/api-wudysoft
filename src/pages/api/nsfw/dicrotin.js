@@ -18,7 +18,7 @@ class Scraper {
       const $ = cheerio.load(data);
       const videos = $(".video-block.thumbs-rotation")
         .slice(0, limit)
-        .map((i, el) => {
+        .map(function (i, el) {
           const title = $(el).find(".title")?.text()?.trim() || "No title";
           const link = $(el).find("a.thumb")?.attr("href") || "";
           const duration = $(el).find(".duration")?.text()?.trim() || "Unknown";
@@ -76,11 +76,15 @@ class Scraper {
       const uploadDate = $('meta[itemprop="uploadDate"]')?.attr("content") || "Unknown";
       const categories =
         $("#video-cats a")
-          .map((i, el) => $(el).text()?.trim())
+          .map(function (i, el) {
+            return $(el).text()?.trim();
+          })
           .get() || [];
       const tags =
         $("#video-tags a")
-          .map((i, el) => $(el).text()?.trim())
+          .map(function (i, el) {
+            return $(el).text()?.trim();
+          })
           .get() || [];
       const views = $("#video-views .views-number")?.text()?.trim() || "0 views";
       const rating = $(".rating-result .percentage")?.text()?.trim() || "No rating";

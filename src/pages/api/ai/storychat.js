@@ -38,12 +38,20 @@ class StoryChat {
   }
   snk(obj) {
     if (!obj || typeof obj !== "object") return obj;
-    if (Array.isArray(obj)) return obj.map((v) => this.snk(v));
-    return Object.keys(obj).reduce((acc, key) => {
-      const nk = key.replace(/([A-Z])/g, "_$1").toLowerCase();
-      acc[nk] = this.snk(obj[key]);
-      return acc;
-    }, {});
+    if (Array.isArray(obj))
+      return obj.map(
+        function (v) {
+          return this.snk(v);
+        }.bind(this)
+      );
+    return Object.keys(obj).reduce(
+      function (acc, key) {
+        const nk = key.replace(/([A-Z])/g, "_$1").toLowerCase();
+        acc[nk] = this.snk(obj[key]);
+        return acc;
+      }.bind(this),
+      {}
+    );
   }
   res(ok, data) {
     return {
@@ -57,7 +65,13 @@ class StoryChat {
     const cBio = c?.characterBio || "";
     const cScen = c?.scenario || "";
     const cLore =
-      Array.isArray(c?.lorebook) && c.lorebook.length > 0 ? c.lorebook.map((l) => l?.content || "").join("\n") : "true";
+      Array.isArray(c?.lorebook) && c.lorebook.length > 0
+        ? c.lorebook
+            .map(function (l) {
+              return l?.content || "";
+            })
+            .join("\n")
+        : "true";
     const msgs = [
       {
         role: "system",
@@ -217,7 +231,9 @@ class StoryChat {
       }
       let activeMessages = [];
       if (Array.isArray(historyList) && historyList.length > 0) {
-        const hasSystem = historyList.some((m) => m.role === "system");
+        const hasSystem = historyList.some(function (m) {
+          return m.role === "system";
+        });
         activeMessages = !hasSystem && this.hist.length > 0 ? [...this.hist, ...historyList] : [...historyList];
       } else {
         activeMessages = this.hist.length > 0 ? this.hist : [];

@@ -116,7 +116,9 @@ class AiChat {
           },
         });
         const modelsList = Array.isArray(resModels?.data) ? resModels.data : [];
-        const isModelValid = modelsList.some((m) => m?.model === chosenModel || m?.id === chosenModel);
+        const isModelValid = modelsList.some(function (m) {
+          return m?.model === chosenModel || m?.id === chosenModel;
+        });
         if (!isModelValid) {
           console.warn(
             `[Validation Warning] Model [${chosenModel}] unavailable. Fallback to default allocation logic.`

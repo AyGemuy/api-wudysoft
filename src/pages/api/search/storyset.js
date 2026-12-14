@@ -20,7 +20,7 @@ export default {
       const $ = cheerio.load(response.data);
       const thumbnailUrls = $('script[type="application/ld+json"]')
         .toArray()
-        .map((element) => {
+        .map(function (element) {
           try {
             const jsonData = JSON.parse($(element).html());
             if (jsonData["@type"] === "ImageObject" && jsonData.thumbnailUrl) {
@@ -30,7 +30,9 @@ export default {
             console.error("Error parsing JSON:", error);
           }
         })
-        .filter((url) => url);
+        .filter(function (url) {
+          return url;
+        });
       return res.status(200).json({
         result: thumbnailUrls,
       });

@@ -16,19 +16,23 @@ class Downloader {
       });
       const $ = cheerio.load(html);
       const data = $("#content .frame-block")
-        .map((_, el) => ({
-          id: $(el).attr("data-id") || "N/A",
-          title: $(el).find(".thumb-under .title a").attr("title") || "N/A",
-          duration: $(el).find(".thumb-under .duration").text().trim().split(" ")[0] || "N/A",
-          url: "https://www.xvideos.com" + $(el).find(".thumb a").attr("href") || "N/A",
-          thumb: $(el).find(".thumb img").attr("src") || "N/A",
-        }))
+        .map(function (_, el) {
+          return {
+            id: $(el).attr("data-id") || "N/A",
+            title: $(el).find(".thumb-under .title a").attr("title") || "N/A",
+            duration: $(el).find(".thumb-under .duration").text().trim().split(" ")[0] || "N/A",
+            url: "https://www.xvideos.com" + $(el).find(".thumb a").attr("href") || "N/A",
+            thumb: $(el).find(".thumb img").attr("src") || "N/A",
+          };
+        })
         .get();
       const pagination = $(".pagination a")
-        .map((_, el) => ({
-          page: $(el).text().trim(),
-          pageUrl: $(el).attr("href"),
-        }))
+        .map(function (_, el) {
+          return {
+            page: $(el).text().trim(),
+            pageUrl: $(el).attr("href"),
+          };
+        })
         .get();
       return {
         data: data,
@@ -53,7 +57,7 @@ class Downloader {
       const $ = cheerio.load(html);
       const scriptTags = $("script");
       let videoUrlLow, videoUrlHigh, videoHLS;
-      scriptTags.each((_, el) => {
+      scriptTags.each(function (_, el) {
         const scriptContent = $(el).html();
         videoUrlLow = videoUrlLow || scriptContent.match(/setVideoUrlLow\(['"]([^'"]+)['"]\)/)?.[1];
         videoUrlHigh = videoUrlHigh || scriptContent.match(/setVideoUrlHigh\(['"]([^'"]+)['"]\)/)?.[1];
@@ -65,7 +69,9 @@ class Downloader {
       const uploaderProfileLink = $(".main-uploader a").attr("href") || "#";
       const uploaderFollowers = $(".main-uploader .count").text().trim() || "0";
       const tags = $(".video-tags-list .is-keyword")
-        .map((_, el) => $(el).text().trim())
+        .map(function (_, el) {
+          return $(el).text().trim();
+        })
         .get();
       const thumbnailUrl = $(".video-pic img").attr("src") || "";
       return {

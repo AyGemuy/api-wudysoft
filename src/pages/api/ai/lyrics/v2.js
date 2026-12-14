@@ -101,7 +101,9 @@ class AILyrics {
       const lines = data.trim().split("\n");
       const lyrics =
         lines
-          .map((l) => JSON.parse(l)?.answer)
+          .map(function (l) {
+            return JSON.parse(l)?.answer;
+          })
           .filter(Boolean)
           .pop() || "";
       return {

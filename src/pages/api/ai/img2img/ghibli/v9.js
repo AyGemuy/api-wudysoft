@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import * as cf from "@/config/api";
 class StabilityImageGenerator {
   constructor() {
@@ -18,7 +18,7 @@ class StabilityImageGenerator {
       "Reimagine this image in Studio Ghibli style, preserving the composition and adding magical lighting, soft colors, and painterly textures for a whimsical look.",
     ];
   }
-  getRandomPrompt() {
+  getRndPrompt() {
     const randomIndex = Math.floor(Math.random() * this.prompts.length);
     return this.prompts[randomIndex];
   }
@@ -28,7 +28,7 @@ class StabilityImageGenerator {
   decrypt(encodedText) {
     return atob(encodedText);
   }
-  async getImageBufferInfo(url) {
+  async getImgBufInfo(url) {
     try {
       const res = await axios.get(url, {
         responseType: "arraybuffer",
@@ -81,9 +81,9 @@ class StabilityImageGenerator {
     imageUrl,
     mode = "IMAGE_STRENGTH",
     strength = "0.2",
-    prompt = this.getRandomPrompt(),
+    prompt = this.getRndPrompt(),
     prompt_w = "1",
-    n_prompt = this.getRandomPrompt(),
+    n_prompt = this.getRndPrompt(),
     n_prompt_w = "-1",
     steps = "50",
     cfg = "12",
@@ -92,7 +92,7 @@ class StabilityImageGenerator {
   }) {
     try {
       const wsrvImage = this.getWsrvUrl(imageUrl);
-      const { buffer, contentType, ext } = await this.getImageBufferInfo(wsrvImage);
+      const { buffer, contentType, ext } = await this.getImgBufInfo(wsrvImage);
       const form = new FormData();
       form.set(
         "init_image",

@@ -61,7 +61,7 @@ class ReelsVideo {
       avatar: $("img.rounded-full").first().attr("src") || "",
     };
     const mediaList = [];
-    $(".bg-white.relative.rounded-3xl").each((i, el) => {
+    $(".bg-white.relative.rounded-3xl").each(function (i, el) {
       const card = $(el);
       const downloadBtn = card.find(".download_link");
       const mp3Btn = card.find(".mp3");

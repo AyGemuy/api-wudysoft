@@ -62,17 +62,19 @@ class Modyolo {
       const results = [];
       const apps = $(".archive-post");
       console.log(`[LIST] Query: ${query}, Page: ${page}, Found: ${apps.length} apps`);
-      apps.slice(0, limit).each((i, el) => {
-        const item = $(el);
-        const info = item.find(".small.text-muted").first().find("span.align-middle");
-        results.push({
-          title: this.clean(item.find("h3").text()),
-          url: item.attr("href"),
-          img: item.find("img").attr("src"),
-          version: this.clean(info.eq(0).text()),
-          size: this.clean(info.last().text()),
-        });
-      });
+      apps.slice(0, limit).each(
+        function (i, el) {
+          const item = $(el);
+          const info = item.find(".small.text-muted").first().find("span.align-middle");
+          results.push({
+            title: this.clean(item.find("h3").text()),
+            url: item.attr("href"),
+            img: item.find("img").attr("src"),
+            version: this.clean(info.eq(0).text()),
+            size: this.clean(info.last().text()),
+          });
+        }.bind(this)
+      );
       const finalData = [];
       for (const app of results) {
         console.log(`[SEARCH] Processing: ${app.title}`);
@@ -118,32 +120,36 @@ class Modyolo {
         });
         const $dl = cheerio.load(dlHtml);
         const unique = new Set();
-        $dl(".border.rounded.mb-3, .border.rounded.mb-2").each((i, block) => {
-          const headerLabel = this.clean($(block).find(".h6").first().text());
-          if (!headerLabel || /recommended|more from|like|faq/i.test(headerLabel)) return;
-          $(block)
-            .find("a")
-            .each((j, link) => {
-              const href = $(link).attr("href");
-              if (!href || !href.includes("/download/") || unique.has(href)) return;
-              unique.add(href);
-              const type = this.clean($(link).find(".text-uppercase").text()) || "APK";
-              const size =
-                this.clean($(link).find(".ml-auto").text()) ||
-                this.clean(
-                  $(link)
-                    .text()
-                    .match(/\(([^)]+)\)/)?.[1]
-                );
-              details.files.push({
-                versionLabel: headerLabel,
-                type: type,
-                size: size,
-                isMod: /mod/i.test(headerLabel) || !/original/i.test(headerLabel),
-                url: href,
-              });
-            });
-        });
+        $dl(".border.rounded.mb-3, .border.rounded.mb-2").each(
+          function (i, block) {
+            const headerLabel = this.clean($(block).find(".h6").first().text());
+            if (!headerLabel || /recommended|more from|like|faq/i.test(headerLabel)) return;
+            $(block)
+              .find("a")
+              .each(
+                function (j, link) {
+                  const href = $(link).attr("href");
+                  if (!href || !href.includes("/download/") || unique.has(href)) return;
+                  unique.add(href);
+                  const type = this.clean($(link).find(".text-uppercase").text()) || "APK";
+                  const size =
+                    this.clean($(link).find(".ml-auto").text()) ||
+                    this.clean(
+                      $(link)
+                        .text()
+                        .match(/\(([^)]+)\)/)?.[1]
+                    );
+                  details.files.push({
+                    versionLabel: headerLabel,
+                    type: type,
+                    size: size,
+                    isMod: /mod/i.test(headerLabel) || !/original/i.test(headerLabel),
+                    url: href,
+                  });
+                }.bind(this)
+              );
+          }.bind(this)
+        );
         for (let file of details.files) {
           file.url = await this.getDown(file.url);
         }

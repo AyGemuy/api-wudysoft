@@ -14,7 +14,7 @@ snOjvdDb4wiZI8x3UwIDAQAB
 -----END PUBLIC KEY-----`;
 class DeepFakeAPI {
   constructor() {
-    this.userId = this._generateUserId();
+    this.userId = this._genUsrId();
     this.headers = {
       accept: "*/*",
       "accept-language": "id-ID",
@@ -69,7 +69,7 @@ class DeepFakeAPI {
     };
     console.log(`Proses dimulai dengan User ID: ${this.userId}`);
   }
-  _generateUserId() {
+  _genUsrId() {
     return crypto.randomBytes(32).toString("hex");
   }
   _getAuthParams() {
@@ -110,7 +110,7 @@ class DeepFakeAPI {
       throw new Error("Gagal dalam proses otentikasi.");
     }
   }
-  async _getImageBuffer(imageSource) {
+  async _getImgBuf(imageSource) {
     console.log("Memproses sumber gambar...");
     if (Buffer.isBuffer(imageSource)) {
       console.log("Sumber gambar adalah Buffer.");
@@ -175,12 +175,12 @@ class DeepFakeAPI {
         if (mode === "nano-banana") {
           const imageUrls = Array.isArray(imageUrl) ? imageUrl : [imageUrl];
           for (const url of imageUrls) {
-            const imageBuffer = await this._getImageBuffer(url);
+            const imageBuffer = await this._getImgBuf(url);
             const uploadedUrl = await this._upload(imageBuffer);
             uploadedImageUrls.push(uploadedUrl);
           }
         } else {
-          const imageBuffer = await this._getImageBuffer(imageUrl);
+          const imageBuffer = await this._getImgBuf(imageUrl);
           uploadedImageUrl = await this._upload(imageBuffer);
         }
       }
@@ -343,12 +343,16 @@ class DeepFakeAPI {
           console.error(`Pemeriksaan status gagal: ${statusResult.error}`);
         }
         if (attempt < maxAttempts) {
-          await new Promise((resolve) => setTimeout(resolve, interval));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, interval);
+          });
         }
       } catch (error) {
         console.error(`Error pada polling attempt ${attempt}:`, error);
         if (attempt < maxAttempts) {
-          await new Promise((resolve) => setTimeout(resolve, interval));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, interval);
+          });
         }
       }
     }

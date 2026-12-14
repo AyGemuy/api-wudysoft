@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 import * as cfg from "@/config/api";
 class SmartChatbotClient {
   constructor() {
@@ -9,7 +9,7 @@ class SmartChatbotClient {
     this.tempEmail = null;
     this.idToken = null;
   }
-  async createTemporaryEmail() {
+  async createTmpEmail() {
     try {
       const response = await axios.get(`https://${cfg.DOMAIN_URL}/api/mails/v9?action=create`);
       this.tempEmail = response.data.email;
@@ -79,7 +79,7 @@ class SmartChatbotClient {
       throw error;
     }
   }
-  async getEmailVerificationLink(email, timeout = 6e4, interval = 5e3) {
+  async getEmailVerifLink(email, timeout = 6e4, interval = 5e3) {
     const startTime = Date.now();
     while (Date.now() - startTime < timeout) {
       try {
@@ -96,7 +96,9 @@ class SmartChatbotClient {
       } catch (error) {
         console.error("Kesalahan saat memeriksa email untuk tautan verifikasi:", error.message);
       }
-      await new Promise((resolve) => setTimeout(resolve, interval));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, interval);
+      });
     }
     throw new Error("Tautan verifikasi tidak ditemukan di email.");
   }
@@ -126,7 +128,7 @@ class SmartChatbotClient {
       throw error;
     }
   }
-  async signInWithPassword(email, password) {
+  async signInWithPwd(email, password) {
     try {
       const response = await axios.post(
         `${this.firebaseBaseUrl}:signInWithPassword?key=${this.apiKey}`,
@@ -157,9 +159,9 @@ class SmartChatbotClient {
       throw error;
     }
   }
-  async registerAndGetIdToken(password = "AyGemuy24") {
+  async regAndGetIdToken(password = "AyGemuy24") {
     try {
-      const emailData = await this.createTemporaryEmail();
+      const emailData = await this.createTmpEmail();
       const { email: tempEmail } = emailData;
       console.log(`Mendaftar dengan email: ${tempEmail}`);
       const signUpResponse = await this.signUp(tempEmail, password);
@@ -167,7 +169,7 @@ class SmartChatbotClient {
       console.log("Mengirim kode verifikasi OOB...");
       await this.sendOobCode(idTokenBeforeVerification);
       console.log("Menunggu tautan verifikasi email...");
-      const verificationLink = await this.getEmailVerificationLink(tempEmail);
+      const verificationLink = await this.getEmailVerifLink(tempEmail);
       const oobCodeMatch = verificationLink.match(/oobCode=([^&]+)/);
       if (!oobCodeMatch) {
         throw new Error("Gagal mengekstrak oobCode dari tautan verifikasi.");
@@ -177,7 +179,7 @@ class SmartChatbotClient {
       console.log("Memverifikasi email...");
       await this.verifyEmail(oobCode);
       console.log("Masuk kembali untuk mendapatkan idToken terverifikasi...");
-      const signInResponse = await this.signInWithPassword(tempEmail, password);
+      const signInResponse = await this.signInWithPwd(tempEmail, password);
       this.idToken = signInResponse.idToken;
       console.log("Registrasi dan verifikasi berhasil.");
       return this.idToken;
@@ -190,7 +192,7 @@ class SmartChatbotClient {
     try {
       if (!this.idToken) {
         console.log("Token ID tidak ditemukan, melakukan registrasi dan mendapatkan token baru...");
-        this.idToken = await this.registerAndGetIdToken("AyGemuy24");
+        this.idToken = await this.regAndGetIdToken("AyGemuy24");
       }
       const formData = new FormData();
       formData.append("assistantType", "web-main");

@@ -6,7 +6,9 @@ console.log("CORS proxy", proxy);
 class Area51Scraper {
   constructor() {
     this.baseUrl = "https://area51.porn";
-    this.proxy = (url) => `${proxy}${url.startsWith("http") ? "" : this.baseUrl}${url}`;
+    this.proxy = function (url) {
+      return `${proxy}${url.startsWith("http") ? "" : this.baseUrl}${url}`;
+    }.bind(this);
   }
   async request(url) {
     const proxied = this.proxy(url);
@@ -29,34 +31,36 @@ class Area51Scraper {
       const data = await this.request("/");
       const $ = cheerio.load(data);
       const videos = [];
-      $("#list_videos_most_recent_videos_items .item").each((_, el) => {
-        const $el = $(el);
-        const $link = $el.find("a").first();
-        const url = $link.attr("href") || "";
-        if (!url) return;
-        const videoId = url.match(/\/view\/(\d+)\//)?.[1] || "";
-        const title = $link.attr("title")?.trim() || $link.find(".title").text().trim() || "No title";
-        const thumbnail = $el.find("img.thumb").attr("src") || "";
-        const preview = $el.find("img.thumb").attr("data-preview") || "";
-        const durationRaw = $el.find(".is-hd").text().trim();
-        const isHD = durationRaw.includes("HD");
-        const duration = durationRaw.replace(/<i>.*<\/i>/, "").trim() || "0:00";
-        const views = $el.find(".views span").text().trim() || "0";
-        const rating = $el.find(".raitig-card").text().trim() || "0%";
-        const category = $el.find(".item_cat").text().trim() || "";
-        videos.push({
-          videoId: videoId,
-          title: title.length > 120 ? title.substring(0, 117) + "..." : title,
-          url: url,
-          thumbnail: thumbnail ? this.proxy(thumbnail) : "",
-          preview: preview ? this.proxy(preview) : "",
-          duration: duration,
-          isHD: isHD,
-          views: this.parseViews(views),
-          rating: rating,
-          category: category,
-        });
-      });
+      $("#list_videos_most_recent_videos_items .item").each(
+        function (_, el) {
+          const $el = $(el);
+          const $link = $el.find("a").first();
+          const url = $link.attr("href") || "";
+          if (!url) return;
+          const videoId = url.match(/\/view\/(\d+)\//)?.[1] || "";
+          const title = $link.attr("title")?.trim() || $link.find(".title").text().trim() || "No title";
+          const thumbnail = $el.find("img.thumb").attr("src") || "";
+          const preview = $el.find("img.thumb").attr("data-preview") || "";
+          const durationRaw = $el.find(".is-hd").text().trim();
+          const isHD = durationRaw.includes("HD");
+          const duration = durationRaw.replace(/<i>.*<\/i>/, "").trim() || "0:00";
+          const views = $el.find(".views span").text().trim() || "0";
+          const rating = $el.find(".raitig-card").text().trim() || "0%";
+          const category = $el.find(".item_cat").text().trim() || "";
+          videos.push({
+            videoId: videoId,
+            title: title.length > 120 ? title.substring(0, 117) + "..." : title,
+            url: url,
+            thumbnail: thumbnail ? this.proxy(thumbnail) : "",
+            preview: preview ? this.proxy(preview) : "",
+            duration: duration,
+            isHD: isHD,
+            views: this.parseViews(views),
+            rating: rating,
+            category: category,
+          });
+        }.bind(this)
+      );
       return {
         videos: videos,
         total: videos.length,
@@ -77,34 +81,36 @@ class Area51Scraper {
       const data = await this.request(path);
       const $ = cheerio.load(data);
       const videos = [];
-      $("#list_videos_videos_list_search_result_items .item").each((_, el) => {
-        const $el = $(el);
-        const $link = $el.find("a").first();
-        const url = $link.attr("href") || "";
-        if (!url) return;
-        const videoId = url.match(/\/view\/(\d+)\//)?.[1] || "";
-        const title = $link.attr("title")?.trim() || $link.find(".title").text().trim() || "No title";
-        const thumbnail = $el.find("img.thumb").attr("src") || "";
-        const preview = $el.find("img.thumb").attr("data-preview") || "";
-        const durationRaw = $el.find(".is-hd").text().trim();
-        const isHD = durationRaw.includes("HD");
-        const duration = durationRaw.replace(/<i>.*<\/i>/, "").trim() || "0:00";
-        const views = $el.find(".views span").text().trim() || "0";
-        const rating = $el.find(".raitig-card").text().trim() || "0%";
-        const category = $el.find(".item_cat").text().trim() || "";
-        videos.push({
-          videoId: videoId,
-          title: title.length > 120 ? title.substring(0, 117) + "..." : title,
-          url: url,
-          thumbnail: thumbnail ? this.proxy(thumbnail) : "",
-          preview: preview ? this.proxy(preview) : "",
-          duration: duration,
-          isHD: isHD,
-          views: this.parseViews(views),
-          rating: rating,
-          category: category,
-        });
-      });
+      $("#list_videos_videos_list_search_result_items .item").each(
+        function (_, el) {
+          const $el = $(el);
+          const $link = $el.find("a").first();
+          const url = $link.attr("href") || "";
+          if (!url) return;
+          const videoId = url.match(/\/view\/(\d+)\//)?.[1] || "";
+          const title = $link.attr("title")?.trim() || $link.find(".title").text().trim() || "No title";
+          const thumbnail = $el.find("img.thumb").attr("src") || "";
+          const preview = $el.find("img.thumb").attr("data-preview") || "";
+          const durationRaw = $el.find(".is-hd").text().trim();
+          const isHD = durationRaw.includes("HD");
+          const duration = durationRaw.replace(/<i>.*<\/i>/, "").trim() || "0:00";
+          const views = $el.find(".views span").text().trim() || "0";
+          const rating = $el.find(".raitig-card").text().trim() || "0%";
+          const category = $el.find(".item_cat").text().trim() || "";
+          videos.push({
+            videoId: videoId,
+            title: title.length > 120 ? title.substring(0, 117) + "..." : title,
+            url: url,
+            thumbnail: thumbnail ? this.proxy(thumbnail) : "",
+            preview: preview ? this.proxy(preview) : "",
+            duration: duration,
+            isHD: isHD,
+            views: this.parseViews(views),
+            rating: rating,
+            category: category,
+          });
+        }.bind(this)
+      );
       const totalResults = $("h1")
         .text()
         .match(/«\s*Indo\s*»/)
@@ -149,18 +155,24 @@ class Area51Scraper {
       const preview = $("img.thumb").first().attr("data-preview") || "";
       const categories = [];
       const tags = [];
-      $('.block-details a[href*="/category/"]').each((_, el) => categories.push($(el).text().trim()));
-      $('.block-details a[href*="/tags/"]').each((_, el) => tags.push($(el).text().trim()));
-      const screenshots = [];
-      $("#tab_screenshots a.item").each((_, el) => {
-        const src = $(el).find("img").attr("src") || "";
-        const full = $(el).attr("href") || "";
-        if (src)
-          screenshots.push({
-            thumb: this.proxy(src),
-            full: this.proxy(full),
-          });
+      $('.block-details a[href*="/category/"]').each(function (_, el) {
+        return categories.push($(el).text().trim());
       });
+      $('.block-details a[href*="/tags/"]').each(function (_, el) {
+        return tags.push($(el).text().trim());
+      });
+      const screenshots = [];
+      $("#tab_screenshots a.item").each(
+        function (_, el) {
+          const src = $(el).find("img").attr("src") || "";
+          const full = $(el).attr("href") || "";
+          if (src)
+            screenshots.push({
+              thumb: this.proxy(src),
+              full: this.proxy(full),
+            });
+        }.bind(this)
+      );
       let videoUrl = "";
       const script = $("script:contains('flashvars')").html() || "";
       const match = script.match(/video_url:\s*'([^']+)'/);

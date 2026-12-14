@@ -10,7 +10,9 @@ class MetasoClient {
   }
   async delay(ms) {
     console.log(`[INFO] Menunggu ${ms / 1e3} detik sebelum mencoba lagi...`);
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   async getCookies() {
     try {
@@ -18,7 +20,12 @@ class MetasoClient {
       const response = await axios.get(`${this.baseURL}/h5-login?_rsc=19keo`, {
         withCredentials: true,
       });
-      let cookies = response.headers["set-cookie"]?.map((cookie) => cookie.split(";")[0]).join("; ") || "";
+      let cookies =
+        response.headers["set-cookie"]
+          ?.map(function (cookie) {
+            return cookie.split(";")[0];
+          })
+          .join("; ") || "";
       cookies += "; newSearch=true";
       console.log(`[SUCCESS] Cookie diperoleh: ${cookies}`);
       this.cookies = cookies;
@@ -58,7 +65,7 @@ class MetasoClient {
         "Sec-Fetch-Dest": "empty",
         "Sec-Fetch-Mode": "cors",
         "Sec-Fetch-Site": "same-origin",
-        "User-Agent": this.getRandomUserAgent(),
+        "User-Agent": this.getRndUsrAgent(),
         "sec-ch-ua": '"Chromium";v="131", "Not_A Brand";v="24", "Microsoft Edge Simulate";v="131", "Lemur";v="131"',
         "sec-ch-ua-mobile": "?1",
         "sec-ch-ua-platform": '"Android"',
@@ -76,7 +83,9 @@ class MetasoClient {
         reference = [],
         recommended = [],
         highlights = [];
-      const lines = data.split("\n").filter((l) => l.startsWith("data"));
+      const lines = data.split("\n").filter(function (l) {
+        return l.startsWith("data");
+      });
       for (const line of lines) {
         try {
           const data = JSON.parse(line.slice(5));
@@ -112,7 +121,7 @@ class MetasoClient {
       return null;
     }
   }
-  getRandomUserAgent() {
+  getRndUsrAgent() {
     return "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
   }
 }

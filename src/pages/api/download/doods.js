@@ -25,7 +25,9 @@ class DoodsScraper {
     } catch (error) {
       if (retries > 0) {
         this.logger.warn(`Retrying (${retries} left) for URL: ${url}`);
-        await new Promise((resolve) => setTimeout(resolve, delay));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, delay);
+        });
         return this._fetchWithRetry(url, options, retries - 1, delay * 1.5);
       }
       throw error;
@@ -44,13 +46,15 @@ class DoodsScraper {
       return {};
     }
   }
-  _generateRandomString(length = 10) {
+  _genRndStr(length = 10) {
     try {
       const buffer = new Uint8Array(length);
       randomFillSync(buffer);
       const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
       return Array.from(buffer)
-        .map((byte) => chars[byte % chars.length])
+        .map(function (byte) {
+          return chars[byte % chars.length];
+        })
         .join("");
     } catch (error) {
       this.logger.error("Failed to generate random string:", error);
@@ -79,7 +83,9 @@ class DoodsScraper {
         throw new Error("Invalid URL format. Could not extract video ID");
       }
       const id = idMatch[1];
-      await new Promise((resolve) => setTimeout(resolve, 14e3));
+      await new Promise(function (resolve) {
+        return setTimeout(resolve, 14e3);
+      });
       const initialUrl = `${this.baseUrl}/d/${id}`;
       this.logger.debug(`Fetching initial page: ${initialUrl}`);
       const initialResponse = await this._fetchWithRetry(initialUrl);
@@ -112,7 +118,7 @@ class DoodsScraper {
         headers: this.headers,
       });
       const part1 = await secondaryResponse.text();
-      const randomString = this._generateRandomString();
+      const randomString = this._genRndStr();
       result.finalLink = `${this.proxyLink}${part1}${randomString}?token=${lastValue}&expiry=${Date.now()}`;
       this.logger.debug("Generated final link");
       this.logger.info("Scraping completed successfully");

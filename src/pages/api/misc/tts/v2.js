@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import * as cfg from "@/config/api";
 class MicMonster {
   constructor() {
@@ -33,7 +33,12 @@ class MicMonster {
         withCredentials: true,
       });
       const setCookies = res.headers["set-cookie"];
-      this.cookies = setCookies?.map((c) => c.split(";")[0]).join("; ") || "";
+      this.cookies =
+        setCookies
+          ?.map(function (c) {
+            return c.split(";")[0];
+          })
+          .join("; ") || "";
       console.log("[INFO] Cookies:", this.cookies);
       const match = res.data.match(/code=([\w-=]+)/);
       if (!match) throw new Error("Code not found in HTML");

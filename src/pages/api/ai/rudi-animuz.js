@@ -24,24 +24,30 @@ class Rudi {
     this.greets = [];
     this.ready = false;
     this.http.interceptors.response.use(
-      (res) => {
+      function (res) {
         const setCookie = res.headers["set-cookie"];
         if (setCookie) {
-          setCookie.forEach((c) => {
-            const raw = c.split(";")[0];
-            if (!this.cookies.includes(raw)) this.cookies.push(raw);
-          });
+          setCookie.forEach(
+            function (c) {
+              const raw = c.split(";")[0];
+              if (!this.cookies.includes(raw)) this.cookies.push(raw);
+            }.bind(this)
+          );
         }
         return res;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
     this.http.interceptors.request.use(
-      (config) => {
+      function (config) {
         if (this.cookies.length) config.headers["Cookie"] = this.cookies.join("; ");
         return config;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
   }
   _fromBase64(q) {
@@ -149,34 +155,40 @@ class Rudi {
         }),
       });
       const $ = cheerio.load(res.data || "");
-      $("script[data-embed-id]").each((_, el) => {
-        const eid = $(el).attr("data-embed-id");
-        if (eid) this.embedId = eid;
-        const d = $(el).data();
-        const g = d?.greetings;
-        if (g && !this.greets.length) {
-          try {
-            if (typeof g === "string") {
-              const p = JSON.parse(g);
-              this.greets = Array.isArray(p)
-                ? p.map((i) => ({
+      $("script[data-embed-id]").each(
+        function (_, el) {
+          const eid = $(el).attr("data-embed-id");
+          if (eid) this.embedId = eid;
+          const d = $(el).data();
+          const g = d?.greetings;
+          if (g && !this.greets.length) {
+            try {
+              if (typeof g === "string") {
+                const p = JSON.parse(g);
+                this.greets = Array.isArray(p)
+                  ? p.map(function (i) {
+                      return {
+                        role: "assistant",
+                        content: i,
+                      };
+                    })
+                  : [
+                      {
+                        role: "assistant",
+                        content: p,
+                      },
+                    ];
+              } else if (Array.isArray(g))
+                this.greets = g.map(function (i) {
+                  return {
                     role: "assistant",
                     content: i,
-                  }))
-                : [
-                    {
-                      role: "assistant",
-                      content: p,
-                    },
-                  ];
-            } else if (Array.isArray(g))
-              this.greets = g.map((i) => ({
-                role: "assistant",
-                content: i,
-              }));
-          } catch {}
-        }
-      });
+                  };
+                });
+            } catch {}
+          }
+        }.bind(this)
+      );
       if (!this.embedId) throw new Error("No data-embed-id found");
       this.clientId = this.embedId;
       this.ready = true;
@@ -252,25 +264,27 @@ class Rudi {
     try {
       if (this.ws?.readyState === WebSocket.OPEN) return;
       console.log("[ws] connecting...");
-      return new Promise((resolve, reject) => {
-        this.ws = new WebSocket(this.WS_URL, ["Client", this.clientId, this.sessionId], {
-          headers: {
-            Origin: this.ORIGIN,
-            "User-Agent": this.UA,
-            Pragma: "no-cache",
-            "Cache-Control": "no-cache",
-            "Accept-Language": "id-ID",
-          },
-        });
-        this.ws.once("open", () => {
-          console.log("[ws] connected");
-          resolve();
-        });
-        this.ws.once("error", (e) => {
-          console.error("[ws] connection error", e?.message);
-          reject(e);
-        });
-      });
+      return new Promise(
+        function (resolve, reject) {
+          this.ws = new WebSocket(this.WS_URL, ["Client", this.clientId, this.sessionId], {
+            headers: {
+              Origin: this.ORIGIN,
+              "User-Agent": this.UA,
+              Pragma: "no-cache",
+              "Cache-Control": "no-cache",
+              "Accept-Language": "id-ID",
+            },
+          });
+          this.ws.once("open", function () {
+            console.log("[ws] connected");
+            resolve();
+          });
+          this.ws.once("error", function (e) {
+            console.error("[ws] connection error", e?.message);
+            reject(e);
+          });
+        }.bind(this)
+      );
     } catch (e) {
       console.error("[_connect] error:", e?.message);
       throw e;
@@ -319,75 +333,77 @@ class Rudi {
           body: JSON.stringify(body),
         })
       );
-      const resp = await new Promise((resolve, reject) => {
-        let chunks = [];
-        let rawEvents = [];
-        let tid = setTimeout(() => {
-          cleanup();
-          reject(new Error("ws timeout"));
-        }, 3e4);
-        const resetTimeout = () => {
-          clearTimeout(tid);
-          tid = setTimeout(() => {
+      const resp = await new Promise(
+        function (resolve, reject) {
+          let chunks = [];
+          let rawEvents = [];
+          let tid = setTimeout(function () {
             cleanup();
             reject(new Error("ws timeout"));
           }, 3e4);
-        };
-        const cleanup = () => {
-          clearTimeout(tid);
-          if (this.ws) {
-            this.ws.removeListener("message", onMsg);
-            this.ws.removeListener("error", onError);
-            this.ws.removeListener("close", onClose);
-            try {
-              this.ws.close();
-            } catch {}
+          function resetTimeout() {
+            clearTimeout(tid);
+            tid = setTimeout(function () {
+              cleanup();
+              reject(new Error("ws timeout"));
+            }, 3e4);
           }
-        };
-        const onMsg = (raw) => {
-          try {
-            const msg = JSON.parse(raw.toString());
-            resetTimeout();
-            rawEvents.push(msg);
-            if (msg?.event === "ack" || msg?.event === "action") {
-              return;
+          const cleanup = function () {
+            clearTimeout(tid);
+            if (this.ws) {
+              this.ws.removeListener("message", onMsg);
+              this.ws.removeListener("error", onError);
+              this.ws.removeListener("close", onClose);
+              try {
+                this.ws.close();
+              } catch {}
             }
-            if (msg?.event === "message_stream" && msg?.sender === "assistant") {
-              if (msg?.content) chunks.push(msg.content);
-              return;
+          }.bind(this);
+          function onMsg(raw) {
+            try {
+              const msg = JSON.parse(raw.toString());
+              resetTimeout();
+              rawEvents.push(msg);
+              if (msg?.event === "ack" || msg?.event === "action") {
+                return;
+              }
+              if (msg?.event === "message_stream" && msg?.sender === "assistant") {
+                if (msg?.content) chunks.push(msg.content);
+                return;
+              }
+              if (msg?.event === "message" && msg?.sender === "assistant") {
+                const fullText = chunks.join("") + (msg?.message || "");
+                cleanup();
+                resolve({
+                  content: fullText || msg?.message || "",
+                  chunks: rawEvents,
+                });
+              }
+            } catch (e) {
+              console.error("[ws parse] error:", e?.message);
             }
-            if (msg?.event === "message" && msg?.sender === "assistant") {
-              const fullText = chunks.join("") + (msg?.message || "");
+          }
+          function onError(e) {
+            cleanup();
+            reject(e);
+          }
+          function onClose() {
+            if (chunks.length > 0) {
               cleanup();
               resolve({
-                content: fullText || msg?.message || "",
+                content: chunks.join(""),
                 chunks: rawEvents,
               });
+            } else {
+              cleanup();
+              reject(new Error("ws closed unexpectedly without data"));
             }
-          } catch (e) {
-            console.error("[ws parse] error:", e?.message);
           }
-        };
-        const onError = (e) => {
-          cleanup();
-          reject(e);
-        };
-        const onClose = () => {
-          if (chunks.length > 0) {
-            cleanup();
-            resolve({
-              content: chunks.join(""),
-              chunks: rawEvents,
-            });
-          } else {
-            cleanup();
-            reject(new Error("ws closed unexpectedly without data"));
-          }
-        };
-        this.ws.on("message", onMsg);
-        this.ws.once("error", onError);
-        this.ws.once("close", onClose);
-      });
+          this.ws.on("message", onMsg);
+          this.ws.once("error", onError);
+          this.ws.once("close", onClose);
+        }.bind(this)
+      );
       if (!restored) {
         this.greets = [
           {

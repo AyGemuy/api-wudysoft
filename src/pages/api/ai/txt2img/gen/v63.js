@@ -82,7 +82,9 @@ class ImageGen {
           };
         }
         if (attempts++ > 60) throw new Error("Timeout polling");
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
       }
     } catch (e) {
       console.error("[ERROR] Polling loop error:", e.message);

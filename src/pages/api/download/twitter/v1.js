@@ -54,7 +54,7 @@ class SaveTwitter {
     const $ = cheerio.load(htmlString);
     const results = [];
     const twitterId = $("#TwitterId").val();
-    $(".download-box li").each((_, el) => {
+    $(".download-box li").each(function (_, el) {
       const thumb = $(el).find(".download-items__thumb img").attr("src");
       const btn = $(el).find(".download-items__btn a");
       const downloadUrl = btn.attr("href");

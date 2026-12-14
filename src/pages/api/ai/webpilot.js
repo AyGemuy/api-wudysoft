@@ -28,8 +28,10 @@ class WebPilotAPI {
   parseResponse(output) {
     return output
       .split("\n")
-      .filter((line) => line.startsWith("data:"))
-      .map((line) => {
+      .filter(function (line) {
+        return line.startsWith("data:");
+      })
+      .map(function (line) {
         try {
           const jsonData = line.slice(5);
           const parsed = JSON.parse(jsonData);

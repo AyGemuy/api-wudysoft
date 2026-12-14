@@ -64,50 +64,65 @@ class ImageXLab {
     return null;
   }
   poll(taskId) {
-    return new Promise((resolve, reject) => {
-      const client = new WebSocket(`${this.ws}?device_id=${this.deviceId}`);
-      const timeout = setTimeout(() => {
-        client?.close();
-        reject(new Error("Polling timeout"));
-      }, 3e5);
-      client.on("open", () => this.log("WebSocket connected"));
-      client.on("message", (raw) => {
-        try {
-          const msg = JSON.parse(raw.toString());
-          this.log("WS Message", msg?.type);
-          if (msg?.type === "ping") {
-            this.log("Sending PONG");
-            client.send(
-              JSON.stringify({
-                type: "pong",
-              })
-            );
-            return;
-          }
-          if (msg?.type === "task_update" && msg?.data?.task_id === taskId) {
-            const data = msg.data;
-            if (data.status === "completed") {
-              clearTimeout(timeout);
-              client?.close();
-              resolve(data);
-            } else if (data.status === "failed" || data.status === "error") {
-              clearTimeout(timeout);
-              client?.close();
-              reject(new Error(data.message || "Generation failed"));
-            } else {
-              this.log(`Status: ${data.status}`, data.progress ? `${data.progress}%` : "");
+    return new Promise(
+      function (resolve, reject) {
+        const client = new WebSocket(`${this.ws}?device_id=${this.deviceId}`);
+        const timeout = setTimeout(function () {
+          client?.close();
+          reject(new Error("Polling timeout"));
+        }, 3e5);
+        client.on(
+          "open",
+          function () {
+            return this.log("WebSocket connected");
+          }.bind(this)
+        );
+        client.on(
+          "message",
+          function (raw) {
+            try {
+              const msg = JSON.parse(raw.toString());
+              this.log("WS Message", msg?.type);
+              if (msg?.type === "ping") {
+                this.log("Sending PONG");
+                client.send(
+                  JSON.stringify({
+                    type: "pong",
+                  })
+                );
+                return;
+              }
+              if (msg?.type === "task_update" && msg?.data?.task_id === taskId) {
+                const data = msg.data;
+                if (data.status === "completed") {
+                  clearTimeout(timeout);
+                  client?.close();
+                  resolve(data);
+                } else if (data.status === "failed" || data.status === "error") {
+                  clearTimeout(timeout);
+                  client?.close();
+                  reject(new Error(data.message || "Generation failed"));
+                } else {
+                  this.log(`Status: ${data.status}`, data.progress ? `${data.progress}%` : "");
+                }
+              }
+            } catch (err) {
+              this.log("Parse error", err?.message);
             }
-          }
-        } catch (err) {
-          this.log("Parse error", err?.message);
-        }
-      });
-      client.on("error", (err) => {
-        clearTimeout(timeout);
-        reject(err);
-      });
-      client.on("close", () => this.log("WebSocket closed"));
-    });
+          }.bind(this)
+        );
+        client.on("error", function (err) {
+          clearTimeout(timeout);
+          reject(err);
+        });
+        client.on(
+          "close",
+          function () {
+            return this.log("WebSocket closed");
+          }.bind(this)
+        );
+      }.bind(this)
+    );
   }
   async generate({
     id = "e05df397-43d4-4587-af70-a97ec20220dd",

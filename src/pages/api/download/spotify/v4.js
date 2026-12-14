@@ -22,20 +22,24 @@ class SpotiDown {
   saveCookies(res) {
     const setCookie = res?.headers?.["set-cookie"] || [];
     const list = Array.isArray(setCookie) ? setCookie : [setCookie];
-    list.forEach((c) => {
-      if (!c) return;
-      const [pair] = c.split(";");
-      const [k, ...v] = pair.split("=");
-      if (k) this.cookies[k.trim()] = v.join("=").trim();
-    });
+    list.forEach(
+      function (c) {
+        if (!c) return;
+        const [pair] = c.split(";");
+        const [k, ...v] = pair.split("=");
+        if (k) this.cookies[k.trim()] = v.join("=").trim();
+      }.bind(this)
+    );
   }
-  getCookieHeader() {
+  getCkHdr() {
     return Object.entries(this.cookies)
-      .map(([k, v]) => `${k}=${v}`)
+      .map(function ([k, v]) {
+        return `${k}=${v}`;
+      })
       .join("; ");
   }
   async req(path, method = "GET", data = null) {
-    const cookieStr = this.getCookieHeader();
+    const cookieStr = this.getCkHdr();
     const headers = {
       ...(cookieStr
         ? {
@@ -66,7 +70,7 @@ class SpotiDown {
     const $ = cheerio.load(html);
     let key = "";
     let token = "";
-    $('form[name="spotifyurl"] input[type="hidden"], form.form-inline input[type="hidden"]').each((_, el) => {
+    $('form[name="spotifyurl"] input[type="hidden"], form.form-inline input[type="hidden"]').each(function (_, el) {
       const name = $(el).attr("name") || "";
       const val = $(el).attr("value") || "";
       if (name && name !== "g-recaptcha-response") {
@@ -101,12 +105,14 @@ class SpotiDown {
       }
       const $act = cheerio.load(htmlFragment);
       const formInputs = $act('form[name="submitspurl"] input, form input[type="hidden"]')
-        .map((_, el) => ({
-          k: $act(el).attr("name"),
-          v: $act(el).attr("value"),
-        }))
+        .map(function (_, el) {
+          return {
+            k: $act(el).attr("name"),
+            v: $act(el).attr("value"),
+          };
+        })
         .get();
-      const payload = formInputs.reduce((acc, curr) => {
+      const payload = formInputs.reduce(function (acc, curr) {
         if (curr?.k) acc[curr.k] = curr?.v || "";
         return acc;
       }, {});
@@ -128,13 +134,21 @@ class SpotiDown {
       const artist = $final(".spotidown-downloader-middle p span").first().text().trim() || "Unknown Artist";
       const thumbnail = $final(".spotidown-downloader-left img").attr("src") || "";
       const links = $final("a#popup, a.abutton")
-        .map((_, el) => ({
-          title: $final(el).text().trim(),
-          link: $final(el).attr("href") || "",
-        }))
+        .map(function (_, el) {
+          return {
+            title: $final(el).text().trim(),
+            link: $final(el).attr("href") || "",
+          };
+        })
         .get();
-      const audio = links.find((l) => l?.title?.toLowerCase()?.includes("mp3"))?.link || "";
-      const cover = links.find((l) => l?.title?.toLowerCase()?.includes("cover"))?.link || "";
+      const audio =
+        links.find(function (l) {
+          return l?.title?.toLowerCase()?.includes("mp3");
+        })?.link || "";
+      const cover =
+        links.find(function (l) {
+          return l?.title?.toLowerCase()?.includes("cover");
+        })?.link || "";
       console.log("✔ Unduhan berhasil didapatkan!");
       return {
         status: true,

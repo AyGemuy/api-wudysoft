@@ -14,12 +14,14 @@ class ParcelTrack {
       const { data: html } = await axios.get(requestUrl);
       const $ = cheerio.load(html);
       return $(".row.columns.copy > div")
-        .map((i, el) => ({
-          marketplace: $(el).find("h3.with-icon").text().trim() || "N/A",
-          logoUrl: $(el).find("img.lazy").attr("data-src") || "",
-          link: $(el).find("a").attr("href") || "#",
-          description: $(el).find("p").text().trim() || "No description",
-        }))
+        .map(function (i, el) {
+          return {
+            marketplace: $(el).find("h3.with-icon").text().trim() || "N/A",
+            logoUrl: $(el).find("img.lazy").attr("data-src") || "",
+            link: $(el).find("a").attr("href") || "#",
+            description: $(el).find("p").text().trim() || "No description",
+          };
+        })
         .get();
     } catch (error) {
       console.error("Gagal mengambil atau memproses data:", error.message);
@@ -33,12 +35,14 @@ class ParcelTrack {
       const { data: html } = await axios.get(requestUrl);
       const $ = cheerio.load(html);
       return $("section#tracking-info ul.events li.event")
-        .map((i, el) => ({
-          tanggal: $(el).find(".event-time strong").text().trim() || "-",
-          waktu: $(el).find(".event-time span").text().trim() || "-",
-          status: $(el).find(".event-content strong").text().trim() || "-",
-          lokasi: $(el).find(".event-content span.location").text().trim() || "-",
-        }))
+        .map(function (i, el) {
+          return {
+            tanggal: $(el).find(".event-time strong").text().trim() || "-",
+            waktu: $(el).find(".event-time span").text().trim() || "-",
+            status: $(el).find(".event-content strong").text().trim() || "-",
+            lokasi: $(el).find(".event-content span.location").text().trim() || "-",
+          };
+        })
         .get();
     } catch (error) {
       console.error("Gagal mengambil atau memproses data:", error.message);

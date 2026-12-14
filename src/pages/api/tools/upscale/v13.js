@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 class PicsartAI {
   constructor() {
     this.enhanceUrl = "https://ai.picsart.com/gw1/enhancement/v0319/pipeline";
@@ -101,7 +101,9 @@ class PicsartAI {
           headers: this.headers,
         });
         if (data?.status === "DONE") return data;
-        await new Promise((res) => setTimeout(res, 5e3));
+        await new Promise(function (res) {
+          return setTimeout(res, 5e3);
+        });
       }
     } catch (error) {
       console.error("Error polling enhancement:", error);

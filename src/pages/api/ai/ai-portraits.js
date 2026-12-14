@@ -108,7 +108,9 @@ class AIImg {
     const maxRetries = 120;
     for (let i = 0; i < maxRetries; i++) {
       try {
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         const { data } = await this.ax.get(`${this.cfg.api}/${recordId}`, {
           headers: {
             uniqueid: this.uid,

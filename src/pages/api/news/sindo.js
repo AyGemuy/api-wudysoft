@@ -9,26 +9,32 @@ class Sindonews {
       const { data } = await axios.get(this.baseURL);
       const $ = cheerio.load(data);
       const hasil = [];
-      $("div.list-article").each((i, el) => {
-        if (hasil.length >= limit) return false;
-        const anchor = $(el).find("a");
-        const url = anchor.attr("href");
-        const img = $(el).find("img.lazyload").attr("data-src");
-        const title = $(el).find(".title-article").text().trim();
-        const date = $(el).find(".date-article").text().trim();
-        if (url && title && img) {
-          hasil.push({
-            status: 200,
-            title: title,
-            url: this.baseURL + url,
-            thumb: img,
-            date: date,
-          });
-        }
-      });
-      const detailPromises = hasil.map((item) => this.getDetail(item.url));
+      $("div.list-article").each(
+        function (i, el) {
+          if (hasil.length >= limit) return false;
+          const anchor = $(el).find("a");
+          const url = anchor.attr("href");
+          const img = $(el).find("img.lazyload").attr("data-src");
+          const title = $(el).find(".title-article").text().trim();
+          const date = $(el).find(".date-article").text().trim();
+          if (url && title && img) {
+            hasil.push({
+              status: 200,
+              title: title,
+              url: this.baseURL + url,
+              thumb: img,
+              date: date,
+            });
+          }
+        }.bind(this)
+      );
+      const detailPromises = hasil.map(
+        function (item) {
+          return this.getDetail(item.url);
+        }.bind(this)
+      );
       const details = await Promise.all(detailPromises);
-      details.forEach((detail, index) => {
+      details.forEach(function (detail, index) {
         hasil[index].detail = detail;
       });
       return hasil;
@@ -48,7 +54,7 @@ class Sindonews {
       const image = $('meta[property="og:image"]').attr("content") || "";
       const publishedAt = $("div.date-article").text().trim();
       const content = [];
-      $("#detail-desc p").each((i, el) => {
+      $("#detail-desc p").each(function (i, el) {
         const text = $(el).text().trim();
         if (text) content.push(text);
       });

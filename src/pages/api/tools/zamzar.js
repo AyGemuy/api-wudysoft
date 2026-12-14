@@ -18,7 +18,9 @@ class ZamzarConverter {
     };
   }
   async slp(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(function (resolve) {
+      return setTimeout(resolve, ms);
+    });
   }
   async sC(res, url = "https://www.zamzar.com") {
     try {
@@ -85,9 +87,11 @@ class ZamzarConverter {
             .get(media, {
               responseType: "arraybuffer",
             })
-            .catch((e) => ({
-              error: e?.message,
-            }));
+            .catch(function (e) {
+              return {
+                error: e?.message,
+              };
+            });
           if (res?.error) {
             return {
               status: false,
@@ -159,7 +163,7 @@ class ZamzarConverter {
       const $ = cheerio.load(res?.data || "");
       const map = {};
       $("table tbody tr")
-        .map((_, tr) => {
+        .map(function (_, tr) {
           const fromText = $(tr).find("td").eq(0).text().trim().toLowerCase();
           if (!fromText) return null;
           const fromExt = fromText.split("-")[0]?.trim().split(" ")[0] || fromText;
@@ -167,7 +171,7 @@ class ZamzarConverter {
             .find("td")
             .eq(1)
             .find("div")
-            .map((__, div) => {
+            .map(function (__, div) {
               const toText = $(div).text().trim().toLowerCase();
               return toText.split("-")[0]?.trim().split(" ")[0] || toText;
             })
@@ -299,9 +303,13 @@ class ZamzarConverter {
       await this.sC(res);
       const $ = cheerio.load(res?.data || "");
       const links = $("a")
-        .map((_, el) => $(el).attr("href"))
+        .map(function (_, el) {
+          return $(el).attr("href");
+        })
         .get();
-      let path = links.find((href) => href?.includes(`/files/${sessionId}/`) && href?.includes("tcs="));
+      let path = links.find(function (href) {
+        return href?.includes(`/files/${sessionId}/`) && href?.includes("tcs=");
+      });
       if (!path) {
         const jobId = $("tr[data-id]").first().attr("data-id");
         if (jobId && tcs) {

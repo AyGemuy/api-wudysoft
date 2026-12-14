@@ -134,7 +134,9 @@ class NanoBanana {
             throw new Error(`Job Failed: ${error || "Unknown error"}`);
           }
         }
-        await new Promise((resolve) => setTimeout(resolve, 3e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 3e3);
+        });
       } catch (e) {
         this.log(`Polling Error: ${e.message}`, "error");
       }

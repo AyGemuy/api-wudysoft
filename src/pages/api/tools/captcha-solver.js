@@ -18,27 +18,39 @@ class CaptchaSolver {
           url: "https://captcha.solvium.io/api/v1/task",
           endpoint: "/turnstile",
           method: "GET",
-          header: (key) => ({
-            Authorization: `Bearer ${key}`,
-          }),
-          params: (url, sitekey, rest) => ({
-            url: url,
-            sitekey: sitekey,
-            ...rest,
-          }),
+          header(key) {
+            return {
+              Authorization: `Bearer ${key}`,
+            };
+          },
+          params(url, sitekey, rest) {
+            return {
+              url: url,
+              sitekey: sitekey,
+              ...rest,
+            };
+          },
           body: null,
-          response: (data) => data?.task_id,
+          response(data) {
+            return data?.task_id;
+          },
         },
         poll: {
           url: "https://captcha.solvium.io/api/v1/task",
-          endpoint: (tid) => `/status/${tid}`,
+          endpoint(tid) {
+            return `/status/${tid}`;
+          },
           method: "GET",
-          header: (key) => ({
-            Authorization: `Bearer ${key}`,
-          }),
+          header(key) {
+            return {
+              Authorization: `Bearer ${key}`,
+            };
+          },
           body: null,
           ok: "completed",
-          response: (data) => data?.result?.solution,
+          response(data) {
+            return data?.result?.solution;
+          },
         },
       },
       {
@@ -49,33 +61,45 @@ class CaptchaSolver {
           url: "https://api.anti-captcha.com",
           endpoint: "/createTask",
           method: "POST",
-          header: () => ({
-            "Content-Type": "application/json",
-          }),
-          body: (key, url, sitekey, rest) => ({
-            clientKey: key,
-            task: {
-              type: "TurnstileTaskProxyless",
-              websiteURL: url,
-              websiteKey: sitekey,
-              ...rest,
-            },
-          }),
-          response: (data) => (data?.errorId === 0 ? data?.taskId : null),
+          header() {
+            return {
+              "Content-Type": "application/json",
+            };
+          },
+          body(key, url, sitekey, rest) {
+            return {
+              clientKey: key,
+              task: {
+                type: "TurnstileTaskProxyless",
+                websiteURL: url,
+                websiteKey: sitekey,
+                ...rest,
+              },
+            };
+          },
+          response(data) {
+            return data?.errorId === 0 ? data?.taskId : null;
+          },
         },
         poll: {
           url: "https://api.anti-captcha.com",
           endpoint: "/getTaskResult",
           method: "POST",
-          header: () => ({
-            "Content-Type": "application/json",
-          }),
-          body: (key, tid) => ({
-            clientKey: key,
-            taskId: tid,
-          }),
+          header() {
+            return {
+              "Content-Type": "application/json",
+            };
+          },
+          body(key, tid) {
+            return {
+              clientKey: key,
+              taskId: tid,
+            };
+          },
           ok: "ready",
-          response: (data) => data?.solution?.token,
+          response(data) {
+            return data?.solution?.token;
+          },
         },
       },
       {
@@ -86,33 +110,45 @@ class CaptchaSolver {
           url: "https://api.2captcha.com",
           endpoint: "/createTask",
           method: "POST",
-          header: () => ({
-            "Content-Type": "application/json",
-          }),
-          body: (key, url, sitekey, rest) => ({
-            clientKey: key,
-            task: {
-              type: "TurnstileTaskProxyless",
-              websiteURL: url,
-              websiteKey: sitekey,
-              ...rest,
-            },
-          }),
-          response: (data) => (data?.errorId === 0 ? data?.taskId : null),
+          header() {
+            return {
+              "Content-Type": "application/json",
+            };
+          },
+          body(key, url, sitekey, rest) {
+            return {
+              clientKey: key,
+              task: {
+                type: "TurnstileTaskProxyless",
+                websiteURL: url,
+                websiteKey: sitekey,
+                ...rest,
+              },
+            };
+          },
+          response(data) {
+            return data?.errorId === 0 ? data?.taskId : null;
+          },
         },
         poll: {
           url: "https://api.2captcha.com",
           endpoint: "/getTaskResult",
           method: "POST",
-          header: () => ({
-            "Content-Type": "application/json",
-          }),
-          body: (key, tid) => ({
-            clientKey: key,
-            taskId: tid,
-          }),
+          header() {
+            return {
+              "Content-Type": "application/json",
+            };
+          },
+          body(key, tid) {
+            return {
+              clientKey: key,
+              taskId: tid,
+            };
+          },
           ok: "ready",
-          response: (data) => data?.solution?.token,
+          response(data) {
+            return data?.solution?.token;
+          },
         },
       },
     ];
@@ -128,7 +164,9 @@ class CaptchaSolver {
     console.log(`[${new Date().toLocaleTimeString()}] ${m}`);
   }
   async wait(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
   async solve({ provider, url, sitekey, ...rest }) {
     for (const p of this.providers) {

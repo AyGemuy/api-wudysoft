@@ -5,33 +5,37 @@ async function getCategories() {
     if (!response.ok) throw new Error("Failed to fetch data");
     const $ = cheerio.load(await response.text());
     return $(".cat-item")
-      .map((_, el) => ({
-        name: $(el).find("a").text().trim(),
-        link: $(el).find("a").attr("href"),
-        count: parseInt($(el).text().replace(/\D/g, "") || "0"),
-      }))
+      .map(function (_, el) {
+        return {
+          name: $(el).find("a").text().trim(),
+          link: $(el).find("a").attr("href"),
+          count: parseInt($(el).text().replace(/\D/g, "") || "0"),
+        };
+      })
       .get();
   } catch (error) {
     console.error("Failed to fetch categories:", error);
     throw error;
   }
 }
-const getArticles = async (url) => {
+async function getArticles(url) {
   try {
     const response = await fetch(url);
     if (!response.ok) throw new Error("Failed to fetch data");
     const $ = cheerio.load(await response.text());
     const articles = $("article.post")
-      .map((_, el) => ({
-        title: $(el).find("h2 a").text().trim(),
-        link: $(el).find("h2 a").attr("href"),
-        author: $(el).find('a[rel="tag"]').text().trim(),
-        published: $(el)
-          .text()
-          .match(/Lolos Moderasi Pada: (.*)/)[1]
-          .trim(),
-        summary: $(el).find("blockquote").text().trim(),
-      }))
+      .map(function (_, el) {
+        return {
+          title: $(el).find("h2 a").text().trim(),
+          link: $(el).find("h2 a").attr("href"),
+          author: $(el).find('a[rel="tag"]').text().trim(),
+          published: $(el)
+            .text()
+            .match(/Lolos Moderasi Pada: (.*)/)[1]
+            .trim(),
+          summary: $(el).find("blockquote").text().trim(),
+        };
+      })
       .get();
     const pagesMatch = $(".wp-pagenavi .pages")
       .text()
@@ -45,7 +49,7 @@ const getArticles = async (url) => {
     console.error("Error fetching articles:", error);
     throw error;
   }
-};
+}
 async function getArticleDetails(url) {
   try {
     const response = await fetch(url);
@@ -56,7 +60,9 @@ async function getArticleDetails(url) {
       title: $("article.post h1").text().trim(),
       author: $('a[rel="tag"]').first().text().trim(),
       categories: $('a[rel="category tag"]')
-        .map((_, el) => $(el).text().trim())
+        .map(function (_, el) {
+          return $(el).text().trim();
+        })
         .get(),
       content: $("article.post p").text().trim(),
     };

@@ -105,11 +105,17 @@ class OpenAIAPI {
     }
   }
   models({ type = "" } = {}) {
-    const list = Object.entries(MODELS).map(([key, val]) => ({
-      key: key,
-      ...val,
-    }));
-    return type ? list.filter((m) => m.type === type) : list;
+    const list = Object.entries(MODELS).map(function ([key, val]) {
+      return {
+        key: key,
+        ...val,
+      };
+    });
+    return type
+      ? list.filter(function (m) {
+          return m.type === type;
+        })
+      : list;
   }
   async generate({ model = "gpt-image-1-mini", prompt = "", image = "", mask = "", audio = "", ...rest } = {}) {
     try {
@@ -170,7 +176,7 @@ class OpenAIAPI {
           form.append("n", rest?.n !== undefined ? rest.n : 1);
           form.append("size", rest?.size || "1536x1024");
           form.append("quality", rest?.quality || "medium");
-          parsedImages.forEach((imgBuffer, index) => {
+          parsedImages.forEach(function (imgBuffer, index) {
             form.append("image[]", imgBuffer, {
               filename: `parent${index + 1}.png`,
               contentType: "image/png",
@@ -183,7 +189,7 @@ class OpenAIAPI {
               contentType: "image/png",
             });
           }
-          Object.entries(rest).forEach(([k, v]) => {
+          Object.entries(rest).forEach(function ([k, v]) {
             if (!["n", "size", "quality"].includes(k)) form.append(k, String(v));
           });
           payload = form;
@@ -227,7 +233,9 @@ class OpenAIAPI {
           contentType: "audio/mp3",
         });
         if (prompt) form.append("prompt", prompt);
-        Object.entries(rest).forEach(([k, v]) => form.append(k, String(v)));
+        Object.entries(rest).forEach(function ([k, v]) {
+          return form.append(k, String(v));
+        });
         payload = form;
         headers = {
           ...headers,

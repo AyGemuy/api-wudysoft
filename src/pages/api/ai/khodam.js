@@ -21,7 +21,9 @@ async function CekKhodam(orang) {
           ],
           model: "chatgpt",
         }),
-      }).then((res) => res.json())
+      }).then(function (res) {
+        return res.json();
+      })
     ).gpt;
     return response;
   } catch (e) {

@@ -9,7 +9,7 @@ class DailyNewsIndonesia {
       const { data } = await axios.get(`${this.baseURL}/category/news/`);
       const $ = cheerio.load(data);
       const hasil = [];
-      $(".jeg_post").each((_, el) => {
+      $(".jeg_post").each(function (_, el) {
         const title = $(el).find(".jeg_post_title a").text().trim();
         const url = $(el).find(".jeg_post_title a").attr("href");
         const thumb = $(el).find(".jeg_thumb img").attr("src");
@@ -27,8 +27,14 @@ class DailyNewsIndonesia {
         }
       });
       const limited = hasil.slice(0, limit);
-      const details = await Promise.all(limited.map((item) => this.getDetail(item.url)));
-      details.forEach((detail, i) => {
+      const details = await Promise.all(
+        limited.map(
+          function (item) {
+            return this.getDetail(item.url);
+          }.bind(this)
+        )
+      );
+      details.forEach(function (detail, i) {
         limited[i].detail = detail;
       });
       return limited;
@@ -46,7 +52,7 @@ class DailyNewsIndonesia {
       const title = $(".entry-header .jeg_post_title").text().trim();
       const image = $(".jeg_featured img").attr("src");
       const content = [];
-      $(".entry-content .content-inner p").each((_, el) => {
+      $(".entry-content .content-inner p").each(function (_, el) {
         const text = $(el).text().trim();
         if (text) content.push(text);
       });

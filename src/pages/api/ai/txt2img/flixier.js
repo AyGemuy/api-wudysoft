@@ -25,8 +25,8 @@ class FlixierAI {
       rejectUnauthorized: false,
     });
   }
-  _parseCookieString(cookieString) {
-    return cookieString.split(";").reduce((cookies, cookie) => {
+  _prsCkStr(cookieString) {
+    return cookieString.split(";").reduce(function (cookies, cookie) {
       const [name, ...valueParts] = cookie.trim().split("=");
       if (name) {
         cookies[name] = valueParts.join("=").trim();
@@ -34,21 +34,25 @@ class FlixierAI {
       return cookies;
     }, {});
   }
-  _serializeCookies(cookies) {
+  _serializeCks(cookies) {
     return Object.entries(cookies)
-      .map(([name, value]) => `${name}=${value}`)
+      .map(function ([name, value]) {
+        return `${name}=${value}`;
+      })
       .join("; ");
   }
   _updateCookie(setCookies) {
     if (!setCookies || setCookies.length === 0) return;
-    const currentCookies = this._parseCookieString(this.headers.cookie);
+    const currentCookies = this._prsCkStr(this.headers.cookie);
     setCookies
-      .map((cookie) => cookie.split(";")[0])
-      .forEach((newCookie) => {
+      .map(function (cookie) {
+        return cookie.split(";")[0];
+      })
+      .forEach(function (newCookie) {
         const [name, value] = newCookie.trim().split("=");
         if (name) currentCookies[name] = value;
       });
-    this.headers.cookie = this._serializeCookies(currentCookies);
+    this.headers.cookie = this._serializeCks(currentCookies);
     try {
       this.headers["x-xsrf-token"] = decodeURIComponent(currentCookies["XSRF-TOKEN"] || this.headers["x-xsrf-token"]);
     } catch (error) {
@@ -69,7 +73,7 @@ class FlixierAI {
       console.error("Error fetching initial cookie:", error);
     }
   }
-  async registerAnonymous() {
+  async regAnonymous() {
     try {
       const res = await axios.post(
         "https://api.flixier.com/api/register/anonymous",
@@ -92,7 +96,7 @@ class FlixierAI {
   }
   async generateImage({ prompt = "anime girl", negative = "blur", style = "anime", ratio = "2:3" }) {
     await this.fetchCookie();
-    await this.registerAnonymous();
+    await this.regAnonymous();
     try {
       const payload = {
         prompt: prompt,
@@ -112,10 +116,12 @@ class FlixierAI {
       this._updateCookie(res.headers["set-cookie"]);
       const { id } = res.data || {};
       if (id) {
-        let taskDetails = await this.getTaskByPredictionId(id);
+        let taskDetails = await this.getTaskByPrediId(id);
         while (taskDetails && taskDetails.status !== "COMPLETED" && taskDetails.status !== "FAILED") {
-          await new Promise((resolve) => setTimeout(resolve, 3e3));
-          taskDetails = await this.getTaskByPredictionId(id);
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, 3e3);
+          });
+          taskDetails = await this.getTaskByPrediId(id);
         }
         if (taskDetails?.status === "COMPLETED") {
           return taskDetails;
@@ -129,7 +135,7 @@ class FlixierAI {
       return null;
     }
   }
-  async getTaskByPredictionId(predictionId) {
+  async getTaskByPrediId(predictionId) {
     if (!predictionId) {
       console.warn("Prediction ID is required to get task details.");
       return null;

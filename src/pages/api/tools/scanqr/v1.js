@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 import { randomUUID } from "crypto";
 import * as cheerio from "cheerio";
 class BarcodeRecognizer {
@@ -56,11 +56,14 @@ class BarcodeRecognizer {
         );
         result = pollingResponse.data;
         ready = result?.ready || false;
-        if (!ready) await new Promise((resolve) => setTimeout(resolve, 2e3));
+        if (!ready)
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, 2e3);
+          });
       }
       const $ = cheerio.load(result.html || "");
       const barcodeTexts = [];
-      $("textarea").each((index, element) => {
+      $("textarea").each(function (index, element) {
         barcodeTexts.push($(element).text());
       });
       return barcodeTexts;

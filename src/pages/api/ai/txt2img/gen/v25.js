@@ -5,10 +5,10 @@ class NSFWImageGenerator {
     this._style = ["anime", "real", "photo"];
   }
   async process(baseUrl, sessionHash) {
-    return new Promise((resolve, reject) => {
+    return new Promise(function (resolve, reject) {
       const eventSourceUrl = `${baseUrl}/gradio_api/queue/data?session_hash=${sessionHash}`;
       const eventSource = new EventSource(eventSourceUrl);
-      eventSource.onmessage = (event) => {
+      eventSource.onmessage = function (event) {
         const eventData = JSON.parse(event.data);
         const msg = eventData.msg || "status_update";
         console.log(`Menerima stream: ${msg}`);
@@ -19,7 +19,7 @@ class NSFWImageGenerator {
           resolve(eventData.output);
         }
       };
-      eventSource.onerror = (error) => {
+      eventSource.onerror = function (error) {
         console.error("Terjadi error pada EventSource:", error);
         eventSource.close();
         reject(new Error("Koneksi stream gagal atau terputus."));

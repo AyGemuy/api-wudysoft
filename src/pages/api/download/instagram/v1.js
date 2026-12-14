@@ -21,11 +21,11 @@ class InstagramScraper {
       },
     });
   }
-  getInstagramPostId(url) {
+  getInstaPostId(url) {
     const match = url.match(/(?:https?:\/\/)?(?:www\.)?instagram\.com\/(?:p|tv|stories|reel)\/([^/?#&]+).*/);
     return match ? match[1] : null;
   }
-  encodeGraphqlRequestData(shortcode) {
+  encGraphqlRqstData(shortcode) {
     return qs.stringify({
       av: "0",
       __d: "www",
@@ -59,7 +59,7 @@ class InstagramScraper {
   }
   async getPostGraphqlData(postId) {
     try {
-      const response = await this.axiosInstance.post("", this.encodeGraphqlRequestData(postId));
+      const response = await this.axiosInstance.post("", this.encGraphqlRqstData(postId));
       return response.data;
     } catch (error) {
       throw new Error("Gagal mengambil data dari Instagram");
@@ -67,12 +67,14 @@ class InstagramScraper {
   }
   extractPostInfo(mediaData) {
     if (!mediaData) throw new Error("Data media tidak tersedia");
-    const getUrlFromData = (data) => {
+    function getUrlFromData(data) {
       if (data.edge_sidecar_to_children) {
-        return data.edge_sidecar_to_children.edges.map((edge) => edge.node.video_url || edge.node.display_url);
+        return data.edge_sidecar_to_children.edges.map(function (edge) {
+          return edge.node.video_url || edge.node.display_url;
+        });
       }
       return data.video_url ? [data.video_url] : [data.display_url];
-    };
+    }
     return {
       url: getUrlFromData(mediaData),
       metadata: {
@@ -85,7 +87,7 @@ class InstagramScraper {
     };
   }
   async fetchData(url) {
-    const postId = this.getInstagramPostId(url);
+    const postId = this.getInstaPostId(url);
     if (!postId) throw new Error("URL Instagram tidak valid");
     const data = await this.getPostGraphqlData(postId);
     return this.extractPostInfo(data.data?.xdt_shortcode_media);

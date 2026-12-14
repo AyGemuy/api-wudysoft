@@ -32,7 +32,9 @@ class ApiClient {
       const xsrfToken =
         xsrfTokenCookie
           .split(";")
-          .find((c) => c.trim().startsWith("XSRF-TOKEN="))
+          .find(function (c) {
+            return c.trim().startsWith("XSRF-TOKEN=");
+          })
           ?.split("=")[1] || null;
       if (!this.csrfToken || !xsrfToken) {
         throw new Error("Token CSRF atau XSRF tidak tersedia. Jalankan init() terlebih dahulu.");

@@ -47,9 +47,11 @@ class Any2TextConverter {
       throw err;
     }
   }
-  getCookieString() {
+  getCkStr() {
     return Object.entries(this.cookies)
-      .map(([name, value]) => `${name}=${value}`)
+      .map(function ([name, value]) {
+        return `${name}=${value}`;
+      })
       .join("; ");
   }
   async toBuffer(input) {
@@ -85,7 +87,7 @@ class Any2TextConverter {
       const headers = {
         ...form.getHeaders(),
         ...this.headers,
-        cookie: this.getCookieString(),
+        cookie: this.getCkStr(),
       };
       const res = await axios.post(this.uploadEndpoint, form, {
         headers: headers,
@@ -121,7 +123,7 @@ class Any2TextConverter {
       const headers = {
         ...this.headers,
         "content-type": "application/x-www-form-urlencoded",
-        cookie: this.getCookieString(),
+        cookie: this.getCkStr(),
         "x-xsrf-token": this.xsrfToken,
       };
       const res = await axios.post(this.transcribeEndpoint, data, {
@@ -153,7 +155,7 @@ class Any2TextConverter {
     const headers = {
       ...this.headers,
       "content-type": "application/x-www-form-urlencoded",
-      cookie: this.getCookieString(),
+      cookie: this.getCkStr(),
       "x-xsrf-token": this.xsrfToken,
     };
     const res = await axios.post(this.statusEndpoint, data, {
@@ -175,12 +177,14 @@ class Any2TextConverter {
             const res = await axios.get(`${this.baseUrl}/files/${jobId}`, {
               headers: {
                 ...this.headers,
-                cookie: this.getCookieString(),
+                cookie: this.getCkStr(),
               },
             });
             const $ = cheerio.load(res.data);
             const paragraphs = $("#my-files-results p")
-              .map((i, el) => $(el).text().trim())
+              .map(function (i, el) {
+                return $(el).text().trim();
+              })
               .get();
             const transcript = paragraphs.join("\n");
             return {
@@ -195,7 +199,9 @@ class Any2TextConverter {
       } catch (err) {
         console.error("[-] Error checking status:", err.message);
       }
-      await new Promise((res) => setTimeout(res, interval));
+      await new Promise(function (res) {
+        return setTimeout(res, interval);
+      });
     }
     throw new Error("Transcription timed out");
   }

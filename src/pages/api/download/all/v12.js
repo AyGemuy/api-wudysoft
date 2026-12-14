@@ -17,7 +17,7 @@ class VideoDownloader {
   }
   parse($) {
     const result = {};
-    $(".col-sm-4 b").each((_, el) => {
+    $(".col-sm-4 b").each(function (_, el) {
       const key = $(el).find("i").attr("class")?.split("fa-fw fa-")[1]?.trim();
       const value = $(el).parent().text().replace(/\s+/g, " ").trim().split(" ")[0];
       if (key && value) result[key] = value;
@@ -27,13 +27,15 @@ class VideoDownloader {
     result.thumbnail = $(".img-fluid").attr("src") || null;
     result.better_quality_link = $(".vdplus-ad").attr("href") || null;
     result.formats = $(".list-group-item-action")
-      .map((_, el) => {
+      .map(function (_, el) {
         const text = $(el)
           .text()
           .replace(/\s+/g, " ")
           .trim()
           .split("|")
-          .map((x) => x.trim());
+          .map(function (x) {
+            return x.trim();
+          });
         const size = $(el).find("small").text().trim();
         return text.length === 2
           ? {
@@ -46,7 +48,11 @@ class VideoDownloader {
       })
       .get()
       .filter(Boolean);
-    return Object.fromEntries(Object.entries(result).filter(([_, v]) => v));
+    return Object.fromEntries(
+      Object.entries(result).filter(function ([_, v]) {
+        return v;
+      })
+    );
   }
 }
 export default {

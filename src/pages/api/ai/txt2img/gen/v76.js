@@ -156,7 +156,7 @@ class StufferAI {
       console.error(`[StufferAI] Error pada constructor: ${err?.message}`);
     }
   }
-  _resolveSession(state) {
+  _resolveSess(state) {
     try {
       if (state && typeof state === "string") {
         try {
@@ -372,7 +372,7 @@ class StufferAI {
           result: 'Field "prompt" wajib diisi dan berupa string tidak kosong.',
         };
       }
-      const session = this._resolveSession(state);
+      const session = this._resolveSess(state);
       const generationUuid = crypto.randomUUID();
       const selectedModel = this._valModel(model || rest?.model_id);
       const { w, h } = this._valDim(ratio, width, height);

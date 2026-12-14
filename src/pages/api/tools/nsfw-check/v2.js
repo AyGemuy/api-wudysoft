@@ -18,7 +18,7 @@ class NSFWDetector {
       Porn: 4,
     };
   }
-  async axiosFetchPolyfill(url, options = {}) {
+  async axiosFetchPolyf(url, options = {}) {
     try {
       console.log(`[FetchPolyfill] Meminta URL: ${url}`);
       const method = options.method || "GET";
@@ -38,11 +38,19 @@ class NSFWDetector {
         statusText: response.statusText,
         url: url.toString(),
         headers: {
-          get: (h) => response.headers[h.toLowerCase()],
+          get(h) {
+            return response.headers[h.toLowerCase()];
+          },
         },
-        json: async () => JSON.parse(buffer.toString("utf8")),
-        text: async () => buffer.toString("utf8"),
-        arrayBuffer: async () => buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength),
+        async json() {
+          return JSON.parse(buffer.toString("utf8"));
+        },
+        async text() {
+          return buffer.toString("utf8");
+        },
+        async arrayBuffer() {
+          return buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength);
+        },
       };
     } catch (error) {
       console.error(`[FetchPolyfill] Gagal mengambil URL ${url}:`, error.message);
@@ -60,24 +68,36 @@ class NSFWDetector {
       }
       console.log("[SetupVM] Mengunduh skrip pustaka CDN (TFJS, NSFWJS, JpegDecoder)...");
       const [tfjsCode, nsfwjsCode, jpegCode] = await Promise.all([
-        axios.get(this.CDN_URLS.tfjs).then((res) => res.data),
-        axios.get(this.CDN_URLS.nsfwjs).then((res) => res.data),
-        axios.get(this.CDN_URLS.jpegDecoder).then((res) => res.data),
+        axios.get(this.CDN_URLS.tfjs).then(function (res) {
+          return res.data;
+        }),
+        axios.get(this.CDN_URLS.nsfwjs).then(function (res) {
+          return res.data;
+        }),
+        axios.get(this.CDN_URLS.jpegDecoder).then(function (res) {
+          return res.data;
+        }),
       ]);
       console.log("[SetupVM] Selesai mengunduh skrip CDN.");
-      const createMockElement = () => ({
-        style: {},
-        setAttribute: () => {},
-        getContext: () => null,
-        addEventListener: () => {},
-        removeEventListener: () => {},
-      });
+      function createMockEl() {
+        return {
+          style: {},
+          setAttribute() {},
+          getContext() {
+            return null;
+          },
+          addEventListener() {},
+          removeEventListener() {},
+        };
+      }
       const mockDocument = {
-        createElement: createMockElement,
-        getElementById: createMockElement,
-        getElementsByTagName: () => [],
-        addEventListener: () => {},
-        removeEventListener: () => {},
+        createElement: createMockEl,
+        getElementById: createMockEl,
+        getElementsByTagName() {
+          return [];
+        },
+        addEventListener() {},
+        removeEventListener() {},
         head: {},
         body: {},
       };
@@ -92,12 +112,18 @@ class NSFWDetector {
         Int32Array: Int32Array,
         Float32Array: Float32Array,
         ArrayBuffer: ArrayBuffer,
-        atob: (str) => Buffer.from(str, "base64").toString("binary"),
-        btoa: (str) => Buffer.from(str, "binary").toString("base64"),
+        atob(str) {
+          return Buffer.from(str, "base64").toString("binary");
+        },
+        btoa(str) {
+          return Buffer.from(str, "binary").toString("base64");
+        },
         TextEncoder: globalThis.TextEncoder,
         TextDecoder: globalThis.TextDecoder,
         performance: globalThis.performance || {
-          now: () => Date.now(),
+          now() {
+            return Date.now();
+          },
         },
         document: mockDocument,
         location: {
@@ -106,7 +132,7 @@ class NSFWDetector {
         navigator: {
           userAgent: "Mozilla/5.0",
         },
-        fetch: this.axiosFetchPolyfill.bind(this),
+        fetch: this.axiosFetchPolyf.bind(this),
       };
       sandbox.window = sandbox;
       sandbox.self = sandbox;
@@ -115,7 +141,7 @@ class NSFWDetector {
       console.log("[SetupVM] Membuat VM context baru...");
       const context = vm.createContext(sandbox);
       const originalWarn = console.warn;
-      console.warn = (...args) => {
+      console.warn = function (...args) {
         if (
           typeof args[0] === "string" &&
           (args[0].includes("already registered") ||
@@ -157,7 +183,7 @@ class NSFWDetector {
       throw error;
     }
   }
-  bufferToTensor3D(jpegBuffer, context) {
+  bufToTensor3D(jpegBuffer, context) {
     try {
       console.log("[BufferToTensor3D] Mendekode buffer JPEG...");
       const { tf, jpegDecode } = context;
@@ -203,22 +229,21 @@ class NSFWDetector {
       } else {
         console.log("[CheckNSFW] Gambar sudah berformat JPEG.");
       }
-      tensor = this.bufferToTensor3D(imgBuffer, context);
+      tensor = this.bufToTensor3D(imgBuffer, context);
       console.log("[CheckNSFW] Melakukan klasifikasi gambar menggunakan model...");
       const predictions = await model.classify(tensor);
       console.log("[CheckNSFW] Klasifikasi selesai. Hasil:", predictions);
       const scores = {};
-      predictions.forEach((p) => {
+      predictions.forEach(function (p) {
         scores[p.className] = p.probability;
       });
       const porn = scores["Porn"] || 0;
       const hentai = scores["Hentai"] || 0;
       const sexy = scores["Sexy"] || 0;
       const isNsfw = porn >= 0.03 || hentai >= 0.05 || sexy >= 0.08 || porn + hentai + sexy >= 0.1;
-      const topPrediction = predictions.reduce(
-        (prev, current) => (current.probability > prev.probability ? current : prev),
-        predictions[0]
-      );
+      const topPrediction = predictions.reduce(function (prev, current) {
+        return current.probability > prev.probability ? current : prev;
+      }, predictions[0]);
       let labelName = topPrediction.className;
       let labelId = this.LABEL_IDS[labelName] ?? 0;
       let confidence = topPrediction.probability;
@@ -226,7 +251,7 @@ class NSFWDetector {
         const riskyCategories = ["Porn", "Hentai", "Sexy"];
         let maxRiskScore = -1;
         let maxRiskLabel = labelName;
-        riskyCategories.forEach((cat) => {
+        riskyCategories.forEach(function (cat) {
           if ((scores[cat] || 0) > maxRiskScore) {
             maxRiskScore = scores[cat];
             maxRiskLabel = cat;

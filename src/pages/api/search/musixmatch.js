@@ -54,7 +54,11 @@ class MX {
     for (const field of required) {
       if (field.includes("|")) {
         const fields = field.split("|");
-        if (!fields.some((f) => params[f])) {
+        if (
+          !fields.some(function (f) {
+            return params[f];
+          })
+        ) {
           return {
             valid: false,
             error: `Salah satu dari [${fields.join(", ")}] wajib diisi`,
@@ -387,26 +391,66 @@ export default {
     const api = new MX();
     try {
       const actions = {
-        match: () => api.match(params),
-        matchLyrics: () => api.matchLyrics(params),
-        matchSub: () => api.matchSub(params),
-        lyrics: () => api.lyrics(params),
-        track: () => api.track(params),
-        mood: () => api.mood(params),
-        sub: () => api.sub(params),
-        richsync: () => api.richsync(params),
-        snippet: () => api.snippet(params),
-        search: () => api.search(params),
-        transLyrics: () => api.transLyrics(params),
-        transSub: () => api.transSub(params),
-        artist: () => api.artist(params),
-        albums: () => api.albums(params),
-        searchArtist: () => api.searchArtist(params),
-        album: () => api.album(params),
-        albumTracks: () => api.albumTracks(params),
-        chartTracks: () => api.chartTracks(params),
-        chartArtists: () => api.chartArtists(params),
-        genres: () => api.genres(),
+        match() {
+          return api.match(params);
+        },
+        matchLyrics() {
+          return api.matchLyrics(params);
+        },
+        matchSub() {
+          return api.matchSub(params);
+        },
+        lyrics() {
+          return api.lyrics(params);
+        },
+        track() {
+          return api.track(params);
+        },
+        mood() {
+          return api.mood(params);
+        },
+        sub() {
+          return api.sub(params);
+        },
+        richsync() {
+          return api.richsync(params);
+        },
+        snippet() {
+          return api.snippet(params);
+        },
+        search() {
+          return api.search(params);
+        },
+        transLyrics() {
+          return api.transLyrics(params);
+        },
+        transSub() {
+          return api.transSub(params);
+        },
+        artist() {
+          return api.artist(params);
+        },
+        albums() {
+          return api.albums(params);
+        },
+        searchArtist() {
+          return api.searchArtist(params);
+        },
+        album() {
+          return api.album(params);
+        },
+        albumTracks() {
+          return api.albumTracks(params);
+        },
+        chartTracks() {
+          return api.chartTracks(params);
+        },
+        chartArtists() {
+          return api.chartArtists(params);
+        },
+        genres() {
+          return api.genres();
+        },
       };
       if (!actions[action]) {
         return res.status(400).json({

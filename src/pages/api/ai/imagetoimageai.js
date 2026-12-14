@@ -231,7 +231,7 @@ class ImageToImageAI {
       });
     }
   }
-  async _resolveSession(state) {
+  async _resolveSess(state) {
     try {
       if (state && typeof state === "string") {
         try {
@@ -276,7 +276,9 @@ class ImageToImageAI {
       let sessionTokenCookie = "";
       const setCookieHeader = signUpRes.headers["set-cookie"];
       if (Array.isArray(setCookieHeader)) {
-        const found = setCookieHeader.find((c) => c.includes("session_token"));
+        const found = setCookieHeader.find(function (c) {
+          return c.includes("session_token");
+        });
         if (found) sessionTokenCookie = found.split(";")[0];
       }
       if (!sessionTokenCookie && token) {
@@ -302,7 +304,7 @@ class ImageToImageAI {
       throw new Error(`Gagal mendaftarkan akun sesi: ${err?.response?.data?.message || err?.message}`);
     }
   }
-  async _resolveToBuffer(input) {
+  async _resolveToBuf(input) {
     try {
       if (!input) return null;
       if (Buffer.isBuffer(input)) {
@@ -329,7 +331,7 @@ class ImageToImageAI {
       return null;
     }
   }
-  async _uploadImageStream(imageBuffer, client) {
+  async _uplImgStrm(imageBuffer, client) {
     try {
       const fileName = `${crypto.randomUUID()}.jpg`;
       const fileType = "image/jpeg";
@@ -383,16 +385,16 @@ class ImageToImageAI {
       throw err;
     }
   }
-  async _processAndUploadImages(rawImages, client) {
+  async _procAndUplImgs(rawImages, client) {
     try {
       const uploadedList = [];
       const imageArray = Array.isArray(rawImages) ? rawImages : [rawImages];
       for (const item of imageArray) {
         if (!item) continue;
-        const imgBuffer = await this._resolveToBuffer(item);
+        const imgBuffer = await this._resolveToBuf(item);
         if (imgBuffer) {
           console.log(`[ImageToImageAI] Mengunggah input gambar (${imgBuffer.length} bytes)...`);
-          const uploadedUrl = await this._uploadImageStream(imgBuffer, client);
+          const uploadedUrl = await this._uplImgStrm(imgBuffer, client);
           if (uploadedUrl) {
             uploadedList.push(uploadedUrl);
           }
@@ -409,18 +411,27 @@ class ImageToImageAI {
       const scene = isImg2Img ? "image-to-image" : "text-to-image";
       if (!m) {
         const defModelValue = isImg2Img ? "wan/2-7-image" : "google/nano-banana";
-        return this.models.find((item) => item.value === defModelValue) || this.models[0];
+        return (
+          this.models.find(function (item) {
+            return item.value === defModelValue;
+          }) || this.models[0]
+        );
       }
       const clean = m.toString().toLowerCase().trim();
-      let matched = this.models.find(
-        (item) =>
+      let matched = this.models.find(function (item) {
+        return (
           (item.value.toLowerCase() === clean || item.label.toLowerCase() === clean) && item.scenes.includes(scene)
-      );
+        );
+      });
       if (!matched) {
-        matched = this.models.find((item) => item.value.toLowerCase().includes(clean) && item.scenes.includes(scene));
+        matched = this.models.find(function (item) {
+          return item.value.toLowerCase().includes(clean) && item.scenes.includes(scene);
+        });
       }
       if (!matched) {
-        matched = this.models.find((item) => item.scenes.includes(scene));
+        matched = this.models.find(function (item) {
+          return item.scenes.includes(scene);
+        });
       }
       return (
         matched || {
@@ -457,7 +468,9 @@ class ImageToImageAI {
         if (currentRatio === "auto" || !currentRatio) {
           allowedResolutions = ["1K"];
         } else if (currentRatio === "1:1") {
-          allowedResolutions = allowedResolutions.filter((item) => item !== "4K");
+          allowedResolutions = allowedResolutions.filter(function (item) {
+            return item !== "4K";
+          });
         }
       }
       if (!res) {
@@ -484,7 +497,7 @@ class ImageToImageAI {
       return val;
     }
   }
-  _autoParseResult(data) {
+  _autoPrsRslt(data) {
     try {
       if (!data || typeof data !== "object") return data;
       const parsed = {
@@ -516,7 +529,9 @@ class ImageToImageAI {
     try {
       console.log(`[ImageToImageAI] Polling status task (ID: ${taskId})...`);
       for (let i = 0; i < maxRetries; i++) {
-        await new Promise((resolve) => setTimeout(resolve, interval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, interval);
+        });
         const res = await client.post("/api/ai/query", {
           taskId: taskId,
         });
@@ -557,7 +572,7 @@ class ImageToImageAI {
           result: 'Field "prompt" wajib diisi dan berupa string tidak kosong.',
         };
       }
-      const session = await this._resolveSession(state);
+      const session = await this._resolveSess(state);
       const client = this._createClient(session.cookie);
       const rawImageInput = image_input || rest?.image || rest?.images || rest?.init_image || rest?.base64img;
       const isImg2Img = Boolean(rawImageInput && (Array.isArray(rawImageInput) ? rawImageInput.length > 0 : true));
@@ -581,7 +596,7 @@ class ImageToImageAI {
       }
       if (isImg2Img) {
         console.log("[ImageToImageAI] Memproses dan mengunggah image_input...");
-        const uploadedUrls = await this._processAndUploadImages(rawImageInput, client);
+        const uploadedUrls = await this._procAndUplImgs(rawImageInput, client);
         if (uploadedUrls.length === 0) {
           return {
             status: false,
@@ -622,7 +637,7 @@ class ImageToImageAI {
       return {
         status: true,
         result: {
-          ...this._autoParseResult(pollRes.data),
+          ...this._autoPrsRslt(pollRes.data),
           state: session.rawState,
         },
       };

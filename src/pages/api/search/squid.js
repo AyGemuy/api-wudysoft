@@ -43,41 +43,43 @@ class Squid {
           hires: data.hires,
           hires_streamable: data.hires_streamable,
           tracks: data.tracks
-            ? data.tracks.items.map((track) => ({
-                type: "tracks",
-                content: {
-                  maximum_bit_depth: track.maximum_bit_depth,
-                  copyright: track.copyright,
-                  performers: track.performers,
-                  audio_info: track.audio_info,
-                  performer: track.performer,
-                  article_ids: track.article_ids,
-                  work: track.work,
-                  isrc: track.isrc,
-                  title: track.title,
-                  version: track.version,
-                  duration: track.duration,
-                  parental_warning: track.parental_warning,
-                  track_number: track.track_number,
-                  maximum_channel_count: track.maximum_channel_count,
-                  id: track.id,
-                  media_number: track.media_number,
-                  maximum_sampling_rate: track.maximum_sampling_rate,
-                  articles: track.articles,
-                  release_date_original: track.release_date_original,
-                  release_date_download: track.release_date_download,
-                  release_date_stream: track.release_date_stream,
-                  purchasable: track.purchasable,
-                  streamable: track.streamable,
-                  previewable: track.previewable,
-                  downloadable: track.downloadable,
-                  displayable: track.displayable,
-                  purchasable_at: track.purchasable_at,
-                  streamable_at: track.streamable_at,
-                  hires: track.hires,
-                  hires_streamable: track.hires_streamable,
-                },
-              }))
+            ? data.tracks.items.map(function (track) {
+                return {
+                  type: "tracks",
+                  content: {
+                    maximum_bit_depth: track.maximum_bit_depth,
+                    copyright: track.copyright,
+                    performers: track.performers,
+                    audio_info: track.audio_info,
+                    performer: track.performer,
+                    article_ids: track.article_ids,
+                    work: track.work,
+                    isrc: track.isrc,
+                    title: track.title,
+                    version: track.version,
+                    duration: track.duration,
+                    parental_warning: track.parental_warning,
+                    track_number: track.track_number,
+                    maximum_channel_count: track.maximum_channel_count,
+                    id: track.id,
+                    media_number: track.media_number,
+                    maximum_sampling_rate: track.maximum_sampling_rate,
+                    articles: track.articles,
+                    release_date_original: track.release_date_original,
+                    release_date_download: track.release_date_download,
+                    release_date_stream: track.release_date_stream,
+                    purchasable: track.purchasable,
+                    streamable: track.streamable,
+                    previewable: track.previewable,
+                    downloadable: track.downloadable,
+                    displayable: track.displayable,
+                    purchasable_at: track.purchasable_at,
+                    streamable_at: track.streamable_at,
+                    hires: track.hires,
+                    hires_streamable: track.hires_streamable,
+                  },
+                };
+              })
             : [],
         },
       };
@@ -165,7 +167,9 @@ class Squid {
       return {
         valid: false,
       };
-    const valid = isAqua.some((q) => q.id === quality);
+    const valid = isAqua.some(function (q) {
+      return q.id === quality;
+    });
     return valid
       ? {
           valid: true,
@@ -184,7 +188,11 @@ class Squid {
         },
       });
       if (!data?.data?.tracks?.items?.length) throw new Error();
-      return data.data.tracks.items.map((track) => this.fmt("tracks", track));
+      return data.data.tracks.items.map(
+        function (track) {
+          return this.fmt("tracks", track);
+        }.bind(this)
+      );
     } catch (error) {
       return null;
     }
@@ -216,7 +224,10 @@ class Squid {
       return data.data.url;
     } catch (error) {
       if (retryCount > 0 && error.response?.status === 400) {
-        const lowerIndex = isAqua.findIndex((q) => q.id === quality) - 1;
+        const lowerIndex =
+          isAqua.findIndex(function (q) {
+            return q.id === quality;
+          }) - 1;
         if (lowerIndex >= 0) return this.getDlink(trackId, isAqua[lowerIndex].id, isAqua, retryCount - 1);
       }
       return null;
@@ -232,10 +243,12 @@ class Squid {
         const albumInfo = await this.getAlbum(id);
         if (!albumInfo) throw new Error();
         const { maxBitDepth, maxSampleRate } = albumInfo.content.tracks.reduce(
-          (max, track) => ({
-            maxBitDepth: Math.max(max.maxBitDepth, track.content.maximum_bit_depth),
-            maxSampleRate: Math.max(max.maxSampleRate, track.content.maximum_sampling_rate),
-          }),
+          function (max, track) {
+            return {
+              maxBitDepth: Math.max(max.maxBitDepth, track.content.maximum_bit_depth),
+              maxSampleRate: Math.max(max.maxSampleRate, track.content.maximum_sampling_rate),
+            };
+          },
           {
             maxBitDepth: 0,
             maxSampleRate: 0,
@@ -243,18 +256,20 @@ class Squid {
         );
         const isAqua = this.qualities(maxBitDepth, maxSampleRate);
         const tracks = await Promise.all(
-          albumInfo.content.tracks.map(async (track) => {
-            const download = await this.getDlink(track.content.id, options.quality, isAqua);
-            return download
-              ? {
-                  type: "tracks",
-                  content: {
-                    ...track.content,
-                    download: download,
-                  },
-                }
-              : null;
-          })
+          albumInfo.content.tracks.map(
+            async function (track) {
+              const download = await this.getDlink(track.content.id, options.quality, isAqua);
+              return download
+                ? {
+                    type: "tracks",
+                    content: {
+                      ...track.content,
+                      download: download,
+                    },
+                  }
+                : null;
+            }.bind(this)
+          )
         );
         return {
           ...albumInfo,
@@ -272,18 +287,20 @@ class Squid {
           const albumInfo = await this.getAlbum(track.content.album.id);
           if (!albumInfo) throw new Error();
           const albumTracks = await Promise.all(
-            albumInfo.content.tracks.map(async (albumTrack) => {
-              const download = await this.getDlink(albumTrack.content.id, options.quality, isAqua);
-              return download
-                ? {
-                    type: "tracks",
-                    content: {
-                      ...albumTrack.content,
-                      download: download,
-                    },
-                  }
-                : null;
-            })
+            albumInfo.content.tracks.map(
+              async function (albumTrack) {
+                const download = await this.getDlink(albumTrack.content.id, options.quality, isAqua);
+                return download
+                  ? {
+                      type: "tracks",
+                      content: {
+                        ...albumTrack.content,
+                        download: download,
+                      },
+                    }
+                  : null;
+              }.bind(this)
+            )
           );
           return {
             ...albumInfo,

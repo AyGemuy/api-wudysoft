@@ -29,9 +29,18 @@ class FacebDownloader {
       console.log("🌐 Mengambil cookie awal untuk token CSRF...");
       const res = await this.client.get("/nhentai/");
       const cookies = await this.jar.getCookies(this.base);
-      const csrf = cookies.find((c) => c.key === "csrftoken")?.value;
+      const csrf = cookies.find(function (c) {
+        return c.key === "csrftoken";
+      })?.value;
       if (!csrf) {
-        console.error("⚠️ Cookie ditemukan:", cookies.map((c) => c.key).join(", "));
+        console.error(
+          "⚠️ Cookie ditemukan:",
+          cookies
+            .map(function (c) {
+              return c.key;
+            })
+            .join(", ")
+        );
         throw new Error("Token CSRF tidak ditemukan dalam cookie");
       }
       console.log("✅ Token CSRF dari cookie:", csrf);
@@ -99,17 +108,19 @@ class FacebDownloader {
     try {
       const $ = cheerio.load(html);
       const results = [];
-      $(".result-item").each((_, el) => {
-        const img = $(el).find("img[data-src]").attr("data-src");
-        const dl = $(el).find("a.download-button").attr("href");
-        const proxy = dl ? new URL(dl, this.base).href : null;
-        if (img) {
-          results.push({
-            image: new URL(img, this.base).href,
-            download: proxy,
-          });
-        }
-      });
+      $(".result-item").each(
+        function (_, el) {
+          const img = $(el).find("img[data-src]").attr("data-src");
+          const dl = $(el).find("a.download-button").attr("href");
+          const proxy = dl ? new URL(dl, this.base).href : null;
+          if (img) {
+            results.push({
+              image: new URL(img, this.base).href,
+              download: proxy,
+            });
+          }
+        }.bind(this)
+      );
       return results;
     } catch (err) {
       console.error("❌ Gagal parse HTML:", err.message);
@@ -117,7 +128,9 @@ class FacebDownloader {
     }
   }
   sleep(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
   normalizeUrl(input) {
     if (!input) throw new Error("Input kosong!");

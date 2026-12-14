@@ -29,7 +29,9 @@ class SnapAI {
   }
 
   slp(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
 
   b64e(obj) {
@@ -146,7 +148,9 @@ class SnapAI {
         "Content-Type": "image/jpeg",
       },
       data: fileBytes,
-      validateStatus: () => true,
+      validateStatus() {
+        return true;
+      },
     });
 
     if (res.status < 200 || res.status >= 300) {
@@ -175,12 +179,14 @@ class SnapAI {
         "User-Agent": this.userAgent,
       },
       data: payload,
-      validateStatus: () => true,
+      validateStatus() {
+        return true;
+      },
     });
 
     const jsonResp =
       typeof res.data === "string"
-        ? (() => {
+        ? (function () {
             try {
               return JSON.parse(res.data);
             } catch {
@@ -234,7 +240,9 @@ class SnapAI {
         "User-Agent": this.userAgent,
       },
       data: payload,
-      validateStatus: () => true,
+      validateStatus() {
+        return true;
+      },
     });
 
     const handleUuid = crypto.randomUUID();
@@ -257,7 +265,9 @@ class SnapAI {
         "User-Agent": this.userAgent,
       },
       data: encHandle.payload,
-      validateStatus: () => true,
+      validateStatus() {
+        return true;
+      },
     });
 
     c.score_ready = true;
@@ -268,7 +278,9 @@ class SnapAI {
     for (let i = 0; i < maxRetries; i++) {
       try {
         const res = await axios.head(fullUrl, {
-          validateStatus: () => true,
+          validateStatus() {
+            return true;
+          },
         });
         if (res.status === 200) return true;
       } catch {}
@@ -343,16 +355,21 @@ class SnapAI {
     const clean = String(input).trim();
     const lower = clean.toLowerCase();
 
-    const exactName = templates.find((t) => t.style && t.style.toLowerCase() === lower);
+    const exactName = templates.find(function (t) {
+      return t.style && t.style.toLowerCase() === lower;
+    });
     if (exactName) return exactName;
 
-    const exactId = templates.find((t) => t.style_id && t.style_id.toLowerCase() === lower);
+    const exactId = templates.find(function (t) {
+      return t.style_id && t.style_id.toLowerCase() === lower;
+    });
     if (exactId) return exactId;
 
-    const partial = templates.find(
-      (t) =>
+    const partial = templates.find(function (t) {
+      return (
         (t.style && t.style.toLowerCase().includes(lower)) || (t.style_id && t.style_id.toLowerCase().includes(lower))
-    );
+      );
+    });
     if (partial) return partial;
 
     throw new Error(`Style morph '${clean}' tidak ditemukan. Gunakan action 'list_morph' untuk melihat daftar.`);
@@ -367,10 +384,14 @@ class SnapAI {
     const clean = String(input).trim();
     const lower = clean.toLowerCase();
 
-    const exact = templates.find((t) => t.style && t.style.toLowerCase() === lower);
+    const exact = templates.find(function (t) {
+      return t.style && t.style.toLowerCase() === lower;
+    });
     if (exact) return exact;
 
-    const partial = templates.find((t) => t.style && t.style.toLowerCase().includes(lower));
+    const partial = templates.find(function (t) {
+      return t.style && t.style.toLowerCase().includes(lower);
+    });
     if (partial) return partial;
 
     throw new Error(`Style video '${clean}' tidak ditemukan. Gunakan action 'list_video' untuk melihat daftar.`);
@@ -414,16 +435,19 @@ class SnapAI {
 
       if (category) {
         const catQ = String(category).trim().toLowerCase();
-        templates = templates.filter((t) => t.category && t.category.toLowerCase().includes(catQ));
+        templates = templates.filter(function (t) {
+          return t.category && t.category.toLowerCase().includes(catQ);
+        });
       }
       if (search) {
         const q = String(search).trim().toLowerCase();
-        templates = templates.filter(
-          (t) =>
+        templates = templates.filter(function (t) {
+          return (
             (t.style && t.style.toLowerCase().includes(q)) ||
             (t.style_id && t.style_id.toLowerCase().includes(q)) ||
             (t.category && t.category.toLowerCase().includes(q))
-        );
+          );
+        });
       }
 
       return {
@@ -457,16 +481,19 @@ class SnapAI {
 
       if (category) {
         const catQ = String(category).trim().toLowerCase();
-        templates = templates.filter((t) => t.category && t.category.toLowerCase().includes(catQ));
+        templates = templates.filter(function (t) {
+          return t.category && t.category.toLowerCase().includes(catQ);
+        });
       }
       if (search) {
         const q = String(search).trim().toLowerCase();
-        templates = templates.filter(
-          (t) =>
+        templates = templates.filter(function (t) {
+          return (
             (t.style && t.style.toLowerCase().includes(q)) ||
             (t.category && t.category.toLowerCase().includes(q)) ||
             (t.prompt && t.prompt.toLowerCase().includes(q))
-        );
+          );
+        });
       }
 
       return {
@@ -537,7 +564,11 @@ class SnapAI {
       };
 
       const data = await this.post_api("/snap/img2img/v2/", body);
-      const rawUrls = (data.image_url || []).map((u) => `${this.gcsBase}${u}`);
+      const rawUrls = (data.image_url || []).map(
+        function (u) {
+          return `${this.gcsBase}${u}`;
+        }.bind(this)
+      );
       const uniqueUrls = Array.from(new Set(rawUrls));
 
       const shouldWait = wait !== false && wait !== "false";
@@ -657,7 +688,11 @@ class SnapAI {
       };
 
       const data = await this.post_api("/snap/klein/retake/v2/", body);
-      const rawUrls = (data.image_url || []).map((u) => `${this.gcsBase}${u}`);
+      const rawUrls = (data.image_url || []).map(
+        function (u) {
+          return `${this.gcsBase}${u}`;
+        }.bind(this)
+      );
       const uniqueUrls = Array.from(new Set(rawUrls));
 
       const shouldWait = wait !== false && wait !== "false";

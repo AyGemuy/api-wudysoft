@@ -81,7 +81,9 @@ export default {
         }
         const isFinished = chess.isGameOver();
         const comments =
-          (gameData.moves || []).find((moveRecord) => moveRecord.from === from && moveRecord.to === to)?.comments || [];
+          (gameData.moves || []).find(function (moveRecord) {
+            return moveRecord.from === from && moveRecord.to === to;
+          })?.comments || [];
         gameData.boardConfiguration = chess.fen();
         gameData.turn = chess.turn() === "w" ? "white" : "black";
         gameData.isFinished = isFinished;
@@ -122,7 +124,9 @@ export default {
           sort: "created",
           dir: "asc",
         });
-        const gameIds = games.map((game) => game._id);
+        const gameIds = games.map(function (game) {
+          return game._id;
+        });
         return res.status(200).json({
           gameIds: gameIds,
         });

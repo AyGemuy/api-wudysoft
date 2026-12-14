@@ -13,10 +13,12 @@ class LupinAI {
         "Content-Type": "application/json",
       },
     });
-    this.http.interceptors.request.use((cfg) => {
-      if (this.token) cfg.headers.Authorization = `Bearer ${this.token}`;
-      return cfg;
-    });
+    this.http.interceptors.request.use(
+      function (cfg) {
+        if (this.token) cfg.headers.Authorization = `Bearer ${this.token}`;
+        return cfg;
+      }.bind(this)
+    );
   }
   async parseImg(src) {
     try {
@@ -122,12 +124,24 @@ class LupinAI {
       if (!this.user) await this.profile();
       const allModels = await this.models();
       const selectedModelName = model || "fal-ai/nano-banana";
-      const modelSpec = allModels.find(
-        (m) => m?.aiName?.toLowerCase() === selectedModelName?.toLowerCase() || m?.id === selectedModelName
-      );
-      const validRatios = modelSpec?.ratios ? modelSpec.ratios.split(",").map((r) => r.trim()) : ["16:9", "9:16"];
-      const validDurations = modelSpec?.durations ? modelSpec.durations.split(",").map((d) => d.trim()) : ["4"];
-      const validQualities = modelSpec?.qualities ? modelSpec.qualities.split(",").map((q) => q.trim()) : ["720p"];
+      const modelSpec = allModels.find(function (m) {
+        return m?.aiName?.toLowerCase() === selectedModelName?.toLowerCase() || m?.id === selectedModelName;
+      });
+      const validRatios = modelSpec?.ratios
+        ? modelSpec.ratios.split(",").map(function (r) {
+            return r.trim();
+          })
+        : ["16:9", "9:16"];
+      const validDurations = modelSpec?.durations
+        ? modelSpec.durations.split(",").map(function (d) {
+            return d.trim();
+          })
+        : ["4"];
+      const validQualities = modelSpec?.qualities
+        ? modelSpec.qualities.split(",").map(function (q) {
+            return q.trim();
+          })
+        : ["720p"];
       const aspectRatio =
         rest?.aspectRatio || rest?.ratio || (validRatios.includes(rest?.ratio) ? rest.ratio : validRatios[0]);
       const duration = rest?.duration ? String(rest.duration) : validDurations[0];
@@ -179,12 +193,13 @@ class LupinAI {
       }
       const res = await this.http.get("v2/video");
       const list = Array.isArray(res?.data) ? res.data : [];
-      const found = list.find(
-        (item) =>
+      const found = list.find(function (item) {
+        return (
           String(item?.id) === String(targetId) ||
           String(item?.taskId) === String(targetId) ||
           String(item?.videoId) === String(targetId)
-      );
+        );
+      });
       if (!found) {
         return {
           success: false,

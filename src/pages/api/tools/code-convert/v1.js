@@ -39,8 +39,12 @@ class JinaAI {
       const inputString = response.data;
       const parsedString = inputString
         .split("\n")
-        .filter((line) => line.startsWith("data:"))
-        .map((line) => line.slice(6))
+        .filter(function (line) {
+          return line.startsWith("data:");
+        })
+        .map(function (line) {
+          return line.slice(6);
+        })
         .join("");
       return {
         output: parsedString,

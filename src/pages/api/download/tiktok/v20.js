@@ -50,7 +50,9 @@ class TikDownloader {
       });
       const $ = cheerio.load(html);
       const allLinks = $("a")
-        .map((i, el) => $(el).attr("href"))
+        .map(function (i, el) {
+          return $(el).attr("href");
+        })
         .get();
       let video = null;
       let music = null;

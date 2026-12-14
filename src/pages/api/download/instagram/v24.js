@@ -31,13 +31,26 @@ class Inflact {
       p: [55, 57, 97, 55, 50, 61, 101, 62],
       v: [100, 101, 97, 55, 103, 51, 54, 97],
     };
-    const s = (t) =>
-      t
+    function s(t) {
+      return t
         .split("")
-        .map((c, i) => String.fromCharCode(c.charCodeAt(0) ^ (i % t.length)))
+        .map(function (c, i) {
+          return String.fromCharCode(c.charCodeAt(0) ^ (i % t.length));
+        })
         .join("");
-    const c = (a) => a.map((x) => String.fromCharCode(x)).join("");
-    return ["r", "d", "a", "u", "m", "h", "p", "v"].map((k) => s(c(d[k]))).join("");
+    }
+    function c(a) {
+      return a
+        .map(function (x) {
+          return String.fromCharCode(x);
+        })
+        .join("");
+    }
+    return ["r", "d", "a", "u", "m", "h", "p", "v"]
+      .map(function (k) {
+        return s(c(d[k]));
+      })
+      .join("");
   }
   head() {
     const ts = Math.floor(Date.now() / 1e3);

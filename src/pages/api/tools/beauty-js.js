@@ -119,35 +119,37 @@ class FileProcessor {
     const entries = zip.getEntries();
     const supportedExtensions = [".js", ".jsx", ".tsx", ".html", ".htm", ".css", ".txt"];
     await Promise.all(
-      entries.map(async (entry) => {
-        if (entry.isDirectory) return;
-        const entryName = entry.entryName;
-        const fileExtensionMatch = entryName.match(/\.([a-zA-Z0-9]+)$/);
-        const fileExtension = fileExtensionMatch ? fileExtensionMatch[0].toLowerCase() : "";
-        if (!supportedExtensions.includes(fileExtension)) {
-          console.log(`Skipping unsupported file in ZIP: ${entryName}`);
-          return;
-        }
-        try {
-          const originalContent = entry.getData().toString("utf8");
-          let processedCode;
-          if (fileExtension === ".js" || fileExtension === ".jsx" || fileExtension === ".tsx") {
-            const uglifyResult = uglify.minify(originalContent, FIXED_UGLIFY_OPTIONS);
-            if (uglifyResult.error) {
-              throw new Error(`UglifyJS failed: ${uglifyResult.error}`);
-            }
-            processedCode = beautify.js(uglifyResult.code, FIXED_BEAUTIFY_OPTIONS);
-          } else {
-            const fileType = this.determineFileType(entryName, explicitFileTypeForEntries);
-            processedCode = this.beautifyContent(originalContent, fileType);
+      entries.map(
+        async function (entry) {
+          if (entry.isDirectory) return;
+          const entryName = entry.entryName;
+          const fileExtensionMatch = entryName.match(/\.([a-zA-Z0-9]+)$/);
+          const fileExtension = fileExtensionMatch ? fileExtensionMatch[0].toLowerCase() : "";
+          if (!supportedExtensions.includes(fileExtension)) {
+            console.log(`Skipping unsupported file in ZIP: ${entryName}`);
+            return;
           }
-          zip.updateFile(entryName, Buffer.from(processedCode, "utf8"));
-          this.processedFiles.push(entryName);
-        } catch (e) {
-          this.errorFiles.push(entryName);
-          console.error(`Error processing ${entryName} in ZIP: ${e.message}`);
-        }
-      })
+          try {
+            const originalContent = entry.getData().toString("utf8");
+            let processedCode;
+            if (fileExtension === ".js" || fileExtension === ".jsx" || fileExtension === ".tsx") {
+              const uglifyResult = uglify.minify(originalContent, FIXED_UGLIFY_OPTIONS);
+              if (uglifyResult.error) {
+                throw new Error(`UglifyJS failed: ${uglifyResult.error}`);
+              }
+              processedCode = beautify.js(uglifyResult.code, FIXED_BEAUTIFY_OPTIONS);
+            } else {
+              const fileType = this.determineFileType(entryName, explicitFileTypeForEntries);
+              processedCode = this.beautifyContent(originalContent, fileType);
+            }
+            zip.updateFile(entryName, Buffer.from(processedCode, "utf8"));
+            this.processedFiles.push(entryName);
+          } catch (e) {
+            this.errorFiles.push(entryName);
+            console.error(`Error processing ${entryName} in ZIP: ${e.message}`);
+          }
+        }.bind(this)
+      )
     );
     return zip.toBuffer();
   }

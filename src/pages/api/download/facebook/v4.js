@@ -38,16 +38,18 @@ class Scraper {
     try {
       const $ = cheerio.load(html);
       const results = [];
-      $("section.results .container").each((_, container) => {
+      $("section.results .container").each(function (_, container) {
         const text = $(container).find(".results-item-text").text().trim() || "No description available";
         const image = $(container).find(".results-item-image-wrapper img").attr("src") || "default-image.jpg";
         const downloads = $(container)
           .find(".results-list-item")
-          .map((_, listItem) => ({
-            quality: $(listItem).contents().first().text().trim(),
-            link: $(listItem).find("a").attr("href") || "#",
-            downloadText: $(listItem).find("a").text().trim() || "Download",
-          }))
+          .map(function (_, listItem) {
+            return {
+              quality: $(listItem).contents().first().text().trim(),
+              link: $(listItem).find("a").attr("href") || "#",
+              downloadText: $(listItem).find("a").text().trim() || "Download",
+            };
+          })
           .get();
         results.push({
           image: image,
@@ -55,7 +57,9 @@ class Scraper {
           downloads: downloads,
         });
       });
-      return results.filter((result) => result.downloads.length > 0 && result.text !== "No description available");
+      return results.filter(function (result) {
+        return result.downloads.length > 0 && result.text !== "No description available";
+      });
     } catch (error) {
       console.error("Error while parsing HTML:", error.message);
       return [];

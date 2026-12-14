@@ -48,12 +48,21 @@ class ClaudeClient {
       VERIFY_MAGIC_LINK: "/api/auth/verify_magic_link",
       EXCHANGE_NONCE: "/api/auth/exchange_nonce_for_code",
       LOGOUT: "/api/auth/logout",
-      ORG: (orgId) => "/api/organizations/" + orgId,
-      CONVERSATIONS: (orgId) => "/api/organizations/" + orgId + "/chat_conversations",
-      CONVERSATION: (orgId, convId) => "/api/organizations/" + orgId + "/chat_conversations/" + convId,
-      COMPLETION: (orgId, convId) => "/api/organizations/" + orgId + "/chat_conversations/" + convId + "/completion",
-      UPLOAD_FILE: (orgId, convId) =>
-        "/api/organizations/" + orgId + "/conversations/" + convId + "/wiggle/upload-file",
+      ORG(orgId) {
+        return "/api/organizations/" + orgId;
+      },
+      CONVERSATIONS(orgId) {
+        return "/api/organizations/" + orgId + "/chat_conversations";
+      },
+      CONVERSATION(orgId, convId) {
+        return "/api/organizations/" + orgId + "/chat_conversations/" + convId;
+      },
+      COMPLETION(orgId, convId) {
+        return "/api/organizations/" + orgId + "/chat_conversations/" + convId + "/completion";
+      },
+      UPLOAD_FILE(orgId, convId) {
+        return "/api/organizations/" + orgId + "/conversations/" + convId + "/wiggle/upload-file";
+      },
     };
     this.SUPPORTED_MIME = new Set([
       "image/jpeg",
@@ -111,7 +120,7 @@ class ClaudeClient {
       if (name) this.cookies.set(name, val || "");
     }
   }
-  serializeCookies() {
+  serializeCks() {
     const parts = [];
     for (const [k, v] of this.cookies.entries()) parts.push(k + "=" + v);
     return parts.join("; ");
@@ -123,8 +132,10 @@ class ClaudeClient {
     const ext = filename.split(".").pop().toLowerCase();
     return this.MIME_MAP[ext] || null;
   }
-  generateTraceHeaders() {
-    const hex = (n) => crypto.randomBytes(n).toString("hex");
+  genTraceHdrs() {
+    function hex(n) {
+      return crypto.randomBytes(n).toString("hex");
+    }
     return {
       traceparent: "00-0000000000000000" + hex(8) + "-" + hex(8) + "-01",
       tracestate: "dd=s:1;o:rum",
@@ -156,9 +167,9 @@ class ClaudeClient {
       "sec-fetch-site": "same-origin",
       "user-agent": this.UA,
       "x-activity-session-id": this.activitySessionId,
-      ...this.generateTraceHeaders(),
+      ...this.genTraceHdrs(),
     };
-    const c = this.serializeCookies();
+    const c = this.serializeCks();
     if (c) h["Cookie"] = c;
     return Object.assign(h, extra);
   }
@@ -217,8 +228,8 @@ class ClaudeClient {
       if (response.headers["set-cookie"]) this.setCookies(response.headers["set-cookie"]);
       if (response.status >= 400) {
         let errData = "";
-        await new Promise((resolve, reject) => {
-          response.data.on("data", (chunk) => {
+        await new Promise(function (resolve, reject) {
+          response.data.on("data", function (chunk) {
             errData += chunk.toString();
           });
           response.data.on("end", resolve);
@@ -233,11 +244,11 @@ class ClaudeClient {
     }
   }
   async parseSSE(stream, onChunk) {
-    return new Promise((resolve, reject) => {
+    return new Promise(function (resolve, reject) {
       let buffer = "";
       let fullText = "";
       const collectedChunks = [];
-      stream.on("data", (chunk) => {
+      stream.on("data", function (chunk) {
         buffer += chunk.toString("utf8");
         const lines = buffer.split("\n");
         buffer = lines.pop();
@@ -263,20 +274,24 @@ class ClaudeClient {
           }
         }
       });
-      stream.on("end", () =>
-        resolve({
+      stream.on("end", function () {
+        return resolve({
           text: fullText,
           chunks: collectedChunks,
-        })
-      );
-      stream.on("error", (err) => reject(err));
+        });
+      });
+      stream.on("error", function (err) {
+        return reject(err);
+      });
     });
   }
   async getArkoseToken(options) {
     const publicKey = options?.publicKey || this.ARKOSE_CONFIG.PUBLIC_KEY;
     const baseUrl = options?.baseUrl || this.ARKOSE_CONFIG.BASE_URL;
     const esyncValue = String(Math.floor(Date.now() / 1e3) - 1e5);
-    const r = () => crypto.randomBytes(32).toString("base64");
+    function r() {
+      return crypto.randomBytes(32).toString("base64");
+    }
     const params = new URLSearchParams();
     params.append("c", r() + "==" + r() + "==" + r() + "==" + r());
     params.append("public_key", publicKey);
@@ -345,11 +360,13 @@ class ClaudeClient {
     this._authenticated = true;
     this._account = res.account;
     const memberships = res.account.memberships || [];
-    const chatOrg = memberships.find((m) => m.organization.capabilities?.includes("chat"));
+    const chatOrg = memberships.find(function (m) {
+      return m.organization.capabilities?.includes("chat");
+    });
     this._orgId = chatOrg?.organization.uuid || memberships[0]?.organization.uuid || null;
     return res;
   }
-  async exchangeNonceForCode(nonce, encodedEmailAddress) {
+  async exchaNonceForCode(nonce, encodedEmailAddress) {
     const res = await this.request("POST", this.API.EXCHANGE_NONCE, {
       body: {
         nonce: nonce,
@@ -369,7 +386,7 @@ class ClaudeClient {
     const nonce = fragment.slice(0, colonIndex);
     const encodedEmail = fragment.slice(colonIndex + 1);
     const email = Buffer.from(encodedEmail, "base64").toString("utf8");
-    const code = await this.exchangeNonceForCode(nonce, encodedEmail);
+    const code = await this.exchaNonceForCode(nonce, encodedEmail);
     return this.verifyMagicLink(email, code);
   }
   extractMagicLinkFromEmail(textContent) {
@@ -396,7 +413,9 @@ class ClaudeClient {
           return magicLink;
         }
       }
-      await new Promise((r) => setTimeout(r, intervalMs));
+      await new Promise(function (r) {
+        return setTimeout(r, intervalMs);
+      });
     }
     throw new Error("Timeout: Tidak mendapatkan magic link dalam batas waktu.");
   }
@@ -427,7 +446,7 @@ class ClaudeClient {
     await this.loginWithMagicLink(magicLinkUrl);
     console.log("[ClaudeClient] Otentikasi sukses otomatis dilakukan. OrgId:", this._orgId);
   }
-  async createConversation(name) {
+  async createConve(name) {
     name = name || "";
     if (!this._orgId) throw new Error("No organization selected");
     const res = await this.request("POST", this.API.CONVERSATIONS(this._orgId), {
@@ -560,7 +579,7 @@ class ClaudeClient {
       let conversationId = conv_id || this._convId;
       if (!conversationId) {
         console.log("[ClaudeClient] Tidak ada conv_id, membuat percakapan baru...");
-        conversationId = await this.createConversation();
+        conversationId = await this.createConve();
       } else {
         console.log("[ClaudeClient] Menggunakan conv_id:", conversationId);
       }

@@ -49,7 +49,9 @@ class DDownr {
         if (response.data?.success && response.data.progress === 1e3) {
           return response.data.download_url;
         }
-        await new Promise((resolve) => setTimeout(resolve, 5e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 5e3);
+        });
       }
     } catch (error) {
       console.error("Error:", error);

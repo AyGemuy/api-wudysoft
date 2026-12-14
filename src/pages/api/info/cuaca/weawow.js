@@ -151,18 +151,26 @@ class WeawowAPI {
     }
   }
   _snake(obj) {
-    if (Array.isArray(obj)) return obj.map((v) => this._snake(v));
+    if (Array.isArray(obj))
+      return obj.map(
+        function (v) {
+          return this._snake(v);
+        }.bind(this)
+      );
     if (obj !== null && typeof obj === "object") {
-      return Object.keys(obj).reduce((acc, k) => {
-        const key = k
-          .replace(/([A-Z])/g, "_$1")
-          .toLowerCase()
-          .replace(/^_/, "");
-        return {
-          ...acc,
-          [key]: this._snake(obj[k]),
-        };
-      }, {});
+      return Object.keys(obj).reduce(
+        function (acc, k) {
+          const key = k
+            .replace(/([A-Z])/g, "_$1")
+            .toLowerCase()
+            .replace(/^_/, "");
+          return {
+            ...acc,
+            [key]: this._snake(obj[k]),
+          };
+        }.bind(this),
+        {}
+      );
     }
     return obj;
   }
@@ -175,7 +183,7 @@ class WeawowAPI {
     if (ipRegex.test(clean)) return "ip";
     return "city";
   }
-  async _getLocationFromCity(cityName) {
+  async _getLocFromCity(cityName) {
     try {
       console.log(`[PROSES] Mencari kota via checkGeoAutocomplete: ${cityName}`);
       const res = await this.api.get("/v3/id/checkGeoAutocomplete", {
@@ -203,7 +211,7 @@ class WeawowAPI {
       return null;
     }
   }
-  async _getLocationFromIP(ip) {
+  async _getLocFromIp(ip) {
     try {
       console.log(`[PROSES] Mendapatkan lokasi IP via cloudfunction: ${ip}`);
       const res = await axios.get("https://us-central1-api-project-555679637032.cloudfunctions.net/getLocationWow", {
@@ -273,8 +281,13 @@ class WeawowAPI {
       return null;
     }
   }
-  _parseByContext(obj, contextMap) {
-    if (Array.isArray(obj)) return obj.map((item) => this._parseByContext(item, contextMap));
+  _prsByCtx(obj, contextMap) {
+    if (Array.isArray(obj))
+      return obj.map(
+        function (item) {
+          return this._prsByCtx(item, contextMap);
+        }.bind(this)
+      );
     if (obj !== null && typeof obj === "object") {
       const parsedObj = {};
       for (const [key, value] of Object.entries(obj)) {
@@ -287,9 +300,15 @@ class WeawowAPI {
   }
   _unpackParallelArray(targetObj, itemMap) {
     if (!targetObj || typeof targetObj !== "object") return [];
-    const arrays = Object.entries(targetObj).filter(([_, val]) => Array.isArray(val));
+    const arrays = Object.entries(targetObj).filter(function ([_, val]) {
+      return Array.isArray(val);
+    });
     if (arrays.length === 0) return [];
-    const maxLength = Math.max(...arrays.map(([_, arr]) => arr.length));
+    const maxLength = Math.max(
+      ...arrays.map(function ([_, arr]) {
+        return arr.length;
+      })
+    );
     const resultList = [];
     for (let i = 0; i < maxLength; i++) {
       const rowItem = {};
@@ -310,20 +329,20 @@ class WeawowAPI {
       result[parsedKey] = value;
     }
     if (result.location) {
-      let cleanLoc = this._parseByContext(result.location, maps.location);
+      let cleanLoc = this._prsByCtx(result.location, maps.location);
       if (cleanLoc.units) {
-        cleanLoc.units = this._parseByContext(cleanLoc.units, maps.units);
+        cleanLoc.units = this._prsByCtx(cleanLoc.units, maps.units);
       }
       result.location = cleanLoc;
     }
     if (result.current) {
-      result.current = this._parseByContext(result.current, maps.current);
+      result.current = this._prsByCtx(result.current, maps.current);
     }
     if (result.sunMoon) {
-      result.sunMoon = this._parseByContext(result.sunMoon, maps.sunMoon);
+      result.sunMoon = this._prsByCtx(result.sunMoon, maps.sunMoon);
     }
     if (result.moon) {
-      result.moon = this._parseByContext(result.moon, maps.moon);
+      result.moon = this._prsByCtx(result.moon, maps.moon);
     }
     if (result.hourly) {
       result.hourly = this._unpackParallelArray(result.hourly, maps.hourlyItem);
@@ -362,7 +381,11 @@ class WeawowAPI {
       };
     }
     if (result.photos && Array.isArray(result.photos)) {
-      result.photos = result.photos.map((item) => this._parseByContext(item, maps.photoItem));
+      result.photos = result.photos.map(
+        function (item) {
+          return this._prsByCtx(item, maps.photoItem);
+        }.bind(this)
+      );
     }
     const allowedRoots = [
       "location",
@@ -376,7 +399,7 @@ class WeawowAPI {
       "photos",
       "status",
     ];
-    Object.keys(result).forEach((key) => {
+    Object.keys(result).forEach(function (key) {
       if (!allowedRoots.includes(key)) delete result[key];
     });
     return result;
@@ -400,22 +423,24 @@ class WeawowAPI {
       if (query) {
         const type = this._matchQuery(query);
         if (type === "latlon") {
-          const [parsedLat, parsedLon] = query.split(",").map((v) => v.trim());
+          const [parsedLat, parsedLon] = query.split(",").map(function (v) {
+            return v.trim();
+          });
           const cityName = await this._reverseGeocode(parsedLat, parsedLon);
-          locationInfo = await this._getLocationFromCity(cityName && cityName !== "unknown" ? cityName : "Makassar");
+          locationInfo = await this._getLocFromCity(cityName && cityName !== "unknown" ? cityName : "Makassar");
         } else if (type === "ip") {
-          const ipLoc = await this._getLocationFromIP(query.trim());
+          const ipLoc = await this._getLocFromIp(query.trim());
           if (ipLoc) {
             const cityName = await this._reverseGeocode(ipLoc.lat, ipLoc.lon);
-            locationInfo = await this._getLocationFromCity(cityName && cityName !== "unknown" ? cityName : "Makassar");
+            locationInfo = await this._getLocFromCity(cityName && cityName !== "unknown" ? cityName : "Makassar");
           } else {
-            locationInfo = await this._getLocationFromCity("Makassar");
+            locationInfo = await this._getLocFromCity("Makassar");
           }
         } else {
-          locationInfo = await this._getLocationFromCity(query.trim());
+          locationInfo = await this._getLocFromCity(query.trim());
         }
       } else {
-        locationInfo = await this._getLocationFromCity("Makassar");
+        locationInfo = await this._getLocFromCity("Makassar");
       }
       if (!locationInfo || !locationInfo.geoNameId) {
         return {

@@ -26,13 +26,13 @@ class PixaClient {
     this._axios = axios.create({
       baseURL: this._base,
       transformResponse: [
-        (data) => {
+        function (data) {
           try {
             return this._parseJSON(data);
           } catch (e) {
             return data;
           }
-        },
+        }.bind(this),
       ],
     });
     this._allModels = null;
@@ -128,7 +128,9 @@ class PixaClient {
       } catch (e) {
         this._err("mail", "poll error:", e.message);
       }
-      await new Promise((r) => setTimeout(r, interval));
+      await new Promise(function (r) {
+        return setTimeout(r, interval);
+      });
     }
     throw new Error("[pixa:mail] OTP timeout");
   }
@@ -442,7 +444,9 @@ class PixaClient {
     } catch (e) {
       if (e.response?.status === 409 && retry < 3) {
         this._log("conv", `409 duplicate, retry ${retry + 1}...`);
-        await new Promise((resolve) => setTimeout(resolve, 1e3 * (retry + 1)));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 1e3 * (retry + 1));
+        });
         return this._doConv(rest, retry + 1);
       }
       throw e;
@@ -522,7 +526,12 @@ class PixaClient {
       }
       throw new Error(`No models for mode ${modeCode}`);
     }
-    if (preferred && models.some((m) => (m.code || m.model_code) === preferred)) {
+    if (
+      preferred &&
+      models.some(function (m) {
+        return (m.code || m.model_code) === preferred;
+      })
+    ) {
       const access = await this._checkAccess([preferred]);
       if (access[preferred]?.allowed !== false) {
         return preferred;
@@ -687,73 +696,83 @@ class PixaClient {
         : {}),
       ...rest,
     };
-    Object.keys(payload).forEach((k) => payload[k] === undefined && delete payload[k]);
+    Object.keys(payload).forEach(function (k) {
+      return payload[k] === undefined && delete payload[k];
+    });
     return payload;
   }
   _parseStream(readableStream) {
-    return new Promise((resolve, reject) => {
-      const events = [];
-      let buffer = "";
-      let currentEvent = null;
-      let resolved = false;
-      let timeout = null;
-      const sseTransform = new Transform({
-        objectMode: true,
-        transform: (chunk, encoding, callback) => {
-          buffer += chunk.toString("utf8");
-          const lines = buffer.split("\n");
-          buffer = lines.pop() || "";
-          for (const line of lines) {
-            const trimmed = line.trim();
-            if (!trimmed) continue;
-            if (trimmed.startsWith("event: ")) {
-              currentEvent = trimmed.slice(7).trim();
-            } else if (trimmed.startsWith("data: ")) {
-              const raw = trimmed.slice(6).trim();
-              if (raw) {
-                try {
-                  const data = this._parseJSON(raw);
-                  if (data.type !== "Heartbeat") {
-                    sseTransform.push({
-                      event: currentEvent,
-                      data: data,
-                    });
-                  }
-                } catch (e) {}
+    return new Promise(
+      function (resolve, reject) {
+        const events = [];
+        let buffer = "";
+        let currentEvent = null;
+        let resolved = false;
+        let timeout = null;
+        const sseTransform = new Transform({
+          objectMode: true,
+          transform: function (chunk, encoding, callback) {
+            buffer += chunk.toString("utf8");
+            const lines = buffer.split("\n");
+            buffer = lines.pop() || "";
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed) continue;
+              if (trimmed.startsWith("event: ")) {
+                currentEvent = trimmed.slice(7).trim();
+              } else if (trimmed.startsWith("data: ")) {
+                const raw = trimmed.slice(6).trim();
+                if (raw) {
+                  try {
+                    const data = this._parseJSON(raw);
+                    if (data.type !== "Heartbeat") {
+                      sseTransform.push({
+                        event: currentEvent,
+                        data: data,
+                      });
+                    }
+                  } catch (e) {}
+                }
               }
             }
-          }
-          callback();
-        },
-        flush(callback) {
-          callback();
-        },
-      });
-      sseTransform.on("data", (event) => {
-        events.push(event);
-        console.log("[pixa:stream] event:", event.event, JSON.stringify(event.data).slice(0, 100));
-      });
-      sseTransform.on("end", () => {
-        if (resolved) return;
-        resolved = true;
-        clearTimeout(timeout);
-        resolve(this._processEvents(events));
-      });
-      sseTransform.on("error", (err) => {
-        if (resolved) return;
-        resolved = true;
-        clearTimeout(timeout);
-        reject(err);
-      });
-      readableStream.pipe(sseTransform);
-      timeout = setTimeout(() => {
-        if (!resolved) {
+            callback();
+          }.bind(this),
+          flush(callback) {
+            callback();
+          },
+        });
+        sseTransform.on("data", function (event) {
+          events.push(event);
+          console.log("[pixa:stream] event:", event.event, JSON.stringify(event.data).slice(0, 100));
+        });
+        sseTransform.on(
+          "end",
+          function () {
+            if (resolved) return;
+            resolved = true;
+            clearTimeout(timeout);
+            resolve(this._processEvents(events));
+          }.bind(this)
+        );
+        sseTransform.on("error", function (err) {
+          if (resolved) return;
           resolved = true;
-          console.warn("[pixa:stream] timeout, resolving with partial events");
-          resolve(this._processEvents(events));
-        }
-      }, 3e5);
-    });
+          clearTimeout(timeout);
+          reject(err);
+        });
+        readableStream.pipe(sseTransform);
+        timeout = setTimeout(
+          function () {
+            if (!resolved) {
+              resolved = true;
+              console.warn("[pixa:stream] timeout, resolving with partial events");
+              resolve(this._processEvents(events));
+            }
+          }.bind(this),
+          3e5
+        );
+      }.bind(this)
+    );
   }
   _processEvents(events) {
     let message = "";
@@ -1651,7 +1670,9 @@ class PixaClient {
       ...extra_context,
       ...rest,
     };
-    Object.keys(payload).forEach((k) => payload[k] === undefined && delete payload[k]);
+    Object.keys(payload).forEach(function (k) {
+      return payload[k] === undefined && delete payload[k];
+    });
     const response = await this._axios(
       this._applyHeaders({
         method: "POST",

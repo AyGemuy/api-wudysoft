@@ -82,7 +82,7 @@ class SavetubeDownloader {
       };
     }
   }
-  async fetchDownloadUrl(videoKey, quality, type, directUrl = null, titleSlug = "") {
+  async fetchDlUrl(videoKey, quality, type, directUrl = null, titleSlug = "") {
     try {
       const cdn = await this.getRandomCdn();
       if (directUrl && type !== "audio") {
@@ -121,10 +121,14 @@ class SavetubeDownloader {
       let directUrl = null;
       if (type === "video") {
         formats = data.video_formats || [];
-        directUrl = formats.find((f) => String(f.height) === String(quality))?.url;
+        directUrl = formats.find(function (f) {
+          return String(f.height) === String(quality);
+        })?.url;
       } else if (type === "audio") {
         formats = data.audio_formats || [];
-        directUrl = formats.find((f) => String(f.quality) === String(quality))?.url;
+        directUrl = formats.find(function (f) {
+          return String(f.quality) === String(quality);
+        })?.url;
       } else {
         return {
           status: false,
@@ -145,7 +149,7 @@ class SavetubeDownloader {
           },
         };
       }
-      const result = await this.fetchDownloadUrl(data.key, quality, type, directUrl, data.titleSlug);
+      const result = await this.fetchDlUrl(data.key, quality, type, directUrl, data.titleSlug);
       return {
         status: result.status,
         message: result.message,
@@ -164,7 +168,7 @@ class SavetubeDownloader {
       };
     }
   }
-  async getAvailableFormats(url) {
+  async getAvailFormats(url) {
     try {
       const info = await this.fetchVideoInfo(url);
       if (!info.status) return info;

@@ -29,7 +29,7 @@ class Botika {
     }
     return result;
   }
-  generateCredentials() {
+  genCredentials() {
     const base = this.randomHex(10);
     return {
       email: `${base}@mail.com`,
@@ -37,7 +37,7 @@ class Botika {
       imei: this.randomNumeric(15),
     };
   }
-  async bufferFromInput(input) {
+  async bufFromInput(input) {
     try {
       if (Buffer.isBuffer(input)) {
         return {
@@ -112,7 +112,7 @@ class Botika {
       };
       let isNew = false;
       if (!creds.email || !creds.password) {
-        const gen = this.generateCredentials();
+        const gen = this.genCredentials();
         creds = {
           email: gen.email,
           password: gen.password,
@@ -162,7 +162,7 @@ class Botika {
   }
   async uploadAudio(input, tokens) {
     try {
-      const bufResult = await this.bufferFromInput(input);
+      const bufResult = await this.bufFromInput(input);
       if (!bufResult.success) return bufResult;
       const form = new FormData();
       const filename = `rec_${Date.now()}_${this.randomHex(4)}.wav`;
@@ -201,7 +201,9 @@ class Botika {
     this.log(`Polling started. Waiting for: '${targetStatus}'...`);
     try {
       while (attempts < maxAttempts) {
-        await new Promise((resolve) => setTimeout(resolve, 3e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 3e3);
+        });
         const headers = {
           "pat-token": tokens?.patToken,
           authorization: `Bearer ${tokens?.accessToken}`,
@@ -335,7 +337,9 @@ class Botika {
             ids: [id],
           },
           auth,
-          (r) => r?.data?.[0],
+          function (r) {
+            return r?.data?.[0];
+          },
           "SUCCESS"
         );
       } else {
@@ -363,7 +367,9 @@ class Botika {
             history_id: [historyId],
           },
           auth,
-          (r) => r?.data?.[0],
+          function (r) {
+            return r?.data?.[0];
+          },
           "DONE"
         );
       }

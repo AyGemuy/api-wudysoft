@@ -110,27 +110,29 @@ class DramaScraper {
         result_count: $(".search_searchHeader__bL0IU span").first().text().trim() || "N/A",
         query_term: $(".search_searchHeader__bL0IU span").last().text().trim() || query,
       };
-      $("div.SearchBookList_imageItem1Wrap__dvPmc").each((i, el) => {
-        const element = $(el);
-        const urlPath =
-          element.find("a.SearchBookList_bookImage__UZXmx")?.attr("href") ||
-          element.find("a.SearchBookList_bookName__b9_My")?.attr("href") ||
-          "";
-        results.push({
-          title: element.find("a.SearchBookList_bookName__b9_My")?.text()?.trim() || "N/A",
-          url: urlPath ? `${this.baseUrl}${urlPath}` : "N/A",
-          thumbnail: element.find("img.image_imageItem__IZeBT")?.attr("src") || "N/A",
-          synopsis: element.find("a.SearchBookList_intro__njsZB")?.text()?.trim() || "N/A",
-          episode_info: element.find("a.SearchBookList_bookLine2__AwS01")?.text()?.trim() || "N/A",
-          genre: element.find("a.SearchBookList_bookLine3__iajIo")?.text()?.trim() || "N/A",
-          action_button: {
-            text: element.find("a.SearchBookList_readBtn__cuC88")?.text()?.trim() || "N/A",
-            url: (element.find("a.SearchBookList_readBtn__cuC88")?.attr("href") || "").startsWith("http")
-              ? element.find("a.SearchBookList_readBtn__cuC88")?.attr("href")
-              : this.baseUrl + (element.find("a.SearchBookList_readBtn__cuC88")?.attr("href") || ""),
-          },
-        });
-      });
+      $("div.SearchBookList_imageItem1Wrap__dvPmc").each(
+        function (i, el) {
+          const element = $(el);
+          const urlPath =
+            element.find("a.SearchBookList_bookImage__UZXmx")?.attr("href") ||
+            element.find("a.SearchBookList_bookName__b9_My")?.attr("href") ||
+            "";
+          results.push({
+            title: element.find("a.SearchBookList_bookName__b9_My")?.text()?.trim() || "N/A",
+            url: urlPath ? `${this.baseUrl}${urlPath}` : "N/A",
+            thumbnail: element.find("img.image_imageItem__IZeBT")?.attr("src") || "N/A",
+            synopsis: element.find("a.SearchBookList_intro__njsZB")?.text()?.trim() || "N/A",
+            episode_info: element.find("a.SearchBookList_bookLine2__AwS01")?.text()?.trim() || "N/A",
+            genre: element.find("a.SearchBookList_bookLine3__iajIo")?.text()?.trim() || "N/A",
+            action_button: {
+              text: element.find("a.SearchBookList_readBtn__cuC88")?.text()?.trim() || "N/A",
+              url: (element.find("a.SearchBookList_readBtn__cuC88")?.attr("href") || "").startsWith("http")
+                ? element.find("a.SearchBookList_readBtn__cuC88")?.attr("href")
+                : this.baseUrl + (element.find("a.SearchBookList_readBtn__cuC88")?.attr("href") || ""),
+            },
+          });
+        }.bind(this)
+      );
       console.log(
         results.length > 0 ? `[Sukses] Ditemukan ${results.length} hasil.` : "[Info] Tidak ada hasil ditemukan."
       );
@@ -162,18 +164,20 @@ class DramaScraper {
       if (!movieHtml) throw new Error("Gagal mengambil halaman detail film.");
       $ = cheerio.load(movieHtml);
       const episodes = [];
-      $(".pcSeries_listItem__sd0Xp").each((i, el) => {
-        const linkEl = $(el).find("a.pcSeries_rightIntro__UFC_8");
-        const path = linkEl.attr("href");
-        episodes.push({
-          title: linkEl.find(".pcSeries_title__R9vip")?.text()?.trim() || "N/A",
-          episode: linkEl.find(".pcSeries_pageNum__xkXBk")?.text()?.trim() || `Eps ${i + 1}`,
-          url: path ? `${this.baseUrl}${path}` : "N/A",
-          thumbnail: $(el).find("img")?.attr("src") || "N/A",
-        });
-      });
+      $(".pcSeries_listItem__sd0Xp").each(
+        function (i, el) {
+          const linkEl = $(el).find("a.pcSeries_rightIntro__UFC_8");
+          const path = linkEl.attr("href");
+          episodes.push({
+            title: linkEl.find(".pcSeries_title__R9vip")?.text()?.trim() || "N/A",
+            episode: linkEl.find(".pcSeries_pageNum__xkXBk")?.text()?.trim() || `Eps ${i + 1}`,
+            url: path ? `${this.baseUrl}${path}` : "N/A",
+            thumbnail: $(el).find("img")?.attr("src") || "N/A",
+          });
+        }.bind(this)
+      );
       const shareButtons = [];
-      $("div.share_shareBox__barw_ img").each((i, el) => {
+      $("div.share_shareBox__barw_ img").each(function (i, el) {
         shareButtons.push($(el).attr("title") || "N/A");
       });
       const detailData = {
@@ -182,10 +186,14 @@ class DramaScraper {
         thumbnail: $("img.film_bookCover__YRcsa")?.attr("src") || "N/A",
         synopsis: $("p.film_pcIntro__BB1Ox")?.text()?.trim() || "N/A",
         genres: $("a.film_tagItem__qLwLn")
-          .map((i, el) => $(el).text())
+          .map(function (i, el) {
+            return $(el).text();
+          })
           .get(),
         breadcrumbs: $(".breadcrumb_crumbItem__gzO8K")
-          .map((i, el) => $(el).text().trim())
+          .map(function (i, el) {
+            return $(el).text().trim();
+          })
           .get(),
         play_button_url: this.baseUrl + ($(".film_playBtn__yM_Mp")?.attr("href") || ""),
         share_on: shareButtons,
@@ -213,16 +221,18 @@ class DramaScraper {
         videoUrl = match ? match[0] : null;
       }
       const episodeList = [];
-      $(".RightList_tabContent__E2D_a a").each((i, el) => {
-        const link = $(el);
-        const path = link.attr("href");
-        episodeList.push({
-          episode_number: link.text().trim(),
-          url: path ? `${this.baseUrl}${path}` : "N/A",
-          is_active: link.hasClass("RightList_linkTextActive__i__9F"),
-          is_locked: link.hasClass("RightList_linkTextLock__zb1G6"),
-        });
-      });
+      $(".RightList_tabContent__E2D_a a").each(
+        function (i, el) {
+          const link = $(el);
+          const path = link.attr("href");
+          episodeList.push({
+            episode_number: link.text().trim(),
+            url: path ? `${this.baseUrl}${path}` : "N/A",
+            is_active: link.hasClass("RightList_linkTextActive__i__9F"),
+            is_locked: link.hasClass("RightList_linkTextLock__zb1G6"),
+          });
+        }.bind(this)
+      );
       const result = {
         source: videoUrl || "Tidak Ditemukan",
         poster: videoElement?.attr("poster") || "N/A",

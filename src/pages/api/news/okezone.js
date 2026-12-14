@@ -9,7 +9,7 @@ class OkezoneNews {
       const { data } = await axios.get(this.baseURL);
       const $ = cheerio.load(data);
       const hasil = [];
-      $("div.list-news").each((i, el) => {
+      $("div.list-news").each(function (i, el) {
         if (hasil.length >= limit) return false;
         const anchor = $(el).find("a.box-img");
         const url = anchor.attr("href");
@@ -24,9 +24,13 @@ class OkezoneNews {
           });
         }
       });
-      const detailPromises = hasil.map((item) => this.getDetail(item.url));
+      const detailPromises = hasil.map(
+        function (item) {
+          return this.getDetail(item.url);
+        }.bind(this)
+      );
       const details = await Promise.all(detailPromises);
-      details.forEach((detail, index) => {
+      details.forEach(function (detail, index) {
         hasil[index].detail = detail;
       });
       return hasil;
@@ -46,7 +50,7 @@ class OkezoneNews {
       const image = $('meta[property="og:image"]').attr("content") || "";
       const publishedAt = $("div.waktu").text().trim();
       const content = [];
-      $("#article-box p").each((i, el) => {
+      $("#article-box p").each(function (i, el) {
         const text = $(el).text().trim();
         if (text) content.push(text);
       });

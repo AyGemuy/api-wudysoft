@@ -1,13 +1,15 @@
 import axios from "axios";
 
 function parseResult(data) {
-  return data.map((x) => ({
-    id: x.id,
-    title: x.title,
-    language: x.lang,
-    pages: x.num_pages,
-    cover: x.cover.t.replace(/a.kontol|b.kontol/, "c.kontol") || x.cover.replace(/a.kontol|b.kontol/, "c.kontol"),
-  }));
+  return data.map(function (x) {
+    return {
+      id: x.id,
+      title: x.title,
+      language: x.lang,
+      pages: x.num_pages,
+      cover: x.cover.t.replace(/a.kontol|b.kontol/, "c.kontol") || x.cover.replace(/a.kontol|b.kontol/, "c.kontol"),
+    };
+  });
 }
 export default {
   name: "sameyui",

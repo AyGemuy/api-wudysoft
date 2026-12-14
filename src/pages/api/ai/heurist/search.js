@@ -1,6 +1,8 @@
 import axios from "axios";
-const splitAndFormat = (input) => {
-  const [llm, related] = ["__LLM_RESPONSE__", "__RELATED_QUESTIONS__"].map((tag) => input.indexOf(tag));
+function splitAndFormat(input) {
+  const [llm, related] = ["__LLM_RESPONSE__", "__RELATED_QUESTIONS__"].map(function (tag) {
+    return input.indexOf(tag);
+  });
   return {
     answer: JSON.parse(input.slice(0, llm).trim()),
     llm: input
@@ -9,7 +11,7 @@ const splitAndFormat = (input) => {
       .trim(),
     related: JSON.parse(input.slice(related + 21).trim()),
   };
-};
+}
 class HeuristSearch {
   constructor(token) {
     this.token = token;

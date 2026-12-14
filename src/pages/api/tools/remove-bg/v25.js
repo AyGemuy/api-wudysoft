@@ -34,7 +34,9 @@ class BgRemover {
         filename: "file.png",
       });
       const extra = rest || {};
-      Object.entries(extra).forEach(([k, v]) => form.append(k, v));
+      Object.entries(extra).forEach(function ([k, v]) {
+        return form.append(k, v);
+      });
       console.log(`[Proses] Mengirim request ke endpoint...`);
       const { data } = await axios.post(this.url, form, {
         headers: {

@@ -14,23 +14,31 @@ class AnyToSpeech {
         "Accept-Language": "en-US,en;q=0.9,id;q=0.8",
       },
     });
-    this.client.interceptors.request.use((req) => {
-      const ck = Object.entries(this.jar)
-        .map(([k, v]) => `${k}=${v}`)
-        .join("; ");
-      if (ck) req.headers["Cookie"] = ck;
-      return req;
-    });
-    this.client.interceptors.response.use((res) => {
-      const raw = res.headers?.["set-cookie"] || [];
-      (Array.isArray(raw) ? raw : [raw]).forEach((c) => {
-        if (!c) return;
-        const [pair] = c.split(";");
-        const [k, ...v] = pair.split("=");
-        if (k?.trim()) this.jar[k.trim()] = v.join("=").trim();
-      });
-      return res;
-    });
+    this.client.interceptors.request.use(
+      function (req) {
+        const ck = Object.entries(this.jar)
+          .map(function ([k, v]) {
+            return `${k}=${v}`;
+          })
+          .join("; ");
+        if (ck) req.headers["Cookie"] = ck;
+        return req;
+      }.bind(this)
+    );
+    this.client.interceptors.response.use(
+      function (res) {
+        const raw = res.headers?.["set-cookie"] || [];
+        (Array.isArray(raw) ? raw : [raw]).forEach(
+          function (c) {
+            if (!c) return;
+            const [pair] = c.split(";");
+            const [k, ...v] = pair.split("=");
+            if (k?.trim()) this.jar[k.trim()] = v.join("=").trim();
+          }.bind(this)
+        );
+        return res;
+      }.bind(this)
+    );
   }
   hd(ref = "") {
     return {
@@ -66,23 +74,25 @@ class AnyToSpeech {
         const res = await this.client.get("/ai-voice-generator");
         const $ = cheerio.load(res?.data || "");
         const voices = [];
-        $(".fvh-card").each((_, el) => {
-          const href = $(el).attr("href") || "";
-          const slug = href.replace("/ai-voice-generator/", "").trim();
-          const name = $(el).find(".fvh-body h2").text().trim();
-          const desc = $(el).find(".fvh-body p").text().trim();
-          const sample = $(el).find(".fvh-play").attr("data-sample") || "";
-          const is_anime_voice = slug.includes("anime") || slug.includes("hero") || slug.includes("girl");
-          if (slug) {
-            voices.push({
-              slug: slug,
-              display_name: name || slug,
-              description: desc || "",
-              sample_url: this.furl(sample),
-              is_anime_character: is_anime_voice,
-            });
-          }
-        });
+        $(".fvh-card").each(
+          function (_, el) {
+            const href = $(el).attr("href") || "";
+            const slug = href.replace("/ai-voice-generator/", "").trim();
+            const name = $(el).find(".fvh-body h2").text().trim();
+            const desc = $(el).find(".fvh-body p").text().trim();
+            const sample = $(el).find(".fvh-play").attr("data-sample") || "";
+            const is_anime_voice = slug.includes("anime") || slug.includes("hero") || slug.includes("girl");
+            if (slug) {
+              voices.push({
+                slug: slug,
+                display_name: name || slug,
+                description: desc || "",
+                sample_url: this.furl(sample),
+                is_anime_character: is_anime_voice,
+              });
+            }
+          }.bind(this)
+        );
         return {
           status: true,
           result: {
@@ -98,30 +108,32 @@ class AnyToSpeech {
         const res = await this.client.get(page_path);
         const $ = cheerio.load(res?.data || "");
         const voices = [];
-        $(".voice-option").each((_, el) => {
-          const voice = $(el).attr("data-voice") || "";
-          const display_name = $(el).attr("data-display-name") || voice;
-          const provider = $(el).attr("data-provider") || "gemini";
-          const category = $(el).attr("data-vd-category") || "standard";
-          const gender = $(el).attr("data-gender") || "";
-          const locale = $(el).attr("data-lang") || "en";
-          const vibe = $(el).attr("data-vibe") || "";
-          const desc = $(el).find(".voice-option-desc").text().trim();
-          const sample = $(el).attr("data-sample-path") || "";
-          if (voice) {
-            voices.push({
-              voice: voice,
-              display_name: display_name,
-              category: category,
-              provider: provider,
-              gender: gender,
-              lang: locale,
-              vibe: vibe,
-              description: desc,
-              sample_url: this.furl(sample),
-            });
-          }
-        });
+        $(".voice-option").each(
+          function (_, el) {
+            const voice = $(el).attr("data-voice") || "";
+            const display_name = $(el).attr("data-display-name") || voice;
+            const provider = $(el).attr("data-provider") || "gemini";
+            const category = $(el).attr("data-vd-category") || "standard";
+            const gender = $(el).attr("data-gender") || "";
+            const locale = $(el).attr("data-lang") || "en";
+            const vibe = $(el).attr("data-vibe") || "";
+            const desc = $(el).find(".voice-option-desc").text().trim();
+            const sample = $(el).attr("data-sample-path") || "";
+            if (voice) {
+              voices.push({
+                voice: voice,
+                display_name: display_name,
+                category: category,
+                provider: provider,
+                gender: gender,
+                lang: locale,
+                vibe: vibe,
+                description: desc,
+                sample_url: this.furl(sample),
+              });
+            }
+          }.bind(this)
+        );
         return {
           status: true,
           result: {

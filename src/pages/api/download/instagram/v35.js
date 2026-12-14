@@ -44,27 +44,36 @@ class InstaShadow {
   }
   _cleanObject(obj) {
     if (!obj || typeof obj !== "object") return obj;
-    if (Array.isArray(obj)) return obj.map((item) => this._cleanObject(item));
+    if (Array.isArray(obj))
+      return obj.map(
+        function (item) {
+          return this._cleanObject(item);
+        }.bind(this)
+      );
     const cleanItem = {};
-    Object.keys(obj).forEach((key) => {
-      const newKey = this.keyMap[key] || key;
-      let val = obj[key];
-      if (["iu", "vu", "hu", "vhu", "pp", "hpp"].includes(key) && typeof val === "string") {
-        const decryptedId = this._decId(val);
-        cleanItem[newKey] = this._getMed(decryptedId) || null;
-      } else if (typeof val === "object" && val !== null) {
-        cleanItem[newKey] = this._cleanObject(val);
-      } else {
-        cleanItem[newKey] = val ?? null;
-      }
-    });
+    Object.keys(obj).forEach(
+      function (key) {
+        const newKey = this.keyMap[key] || key;
+        let val = obj[key];
+        if (["iu", "vu", "hu", "vhu", "pp", "hpp"].includes(key) && typeof val === "string") {
+          const decryptedId = this._decId(val);
+          cleanItem[newKey] = this._getMed(decryptedId) || null;
+        } else if (typeof val === "object" && val !== null) {
+          cleanItem[newKey] = this._cleanObject(val);
+        } else {
+          cleanItem[newKey] = val ?? null;
+        }
+      }.bind(this)
+    );
     return cleanItem;
   }
   _proc(res) {
     try {
       console.log("[*] [Proses]: Melakukan auto-decrypt dan restrukturisasi data...");
       const data = res ?? {};
-      const targetKey = ["r", "p", "s", "u"].find((k) => k in data);
+      const targetKey = ["r", "p", "s", "u"].find(function (k) {
+        return k in data;
+      });
       if (!targetKey) return data;
       if (targetKey === "u" && !Array.isArray(data[targetKey])) {
         return {
@@ -144,7 +153,9 @@ class InstaShadow {
       const U = JSON.stringify(pl || {}) + this.user_agent;
       const p = this.salt_text + loadedAt;
       const xored = U.split("")
-        .map((c, i) => String.fromCharCode(c.charCodeAt(0) ^ p.charCodeAt(i % p.length)))
+        .map(function (c, i) {
+          return String.fromCharCode(c.charCodeAt(0) ^ p.charCodeAt(i % p.length));
+        })
         .join("");
       const enc = new TextEncoder().encode(xored);
       const hashBuf = await crypto.webcrypto.subtle.digest("SHA-256", enc);

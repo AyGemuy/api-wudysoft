@@ -63,14 +63,14 @@ class TikTokStalker {
     const user = userInfo.user ?? {};
     const stats = userInfo.stats ?? {};
     const statsV2 = userInfo.statsV2 ?? {};
-    const formatTs = (timestamp) => {
+    function formatTs(timestamp) {
       if (!timestamp) return "Unknown";
       const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
       const dt = new Date(timestamp * 1e3);
       const dayName = days[dt.getDay()];
       const formattedDate = `${dt.getDate().toString().padStart(2, "0")}-${(dt.getMonth() + 1).toString().padStart(2, "0")}-${dt.getFullYear()} ${dt.getHours().toString().padStart(2, "0")}:${dt.getMinutes().toString().padStart(2, "0")}:${dt.getSeconds().toString().padStart(2, "0")}`;
       return `${timestamp} (${dayName}, ${formattedDate})`;
-    };
+    }
     return {
       id: user.id,
       shortId: user.shortId,

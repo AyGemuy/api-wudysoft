@@ -32,13 +32,13 @@ class SnapAny {
       headers: this.baseHeaders,
     });
     this.cli.interceptors.request.use(
-      (cfg) => {
+      function (cfg) {
         try {
           console.log(`[REQ] > ${cfg?.method?.toUpperCase() || "POST"} ${cfg?.baseURL || ""}${cfg?.url || ""}`);
         } catch (_) {}
         return cfg;
       },
-      (err) => {
+      function (err) {
         try {
           console.log(`[REQ-ERR] > ${err?.message || "Request Initialization Failed"}`);
         } catch (_) {}
@@ -46,13 +46,13 @@ class SnapAny {
       }
     );
     this.cli.interceptors.response.use(
-      (res) => {
+      function (res) {
         try {
           console.log(`[RES] < ${res?.status || 200} ${res?.config?.url}`);
         } catch (_) {}
         return res;
       },
-      (err) => {
+      function (err) {
         try {
           console.log(`[RES-ERR] < ${err?.response?.status || 500} - ${err?.message || "Response Error"}`);
         } catch (_) {}
@@ -159,16 +159,26 @@ class SnapAny {
         return this.wrap(false, null, "No playable media found from SnapAny");
       }
       console.log(`[PROCESS] Successfully fetched media: "${resData?.title || "Unknown Title"}"`);
-      const vidMedia = medias.find((m) => m?.media_type === "video") || medias[0];
-      const audMedia = medias.find((m) => m?.media_type === "audio") || null;
+      const vidMedia =
+        medias.find(function (m) {
+          return m?.media_type === "video";
+        }) || medias[0];
+      const audMedia =
+        medias.find(function (m) {
+          return m?.media_type === "audio";
+        }) || null;
       const variants = vidMedia?.variants || [];
       let pickedVariant = null;
       let downloadUrl = "";
       let proxyUrl = "";
       if (params.fmt === "mp4") {
         pickedVariant =
-          variants.find((v) => String(v?.quality) === params.qual) ||
-          variants.find((v) => v?.is_default) ||
+          variants.find(function (v) {
+            return String(v?.quality) === params.qual;
+          }) ||
+          variants.find(function (v) {
+            return v?.is_default;
+          }) ||
           variants[0];
         downloadUrl = pickedVariant?.video_url || vidMedia?.resource_url || "";
         proxyUrl = pickedVariant?.video_proxy_url || vidMedia?.resource_proxy_url || "";
@@ -193,14 +203,16 @@ class SnapAny {
           proxyUrl: proxyUrl,
           audioUrl: pickedVariant?.audio_url || audMedia?.resource_url || null,
         },
-        availableQualities: variants.map((v) => ({
-          quality: `${v?.quality}p`,
-          fps: v?.fps,
-          codec: v?.video_codec,
-          filesize: v?.video_filesize,
-          url: v?.video_url,
-          proxyUrl: v?.video_proxy_url,
-        })),
+        availableQualities: variants.map(function (v) {
+          return {
+            quality: `${v?.quality}p`,
+            fps: v?.fps,
+            codec: v?.video_codec,
+            filesize: v?.video_filesize,
+            url: v?.video_url,
+            proxyUrl: v?.video_proxy_url,
+          };
+        }),
         subtitles: vidMedia?.subtitles || [],
       });
     } catch (err) {

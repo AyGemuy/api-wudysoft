@@ -4,7 +4,7 @@ import { wrapper } from "axios-cookiejar-support";
 import * as cfg from "@/config/api";
 import * as cx from "@/lib/encoder";
 import SpoofHead from "@/lib/spoof-head";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 class AitryonGenerator {
   constructor(userName, password) {
@@ -201,7 +201,7 @@ class AitryonGenerator {
       throw new Error(`Gagal mengunggah ke ${presignedUrl.substring(0, 50)}...`);
     }
   }
-  async _processImageInput(input) {
+  async _procImgInput(input) {
     try {
       if (typeof input === "string" && input.startsWith("http")) {
         const response = await axios.get(input, {
@@ -234,8 +234,8 @@ class AitryonGenerator {
       await this._authenticate();
     }
     const [processedImage, processedImageEnd] = await Promise.all([
-      this._processImageInput(image),
-      this._processImageInput(imageEnd),
+      this._procImgInput(image),
+      this._procImgInput(imageEnd),
     ]);
     const presignedData = await this._getPresignedUrls([processedImage.mimeType, processedImageEnd.mimeType]);
     const [uploadInfo1, uploadInfo2] = presignedData.rows;

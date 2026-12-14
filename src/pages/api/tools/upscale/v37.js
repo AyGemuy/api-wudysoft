@@ -128,12 +128,14 @@ class AIPhotoEnhancer {
         const payload = {
           code: 0,
           images:
-            task?.images?.map((img) => ({
-              id: img?.id?.toLowerCase() || "v1",
-              name: img?.name || "",
-              size: img?.size || {},
-              url: img?.url || "",
-            })) || [],
+            task?.images?.map(function (img) {
+              return {
+                id: img?.id?.toLowerCase() || "v1",
+                name: img?.name || "",
+                size: img?.size || {},
+                url: img?.url || "",
+              };
+            }) || [],
         };
         const { data } = await axios.post(`${api}/photo/get_images`, payload, {
           headers: {
@@ -154,10 +156,14 @@ class AIPhotoEnhancer {
             },
           };
         }
-        await new Promise((resolve) => setTimeout(resolve, interval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, interval);
+        });
       } catch (err) {
         console.error("[poll] Error:", err?.message);
-        await new Promise((resolve) => setTimeout(resolve, interval));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, interval);
+        });
       }
     }
     console.error("[poll] Timeout");

@@ -1,5 +1,5 @@
 import axios from "axios";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import { fileTypeFromBuffer } from "file-type";
 import crypto from "crypto";
 class VoiceAPI {
@@ -34,20 +34,28 @@ class VoiceAPI {
         case "eleven": {
           const { data } = await axios.get("https://api.elevenlabs.io/v1/voices");
           return data.voices
-            .map((v) => ({
-              label: v.name,
-              value: v.voice_id,
-            }))
-            .sort((a, b) => a.label.localeCompare(b.label));
+            .map(function (v) {
+              return {
+                label: v.name,
+                value: v.voice_id,
+              };
+            })
+            .sort(function (a, b) {
+              return a.label.localeCompare(b.label);
+            });
         }
         case "kits": {
           const { data } = await axios.get("https://relikt-sweng465.vercel.app/api/voice/get_vtv_models");
           return data.data
-            .map((v) => ({
-              label: v.title,
-              value: v.id,
-            }))
-            .sort((a, b) => a.label.localeCompare(b.label));
+            .map(function (v) {
+              return {
+                label: v.title,
+                value: v.id,
+              };
+            })
+            .sort(function (a, b) {
+              return a.label.localeCompare(b.label);
+            });
         }
         default:
           throw new Error("Unsupported type");

@@ -76,24 +76,26 @@ class ImageGenerator {
     const eventSource = new EventSource(url, {
       headers: this.headers,
     });
-    return new Promise((resolve, reject) => {
-      eventSource.onmessage = async (event) => {
-        const data = JSON.parse(event.data);
-        console.log("Polling status:", data.status);
-        if (data.status === "completed") {
+    return new Promise(
+      function (resolve, reject) {
+        eventSource.onmessage = async function (event) {
+          const data = JSON.parse(event.data);
+          console.log("Polling status:", data.status);
+          if (data.status === "completed") {
+            eventSource.close();
+            const url = this.genUrl(data.url);
+            resolve({
+              url: url,
+            });
+          }
+        }.bind(this);
+        eventSource.onerror = function (error) {
+          console.error("Polling error:", error);
           eventSource.close();
-          const url = this.genUrl(data.url);
-          resolve({
-            url: url,
-          });
-        }
-      };
-      eventSource.onerror = (error) => {
-        console.error("Polling error:", error);
-        eventSource.close();
-        reject(error);
-      };
-    });
+          reject(error);
+        };
+      }.bind(this)
+    );
   }
   genUrl(imagePath) {
     return `${this.imageBaseUrl}/${imagePath}`;
@@ -102,7 +104,9 @@ class ImageGenerator {
     return str
       .split("")
       .reverse()
-      .map((e) => String.fromCharCode(e.charCodeAt(0) + 5))
+      .map(function (e) {
+        return String.fromCharCode(e.charCodeAt(0) + 5);
+      })
       .join("");
   }
   genKey(e = 24) {

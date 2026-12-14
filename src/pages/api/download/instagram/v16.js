@@ -19,7 +19,7 @@ class SaveMedia {
       });
       const $ = cheerio.load(data);
       let mediaList = [];
-      $("a[download], img, source").each((_, el) => {
+      $("a[download], img, source").each(function (_, el) {
         const mediaUrl = $(el).attr("href") || $(el).attr("src");
         if (!mediaUrl) return;
         const size = $(el)

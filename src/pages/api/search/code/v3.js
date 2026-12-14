@@ -45,7 +45,7 @@ export default {
       const result =
         format === "jsonp"
           ? data
-          : (() => {
+          : (function () {
               try {
                 return JSON.parse(data);
               } catch {

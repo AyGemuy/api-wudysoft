@@ -1,6 +1,6 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
-import { FormData } from "@/utils/form";
+import { FormData } from "@/utils/helper/formdata";
 class CekOngkir {
   constructor() {
     this.baseUrl = "https://majoo.id";
@@ -14,10 +14,15 @@ class CekOngkir {
     this.cookies = "";
     this.csrfToken = "";
   }
-  async getCookiesAndCsrf() {
+  async getCksAndCsrf() {
     try {
       const response = await this.session.get(this.baseUrl);
-      this.cookies = response.headers["set-cookie"]?.map((c) => c.split(";")[0]).join("; ") || "";
+      this.cookies =
+        response.headers["set-cookie"]
+          ?.map(function (c) {
+            return c.split(";")[0];
+          })
+          .join("; ") || "";
       const $ = cheerio.load(response.data);
       this.csrfToken = $('input[name="majoo_portal_csrf"]').attr("value");
       if (!this.csrfToken) throw new Error("csrf token tidak ditemukan");
@@ -37,7 +42,7 @@ class CekOngkir {
     destination_city,
     destination_region,
   }) {
-    if (!this.cookies || !this.csrfToken) await this.getCookiesAndCsrf();
+    if (!this.cookies || !this.csrfToken) await this.getCksAndCsrf();
     const formData = new FormData();
     formData.append("majoo_portal_csrf", this.csrfToken);
     formData.append("origin_province", origin_province || "28");
@@ -60,7 +65,7 @@ class CekOngkir {
     return response.data;
   }
   async getCities({ input: province = 1 }) {
-    if (!this.cookies || !this.csrfToken) await this.getCookiesAndCsrf();
+    if (!this.cookies || !this.csrfToken) await this.getCksAndCsrf();
     const response = await this.session.get(`/api/business-tools/city?province=${province}`, {
       headers: {
         cookie: this.cookies,
@@ -72,7 +77,7 @@ class CekOngkir {
     return response.data;
   }
   async getRegions({ input: city = 1 }) {
-    if (!this.cookies || !this.csrfToken) await this.getCookiesAndCsrf();
+    if (!this.cookies || !this.csrfToken) await this.getCksAndCsrf();
     const response = await this.session.get(`/api/business-tools/region?city=${city}`, {
       headers: {
         cookie: this.cookies,
@@ -125,7 +130,9 @@ export default {
             "destination_city",
             "destination_region",
           ];
-          const missingParams = requiredParams.filter((param) => !params[param]);
+          const missingParams = requiredParams.filter(function (param) {
+            return !params[param];
+          });
           if (missingParams.length) {
             return res.status(400).json({
               error: `Silakan masukkan ${missingParams.join(", ")}.`,

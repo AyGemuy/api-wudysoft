@@ -6,7 +6,7 @@ class SmsScraper {
       smstome: {
         country: this._smstomeCountry,
         create: this._smstomeCreate,
-        message: this._smstomeMessage,
+        message: this._smstomeMsg,
       },
       sms24: {
         country: this._sms24Country,
@@ -20,14 +20,18 @@ class SmsScraper {
       const { data } = await axios.get("https://smstome.com");
       const $ = cheerio.load(data);
       return $(".column.fields ul li")
-        .map((_, li) => ({
-          title: $("a", li).text().trim(),
-          countryCode: $("a", li).attr("href")?.split("/").pop(),
-          countryFlag: "https://smstome.com" + $("img", li).attr("src"),
-          link: "https://smstome.com" + $("a", li).attr("href"),
-        }))
+        .map(function (_, li) {
+          return {
+            title: $("a", li).text().trim(),
+            countryCode: $("a", li).attr("href")?.split("/").pop(),
+            countryFlag: "https://smstome.com" + $("img", li).attr("src"),
+            link: "https://smstome.com" + $("a", li).attr("href"),
+          };
+        })
         .get()
-        .filter((x) => Object.values(x).every(Boolean));
+        .filter(function (x) {
+          return Object.values(x).every(Boolean);
+        });
     } catch (err) {
       return {
         success: false,
@@ -40,14 +44,18 @@ class SmsScraper {
       const { data } = await axios.get(`https://smstome.com/country/${country}`);
       const $ = cheerio.load(data);
       return $(".numview")
-        .map((_, el) => ({
-          phoneNumber: $("a", el).text().trim(),
-          location: $("div.row:nth-child(1) > div > small", el).text().trim(),
-          addedDate: $("div.row:nth-child(2) > small", el).text().trim(),
-          link: "https://smstome.com" + $("a", el).attr("href"),
-        }))
+        .map(function (_, el) {
+          return {
+            phoneNumber: $("a", el).text().trim(),
+            location: $("div.row:nth-child(1) > div > small", el).text().trim(),
+            addedDate: $("div.row:nth-child(2) > small", el).text().trim(),
+            link: "https://smstome.com" + $("a", el).attr("href"),
+          };
+        })
         .get()
-        .filter((x) => Object.values(x).every(Boolean));
+        .filter(function (x) {
+          return Object.values(x).every(Boolean);
+        });
     } catch (err) {
       return {
         success: false,
@@ -55,18 +63,22 @@ class SmsScraper {
       };
     }
   }
-  async _smstomeMessage({ url, page }) {
+  async _smstomeMsg({ url, page }) {
     try {
       const { data } = await axios.get(page ? `${url}?page=${page}` : url);
       const $ = cheerio.load(data);
       return $("table.messagesTable tbody tr")
-        .map((_, row) => ({
-          from: $("td:nth-child(1)", row).text().trim(),
-          received: $("td:nth-child(2)", row).text().trim(),
-          content: $("td:nth-child(3)", row).text().trim(),
-        }))
+        .map(function (_, row) {
+          return {
+            from: $("td:nth-child(1)", row).text().trim(),
+            received: $("td:nth-child(2)", row).text().trim(),
+            content: $("td:nth-child(3)", row).text().trim(),
+          };
+        })
         .get()
-        .filter((x) => Object.values(x).every(Boolean));
+        .filter(function (x) {
+          return Object.values(x).every(Boolean);
+        });
     } catch (err) {
       return {
         success: false,
@@ -79,11 +91,13 @@ class SmsScraper {
       const { data } = await axios.get("https://sms24.me/en/countries");
       const $ = cheerio.load(data);
       return $(".callout")
-        .map((_, div) => ({
-          title: $("span.placeholder.h5", div).text().trim(),
-          link: "https://sms24.me/en/countries/" + $("span.fi", div).attr("data-flag"),
-          countryFlag: $("span.fi", div).attr("data-flag"),
-        }))
+        .map(function (_, div) {
+          return {
+            title: $("span.placeholder.h5", div).text().trim(),
+            link: "https://sms24.me/en/countries/" + $("span.fi", div).attr("data-flag"),
+            countryFlag: $("span.fi", div).attr("data-flag"),
+          };
+        })
         .get();
     } catch (err) {
       return {
@@ -97,11 +111,13 @@ class SmsScraper {
       const { data } = await axios.get(`https://sms24.me/en/countries/${country}`);
       const $ = cheerio.load(data);
       return $(".callout")
-        .map((_, el) => ({
-          phoneNumber: $(".fw-bold.text-primary", el).text().trim(),
-          country: $("h5", el).text().trim(),
-          link: "https://sms24.me/en/numbers/" + $(".fw-bold.text-primary", el).text().trim(),
-        }))
+        .map(function (_, el) {
+          return {
+            phoneNumber: $(".fw-bold.text-primary", el).text().trim(),
+            country: $("h5", el).text().trim(),
+            link: "https://sms24.me/en/numbers/" + $(".fw-bold.text-primary", el).text().trim(),
+          };
+        })
         .get();
     } catch (err) {
       return {
@@ -115,10 +131,12 @@ class SmsScraper {
       const { data } = await axios.get(`https://sms24.me/en/numbers/${number}`);
       const $ = cheerio.load(data);
       return $(".shadow-sm.bg-light.rounded.border-start.border-info.border-5")
-        .map((_, el) => ({
-          from: $("a", el).text().replace("From:", "").trim(),
-          content: $("span", el).text().trim(),
-        }))
+        .map(function (_, el) {
+          return {
+            from: $("a", el).text().replace("From:", "").trim(),
+            content: $("span", el).text().trim(),
+          };
+        })
         .get();
     } catch (err) {
       return {

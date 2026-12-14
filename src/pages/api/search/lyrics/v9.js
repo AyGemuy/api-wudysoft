@@ -39,7 +39,7 @@ class Azlyric {
       });
       const $ = cheerio.load(data);
       const results = [];
-      $("td").each((_, el) => {
+      $("td").each(function (_, el) {
         const $el = $(el);
         const url = $el.find("a[href]").attr("href")?.trim();
         const title = $el.find("span").text().trim();
@@ -70,10 +70,16 @@ class Azlyric {
       const { data } = await this.axiosInstance.get(`${randomProxyUrl}${url}`);
       const $ = cheerio.load(data);
       const lyrics = $("div")
-        .filter((_, el) => !$(el).attr("class") && !$(el).attr("id"))
-        .map((_, el) => $(el).text().trim())
+        .filter(function (_, el) {
+          return !$(el).attr("class") && !$(el).attr("id");
+        })
+        .map(function (_, el) {
+          return $(el).text().trim();
+        })
         .get()
-        .reduce((a, b) => (b.length > a.length ? b : a), "");
+        .reduce(function (a, b) {
+          return b.length > a.length ? b : a;
+        }, "");
       return (
         lyrics || {
           message: "Lirik tidak ditemukan.",

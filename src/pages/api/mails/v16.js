@@ -74,7 +74,7 @@ class TemporaryMail {
         },
       });
       const rawMessages = response.data;
-      const messages = Object.keys(rawMessages).map((messageId) => {
+      const messages = Object.keys(rawMessages).map(function (messageId) {
         const msg = rawMessages[messageId];
         return {
           id: msg.id,

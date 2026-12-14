@@ -1,6 +1,6 @@
 import axios from "axios";
 import * as cheerio from "cheerio";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 import * as cfg from "@/config/api";
 class TetyTTS {
   constructor() {
@@ -27,7 +27,7 @@ class TetyTTS {
       });
       const $ = cheerio.load(res.data);
       const voices = [];
-      $("#voice option").each((_, el) => {
+      $("#voice option").each(function (_, el) {
         const value = $(el).attr("value");
         if (value) voices.push(value);
       });

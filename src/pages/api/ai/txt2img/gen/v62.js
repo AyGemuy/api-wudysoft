@@ -71,7 +71,11 @@ class ZImage {
       if (!data?.success) throw new Error("Verify API returned success:false");
       const setCookie = headers["set-cookie"] || headers["Set-Cookie"];
       if (setCookie) {
-        this.cookie = setCookie.map((c) => c.split(";")[0]).join("; ");
+        this.cookie = setCookie
+          .map(function (c) {
+            return c.split(";")[0];
+          })
+          .join("; ");
         this.log("Auth success", "success");
       } else {
         throw new Error("No cookie received");
@@ -94,7 +98,16 @@ class ZImage {
         });
         if (isBatch) {
           const { allCompleted, tasks } = data?.data || {};
-          if (allCompleted) return tasks?.filter((t) => t.status === "completed").map((t) => t.resultUrl) || [];
+          if (allCompleted)
+            return (
+              tasks
+                ?.filter(function (t) {
+                  return t.status === "completed";
+                })
+                .map(function (t) {
+                  return t.resultUrl;
+                }) || []
+            );
         } else {
           const t = data?.data?.task;
           if (t?.taskStatus === "completed") {
@@ -106,11 +119,15 @@ class ZImage {
           }
           if (t?.taskStatus === "failed") throw new Error(t?.errorMessage || "Task marked failed");
         }
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         retry++;
       } catch (e) {
         if (e.message.includes("failed")) throw e;
-        await new Promise((r) => setTimeout(r, 3e3));
+        await new Promise(function (r) {
+          return setTimeout(r, 3e3);
+        });
         retry++;
       }
     }

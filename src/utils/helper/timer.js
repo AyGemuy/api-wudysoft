@@ -1,5 +1,9 @@
-/** Jeda async. `delay` dan `wait` adalah nama lain agar kode lama tetap terbaca. */
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+/** Jeda async (ms). */
+function sleep(ms) {
+  return new Promise(function (resolve) {
+    return setTimeout(resolve, ms);
+  });
+}
 
 /** Ulangi `fn` sampai berhasil (maks `times`), jeda bertambah tiap percobaan. */
 async function retry(fn, { times = 3, ms = 500 } = {}) {
@@ -15,4 +19,4 @@ async function retry(fn, { times = 3, ms = 500 } = {}) {
   throw err;
 }
 
-export { sleep, sleep as delay, sleep as wait, retry };
+export { sleep, retry };

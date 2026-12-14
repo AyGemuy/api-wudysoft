@@ -1,5 +1,5 @@
 const API_BASE_URL = "https://hadits.e-mufassir.com/api";
-const getHaditsByKitab = async (kitabId, page = 1) => {
+async function getHaditsByKitab(kitabId, page = 1) {
   try {
     const response = await fetch(`${API_BASE_URL}/hadits/by_id/${kitabId}?pagination=true&limit=5&page=${page}`);
     const data = await response.json();
@@ -8,7 +8,7 @@ const getHaditsByKitab = async (kitabId, page = 1) => {
   } catch (error) {
     throw new Error("Gagal mengambil hadits.");
   }
-};
+}
 export default {
   name: "mufassir",
   aliases: [],

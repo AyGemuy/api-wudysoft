@@ -43,7 +43,7 @@ class ApiClient {
       return null;
     }
   }
-  generateChatPayload(sessionId, messages) {
+  genChatPld(sessionId, messages) {
     const timestamp = Date.now();
     return {
       botId: "chatbot-owtv5t",
@@ -51,20 +51,22 @@ class ApiClient {
       session: sessionId,
       chatId: `chat-${timestamp}`,
       contextId: Math.floor(Math.random() * 100),
-      messages: messages.map((msg, index) => ({
-        id: `msg-${timestamp}-${index}`,
-        role: msg.role || "user",
-        content: msg.content,
-        who: msg.who || ":User       ",
-        timestamp: timestamp + index * 1e3,
-      })),
+      messages: messages.map(function (msg, index) {
+        return {
+          id: `msg-${timestamp}-${index}`,
+          role: msg.role || "user",
+          content: msg.content,
+          who: msg.who || ":User       ",
+          timestamp: timestamp + index * 1e3,
+        };
+      }),
       newMessage: messages[messages.length - 1].content,
       newFileId: null,
       stream: false,
     };
   }
   async submitChat(sessionId, restNonce, messages) {
-    const chatData = this.generateChatPayload(sessionId, messages);
+    const chatData = this.genChatPld(sessionId, messages);
     try {
       const response = await this.client.post(this.submitChatUrl, chatData, {
         headers: {

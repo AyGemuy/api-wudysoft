@@ -39,10 +39,17 @@ class WebSniffer {
         headers: this.headers,
       });
       const cookies = this.jar.getCookiesSync(this.baseUrl);
-      const csrfToken = cookies.find((cookie) => cookie.key === "__csrf__")?.value || "";
+      const csrfToken =
+        cookies.find(function (cookie) {
+          return cookie.key === "__csrf__";
+        })?.value || "";
       return {
         csrfToken: csrfToken,
-        cookies: cookies.map((c) => `${c.key}=${c.value}`).join("; "),
+        cookies: cookies
+          .map(function (c) {
+            return `${c.key}=${c.value}`;
+          })
+          .join("; "),
       };
     } catch (error) {
       return {

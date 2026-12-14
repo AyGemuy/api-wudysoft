@@ -11,12 +11,27 @@ const LIST_RE = /^[\w-]{10,64}$/;
 const cache = new Map();
 const TTL = 30 * 60 * 1000;
 
-const thumb = (id) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-const txt = (o) => (o ? o.simpleText || (o.runs || []).map((r) => r.text).join("") : "") || "";
+function thumb(id) {
+  return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+}
+function txt(o) {
+  return (
+    (o
+      ? o.simpleText ||
+        (o.runs || [])
+          .map(function (r) {
+            return r.text;
+          })
+          .join("")
+      : "") || ""
+  );
+}
 
 async function get(url) {
   const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), 8000);
+  const t = setTimeout(function () {
+    return ctl.abort();
+  }, 8000);
   try {
     const r = await fetch(url, { headers: { "User-Agent": UA, "Accept-Language": "id,en;q=0.8" }, signal: ctl.signal });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -93,7 +108,7 @@ async function playlist(list) {
   );
   const description = data?.metadata?.playlistMetadataRenderer?.description || "";
   const items = [];
-  const walk = (n) => {
+  function walk(n) {
     if (!n || typeof n !== "object" || items.length >= 100) return;
     if (n.playlistVideoRenderer) {
       const v = n.playlistVideoRenderer;
@@ -108,7 +123,7 @@ async function playlist(list) {
       return;
     }
     for (const k of Object.keys(n)) walk(n[k]);
-  };
+  }
   walk(data);
   if (!items.length) throw new Error("Playlist kosong atau privat");
   return { list, title, author: owner, description: description.slice(0, 1200), items };

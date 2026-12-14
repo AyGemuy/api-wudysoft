@@ -17,7 +17,7 @@ class GhibliAI {
       "Reimagine this image in Studio Ghibli style, preserving the composition and adding magical lighting, soft colors, and painterly textures for a whimsical look.",
     ];
   }
-  getRandomPrompt() {
+  getRndPrompt() {
     const randomIndex = Math.floor(Math.random() * this.prompts.length);
     return this.prompts[randomIndex];
   }
@@ -41,7 +41,7 @@ class GhibliAI {
       ...extra,
     };
   }
-  async generate({ imageUrl, prompt = this.getRandomPrompt(), size = "1:1" }) {
+  async generate({ imageUrl, prompt = this.getRndPrompt(), size = "1:1" }) {
     console.log(`[img2img] Memulai proses img2img untuk URL: ${imageUrl}, Prompt: "${prompt}", Size: ${size}`);
     let taskId = null;
     try {
@@ -89,7 +89,9 @@ class GhibliAI {
         const p = statusResponse.data;
         if (p.code !== 200 || !p.data) {
           console.warn("[img2img] Struktur respons status tidak terduga atau error, mencoba lagi...");
-          await new Promise((resolve) => setTimeout(resolve, 2e3));
+          await new Promise(function (resolve) {
+            return setTimeout(resolve, 2e3);
+          });
           pollingAttempts++;
           continue;
         }
@@ -121,7 +123,9 @@ class GhibliAI {
           console.log(`[img2img] Task in progress (no progress info), Status: ${status || "UNKNOWN"}`);
         }
         console.log("[img2img] Task in progress, waiting 2 seconds before next poll...");
-        await new Promise((resolve) => setTimeout(resolve, 2e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 2e3);
+        });
         pollingAttempts++;
       }
     } catch (error) {

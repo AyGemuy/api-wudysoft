@@ -25,38 +25,54 @@ class WebToApp {
       },
     });
     this.client.interceptors.request.use(
-      (config) => {
+      function (config) {
         if (this.cookies.length > 0) {
           config.headers["cookie"] = this.cookies.join("; ");
         }
         return config;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
     this.client.interceptors.response.use(
-      (res) => {
+      function (res) {
         const setCookies = res.headers["set-cookie"];
         if (setCookies) {
-          setCookies.forEach((cookieStr) => {
-            const cookie = cookieStr.split(";")[0];
-            if (!this.cookies.includes(cookie)) {
-              this.cookies.push(cookie);
-            }
-          });
+          setCookies.forEach(
+            function (cookieStr) {
+              const cookie = cookieStr.split(";")[0];
+              if (!this.cookies.includes(cookie)) {
+                this.cookies.push(cookie);
+              }
+            }.bind(this)
+          );
         }
         return res;
-      },
-      (err) => Promise.reject(err)
+      }.bind(this),
+      function (err) {
+        return Promise.reject(err);
+      }
     );
   }
   snk(obj) {
-    if (Array.isArray(obj)) return obj.map((v) => this.snk(v));
+    if (Array.isArray(obj))
+      return obj.map(
+        function (v) {
+          return this.snk(v);
+        }.bind(this)
+      );
     if (obj !== null && typeof obj === "object") {
-      return Object.keys(obj).reduce((acc, key) => {
-        const snakeKey = key.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
-        acc[snakeKey] = this.snk(obj[key]);
-        return acc;
-      }, {});
+      return Object.keys(obj).reduce(
+        function (acc, key) {
+          const snakeKey = key.replace(/[A-Z]/g, function (letter) {
+            return `_${letter.toLowerCase()}`;
+          });
+          acc[snakeKey] = this.snk(obj[key]);
+          return acc;
+        }.bind(this),
+        {}
+      );
     }
     return obj;
   }
@@ -88,7 +104,7 @@ class WebToApp {
   }
   bldForm(payload, iconBuf, splashBuf) {
     const form = new FormData();
-    Object.entries(payload).forEach(([k, v]) => {
+    Object.entries(payload).forEach(function ([k, v]) {
       form.append(k, String(v ?? ""));
     });
     if (iconBuf) {
@@ -230,49 +246,56 @@ class WebToApp {
           accept: "text/event-stream",
         },
       });
-      return new Promise((resolve, reject) => {
-        let chunkBuffer = "";
-        streamRes.data.on("data", (chunk) => {
-          chunkBuffer += chunk.toString();
-          const lines = chunkBuffer.split("\n");
-          chunkBuffer = lines.pop() || "";
-          lines.forEach((line) => {
-            const rawLine = line.trim();
-            if (rawLine.startsWith("data:")) {
-              try {
-                const rawJson = rawLine.substring(5).trim();
-                const parsed = JSON.parse(rawJson);
-                const snakedResult = this.snk(parsed);
-                if (typeof progressCallback === "function") {
-                  progressCallback(snakedResult);
-                } else {
-                  const stepName = snakedResult?.step || "Mengonfigurasi...";
-                  const percentage = snakedResult?.progress || 0;
-                  console.log(`[Stream Progress - ${percentage}%] ${stepName}`);
-                }
-                if (snakedResult?.status === "completed" || snakedResult?.apk_path) {
-                  console.log("[Process] Penerimaan update stream selesai.");
-                  resolve({
-                    status: true,
-                    result: snakedResult,
-                  });
-                }
-              } catch (e) {}
-            }
+      return new Promise(
+        function (resolve, reject) {
+          let chunkBuffer = "";
+          streamRes.data.on(
+            "data",
+            function (chunk) {
+              chunkBuffer += chunk.toString();
+              const lines = chunkBuffer.split("\n");
+              chunkBuffer = lines.pop() || "";
+              lines.forEach(
+                function (line) {
+                  const rawLine = line.trim();
+                  if (rawLine.startsWith("data:")) {
+                    try {
+                      const rawJson = rawLine.substring(5).trim();
+                      const parsed = JSON.parse(rawJson);
+                      const snakedResult = this.snk(parsed);
+                      if (typeof progressCallback === "function") {
+                        progressCallback(snakedResult);
+                      } else {
+                        const stepName = snakedResult?.step || "Mengonfigurasi...";
+                        const percentage = snakedResult?.progress || 0;
+                        console.log(`[Stream Progress - ${percentage}%] ${stepName}`);
+                      }
+                      if (snakedResult?.status === "completed" || snakedResult?.apk_path) {
+                        console.log("[Process] Penerimaan update stream selesai.");
+                        resolve({
+                          status: true,
+                          result: snakedResult,
+                        });
+                      }
+                    } catch (e) {}
+                  }
+                }.bind(this)
+              );
+            }.bind(this)
+          );
+          streamRes.data.on("end", function () {
+            resolve({
+              status: true,
+              result: {
+                message: "Koneksi stream berakhir.",
+              },
+            });
           });
-        });
-        streamRes.data.on("end", () => {
-          resolve({
-            status: true,
-            result: {
-              message: "Koneksi stream berakhir.",
-            },
+          streamRes.data.on("error", function (err) {
+            reject(err);
           });
-        });
-        streamRes.data.on("error", (err) => {
-          reject(err);
-        });
-      });
+        }.bind(this)
+      );
     } catch (e) {
       console.log(`[Error] Gagal membuka track stream: ${e.message}`);
       return {

@@ -33,7 +33,9 @@ class LovePal {
     if (data) console.log(JSON.stringify(data, null, 2));
   }
   sleep(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
   rand(len = 16) {
     const chars = "ABCDEFGHJKMNPQRSTWXYZabcdefhijkmnprstwxyz123456789";
@@ -54,13 +56,14 @@ class LovePal {
     };
     const sortedKeys = Object.keys(signObj).sort();
     const queryStr = sortedKeys
-      .map((key) => {
+      .map(function (key) {
         const val = signObj[key] ?? "";
-        const k = encodeURIComponent(key).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
-        const v = encodeURIComponent(String(val)).replace(
-          /[!'()*]/g,
-          (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase()
-        );
+        const k = encodeURIComponent(key).replace(/[!'()*]/g, function (c) {
+          return "%" + c.charCodeAt(0).toString(16).toUpperCase();
+        });
+        const v = encodeURIComponent(String(val)).replace(/[!'()*]/g, function (c) {
+          return "%" + c.charCodeAt(0).toString(16).toUpperCase();
+        });
         return `${k}=${v}`;
       })
       .join("&");

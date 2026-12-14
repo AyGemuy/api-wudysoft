@@ -26,7 +26,11 @@ class SimpleTools {
     try {
       const landing = await this.client.get("/url-to-png.html");
       const rawCookies = landing.headers["set-cookie"] || [];
-      const cookieHeader = rawCookies.map((c) => c.split(";")[0]).join("; ");
+      const cookieHeader = rawCookies
+        .map(function (c) {
+          return c.split(";")[0];
+        })
+        .join("; ");
       const form = new FormData();
       form.append("module", "tools");
       form.append("task", "tool-detail");

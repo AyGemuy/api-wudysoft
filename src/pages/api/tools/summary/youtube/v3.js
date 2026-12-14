@@ -65,7 +65,11 @@ class Outcast {
         console.error("[generate] No transcript");
         return null;
       }
-      const text = trans.map((t) => t?.text || "").join(" ");
+      const text = trans
+        .map(function (t) {
+          return t?.text || "";
+        })
+        .join(" ");
       console.log("[generate] Text length:", text?.length || 0);
       const result = await this.summary(trans);
       if (!result) {

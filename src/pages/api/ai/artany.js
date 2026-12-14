@@ -303,11 +303,11 @@ class ArtAny {
     this.setupInterceptors();
   }
   setupInterceptors() {
-    const attachAuth = (config) => {
+    const attachAuth = function (config) {
       config.headers = config.headers || {};
       config.headers["user-agent"] =
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
-      const cookies = this.getCookieString();
+      const cookies = this.getCkStr();
       if (cookies) config.headers["cookie"] = cookies;
       if (this.token) {
         config.headers["authorization"] = `Bearer ${this.token}`;
@@ -316,12 +316,12 @@ class ArtAny {
         config.headers["apikey"] = this.cfg.anonKey;
       }
       return config;
-    };
-    const handleResponse = (response) => {
+    }.bind(this);
+    const handleResponse = function (response) {
       this.saveCookies(response.headers);
       return response;
-    };
-    const handleError = async (error) => {
+    }.bind(this);
+    const handleError = async function (error) {
       if (error.response?.headers) {
         this.saveCookies(error.response.headers);
       }
@@ -332,7 +332,7 @@ class ArtAny {
         try {
           await this.refreshSession();
           error.config.headers["authorization"] = `Bearer ${this.token}`;
-          const newCookies = this.getCookieString();
+          const newCookies = this.getCkStr();
           if (newCookies) error.config.headers["cookie"] = newCookies;
           return this.api(error.config);
         } catch (refreshError) {
@@ -343,11 +343,13 @@ class ArtAny {
         }
       }
       return Promise.reject(error);
-    };
+    }.bind(this);
     this.api.interceptors.request.use(attachAuth);
     this.api.interceptors.response.use(handleResponse, handleError);
     this.supabase.interceptors.request.use(attachAuth);
-    this.supabase.interceptors.response.use(handleResponse, (err) => Promise.reject(err));
+    this.supabase.interceptors.response.use(handleResponse, function (err) {
+      return Promise.reject(err);
+    });
   }
   log(msg, type = "info") {
     const colors = {
@@ -368,24 +370,30 @@ class ArtAny {
     return result;
   }
   sleep(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
   saveCookies(headers) {
     const setCookie = headers["set-cookie"] || headers["Set-Cookie"];
     if (setCookie) {
       const list = Array.isArray(setCookie) ? setCookie : [setCookie];
-      list.forEach((cookieStr) => {
-        const parts = cookieStr.split(";");
-        const pair = parts[0].split("=");
-        const key = pair[0]?.trim();
-        const value = pair[1]?.trim() || "";
-        if (key) this.cookieStore.set(key, value);
-      });
+      list.forEach(
+        function (cookieStr) {
+          const parts = cookieStr.split(";");
+          const pair = parts[0].split("=");
+          const key = pair[0]?.trim();
+          const value = pair[1]?.trim() || "";
+          if (key) this.cookieStore.set(key, value);
+        }.bind(this)
+      );
     }
   }
-  getCookieString() {
+  getCkStr() {
     return Array.from(this.cookieStore.entries())
-      .map(([k, v]) => `${k}=${v}`)
+      .map(function ([k, v]) {
+        return `${k}=${v}`;
+      })
       .join("; ");
   }
   exportSession() {
@@ -443,7 +451,7 @@ class ArtAny {
       throw e;
     }
   }
-  async validateSession() {
+  async chkSess() {
     if (!this.token) return false;
     try {
       const { data } = await this.supabase.get("/auth/v1/user", {
@@ -522,9 +530,11 @@ class ArtAny {
           const res = await axios.get(currentUrl, {
             httpsAgent: this.agent,
             maxRedirects: 0,
-            validateStatus: (s) => s >= 200 && s < 400,
+            validateStatus(s) {
+              return s >= 200 && s < 400;
+            },
             headers: {
-              Cookie: this.getCookieString(),
+              Cookie: this.getCkStr(),
               "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
             },
           });
@@ -632,7 +642,7 @@ class ArtAny {
     if (session) {
       this.importSession(session);
     }
-    if (!this.token || !(await this.validateSession())) {
+    if (!this.token || !(await this.chkSess())) {
       this.log("Session invalid or expired, logging in...", "process");
       await this.login();
     }
@@ -702,7 +712,9 @@ class ArtAny {
     }
     try {
       await this.waitForCredits(1);
-      Object.keys(payload).forEach((key) => payload[key] === undefined && delete payload[key]);
+      Object.keys(payload).forEach(function (key) {
+        return payload[key] === undefined && delete payload[key];
+      });
       const { data } = await this.api.post(modelConfig.url, payload);
       const result = data?.data || data;
       if (poll && result?.task_id) {
@@ -730,7 +742,7 @@ class ArtAny {
     if (session) {
       this.importSession(session);
     }
-    if (!this.token || !(await this.validateSession())) {
+    if (!this.token || !(await this.chkSess())) {
       this.log("Session invalid, logging in...", "process");
       await this.login();
     }

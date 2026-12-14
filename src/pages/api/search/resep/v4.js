@@ -29,8 +29,12 @@ class Yummy {
         popular: "/api/recipe/popular",
         premium: "/api/recipe/recipe-premium",
         official: "/api/account/official",
-        comments: (slug) => `/api/recipe/${slug}/comments`,
-        detail: (slug) => `/api/recipe/detail/${slug}`,
+        comments(slug) {
+          return `/api/recipe/${slug}/comments`;
+        },
+        detail(slug) {
+          return `/api/recipe/detail/${slug}`;
+        },
         related_cat: "/api/recipe/related-category/",
         related_ing: "/api/recipe/related-ingredient",
         related_rec: "/api/recipe/related-recipe",

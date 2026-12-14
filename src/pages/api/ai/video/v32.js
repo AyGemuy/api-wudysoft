@@ -1,7 +1,7 @@
 import { Agent as HttpsAgent } from "https";
 import FormData from "form-data";
 import ApiKey from "@/config/api-key";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 const httpsAgent = new HttpsAgent({
   keepAlive: true,
 });
@@ -14,7 +14,7 @@ async function downloadImage(url) {
   return Buffer.from(arrayBuffer);
 }
 
-function getFilenameFromUrl(url) {
+function getFnameFromUrl(url) {
   try {
     return url.split("/").pop().split("?")[0] || "image.jpg";
   } catch {
@@ -49,7 +49,7 @@ class Api302Service {
       return Buffer.from(str, "base64").toString();
     }
   }
-  _validateRequired(obj, fields) {
+  _chkRequired(obj, fields) {
     const errors = [];
     for (const field of fields) {
       if (obj[field] === undefined || obj[field] === null || obj[field] === "") {
@@ -82,7 +82,7 @@ class Api302Service {
     if (typeof imageInput === "string") {
       if (imageInput.startsWith("http://") || imageInput.startsWith("https://")) {
         buffer = await downloadImage(imageInput);
-        filename = getFilenameFromUrl(imageInput);
+        filename = getFnameFromUrl(imageInput);
       } else if (imageInput.startsWith("data:")) {
         const matches = imageInput.match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
         if (!matches) throw new Error("Format base64 tidak valid");
@@ -165,7 +165,7 @@ class Api302Service {
     }
   }
   async img2vid({ image, prompt }) {
-    this._validateRequired(
+    this._chkRequired(
       {
         image: image,
         prompt: prompt,
@@ -198,7 +198,7 @@ class Api302Service {
     lora_weights_transformer_2 = "1",
     seed = 123456,
   }) {
-    this._validateRequired(
+    this._chkRequired(
       {
         image: image,
         prompt: prompt,
@@ -226,7 +226,7 @@ class Api302Service {
     });
   }
   async wanStatus({ task_id }) {
-    this._validateRequired(
+    this._chkRequired(
       {
         task_id: task_id,
       },
@@ -238,7 +238,7 @@ class Api302Service {
     });
   }
   async openaiVideo({ prompt, model = "sora-2", seconds = 4, size = "1280x720", input_reference }) {
-    this._validateRequired(
+    this._chkRequired(
       {
         prompt: prompt,
       },
@@ -259,7 +259,7 @@ class Api302Service {
     });
   }
   async openaiStatus({ task_id }) {
-    this._validateRequired(
+    this._chkRequired(
       {
         task_id: task_id,
       },
@@ -271,7 +271,7 @@ class Api302Service {
     });
   }
   async sora({ model = "sora-2", orientation = "portrait", prompt, size = "small", duration = 10, images = [] }) {
-    this._validateRequired(
+    this._chkRequired(
       {
         prompt: prompt,
       },
@@ -293,7 +293,7 @@ class Api302Service {
     });
   }
   async soraStatus({ task_id }) {
-    this._validateRequired(
+    this._chkRequired(
       {
         task_id: task_id,
       },
@@ -305,7 +305,7 @@ class Api302Service {
     });
   }
   async _veo3Base({ prompt, model, enhance_prompt = true, images = [], aspect_ratio = "16:9" }) {
-    this._validateRequired(
+    this._chkRequired(
       {
         prompt: prompt,
       },
@@ -334,7 +334,7 @@ class Api302Service {
     return this._veo3Base(params);
   }
   async veo3Fast({ text_prompt }) {
-    this._validateRequired(
+    this._chkRequired(
       {
         text_prompt: text_prompt,
       },
@@ -349,7 +349,7 @@ class Api302Service {
     });
   }
   async veo3Pro({ text_prompt }) {
-    this._validateRequired(
+    this._chkRequired(
       {
         text_prompt: text_prompt,
       },
@@ -364,7 +364,7 @@ class Api302Service {
     });
   }
   async veo({ prompt, aspect_ratio = "9:16", enhance_prompt = true, generate_audio = true }) {
-    this._validateRequired(
+    this._chkRequired(
       {
         prompt: prompt,
       },
@@ -383,7 +383,7 @@ class Api302Service {
     });
   }
   async veoStatus({ request_id, type = "veo3" }) {
-    this._validateRequired(
+    this._chkRequired(
       {
         request_id: request_id,
       },
@@ -412,7 +412,7 @@ class Api302Service {
     enable_audio = "",
     callback = "",
   }) {
-    this._validateRequired(
+    this._chkRequired(
       {
         input_image: input_image,
         prompt: prompt,
@@ -441,7 +441,7 @@ class Api302Service {
     });
   }
   async cogs({ model = "cogvideox-3", prompt }) {
-    this._validateRequired(
+    this._chkRequired(
       {
         prompt: prompt,
       },
@@ -460,7 +460,7 @@ class Api302Service {
     });
   }
   async cogsStatus({ task_id }) {
-    this._validateRequired(
+    this._chkRequired(
       {
         task_id: task_id,
       },
@@ -475,7 +475,7 @@ class Api302Service {
     });
   }
   async minimax({ model = "MiniMax-Hailuo-2.3-fast", first_frame_image, prompt, duration = 6, resolution = "768P" }) {
-    this._validateRequired(
+    this._chkRequired(
       {
         first_frame_image: first_frame_image,
         prompt: prompt,
@@ -496,7 +496,7 @@ class Api302Service {
     });
   }
   async minimaxStatus({ task_id }) {
-    this._validateRequired(
+    this._chkRequired(
       {
         task_id: task_id,
       },
@@ -508,7 +508,7 @@ class Api302Service {
     });
   }
   async minimaxFile({ file_id, task_id }) {
-    this._validateRequired(
+    this._chkRequired(
       {
         file_id: file_id,
         task_id: task_id,
@@ -521,7 +521,7 @@ class Api302Service {
     });
   }
   async pix({ model = "v5", prompt, fusion = [], aspect_ratio = "16:9" }) {
-    this._validateRequired(
+    this._chkRequired(
       {
         prompt: prompt,
       },
@@ -540,7 +540,7 @@ class Api302Service {
     });
   }
   async pixStatus({ task_id }) {
-    this._validateRequired(
+    this._chkRequired(
       {
         task_id: task_id,
       },

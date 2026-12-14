@@ -1,9 +1,9 @@
 import * as cfg from "@/config/api";
-import { getId } from "@/utils/yt";
+import { ytId } from "@/utils/helper/youtube";
 
-const Y232 = async (url) => {
+async function Y232(url) {
   try {
-    const id = getId(url);
+    const id = ytId(url);
     if (!id) throw new Error("Invalid YouTube URL");
     const apiUrl = `https://${cfg.DOMAIN_KOYEB}/Y232?id=${id}`;
     const response = await fetch(apiUrl);
@@ -12,7 +12,7 @@ const Y232 = async (url) => {
   } catch (error) {
     throw new Error(`Y232 Fetch Error: ${error.message}`);
   }
-};
+}
 export default {
   name: "youtube-v10",
   aliases: [],

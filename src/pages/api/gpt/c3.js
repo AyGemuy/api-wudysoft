@@ -41,7 +41,9 @@ export default {
               {
                 length: 4,
               },
-              () => Math.floor(256 * Math.random())
+              function () {
+                return Math.floor(256 * Math.random());
+              }
             ).join("."),
             Referer: Baseurl + "#/web/chat",
             Accept: "application/json, text/plain, */*",

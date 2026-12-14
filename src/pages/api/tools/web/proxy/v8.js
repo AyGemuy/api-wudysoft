@@ -45,7 +45,9 @@ class ProxyUpdater {
       const responseData = response.data;
       const $ = cheerio.load(responseData);
       const scriptContent = $("script")
-        .filter((i, el) => $(el).html().includes("ginf"))
+        .filter(function (i, el) {
+          return $(el).html().includes("ginf");
+        })
         .html();
       if (scriptContent) {
         const ginfMatch = scriptContent.match(/ginf\s*=\s*(\{.*?\});/);

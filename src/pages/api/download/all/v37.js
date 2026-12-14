@@ -57,7 +57,10 @@ class EveryVideo {
       const data = await this.meta(url);
       const fmts = data?.video_formats || [];
       if (!fmts.length) throw new Error("No formats available");
-      const target = fmts.find((f) => f.quality?.toLowerCase() === quality.toLowerCase()) || fmts[0];
+      const target =
+        fmts.find(function (f) {
+          return f.quality?.toLowerCase() === quality.toLowerCase();
+        }) || fmts[0];
       console.log(`[EVD_LOG] Quality target: ${target.quality}`);
       const job = await this.start({
         url: url,
@@ -83,7 +86,9 @@ class EveryVideo {
               "sec-fetch-site": "same-site",
             },
             maxRedirects: 0,
-            validateStatus: (s) => s >= 200 && s < 400,
+            validateStatus(s) {
+              return s >= 200 && s < 400;
+            },
           });
           const type = check.headers["content-type"] || "";
           if (type.includes("application/json")) throw new Error("Still rendering");
@@ -100,7 +105,9 @@ class EveryVideo {
         }
         if (!redirUrl) {
           if (attempts >= maxAttempts) throw new Error("Polling timeout");
-          await new Promise((r) => setTimeout(r, 3e3));
+          await new Promise(function (r) {
+            return setTimeout(r, 3e3);
+          });
         }
       }
       return {
@@ -108,7 +115,15 @@ class EveryVideo {
         result: {
           ...data,
           selected_quality: target.quality,
-          available_qualities: [...new Set(fmts.map((f) => f.quality).filter(Boolean))],
+          available_qualities: [
+            ...new Set(
+              fmts
+                .map(function (f) {
+                  return f.quality;
+                })
+                .filter(Boolean)
+            ),
+          ],
           download_url: redirUrl,
         },
       };

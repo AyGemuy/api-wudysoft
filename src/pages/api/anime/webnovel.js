@@ -24,27 +24,35 @@ class Webnovel {
         "webnovel-content-language": "in",
       },
     });
-    this.api.interceptors.request.use((config) => {
-      const cookieStr = Object.entries(this.cookies)
-        .map(([k, v]) => `${k}=${v}`)
-        .join("; ");
-      config.headers["Cookie"] = cookieStr || "";
-      return config;
-    });
-    this.api.interceptors.response.use((res) => {
-      const sc = res.headers["set-cookie"] || [];
-      sc.forEach((c) => {
-        const [pair] = c.split(";");
-        const [key, ...val] = pair.split("=");
-        const k = key?.trim();
-        const v = val.join("=")?.trim();
-        if (k) {
-          this.cookies[k] = v;
-          if (k === "_csrfToken") this.tk = v;
-        }
-      });
-      return res;
-    });
+    this.api.interceptors.request.use(
+      function (config) {
+        const cookieStr = Object.entries(this.cookies)
+          .map(function ([k, v]) {
+            return `${k}=${v}`;
+          })
+          .join("; ");
+        config.headers["Cookie"] = cookieStr || "";
+        return config;
+      }.bind(this)
+    );
+    this.api.interceptors.response.use(
+      function (res) {
+        const sc = res.headers["set-cookie"] || [];
+        sc.forEach(
+          function (c) {
+            const [pair] = c.split(";");
+            const [key, ...val] = pair.split("=");
+            const k = key?.trim();
+            const v = val.join("=")?.trim();
+            if (k) {
+              this.cookies[k] = v;
+              if (k === "_csrfToken") this.tk = v;
+            }
+          }.bind(this)
+        );
+        return res;
+      }.bind(this)
+    );
   }
   async init({ ...rest }) {
     console.log("[LOG] Handshaking with Webnovel...");
@@ -95,12 +103,14 @@ class Webnovel {
       url: "/go/pcm/search/getHotSearch",
       ...rest,
     });
-    return (res?.data?.items || []).map((i) => ({
-      id: i.id || "",
-      judul: i.name || "",
-      namaEn: i.enName || "",
-      tipe: i.type || 0,
-    }));
+    return (res?.data?.items || []).map(function (i) {
+      return {
+        id: i.id || "",
+        judul: i.name || "",
+        namaEn: i.enName || "",
+        tipe: i.type || 0,
+      };
+    });
   }
   async rank({ page = 1, rankId = "power_rank", ...rest }) {
     const res = await this.req({
@@ -122,7 +132,11 @@ class Webnovel {
     return {
       isLast: res?.data?.last ?? true,
       page: res?.data?.pageIndex || 1,
-      items: (res?.data?.bookItems || []).map((b) => this.parse(b)),
+      items: (res?.data?.bookItems || []).map(
+        function (b) {
+          return this.parse(b);
+        }.bind(this)
+      ),
     };
   }
   async search({ query = "", page = 1, ...rest }) {
@@ -140,7 +154,11 @@ class Webnovel {
     return {
       total: info.total || 0,
       isLast: info.isLast === 1,
-      items: (info.bookItems || []).map((b) => this.parse(b)),
+      items: (info.bookItems || []).map(
+        function (b) {
+          return this.parse(b);
+        }.bind(this)
+      ),
     };
   }
   async detail({ bid = "", ...rest }) {
@@ -162,10 +180,12 @@ class Webnovel {
       jumlahChapter: b.totalChapterNum || 0,
       firstChapId: b.firstChapterId || "",
       updateTerakhir: b.updateTime ? new Date(b.updateTime).toLocaleString("id-ID") : "",
-      tags: (b.tagInfos || []).map((t) => ({
-        id: t.tagId,
-        nama: t.tagName,
-      })),
+      tags: (b.tagInfos || []).map(function (t) {
+        return {
+          id: t.tagId,
+          nama: t.tagName,
+        };
+      }),
       authorDetail: {
         id: b.authorId,
         name: b.authorName,
@@ -191,7 +211,9 @@ class Webnovel {
     const info = res?.data?.chapterInfo || {};
     const book = res?.data?.bookInfo || {};
     const content = (info.contents || [])
-      .map((c) => c.content?.trim())
+      .map(function (c) {
+        return c.content?.trim();
+      })
       .filter(Boolean)
       .join("\n\n");
     return {
@@ -202,11 +224,13 @@ class Webnovel {
       next: info.nextChapterId !== "-1" ? info.nextChapterId : null,
       prev: info.preChapterId !== "-1" ? info.preChapterId : null,
       isVip: info.vipStatus === 1,
-      reviews: (info.chapterReviewItems || []).map((r) => ({
-        user: r.userName,
-        teks: r.content,
-        likes: r.likeNums,
-      })),
+      reviews: (info.chapterReviewItems || []).map(function (r) {
+        return {
+          user: r.userName,
+          teks: r.content,
+          likes: r.likeNums,
+        };
+      }),
     };
   }
   parse(b) {
@@ -218,7 +242,10 @@ class Webnovel {
       skor: b.totalScore || 0,
       cover: b.bookId ? `https://book-pic.webnovel.com/bookcover/${b.bookId}` : "",
       deskripsi: b.description?.replace(/\r?\n/g, " ").trim() || "",
-      tagSimple: (b.tagInfo || []).map((t) => t.tagName) || [],
+      tagSimple:
+        (b.tagInfo || []).map(function (t) {
+          return t.tagName;
+        }) || [],
     };
   }
 }

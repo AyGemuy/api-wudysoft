@@ -26,7 +26,7 @@ class PornHoarderScraper {
         },
         verifiedUploaders: [],
       };
-      $(".video-list .video").each((_, el) => {
+      $(".video-list .video").each(function (_, el) {
         const $el = $(el);
         const $link = $el.find("a.video-link");
         const title = $el.find(".video-content h1").text()?.trim() || "No title";
@@ -54,7 +54,7 @@ class PornHoarderScraper {
           alreadyWatched: alreadyWatched,
         });
       });
-      $(".sort-options a").each((_, el) => {
+      $(".sort-options a").each(function (_, el) {
         const $el = $(el);
         const sortName = $el.text()?.trim() || "";
         const sortBy = $el.attr("data-sort") || "";
@@ -65,7 +65,7 @@ class PornHoarderScraper {
           isActive: isActive,
         });
       });
-      $(".date-filter a").each((_, el) => {
+      $(".date-filter a").each(function (_, el) {
         const $el = $(el);
         const name = $el.text()?.trim() || "";
         const value = $el.attr("data-date") || "";
@@ -78,7 +78,7 @@ class PornHoarderScraper {
       });
       filters.durationRange.min = 0;
       filters.durationRange.max = 3600;
-      $(".author-filter a").each((_, el) => {
+      $(".author-filter a").each(function (_, el) {
         const $el = $(el);
         const name = $el.text()?.trim() || "";
         const flag = $el.attr("data-author") || "";
@@ -132,7 +132,7 @@ class PornHoarderScraper {
         },
         verifiedUploaders: [],
       };
-      $(".video-list .video").each((_, el) => {
+      $(".video-list .video").each(function (_, el) {
         const $el = $(el);
         const $link = $el.find("a.video-link");
         const title = $el.find(".video-content h1").text()?.trim() || "No title";
@@ -160,7 +160,7 @@ class PornHoarderScraper {
           alreadyWatched: alreadyWatched,
         });
       });
-      $(".sort-options a").each((_, el) => {
+      $(".sort-options a").each(function (_, el) {
         const $el = $(el);
         const sortName = $el.text()?.trim() || "";
         const sortBy = $el.attr("data-sort") || "";
@@ -173,7 +173,7 @@ class PornHoarderScraper {
       });
       filters.durationRange.min = 0;
       filters.durationRange.max = 3600;
-      $(".author-filter a").each((_, el) => {
+      $(".author-filter a").each(function (_, el) {
         const $el = $(el);
         const name = $el.text()?.trim() || "";
         const flag = $el.attr("data-author") || "";
@@ -225,28 +225,36 @@ class PornHoarderScraper {
           ?.match(/url\("(.+?)"\)/)?.[1] || "";
       const duration =
         $(".video-detail-meta .item")
-          .filter((_, el) => $(el).text().includes(":"))
+          .filter(function (_, el) {
+            return $(el).text().includes(":");
+          })
           .text()
           ?.trim() || "0:00";
       const added =
         $(".video-detail-meta .item")
-          .filter((_, el) => $(el).text().includes("ago"))
+          .filter(function (_, el) {
+            return $(el).text().includes("ago");
+          })
           .text()
           ?.trim() || "Unknown";
       const size =
         $(".video-detail-meta .item")
-          .filter((_, el) => $(el).text().includes("MB") || $(el).text().includes("GB"))
+          .filter(function (_, el) {
+            return $(el).text().includes("MB") || $(el).text().includes("GB");
+          })
           .text()
           ?.trim() || "0 MB";
       const server =
         $(".video-detail-meta .item")
-          .filter((_, el) => $(el).text().includes("stream"))
+          .filter(function (_, el) {
+            return $(el).text().includes("stream");
+          })
           .text()
           ?.trim() || "Unknown";
       const videoId = $(".video-option.js_detail_options_favourites_add").attr("data-id") || "";
       const videoUrls = [];
       const tags = [];
-      $(".video-detail-servers .server-list li a").each((_, el) => {
+      $(".video-detail-servers .server-list li a").each(function (_, el) {
         const $el = $(el);
         const href = $el.attr("href") || "";
         const serverName = $el.find("img").attr("alt") || "Unknown";
@@ -255,7 +263,7 @@ class PornHoarderScraper {
           url: href,
         });
       });
-      $(".video-detail-keyword-list.keyword-list li a").each((_, el) => {
+      $(".video-detail-keyword-list.keyword-list li a").each(function (_, el) {
         const tag = $(el).text()?.trim();
         if (tag) tags.push(tag);
       });

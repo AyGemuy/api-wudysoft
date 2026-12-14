@@ -12,14 +12,16 @@ class Downloader {
       Dnt: "1",
       "Sec-Fetch-Mode": "cors",
     };
-    this.axios.interceptors.request.use((config) => {
-      config.headers = {
-        ...this.headers,
-        ...this.spoofHeaders(),
-        ...config.headers,
-      };
-      return config;
-    });
+    this.axios.interceptors.request.use(
+      function (config) {
+        config.headers = {
+          ...this.headers,
+          ...this.spoofHeaders(),
+          ...config.headers,
+        };
+        return config;
+      }.bind(this)
+    );
   }
   spoofHeaders() {
     return {
@@ -82,17 +84,25 @@ class Downloader {
     try {
       const meta = await this.getMeta(url, consent);
       if (!meta?.formats?.length) throw new Error("No formats found");
-      const formats = meta.formats.map((f) => ({
-        label: f.label,
-        resolution: f.resolution,
-        size: f.size,
-        is_audio_only: f.is_audio_only,
-        url: f.url.startsWith("/") ? this.baseDownloadUrl + f.url : f.url,
-      }));
-      const videoFormats = formats.filter((f) => !f.is_audio_only);
+      const formats = meta.formats.map(
+        function (f) {
+          return {
+            label: f.label,
+            resolution: f.resolution,
+            size: f.size,
+            is_audio_only: f.is_audio_only,
+            url: f.url.startsWith("/") ? this.baseDownloadUrl + f.url : f.url,
+          };
+        }.bind(this)
+      );
+      const videoFormats = formats.filter(function (f) {
+        return !f.is_audio_only;
+      });
       let selected =
         videoFormats.find(
-          (f) => this.slug(f.resolution) === this.slug(quality) || this.slug(f.label).includes(this.slug(quality))
+          function (f) {
+            return this.slug(f.resolution) === this.slug(quality) || this.slug(f.label).includes(this.slug(quality));
+          }.bind(this)
         ) || videoFormats[0];
       if (!selected) throw new Error("No suitable format found");
       console.log("[Downloader] Selected quality:", selected.label || selected.resolution);
@@ -101,11 +111,13 @@ class Downloader {
         task_id: task_id,
         quality: selected.resolution || selected.label,
         final_url: selected.url,
-        available_formats: videoFormats.map((f) => ({
-          resolution: f.resolution,
-          label: f.label,
-          size: f.size,
-        })),
+        available_formats: videoFormats.map(function (f) {
+          return {
+            resolution: f.resolution,
+            label: f.label,
+            size: f.size,
+          };
+        }),
       };
     } catch (err) {
       console.error("[Downloader] Download failed:", err.message);

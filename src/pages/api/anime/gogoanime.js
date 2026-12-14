@@ -55,7 +55,7 @@ class Gogoanime {
   async getEpisodes(name, episode) {
     if (!name) throw new Error("Missing Paramenters: anime name is not provided.");
     if (!episode) throw new Error("Missing Paramenters: anime episode number is not provided");
-    const Episode = await this.getFromLink(`${this.base_url}/${name}-episode-${episode}`).catch((err) => {});
+    const Episode = await this.getFromLink(`${this.base_url}/${name}-episode-${episode}`).catch(function (err) {});
     return Episode ? Episode : {};
   }
   async fetchAnime(link) {

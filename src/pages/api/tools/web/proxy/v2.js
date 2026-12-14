@@ -14,13 +14,17 @@ class Proxysite {
         {
           length: 20,
         },
-        (_, i) => `US${i + 1}`
+        function (_, i) {
+          return `US${i + 1}`;
+        }
       ),
       EU: Array.from(
         {
           length: 20,
         },
-        (_, i) => `EU${i + 1}`
+        function (_, i) {
+          return `EU${i + 1}`;
+        }
       ),
     };
   }

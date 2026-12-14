@@ -1,7 +1,7 @@
 import FormData from "form-data";
 import * as cfg from "@/config/api";
 import PROMPT from "@/config/ai-prompt";
-import { sleep } from "@/utils/time";
+import { sleep } from "@/utils/helper/timer";
 
 class WudysoftAPI {
   constructor() {
@@ -89,7 +89,7 @@ class DeeVidAPI {
   _random() {
     return Math.random().toString(36).substring(2, 12);
   }
-  async _convertToBuffer(input) {
+  async _cvtToBuf(input) {
     if (Buffer.isBuffer(input)) {
       return input;
     }
@@ -110,7 +110,7 @@ class DeeVidAPI {
     }
     throw new Error("Format input tidak didukung. Gunakan URL, base64, atau Buffer.");
   }
-  async _uploadSingleImage(imageBuffer, accessToken) {
+  async _uplSingleImg(imageBuffer, accessToken) {
     const form = new FormData();
     form.append("file", imageBuffer, {
       filename: `${Date.now()}.png`,
@@ -145,15 +145,15 @@ class DeeVidAPI {
     console.log(`\n→ Memproses ${urls.length} gambar...`);
     for (const url of urls) {
       console.log(`  Upload gambar ${imageIds.length + 1}/${urls.length}...`);
-      const buffer = await this._convertToBuffer(url);
-      const imageId = await this._uploadSingleImage(buffer, accessToken);
+      const buffer = await this._cvtToBuf(url);
+      const imageId = await this._uplSingleImg(buffer, accessToken);
       imageIds.push(imageId);
       console.log(`  ✓ Image ID: ${imageId}`);
     }
     console.log(`✓ Total ${imageIds.length} gambar berhasil diupload`);
     return imageIds;
   }
-  async _performRegistration() {
+  async _performReg() {
     console.log("\n====== MEMULAI REGISTRASI DEEVID ======");
     const email = await this.wudysoft.createEmail();
     if (!email) throw new Error("Gagal membuat email sementara.");
@@ -242,7 +242,7 @@ class DeeVidAPI {
   async register() {
     try {
       console.log("Proses: Mendaftarkan akun baru...");
-      const sessionData = await this._performRegistration();
+      const sessionData = await this._performReg();
       const sessionToSave = JSON.stringify({
         email: sessionData.email,
         password: sessionData.password,
@@ -321,7 +321,7 @@ class DeeVidAPI {
       throw new Error(`Gagal memuat sesi: ${e.message}`);
     }
   }
-  async _ensureValidSession({ key }) {
+  async _ensureValidSess({ key }) {
     let sessionData;
     let currentKey = key;
     if (key) {
@@ -351,7 +351,7 @@ class DeeVidAPI {
     size = "SIXTEEN_BY_NINE",
   }) {
     try {
-      const { sessionData, key: currentKey } = await this._ensureValidSession({
+      const { sessionData, key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`\n→ Membuat video dari teks...`);
@@ -399,7 +399,7 @@ class DeeVidAPI {
     promptEnhanced = true,
   }) {
     try {
-      const { sessionData, key: currentKey } = await this._ensureValidSession({
+      const { sessionData, key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`\n→ Membuat video dari gambar...`);
@@ -443,7 +443,7 @@ class DeeVidAPI {
   }
   async txt2img({ key, prompt, modelType = "MODEL_FOUR", modelVersion = "MODEL_FOUR_NANO_BANANA", count = 1 }) {
     try {
-      const { sessionData, key: currentKey } = await this._ensureValidSession({
+      const { sessionData, key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`\n→ Membuat gambar dari teks...`);
@@ -487,7 +487,7 @@ class DeeVidAPI {
     count = 1,
   }) {
     try {
-      const { sessionData, key: currentKey } = await this._ensureValidSession({
+      const { sessionData, key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       console.log(`\n→ Membuat gambar dari gambar...`);
@@ -528,7 +528,7 @@ class DeeVidAPI {
   }
   async statusVideo({ key, task_id }) {
     try {
-      const { sessionData, key: currentKey } = await this._ensureValidSession({
+      const { sessionData, key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       const response = await fetch(`${this.config.apiUrl}/video/video/task/${task_id}`, {
@@ -555,7 +555,7 @@ class DeeVidAPI {
   }
   async statusImage({ key, task_id }) {
     try {
-      const { sessionData, key: currentKey } = await this._ensureValidSession({
+      const { sessionData, key: currentKey } = await this._ensureValidSess({
         key: key,
       });
       const response = await fetch(`${this.config.apiUrl}/image/image/task/${task_id}`, {
@@ -583,7 +583,13 @@ class DeeVidAPI {
   async list_key() {
     try {
       const allPastes = await this.wudysoft.listPastes();
-      return allPastes.filter((paste) => paste.title?.startsWith("deevid-session-")).map((paste) => paste.key);
+      return allPastes
+        .filter(function (paste) {
+          return paste.title?.startsWith("deevid-session-");
+        })
+        .map(function (paste) {
+          return paste.key;
+        });
     } catch (error) {
       console.error(`[ERROR] List key gagal: ${error.message}`);
       throw error;

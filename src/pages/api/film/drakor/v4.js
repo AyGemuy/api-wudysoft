@@ -5,22 +5,28 @@ async function searchDrakor(query) {
       html = await response.text(),
       $ = cheerio.load(html);
     return $("#post.archive")
-      .map((index, element) => ({
-        title: $(element).find("h2 a").text().trim(),
-        link: $(element).find("h2 a").attr("href"),
-        image: $(element).find("img").attr("src"),
-        categories: $(element)
-          .find('.genrenya span[rel="tag"]')
-          .map((index, el) => $(el).text())
-          .get(),
-        year: $(element).find('.category a[rel="tag"]').text(),
-        episodes: $(element)
-          .find(".category")
-          .contents()
-          .filter((index, el) => 3 === el.nodeType)
-          .text()
-          .trim(),
-      }))
+      .map(function (index, element) {
+        return {
+          title: $(element).find("h2 a").text().trim(),
+          link: $(element).find("h2 a").attr("href"),
+          image: $(element).find("img").attr("src"),
+          categories: $(element)
+            .find('.genrenya span[rel="tag"]')
+            .map(function (index, el) {
+              return $(el).text();
+            })
+            .get(),
+          year: $(element).find('.category a[rel="tag"]').text(),
+          episodes: $(element)
+            .find(".category")
+            .contents()
+            .filter(function (index, el) {
+              return 3 === el.nodeType;
+            })
+            .text()
+            .trim(),
+        };
+      })
       .get();
   } catch (error) {
     return (console.error("Error:", error), []);

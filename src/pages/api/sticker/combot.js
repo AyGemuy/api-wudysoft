@@ -16,7 +16,7 @@ class Combot {
   async req(path = "", params = {}) {
     try {
       const url_obj = new URL(`${this.target_base_url}${path}`);
-      Object.entries(params || {}).forEach(([key, val]) => {
+      Object.entries(params || {}).forEach(function ([key, val]) {
         if (key === "page" && (Number(val) === 1 || String(val) === "1")) {
           return;
         }
@@ -71,7 +71,7 @@ class Combot {
       const page_match = current_page_text ? current_page_text.match(/\d+/) : null;
       const current_page = page_match ? parseInt(page_match[0], 10) : 1;
       let max_page = current_page;
-      _(".stickers-page-link").each((i, el) => {
+      _(".stickers-page-link").each(function (i, el) {
         const elem = _(el);
         const text_num = parseInt(elem.text().trim(), 10);
         const href = elem.attr("href") || "";
@@ -84,7 +84,7 @@ class Combot {
       const next_page = current_page < max_page ? current_page + 1 : null;
       const prev_page = current_page > 1 ? current_page - 1 : null;
       const stickers = _(".stickerset")
-        .map((i, el) => {
+        .map(function (i, el) {
           const elem_id =
             _(el)
               .attr("id")
@@ -97,8 +97,12 @@ class Combot {
             const preview_urls = _(el)
               .find(".stickerset__image")
               .get()
-              .map((img) => _(img).attr("data-src") || _(img).find("img").attr("src") || _(img).attr("src") || "")
-              .filter((src) => src && !src.startsWith("data:") && !src.endsWith("/telegram.svg"));
+              .map(function (img) {
+                return _(img).attr("data-src") || _(img).find("img").attr("src") || _(img).attr("src") || "";
+              })
+              .filter(function (src) {
+                return src && !src.startsWith("data:") && !src.endsWith("/telegram.svg");
+              });
             return {
               id: data?._id || elem_id || "",
               title: data?.title || _(el).find(".stickers-card-title-wrap")?.first()?.text()?.trim() || "",

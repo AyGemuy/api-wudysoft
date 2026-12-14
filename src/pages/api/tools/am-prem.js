@@ -49,11 +49,11 @@ class AlightPremium {
   }
   _itcp(client, name) {
     client.interceptors.request.use(
-      (config) => {
+      function (config) {
         console.log(`[REQ] [${name}] ${config.method?.toUpperCase()} -> ${config.url}`);
         return config;
       },
-      (error) => {
+      function (error) {
         console.log(`[REQ-ERROR] [${name}] Gagal mengirim request:`, error?.message);
         return {
           data: null,
@@ -63,11 +63,11 @@ class AlightPremium {
       }
     );
     client.interceptors.response.use(
-      (response) => {
+      function (response) {
         console.log(`[RES] [${name}] ${response.status} <- ${response.config?.url}`);
         return response;
       },
-      (error) => {
+      function (error) {
         console.log(
           `[RES-ERROR] [${name}] ${error.response?.status || "NET_ERR"} <- ${error.config?.url}:`,
           error.response?.data || error.message
@@ -81,7 +81,9 @@ class AlightPremium {
     );
   }
   async _slp(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
   _gPw() {
     return crypto.randomBytes(12).toString("hex");
@@ -292,12 +294,16 @@ class AlightPremium {
     } catch (global_err) {
       console.log("[FATAL] Terjadi kesalahan global pada loop eksekusi:", global_err?.message || global_err);
     }
-    const has_success = final_results.some((r) => r.verification_status === "success");
+    const has_success = final_results.some(function (r) {
+      return r.verification_status === "success";
+    });
     return {
       status: has_success ? "success" : "failed",
-      result: final_results.map((item) => ({
-        ...item,
-      })),
+      result: final_results.map(function (item) {
+        return {
+          ...item,
+        };
+      }),
       count: count,
       key: active_key,
     };

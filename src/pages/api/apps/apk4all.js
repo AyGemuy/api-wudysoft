@@ -28,14 +28,18 @@ class Apk4AllScraper {
   parseSearch(html) {
     const $ = cheerio.load(html);
     return $(".app-list .col-4")
-      .map((_, el) => ({
-        title: $(el).find(".title").text().trim() || "",
-        developer: $(el).find(".developer").text().trim() || "",
-        image: $(el).find("img.lazy").attr("data-src") || "",
-        link: $(el).find("a").attr("href") || "",
-      }))
+      .map(function (_, el) {
+        return {
+          title: $(el).find(".title").text().trim() || "",
+          developer: $(el).find(".developer").text().trim() || "",
+          image: $(el).find("img.lazy").attr("data-src") || "",
+          link: $(el).find("a").attr("href") || "",
+        };
+      })
       .get()
-      .filter((app) => Object.values(app).every(Boolean));
+      .filter(function (app) {
+        return Object.values(app).every(Boolean);
+      });
   }
   async detail(url) {
     if (!this.cookies) await this.getCookies();
@@ -63,7 +67,9 @@ class Apk4AllScraper {
       developer: $('.app-details .row div:contains("Developer")').text().replace("Developer", "").trim() || "",
       categories:
         $('.app-details .row div:contains("Categories") a')
-          .map((_, el) => $(el).text().trim())
+          .map(function (_, el) {
+            return $(el).text().trim();
+          })
           .get()
           .join(", ") || "",
       platforms: $('.app-details .row div:contains("Platforms") a').text().trim() || "",

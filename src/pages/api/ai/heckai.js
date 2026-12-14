@@ -88,22 +88,36 @@ class HeckAI {
       });
       const stream = r.data;
       let buf = "";
-      stream.on("data", (c) => {
-        buf += c.toString();
-        let parts = buf.split("\n");
-        buf = parts.pop() ?? "";
-        parts.forEach((line) => this.proc(line));
-      });
-      return new Promise((resolve, reject) => {
-        stream.on("end", () => {
-          if (buf.trim()) this.proc(buf);
-          console.log("\n🏁 Done.");
-          resolve({
-            ...this.state.res,
+      stream.on(
+        "data",
+        function (c) {
+          buf += c.toString();
+          let parts = buf.split("\n");
+          buf = parts.pop() ?? "";
+          parts.forEach(
+            function (line) {
+              return this.proc(line);
+            }.bind(this)
+          );
+        }.bind(this)
+      );
+      return new Promise(
+        function (resolve, reject) {
+          stream.on(
+            "end",
+            function () {
+              if (buf.trim()) this.proc(buf);
+              console.log("\n🏁 Done.");
+              resolve({
+                ...this.state.res,
+              });
+            }.bind(this)
+          );
+          stream.on("error", function (e) {
+            return reject(e);
           });
-        });
-        stream.on("error", (e) => reject(e));
-      });
+        }.bind(this)
+      );
     } catch (e) {
       console.error("❌ Chat Err:", e?.response?.status || e?.message);
       return null;
@@ -149,7 +163,7 @@ class HeckAI {
   push(d) {
     if (Array.isArray(d)) {
       this.state.res.sources = [...this.state.res.sources, ...d];
-      d.forEach((x, i) => {
+      d.forEach(function (x, i) {
         if (x?.title) console.log(`  - ${x.title.slice(0, 50)}...`);
       });
       return;

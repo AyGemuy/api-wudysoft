@@ -14,14 +14,14 @@ class FSave {
   decodeData(data) {
     let [part1, part2, part3, part4, part5] = data;
     let part6 = "";
-    const decodeSegment = (segment, base, length) => {
+    function decodeSegment(segment, base, length) {
       const charSet = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ+/".split("");
       let baseSet = charSet.slice(0, base);
       let decodeSet = charSet.slice(0, length);
       let decodedValue = segment
         .split("")
         .reverse()
-        .reduce((accum, char, index) => {
+        .reduce(function (accum, char, index) {
           return accum + baseSet.indexOf(char) * Math.pow(base, index);
         }, 0);
       let result = "";
@@ -30,7 +30,7 @@ class FSave {
         decodedValue = Math.floor(decodedValue / length);
       }
       return result || "0";
-    };
+    }
     for (let i = 0, len = part1.length; i < len; i++) {
       let segment = "";
       while (part1[i] !== part3[part5]) {
@@ -50,7 +50,9 @@ class FSave {
         .split("decodeURIComponent(escape(r))}(")[1]
         .split("))")[0]
         .split(",")
-        .map((item) => item.replace(/"/g, "").trim());
+        .map(function (item) {
+          return item.replace(/"/g, "").trim();
+        });
     } catch (error) {
       throw new Error("Gagal mengekstrak parameter");
     }
@@ -66,7 +68,7 @@ class FSave {
         .replace(/\\(\\)?/g, "");
       const $ = cheerio.load(html);
       const downloadLinks = [];
-      $("div.download-items__btn a").each((index, button) => {
+      $("div.download-items__btn a").each(function (index, button) {
         let downloadUrl = $(button).attr("href");
         if (!/https?:\/\//.test(downloadUrl || "")) {
           downloadUrl = "https://snapsave.app" + downloadUrl;

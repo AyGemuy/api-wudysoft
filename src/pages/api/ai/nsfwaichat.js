@@ -182,10 +182,14 @@ class NsfwAiChat {
           ...rest,
         },
       });
-      const list = (data?.data || []).map((item) => ({
-        ...item,
-        avatar_url: this._p(item?.avatar),
-      }));
+      const list = (data?.data || []).map(
+        function (item) {
+          return {
+            ...item,
+            avatar_url: this._p(item?.avatar),
+          };
+        }.bind(this)
+      );
       Object.assign(list, {
         total: data?.total || 0,
         size: data?.size || 0,
@@ -290,8 +294,8 @@ class NsfwAiChat {
       const chunks = [];
       let fullText = "";
       let buffer = "";
-      await new Promise((resolve, reject) => {
-        response.data.on("data", (chunk) => {
+      await new Promise(function (resolve, reject) {
+        response.data.on("data", function (chunk) {
           try {
             buffer += chunk.toString("utf8");
             let lineIndex;
@@ -310,8 +314,12 @@ class NsfwAiChat {
             }
           } catch (e) {}
         });
-        response.data.on("end", () => resolve());
-        response.data.on("error", (e) => reject(e));
+        response.data.on("end", function () {
+          return resolve();
+        });
+        response.data.on("error", function (e) {
+          return reject(e);
+        });
       });
       if (fullText)
         history.push({

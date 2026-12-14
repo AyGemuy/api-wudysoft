@@ -48,16 +48,20 @@ class FunFunArt {
     });
     return decryptedJson.text;
   }
-  getSessionTokenFromCookies() {
+  getSessTokenFromCks() {
     const cookies = this.cookieJar.getCookiesSync("https://www.funfun.art");
-    const sessionCookie = cookies.find((cookie) => cookie.key === "__Secure-authjs.session-token");
+    const sessionCookie = cookies.find(function (cookie) {
+      return cookie.key === "__Secure-authjs.session-token";
+    });
     const token = sessionCookie ? sessionCookie.value : null;
     console.log("[COOKIE] Retrieved session token from cookiejar:", token ? token.substring(0, 10) + "..." : "null");
     return token;
   }
-  getCSRFTokenFromCookies() {
+  getCsrfTokenFromCks() {
     const cookies = this.cookieJar.getCookiesSync("https://www.funfun.art");
-    const csrfCookie = cookies.find((cookie) => cookie.key === "__Host-authjs.csrf-token");
+    const csrfCookie = cookies.find(function (cookie) {
+      return cookie.key === "__Host-authjs.csrf-token";
+    });
     const token = csrfCookie ? csrfCookie.value.split("%7C")[0] : null;
     console.log("[COOKIE] Retrieved CSRF token from cookiejar:", token ? token.substring(0, 10) + "..." : "null");
     return token;
@@ -92,7 +96,7 @@ class FunFunArt {
       throw new Error(`Failed to check OTP: ${error.message}`);
     }
   }
-  async initializeSession() {
+  async initSess() {
     console.log("[SESSION] Initializing session by visiting main page...");
     try {
       await this.client.get("https://www.funfun.art/ai-art-generator?pipeline=img2vid", {
@@ -113,11 +117,11 @@ class FunFunArt {
             "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Mobile Safari/537.36",
         },
       });
-      this.sessionToken = this.getSessionTokenFromCookies();
+      this.sessionToken = this.getSessTokenFromCks();
       console.log("[SESSION] Main page visited. Session token might be set.");
     } catch (error) {
       console.warn("[SESSION] Error initializing session (might be normal, just to set cookies):", error.message);
-      this.sessionToken = this.getSessionTokenFromCookies();
+      this.sessionToken = this.getSessTokenFromCks();
     }
   }
   async getCSRFToken() {
@@ -143,7 +147,7 @@ class FunFunArt {
     console.log(`[AUTH] Sending sign-in request for email: ${email}...`);
     try {
       if (!this.csrfToken) {
-        this.csrfToken = this.getCSRFTokenFromCookies();
+        this.csrfToken = this.getCsrfTokenFromCks();
         if (!this.csrfToken) {
           await this.getCSRFToken();
         }
@@ -171,7 +175,7 @@ class FunFunArt {
       throw new Error(`Failed to sign in: ${error.message}`);
     }
   }
-  async verifyOTPCallback(callbackUrl) {
+  async verifyOtpCb(callbackUrl) {
     console.log(`[AUTH] Verifying OTP callback URL: ${callbackUrl.substring(0, 50)}...`);
     try {
       const response = await this.client.get(callbackUrl, {
@@ -194,7 +198,7 @@ class FunFunArt {
         },
         maxRedirects: 5,
       });
-      this.sessionToken = this.getSessionTokenFromCookies();
+      this.sessionToken = this.getSessTokenFromCks();
       if (!this.sessionToken) {
         console.error("[AUTH] OTP verification successful, but session token not found after callback.");
         throw new Error("OTP verification successful, but session token not found.");
@@ -203,7 +207,7 @@ class FunFunArt {
       return response.data;
     } catch (error) {
       console.error("[AUTH] Failed to verify OTP callback:", error.message);
-      this.sessionToken = this.getSessionTokenFromCookies();
+      this.sessionToken = this.getSessTokenFromCks();
       if (!this.sessionToken) {
         throw new Error(`Failed to verify OTP: ${error.message}`);
       }
@@ -211,7 +215,7 @@ class FunFunArt {
       return null;
     }
   }
-  async generateUploadLinks(files) {
+  async genUplLinks(files) {
     console.log("[API] Generating upload links for files...");
     try {
       const response = await this.client.post(`${this.baseURL}/generate-upload-links`, files, {
@@ -265,7 +269,7 @@ class FunFunArt {
   }
   async txt2img({ prompt, ...rest }) {
     console.log("[TXT2IMG] Sending txt2img request...");
-    this.sessionToken = this.getSessionTokenFromCookies();
+    this.sessionToken = this.getSessTokenFromCks();
     if (!this.sessionToken) {
       console.error("[TXT2IMG] No active session token found. Authentication may be required.");
       throw new Error("No active session token. Please authenticate first.");
@@ -339,7 +343,7 @@ class FunFunArt {
   }
   async img2img({ imageUrl, prompt, ...rest }) {
     console.log("[IMG2IMG] Sending img2img request...");
-    this.sessionToken = this.getSessionTokenFromCookies();
+    this.sessionToken = this.getSessTokenFromCks();
     if (!this.sessionToken) {
       console.error("[IMG2IMG] No active session token found. Authentication may be required.");
       throw new Error("No active session token. Please authenticate first.");
@@ -423,7 +427,7 @@ class FunFunArt {
       const decryptedData = await this.dec(task_id);
       const originalTaskId = decryptedData.id;
       const associatedSessionToken = decryptedData.session;
-      const currentSessionToken = this.getSessionTokenFromCookies();
+      const currentSessionToken = this.getSessTokenFromCks();
       if (associatedSessionToken && currentSessionToken !== associatedSessionToken) {
         console.warn(`[STATUS] Session token mismatch detected. Updating cookiejar to use associatedSessionToken.`);
         this.cookieJar.setCookieSync(
@@ -453,8 +457,8 @@ class FunFunArt {
   async authenticate() {
     console.log("--- STARTING AUTHENTICATION FLOW ---");
     try {
-      await this.initializeSession();
-      this.debugSessionToken();
+      await this.initSess();
+      this.debugSessToken();
       const email = await this.createTempEmail();
       await this.getCSRFToken();
       await this.signInWithEmail(email);
@@ -462,7 +466,9 @@ class FunFunArt {
       let otpLink = null;
       console.log("[AUTH] Waiting for OTP link (max 15 attempts, 3s interval)...");
       while (attempts < 15 && !otpLink) {
-        await new Promise((resolve) => setTimeout(resolve, 3e3));
+        await new Promise(function (resolve) {
+          return setTimeout(resolve, 3e3);
+        });
         otpLink = await this.checkOTPLink(email);
         attempts++;
       }
@@ -470,14 +476,14 @@ class FunFunArt {
         console.error("[AUTH] OTP link not received after maximum attempts.");
         throw new Error("OTP link not received");
       }
-      await this.verifyOTPCallback(otpLink);
-      this.sessionToken = this.getSessionTokenFromCookies();
+      await this.verifyOtpCb(otpLink);
+      this.sessionToken = this.getSessTokenFromCks();
       if (!this.sessionToken) {
         console.error("[AUTH] Authentication completed, but sessionToken is still null. This indicates a problem.");
         throw new Error("Authentication completed, but session token is missing.");
       }
       console.log("--- AUTHENTICATION SUCCESSFUL ---");
-      this.debugSessionToken();
+      this.debugSessToken();
       return {
         email: email,
         sessionToken: this.sessionToken,
@@ -488,13 +494,13 @@ class FunFunArt {
       throw new Error(`Authentication failed: ${error.message}`);
     }
   }
-  debugSessionToken() {
+  debugSessToken() {
     console.log(
       "[DEBUG] Current Session Token (this.sessionToken):",
       this.sessionToken ? this.sessionToken.substring(0, 10) + "..." : "null"
     );
     console.log("[DEBUG] All cookies in cookiejar:");
-    this.cookieJar.getCookiesSync("https://www.funfun.art").forEach((cookie) => {
+    this.cookieJar.getCookiesSync("https://www.funfun.art").forEach(function (cookie) {
       const expiry =
         cookie.expires instanceof Date
           ? cookie.expires.toISOString()

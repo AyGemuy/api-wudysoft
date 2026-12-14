@@ -15,7 +15,9 @@ class ImageColorizer {
     };
   }
   slp(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
   async getBuf(input) {
     try {

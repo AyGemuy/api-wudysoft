@@ -148,7 +148,10 @@ class ChatEvo {
       params: rest,
     });
     let list = res?.data ?? [];
-    if (mode) list = list.filter((m) => m?.type === mode);
+    if (mode)
+      list = list.filter(function (m) {
+        return m?.type === mode;
+      });
     return list;
   }
   async generate({ mode = "image", prompt, image, ...rest } = {}) {

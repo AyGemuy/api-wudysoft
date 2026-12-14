@@ -831,9 +831,13 @@ const VOICE_LIST = {
     },
   ],
 };
-const ALL_VOICES = Object.entries(VOICE_LIST).reduce((acc, [cat, voices]) => {
-  voices.forEach((v) => {
-    if (!acc.find((x) => x.id === v.id)) {
+const ALL_VOICES = Object.entries(VOICE_LIST).reduce(function (acc, [cat, voices]) {
+  voices.forEach(function (v) {
+    if (
+      !acc.find(function (x) {
+        return x.id === v.id;
+      })
+    ) {
       acc.push({
         ...v,
         cat: cat,
@@ -847,16 +851,33 @@ function find_voice(query, opts = {}) {
   if (!query) return null;
   const q = query.toLowerCase().trim();
   let pool = ALL_VOICES;
-  if (opts.gender) pool = pool.filter((v) => v.gender === opts.gender);
-  if (opts.cat) pool = pool.filter((v) => v.cat === opts.cat);
-  if (opts.lang) pool = pool.filter((v) => v.lang === opts.lang);
-  let found = pool.find((v) => v.id === q);
+  if (opts.gender)
+    pool = pool.filter(function (v) {
+      return v.gender === opts.gender;
+    });
+  if (opts.cat)
+    pool = pool.filter(function (v) {
+      return v.cat === opts.cat;
+    });
+  if (opts.lang)
+    pool = pool.filter(function (v) {
+      return v.lang === opts.lang;
+    });
+  let found = pool.find(function (v) {
+    return v.id === q;
+  });
   if (found) return found;
-  found = pool.find((v) => v.name.toLowerCase() === q);
+  found = pool.find(function (v) {
+    return v.name.toLowerCase() === q;
+  });
   if (found) return found;
-  found = pool.find((v) => v.name.toLowerCase().includes(q));
+  found = pool.find(function (v) {
+    return v.name.toLowerCase().includes(q);
+  });
   if (found) return found;
-  found = pool.find((v) => v.id.toLowerCase().includes(q));
+  found = pool.find(function (v) {
+    return v.id.toLowerCase().includes(q);
+  });
   if (found) return found;
   return null;
 }

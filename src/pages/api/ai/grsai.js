@@ -44,7 +44,9 @@ class GrsAI {
     const text = await response.text();
     if (text.trim().startsWith("data:")) {
       try {
-        const lines = text.split("\n").filter((line) => line.trim());
+        const lines = text.split("\n").filter(function (line) {
+          return line.trim();
+        });
         for (const line of lines) {
           if (line.startsWith("data:")) {
             const jsonStr = line.substring(5).trim();

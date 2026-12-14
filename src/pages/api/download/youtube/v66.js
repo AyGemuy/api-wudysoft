@@ -32,24 +32,26 @@ class NeoDownloader {
     const [prefix] = decoded.split("|");
     let nonce = 0;
     const maxIter = 5e6;
-    return new Promise((resolve) => {
-      const worker = () => {
-        for (let i = 0; i < 1e3; i++) {
-          nonce++;
-          const hashStr = `${prefix}|${nonce}|${OPEN_API}`;
-          if (this.hash(hashStr).startsWith(target)) {
-            this.log(`✅ PoW solved: ${nonce}`);
-            return resolve(nonce);
+    return new Promise(
+      function (resolve) {
+        const worker = function () {
+          for (let i = 0; i < 1e3; i++) {
+            nonce++;
+            const hashStr = `${prefix}|${nonce}|${OPEN_API}`;
+            if (this.hash(hashStr).startsWith(target)) {
+              this.log(`✅ PoW solved: ${nonce}`);
+              return resolve(nonce);
+            }
+            if (nonce >= maxIter) {
+              this.log("❌ PoW failed");
+              return resolve(0);
+            }
           }
-          if (nonce >= maxIter) {
-            this.log("❌ PoW failed");
-            return resolve(0);
-          }
-        }
-        setImmediate(worker);
-      };
-      worker();
-    });
+          setImmediate(worker);
+        }.bind(this);
+        worker();
+      }.bind(this)
+    );
   }
   async getChallenge() {
     this.log("📥 Getting challenge...");

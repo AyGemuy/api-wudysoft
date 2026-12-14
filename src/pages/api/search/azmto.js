@@ -6,7 +6,7 @@ async function searchAzm(query) {
     const html = await response.text();
     const $ = cheerio.load(html);
     return $(".col-3.col-tb-4.col-p-6.col-md-2.poster-col")
-      .map((index, element) => {
+      .map(function (index, element) {
         const $element = $(element);
         return {
           posterLink: "https://azm.to" + $element.find(".poster").attr("href"),
@@ -30,7 +30,9 @@ async function detailAzm(query) {
     const $ = cheerio.load(html);
     const details = {};
     details.breadcrumbs = $(".container.row.details .col-12.breadcrumbs.has-icon a")
-      .map((_, el) => $(el).text().trim())
+      .map(function (_, el) {
+        return $(el).text().trim();
+      })
       .get();
     details.posterImg = $(".container.row.details .col-3.hide-on-tab-port.details__poster img").attr("src");
     details.title = $(".container.row.details .col-6.col-md-7.mb-2.col-tl-9.col-tb-12.details__info .details__heading")
@@ -52,7 +54,9 @@ async function detailAzm(query) {
       .text()
       .trim();
     details.genres = $(".container.row.details .col-6.col-md-7.mb-2.col-tl-9.col-tb-12.details__info .details__genre a")
-      .map((_, el) => $(el).text().trim())
+      .map(function (_, el) {
+        return $(el).text().trim();
+      })
       .get();
     details.overview = $(
       ".container.row.details .col-6.col-md-7.mb-2.col-tl-9.col-tb-12.details__info .details__overview"
@@ -62,10 +66,12 @@ async function detailAzm(query) {
     details.serverLinks = $(
       ".container.row.details .col-12.m-children-bottom-1.flex.flex-between.col-12.mt-1.player__server-wrapper .details__genre a"
     )
-      .map((_, el) => ({
-        link: $(el).attr("value"),
-        label: $(el).find("span").text().trim(),
-      }))
+      .map(function (_, el) {
+        return {
+          link: $(el).attr("value"),
+          label: $(el).find("span").text().trim(),
+        };
+      })
       .get();
     return details;
   } catch (error) {

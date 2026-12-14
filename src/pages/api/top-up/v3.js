@@ -37,7 +37,9 @@ class BagusPulsaService {
         headers: this.defaultHeaders,
       });
       const cookies = await this.jar.getCookies(url);
-      const csrfCookie = cookies.find((cookie) => cookie.key === "csrf_cookie");
+      const csrfCookie = cookies.find(function (cookie) {
+        return cookie.key === "csrf_cookie";
+      });
       if (!csrfCookie) {
         const $ = cheerio.load(response.data);
         return $('input[name="csrf_token"]').val();

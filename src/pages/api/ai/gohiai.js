@@ -2,30 +2,34 @@ import axios from "axios";
 import CryptoJS from "crypto-js";
 import Qs from "qs";
 import WebSocket from "ws";
-const config = () => ({
-  public: {
-    env: "production",
-    apiBase: "https://api.gohiai.com/",
-    signKey: "5bAzcHdC0udbtarX",
-    aesKey: "W9vXZDaIVAKn2jAb",
-    siteUrl: "https://www.gohiai.com",
-    socketPath: "stream.gohiai.com",
-  },
-});
+function config() {
+  return {
+    public: {
+      env: "production",
+      apiBase: "https://api.gohiai.com/",
+      signKey: "5bAzcHdC0udbtarX",
+      aesKey: "W9vXZDaIVAKn2jAb",
+      siteUrl: "https://www.gohiai.com",
+      socketPath: "stream.gohiai.com",
+    },
+  };
+}
 const _mockStorage = {};
 const storage = {
-  set: (key, value) => {
+  set(key, value) {
     _mockStorage[key] = value;
   },
-  get: (key) => _mockStorage[key],
-  remove: (key) => {
+  get(key) {
+    return _mockStorage[key];
+  },
+  remove(key) {
     delete _mockStorage[key];
   },
 };
 const PROFILE_KEY = "profile";
 let _profileCache = undefined;
 
-function generateRandomString(length = 32) {
+function genRndStr(length = 32) {
   const characters = "ABCDEFGHJKMNPQRSTWXYZabcdefhijkmnprstwxyz2345678";
   const charactersLength = characters.length;
   let result = "";
@@ -37,7 +41,7 @@ function generateRandomString(length = 32) {
 
 function getProfileId() {
   if (!_profileCache) {
-    _profileCache = generateRandomString(24);
+    _profileCache = genRndStr(24);
   }
   return _profileCache;
 }
@@ -45,7 +49,7 @@ function getProfileId() {
 function getUserProfile() {
   let profile = storage.get(PROFILE_KEY);
   if (!profile) {
-    profile = generateRandomString(24);
+    profile = genRndStr(24);
     setUserProfile(profile);
   }
   return profile;
@@ -89,11 +93,11 @@ function decryptData(key, iv, encryptedBase64) {
   return decrypted;
 }
 
-function generateGetSignature(params, requestId, timestamp, signKey) {
+function genGetSig(params, requestId, timestamp, signKey) {
   if (!params) return CryptoJS.MD5(`${requestId}${timestamp}${signKey}`);
   const sortedKeys = Object.keys(params).sort().reverse();
   const sortedParams = {};
-  sortedKeys.forEach((key) => {
+  sortedKeys.forEach(function (key) {
     sortedParams[key] = params[key];
   });
   const queryString = Qs.stringify(sortedParams, {
@@ -102,7 +106,7 @@ function generateGetSignature(params, requestId, timestamp, signKey) {
   return CryptoJS.MD5(`${queryString}${requestId}${timestamp}${signKey}`);
 }
 
-function generatePostSignature(data, requestId, timestamp, signKey) {
+function genPostSig(data, requestId, timestamp, signKey) {
   let signString = `${requestId}${timestamp}${signKey}`;
   if (data) {
     signString = `${JSON.stringify(data)}${signString}`;
@@ -110,11 +114,11 @@ function generatePostSignature(data, requestId, timestamp, signKey) {
   return CryptoJS.MD5(signString);
 }
 
-function generateWebSocketSignature(did, requestId, timestamp, signKey) {
+function genWebSocketSig(did, requestId, timestamp, signKey) {
   return CryptoJS.MD5(`${did}${requestId}${timestamp}${signKey}`).toString();
 }
 
-function generateWebSocketMessageSignature({ requestId, event, data, ts, salt, secret }) {
+function genWebSocketMsgSig({ requestId, event, data, ts, salt, secret }) {
   if (!requestId || !event || !ts || !secret) return;
   let signatureString = `${requestId}${event}`;
   if (data) {
@@ -132,7 +136,7 @@ function getPlatform() {
   return "pc";
 }
 
-function parseApiResponseData(timestamp, did, aesKey, encryptedData) {
+function prsApiRespData(timestamp, did, aesKey, encryptedData) {
   if (!encryptedData) return {};
   const signatureHash = CryptoJS.MD5(`${CryptoJS.MD5(`${did}${timestamp}`)}${aesKey}`).toString();
   const key = signatureHash.slice(0, 16);
@@ -153,22 +157,28 @@ const _mockI18n_global = {
   },
 };
 const _mockArms_global = {
-  getTraceId: () => ({
-    "EagleEye-TraceID": generateRandomString(16),
-  }),
-  api: (logData) => {},
-  avg: (key, value) => {},
+  getTraceId() {
+    return {
+      "EagleEye-TraceID": genRndStr(16),
+    };
+  },
+  api(logData) {},
+  avg(key, value) {},
 };
-const showUIMessage = (msg) => {
+function showUIMessage(msg) {
   console.log("[UI Message]", msg);
-};
-const translate = () => (key) => `Translated: ${key}`;
+}
+function translate() {
+  return function (key) {
+    return `Translated: ${key}`;
+  };
+}
 class GoHIAAIAPI {
   constructor() {
     this.config = config();
     this.axiosInstance = null;
     this.headers = null;
-    this.initializeAxios();
+    this.initAxios();
     this.wsSocket = null;
     this.wsSalt = undefined;
     this.wsCallbacks = new Map();
@@ -179,15 +189,15 @@ class GoHIAAIAPI {
     this.lastAiMessageMid = null;
     console.log("GoHIAAIAPI initialized.");
   }
-  createWebSocketInstance() {
+  createWebSocketInst() {
     const publicConfig = this.config.public;
     const did = getProfileId();
     const locale = _mockI18n_global.localeProperties.value.iso;
-    const requestId = generateRandomString();
+    const requestId = genRndStr();
     const profile = getUserProfile();
     const timestamp = Date.now();
     const url = `wss://${publicConfig.socketPath}/s/stream/w/message`;
-    const sign = generateWebSocketSignature(did, requestId, timestamp, publicConfig.signKey);
+    const sign = genWebSocketSig(did, requestId, timestamp, publicConfig.signKey);
     const protocolObj = {
       did: did,
       pf: getPlatform(),
@@ -227,14 +237,14 @@ class GoHIAAIAPI {
       rejectUnauthorized: false,
       perMessageDeflate: true,
     });
-    ws.on("open", () => {
+    ws.on("open", function () {
       console.log("WebSocket Connection Opened!");
     });
-    ws.on("error", (error) => {
+    ws.on("error", function (error) {
       console.error("WebSocket Connection Error:", error.message);
       console.error("Full Error Object:", error);
     });
-    ws.on("close", (code, reason) => {
+    ws.on("close", function (code, reason) {
       console.log(`WebSocket Connection Closed! Code: ${code}, Reason: ${reason ? reason.toString() : "No Reason"}`);
     });
     return ws;
@@ -249,10 +259,10 @@ class GoHIAAIAPI {
     this.nextCallbackId = 0;
     console.log("WebSocket connection closure sequence initiated.");
   }
-  sendWebSocketMessage(messageData) {
+  sendWebSocketMsg(messageData) {
     console.log("Preparing to send message...");
     const timestamp = Date.now();
-    const signature = generateWebSocketMessageSignature({
+    const signature = genWebSocketMsgSig({
       requestId: messageData.requestId,
       event: messageData.event,
       data: messageData.data,
@@ -273,26 +283,28 @@ class GoHIAAIAPI {
       this.wsSocket.send(payloadString);
     } else {
       console.log("Socket not open or connecting, ensuring connection and sending...");
-      this.ensureWebSocketConnected()
-        .then(() => {
-          if (this.wsSocket && this.wsSocket.readyState === WebSocket.OPEN) {
-            console.log("Re-established, sending message:", messageData.event);
-            this.wsSocket.send(payloadString);
-          } else {
-            console.error("Failed to send message: WebSocket still not open after attempting reconnection.");
-          }
-        })
-        .catch((err) => {
+      this.ensureWebSocketConne()
+        .then(
+          function () {
+            if (this.wsSocket && this.wsSocket.readyState === WebSocket.OPEN) {
+              console.log("Re-established, sending message:", messageData.event);
+              this.wsSocket.send(payloadString);
+            } else {
+              console.error("Failed to send message: WebSocket still not open after attempting reconnection.");
+            }
+          }.bind(this)
+        )
+        .catch(function (err) {
           console.error("Failed to establish WebSocket connection for sending message:", err.message);
         });
     }
   }
-  setupWebSocketHandlers() {
+  setupWebSocketHandl() {
     if (!this.wsSocket) {
       console.warn("setupWebSocketHandlers called but wsSocket is null.");
       return;
     }
-    this.wsSocket.onmessage = (event) => {
+    this.wsSocket.onmessage = function (event) {
       console.log("WebSocket Message received!");
       let parsedMessage;
       try {
@@ -333,96 +345,104 @@ class GoHIAAIAPI {
           this.wsMessageStartTime = undefined;
         }
       }
-      this.wsCallbacks.forEach((cb) => cb.call(this, parsedMessage));
-    };
-    this.wsSocket.onerror = (error) => {
+      this.wsCallbacks.forEach(
+        function (cb) {
+          return cb.call(this, parsedMessage);
+        }.bind(this)
+      );
+    }.bind(this);
+    this.wsSocket.onerror = function (error) {
       console.error("WebSocket Error:", error.message);
     };
-    this.wsSocket.onclose = () => {
+    this.wsSocket.onclose = function () {
       this.wsSocket = undefined;
       console.warn("WebSocket closed.");
-    };
+    }.bind(this);
   }
-  subscribeWebSocket(callback) {
+  subscWebSocket(callback) {
     const id = this.nextCallbackId++;
     this.wsCallbacks.set(id, callback);
     console.log(`Subscribed WebSocket callback, ID: ${id}`);
     return id;
   }
-  unsubscribeWebSocket(callbackId) {
+  unsubWebSocket(callbackId) {
     if (this.wsCallbacks.delete(callbackId)) {
       console.log(`Unsubscribed WebSocket callback ID: ${callbackId}`);
     } else {
       console.warn(`Unsubscribe failed: callback ID ${callbackId} not found.`);
     }
   }
-  async ensureWebSocketConnected() {
+  async ensureWebSocketConne() {
     console.log(`Current WS state: ${this.wsSocket ? this.wsSocket.readyState : "null"}`);
     if (!this.wsSocket || this.wsSocket.readyState === WebSocket.CLOSED) {
       console.log("WebSocket is closed or null, creating new connection.");
-      this.wsSocket = this.createWebSocketInstance();
-      this.setupWebSocketHandlers();
-      return new Promise((resolve, reject) => {
-        this.wsSocket.onopen = () => {
-          console.log("WebSocket connection opened successfully.");
-          resolve();
-        };
-        this.wsSocket.onerror = (err) => {
-          console.error("WebSocket Error during connection attempt:", err.message);
-          console.error("Full Error Object during attempt:", err);
-          this.wsSocket = undefined;
-          reject(new Error(`WebSocket connection failed. Original error: ${err.message}`));
-        };
-        this.wsSocket.onclose = (event) => {
-          console.log(
-            `WebSocket closed during connection attempt. Code: ${event.code}, Reason: ${event.reason ? event.reason.toString() : "No Reason"}`
-          );
-          this.wsSocket = undefined;
-          if (!event.wasClean) {
-            reject(new Error("WebSocket connection closed uncleanly."));
-          }
-        };
-      });
+      this.wsSocket = this.createWebSocketInst();
+      this.setupWebSocketHandl();
+      return new Promise(
+        function (resolve, reject) {
+          this.wsSocket.onopen = function () {
+            console.log("WebSocket connection opened successfully.");
+            resolve();
+          };
+          this.wsSocket.onerror = function (err) {
+            console.error("WebSocket Error during connection attempt:", err.message);
+            console.error("Full Error Object during attempt:", err);
+            this.wsSocket = undefined;
+            reject(new Error(`WebSocket connection failed. Original error: ${err.message}`));
+          }.bind(this);
+          this.wsSocket.onclose = function (event) {
+            console.log(
+              `WebSocket closed during connection attempt. Code: ${event.code}, Reason: ${event.reason ? event.reason.toString() : "No Reason"}`
+            );
+            this.wsSocket = undefined;
+            if (!event.wasClean) {
+              reject(new Error("WebSocket connection closed uncleanly."));
+            }
+          }.bind(this);
+        }.bind(this)
+      );
     } else if (this.wsSocket.readyState === WebSocket.CONNECTING) {
       console.log("WebSocket is currently connecting, waiting for open state.");
-      return new Promise((resolve, reject) => {
-        const onOpen = () => {
-          console.log("WebSocket connected (after pending).");
-          this.wsSocket.removeEventListener("open", onOpen);
-          this.wsSocket.removeEventListener("error", onError);
-          this.wsSocket.removeEventListener("close", onClose);
-          resolve();
-        };
-        const onError = (err) => {
-          console.error("WebSocket Error during pending connection:", err.message);
-          console.error("Full Error Object during pending:", err);
-          this.wsSocket.removeEventListener("open", onOpen);
-          this.wsSocket.removeEventListener("error", onError);
-          this.wsSocket.removeEventListener("close", onClose);
-          this.wsSocket = undefined;
-          reject(new Error(`WebSocket connection failed during handshake. Original error: ${err.message}`));
-        };
-        const onClose = (event) => {
-          console.log(
-            `WebSocket closed during pending connection. Code: ${event.code}, Reason: ${event.reason ? event.reason.toString() : "No Reason"}`
-          );
-          this.wsSocket.removeEventListener("open", onOpen);
-          this.wsSocket.removeEventListener("error", onError);
-          this.wsSocket.removeEventListener("close", onClose);
-          this.wsSocket = undefined;
-          if (!event.wasClean) {
-            reject(new Error("WebSocket connection closed uncleanly during pending state."));
-          }
-        };
-        this.wsSocket.addEventListener("open", onOpen);
-        this.wsSocket.addEventListener("error", onError);
-        this.wsSocket.addEventListener("close", onClose);
-      });
+      return new Promise(
+        function (resolve, reject) {
+          const onOpen = function () {
+            console.log("WebSocket connected (after pending).");
+            this.wsSocket.removeEventListener("open", onOpen);
+            this.wsSocket.removeEventListener("error", onError);
+            this.wsSocket.removeEventListener("close", onClose);
+            resolve();
+          }.bind(this);
+          const onError = function (err) {
+            console.error("WebSocket Error during pending connection:", err.message);
+            console.error("Full Error Object during pending:", err);
+            this.wsSocket.removeEventListener("open", onOpen);
+            this.wsSocket.removeEventListener("error", onError);
+            this.wsSocket.removeEventListener("close", onClose);
+            this.wsSocket = undefined;
+            reject(new Error(`WebSocket connection failed during handshake. Original error: ${err.message}`));
+          }.bind(this);
+          const onClose = function (event) {
+            console.log(
+              `WebSocket closed during pending connection. Code: ${event.code}, Reason: ${event.reason ? event.reason.toString() : "No Reason"}`
+            );
+            this.wsSocket.removeEventListener("open", onOpen);
+            this.wsSocket.removeEventListener("error", onError);
+            this.wsSocket.removeEventListener("close", onClose);
+            this.wsSocket = undefined;
+            if (!event.wasClean) {
+              reject(new Error("WebSocket connection closed uncleanly during pending state."));
+            }
+          }.bind(this);
+          this.wsSocket.addEventListener("open", onOpen);
+          this.wsSocket.addEventListener("error", onError);
+          this.wsSocket.addEventListener("close", onClose);
+        }.bind(this)
+      );
     }
     console.log("WebSocket already open. Proceeding.");
     return Promise.resolve();
   }
-  initializeAxios() {
+  initAxios() {
     const publicConfig = this.config.public;
     const commonHeaders = {
       accept: "application/json, text/plain, */*",
@@ -453,22 +473,22 @@ class GoHIAAIAPI {
       headers: commonHeaders,
     });
     this.axiosInstance.interceptors.request.use(
-      (config) => {
+      function (config) {
         console.log(`Axios Request: ${config.method.toUpperCase()} ${config.url}`);
         config.headers.lth = _mockI18n_global.localeProperties.value.iso;
         return config;
       },
-      (error) => {
+      function (error) {
         console.error("Axios Request Error:", error.message);
         return Promise.reject(error);
       }
     );
     this.axiosInstance.interceptors.response.use(
-      (response) => {
+      function (response) {
         const statusCode = response.status;
         if ((statusCode >= 200 && statusCode < 300) || statusCode === 304) {
           const responseData = response.data;
-          const decryptedData = parseApiResponseData(
+          const decryptedData = prsApiRespData(
             responseData.ts?.toString(),
             getProfileId(),
             publicConfig.aesKey,
@@ -485,7 +505,7 @@ class GoHIAAIAPI {
           return Promise.reject(response);
         }
       },
-      (error) => {
+      function (error) {
         console.error("Axios Response Error Catch:", error.message);
         return Promise.reject(error);
       }
@@ -494,8 +514,8 @@ class GoHIAAIAPI {
   }
   async get(url, params = {}, customHeaders = {}) {
     const timestamp = Date.now();
-    const requestId = generateRandomString();
-    const signature = generateGetSignature(params, requestId, timestamp, this.config.public.signKey);
+    const requestId = genRndStr();
+    const signature = genGetSig(params, requestId, timestamp, this.config.public.signKey);
     const startTime = Date.now();
     const traceId = _mockArms_global.getTraceId()["EagleEye-TraceID"];
     try {
@@ -548,8 +568,8 @@ class GoHIAAIAPI {
   }
   async post(url, data = {}, customHeaders = {}) {
     const timestamp = Date.now();
-    const requestId = generateRandomString();
-    const signature = generatePostSignature(data, requestId, timestamp, this.config.public.signKey);
+    const requestId = genRndStr();
+    const signature = genPostSig(data, requestId, timestamp, this.config.public.signKey);
     const startTime = Date.now();
     const traceId = _mockArms_global.getTraceId()["EagleEye-TraceID"];
     try {
@@ -654,14 +674,14 @@ class GoHIAAIAPI {
       }
     }
     try {
-      await this.ensureWebSocketConnected();
+      await this.ensureWebSocketConne();
       console.log("WebSocket connection confirmed/established.");
     } catch (error) {
       console.error("Failed to establish WebSocket connection:", error.message);
       throw new Error(`Failed to establish WebSocket connection before chat: ${error.message}`);
     }
     const currentTs = Date.now();
-    const requestIdUserSendMessage = generateRandomString(32);
+    const requestIdUserSendMessage = genRndStr(32);
     const messageData = {
       message: prompt,
       dialogueId: this.dialogueId,
@@ -673,62 +693,73 @@ class GoHIAAIAPI {
       ts: currentTs,
     };
     console.log("Sending user_send_message via WebSocket.");
-    this.sendWebSocketMessage(userSendMessage);
-    return new Promise((resolve, reject) => {
-      const timeout = setTimeout(() => {
-        this.unsubscribeWebSocket(callbackId);
-        console.error("Timeout waiting for AI response.");
-        reject(new Error("Timeout waiting for AI response."));
-      }, 15e3);
-      const callbackId = this.subscribeWebSocket((message) => {
-        if (message.event === "server_receive_message") {
-          console.log("Received server_receive_message.");
-          try {
-            this.lastUserMessageMid = JSON.parse(message.data).mid;
-            console.log(`lastUserMessageMid set to: ${this.lastUserMessageMid}`);
-          } catch (e) {
-            console.error("Error parsing server_receive_message data:", e);
-          }
-        } else if (message.event === "server_push_message") {
-          console.log("Received server_push_message. Resolving chat.");
-          clearTimeout(timeout);
-          let aiResponse = null;
-          let parsedData = null;
-          try {
-            parsedData = JSON.parse(message.data);
-            console.log("Parsed server_push_message data:", parsedData);
-            aiResponse = parsedData.messages?.filter((m) => m.type === 200)?.pop();
-          } catch (e) {
-            console.error("Error parsing server_push_message data:", e);
-          }
-          if (aiResponse) {
-            this.lastAiMessageMid = aiResponse.mid;
-            console.log(`AI Response MID: ${this.lastAiMessageMid}, Data: ${aiResponse.data}`);
-            resolve({
-              text: aiResponse.data,
-              ...parsedData,
-            });
-            const requestIdUserMessageReportAi = generateRandomString(32);
-            const reportDataAi = {
-              mid: this.lastAiMessageMid,
-              dialogueId: this.dialogueId,
-            };
-            const userMessageReportAi = {
-              requestId: requestIdUserMessageReportAi,
-              event: "user_message_report",
-              data: JSON.stringify(reportDataAi),
-              ts: Date.now(),
-            };
-            console.log("Sending user_message_report for AI response.");
-            this.sendWebSocketMessage(userMessageReportAi);
-          } else {
-            console.log("No AI response found in server_push_message.");
-            resolve("No response received from AI.");
-          }
-          this.unsubscribeWebSocket(callbackId);
-        }
-      });
-    });
+    this.sendWebSocketMsg(userSendMessage);
+    return new Promise(
+      function (resolve, reject) {
+        const timeout = setTimeout(
+          function () {
+            this.unsubWebSocket(callbackId);
+            console.error("Timeout waiting for AI response.");
+            reject(new Error("Timeout waiting for AI response."));
+          }.bind(this),
+          15e3
+        );
+        const callbackId = this.subscWebSocket(
+          function (message) {
+            if (message.event === "server_receive_message") {
+              console.log("Received server_receive_message.");
+              try {
+                this.lastUserMessageMid = JSON.parse(message.data).mid;
+                console.log(`lastUserMessageMid set to: ${this.lastUserMessageMid}`);
+              } catch (e) {
+                console.error("Error parsing server_receive_message data:", e);
+              }
+            } else if (message.event === "server_push_message") {
+              console.log("Received server_push_message. Resolving chat.");
+              clearTimeout(timeout);
+              let aiResponse = null;
+              let parsedData = null;
+              try {
+                parsedData = JSON.parse(message.data);
+                console.log("Parsed server_push_message data:", parsedData);
+                aiResponse = parsedData.messages
+                  ?.filter(function (m) {
+                    return m.type === 200;
+                  })
+                  ?.pop();
+              } catch (e) {
+                console.error("Error parsing server_push_message data:", e);
+              }
+              if (aiResponse) {
+                this.lastAiMessageMid = aiResponse.mid;
+                console.log(`AI Response MID: ${this.lastAiMessageMid}, Data: ${aiResponse.data}`);
+                resolve({
+                  text: aiResponse.data,
+                  ...parsedData,
+                });
+                const requestIdUserMessageReportAi = genRndStr(32);
+                const reportDataAi = {
+                  mid: this.lastAiMessageMid,
+                  dialogueId: this.dialogueId,
+                };
+                const userMessageReportAi = {
+                  requestId: requestIdUserMessageReportAi,
+                  event: "user_message_report",
+                  data: JSON.stringify(reportDataAi),
+                  ts: Date.now(),
+                };
+                console.log("Sending user_message_report for AI response.");
+                this.sendWebSocketMsg(userMessageReportAi);
+              } else {
+                console.log("No AI response found in server_push_message.");
+                resolve("No response received from AI.");
+              }
+              this.unsubWebSocket(callbackId);
+            }
+          }.bind(this)
+        );
+      }.bind(this)
+    );
   }
 }
 export default {

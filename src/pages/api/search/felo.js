@@ -1,7 +1,7 @@
 import axios from "axios";
 import mqtt from "mqtt";
 import crypto from "crypto";
-import { FormData, Blob } from "@/utils/form";
+import { FormData, Blob } from "@/utils/helper/formdata";
 class FeloAPI {
   constructor() {
     this.dId = crypto.createHash("sha256").update(crypto.randomBytes(32).toString("hex")).digest("hex");
@@ -58,7 +58,7 @@ class FeloAPI {
       baseURL: "https://api-ext.felo.ai",
       withCredentials: true,
     });
-    const reqInt = (config) => {
+    const reqInt = function (config) {
       if (this.cks) {
         config.headers["Cookie"] = this.cks;
       }
@@ -66,19 +66,23 @@ class FeloAPI {
         config.headers["Authorization"] = this.tkn;
       }
       return config;
-    };
-    const resInt = (response) => {
+    }.bind(this);
+    const resInt = function (response) {
       const setCookieHdr = response.headers["set-cookie"];
       if (setCookieHdr) {
-        const newCks = setCookieHdr.map((cookie) => cookie.split(";")[0]).join("; ");
+        const newCks = setCookieHdr
+          .map(function (cookie) {
+            return cookie.split(";")[0];
+          })
+          .join("; ");
         const existingCksArr = this.cks.split("; ").filter(Boolean);
         const newCksArr = newCks.split("; ").filter(Boolean);
         const combinedCks = new Set([...existingCksArr, ...newCksArr]);
         this.cks = Array.from(combinedCks).join("; ");
       }
       return response;
-    };
-    [this.authC, this.apiC, this.apiExtC, this.uploadC, this.logC, this.extAxiosInstance].forEach((client) => {
+    }.bind(this);
+    [this.authC, this.apiC, this.apiExtC, this.uploadC, this.logC, this.extAxiosInstance].forEach(function (client) {
       client.interceptors.request.use(reqInt);
       client.interceptors.response.use(resInt);
     });
@@ -246,44 +250,64 @@ class FeloAPI {
     try {
       if (!this.connD) await this.getMQConn();
       this.log("🔌 Connecting to MQTT...");
-      return new Promise((resolve, reject) => {
-        const { ws_url, username, password, client_id, sub_topic } = this.connD;
-        this.mqC = mqtt.connect(ws_url, {
-          keepalive: 60,
-          connectTimeout: 3e4,
-          clientId: client_id,
-          username: username,
-          password: password,
-          protocolVersion: 5,
-        });
-        this.mqC.on("connect", () => {
-          this.log("✅ MQTT connected");
-          this.mqC.subscribe(sub_topic, (err) => {
-            if (err) {
-              this.log(`❌ MQTT subscription failed: ${err.message}`);
-              this.mqC.end();
-              reject(err);
-            } else {
-              this.log("📺 Subscribed to MQTT topic");
-              resolve();
-            }
+      return new Promise(
+        function (resolve, reject) {
+          const { ws_url, username, password, client_id, sub_topic } = this.connD;
+          this.mqC = mqtt.connect(ws_url, {
+            keepalive: 60,
+            connectTimeout: 3e4,
+            clientId: client_id,
+            username: username,
+            password: password,
+            protocolVersion: 5,
           });
-        });
-        this.mqC.on("error", (error) => {
-          this.log(`❌ MQTT error: ${error.message}`);
-          this.mqC.end();
-          reject(error);
-        });
-        this.mqC.on("close", () => {
-          this.log("MQTT connection closed.");
-        });
-        this.mqC.on("offline", () => {
-          this.log("MQTT client is offline.");
-        });
-        this.mqC.on("reconnect", () => {
-          this.log("MQTT client is attempting to reconnect.");
-        });
-      });
+          this.mqC.on(
+            "connect",
+            function () {
+              this.log("✅ MQTT connected");
+              this.mqC.subscribe(
+                sub_topic,
+                function (err) {
+                  if (err) {
+                    this.log(`❌ MQTT subscription failed: ${err.message}`);
+                    this.mqC.end();
+                    reject(err);
+                  } else {
+                    this.log("📺 Subscribed to MQTT topic");
+                    resolve();
+                  }
+                }.bind(this)
+              );
+            }.bind(this)
+          );
+          this.mqC.on(
+            "error",
+            function (error) {
+              this.log(`❌ MQTT error: ${error.message}`);
+              this.mqC.end();
+              reject(error);
+            }.bind(this)
+          );
+          this.mqC.on(
+            "close",
+            function () {
+              this.log("MQTT connection closed.");
+            }.bind(this)
+          );
+          this.mqC.on(
+            "offline",
+            function () {
+              this.log("MQTT client is offline.");
+            }.bind(this)
+          );
+          this.mqC.on(
+            "reconnect",
+            function () {
+              this.log("MQTT client is attempting to reconnect.");
+            }.bind(this)
+          );
+        }.bind(this)
+      );
     } catch (error) {
       this.log(`❌ MQTT connection failed: ${error.message}`);
       throw error;
@@ -373,86 +397,20 @@ class FeloAPI {
         },
       };
       this.log("📤 Sending message to MQTT");
-      return new Promise((resolve, reject) => {
-        const frags = [];
-        let mqMsgs = {};
-        let autoSrchRes = {
-          images: null,
-          videos: null,
-        };
-        let isComplete = false;
-        let finalAnswer = "";
-        let suggestions = null;
-        const timeoutId = setTimeout(() => {
-          this.log(`⏰ Chat timeout after ${timeout}ms`);
-          this.cleanup();
-          resolve({
-            answer: finalAnswer,
-            lastAnswer: finalAnswer,
-            fragments: frags,
-            ...mqMsgs,
-            ...autoSrchRes,
-            suggestions: suggestions,
-            isComplete: false,
-          });
-        }, timeout);
-        this.mqC.on("message", async (topic, message) => {
-          try {
-            const msg = JSON.parse(message.toString());
-            const msgType = msg.data?.type || "unknown";
-            if (msg.data && typeof msg.data === "object") {
-              if (!mqMsgs[msgType]) {
-                mqMsgs[msgType] = [];
-              }
-              mqMsgs[msgType].push(msg.data.data);
-            }
-            this.log(`📥 Received message (type: ${msgType}, status: ${msg.status || "N/A"})`);
-            if (msgType === "answer" && msg.data?.data?.text !== undefined) {
-              frags.push(msg.data.data.text);
-              finalAnswer = msg.data.data.text;
-              this.log(`📝 Received text fragment: ${frags.length} - "${msg.data.data.text}"`);
-            }
-            if (msgType === "thread_header_info" && msg.data?.data?.rid) {
-              const threadRid = msg.data.data.rid;
-              this.lastMqRid = threadRid;
-              this.log(`🔗 Found and updated lastMqRid from thread_header_info: ${threadRid}`);
-              if (images && !autoSrchRes.images) {
-                this.log(`🔍 Otomatis mengambil gambar dengan RID: ${threadRid}`);
-                try {
-                  autoSrchRes.images = await this.imgs({
-                    query: query,
-                    search_uuid: threadRid,
-                  });
-                  this.log(`✅ Gambar berhasil diambil secara otomatis.`);
-                } catch (err) {
-                  this.log(`❌ Gagal mengambil gambar secara otomatis: ${err.message}`);
-                }
-              }
-              if (videos && !autoSrchRes.videos) {
-                this.log(`🎬 Otomatis mengambil video dengan RID: ${threadRid}`);
-                try {
-                  autoSrchRes.videos = await this.vids({
-                    search_uuid: threadRid,
-                  });
-                  this.log(`✅ Video berhasil diambil secara otomatis.`);
-                } catch (err) {
-                  this.log(`❌ Gagal mengambil video secara otomatis: ${err.message}`);
-                }
-              }
-            }
-            if (msg.status === "complete") {
-              clearTimeout(timeoutId);
-              isComplete = true;
-              this.log(`✅ Chat completed - ${frags.length} fragments`);
-              try {
-                this.log(`💡 Otomatis mendapatkan saran untuk query: "${query}"`);
-                suggestions = await this.suggest({
-                  keywords: query,
-                });
-                this.log(`✅ Saran otomatis diterima.`);
-              } catch (err) {
-                this.log(`❌ Gagal mendapatkan saran otomatis: ${err.message}`);
-              }
+      return new Promise(
+        function (resolve, reject) {
+          const frags = [];
+          let mqMsgs = {};
+          let autoSrchRes = {
+            images: null,
+            videos: null,
+          };
+          let isComplete = false;
+          let finalAnswer = "";
+          let suggestions = null;
+          const timeoutId = setTimeout(
+            function () {
+              this.log(`⏰ Chat timeout after ${timeout}ms`);
               this.cleanup();
               resolve({
                 answer: finalAnswer,
@@ -461,31 +419,105 @@ class FeloAPI {
                 ...mqMsgs,
                 ...autoSrchRes,
                 suggestions: suggestions,
-                isComplete: isComplete,
+                isComplete: false,
               });
-            }
-          } catch (error) {
-            this.log(`❌ Message parse error or processing error: ${error.message}`);
-          }
-        });
-        this.mqC.publish(
-          this.connD.pub_topic,
-          JSON.stringify(pld),
-          {
-            qos: 0,
-          },
-          (err) => {
-            if (err) {
-              clearTimeout(timeoutId);
-              this.log(`❌ MQTT publish failed: ${err.message}`);
-              this.cleanup();
-              reject(err);
-            } else {
-              this.log("📡 Message sent, waiting for response...");
-            }
-          }
-        );
-      });
+            }.bind(this),
+            timeout
+          );
+          this.mqC.on(
+            "message",
+            async function (topic, message) {
+              try {
+                const msg = JSON.parse(message.toString());
+                const msgType = msg.data?.type || "unknown";
+                if (msg.data && typeof msg.data === "object") {
+                  if (!mqMsgs[msgType]) {
+                    mqMsgs[msgType] = [];
+                  }
+                  mqMsgs[msgType].push(msg.data.data);
+                }
+                this.log(`📥 Received message (type: ${msgType}, status: ${msg.status || "N/A"})`);
+                if (msgType === "answer" && msg.data?.data?.text !== undefined) {
+                  frags.push(msg.data.data.text);
+                  finalAnswer = msg.data.data.text;
+                  this.log(`📝 Received text fragment: ${frags.length} - "${msg.data.data.text}"`);
+                }
+                if (msgType === "thread_header_info" && msg.data?.data?.rid) {
+                  const threadRid = msg.data.data.rid;
+                  this.lastMqRid = threadRid;
+                  this.log(`🔗 Found and updated lastMqRid from thread_header_info: ${threadRid}`);
+                  if (images && !autoSrchRes.images) {
+                    this.log(`🔍 Otomatis mengambil gambar dengan RID: ${threadRid}`);
+                    try {
+                      autoSrchRes.images = await this.imgs({
+                        query: query,
+                        search_uuid: threadRid,
+                      });
+                      this.log(`✅ Gambar berhasil diambil secara otomatis.`);
+                    } catch (err) {
+                      this.log(`❌ Gagal mengambil gambar secara otomatis: ${err.message}`);
+                    }
+                  }
+                  if (videos && !autoSrchRes.videos) {
+                    this.log(`🎬 Otomatis mengambil video dengan RID: ${threadRid}`);
+                    try {
+                      autoSrchRes.videos = await this.vids({
+                        search_uuid: threadRid,
+                      });
+                      this.log(`✅ Video berhasil diambil secara otomatis.`);
+                    } catch (err) {
+                      this.log(`❌ Gagal mengambil video secara otomatis: ${err.message}`);
+                    }
+                  }
+                }
+                if (msg.status === "complete") {
+                  clearTimeout(timeoutId);
+                  isComplete = true;
+                  this.log(`✅ Chat completed - ${frags.length} fragments`);
+                  try {
+                    this.log(`💡 Otomatis mendapatkan saran untuk query: "${query}"`);
+                    suggestions = await this.suggest({
+                      keywords: query,
+                    });
+                    this.log(`✅ Saran otomatis diterima.`);
+                  } catch (err) {
+                    this.log(`❌ Gagal mendapatkan saran otomatis: ${err.message}`);
+                  }
+                  this.cleanup();
+                  resolve({
+                    answer: finalAnswer,
+                    lastAnswer: finalAnswer,
+                    fragments: frags,
+                    ...mqMsgs,
+                    ...autoSrchRes,
+                    suggestions: suggestions,
+                    isComplete: isComplete,
+                  });
+                }
+              } catch (error) {
+                this.log(`❌ Message parse error or processing error: ${error.message}`);
+              }
+            }.bind(this)
+          );
+          this.mqC.publish(
+            this.connD.pub_topic,
+            JSON.stringify(pld),
+            {
+              qos: 0,
+            },
+            function (err) {
+              if (err) {
+                clearTimeout(timeoutId);
+                this.log(`❌ MQTT publish failed: ${err.message}`);
+                this.cleanup();
+                reject(err);
+              } else {
+                this.log("📡 Message sent, waiting for response...");
+              }
+            }.bind(this)
+          );
+        }.bind(this)
+      );
     } catch (error) {
       this.log(`❌ Chat failed: ${error.message}`);
       throw error;

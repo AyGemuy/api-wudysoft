@@ -26,7 +26,13 @@ class CapCutDownloader {
     };
   }
   parseCookie(setCookie) {
-    return setCookie ? setCookie.map((c) => c.split(";")[0]).join("; ") : "";
+    return setCookie
+      ? setCookie
+          .map(function (c) {
+            return c.split(";")[0];
+          })
+          .join("; ")
+      : "";
   }
   async download({ url }) {
     this.log(`Memulai proses untuk URL: ${url}`);
@@ -34,7 +40,9 @@ class CapCutDownloader {
       const response = await axios.get(url, {
         headers: this.getHeaders(),
         maxRedirects: 5,
-        validateStatus: (status) => status < 400,
+        validateStatus(status) {
+          return status < 400;
+        },
       });
       const finalUrl = response.request.res.responseUrl || url;
       this.log(`URL Akhir: ${finalUrl}`);
@@ -129,21 +137,23 @@ class CapCutDownloader {
       }
       const commentList = commentInfo.comment_list || [];
       this.log(`Ditemukan ${commentList.length} dari ${commentInfo.total_count} komentar.`);
-      const parsedComments = commentList.map((c) => ({
-        comment_id: c.commentId || c.comment_id || "",
-        content: c.content || "",
-        user: {
-          name: c.user?.name || "Anonymous",
-          avatar_url: c.user?.avatarUrl || c.user?.avatar_url || "",
-          description: c.user?.description || "",
-          profile_url: c.user?.profileUrl || c.user?.profile_url || "",
-          sec_uid: c.user?.secUid || c.user?.sec_uid || "",
-          uid: c.user?.uid || 0,
-        },
-        publish_time: c.publishTime || c.publish_time || 0,
-        publish_date:
-          c.publishTime || c.publish_time ? new Date((c.publishTime || c.publish_time) * 1e3).toISOString() : null,
-      }));
+      const parsedComments = commentList.map(function (c) {
+        return {
+          comment_id: c.commentId || c.comment_id || "",
+          content: c.content || "",
+          user: {
+            name: c.user?.name || "Anonymous",
+            avatar_url: c.user?.avatarUrl || c.user?.avatar_url || "",
+            description: c.user?.description || "",
+            profile_url: c.user?.profileUrl || c.user?.profile_url || "",
+            sec_uid: c.user?.secUid || c.user?.sec_uid || "",
+            uid: c.user?.uid || 0,
+          },
+          publish_time: c.publishTime || c.publish_time || 0,
+          publish_date:
+            c.publishTime || c.publish_time ? new Date((c.publishTime || c.publish_time) * 1e3).toISOString() : null,
+        };
+      });
       return {
         total_count: commentInfo.total_count || 0,
         has_more: commentInfo.has_more || false,

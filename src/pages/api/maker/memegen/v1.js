@@ -25,7 +25,11 @@ class MemeGenerator {
     return String(text)
       .trim()
       .split("")
-      .map((c) => this.chars[c] || c)
+      .map(
+        function (c) {
+          return this.chars[c] || c;
+        }.bind(this)
+      )
       .join("");
   }
   async getFonts() {
@@ -33,7 +37,9 @@ class MemeGenerator {
       const { data } = await axios.get(`${this.api}/fonts`, {
         timeout: 15e3,
       });
-      return data.map((v) => v.id);
+      return data.map(function (v) {
+        return v.id;
+      });
     } catch {
       return ["impact", "arial", "helvetica", "comic-sans"];
     }
@@ -43,7 +49,9 @@ class MemeGenerator {
       const { data } = await axios.get(`${this.api}/templates`, {
         timeout: 15e3,
       });
-      return data.map((t) => t.id);
+      return data.map(function (t) {
+        return t.id;
+      });
     } catch {
       return ["buzz", "doge", "drake", "fine", "kermit"];
     }

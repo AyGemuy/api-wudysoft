@@ -221,7 +221,9 @@ class AIClient {
             };
           }
         } catch (_) {}
-        await new Promise((r) => setTimeout(r, interval));
+        await new Promise(function (r) {
+          return setTimeout(r, interval);
+        });
       }
       console.error(`[AIClient] Polling timeout setelah ${timeout}ms`);
       return {

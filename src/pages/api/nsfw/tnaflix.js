@@ -23,7 +23,7 @@ class TNAFlixScraper {
         },
         verifiedUploaders: [],
       };
-      $(".row.video-list .col-xs-6.col-md-4.col-xl-3.mb-3").each((_, el) => {
+      $(".row.video-list .col-xs-6.col-md-4.col-xl-3.mb-3").each(function (_, el) {
         const $el = $(el);
         const videoId = $el.attr("data-vid") || "";
         const title = $el.find(".video-title").text()?.trim() || "No title";
@@ -90,7 +90,7 @@ class TNAFlixScraper {
         },
         verifiedUploaders: [],
       };
-      $(".row.video-list .col-xs-6.col-md-4.col-xl-3.mb-3").each((_, el) => {
+      $(".row.video-list .col-xs-6.col-md-4.col-xl-3.mb-3").each(function (_, el) {
         const $el = $(el);
         const videoId = $el.attr("data-vid") || "";
         const title = $el.find(".video-title").text()?.trim() || "No title";
@@ -115,7 +115,7 @@ class TNAFlixScraper {
           uploader: uploader,
         });
       });
-      $(".dropdown .dropdown-menu li a").each((_, el) => {
+      $(".dropdown .dropdown-menu li a").each(function (_, el) {
         const $el = $(el);
         const name = $el.text()?.trim() || "";
         const value = $el.attr("href")?.match(/u=(\w+)/)?.[1] || "";
@@ -127,7 +127,7 @@ class TNAFlixScraper {
             isActive: isActive,
           });
       });
-      $(".dropdown .dropdown-menu li a").each((_, el) => {
+      $(".dropdown .dropdown-menu li a").each(function (_, el) {
         const $el = $(el);
         const name = $el.text()?.trim() || "";
         const value = $el.attr("href")?.match(/d=(\w+)/)?.[1] || "";
@@ -188,7 +188,7 @@ class TNAFlixScraper {
       const likes = $(".badge.btn-nohover .icon-thumb-up").parent().text()?.trim() || "0%";
       const videoId = $("#video-player").attr("data-vid") || "";
       const videoUrls = [];
-      $("#video-player source").each((_, el) => {
+      $("#video-player source").each(function (_, el) {
         const $el = $(el);
         const quality = $el.attr("size") || "Unknown";
         const url = $el.attr("src") || "";
@@ -198,7 +198,7 @@ class TNAFlixScraper {
         });
       });
       const tags = [];
-      $(".video-detail-badges .badge-video").each((_, el) => {
+      $(".video-detail-badges .badge-video").each(function (_, el) {
         const tag = $(el).text()?.trim();
         if (tag && !tag.includes("%") && !tag.includes("ago") && !tag.includes("K")) tags.push(tag);
       });

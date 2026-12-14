@@ -63,12 +63,19 @@ class VocunoClient {
     });
   }
   _delay(ms) {
-    return new Promise((r) => setTimeout(r, ms));
+    return new Promise(function (r) {
+      return setTimeout(r, ms);
+    });
   }
   _snk(obj) {
     try {
       if (obj === null || typeof obj !== "object") return obj;
-      if (Array.isArray(obj)) return obj.map((v) => this._snk(v));
+      if (Array.isArray(obj))
+        return obj.map(
+          function (v) {
+            return this._snk(v);
+          }.bind(this)
+        );
       const out = {};
       for (const key of Object.keys(obj)) {
         const sKey = key.replace(/([A-Z])/g, "_$1").toLowerCase();

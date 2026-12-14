@@ -69,21 +69,23 @@ class FdownWorld {
       const $ = cheerio.load(data);
       const result =
         $("#re a.download-btn")
-          ?.map?.((i, el) => {
-            const em = $(el);
-            const href = em?.attr("href") || "";
-            const text = em?.text()?.trim()?.split?.("\n")?.[0]?.trim() || "";
-            const full = href?.startsWith?.("http") ? href : `${this.base}${href}`;
-            const direct = full?.replace?.("/download.php", "/download") || full;
-            return {
-              label: this.snake(text) || `item_${i}`,
-              text: text,
-              url: full,
-              direct: direct,
-              type: href?.split?.("type=")?.[1]?.split?.("&")?.[0] || "",
-              index: i,
-            };
-          })
+          ?.map?.(
+            function (i, el) {
+              const em = $(el);
+              const href = em?.attr("href") || "";
+              const text = em?.text()?.trim()?.split?.("\n")?.[0]?.trim() || "";
+              const full = href?.startsWith?.("http") ? href : `${this.base}${href}`;
+              const direct = full?.replace?.("/download.php", "/download") || full;
+              return {
+                label: this.snake(text) || `item_${i}`,
+                text: text,
+                url: full,
+                direct: direct,
+                type: href?.split?.("type=")?.[1]?.split?.("&")?.[0] || "",
+                index: i,
+              };
+            }.bind(this)
+          )
           ?.get() || [];
       console.log(`[Parse] Found ${result?.length || 0} items`);
       const img = $("img")?.eq?.(0);

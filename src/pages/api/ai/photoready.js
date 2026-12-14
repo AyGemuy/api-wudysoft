@@ -143,8 +143,8 @@ class AIClient {
         created: null,
         usage: null,
       };
-      await new Promise((resolve, reject) => {
-        stream.on("data", (chunk) => {
+      await new Promise(function (resolve, reject) {
+        stream.on("data", function (chunk) {
           try {
             buffer += chunk.toString();
             const lines = buffer.split("\n");
@@ -182,7 +182,7 @@ class AIClient {
             console.log("[LOG] Chunk error:", error.message);
           }
         });
-        stream.on("end", () => {
+        stream.on("end", function () {
           if (buffer.trim()) {
             try {
               if (buffer.startsWith("data: ")) {
@@ -206,7 +206,7 @@ class AIClient {
           console.log("\n[LOG] Stream end");
           resolve();
         });
-        stream.on("error", (error) => {
+        stream.on("error", function (error) {
           console.error("[ERROR] Stream error:", error.message);
           reject(error);
         });
