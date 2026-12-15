@@ -200,7 +200,7 @@ class YtSave {
       return null;
     }
   }
-  async extractMetadata(targetUrl, session = {}) {
+  async xtrMeta(targetUrl, session = {}) {
     try {
       console.log(`[PROCESS] Extracting metadata via proxy.php for: ${targetUrl}`);
       const payload = new URLSearchParams({
@@ -282,7 +282,7 @@ class YtSave {
       if (!session) {
         return this.wrap(false, null, "Failed to mint security token from ytsave.to");
       }
-      const metadata = await this.extractMetadata(targetUrl, session);
+      const metadata = await this.xtrMeta(targetUrl, session);
       if (!metadata || !metadata.mediaItems?.length) {
         return this.wrap(false, null, "No media items found for the given URL");
       }

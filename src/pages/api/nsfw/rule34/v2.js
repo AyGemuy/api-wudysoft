@@ -56,7 +56,7 @@ class R34Scraper {
       })
       .get();
   }
-  extractFlashvars($) {
+  xtrFlashvars($) {
     const config = {};
     const scriptHtml = $("script")
       .map(function (i, el) {
@@ -193,7 +193,7 @@ class R34Scraper {
         };
       })
       .get();
-    const vars = this.extractFlashvars($);
+    const vars = this.xtrFlashvars($);
     const rnd = vars.rnd || "";
     const sources = [];
     if (vars.video_url) {

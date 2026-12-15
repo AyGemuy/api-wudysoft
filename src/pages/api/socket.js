@@ -65,36 +65,50 @@ async function leave(socket) {
   await anon.del(socket.id);
 }
 
-export default async function handler(req, res) {
-  const srv = res.socket?.server;
-  if (!srv || typeof srv.on !== "function") {
-    return res
-      .status(200)
-      .json({ ok: false, transport: "poll", reason: "WebSocket tidak didukung di lingkungan serverless" });
-  }
-  if (!srv.io) {
-    await db.open();
-    io = new Server(srv, {
-      path: "/api/socket",
-      addTrailingSlash: false,
-      cors: { origin: `https://${cfg.DOMAIN_URL}`, methods: ["GET", "POST"] },
-    });
-    srv.io = io;
-    io.on("connection", async function (socket) {
-      await anon.add(socket.id);
-      socket.on("startChat", function ({ nickname }) {
-        return startChat(socket, nickname);
+export default {
+  name: "socket",
+  aliases: [],
+  description: "Inisialisasi Socket.IO telemetri",
+  category: "system",
+  example: "/api/socket",
+  required: [],
+  path: "/api/socket",
+  limit: {
+    skip: function () {
+      return true;
+    },
+  },
+  async execute({ req, res }) {
+    const srv = res.socket?.server;
+    if (!srv || typeof srv.on !== "function") {
+      return res
+        .status(200)
+        .json({ ok: false, transport: "poll", reason: "WebSocket tidak didukung di lingkungan serverless" });
+    }
+    if (!srv.io) {
+      await db.open();
+      io = new Server(srv, {
+        path: "/api/socket",
+        addTrailingSlash: false,
+        cors: { origin: `https://${cfg.DOMAIN_URL}`, methods: ["GET", "POST"] },
       });
-      socket.on("sendMessage", function ({ message }) {
-        return sendMsg(socket, message);
+      srv.io = io;
+      io.on("connection", async function (socket) {
+        await anon.add(socket.id);
+        socket.on("startChat", function ({ nickname }) {
+          return startChat(socket, nickname);
+        });
+        socket.on("sendMessage", function ({ message }) {
+          return sendMsg(socket, message);
+        });
+        socket.on("skipChat", function () {
+          return skip(socket);
+        });
+        socket.on("disconnect", function () {
+          return leave(socket);
+        });
       });
-      socket.on("skipChat", function () {
-        return skip(socket);
-      });
-      socket.on("disconnect", function () {
-        return leave(socket);
-      });
-    });
-  }
-  res.end();
-}
+    }
+    res.end();
+  },
+};

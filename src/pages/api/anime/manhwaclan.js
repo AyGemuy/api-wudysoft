@@ -49,7 +49,7 @@ class MangaScraper {
   async getTrending() {
     try {
       const $ = await this.fetchData(`${this.baseUrl}/manga/page/1/?m_orderby=trending`);
-      return this.extractManhwaData($);
+      return this.xtrManhwaDat($);
     } catch (error) {
       console.error(`Error fetching trending manga: ${error.message}`);
       return [];
@@ -58,7 +58,7 @@ class MangaScraper {
   async getLatest() {
     try {
       const $ = await this.fetchData(`${this.baseUrl}/manga/page/1/?m_orderby=latest`);
-      return this.extractManhwaData($);
+      return this.xtrManhwaDat($);
     } catch (error) {
       console.error(`Error fetching latest manga: ${error.message}`);
       return [];
@@ -67,7 +67,7 @@ class MangaScraper {
   async getRating() {
     try {
       const $ = await this.fetchData(`${this.baseUrl}/manga/page/1/?m_orderby=rating`);
-      return this.extractManhwaData($);
+      return this.xtrManhwaDat($);
     } catch (error) {
       console.error(`Error fetching top-rated manga: ${error.message}`);
       return [];
@@ -76,7 +76,7 @@ class MangaScraper {
   async getMostViews() {
     try {
       const $ = await this.fetchData(`${this.baseUrl}/manga/page/1/?m_orderby=views`);
-      return this.extractManhwaData($);
+      return this.xtrManhwaDat($);
     } catch (error) {
       console.error(`Error fetching most viewed manga: ${error.message}`);
       return [];
@@ -85,7 +85,7 @@ class MangaScraper {
   async getAlphabet() {
     try {
       const $ = await this.fetchData(`${this.baseUrl}/manga/page/1/?m_orderby=alphabet`);
-      return this.extractManhwaData($);
+      return this.xtrManhwaDat($);
     } catch (error) {
       console.error(`Error fetching alphabetically ordered manga: ${error.message}`);
       return [];
@@ -94,7 +94,7 @@ class MangaScraper {
   async getNew() {
     try {
       const $ = await this.fetchData(`${this.baseUrl}/manga/page/1/?m_orderby=new-manga`);
-      return this.extractManhwaData($);
+      return this.xtrManhwaDat($);
     } catch (error) {
       console.error(`Error fetching new manga: ${error.message}`);
       return [];
@@ -103,7 +103,7 @@ class MangaScraper {
   async getGenre(genre) {
     try {
       const $ = await this.fetchData(`${this.baseUrl}/manga-genre/${genre}/page/1/`);
-      return this.extractManhwaData($);
+      return this.xtrManhwaDat($);
     } catch (error) {
       console.error(`Error fetching manga by genre: ${error.message}`);
       return [];
@@ -141,7 +141,7 @@ class MangaScraper {
       return null;
     }
   }
-  extractManhwaData($) {
+  xtrManhwaDat($) {
     const manhwaData = [];
     $(".page-item-detail").each(function (_, element) {
       const title = $(element).find(".post-title h3 a").text().trim();

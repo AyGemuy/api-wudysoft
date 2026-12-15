@@ -84,7 +84,7 @@ class Perplexity {
       return await this.retry(operation, attempt + 1);
     }
   }
-  createAxiosInst() {
+  mkAxiosInst() {
     return axios.create({
       baseURL: this.api.base,
       timeout: this.api.retry.timeoutMs,
@@ -153,7 +153,7 @@ class Perplexity {
     }
     return await this.retry(
       async function () {
-        const axiosInstance = this.createAxiosInst();
+        const axiosInstance = this.mkAxiosInst();
         const apiKey = this.getKey();
         try {
           const response = await axiosInstance.post(
@@ -217,7 +217,7 @@ class Perplexity {
     }
     return await this.retry(
       async function () {
-        const axiosInstance = this.createAxiosInst();
+        const axiosInstance = this.mkAxiosInst();
         const apiKey = this.getKey();
         try {
           const response = await axiosInstance.post(

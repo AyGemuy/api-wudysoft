@@ -441,7 +441,7 @@ class WebToApp {
     const digestAlgorithms = this.ASN1.set(digestAlgId);
     const contentInfo = this.ASN1.sequence(dataOid);
     const certificates = this.ASN1.contextTag(0, cert);
-    function extractIssuerAndSerial(c) {
+    function xtrIssuerAndSerial(c) {
       let pos = 0;
       if (c[pos] !== 48) return null;
       pos++;
@@ -506,7 +506,7 @@ class WebToApp {
         serialNumber: serialNumber,
       };
     }
-    const certInfo = extractIssuerAndSerial(cert);
+    const certInfo = xtrIssuerAndSerial(cert);
     let issuerAndSerial;
     if (certInfo) {
       const totalLen = certInfo.issuer.length + certInfo.serialNumber.length;

@@ -57,7 +57,7 @@ class Xhopen {
     if (num >= 1e3) return (num / 1e3).toFixed(1).replace(/\.0$/, "") + "K";
     return num.toLocaleString();
   }
-  _extractInitiJson(htmlString) {
+  _xtrInitiJson(htmlString) {
     if (!htmlString) return null;
     try {
       const match = htmlString.match(/window\.initials\s*=\s*(\{.+?\});\s*(?:<\/script>|\n)/s);
@@ -69,7 +69,7 @@ class Xhopen {
     }
     return null;
   }
-  _extractMetaTags($) {
+  _xtrMetaTags($) {
     const meta = {};
     $("meta").each(function (i, el) {
       const name = $(el).attr("name") || $(el).attr("property") || "";
@@ -108,7 +108,7 @@ class Xhopen {
       const response = await axios(config);
       const html = response.data;
       const $ = cheerio.load(html);
-      const jsonInitials = this._extractInitiJson(html);
+      const jsonInitials = this._xtrInitiJson(html);
       return {
         $: $,
         html: html,
@@ -437,7 +437,7 @@ class Xhopen {
           .get()
           .filter(Boolean);
       }
-      const metaTags = this._extractMetaTags($);
+      const metaTags = this._xtrMetaTags($);
       const result = {
         id: String(entity.id || videoModel.id || ""),
         title: title,

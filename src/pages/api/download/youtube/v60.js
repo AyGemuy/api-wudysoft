@@ -57,7 +57,7 @@ class Ytmp3Converter {
       throw new Error(`Variable ${description} must be a non-empty string.`);
     }
   }
-  extractYotubeId(url) {
+  xtrYotubeId(url) {
     let match;
     try {
       console.log(`[LOG] Extracting YouTube ID from URL: ${url}`);
@@ -379,7 +379,7 @@ class Ytmp3Converter {
         console.error(`[ERROR] Invalid format: ${format}. Valid formats are ${validFormat.join(", ")}.`);
         throw new Error(`Invalid format: ${format}. Valid formats are ${validFormat.join(", ")}`);
       }
-      const youtubeId = this.extractYotubeId(url);
+      const youtubeId = this.xtrYotubeId(url);
       const identifier = this.getRndStr(userIdentifier);
       console.log(`[LOG] [NEW TASK] ${identifier}`);
       const taskData = {

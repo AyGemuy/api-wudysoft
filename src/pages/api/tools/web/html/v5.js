@@ -80,12 +80,12 @@ class WebSniffer {
           Cookie: cookies,
         },
       });
-      return this.extractShowHtml(response.data);
+      return this.xtrShowHtml(response.data);
     } catch (error) {
       return error.response?.data || error.message;
     }
   }
-  extractShowHtml(html) {
+  xtrShowHtml(html) {
     const $ = cheerio.load(html);
     return $("button:contains('Show HTML') + div.data-container pre code").text() || html;
   }

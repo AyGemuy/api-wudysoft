@@ -230,7 +230,7 @@ class NCSScraper {
       $("table.tablesorter tbody tr").each(
         function (_, el) {
           const $row = $(el);
-          const track = this._parseSearchTrack($row, $);
+          const track = this._prsFindTrack($row, $);
           if (track) tracks.push(track);
         }.bind(this)
       );
@@ -278,7 +278,7 @@ class NCSScraper {
       };
     }
   }
-  _parseSearchTrack($row, $) {
+  _prsFindTrack($row, $) {
     try {
       const $play = $row.find(".player-play");
       if (!$play.length) return null;

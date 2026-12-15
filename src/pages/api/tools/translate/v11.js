@@ -12,8 +12,8 @@ class TranslationService {
     this.initServices();
   }
   initServices() {
-    this.services.set("bing", this.createBingTrans());
-    this.services.set("openai", this.createOpenAiTrans());
+    this.services.set("bing", this.mkBingTrans());
+    this.services.set("openai", this.mkOpenAiTrans());
   }
   async translate({ provider = this.defaultProvider, text, from = "auto", to = "id", ...rest }) {
     const texts = Array.isArray(text) ? text : [text];
@@ -82,9 +82,9 @@ class TranslationService {
       },
     };
   }
-  createBingTrans() {
+  mkBingTrans() {
     const authManager = this.BingAuthManager();
-    function normalizeLangCode(code) {
+    function normLangCode(code) {
       const mapping = {
         auto: "auto-detect",
         "zh-CN": "zh-Hans",
@@ -108,11 +108,11 @@ class TranslationService {
         });
         const params = {
           "api-version": "3.0",
-          to: normalizeLangCode(targetLanguage),
+          to: normLangCode(targetLanguage),
           includeSentenceLength: true,
         };
         if (sourceLanguage !== "auto") {
-          params.from = normalizeLangCode(sourceLanguage);
+          params.from = normLangCode(sourceLanguage);
         }
         try {
           const response = await axios.post(
@@ -141,7 +141,7 @@ class TranslationService {
       },
     };
   }
-  createOpenAiTrans() {
+  mkOpenAiTrans() {
     return {
       translate: async function (
         texts,

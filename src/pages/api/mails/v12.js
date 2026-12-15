@@ -107,7 +107,7 @@ class MailTickingAPI {
       throw error;
     }
   }
-  async _fetchPageAndExtractCode() {
+  async _fetchPageAndXtrCode() {
     await this._loadInitialPage();
     try {
       console.log("INFO: Fetching main page to extract activation code...");
@@ -139,7 +139,7 @@ class MailTickingAPI {
       await this._activateEmail(email);
       let code = null;
       try {
-        code = await this._fetchPageAndExtractCode();
+        code = await this._fetchPageAndXtrCode();
       } catch (error) {
         console.warn(
           "WARNING: Failed to get activation code immediately after activation. It might take some time for it to appear or the page structure has changed.",
@@ -172,7 +172,7 @@ class MailTickingAPI {
           await this._activateEmail(email);
           this.currentEmail = email;
         }
-        code = await this._fetchPageAndExtractCode();
+        code = await this._fetchPageAndXtrCode();
       } catch (error) {
         console.error(
           "ERROR: Could not extract code from page. Ensure email is activated and the page loads correctly.",

@@ -120,7 +120,7 @@ class YouTubeDownloader {
       throw error;
     }
   }
-  _extractResolution(formatString) {
+  _xtrResolution(formatString) {
     if (!formatString) return null;
     const match = formatString.toLowerCase().match(/(\d+)(?:p)?/);
     return match ? parseInt(match[1], 10) : null;
@@ -128,14 +128,14 @@ class YouTubeDownloader {
   getQualityHeight(format, medias) {
     if (!medias) return null;
     const lowerCaseFormat = format.toLowerCase();
-    const targetResolution = this._extractResolution(format);
+    const targetResolution = this._xtrResolution(format);
     const media = medias.find(
       function (m) {
         if (m.label?.toLowerCase() === lowerCaseFormat || m.quality?.toLowerCase() === lowerCaseFormat) {
           return true;
         }
         if (targetResolution !== null) {
-          const mediaResolution = this._extractResolution(m.label || m.quality);
+          const mediaResolution = this._xtrResolution(m.label || m.quality);
           if (mediaResolution !== null && mediaResolution === targetResolution) {
             return true;
           }

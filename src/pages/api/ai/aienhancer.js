@@ -414,7 +414,7 @@ class AiEnhancer {
       return null;
     }
   }
-  _normalizeModel(modelInput) {
+  _normMdl(modelInput) {
     if (!modelInput) return null;
     if (typeof modelInput === "number" || !isNaN(Number(modelInput))) {
       const numericId = Number(modelInput);
@@ -519,7 +519,7 @@ class AiEnhancer {
           },
         };
       }
-      const modelMeta = this._normalizeModel(model);
+      const modelMeta = this._normMdl(model);
       if (!modelMeta) {
         this._log(`Validation error: Model '${model}' is not supported.`);
         return {

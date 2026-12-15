@@ -22,7 +22,7 @@ class KrakenFiles {
       throw new Error("Gagal mengambil halaman Krakenfiles!");
     }
   }
-  async extractMetadata($) {
+  async xtrMeta($) {
     const metadata = {};
     metadata.filename = $(".coin-info .coin-name h5").text().trim();
     $(".nk-iv-wg4 .nk-iv-wg4-overview li").each(function (_, elem) {
@@ -96,7 +96,7 @@ class KrakenFiles {
   async download() {
     try {
       const $ = await this.fetchPage();
-      const metadata = await this.extractMetadata($);
+      const metadata = await this.xtrMeta($);
       const downloadUrl = await this.getDlLink($);
       const buffer = await this.fetchBuffer(downloadUrl, $);
       const uploadResponse = await this.uploadBuffer(buffer, metadata.filename);

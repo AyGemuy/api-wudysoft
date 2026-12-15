@@ -85,7 +85,7 @@ class VideoWebClient {
       }
     );
   }
-  async createTempEmail() {
+  async mkTmpEmail() {
     try {
       const response = await this.axiosInstance.get(`https://${cfg.DOMAIN_URL}/api/mails/v9?action=create`);
       this.email = response.data.email;
@@ -453,7 +453,7 @@ class VideoWebClient {
       console.log("🚀 Starting Ghibli generation process...");
       console.log(`Using generated username: ${this.userName}`);
       console.log(`Using generated password: ${this.password}`);
-      await this.createTempEmail();
+      await this.mkTmpEmail();
       await this.sendOTP();
       const otp = await this.pollForOTP();
       await this.verifyOTP(otp);

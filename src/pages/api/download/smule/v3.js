@@ -49,7 +49,7 @@ class SmuleDownloader {
         (i += String.fromCharCode(d.charCodeAt(p) ^ sbox[(sbox[s] + sbox[a]) % 256])));
     return i.startsWith("http") ? i : (console.error("[ERR] Decrypt not HTTP"), null);
   }
-  _extractPerfoObj(script) {
+  _xtrPerfoObj(script) {
     const dataStoreMatch = script.match(/window\.DataStore\s*=\s*({[^;]+});/);
     if (dataStoreMatch) {
       try {
@@ -146,7 +146,7 @@ class SmuleDownloader {
       for (const scriptElem of scripts) {
         const scriptContent = $(scriptElem).html();
         if (!scriptContent || !scriptContent.includes("performance")) continue;
-        performance = this._extractPerfoObj(scriptContent);
+        performance = this._xtrPerfoObj(scriptContent);
         if (performance) break;
       }
       if (!performance) {

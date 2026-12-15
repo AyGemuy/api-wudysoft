@@ -58,7 +58,7 @@ class DeviantArt {
       const deviationId = up[up.length - 1];
       const username = (url.match(/\/\/www\.deviantart\.com\/([^\/]+)/) || [])[1];
       if (!deviationId || !username) throw new Error("Unable to extract Deviation ID or Username.");
-      const ct = this.extractCsrfToken($);
+      const ct = this.xtrCsrfTok($);
       if (!ct) throw new Error("Unable to extract CSRF token.");
       const request = await this.client.post("https://www.deviantart.com/_puppy/dadeviation/init", null, {
         params: {
@@ -84,7 +84,7 @@ class DeviantArt {
       throw error;
     }
   }
-  extractCsrfToken($) {
+  xtrCsrfTok($) {
     const cs = $("script")
       .filter(function () {
         return $(this).html().includes("window.__CSRF_TOKEN__");

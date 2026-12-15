@@ -65,7 +65,7 @@ class NanoBanana {
     }
     return mode;
   }
-  async updateUidFromSess() {
+  async updUidFromSess() {
     try {
       const cookies = await this.jar.getCookies("https://nanobanana.uk");
       const sessData = cookies.find(function (c) {
@@ -177,7 +177,7 @@ class NanoBanana {
         },
       });
       if (await this.hasSession()) {
-        await this.updateUidFromSess();
+        await this.updUidFromSess();
         this.log("Login Success.");
         return true;
       }
@@ -271,7 +271,7 @@ class NanoBanana {
         const ok = await this.auth();
         if (!ok && finalMode === "pro") throw new Error("Auth required for pro mode");
       } else {
-        if (this.uid === "guest") await this.updateUidFromSess();
+        if (this.uid === "guest") await this.updUidFromSess();
       }
       const inputs = [];
       if (image) {

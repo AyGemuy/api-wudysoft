@@ -80,7 +80,7 @@ class YouTubeDownloader {
       throw new Error(`Failed to make request to ${path}: ${error.message}`);
     }
   }
-  extractTokenData(html) {
+  xtrTokDat(html) {
     const tokenIdMatch = html.match(/token_id['"]?\s*:\s*['"]([^'"]+)['"]/);
     const tokenValidtoMatch = html.match(/token_validto['"]?\s*:\s*['"]([^'"]+)['"]/);
     if (!tokenIdMatch || !tokenValidtoMatch) {
@@ -117,7 +117,7 @@ class YouTubeDownloader {
         referer: "https://convert.ytmp3.wf/index2",
         "sec-fetch-dest": "iframe",
       });
-      const tokenData = this.extractTokenData(html);
+      const tokenData = this.xtrTokDat(html);
       const payload = {
         url: youtubeUrl,
         convert: "gogogo",

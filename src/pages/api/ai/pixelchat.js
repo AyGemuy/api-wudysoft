@@ -40,7 +40,7 @@ class PixelChatApi {
       return v.toString(16);
     });
   }
-  async updateTypesConfig() {
+  async updTypesCfg() {
     try {
       const appInfo = await this.getAppInfo();
       if (appInfo?.typesenseConfig) {
@@ -67,7 +67,7 @@ class PixelChatApi {
     ...rest
   }) {
     try {
-      await this.updateTypesConfig();
+      await this.updTypesCfg();
       console.log("Searching for characters with query:", query);
       const params = {
         searches: [

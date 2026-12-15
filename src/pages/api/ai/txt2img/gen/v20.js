@@ -89,7 +89,7 @@ class AiGreemAutomator {
     console.error(`[❌ GAGAL] ${stepName}: ${errorMessage}`);
     throw error;
   }
-  async createDispoEmail() {
+  async mkDispoEmail() {
     this.updateRndHdrs();
     console.log("[🌀 LANGKAH 1] Membuat email sementara...");
     try {
@@ -511,7 +511,7 @@ class AiGreemAutomator {
   async generate(options = {}) {
     try {
       console.log("\n--- Memulai Otomatisasi AI Greem ---");
-      await this.createDispoEmail();
+      await this.mkDispoEmail();
       await this.signup();
       await this.getCsrfToken();
       let loggedIn = await this.login();

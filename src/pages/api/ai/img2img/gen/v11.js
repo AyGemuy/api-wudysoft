@@ -52,7 +52,7 @@ class AIImageEditor {
     }
     return true;
   }
-  async _handleImageUrl(imageUrl) {
+  async _hdlImgUrl(imageUrl) {
     if (!imageUrl) {
       throw new Error("imageUrl diperlukan untuk Image-to-Image generation");
     }
@@ -184,7 +184,7 @@ class AIImageEditor {
       const uploadedImageUrls = [];
       for (const singleImageUrl of imageUrl) {
         this.log("Memproses gambar...");
-        const processedImage = await this._handleImageUrl(singleImageUrl);
+        const processedImage = await this._hdlImgUrl(singleImageUrl);
         const mimeType = processedImage.substring(processedImage.indexOf(":") + 1, processedImage.indexOf(";"));
         this.log("Mengunggah gambar...");
         const uploadedUrl = await this.uploadImage(processedImage, mimeType);

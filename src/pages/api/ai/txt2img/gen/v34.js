@@ -121,7 +121,7 @@ class KiveClient {
       throw error;
     }
   }
-  async createWorkspace() {
+  async mkWorkspace() {
     try {
       const mutation = `
                 mutation addWorkspace {
@@ -221,7 +221,7 @@ class KiveClient {
       if (!this.idToken) {
         await this.signup();
         await this.setupProfile();
-        await this.createWorkspace();
+        await this.mkWorkspace();
       }
       const preview = await this.genImgPreview(prompt, aspectRatio, seed);
       return {

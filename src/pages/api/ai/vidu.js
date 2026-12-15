@@ -56,7 +56,7 @@ class ViduAPI {
       return setTimeout(resolve, ms);
     });
   }
-  async _createTempEmail() {
+  async _mkTmpEmail() {
     try {
       const response = await axios.get(`${this.emailService}?action=create`);
       return response.data.email;
@@ -72,7 +72,7 @@ class ViduAPI {
       throw new Error(`Failed to get email messages: ${error.message}`);
     }
   }
-  _extractAuthCode(emailData) {
+  _xtrAuthCode(emailData) {
     if (emailData.data && emailData.data.length > 0) {
       const textContent = emailData.data[0].text_content;
       const codeMatch = textContent.match(/(\d{6})/);
@@ -212,7 +212,7 @@ class ViduAPI {
     }
     console.log("--- Memulai Otentikasi Otomatis ---");
     try {
-      const tempEmail = await this._createTempEmail();
+      const tempEmail = await this._mkTmpEmail();
       const challengeData = await this._getWafChallenge();
       await this._verifyWafChall(challengeData);
       await this._sendAuthCode(tempEmail);
@@ -222,7 +222,7 @@ class ViduAPI {
       while (!authCode && attempts < maxAttempts) {
         await this.sleep(3e3);
         const emailData = await this._getEmailMessages(tempEmail);
-        authCode = this._extractAuthCode(emailData);
+        authCode = this._xtrAuthCode(emailData);
         attempts++;
         if (!authCode) console.log(`[LOG] Kode tidak ditemukan, mencoba lagi... (Percobaan ${attempts})`);
       }
@@ -310,7 +310,7 @@ class ViduAPI {
       throw new Error(`Failed to upload image from URL: ${error.message}`);
     }
   }
-  async _createVideoTask(taskType, prompts, settings = {}) {
+  async _mkVidTask(taskType, prompts, settings = {}) {
     try {
       const defaultSettings = {
         style: "general",
@@ -386,7 +386,7 @@ class ViduAPI {
         ...defaultSettings,
         ...rest,
       };
-      const encryptedId = await this._createVideoTask("text2video", prompts, settings);
+      const encryptedId = await this._mkVidTask("text2video", prompts, settings);
       console.log("[LOG] txt2vid berhasil.");
       return encryptedId;
     } catch (error) {
@@ -416,7 +416,7 @@ class ViduAPI {
           name: `image${i + 1}`,
         });
       }
-      const encryptedId = await this._createVideoTask("img2video", prompts, rest);
+      const encryptedId = await this._mkVidTask("img2video", prompts, rest);
       console.log("[LOG] img2vid berhasil.");
       return encryptedId;
     } catch (error) {
@@ -446,7 +446,7 @@ class ViduAPI {
           name: `image${i + 1}`,
         });
       }
-      const encryptedId = await this._createVideoTask("character2video", prompts, rest);
+      const encryptedId = await this._mkVidTask("character2video", prompts, rest);
       console.log("[LOG] character2vid berhasil.");
       return encryptedId;
     } catch (error) {

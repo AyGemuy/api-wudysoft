@@ -275,7 +275,7 @@ class CapcutMagicImageGenerator {
       throw new Error(`Could not get session cookie: ${axiosErrorDetails}`);
     }
   }
-  async createIntelegence(slug, payload) {
+  async mkIntelegence(slug, payload) {
     const operationName = slug ? "pipeline" : "intelligence";
     this.log(`Creating ${operationName} task (slug: '${slug || "none"}')...`);
     const slugPath = slug ? `${slug.replace(/_$/, "")}_` : "";
@@ -447,7 +447,7 @@ class CapcutMagicImageGenerator {
         tmp_id: this.tempId,
         params: JSON.stringify(params),
       };
-      const taskId = await this.createIntelegence("", createPayload);
+      const taskId = await this.mkIntelegence("", createPayload);
       const result = await this.pollForResult("", taskId, DEFAULT_POLL_ATTEMPTS);
       if (!Array.isArray(result)) {
         console.error("Image generation result was not in the expected array format.", result);

@@ -49,7 +49,7 @@ class LogoScraper {
     }
     throw new Error("Tipe image tidak didukung (harus string atau Buffer)");
   }
-  _extractBase64Image(data) {
+  _xtrBase64Img(data) {
     if (!data || typeof data !== "string") return null;
     if (data.includes("base64,")) {
       return data.split("base64,")[1];
@@ -117,7 +117,7 @@ class LogoScraper {
         console.error(`[HTTP ${response.status}] ${text}`);
         throw new Error(`HTTP ${response.status}: ${text}`);
       }
-      const base64Result = this._extractBase64Image(text);
+      const base64Result = this._xtrBase64Img(text);
       if (!base64Result) {
         throw new Error("Response tidak mengandung base64 image yang valid");
       }

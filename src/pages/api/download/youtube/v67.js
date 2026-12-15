@@ -11,7 +11,7 @@ class AxiosDownloader {
   _log(message) {
     console.log(`[LOG] ${new Date().toISOString()}: ${message}`);
   }
-  _extractVideoId(fV) {
+  _xtrVidId(fV) {
     this._log("Mengekstrak ID video...");
     let v;
     if (fV.includes("youtu.be")) {
@@ -97,7 +97,7 @@ class AxiosDownloader {
     this._log(`Memulai proses unduh untuk URL: ${url} dengan format: ${f}`);
     try {
       if (!/^mp3|mp4$/.test(f)) throw new Error("Format yang valid adalah mp3 atau mp4");
-      const v = this._extractVideoId(url);
+      const v = this._xtrVidId(url);
       const headers = {
         referer: this.url.origin,
         ...this.baseHeaders,

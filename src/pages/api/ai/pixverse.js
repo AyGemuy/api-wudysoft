@@ -68,7 +68,7 @@ class PixVerseImg2Vid {
       throw new Error(`Turnstile token error: ${error.message}`);
     }
   }
-  async createTempEmail() {
+  async mkTmpEmail() {
     try {
       this.log("EMAIL", "Creating temporary email");
       const url = `${this.wudysoftUrl}/mails/v9?action=create`;
@@ -116,7 +116,7 @@ class PixVerseImg2Vid {
         };
       }
       if (!this.email) {
-        await this.createTempEmail();
+        await this.mkTmpEmail();
       }
       this.log("REGISTER", "Starting account registration process");
       const validateToken = await this.getTurnstileToken();
@@ -222,7 +222,7 @@ class PixVerseImg2Vid {
       this.token = data.token;
       this.headers["Token"] = data.token;
       this.accountId = data.accountId;
-      const result = await this.createVidFromImg(options);
+      const result = await this.mkVidFromImg(options);
       this.cleanup();
       return result;
     } catch (error) {
@@ -382,7 +382,7 @@ class PixVerseImg2Vid {
       throw new Error(`Image upload error: ${error.message}`);
     }
   }
-  async createVidFromImg(options) {
+  async mkVidFromImg(options) {
     try {
       await this.ensureAuth();
       const {

@@ -307,7 +307,7 @@ class ChatAPI {
     }
     return this.getModelInfo(model.id);
   }
-  getModelByIndex(index) {
+  getMdlByIdx(index) {
     return this.getModelInfo(index);
   }
   estimTokenCount(text) {

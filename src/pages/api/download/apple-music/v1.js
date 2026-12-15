@@ -37,7 +37,7 @@ class APLDownloader {
       console.log("Fetching HTML...");
       const html = await this.getHtml(redirectUrl);
       console.log("Extracting metadata from script...");
-      const extracted = this.extractFromScript(html);
+      const extracted = this.xtrFromScript(html);
       if (!extracted?.output?.url) throw new Error("Target URL not found in script");
       console.log("Target Media URL:", extracted.output.url);
       console.log("Following final redirect...");
@@ -75,7 +75,7 @@ class APLDownloader {
       throw error;
     }
   }
-  extractFromScript(html) {
+  xtrFromScript(html) {
     try {
       const $ = cheerio.load(html);
       const script = $("#amd-script-js-extra").html();

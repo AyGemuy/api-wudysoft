@@ -292,7 +292,7 @@ class VideoTube {
     console.log("⏰ Token kedaluwarsa pada:", this.stsToken.Expiration);
     return this.stsToken;
   }
-  async _createOSSClient() {
+  async _mkOssCli() {
     if (this.ossClient && this.stsToken) {
       const expirationTime = new Date(this.stsToken.Expiration).getTime();
       const now = Date.now();
@@ -344,7 +344,7 @@ class VideoTube {
     console.log(`☁️ Mengunggah ke path OSS: ${ossPath}`);
     return await this._retryWithDelay(
       async function () {
-        const ossClient = await this._createOSSClient();
+        const ossClient = await this._mkOssCli();
         try {
           const result = await ossClient.put(ossPath, imageBuffer, {
             headers: {

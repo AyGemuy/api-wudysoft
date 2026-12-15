@@ -442,7 +442,7 @@ class SonivaMusic {
     };
   }
 
-  buildSearchQuery(options = {}) {
+  buildFindQry(options = {}) {
     const page = Number(options.page || 1);
     const limit = Number(options.limit || 20);
     if (!Number.isInteger(page) || page < 1) throw new Error("page must be a positive integer");
@@ -670,7 +670,7 @@ class SonivaMusic {
       const rawType = String(type || "")
         .trim()
         .toLowerCase();
-      const query = this.buildSearchQuery({ page, limit });
+      const query = this.buildFindQry({ page, limit });
 
       let result;
       if (rawType === "all") {
@@ -732,7 +732,7 @@ class SonivaMusic {
     let c = null;
     try {
       c = await this.ensure_c(state);
-      const query = this.buildSearchQuery({ page, limit });
+      const query = this.buildFindQry({ page, limit });
       const asc = sortAsc ?? sort_asc ?? sort ?? false;
       const params = new URLSearchParams({
         page: String(query.page),

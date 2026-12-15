@@ -77,7 +77,7 @@ class DataGoScraper {
       });
     return datasets;
   }
-  _parseNextFDataValue(rawValue) {
+  _prsNextFDatVal(rawValue) {
     rawValue = rawValue.trim();
     if ((rawValue.startsWith("{") && rawValue.endsWith("}")) || (rawValue.startsWith("[") && rawValue.endsWith("]"))) {
       try {
@@ -139,7 +139,7 @@ class DataGoScraper {
       if (lineMatch) {
         const key = lineMatch[1].trim();
         const rawValue = lineMatch[2].trim();
-        parsedEntries[key] = this._parseNextFDataValue(rawValue);
+        parsedEntries[key] = this._prsNextFDatVal(rawValue);
       } else {
         if (!parsedEntries._malformed_lines) parsedEntries._malformed_lines = [];
         parsedEntries._malformed_lines.push(trimmedLine);
@@ -147,7 +147,7 @@ class DataGoScraper {
     }
     return parsedEntries;
   }
-  _derefScriptDataValue(currentValue, allEntriesInBlock, visitedReferences) {
+  _derefScriptDatVal(currentValue, allEntriesInBlock, visitedReferences) {
     if (typeof currentValue === "string") {
       if (currentValue.startsWith("$L") || currentValue.startsWith("$@")) {
         const isLRef = currentValue.startsWith("$L");
@@ -158,7 +158,7 @@ class DataGoScraper {
               _circularRef: currentValue,
             };
           visitedReferences.add(currentValue);
-          const result = this._derefScriptDataValue(allEntriesInBlock[refKey], allEntriesInBlock, visitedReferences);
+          const result = this._derefScriptDatVal(allEntriesInBlock[refKey], allEntriesInBlock, visitedReferences);
           visitedReferences.delete(currentValue);
           return result;
         }
@@ -194,8 +194,8 @@ class DataGoScraper {
           propsRaw = {};
           childrenStartIndex = 3;
         }
-        const resolvedType = this._derefScriptDataValue(typeRaw, allEntriesInBlock, visitedReferences);
-        const resolvedProps = this._derefScriptDataValue(propsRaw, allEntriesInBlock, visitedReferences);
+        const resolvedType = this._derefScriptDatVal(typeRaw, allEntriesInBlock, visitedReferences);
+        const resolvedProps = this._derefScriptDatVal(propsRaw, allEntriesInBlock, visitedReferences);
         const component = {
           _tag: typeof resolvedType === "string" ? resolvedType.replace(/^\$/, "") : "complex_type",
           _key: keyOrId,
@@ -216,14 +216,14 @@ class DataGoScraper {
             : [resolvedProps.children];
           processedChildren = childrenFromProps.map(
             function (child) {
-              return this._derefScriptDataValue(child, allEntriesInBlock, visitedReferences);
+              return this._derefScriptDatVal(child, allEntriesInBlock, visitedReferences);
             }.bind(this)
           );
         }
         if (childrenStartIndex !== -1 && childrenStartIndex < currentValue.length) {
           const additionalChildren = currentValue.slice(childrenStartIndex).map(
             function (child) {
-              return this._derefScriptDataValue(child, allEntriesInBlock, visitedReferences);
+              return this._derefScriptDatVal(child, allEntriesInBlock, visitedReferences);
             }.bind(this)
           );
           processedChildren.push(...additionalChildren);
@@ -286,7 +286,7 @@ class DataGoScraper {
       } else {
         result = currentValue.map(
           function (item) {
-            return this._derefScriptDataValue(item, allEntriesInBlock, visitedReferences);
+            return this._derefScriptDatVal(item, allEntriesInBlock, visitedReferences);
           }.bind(this)
         );
       }
@@ -295,7 +295,7 @@ class DataGoScraper {
         switch (currentValue.type) {
           case "I_structure":
           case "PrefixedJSON":
-            result = this._derefScriptDataValue(currentValue.value, allEntriesInBlock, visitedReferences);
+            result = this._derefScriptDatVal(currentValue.value, allEntriesInBlock, visitedReferences);
             break;
           case "PrefixedText":
             result = currentValue.text;
@@ -310,7 +310,7 @@ class DataGoScraper {
             const newObj = {};
             for (const key in currentValue) {
               if (Object.prototype.hasOwnProperty.call(currentValue, key)) {
-                newObj[key] = this._derefScriptDataValue(currentValue[key], allEntriesInBlock, visitedReferences);
+                newObj[key] = this._derefScriptDatVal(currentValue[key], allEntriesInBlock, visitedReferences);
               }
             }
             result = newObj;
@@ -320,7 +320,7 @@ class DataGoScraper {
         const newObj = {};
         for (const key in currentValue) {
           if (Object.prototype.hasOwnProperty.call(currentValue, key)) {
-            newObj[key] = this._derefScriptDataValue(currentValue[key], allEntriesInBlock, visitedReferences);
+            newObj[key] = this._derefScriptDatVal(currentValue[key], allEntriesInBlock, visitedReferences);
           }
         }
         result = newObj;
@@ -334,7 +334,7 @@ class DataGoScraper {
     const visitedGlobal = new Set();
     for (const key in scriptBlockData) {
       if (Object.prototype.hasOwnProperty.call(scriptBlockData, key)) {
-        dereferencedBlock[key] = this._derefScriptDataValue(scriptBlockData[key], scriptBlockData, visitedGlobal);
+        dereferencedBlock[key] = this._derefScriptDatVal(scriptBlockData[key], scriptBlockData, visitedGlobal);
       }
     }
     return dereferencedBlock;

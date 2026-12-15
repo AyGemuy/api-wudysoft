@@ -34,7 +34,7 @@ class ApiHandler {
     });
     console.log("Proses: ApiHandler berhasil diinisialisasi.");
   }
-  async _handleImageUrl(imageUrl) {
+  async _hdlImgUrl(imageUrl) {
     console.log("Proses: Menangani imageUrl...");
     if (Buffer.isBuffer(imageUrl)) {
       console.log("Proses: imageUrl terdeteksi sebagai Buffer.");
@@ -57,7 +57,7 @@ class ApiHandler {
   async generate({ imageUrl, ...rest }) {
     console.log("Proses: Memulai fungsi generate...");
     try {
-      const imageBuffer = await this._handleImageUrl(imageUrl);
+      const imageBuffer = await this._hdlImgUrl(imageUrl);
       const form = new FormData();
       const filename = rest?.filename || "image.jpg";
       const contentType = rest?.contentType || "image/jpeg";

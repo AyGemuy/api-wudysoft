@@ -73,7 +73,7 @@ class PlaywrightDownloader {
       const parsedData = JSON.parse(response.data?.output);
       const dlLink = (parsedData.dlLink.match(/var sf = "(.*?)"/)?.[1] || "").replace(/\\/g, "") || "";
       if (dlLink) {
-        const fileMetadata = await this.getFileMetadata(dlLink);
+        const fileMetadata = await this.getFileMeta(dlLink);
         return {
           ...parsedData,
           dlLink: dlLink,
@@ -87,7 +87,7 @@ class PlaywrightDownloader {
       console.error("Error during the request:", error);
     }
   }
-  async getFileMetadata(link) {
+  async getFileMeta(link) {
     try {
       const response = await axios.head(link, {
         headers: this.headers,

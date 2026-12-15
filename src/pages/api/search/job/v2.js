@@ -88,7 +88,7 @@ class IndeedScraper {
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
         },
       });
-      const initialData = this.extractInitialData(response.data);
+      const initialData = this.xtrInitialDat(response.data);
       if (initialData) {
         return this.parseJobDetails(initialData, jobId);
       } else {
@@ -100,7 +100,7 @@ class IndeedScraper {
       throw error;
     }
   }
-  extractInitialData(html) {
+  xtrInitialDat(html) {
     try {
       const match = html.match(/window\._initialData\s*=\s*(\{.*\});/);
       if (match && match[1]) {
@@ -131,7 +131,7 @@ class IndeedScraper {
         datePublished: jobData.datePublished
           ? new Date(jobData.datePublished).toLocaleDateString("id-ID")
           : "Tidak disebutkan",
-        employmentType: this.extractEmploType(descriptionText),
+        employmentType: this.xtrEmploType(descriptionText),
         requirements: this.extractRequi(descriptionText),
         responsibilities: this.extractRespo(descriptionText),
         salary: "Tidak disebutkan",
@@ -154,7 +154,7 @@ class IndeedScraper {
       location: $('[data-testid="inlineHeader-companyLocation"]').text().trim(),
       description: description,
       datePublished: "Tidak disebutkan",
-      employmentType: this.extractEmploType(description),
+      employmentType: this.xtrEmploType(description),
       requirements: this.extractRequi(description),
       responsibilities: this.extractRespo(description),
       salary: "Tidak disebutkan",
@@ -162,7 +162,7 @@ class IndeedScraper {
       expired: false,
     };
   }
-  extractEmploType(description) {
+  xtrEmploType(description) {
     if (!description) return [];
     const types = new Set();
     const lowerDesc = description.toLowerCase();

@@ -18,7 +18,7 @@ class GroupScraper {
     };
     this.baseUrl = "https://www.grouplinker.site";
   }
-  extractImageUrl(urlString) {
+  xtrImgUrl(urlString) {
     try {
       const url = new URL(this.baseUrl + urlString);
       return url.searchParams.get("url");
@@ -45,7 +45,7 @@ class GroupScraper {
           const joinLinkElement = $(element).find('a[href^="https://chat.whatsapp.com/"] button.bg-green-500');
           const imageElement = $(element).find(".w-20.h-20.overflow-hidden.rounded-full img");
           const rawImageSrc = imageElement.attr("src");
-          const imageUrl = rawImageSrc ? this.extractImageUrl(rawImageSrc) : null;
+          const imageUrl = rawImageSrc ? this.xtrImgUrl(rawImageSrc) : null;
           const groupName = groupNameElement.text().trim() || null;
           const joinLink = joinLinkElement.parent().attr("href") || null;
           if (groupName && joinLink) {

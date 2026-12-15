@@ -121,7 +121,7 @@ class EmojiService {
           });
           break;
         case "emojigraph":
-          resData = await this.handleEmojiGraph({
+          resData = await this.hdlEmojiGraph({
             query: query,
             detail: detail,
             url: url,
@@ -431,7 +431,7 @@ class EmojiService {
       };
     }
   }
-  async handleEmojiGraph({ query, detail, url, ...rest }) {
+  async hdlEmojiGraph({ query, detail, url, ...rest }) {
     try {
       if (url)
         return await this.emojiGraph({

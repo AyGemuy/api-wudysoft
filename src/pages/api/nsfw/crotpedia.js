@@ -21,7 +21,7 @@ class Crotpedia {
     this.plainAxiosClient = axios.create(this.globalAxiosConfig);
     this._axiosClientWithCookies = null;
   }
-  _getAxiosClientWithCks() {
+  _getAxiosCliWithCks() {
     if (!this._axiosClientWithCookies) {
       const jar = new CookieJar();
       this._axiosClientWithCookies = wrapper(
@@ -180,7 +180,7 @@ class Crotpedia {
         url: chapterUrl,
       };
     }
-    const client = this._getAxiosClientWithCks();
+    const client = this._getAxiosCliWithCks();
     let finalHtml;
     try {
       const initialResponse = await client.get(chapterUrl);

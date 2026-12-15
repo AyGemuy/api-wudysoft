@@ -95,7 +95,7 @@ class FileProcessor {
         return "js";
     }
   }
-  beautifyContent(content, fileType) {
+  beautifyCnt(content, fileType) {
     try {
       switch (fileType) {
         case "js":
@@ -140,7 +140,7 @@ class FileProcessor {
               processedCode = beautify.js(uglifyResult.code, FIXED_BEAUTIFY_OPTIONS);
             } else {
               const fileType = this.determineFileType(entryName, explicitFileTypeForEntries);
-              processedCode = this.beautifyContent(originalContent, fileType);
+              processedCode = this.beautifyCnt(originalContent, fileType);
             }
             zip.updateFile(entryName, Buffer.from(processedCode, "utf8"));
             this.processedFiles.push(entryName);
@@ -160,7 +160,7 @@ class FileProcessor {
         explicitFileType || this.contentTypeToExtension(this.contentType)
       );
       const originalContent = this.buffer.toString("utf8");
-      const processedContent = this.beautifyContent(originalContent, fileType);
+      const processedContent = this.beautifyCnt(originalContent, fileType);
       return Buffer.from(processedContent, "utf8");
     } catch (error) {
       throw new Error(`Error processing single file (${this.inputFileName}): ${error.message}`);

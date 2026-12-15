@@ -55,7 +55,7 @@ class PiclumenAPI {
       baseURL: `https://${cf.DOMAIN_URL}/api/mails/v9`,
     });
   }
-  async createTempEmail() {
+  async mkTmpEmail() {
     console.log("Creating temporary email...");
     try {
       const response = await this.tempMailAPI.get("?action=create");
@@ -193,7 +193,7 @@ class PiclumenAPI {
       throw error;
     }
   }
-  async createGenerTask(
+  async mkGenerTask(
     prompt,
     token,
     {
@@ -315,14 +315,14 @@ class PiclumenAPI {
     let markId = "";
     let imageUrl = "";
     try {
-      email = await this.createTempEmail();
+      email = await this.mkTmpEmail();
       password = email.split("@")[0];
       await this.sendRegCode(email);
       otp = await this.checkEmailOTP(email);
       await this.register(email, password, otp);
       authToken = await this.login(email, password);
       await this.receiveTaskReward(authToken);
-      markId = await this.createGenerTask(prompt, authToken, rest);
+      markId = await this.mkGenerTask(prompt, authToken, rest);
       imageUrl = await this.getGeneratedImage(markId, authToken);
       return {
         email: email,

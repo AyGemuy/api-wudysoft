@@ -42,7 +42,7 @@ class SoraClient {
   createAnonId() {
     return `anon_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
   }
-  createFingerprint() {
+  mkFingerprint() {
     return crypto.randomBytes(16).toString("hex");
   }
   processImage(img) {
@@ -55,7 +55,7 @@ class SoraClient {
   async generate({ prompt, imageUrl, ...rest }) {
     console.log(`[SoraClient] Memulai generate...`);
     const anonymousId = rest.anonymousId || this.createAnonId();
-    const fingerprint = rest.browserFingerprint || this.createFingerprint();
+    const fingerprint = rest.browserFingerprint || this.mkFingerprint();
     const imageSource = this.processImage(imageUrl);
     const modelType = imageSource ? "image-to-video" : "text-to-video";
     const referenceImageUrls = imageSource ? [imageSource] : [];

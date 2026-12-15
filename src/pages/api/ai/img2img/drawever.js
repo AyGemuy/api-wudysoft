@@ -31,7 +31,7 @@ class DraweverAPI {
       throw new Error("Header generation failed");
     }
   }
-  async imageUrlToDataUri(url) {
+  async imgUrlToDatUri(url) {
     try {
       const { data } = await axios.get(url, {
         responseType: "arraybuffer",
@@ -82,7 +82,7 @@ class DraweverAPI {
       const { data } = await axios.post(
         this.baseUrl,
         {
-          image: await this.imageUrlToDataUri(url),
+          image: await this.imgUrlToDatUri(url),
           style: style,
           quality: quality,
           strength: strength,

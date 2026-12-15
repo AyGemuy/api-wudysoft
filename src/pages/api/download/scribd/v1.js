@@ -28,7 +28,7 @@ class ScribdDownloader {
       return null;
     }
   }
-  extractJsonpUrls(html) {
+  xtrJsonpUrls(html) {
     try {
       const regex = /https?:\/\/[^"'\s]+\.jsonp/g;
       const matches = html.match(regex) || [];
@@ -40,7 +40,7 @@ class ScribdDownloader {
       return [];
     }
   }
-  extractAbsImages($) {
+  xtrAbsImgs($) {
     try {
       const images = [];
       $(".absimg").each(function (i, el) {
@@ -88,7 +88,7 @@ class ScribdDownloader {
       if (!html) throw new Error("HTML empty");
       const $ = cheerio.load(html);
       const title = $("title").text().replace(" - Scribd", "").trim();
-      const jsonpUrls = this.extractJsonpUrls(html);
+      const jsonpUrls = this.xtrJsonpUrls(html);
       let resultData = {};
       if (mode === "txt") {
         let textContent = "";
@@ -114,7 +114,7 @@ class ScribdDownloader {
           }
         } else {
           console.log(`[LOG] Using Cheerio .absimg Fallback.`);
-          images = this.extractAbsImages($);
+          images = this.xtrAbsImgs($);
         }
         resultData = {
           type: "images",

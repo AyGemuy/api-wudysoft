@@ -96,7 +96,7 @@ class NoloAI {
       return null;
     }
   }
-  _sanitizeHistory(msgs) {
+  _sanHistory(msgs) {
     try {
       if (!Array.isArray(msgs)) return [];
       return msgs
@@ -359,7 +359,7 @@ class NoloAI {
         }
       }
       const payload = {
-        messages: this._sanitizeHistory(baseMessages),
+        messages: this._sanHistory(baseMessages),
         artifactContext: rest?.artifactContext || [],
         fileInputs: rest?.fileInputs || [],
         settings: {

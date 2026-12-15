@@ -132,7 +132,7 @@ class MagiclyAPI {
         return asset.url;
       });
   }
-  getThumbnailUrls(result) {
+  getThumbUrls(result) {
     if (!result || !result.assets) {
       return [];
     }

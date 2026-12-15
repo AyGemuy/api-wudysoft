@@ -30,7 +30,7 @@ class AIGenerator {
     }
     return result;
   }
-  _createLoginData() {
+  _mkLoginDat() {
     const randomId = this._genRndStr(21);
     return {
       ...this.config.defaultLoginPayload,
@@ -53,10 +53,7 @@ class AIGenerator {
   async _login() {
     console.log("PROSES: Mencoba untuk login...");
     try {
-      const response = await axios.post(
-        `${this.config.baseURL}${this.config.endpoints.login}`,
-        this._createLoginData()
-      );
+      const response = await axios.post(`${this.config.baseURL}${this.config.endpoints.login}`, this._mkLoginDat());
       if (response.data && response.data.token) {
         this.token = response.data.token;
         console.log("SUKSES: Login berhasil dan token diterima.");

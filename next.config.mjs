@@ -135,7 +135,7 @@ const nextConfig = {
     if (isServer) {
       config.module.rules.unshift({
         test: /[\\/]src[\\/]pages[\\/]api[\\/].+\.js$/,
-        exclude: /[\\/]src[\\/]pages[\\/]api[\\/](auth[\\/]\[\.\.\.nextauth\]|stats|live|socket|avatar|og|preview)/,
+        exclude: /[\\/]src[\\/]pages[\\/]api[\\/](auth[\\/]\[\.\.\.nextauth\]|og)/,
         enforce: "pre",
         use: [{ loader: join(here, "scripts", "api-log-loader.cjs") }],
       });

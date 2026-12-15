@@ -51,7 +51,7 @@ class KangenJav {
       return null;
     }
   }
-  _extractMetaTags($) {
+  _xtrMetaTags($) {
     const meta = {};
     $("meta").each(function (i, el) {
       const name = $(el).attr("name") || $(el).attr("property") || "";
@@ -346,7 +346,7 @@ class KangenJav {
       const author = $(".mvinfo .author .fn").text().trim() || "";
       const updatedAt = $(".mvinfo .updated").attr("datetime") || $(".mvinfo .updated").text().trim() || "";
       const publishedAt = $(".mvinfo .published").attr("datetime") || $(".mvinfo .published").text().trim() || "";
-      const metaTags = this._extractMetaTags($);
+      const metaTags = this._xtrMetaTags($);
       const result = {
         code: code,
         slug: slug,

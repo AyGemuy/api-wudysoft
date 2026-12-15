@@ -189,7 +189,7 @@ class GoHIAAIAPI {
     this.lastAiMessageMid = null;
     console.log("GoHIAAIAPI initialized.");
   }
-  createWebSocketInst() {
+  mkWebSocketInst() {
     const publicConfig = this.config.public;
     const did = getProfileId();
     const locale = _mockI18n_global.localeProperties.value.iso;
@@ -376,7 +376,7 @@ class GoHIAAIAPI {
     console.log(`Current WS state: ${this.wsSocket ? this.wsSocket.readyState : "null"}`);
     if (!this.wsSocket || this.wsSocket.readyState === WebSocket.CLOSED) {
       console.log("WebSocket is closed or null, creating new connection.");
-      this.wsSocket = this.createWebSocketInst();
+      this.wsSocket = this.mkWebSocketInst();
       this.setupWebSocketHandl();
       return new Promise(
         function (resolve, reject) {

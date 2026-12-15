@@ -119,7 +119,7 @@ class GoloveAI {
       };
     }
   }
-  handleWebSocketMsg(parsed) {
+  hdlWebSocketMsg(parsed) {
     if (parsed.prefix === "42" && Array.isArray(parsed.data)) {
       const [event, payload] = parsed.data;
       if (event === "characterMessage" && payload?.chat_id === this.chatId) {
@@ -162,7 +162,7 @@ class GoloveAI {
             function (data) {
               const msg = data.toString();
               console.log("WS received:", msg);
-              this.handleWebSocketMsg(this.prsWebSocketMsg(msg));
+              this.hdlWebSocketMsg(this.prsWebSocketMsg(msg));
             }.bind(this)
           );
           this.ws.on(

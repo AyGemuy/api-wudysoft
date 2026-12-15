@@ -115,11 +115,11 @@ class JadwalSholat {
         }),
       });
       const $ = cheerio.load(response.data);
-      const snapshotData = this.extractSnapsData($);
+      const snapshotData = this.xtrSnapsDat($);
       if (!snapshotData) {
         throw new Error("Gagal mengekstrak data jadwal (snapshot tidak ditemukan).");
       }
-      const prayerData = this.parsePrayerData(snapshotData);
+      const prayerData = this.prsPrayerDat(snapshotData);
       return {
         success: true,
         city: prayerData?.city_name || citySlug,
@@ -137,7 +137,7 @@ class JadwalSholat {
       throw error;
     }
   }
-  extractSnapsData($) {
+  xtrSnapsDat($) {
     try {
       const snapshotAttr = $("div[wire\\:snapshot]").attr("wire:snapshot");
       if (!snapshotAttr) {
@@ -152,7 +152,7 @@ class JadwalSholat {
       return null;
     }
   }
-  parsePrayerData(snapshot) {
+  prsPrayerDat(snapshot) {
     return snapshot || {};
   }
   fmtTodayTimes(todayTimesArray) {

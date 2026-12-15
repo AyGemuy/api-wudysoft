@@ -212,7 +212,7 @@ class KukuClient {
     this.secret = "5Q0NvQxD0zdQ5RLQy5xs";
     this.aesKey = "12345678901234567890123456789013";
   }
-  createSignedParams(params) {
+  mkSignedParams(params) {
     const ts = Math.floor(Date.now() / 1e3);
     const salt = Math.random().toString(36).substring(2, 10);
     const sortedKeys = Object.keys(params).sort();
@@ -234,7 +234,7 @@ class KukuClient {
   async download({ url: targetUrl, ...rest }) {
     try {
       console.log(`[${new Date().toLocaleTimeString()}] Memproses URL: ${targetUrl}`);
-      const payload = this.createSignedParams({
+      const payload = this.mkSignedParams({
         requestURL: targetUrl,
         captchaKey: "",
         captchaInput: "",

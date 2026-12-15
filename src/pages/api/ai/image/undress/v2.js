@@ -196,7 +196,7 @@ class LovePal {
     this.log("4. Check Profile (Background Check)...");
     await this.req("get", "/my/profile");
   }
-  async stepCheckToolConfig() {
+  async stepCheckToolCfg() {
     this.log("5. Check Tool Config...");
     await this.req("get", "/tool", {
       tool_id: 29,
@@ -251,7 +251,7 @@ class LovePal {
       if (!pid) throw new Error("No PID returned");
       this.log(`   PID: ${pid}`);
       await this.stepCheckProfile();
-      await this.stepCheckToolConfig();
+      await this.stepCheckToolCfg();
       return await this.stepPolling(pid);
     } catch (e) {
       this.log("Fatal Error:", e.message);

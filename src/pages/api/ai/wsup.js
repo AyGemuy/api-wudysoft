@@ -43,13 +43,13 @@ class WsupAiClient {
       "sec-fetch-site": "cross-site",
       "user-agent":
         "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
-      "x-client-data": this._genRndClientData(),
+      "x-client-data": this._genRndCliDat(),
       "x-client-version": "Chrome/JsCore/10.14.0/FirebaseCore-web",
-      "x-firebase-client": this._genFirebClientHdr(),
+      "x-firebase-client": this._genFirebCliHdr(),
       "x-firebase-gmpid": this.appId,
     };
   }
-  _genFirebClientHdr() {
+  _genFirebCliHdr() {
     const today = new Date();
     const year = today.getFullYear();
     const month = String(today.getMonth() + 1).padStart(2, "0");
@@ -67,7 +67,7 @@ class WsupAiClient {
     };
     return btoa(JSON.stringify(payload));
   }
-  _genRndClientData() {
+  _genRndCliDat() {
     const randomBytes = Array.from(
       {
         length: 6,

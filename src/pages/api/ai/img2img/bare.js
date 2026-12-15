@@ -79,7 +79,7 @@ class BareClubGenerator {
       ...additionalHeaders,
     };
   }
-  async _createTempEmail() {
+  async _mkTmpEmail() {
     try {
       console.log("Creating temporary email...");
       const response = await this.tempMailClient.get("", {
@@ -114,7 +114,7 @@ class BareClubGenerator {
       throw error;
     }
   }
-  _extractLoginLink(html_content) {
+  _xtrLoginLink(html_content) {
     const $ = cheerio.load(html_content);
     const linkElement = $(`a[href^="https://bare.club/api/inout/login/"]`).first();
     if (linkElement.length > 0) {
@@ -138,7 +138,7 @@ class BareClubGenerator {
         if (response.data && response.data.data && response.data.data.length > 0) {
           for (const mail of response.data.data) {
             if (mail.html_content) {
-              const loginLink = this._extractLoginLink(mail.html_content);
+              const loginLink = this._xtrLoginLink(mail.html_content);
               if (loginLink) {
                 console.log(`Login link found: ${loginLink}`);
                 return loginLink;
@@ -190,7 +190,7 @@ class BareClubGenerator {
   }
   async login() {
     try {
-      const tempEmail = await this._createTempEmail();
+      const tempEmail = await this._mkTmpEmail();
       await this._sendLoginLink(tempEmail);
       const verificationLink = await this._getLoginLinkFromEmail(tempEmail);
       await this._confirmLogin(verificationLink);

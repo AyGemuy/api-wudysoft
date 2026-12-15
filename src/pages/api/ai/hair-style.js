@@ -3,7 +3,7 @@ import SpoofHead from "@/lib/spoof-head";
 class HairStyleChanger {
   constructor() {
     this.cookie = null;
-    this.axiosInstance = this.createAxiosInst();
+    this.axiosInstance = this.mkAxiosInst();
     this.setupInterceptors();
     this.validOptions = {
       male: [
@@ -170,7 +170,7 @@ class HairStyleChanger {
       ],
     };
   }
-  createAxiosInst() {
+  mkAxiosInst() {
     const baseHeaders = {
       accept: "*/*",
       "accept-language": "id-ID,id;q=0.9",

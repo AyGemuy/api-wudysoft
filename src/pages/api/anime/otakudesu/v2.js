@@ -516,9 +516,9 @@ async function epsAnime(id) {
       }),
       "" === $("#venkonten > div.venser > div.venutama > div.download > ul > li:nth-child(1)").text()
         ? (console.log("ul is empty"),
-          (low_quality = _notFoundQualityHandler(response.data, 0)),
-          (medium_quality = _notFoundQualityHandler(response.data, 1)),
-          (high_quality = _notFoundQualityHandler(response.data, 2)))
+          (low_quality = _notFoundQualityHdl(response.data, 0)),
+          (medium_quality = _notFoundQualityHdl(response.data, 1)),
+          (high_quality = _notFoundQualityHdl(response.data, 2)))
         : (console.log("ul is not empty"),
           (low_quality = _epsQualityFn(0, response.data)),
           (medium_quality = _epsQualityFn(1, response.data)),
@@ -608,7 +608,7 @@ function _epsQualityFn(num, res) {
   );
 }
 
-function _notFoundQualityHandler(res, num) {
+function _notFoundQualityHdl(res, num) {
   const $ = cheerio.load(res),
     download_links = [];
   let response;

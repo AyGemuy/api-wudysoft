@@ -328,12 +328,12 @@ class WinkEnhancer {
       throw err;
     }
   }
-  _extractResultUrl(data) {
+  _xtrRsltUrl(data) {
     const item = data?.item_list?.[0];
     const media = item?.result?.media_info_list?.[0];
     return media?.media_data || "";
   }
-  _extractNextMsgId(data, currentMsgId) {
+  _xtrNextMsgId(data, currentMsgId) {
     const item = data?.item_list?.[0];
     const resultValue = item?.result?.result || "";
     const realMsgId = item?.result?.msg_id || item?.msg_id || "";
@@ -357,13 +357,13 @@ class WinkEnhancer {
     for (let i = 1; i <= maxTry; i++) {
       const data = await this._query(msgId);
       last = data;
-      const nextMsgId = this._extractNextMsgId(data, msgId);
+      const nextMsgId = this._xtrNextMsgId(data, msgId);
       if (nextMsgId) {
         msgId = nextMsgId;
         await this._sleep(1e3);
         continue;
       }
-      const url = this._extractResultUrl(data);
+      const url = this._xtrRsltUrl(data);
       const errorCode = data?.item_list?.[0]?.result?.error_code;
       const errorMsg = data?.item_list?.[0]?.result?.error_msg;
       if (url && url.startsWith("http") && errorCode === 0) {

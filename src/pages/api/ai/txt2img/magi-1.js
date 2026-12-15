@@ -144,7 +144,7 @@ function findModel(identifier) {
   }
   return null;
 }
-function createAxiosInst(baseConfig = {}) {
+function mkAxiosInst(baseConfig = {}) {
   const instance = axios.create({
     ...baseConfig,
     withCredentials: true,
@@ -215,7 +215,7 @@ function createAxiosInst(baseConfig = {}) {
 }
 class MagiVideo {
   constructor() {
-    this.api = createAxiosInst({
+    this.api = mkAxiosInst({
       baseURL: "https://magi-1.video",
       headers: {
         accept: "*/*",

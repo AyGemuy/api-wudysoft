@@ -274,7 +274,7 @@ class StufferAI {
       return "pornmaster_proSDXLV7.safetensors";
     }
   }
-  _buildModelConfig(selectedModel, prompt, negativePrompt, steps, guidance, cfgScale, vae, loraPayload, wanLoras) {
+  _buildMdlCfg(selectedModel, prompt, negativePrompt, steps, guidance, cfgScale, vae, loraPayload, wanLoras) {
     try {
       let cleanPrompt = (prompt || "").trim();
       let negPrompt = (negativePrompt || "").trim();
@@ -380,7 +380,7 @@ class StufferAI {
       const resolvedImg1 = await this._resolveImage(inputImg1);
       const inputImg2 = rest?.image2 || rest?.base64img2;
       const resolvedImg2 = await this._resolveImage(inputImg2);
-      const config = this._buildModelConfig(
+      const config = this._buildMdlCfg(
         selectedModel,
         prompt,
         negativePrompt || rest?.negative_prompt,

@@ -1,5 +1,5 @@
 import * as cheerio from "cheerio";
-async function fetchSearchResults(q) {
+async function fetchFindRslts(q) {
   try {
     const url = `https://apkfab.com/search?q=${encodeURIComponent(q)}`;
     const response = await fetch(url);
@@ -59,7 +59,7 @@ export default {
             message: "Query is required",
           });
         }
-        const results = await fetchSearchResults(query);
+        const results = await fetchFindRslts(query);
         return res.status(200).json(results);
       } else if (action === "detail") {
         if (!url) {

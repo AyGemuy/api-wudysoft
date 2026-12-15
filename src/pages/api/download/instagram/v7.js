@@ -15,7 +15,7 @@ class IgDownloader {
     this.maxAttempts = 60;
     this.retryDelay = 3e3;
   }
-  extractShortcode(url) {
+  xtrShortcode(url) {
     try {
       const match = url.match(/(?:reel|p)\/([A-Za-z0-9_-]+)/);
       const code = match?.[1] || "";
@@ -49,7 +49,7 @@ class IgDownloader {
     }
   }
   async download({ url }) {
-    const shortcode = this.extractShortcode(url);
+    const shortcode = this.xtrShortcode(url);
     if (!shortcode) {
       console.error("❌ Invalid URL: No shortcode found");
       return null;

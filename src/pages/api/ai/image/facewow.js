@@ -28,7 +28,7 @@ class FacewowClient {
     this.baseURL = "https://api.facewow.ai";
     this.cfTokenURL = `https://${cfg.DOMAIN_URL}/api/tools/cf-token`;
     this.cookies = new Map();
-    this.axiosInstance = this.createAxiosInst();
+    this.axiosInstance = this.mkAxiosInst();
     this.setupInterceptors();
   }
   getTplByIdx(index) {
@@ -46,7 +46,7 @@ class FacewowClient {
       };
     });
   }
-  createAxiosInst() {
+  mkAxiosInst() {
     const instance = axios.create({
       baseURL: this.baseURL,
       timeout: 6e4,

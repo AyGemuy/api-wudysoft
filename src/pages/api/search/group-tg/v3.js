@@ -6,7 +6,7 @@ console.log("CORS proxy", proxy);
 const BASE_URL_TGSTAT = "https://tgstat.com";
 const BASE_URL_SEARCH = "https://tgstat.com/en/channels/global-search";
 const BASE_URL_DETAIL = `${BASE_URL_TGSTAT}/channel/`;
-function createTelegramUrl(id) {
+function mkTelegramUrl(id) {
   return id.startsWith("@") ? `https://t.me/${id.substring(1)}` : `https://t.me/joinchat/${id}`;
 }
 class TgStatScraper {
@@ -91,7 +91,7 @@ class TgStatScraper {
         const tgstatLink = linkEl.attr("href") || "N/A";
         const idMatch = tgstatLink.match(/\/channel\/(.+?)(?:\/stat|$)/);
         const id = idMatch?.[1] || tgstatLink.match(/@(.+?)(?:\/stat|$)/)?.[1] || "Unknown ID";
-        const telegramLink = createTelegramUrl(id);
+        const telegramLink = mkTelegramUrl(id);
         const iconUrl = $el.find(".my-1.mr-1 img").attr("src");
         const icon = iconUrl?.startsWith("//") ? `https:${iconUrl}`.replace("_100", "_0") : iconUrl || "No Icon";
         const subscribersText = $el.find("small.text-muted b").text()?.trim() || "N/A";

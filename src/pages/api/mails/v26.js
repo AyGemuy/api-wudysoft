@@ -34,7 +34,7 @@ class SnapMail {
       mailboxId: null,
     };
   }
-  _updateClientJar(newJar) {
+  _updCliJar(newJar) {
     this.jar = newJar;
     this.client.defaults.jar = this.jar;
   }
@@ -100,7 +100,7 @@ class SnapMail {
         ...sessionData?.info,
       };
       if (sessionData?.cookies) {
-        this._updateClientJar(CookieJar.fromJSON(sessionData.cookies));
+        this._updCliJar(CookieJar.fromJSON(sessionData.cookies));
       }
       const { mailboxId, accessToken } = this.state;
       if (!mailboxId || !accessToken) {

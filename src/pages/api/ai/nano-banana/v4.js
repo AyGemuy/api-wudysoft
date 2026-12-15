@@ -38,7 +38,7 @@ class NanoBananaAI {
       .join("; ");
     this.api.defaults.headers.common["cookie"] = cookieString;
   }
-  async _handleImageUrl(imageUrl) {
+  async _hdlImgUrl(imageUrl) {
     this.log(`Memproses input gambar: ${imageUrl}`);
     if (imageUrl.startsWith("data:image/")) {
       this.log("Input adalah string Base64.");
@@ -67,7 +67,7 @@ class NanoBananaAI {
     }
     throw new Error("Format imageUrl tidak valid. Harus berupa URL publik atau Base64 data URI.");
   }
-  async _extractBase64Data(imageData) {
+  async _xtrBase64Dat(imageData) {
     if (imageData.startsWith("data:")) {
       return imageData.split(",")[1];
     }
@@ -95,8 +95,8 @@ class NanoBananaAI {
     if (!init_image) throw new Error("init_image diperlukan untuk Image-to-Image generation");
     this.log(`Membuat task Image-to-Image dengan prompt: "${prompt}", neg_prompt: "${neg_prompt}"`);
     try {
-      const processedImage = await this._handleImageUrl(init_image);
-      const base64Data = await this._extractBase64Data(processedImage);
+      const processedImage = await this._hdlImgUrl(init_image);
+      const base64Data = await this._xtrBase64Dat(processedImage);
       const text_prompts = [];
       if (prompt && prompt.trim() !== "") {
         text_prompts.push({
@@ -130,7 +130,7 @@ class NanoBananaAI {
       throw error;
     }
   }
-  createTextPrompt(text, weight = 1) {
+  mkTxtPrompt(text, weight = 1) {
     return {
       text: text,
       weight: weight,
@@ -139,10 +139,10 @@ class NanoBananaAI {
   createPrompts(positiveText = "", negativeText = "") {
     const prompts = [];
     if (positiveText && positiveText.trim() !== "") {
-      prompts.push(this.createTextPrompt(positiveText.trim(), 1));
+      prompts.push(this.mkTxtPrompt(positiveText.trim(), 1));
     }
     if (negativeText && negativeText.trim() !== "") {
-      prompts.push(this.createTextPrompt(negativeText.trim(), -1));
+      prompts.push(this.mkTxtPrompt(negativeText.trim(), -1));
     }
     return prompts;
   }

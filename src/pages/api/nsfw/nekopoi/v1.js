@@ -15,7 +15,7 @@ class NekoPoi {
   extractId(url) {
     return url.replace(this.host, "").replace(/^\/|\/$/g, "");
   }
-  extractTooltipInfo($el) {
+  xtrTooltipInfo($el) {
     const tooltip = $el.attr("original-title") || "";
     if (!tooltip) return {};
     const info = {};
@@ -612,7 +612,7 @@ class NekoPoi {
           const seriesTitle = $link.text().trim() || "";
           const bgStyle = $li.find(".nk-related-thumb-crop").attr("style") || "";
           const coverImage = extractBgImage(bgStyle);
-          const tooltipInfo = this.extractTooltipInfo($link);
+          const tooltipInfo = this.xtrTooltipInfo($link);
           if (seriesId && seriesTitle) {
             similarSeries.push({
               id: seriesId,

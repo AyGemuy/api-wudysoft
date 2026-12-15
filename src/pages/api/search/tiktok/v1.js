@@ -19,7 +19,7 @@ function formatDuration(seconds) {
     s = seconds % 60;
   return [h && `${h} hour`, m && `${m} minute`, s && `${s} second`].filter(Boolean).join(" ");
 }
-async function tiktokSearchVideo(searchKeywords, offset = 0) {
+async function tiktokFindVid(searchKeywords, offset = 0) {
   const keywords = encodeURIComponent(searchKeywords),
     url = `https://www.tiktok.com/api/search/general/full/?aid=1988&app_language=id-ID&app_name=tiktok_web&battery_info=1&browser_language=id-ID&browser_name=Mozilla&browser_online=true&browser_platform=MacIntel&browser_version=5.0%20%28Macintosh%3B%20Intel%20Mac%20OS%20X%2010_15_7%29%20AppleWebKit%2F537.36%20%28KHTML%2C%20like%20Gecko%29%20Chrome%2F107.0.0.0%20Safari%2F537.36&channel=tiktok_web&cookie_enabled=true&device_id=7173961358269646337&device_platform=web_pc&focus_state=true&from_page=search&history_len=3&is_fullscreen=false&is_page_visible=true&keyword=${keywords}&offset=${offset}&os=mac&priority_region=&referer=&region=SG&screen_height=1080&screen_width=1920&tz_name=Asia%2FShanghai&webcast_language=zh-Hant-TW&msToken=W7IagJhZQ5xWYCBfr5njBqLgccZISpTbf-BVQLkvYwdpWD7uZgApaAQCwQwctB-T0zaG06A20anq07vAKTsL_dVlueFmCbMkyzFcfLLI03K_Wcpb-0vupyisglLCAYb4w_VeujeWflqCY0pK&X-Bogus=DFSzswVLqg2ANcoQSpF8c37TlqCg&_signature=_02B4Z6wo000019RUk9QAAIDAQILI2MoFNjvUVJdAAJajfa`,
     headers = {
@@ -76,7 +76,7 @@ export default {
       return res.status(400).json({
         message: "No query provided",
       });
-    const result = await tiktokSearchVideo(query);
+    const result = await tiktokFindVid(query);
     return res.status(200).json(typeof result === "object" ? result : result);
   },
 };

@@ -69,7 +69,7 @@ class Veo3Service {
     });
     return decryptedJson.text;
   }
-  async extractAuthDataFromCk() {
+  async xtrAuthDatFromCk() {
     try {
       const cookies = await this.cookieJar.getCookies("https://veo3.studio");
       const authCookie = cookies.find(function (cookie) {
@@ -210,7 +210,7 @@ class Veo3Service {
         }
       );
       console.log(response.data);
-      const authData = await this.extractAuthDataFromCk();
+      const authData = await this.xtrAuthDatFromCk();
       if (authData.access_token) {
         this.accessToken = authData.access_token;
       }

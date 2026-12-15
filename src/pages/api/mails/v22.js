@@ -21,7 +21,7 @@ class AkunLamaMail {
     console.log("Proses: Menghasilkan ID acak 8 digit.");
     return Math.random().toString(36).substring(2, 10).padEnd(8, "0");
   }
-  _extractRecipient(input) {
+  _xtrRecipient(input) {
     if (!input) {
       console.log("Peringatan: Input ID/email kosong.");
       return null;
@@ -75,7 +75,7 @@ class AkunLamaMail {
   }
   async create({ id, ...rest }) {
     console.log("Proses: Memanggil fungsi create (buat).");
-    const recipientId = this._extractRecipient(id) || this._genShortId();
+    const recipientId = this._xtrRecipient(id) || this._genShortId();
     const emailAddress = `${recipientId}@${this.DOMAIN}`;
     console.log(`Proses: ID yang digunakan: ${recipientId}, Email: ${emailAddress}`);
     return {
@@ -86,7 +86,7 @@ class AkunLamaMail {
   }
   async inbox({ id, ...rest }) {
     console.log(`Proses: Memanggil fungsi inbox (kotak) untuk input: ${id || "N/A"}.`);
-    const recipient = this._extractRecipient(id) || "Asep";
+    const recipient = this._xtrRecipient(id) || "Asep";
     const endpoint = "/list";
     const params = {
       recipient: recipient,

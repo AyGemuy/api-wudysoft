@@ -315,7 +315,7 @@ class DolaClient {
     this.conversation = null;
   }
 
-  createSseReader(onEvent) {
+  mkSseReader(onEvent) {
     let buf = "";
     const state = { done: false };
 
@@ -452,7 +452,7 @@ class DolaClient {
       }
     }
 
-    const sse = this.createSseReader(
+    const sse = this.mkSseReader(
       function (ev, raw) {
         if (ev !== "json" || streamErr) return;
         let msg;

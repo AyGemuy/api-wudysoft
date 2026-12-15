@@ -208,7 +208,7 @@ class GeminiService {
   }
   buildContents(mode, params) {
     const systemPrompt = this.getSystemPrompt(mode);
-    const userPrompt = this.createUserPrompt(params, mode);
+    const userPrompt = this.mkUsrPrompt(params, mode);
     return [
       {
         role: "model",
@@ -284,7 +284,7 @@ Guidelines:
     };
     return prompts[mode] || prompts.basic;
   }
-  createUserPrompt(params, mode) {
+  mkUsrPrompt(params, mode) {
     const builders = {
       advanced: this.buildAdvanPrompt,
       automatic: this.buildAutomPrompt,
@@ -348,22 +348,22 @@ Make the prompts highly detailed, creative and ready to use for video creation.`
     text = this.cleanJsonResp(text);
     try {
       const json = JSON.parse(text);
-      return this.normalizeFields(json);
+      return this.normFields(json);
     } catch (error) {
       this.log.error("JSON parse failed, using fallback", error, {
         text: text,
       });
-      return this.extractKeyValue(text);
+      return this.xtrKeyVal(text);
     }
   }
   cleanJsonResp(text) {
     return text.replace(/```(?:json)?\s*|\s*```/g, "").trim();
   }
-  normalizeFields(json) {
+  normFields(json) {
     return {
       ...json,
       time: this.normalizeTime(json?.time),
-      camera_movement: this.normalizeCamera(json?.camera_movement),
+      camera_movement: this.normCamera(json?.camera_movement),
     };
   }
   normalizeTime(value) {
@@ -375,7 +375,7 @@ Make the prompts highly detailed, creative and ready to use for video creation.`
       }) ?? "Sunset"
     );
   }
-  normalizeCamera(value) {
+  normCamera(value) {
     const movements = [
       "Static Shot",
       "Panning Shot",
@@ -396,7 +396,7 @@ Make the prompts highly detailed, creative and ready to use for video creation.`
       }) ?? "Wide Shot"
     );
   }
-  extractKeyValue(text) {
+  xtrKeyVal(text) {
     this.log.debug("Manual extraction from", {
       textLength: text.length,
     });
@@ -436,7 +436,7 @@ Make the prompts highly detailed, creative and ready to use for video creation.`
     return {
       ...map,
       time: this.normalizeTime(map?.time),
-      camera_movement: this.normalizeCamera(map?.camera_movement),
+      camera_movement: this.normCamera(map?.camera_movement),
     };
   }
 }

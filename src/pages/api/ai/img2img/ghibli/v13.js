@@ -62,7 +62,7 @@ class GhibliGPTAPI {
       throw new Error("Gagal mengambil token otentikasi.");
     }
   }
-  prepareImageData(imageBuffer) {
+  prepareImgDat(imageBuffer) {
     if (!Buffer.isBuffer(imageBuffer)) {
       console.log("Input bukan Buffer, mengembalikan data kosong.");
       return {
@@ -108,7 +108,7 @@ class GhibliGPTAPI {
         },
       };
     }
-    const { filesUrl, files } = this.prepareImageData(imageBuffer);
+    const { filesUrl, files } = this.prepareImgDat(imageBuffer);
     const decryptedToken = await this.decryptToken();
     const headers = this.buildHeaders({
       authorization: `Bearer ${decryptedToken}`,

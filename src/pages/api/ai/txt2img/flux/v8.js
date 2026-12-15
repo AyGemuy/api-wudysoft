@@ -103,7 +103,7 @@ class AIFluxGenerator {
       }
     );
   }
-  async createTempEmail() {
+  async mkTmpEmail() {
     try {
       const response = await this.axiosInstance.get(`https://${cfg.DOMAIN_URL}/api/mails/v9?action=create`);
       this.email = response.data.email;
@@ -332,7 +332,7 @@ class AIFluxGenerator {
       if (!prompt) {
         throw new Error("Prompt is required for image generation.");
       }
-      await this.createTempEmail();
+      await this.mkTmpEmail();
       await this.requestOtp();
       const otp = await this.pollForOTP();
       await this.login(otp);

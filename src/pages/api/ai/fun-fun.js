@@ -66,7 +66,7 @@ class FunFunArt {
     console.log("[COOKIE] Retrieved CSRF token from cookiejar:", token ? token.substring(0, 10) + "..." : "null");
     return token;
   }
-  async createTempEmail() {
+  async mkTmpEmail() {
     console.log("[API] Creating temporary email...");
     try {
       const response = await axios.get(`${this.tempMailAPI}?action=create`);
@@ -459,7 +459,7 @@ class FunFunArt {
     try {
       await this.initSess();
       this.debugSessToken();
-      const email = await this.createTempEmail();
+      const email = await this.mkTmpEmail();
       await this.getCSRFToken();
       await this.signInWithEmail(email);
       let attempts = 0;

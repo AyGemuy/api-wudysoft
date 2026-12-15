@@ -113,7 +113,7 @@ class MusicGen {
       },
     };
   }
-  async _createTempMail() {
+  async _mkTmpMail() {
     console.log("Starting: Creating a temporary email address...");
     try {
       const res = await axios.get(`https://${cfg.DOMAIN_URL}/api/mails/v9?action=create`);
@@ -317,7 +317,7 @@ class MusicGen {
     console.log("Starting: Full authentication process...");
     try {
       if (!this.email) {
-        await this._createTempMail();
+        await this._mkTmpMail();
       }
       await this._fetchCsrf();
       await this._signIn();

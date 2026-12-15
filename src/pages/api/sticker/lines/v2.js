@@ -3,7 +3,7 @@ class LineStickerDownloader {
   constructor() {}
   async main(url, platform = "android") {
     try {
-      const packId = this.extractPackIdFromUrl(url);
+      const packId = this.xtrPackIdFromUrl(url);
       if (!packId) throw new Error("URL tidak valid atau ID paket tidak ditemukan.");
       const packMeta = await this.getPackMeta(packId, platform);
       if (!packMeta) throw new Error("Pack ID tidak valid.");
@@ -40,7 +40,7 @@ class LineStickerDownloader {
       };
     }
   }
-  extractPackIdFromUrl(input) {
+  xtrPackIdFromUrl(input) {
     const regex = /https:\/\/store\.line\.me\/stickershop\/product\/(\d+)(\/en)?/;
     const match = input.match(regex);
     if (match) {

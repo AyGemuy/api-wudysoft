@@ -53,7 +53,7 @@ class AdpexAIClient {
       }
       if (!this.userEmail) {
         console.log("[Auth] Creating temp email...");
-        this.userEmail = await this.createTempEmail();
+        this.userEmail = await this.mkTmpEmail();
         console.log(`[Auth] Using temp email: ${this.userEmail}`);
       }
       if (!this.userId) {
@@ -79,7 +79,7 @@ class AdpexAIClient {
       throw new Error(`Authentication failed: ${error.message}`);
     }
   }
-  async createTempEmail() {
+  async mkTmpEmail() {
     try {
       console.log("[TempMail] Creating temporary email...");
       const response = await axios.get(`${this.baseMailUrl}?action=create`);

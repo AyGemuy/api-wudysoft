@@ -40,7 +40,7 @@ class Downloader {
       const vParam = new URL(downloadLink).searchParams.get("v");
       const newDownloadLink = `https://musik-mp3.info/downl0ad.php?v=${encodeURIComponent(vParam)}`;
       const downloadResponse = await axios.get(newDownloadLink);
-      const videoLinks = this.extractVideoLinks(downloadResponse.data);
+      const videoLinks = this.xtrVidLinks(downloadResponse.data);
       return {
         author: $('meta[itemprop="author"]').attr("content") || "Unknown",
         name: $('meta[itemprop="name"]').attr("content") || "No name",
@@ -54,7 +54,7 @@ class Downloader {
       return null;
     }
   }
-  extractVideoLinks(html) {
+  xtrVidLinks(html) {
     const $ = cheerio.load(html);
     const links = [];
     $("script").each(function (_, script) {

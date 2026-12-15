@@ -34,7 +34,7 @@ class WallpaperFlare {
       };
     }
   }
-  _extractImageId(previewUrl) {
+  _xtrImgId(previewUrl) {
     if (!previewUrl) return null;
     try {
       const urlObj = new URL(previewUrl);
@@ -80,7 +80,7 @@ class WallpaperFlare {
         }
       }
       if (previewUrl) {
-        imageId = this._extractImageId(previewUrl);
+        imageId = this._xtrImgId(previewUrl);
         if (!imageId) {
           const urlParts = downloadPageUrl.split("/");
           imageId = urlParts[urlParts.length - 2] || "fallback-id";

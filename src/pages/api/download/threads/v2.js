@@ -104,7 +104,7 @@ class Downloader {
         timestamp: $(".HeaderContainer .Timestamp").text().trim(),
         caption: $(".BodyTextContainer span").text().trim(),
         fullText: $(".TextContentContainer").text().trim(),
-        hashtags: this.extractHashtags($(".BodyTextContainer span").text()),
+        hashtags: this.xtrHashtags($(".BodyTextContainer span").text()),
       },
       media: this.getMediaData($),
       engagement: this.getEngagementData($),
@@ -127,7 +127,7 @@ class Downloader {
         avatarUrl: $(".AvatarContainer img").attr("src"),
         videoUrl: $(".SingleInnerMediaContainerVideo video source").attr("src"),
         imageUrl: $(".SingleInnerMediaContainer img").attr("src"),
-        scriptData: this.extractScriptData($),
+        scriptData: this.xtrScriptDat($),
       },
     };
   }
@@ -210,14 +210,14 @@ class Downloader {
     }
     return parseInt(text.replace(/,/g, "")) || 0;
   }
-  extractHashtags(text) {
+  xtrHashtags(text) {
     if (!text) return [];
     const hashtags = text.match(/#[\w\u0590-\u05ff]+/g) || [];
     return hashtags.map(function (tag) {
       return tag.replace("#", "");
     });
   }
-  extractScriptData($) {
+  xtrScriptDat($) {
     const data = {};
     $("script").each(function (i, script) {
       const content = $(script).html();

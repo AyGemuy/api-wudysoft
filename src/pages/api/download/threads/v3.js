@@ -104,10 +104,10 @@ class Downloader {
           error: errorMessage || "Tidak ditemukan bagian unduhan.",
         };
       }
-      const userInfo = this.extractUserInfo($);
+      const userInfo = this.xtrUsrInfo($);
       const caption = this.extractCaption($);
       const downloads = this.extractDlLinks($);
-      const videoInfo = this.extractVideoInfo($, downloads);
+      const videoInfo = this.xtrVidInfo($, downloads);
       return {
         success: true,
         user: userInfo,
@@ -123,7 +123,7 @@ class Downloader {
       };
     }
   }
-  extractUserInfo($) {
+  xtrUsrInfo($) {
     const profilePic = $(".download__item__profile_pic img").attr("src");
     const username = $(".download__item__profile_pic span").text().trim();
     return {
@@ -155,7 +155,7 @@ class Downloader {
     });
     return downloads;
   }
-  extractVideoInfo($, downloadLinks) {
+  xtrVidInfo($, downloadLinks) {
     const bestQuality =
       downloadLinks.find(function (dl) {
         return dl.resolution === "Terbaik";

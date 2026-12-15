@@ -16,7 +16,7 @@ class Downloader {
     if (isURLClean) return this.cleanUrl(url.substring(0, url.length - 1));
     return url;
   }
-  extractShortcode(url) {
+  xtrShortcode(url) {
     url = this.cleanUrl(url);
     const match = url.match(this.regex);
     if (match) return match[1];
@@ -130,7 +130,7 @@ class Downloader {
   }
   async download({ url }) {
     try {
-      const shortcode = this.extractShortcode(url);
+      const shortcode = this.xtrShortcode(url);
       if (!shortcode) {
         return {
           success: false,

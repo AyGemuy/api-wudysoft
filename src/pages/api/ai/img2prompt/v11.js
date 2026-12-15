@@ -56,7 +56,7 @@ class DescribePicture {
       console.log(`- Device ID: ${deviceId}`);
       console.log("[3/6] Getting signed upload URL...");
       const filename = this._genFname(imageUrl);
-      const contentType = await this._detectContentType(imageUrl);
+      const contentType = await this._detectCntType(imageUrl);
       console.log(`- Detected content type: ${contentType}`);
       console.log(`- Generated filename: ${filename}`);
       const { signedUrl, filePath } = await this._getSignedUrl(filename, contentType);
@@ -230,7 +230,7 @@ class DescribePicture {
       return `image_${Date.now()}.webp`;
     }
   }
-  async _detectContentType(imageUrl) {
+  async _detectCntType(imageUrl) {
     try {
       console.log("- Detecting content type...");
       const response = await axios.head(imageUrl, {

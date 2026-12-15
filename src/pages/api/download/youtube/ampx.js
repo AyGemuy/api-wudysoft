@@ -296,7 +296,7 @@ class AmpxDownloader {
       return null;
     }
   }
-  _extractYoutubeId(url) {
+  _xtrYoutubeId(url) {
     try {
       const s = String(url || "").trim();
       if (!s) return "";
@@ -319,7 +319,7 @@ class AmpxDownloader {
       return "";
     }
   }
-  _extractJsonAfter(html, marker) {
+  _xtrJsonAfter(html, marker) {
     try {
       const idx = html.indexOf(marker);
       if (idx < 0) return null;
@@ -378,7 +378,7 @@ class AmpxDownloader {
     return (n / 1e9).toFixed(1).replace(/\.0$/, "") + "B";
   }
   async _resolveYoutube(url) {
-    const id = this._extractYoutubeId(url);
+    const id = this._xtrYoutubeId(url);
     if (!id) return null;
     const watchUrl = `https://www.youtube.com/watch?v=${id}`;
     const oembedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(watchUrl)}&format=json`;
@@ -397,7 +397,7 @@ class AmpxDownloader {
         responseType: "text",
       });
       if (r.status === 200 && typeof r.data === "string") {
-        player = this._extractJsonAfter(r.data, "ytInitialPlayerResponse");
+        player = this._xtrJsonAfter(r.data, "ytInitialPlayerResponse");
       }
     } catch (e) {
       this.dlog("yt.watch.error", e?.message || e);
@@ -624,7 +624,7 @@ class AmpxDownloader {
       return "";
     }
   }
-  _extractWsToken(data) {
+  _xtrWsTok(data) {
     try {
       if (!data || typeof data !== "object") return "";
       const p = function (o) {
@@ -941,7 +941,7 @@ class AmpxDownloader {
         );
       }
       const jid = this._extractJid(conv.data);
-      const wsToken = this._extractWsToken(conv.data);
+      const wsToken = this._xtrWsTok(conv.data);
       if (!jid) {
         throw new Error("missing job token in convert response: " + JSON.stringify(conv.data).slice(0, 300));
       }

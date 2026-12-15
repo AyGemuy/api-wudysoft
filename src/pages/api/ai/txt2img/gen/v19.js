@@ -59,7 +59,7 @@ class ThumbSnap {
       "Cache-Control": "no-cache",
     };
   }
-  async createDispoEmail() {
+  async mkDispoEmail() {
     this.updateRndHdrs();
     console.log("[STEP 1] Membuat email sementara...");
     try {
@@ -356,7 +356,7 @@ class ThumbSnap {
   }
   async generate({ prompt = "" }) {
     try {
-      await this.createDispoEmail();
+      await this.mkDispoEmail();
       await this.signup();
       await this.checkVerifEmail();
       await this.activateAcct();

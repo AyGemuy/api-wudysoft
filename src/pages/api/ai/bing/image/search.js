@@ -1,6 +1,6 @@
 import { runPw } from "@/utils/helper/browser";
 
-async function bingImageSearch(query) {
+async function bingImgFind(query) {
   const code = `
 const { chromium } = require('playwright');
 
@@ -57,7 +57,7 @@ export default {
       });
     }
     try {
-      const result = await bingImageSearch(query);
+      const result = await bingImgFind(query);
       Promise.resolve(result)
         .then(function () {
           console.log("Query processing complete!");

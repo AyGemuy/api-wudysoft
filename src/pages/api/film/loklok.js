@@ -172,7 +172,7 @@ class KlikXXIScraper {
           detail.downloadLinks.push({
             title: link.text().trim(),
             url: link.attr("href"),
-            quality: this.extractQualityFromText(link.text()),
+            quality: this.xtrQualityFromTxt(link.text()),
           });
         }
       }.bind(this)
@@ -231,7 +231,7 @@ class KlikXXIScraper {
     const match = title.match(/\b(19|20)\d{2}\b/);
     return match ? match[0] : null;
   }
-  extractQualityFromText(text) {
+  xtrQualityFromTxt(text) {
     const qualities = ["1080", "720", "480", "360", "HD", "HDTS", "WEB-DL", "BluRay"];
     for (const quality of qualities) {
       if (text.includes(quality)) {

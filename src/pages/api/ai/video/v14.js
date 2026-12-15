@@ -68,7 +68,7 @@ class AxiosClient {
     this.client.interceptors.response.use(
       function (response) {
         this.log(`✅ Response: ${response.status} ${response.config.url}`);
-        this.extractCsrfToken(response);
+        this.xtrCsrfTok(response);
         return response;
       }.bind(this),
       function (error) {
@@ -77,7 +77,7 @@ class AxiosClient {
       }.bind(this)
     );
   }
-  extractCsrfToken(response) {
+  xtrCsrfTok(response) {
     try {
       const cookies = this.cookieJar.getCookiesSync("https://sisif.ai");
       const csrfCookie = cookies.find(function (cookie) {

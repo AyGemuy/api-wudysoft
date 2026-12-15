@@ -389,7 +389,7 @@ class ClaudeClient {
     const code = await this.exchaNonceForCode(nonce, encodedEmail);
     return this.verifyMagicLink(email, code);
   }
-  extractMagicLinkFromEmail(textContent) {
+  xtrMagicLinkFromEmail(textContent) {
     const match = textContent.match(/https:\/\/claude\.ai\/magic-link#[a-f0-9]+:[A-Za-z0-9%+=]+/);
     return match ? match[0] : null;
   }
@@ -407,7 +407,7 @@ class ClaudeClient {
       const messages = response.data?.data || [];
       if (messages.length > 0) {
         const textContent = messages[0].text_content || messages[0].html_content || "";
-        const magicLink = this.extractMagicLinkFromEmail(textContent);
+        const magicLink = this.xtrMagicLinkFromEmail(textContent);
         if (magicLink) {
           console.log("[ClaudeClient] Link ditemukan. Mengekstrak parameter fragment...");
           return magicLink;

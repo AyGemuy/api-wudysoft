@@ -350,7 +350,7 @@ class TeraboxClient {
     return `login failed (code ${Number.isFinite(code) ? code : "?"}: ${reason}${suffix})`;
   }
 
-  extractJsonAfter(html, marker) {
+  xtrJsonAfter(html, marker) {
     const markerIndex = html.indexOf(marker);
     if (markerIndex < 0) return null;
     const jsonStart = html.indexOf("{", markerIndex + marker.length);
@@ -382,12 +382,12 @@ class TeraboxClient {
     return null;
   }
 
-  extractInitialState(html) {
-    return this.extractJsonAfter(html, "window.__INITIAL_STATE__");
+  xtrInitialState(html) {
+    return this.xtrJsonAfter(html, "window.__INITIAL_STATE__");
   }
 
   extractTplData(html) {
-    return this.extractJsonAfter(html, "templateData");
+    return this.xtrJsonAfter(html, "templateData");
   }
 
   extractJsToken(html) {
@@ -488,7 +488,7 @@ class TeraboxClient {
     });
     if (res.status >= 400) throw new Error(`share page returned HTTP ${res.status}`);
     const html = res.body.toString("utf8");
-    const state = this.extractInitialState(html);
+    const state = this.xtrInitialState(html);
     const shareState = state && state.pinia && state.pinia.share;
     const info = shareState && shareState.shareInfo;
     if (!info) throw new Error("share page did not contain shareInfo");

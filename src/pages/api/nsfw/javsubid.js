@@ -140,7 +140,7 @@ class JavSubId {
       },
     };
   }
-  _parseDetailMetadata($) {
+  _prsDetailMeta($) {
     const metadata = {};
     metadata.title = $(".entry-title").text().trim() || "";
     metadata.code = metadata.title.split(" ")[0] || "";
@@ -414,7 +414,7 @@ class JavSubId {
       const fullUrl = url.startsWith("http") ? url : `${this.baseUrl}/${url.replace(/^\/+/, "")}`;
       const $ = await this.req(fullUrl);
       const slug = this._extractSlug(fullUrl);
-      const meta = this._parseDetailMetadata($);
+      const meta = this._prsDetailMeta($);
       const sameActorItems = $(".under-video-block")
         .first()
         .find(".loop-video")

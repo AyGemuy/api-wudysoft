@@ -144,7 +144,7 @@ class SenziaAI {
       return false;
     }
   }
-  async _createTempMail() {
+  async _mkTmpMail() {
     try {
       console.log("[Senzia] Membuat temp email...");
       const res = await axios.get(`${this.mailApi}?action=create`);
@@ -187,7 +187,7 @@ class SenziaAI {
   }
   async _autoRegister() {
     try {
-      this.email = await this._createTempMail();
+      this.email = await this._mkTmpMail();
       if (!this.email)
         return {
           status: false,

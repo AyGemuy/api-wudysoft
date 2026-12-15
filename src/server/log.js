@@ -29,6 +29,7 @@ const IGNORE = [
   /^\/api\/stats/,
   /^\/api\/live/,
   /^\/api\/socket/,
+  /^\/api\/avatar/,
   /^\/api\/auth\/(session|csrf|_log|forgot-password|oauth-bridge)/,
 ];
 const SENSITIVE = /(pass(word)?|token|secret|authorization|cookie|api[-_]?key|csrf|session|credential|set-cookie)/i;

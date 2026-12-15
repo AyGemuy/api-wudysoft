@@ -32,7 +32,7 @@ class ArtizGenerator {
       password: password,
     };
   }
-  async _createTempEmail() {
+  async _mkTmpEmail() {
     try {
       console.log("📬 Membuat email sementara...");
       const response = await this.client.get(`https://${cfg.DOMAIN_URL}/api/mails/v9?action=create`);
@@ -112,7 +112,7 @@ class ArtizGenerator {
       throw error;
     }
   }
-  async _createImageTask(params) {
+  async _mkImgTask(params) {
     try {
       console.log("🎨 Mengirim permintaan gambar...");
       const data = new URLSearchParams(params);
@@ -196,12 +196,12 @@ class ArtizGenerator {
       try {
         const { name, password } = this._genCredentials();
         console.log(`🔑 Kredensial Acak Dibuat -> Nama: ${name}`);
-        const email = await this._createTempEmail();
+        const email = await this._mkTmpEmail();
         await this._regAcct(email, name, password);
         const verificationLink = await this._getVerifLink(email);
         await this._activateAcct(verificationLink);
         await this._login(email, password);
-        const uuid = await this._createImageTask(finalImageParams);
+        const uuid = await this._mkImgTask(finalImageParams);
         return await this._getFinalImage(uuid);
       } catch (error) {
         if (error.code === "register.email.exist") {

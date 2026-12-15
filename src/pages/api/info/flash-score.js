@@ -101,7 +101,7 @@ class SportsDataFetcher {
     );
     return obj;
   }
-  parseFlashscoreData(dataString) {
+  prsFlashscoreDat(dataString) {
     const result = {
       sport_info: {},
       leagues: [],
@@ -139,7 +139,7 @@ class SportsDataFetcher {
         headers: this.headers,
         timeout: 1e4,
       });
-      return this.parseFlashscoreData(response.data);
+      return this.prsFlashscoreDat(response.data);
     } catch (error) {
       throw new Error(`Failed to fetch match details: ${error.message}`);
     }
@@ -154,7 +154,7 @@ class SportsDataFetcher {
         headers: this.headers,
         timeout: 1e4,
       });
-      return this.parseFlashscoreData(response.data);
+      return this.prsFlashscoreDat(response.data);
     } catch (error) {
       throw new Error(`Failed to fetch feed: ${error.message}`);
     }

@@ -114,7 +114,7 @@ class MagicLightAPI {
     }
     return result;
   }
-  async createTempEmail() {
+  async mkTmpEmail() {
     try {
       const response = await axios.get(`${this.mailAPI}?action=create`);
       this.uuid = response.data.uuid;
@@ -198,7 +198,7 @@ class MagicLightAPI {
     try {
       console.log("\n====== MEMULAI PROSES REGISTRASI MAGICLIGHT AI ======");
       console.log("[🔄] Creating temporary email...");
-      const email = await this.createTempEmail();
+      const email = await this.mkTmpEmail();
       console.log("[✅] Email created:", email);
       console.log("[📨] Sending OTP...");
       await this.sendOTP(email);
@@ -262,7 +262,7 @@ class MagicLightAPI {
     }
     if (this.token) return null;
     console.log("[🔄] Creating temporary email...");
-    const email = await this.createTempEmail();
+    const email = await this.mkTmpEmail();
     console.log("[✅] Email created:", email);
     console.log("[📨] Sending OTP...");
     await this.sendOTP(email);

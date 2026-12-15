@@ -41,7 +41,7 @@ class AxiosGradient {
         return item !== null;
       });
   }
-  _extractFullText(events) {
+  _xtrFullTxt(events) {
     console.log("Proses: Mengekstrak teks dari event...");
     return events
       .filter(function (event) {
@@ -92,7 +92,7 @@ class AxiosGradient {
         rawResponse += chunk.toString();
       }
       const events = this._prsStrmData(rawResponse);
-      const fullText = this._extractFullText(events);
+      const fullText = this._xtrFullTxt(events);
       console.log("Proses: Permintaan chat berhasil diselesaikan.");
       return {
         success: true,

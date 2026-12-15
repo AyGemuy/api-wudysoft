@@ -121,7 +121,7 @@ class CharacterInteraction {
       await this._logout();
     }
   }
-  getSearchResults() {
+  getFindRslts() {
     return this.searchResults;
   }
   getChatResp() {

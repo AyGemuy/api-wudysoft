@@ -10,20 +10,34 @@ import { liveSnapshot } from "@/lib/liveData";
  * Data dibaca dari database (+ event yang belum tersimpan di memori), jadi konsisten walau
  * request ditangani instance serverless yang berbeda-beda.
  */
-export default async function handler(req, res) {
-  const session = await getServerSession(req, res, authOptions);
-  if (!session?.user) return res.status(401).json({ ok: false, error: "Belum login" });
-  res.setHeader("Cache-Control", "no-store");
+export default {
+  name: "stats-live",
+  aliases: [],
+  description: "Polling log realtime",
+  category: "system",
+  example: "/api/stats/live",
+  required: [],
+  path: "/api/stats/live",
+  limit: {
+    skip: function () {
+      return true;
+    },
+  },
+  async execute({ req, res }) {
+    const session = await getServerSession(req, res, authOptions);
+    if (!session?.user) return res.status(401).json({ ok: false, error: "Belum login" });
+    res.setHeader("Cache-Control", "no-store");
 
-  const after = Math.max(0, Number(req.query.after) || 0);
-  const snap = await liveSnapshot({ after });
-  return res.status(200).json({
-    ok: true,
-    transport: "poll",
-    source: snap.source,
-    events: snap.events,
-    counters: snap.counters,
-    sys: sysInfo(),
-    serverTime: Date.now(),
-  });
-}
+    const after = Math.max(0, Number(req.query.after) || 0);
+    const snap = await liveSnapshot({ after });
+    return res.status(200).json({
+      ok: true,
+      transport: "poll",
+      source: snap.source,
+      events: snap.events,
+      counters: snap.counters,
+      sys: sysInfo(),
+      serverTime: Date.now(),
+    });
+  },
+};

@@ -33,7 +33,7 @@ class DoodsScraper {
       throw error;
     }
   }
-  _extractMetadata($) {
+  _xtrMeta($) {
     try {
       return {
         title: $(".title-wrap h4").text().trim(),
@@ -94,7 +94,7 @@ class DoodsScraper {
       if ($("#os_player iframe").length === 0) {
         throw new Error("Video player iframe not found. The video might be removed or unavailable");
       }
-      const result = this._extractMetadata($);
+      const result = this._xtrMeta($);
       this.logger.debug("Extracted metadata:", result);
       const doodstreamUrl = `${this.proxyLink}${this.baseUrl}/e/${id}`;
       this.logger.debug(`Fetching doodstream page: ${doodstreamUrl}`);

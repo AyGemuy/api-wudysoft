@@ -33,7 +33,7 @@ class LalalsAPI {
   }
   async _performInit() {
     try {
-      const email = await this._createTempEmail();
+      const email = await this._mkTmpEmail();
       const password = this._genPwd();
       const signupResponse = await this.api.post("/auth/signup", {
         email: email,
@@ -75,7 +75,7 @@ class LalalsAPI {
   _genPwd() {
     return `Lalals${Math.random().toString(36).substring(2, 10)}`;
   }
-  async _createTempEmail() {
+  async _mkTmpEmail() {
     try {
       const response = await this.mailApi.get("?action=create");
       if (response.data && response.data.email) {

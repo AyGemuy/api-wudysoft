@@ -60,7 +60,7 @@ class ShapesChatClient {
   genId() {
     return uuidv4();
   }
-  parseDynamicData(data) {
+  prsDynamicDat(data) {
     const result = {
       msg_id: data.msgId,
       chat_id: data.chatId,
@@ -266,7 +266,7 @@ class ShapesChatClient {
         },
       });
       this.log("Message sent successfully");
-      return this.parseDynamicData({
+      return this.prsDynamicDat({
         msgId: msgId,
         chatId: chatId,
         timestamp: timestamp,

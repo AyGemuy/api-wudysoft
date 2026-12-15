@@ -515,7 +515,7 @@ class GizAIApi {
       throw new Error(`Gagal menyegarkan data pengguna: ${error.message}`);
     }
   }
-  async _createAssisSess() {
+  async _mkAssisSess() {
     try {
       console.log("Membuat sesi asisten baru...");
       const payload = {
@@ -649,7 +649,7 @@ class GizAIApi {
         throw new Error("Pendaftaran gagal: ID Pengguna tidak diterima.");
       }
       await this._refreshUser();
-      const sessionId = await this._createAssisSess();
+      const sessionId = await this._mkAssisSess();
       const { taskId } = await this._infer(prompt, sessionId, type, base, model);
       const combinedData = {
         taskId: taskId,

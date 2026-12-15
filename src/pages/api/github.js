@@ -85,26 +85,35 @@ async function load() {
   };
 }
 
-export default async function handler(req, res) {
-  if (req.method !== "GET") {
-    res.setHeader("Allow", ["GET"]);
-    return res.status(405).json({ ok: false, message: "Method not allowed" });
-  }
-  const cache = (globalThis.__ghCache ||= { at: 0, data: null });
-  try {
-    if (!cache.data || Date.now() - cache.at > TTL) {
-      cache.data = await load();
-      cache.at = Date.now();
+export default {
+  name: "github",
+  aliases: [],
+  description: "Profil + repo publik GitHub",
+  category: "system",
+  example: "/api/github",
+  required: [],
+  path: "/api/github",
+  async execute({ req, res }) {
+    if (req.method !== "GET") {
+      res.setHeader("Allow", ["GET"]);
+      return res.status(405).json({ ok: false, message: "Method not allowed" });
     }
-    res.setHeader("Cache-Control", "public, s-maxage=600, stale-while-revalidate=3600");
-    return res.status(200).json({ ok: true, ...cache.data });
-  } catch (e) {
-    res.setHeader("Cache-Control", "no-store");
-    if (cache.data) return res.status(200).json({ ok: true, stale: true, ...cache.data });
-    return res.status(200).json({
-      ok: false,
-      message: "GitHub tidak terjangkau",
-      fallback: { login: USER, url: `https://github.com/${USER}` },
-    });
-  }
-}
+    const cache = (globalThis.__ghCache ||= { at: 0, data: null });
+    try {
+      if (!cache.data || Date.now() - cache.at > TTL) {
+        cache.data = await load();
+        cache.at = Date.now();
+      }
+      res.setHeader("Cache-Control", "public, s-maxage=600, stale-while-revalidate=3600");
+      return res.status(200).json({ ok: true, ...cache.data });
+    } catch (e) {
+      res.setHeader("Cache-Control", "no-store");
+      if (cache.data) return res.status(200).json({ ok: true, stale: true, ...cache.data });
+      return res.status(200).json({
+        ok: false,
+        message: "GitHub tidak terjangkau",
+        fallback: { login: USER, url: `https://github.com/${USER}` },
+      });
+    }
+  },
+};

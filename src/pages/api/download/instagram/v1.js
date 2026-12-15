@@ -65,7 +65,7 @@ class InstagramScraper {
       throw new Error("Gagal mengambil data dari Instagram");
     }
   }
-  extractPostInfo(mediaData) {
+  xtrPostInfo(mediaData) {
     if (!mediaData) throw new Error("Data media tidak tersedia");
     function getUrlFromData(data) {
       if (data.edge_sidecar_to_children) {
@@ -90,7 +90,7 @@ class InstagramScraper {
     const postId = this.getInstaPostId(url);
     if (!postId) throw new Error("URL Instagram tidak valid");
     const data = await this.getPostGraphqlData(postId);
-    return this.extractPostInfo(data.data?.xdt_shortcode_media);
+    return this.xtrPostInfo(data.data?.xdt_shortcode_media);
   }
 }
 export default {

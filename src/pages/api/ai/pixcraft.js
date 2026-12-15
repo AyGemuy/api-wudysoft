@@ -139,7 +139,7 @@ class PixCraftAI {
       return false;
     }
   }
-  async _createTempMail() {
+  async _mkTmpMail() {
     try {
       console.log("[PixCraft] Membuat temp email...");
       const res = await axios.get(`${this.mailApi}?action=create`);
@@ -182,7 +182,7 @@ class PixCraftAI {
   }
   async _autoRegister() {
     try {
-      this.email = await this._createTempMail();
+      this.email = await this._mkTmpMail();
       if (!this.email)
         return {
           status: false,

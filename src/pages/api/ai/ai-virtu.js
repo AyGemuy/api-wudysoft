@@ -57,7 +57,7 @@ class ApiVirtuAI {
   }
   async _chat({ prompt, botCode = "ai-virtu", conversationId = null, persist = true, fileUrls = null }) {
     if (!prompt) throw new Error("Prompt is required");
-    const targetConversationId = await this._getOrCreateConve(botCode, conversationId);
+    const targetConversationId = await this._getOrMkConve(botCode, conversationId);
     let processedFileUrls = null;
     if (fileUrls) {
       processedFileUrls = Array.isArray(fileUrls) ? fileUrls : [fileUrls];
@@ -80,7 +80,7 @@ class ApiVirtuAI {
   }
   async _image({ prompt, botCode = "ai-virtu", conversationId = null, persist = true, fileUrls = null }) {
     if (!prompt) throw new Error("Prompt is required for image generation");
-    const targetConversationId = await this._getOrCreateConve(botCode, conversationId);
+    const targetConversationId = await this._getOrMkConve(botCode, conversationId);
     let processedFileUrls = null;
     if (fileUrls) {
       processedFileUrls = Array.isArray(fileUrls) ? fileUrls : [fileUrls];
@@ -258,7 +258,7 @@ class ApiVirtuAI {
     }
     return Date.now();
   }
-  async _getOrCreateConve(botCode, conversationId) {
+  async _getOrMkConve(botCode, conversationId) {
     if (conversationId) return conversationId;
     console.log("[PROSES] Membuat conversation baru...");
     const endpoint = `api/v1/ai-virtu/${botCode}-message/conversation`;

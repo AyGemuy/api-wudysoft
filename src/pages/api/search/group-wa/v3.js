@@ -56,7 +56,7 @@ class GroupScraper {
       return results;
     }
   }
-  extractWhatsAppLinks(text) {
+  xtrWhatsAppLinks(text) {
     const matches = text.match(/https?:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]+/gi);
     return matches ? matches[0] : "";
   }
@@ -84,7 +84,7 @@ class GroupScraper {
       title: title,
       description: description,
       whatsappLink: whatsappLink,
-      invite: this.extractWhatsAppLinks(result),
+      invite: this.xtrWhatsAppLinks(result),
     };
   }
 }

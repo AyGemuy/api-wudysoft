@@ -144,7 +144,7 @@ class VivagoAPI {
     }
     return cookieString;
   }
-  async _createTempEmail() {
+  async _mkTmpEmail() {
     console.log("[LOG] Autentikasi: Membuat email sementara.");
     try {
       const response = await this.emailClient.get("?action=create");
@@ -180,7 +180,7 @@ class VivagoAPI {
       throw new Error(`Failed to get email messages: ${error.message}`);
     }
   }
-  _extractCaptcha(emailData) {
+  _xtrCaptcha(emailData) {
     console.log("[LOG] Autentikasi: Mengekstrak kode captcha dari email.");
     if (emailData.data && emailData.data.length > 0) {
       const textContent = emailData.data[0].text_content;
@@ -228,7 +228,7 @@ class VivagoAPI {
     }
     console.log("[LOG] Autentikasi: Pengguna belum terautentikasi. Memulai proses login.");
     try {
-      await this._createTempEmail();
+      await this._mkTmpEmail();
       await this._sendCaptcha();
       let captcha;
       let attempts = 0;
@@ -237,7 +237,7 @@ class VivagoAPI {
       while (!captcha && attempts < maxAttempts) {
         await this.sleep(3e3);
         const emailData = await this._getEmailMessages();
-        captcha = this._extractCaptcha(emailData);
+        captcha = this._xtrCaptcha(emailData);
         attempts++;
         if (!captcha) {
           console.log(

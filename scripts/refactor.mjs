@@ -152,7 +152,7 @@ notification:notif operation:op original:orig output:out package:pkg position:po
 query:qry reference:ref register:reg registration:reg repository:repo resource:rsc selector:sel sequence:seq server:srv
 service:svc signature:sig statistics:stats storage:store stream:strm subscription:sub template:tpl transaction:tx
 user:usr utility:util version:ver websocket:ws window:win platform:plat payload:pld parse:prs fetch:fetch temp:tmp
-download:dl cookie:ck cookies:cks`
+download:dl cookie:ck cookies:cks extract:xtr create:mk update:upd delete:del remove:rm handler:hdl handle:hdl response:res data:dat content:cnt model:mdl token:tok title:ttl text:txt value:val values:vals request:req headers:hdrs config:cfg control:ctl client:cli parser:prs builder:bld helper:hlp formatter:fmt normalize:norm sanitize:san cleanup:clean transform:xform serialize:ser deserialize:deser compress:zip decompress:unzip generator:gen calculator:calc validator:chk checker:chk wrapper:wrap resolver:rsv adapter:adp factory:fac controller:ctl middleware:mw interceptor:icpt scraper:scr crawler:crl search:find results:rslts suggestion:sug suggestions:sugs recommendation:rec thumbnail:thumb metadata:meta`
     .split(/\s+/)
     .map((p) => p.split(":"))
 );

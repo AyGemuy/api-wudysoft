@@ -58,7 +58,7 @@ class MissAV {
       return "";
     }
   }
-  _extractMetaTags($) {
+  _xtrMetaTags($) {
     try {
       const meta = {};
       $("meta")
@@ -111,7 +111,7 @@ class MissAV {
       return "";
     }
   }
-  _extractStreams($) {
+  _xtrStreams($) {
     try {
       const streamMap = new Map();
       let masterPlaylist = null;
@@ -447,7 +447,7 @@ class MissAV {
       const target = cleanSlug.startsWith("http") ? cleanSlug : `/${locale}/${cleanSlug}`;
       const $ = await this.reqHtml(target);
       const title = this._clean($("h1.text-base, h1.text-nord6").first().text()) || $("title").text().trim();
-      const metaTags = this._extractMetaTags($);
+      const metaTags = this._xtrMetaTags($);
       const metadata = {};
       $(".text-secondary")
         .map(
@@ -500,7 +500,7 @@ class MissAV {
       const makerEl = $(".text-secondary a[href*='/makers/']").first();
       const directorEl = $(".text-secondary a[href*='/directors/']").first();
       const labelEl = $(".text-secondary a[href*='/labels/']").first();
-      const streamData = this._extractStreams($);
+      const streamData = this._xtrStreams($);
       let related = $(".thumbnail.group")
         .map(
           function (_, el) {

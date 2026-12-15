@@ -109,7 +109,7 @@ class TempamailAPI {
         : null,
     };
   }
-  parseMessagesData(data) {
+  prsMessagesDat(data) {
     if (!data.messages || !Array.isArray(data.messages)) return [];
     return data.messages.map(
       function (msg) {
@@ -128,15 +128,15 @@ class TempamailAPI {
           from: fromParsed,
           subject: msg.subject || "",
           body: msg.body || "",
-          htmlBody: this.extractHtmlBody(msg.body),
-          textBody: this.extractTextBody(msg.body),
+          htmlBody: this.xtrHtmlBody(msg.body),
+          textBody: this.xtrTxtBody(msg.body),
           createdAt: msg.created_at,
           timestamp: new Date(msg.created_at).getTime(),
         };
       }.bind(this)
     );
   }
-  parseDomainsData(data) {
+  prsDomainsDat(data) {
     if (!data.domains || !Array.isArray(data.domains)) return [];
     return data.domains.map(function (domain) {
       return {
@@ -147,7 +147,7 @@ class TempamailAPI {
       };
     });
   }
-  extractHtmlBody(body) {
+  xtrHtmlBody(body) {
     if (!body) return "";
     const $ = cheerio.load(body, null, false);
     const firstElement = $.root().children().first();
@@ -156,7 +156,7 @@ class TempamailAPI {
     }
     return body;
   }
-  extractTextBody(body) {
+  xtrTxtBody(body) {
     if (!body) return "";
     const $ = cheerio.load(body, null, false);
     return $.root().text().trim();
@@ -198,7 +198,7 @@ class TempamailAPI {
         }
       : {};
     const result = await this.req(0, override);
-    const messages = this.parseMessagesData(result);
+    const messages = this.prsMessagesDat(result);
     return {
       success: true,
       messages: messages,
@@ -216,7 +216,7 @@ class TempamailAPI {
       await this.ensureClient();
     }
     const result = await this.req(1);
-    const domains = this.parseDomainsData(result);
+    const domains = this.prsDomainsDat(result);
     return {
       success: true,
       domains: domains,
