@@ -620,7 +620,7 @@ const T = (id, name, desc, theme, v) => ({
   name,
   desc,
   theme,
-  v: { ...TPL_BASE, theme, ...(SB_MAP[id] ? { sidebarStyle: SB_MAP[id] } : {}), ...v },
+  v: { ...TPL_BASE, theme, templateId: id, ...(SB_MAP[id] ? { sidebarStyle: SB_MAP[id] } : {}), ...v },
 });
 
 /** Template: satu klik menerapkan tema, model kartu, bentuk, efek, dan font sekaligus. */
@@ -1783,6 +1783,7 @@ const RADIUS_PRESETS = [
 ];
 
 const DEFAULT_CONFIG = {
+  templateId: "",
   theme: "midnight", // Midnight Aurora: malam pekat + aurora + kaca cair (tren 2025–2026)
   custom: {},
   // bentuk (60 = pill) — sudut besar & lembut ala kaca cair
@@ -1875,6 +1876,7 @@ function sanitizeConfig(raw) {
   const num = (v, min, max, d) => (Number.isFinite(Number(v)) ? Math.min(max, Math.max(min, Number(v))) : d);
   const bool = (v, d) => (typeof v === "boolean" ? v : d);
 
+  if (typeof c.templateId !== "string" || !TEMPLATES.some((x) => x.id === c.templateId)) c.templateId = "";
   if (THEME_ALIASES[c.theme]) c.theme = THEME_ALIASES[c.theme];
   if (!PRESETS.some((p) => p.id === c.theme)) c.theme = DEFAULT_CONFIG.theme;
   c.font = FONT_ALIASES[c.font] || c.font;

@@ -1,4 +1,5 @@
 import * as rl from "@/lib/rateLimit";
+import * as cap from "@/lib/captcha";
 import * as usr from "@/lib/users";
 
 /**
@@ -44,6 +45,13 @@ export default {
             }
           })()
         : req.body || {};
+    if (!cap.check(rawBody.captchaToken, rawBody.captchaAnswer)) {
+      return res.status(400).json({
+        ok: false,
+        code: "CAPTCHA",
+        message: "Jawaban verifikasi matematika salah atau kedaluwarsa.",
+      });
+    }
     const email = usr.normEmail(rawBody.email);
     if (!email) {
       return res.status(400).json({ ok: false, code: "MISSING_EMAIL", message: "Masukkan email akun Anda." });

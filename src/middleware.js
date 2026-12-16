@@ -5,9 +5,22 @@ import * as rl from "./lib/rateLimit";
 import { safeNext } from "./lib/safeNext";
 
 /** Halaman yang wajib login. Tambahkan path lain di sini bila perlu. */
-const PROTECTED = ["/playground", "/webhooks", "/profile", "/tools/db", "/tools/upload"];
+const PROTECTED = [
+  "/playground",
+  "/webhooks",
+  "/profile",
+  "/tools/db",
+  "/tools/upload",
+  "/community",
+  "/rooms",
+  "/tools/code-share",
+  "/tools/pastes",
+];
 /** Pengecualian: path + query yang tetap publik walau berada di bawah halaman terproteksi. */
-const PUBLIC_EXCEPTIONS = [(p, q) => p === "/profile" && q.get("tab") === "kontak"];
+const PUBLIC_EXCEPTIONS = [
+  (p, q) => p === "/profile" && q.get("tab") === "kontak",
+  (p) => /^\/tools\/(code-share|pastes)\/[^/]+$/.test(p), // tautan bagikan tetap publik
+];
 const DEFAULT_AFTER_LOGIN = "/";
 
 // Endpoint internal / polling / aset publik yang tidak perlu dibatasi oleh global middleware limit

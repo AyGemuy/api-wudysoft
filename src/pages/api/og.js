@@ -2,10 +2,11 @@ import { ImageResponse } from "next/og";
 import { DEFAULT_CONFIG, PRESETS, THEME_ALIASES, resolveColors, mix } from "@/lib/themes";
 
 /**
- * Gambar preview (Open Graph 1200×630) yang dibuat otomatis dari isi konten.
- *   /api/og?title=...&desc=...&label=PASTE&meta=javascript · 2 jam lalu&theme=coral
- * `theme` = id preset tema (opsional) → warna gambar mengikuti tema; bawaan = tema default situs.
- * Dipakai oleh <Seo /> dan halaman preview crawler. Edge runtime → cepat & tanpa file statis.
+ * Gambar preview (Open Graph 1200×630) otomatis per halaman, satu template:
+ * pil label, logo + judul gradien, deskripsi, chip fitur, dan tiga kartu kaca (terminal, statistik, chat).
+ *   /api/og?title=…&desc=…&label=API · TOOLS&chips=REST API,Compiler&cmd=/api/health&seed=/docs&theme=coral
+ * `seed` membuat angka/batang/chat berbeda tiap halaman; `theme` (opsional) mengganti palet biru-ungu bawaan.
+ * Edge runtime → cepat & tanpa file statis.
  */
 export const config = { runtime: "edge" };
 
@@ -16,63 +17,156 @@ const clip = (s, n) => {
   return t.length > n ? `${t.slice(0, n - 1)}…` : t;
 };
 
-/** Palet gambar dari preset tema (gelap atau terang). */
-function palette(id) {
-  const rid = THEME_ALIASES[id] || id;
-  const themeId = PRESETS.some((p) => p.id === rid) ? rid : DEFAULT_CONFIG.theme;
-  const c = resolveColors({ ...DEFAULT_CONFIG, theme: themeId, custom: {} });
-  const bg = mix(c.bg1, c.a1, c.light ? 0.1 : 0.22);
-  return {
-    bg,
-    bar: c.a1,
-    accent: c.light ? c.a1 : c.a2,
-    accent2: c.a2,
-    a3: c.a3,
-    bg2: mix(c.bg2, c.a1, c.light ? 0.04 : 0.1),
-    light: c.light,
-    text: c.text,
-    sub: mix(c.text, bg, 0.22),
-    muted: c.muted,
+function hash(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+function rng(seed) {
+  let a = hash(seed) || 1;
+  return function () {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
 
-export default function handler(req) {
+/** Palet bawaan (biru → ungu, terang) atau dari preset tema. */
+function palette(id) {
+  const base = {
+    a: "#0a84d6",
+    b: "#5b6cf0",
+    blue: "#5fb4e6",
+    violet: "#8c8cf0",
+    bg: "#eef6fd",
+    text: "#1e293b",
+    sub: "#475569",
+    muted: "#64748b",
+    card: "rgba(255,255,255,0.78)",
+    line: "rgba(15,23,42,0.08)",
+    dark: false,
+  };
+  const rid = THEME_ALIASES[id] || id;
+  if (!id || !PRESETS.some((p) => p.id === rid)) return base;
+  const c = resolveColors({ ...DEFAULT_CONFIG, theme: rid, custom: {} });
+  const bg = mix(c.bg1, c.a1, c.light ? 0.08 : 0.2);
+  return {
+    a: c.a1,
+    b: c.a3,
+    blue: c.a2,
+    violet: c.a3,
+    bg,
+    text: c.text,
+    sub: mix(c.text, bg, 0.25),
+    muted: c.muted,
+    card: c.light ? "rgba(255,255,255,0.78)" : "rgba(255,255,255,0.1)",
+    line: c.light ? "rgba(15,23,42,0.08)" : "rgba(255,255,255,0.2)",
+    dark: !c.light,
+  };
+}
+
+const rgba = (hex, a) => {
+  const n = parseInt(String(hex).slice(1, 7), 16);
+  return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
+};
+
+const JSONS = [
+  '{ "ok": true, "db": "up" }',
+  '{ "ok": true, "count": 2950 }',
+  '{ "ok": true, "uptime": 99.9 }',
+  '{ "ok": true, "cache": "hit" }',
+  '{ "ok": true, "region": "sin" }',
+];
+const ASK = [
+  "Halo, API sudah online?",
+  "Endpoint ini aman dicoba?",
+  "Responsnya cepat nggak?",
+  "Siap dipakai di produksi?",
+];
+const REPLY = ["Mantap!", "Siap, lanjut!", "Oke, jalan.", "Keren banget."];
+
+let fontP;
+async function grab(w) {
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), 2500);
+  try {
+    const r = await fetch(`https://cdn.jsdelivr.net/fontsource/fonts/inter@5.0.8/latin-${w}-normal.woff`, {
+      signal: c.signal,
+    });
+    return r.ok ? await r.arrayBuffer() : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(t);
+  }
+}
+/** Inter 400 + 800 (cache per instance); gagal → font bawaan. */
+function loadFonts() {
+  fontP ||= Promise.all([grab(400), grab(800)]).then(function ([r, b]) {
+    return r && b
+      ? [
+          { name: "Inter", data: r, weight: 400, style: "normal" },
+          { name: "Inter", data: b, weight: 800, style: "normal" },
+        ]
+      : null;
+  });
+  return fontP;
+}
+
+export default async function handler(req) {
+  const bold = await loadFonts();
   const q = new URL(req.url).searchParams;
   const P = palette(q.get("theme"));
-  const title = clip(q.get("title") || "Wudysoft", 90);
-  const desc = clip(q.get("desc") || "API, Tools & Developer Platform", 180);
-  const label = clip(q.get("label") || "WUDYSOFT", 24).toUpperCase();
-  const meta = clip(q.get("meta") || "", 60);
-  const big = title.length > 44 ? 58 : title.length > 26 ? 72 : 88;
-  const ln = P.light ? "rgba(15,23,42,0.14)" : "rgba(255,255,255,0.24)";
-  const glassBg = P.light ? "rgba(255,255,255,0.66)" : "rgba(255,255,255,0.09)";
-  const chip = {
+  const r = rng(`${q.get("seed") || ""}|${q.get("title") || ""}`);
+  const title = clip(q.get("title") || "Wudysoft", 80);
+  const desc = clip(q.get("desc") || "API, Tools & Developer Platform", 110);
+  const label = clip((q.get("label") || "API · TOOLS · REALTIME").replace(/\s+/g, " "), 34).toUpperCase();
+  const chips = (q.get("chips") || "REST API,Compiler,Pastes,Chat")
+    .split(",")
+    .map((x) => clip(x, 16))
+    .filter(Boolean)
+    .slice(0, 4);
+  const cmd = clip(q.get("cmd") || "/api/health", 30);
+  const ms = 18 + Math.floor(r() * 60);
+  const reqs = r() < 0.5 ? `${(0.4 + r() * 2.2).toFixed(1)}k` : `${Math.floor(80 + r() * 880)}`;
+  const bars = Array.from({ length: 7 }, () => 28 + Math.floor(r() * 72));
+  const json = JSONS[Math.floor(r() * JSONS.length)];
+  const ask = ASK[Math.floor(r() * ASK.length)];
+  const reply = REPLY[Math.floor(r() * REPLY.length)];
+  const big =
+    title.length <= 8 ? 100 : title.length <= 14 ? 72 : title.length <= 26 ? 58 : title.length <= 44 ? 48 : 40;
+  const grad = `linear-gradient(90deg, ${P.a}, ${P.b})`;
+  const card = {
+    position: "absolute",
     display: "flex",
-    alignItems: "center",
-    padding: "8px 20px",
-    borderRadius: 999,
-    border: `2px solid ${ln}`,
-    background: glassBg,
-    fontSize: 24,
-    fontWeight: 700,
+    flexDirection: "column",
+    background: P.card,
+    border: `2px solid ${P.line}`,
+    borderRadius: 30,
+    boxShadow: "0 24px 50px rgba(30,41,90,0.16)",
   };
-  const rgba = (hex, a) => {
-    const n = parseInt(hex.slice(1, 7), 16);
-    return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
-  };
-  // Bentuk datar (bukan gradien halus) agar PNG kecil — WhatsApp menampilkan preview besar hanya bila gambar ringan.
-  const blob = (x, y, size, color, a) => ({
+  const blob = (x, y, s, c, a) => ({
     position: "absolute",
     left: x,
     top: y,
-    width: size,
-    height: size,
+    width: s,
+    height: s,
     borderRadius: 9999,
-    background: rgba(color, a),
+    background: rgba(c, a),
     display: "flex",
   });
-  const shortDesc = clip(desc, 96);
-  const bars = [46, 70, 54, 88, 64, 100, 76];
+  const bubble = (bg, color, extra) => ({
+    display: "flex",
+    padding: "12px 18px",
+    borderRadius: 20,
+    fontSize: 21,
+    lineHeight: 1.25,
+    background: bg,
+    color,
+    ...extra,
+  });
 
   return new ImageResponse(
     <div
@@ -83,119 +177,152 @@ export default function handler(req) {
         position: "relative",
         background: P.bg,
         color: P.text,
-        fontFamily: "sans-serif",
+        fontFamily: bold ? "Inter, sans-serif" : "sans-serif",
         overflow: "hidden",
       }}
     >
-      <div style={blob(-220, -320, 820, P.bar, P.light ? 0.3 : 0.5)} />
-      <div style={blob(-100, -200, 560, P.bar, P.light ? 0.25 : 0.4)} />
-      <div style={blob(640, 230, 780, P.a3, P.light ? 0.28 : 0.42)} />
-      <div style={blob(820, 330, 480, P.a3, P.light ? 0.22 : 0.35)} />
-      <div style={blob(780, -320, 560, P.accent2, P.light ? 0.3 : 0.4)} />
+      <div style={blob(-260, -360, 900, P.blue, P.dark ? 0.42 : 0.55)} />
+      <div style={blob(-120, -260, 600, P.blue, P.dark ? 0.3 : 0.4)} />
+      <div style={blob(620, 120, 900, P.violet, P.dark ? 0.35 : 0.45)} />
+      <div style={blob(860, 300, 560, P.violet, P.dark ? 0.3 : 0.45)} />
+      <div style={blob(-100, 380, 520, "#ffffff", P.dark ? 0.04 : 0.7)} />
 
-      {/* kiri: judul besar, deskripsi singkat */}
-      <div
-        style={{
-          position: "absolute",
-          left: 72,
-          top: 64,
-          bottom: 64,
-          width: 650,
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+      {/* kiri */}
+      <div style={{ position: "absolute", left: 70, top: 84, width: 560, display: "flex", flexDirection: "column" }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 12,
+            alignSelf: "flex-start",
+            padding: "8px 22px",
+            borderRadius: 999,
+            background: P.dark ? "rgba(255,255,255,0.1)" : "rgba(255,255,255,0.6)",
+            border: `2px solid ${P.line}`,
+            fontSize: 21,
+            letterSpacing: 4,
+            color: P.sub,
+          }}
+        >
+          <div style={{ display: "flex", width: 12, height: 12, borderRadius: 9999, background: "#10b981" }} />
+          {label}
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center", gap: 22, marginTop: 36, width: 560 }}>
           <div
             style={{
-              width: 60,
-              height: 60,
-              borderRadius: 18,
-              background: P.bar,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: 36,
-              fontWeight: 800,
+              flex: "0 0 auto",
+              width: 72,
+              height: 72,
+              borderRadius: 20,
+              background: `linear-gradient(135deg, ${P.blue}, ${P.b})`,
               color: "#fff",
-              border: "2px solid rgba(255,255,255,0.5)",
+              fontSize: 44,
+              fontWeight: 800,
             }}
           >
             W
           </div>
-          <div style={{ display: "flex", fontSize: 34, fontWeight: 800 }}>Wudysoft</div>
-          <div style={{ ...chip, color: P.accent, letterSpacing: 3, marginLeft: 10 }}>{label}</div>
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-          <div style={{ display: "flex", fontSize: big, fontWeight: 800, lineHeight: 1.04, letterSpacing: -3 }}>
+          <div
+            style={{
+              display: "flex",
+              fontSize: big,
+              fontWeight: 800,
+              letterSpacing: -3,
+              lineHeight: 1.05,
+              color: "transparent",
+              backgroundImage: grad,
+              backgroundClip: "text",
+              WebkitBackgroundClip: "text",
+              flex: 1,
+              minWidth: 0,
+            }}
+          >
             {title}
           </div>
-          <div style={{ display: "flex", fontSize: 28, lineHeight: 1.35, color: P.sub, maxWidth: 600 }}>
-            {shortDesc}
-          </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div style={{ ...chip, gap: 12 }}>
-            <div style={{ display: "flex", width: 12, height: 12, borderRadius: 9999, background: "#34d399" }} />
-            wudysoft.my.id
-          </div>
-          {meta ? <div style={{ display: "flex", fontSize: 24, color: P.muted }}>{meta}</div> : null}
+
+        <div style={{ display: "flex", marginTop: 28, fontSize: 30, lineHeight: 1.35, color: P.sub, maxWidth: 540 }}>
+          {desc}
+        </div>
+
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 30 }}>
+          {chips.map((c) => (
+            <div
+              key={c}
+              style={{
+                display: "flex",
+                padding: "10px 19px",
+                borderRadius: 999,
+                background: P.dark ? "rgba(255,255,255,0.1)" : "#fff",
+                border: `2px solid ${P.line}`,
+                fontSize: 23,
+                fontWeight: 700,
+              }}
+            >
+              {c}
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* kanan: kartu kaca ala bento (dekoratif, mengikuti warna tema) */}
+      {/* kanan: terminal */}
       <div
         style={{
-          position: "absolute",
-          left: 760,
-          top: 78,
-          width: 360,
-          height: 250,
-          display: "flex",
-          flexDirection: "column",
-          padding: 24,
-          borderRadius: 32,
-          border: `2px solid ${ln}`,
-          background: glassBg,
+          ...card,
+          left: 650,
+          top: 66,
+          width: 490,
+          height: 206,
+          padding: "22px 28px",
           transform: "rotate(3deg)",
         }}
       >
-        <div style={{ display: "flex", gap: 8 }}>
+        <div style={{ display: "flex", gap: 10 }}>
           {["#ff5f57", "#febc2e", "#28c840"].map((c) => (
-            <div key={c} style={{ display: "flex", width: 14, height: 14, borderRadius: 9999, background: c }} />
+            <div key={c} style={{ display: "flex", width: 15, height: 15, borderRadius: 9999, background: c }} />
           ))}
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 26 }}>
-          <div style={{ display: "flex", height: 16, width: "78%", borderRadius: 8, background: P.bar }} />
-          <div style={{ display: "flex", height: 16, width: "56%", borderRadius: 8, background: P.accent2 }} />
-          <div style={{ display: "flex", height: 16, width: "66%", borderRadius: 8, background: P.a3 }} />
-          <div style={{ display: "flex", height: 16, width: "40%", borderRadius: 8, background: rgba(P.text, 0.25) }} />
+        <div style={{ display: "flex", marginTop: 24, fontSize: 25, color: P.text }}>
+          <span style={{ color: P.blue, marginRight: 10 }}>$</span> curl {cmd}
         </div>
+        <div style={{ display: "flex", marginTop: 8, fontSize: 25, color: "#10b981" }}>
+          200 OK <span style={{ color: P.sub, marginLeft: 10 }}>· {ms} ms</span>
+        </div>
+        <div style={{ display: "flex", marginTop: 8, fontSize: 24, color: P.b }}>{json}</div>
       </div>
+
+      {/* kartu statistik */}
       <div
         style={{
-          position: "absolute",
-          left: 830,
-          top: 330,
-          width: 300,
-          height: 220,
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "flex-end",
-          padding: 24,
-          borderRadius: 32,
-          border: `2px solid ${ln}`,
-          background: P.light ? "rgba(255,255,255,0.8)" : "rgba(255,255,255,0.12)",
-          transform: "rotate(-4deg)",
+          ...card,
+          left: 640,
+          top: 312,
+          width: 248,
+          height: 232,
+          padding: "26px 24px",
+          transform: "rotate(-2deg)",
         }}
       >
+        <div style={{ display: "flex", fontSize: 18, letterSpacing: 3, color: P.muted }}>REQUEST / DETIK</div>
         <div
-          style={{ display: "flex", fontSize: 22, fontWeight: 700, color: P.muted, marginBottom: 14, letterSpacing: 2 }}
+          style={{
+            display: "flex",
+            fontSize: 56,
+            fontWeight: 800,
+            color: "transparent",
+            backgroundImage: grad,
+            backgroundClip: "text",
+            WebkitBackgroundClip: "text",
+            marginTop: 6,
+          }}
         >
-          REALTIME
+          {reqs}
         </div>
-        <div style={{ display: "flex", alignItems: "flex-end", gap: 12, height: 100 }}>
+        <div style={{ display: "flex", alignItems: "flex-end", gap: 9, height: 84, marginTop: "auto" }}>
           {bars.map((h, i) => (
             <div
               key={i}
@@ -203,17 +330,47 @@ export default function handler(req) {
                 display: "flex",
                 flex: 1,
                 height: `${h}%`,
-                borderRadius: 8,
-                background: i % 2 ? P.a3 : P.accent2,
+                borderRadius: 7,
+                background: `linear-gradient(180deg, ${P.b}, ${P.blue})`,
               }}
             />
           ))}
+        </div>
+      </div>
+
+      {/* kartu chat */}
+      <div
+        style={{
+          ...card,
+          left: 906,
+          top: 304,
+          width: 248,
+          height: 240,
+          padding: "22px 20px",
+          transform: "rotate(2deg)",
+          gap: 12,
+        }}
+      >
+        <div
+          style={bubble(P.dark ? "rgba(255,255,255,0.14)" : "#e5e9f2", P.text, {
+            alignSelf: "flex-start",
+            maxWidth: 200,
+          })}
+        >
+          {ask}
+        </div>
+        <div style={bubble(`linear-gradient(90deg, ${P.a}, ${P.b})`, "#fff", { alignSelf: "flex-end" })}>
+          Online · {ms} ms
+        </div>
+        <div style={bubble(P.dark ? "rgba(255,255,255,0.14)" : "#e5e9f2", P.text, { alignSelf: "flex-start" })}>
+          {reply}
         </div>
       </div>
     </div>,
     {
       width: 1200,
       height: 630,
+      ...(bold ? { fonts: bold } : {}),
       headers: { "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800" },
     }
   );

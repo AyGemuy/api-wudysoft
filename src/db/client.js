@@ -186,11 +186,12 @@ async function boot(drv) {
   if (have >= sch.VERSION) return drv;
   for (const m of sch.migrations) {
     if (m.v <= have) continue;
-    await drv.batch(
-      m.sql.map(function (sql) {
+    await drv.batch([
+      ...m.sql.map(function (sql) {
         return [sql, []];
-      })
-    );
+      }),
+      [`INSERT OR REPLACE INTO ${sch.META} (key, value) VALUES ('schema_version', ?)`, [String(m.v)]],
+    ]);
     have = m.v;
   }
   await drv.batch([

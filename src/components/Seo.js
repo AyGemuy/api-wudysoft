@@ -1,3 +1,4 @@
+import { ogExtra } from "@/lib/ogMeta";
 import Head from "next/head";
 import * as site from "@/config/site";
 
@@ -46,7 +47,11 @@ function Seo({
   let img = image;
   if (!img) {
     const q = new URLSearchParams({ title: clip(bare, 90), desc: clip(desc, 180) });
-    if (label) q.set("label", label);
+    const ex = ogExtra(path);
+    q.set("label", ex.known ? ex.label : label || ex.label);
+    q.set("chips", ex.chips);
+    q.set("cmd", ex.cmd);
+    q.set("seed", ex.seed);
     if (meta) q.set("meta", meta);
     if (theme) q.set("theme", theme);
     img = `/api/og?${q.toString()}`;

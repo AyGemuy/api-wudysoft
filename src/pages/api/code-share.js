@@ -1,5 +1,6 @@
 import * as $db from "@/db";
 import * as cs from "@/db/repos/codeShares";
+import * as sess from "@/lib/session";
 import * as cfg from "@/config/api";
 export default {
   name: "code-share",
@@ -14,6 +15,8 @@ export default {
   async execute({ req, res }) {
     try {
       await $db.open();
+      const me = req.method === "GET" ? null : await sess.need(req, res);
+      if (req.method !== "GET" && !me) return;
       switch (req.method) {
         case "GET": {
           const { search, tag, sortBy, id } = req.query;
@@ -31,7 +34,8 @@ export default {
           return res.status(200).json({ items, total, page, pages, limit });
         }
         case "POST": {
-          const { author, fileName, code, tag } = req.body;
+          const { fileName, code, tag } = req.body;
+          const author = me.name || me.email || "User";
           if (!author || !fileName || !code) {
             return res.status(400).json({
               message: "Missing required fields: author, fileName, or code!",

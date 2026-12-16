@@ -1,5 +1,6 @@
 import * as $db from "@/db";
 import * as pst from "@/db/repos/posts";
+import * as sess from "@/lib/session";
 export default {
   name: "posts",
   aliases: [],
@@ -11,6 +12,8 @@ export default {
   path: "/api/posts",
   async execute({ req, res }) {
     await $db.open();
+    const me = req.method === "GET" ? null : await sess.need(req, res);
+    if (req.method !== "GET" && !me) return;
     switch (req.method) {
       case "GET":
         try {
@@ -56,7 +59,9 @@ export default {
           });
         }
       case "POST":
-        const { title, content, author, authorAvatar } = req.body;
+        const { title, content } = req.body;
+        const author = me.name || me.email || "User";
+        const authorAvatar = me.image || undefined;
         if (!title || !content || !author) {
           return res.status(400).json({
             success: false,

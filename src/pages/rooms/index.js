@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { useSession, signIn } from "next-auth/react";
+import { useSession } from "next-auth/react";
 import { useRouter } from "next/router";
 import RoomPicker, { GroupAvatar } from "@/components/rooms/RoomPicker";
 import { UserAvatar, MediaView, ReplyQuote, Lightbox, Linkified, ChatStyles } from "@/components/rooms/ChatBits";
@@ -36,6 +36,9 @@ import {
 } from "lucide-react";
 import { setRoomFull, fsElement, fsSupported } from "@/lib/fullscreen";
 import { sound } from "@/lib/interactiveEffects";
+import { requireAuth } from "@/lib/guard";
+
+export const getServerSideProps = requireAuth("/rooms");
 
 export default function RoomsPage() {
   const { data: session } = useSession();
@@ -277,7 +280,7 @@ export default function RoomsPage() {
     if (!user) {
       sound.playClick();
       toast.info("Masuk dulu sebagai tamu untuk mengirim pesan.");
-      signIn("guest");
+      window.location.assign("/auth?next=%2Frooms");
       return;
     }
 
@@ -363,7 +366,7 @@ export default function RoomsPage() {
   const handleToggleLike = async (messageId) => {
     if (!user) {
       toast.info("Masuk dulu untuk memberi suka.");
-      return signIn("guest");
+      return window.location.assign("/auth?next=%2Frooms");
     }
     sound.playClick();
     try {

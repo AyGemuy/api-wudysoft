@@ -23,6 +23,7 @@ import { timeAgo, copyText } from "@/lib/timeAgo";
 import { Reveal, Stagger, Item, TextReveal, Magnetic } from "@/components/motion/index";
 import Pagination from "@/components/Pagination";
 import { toast } from "@/lib/toast";
+import { requireAuth } from "@/lib/guard";
 
 const API = "/api/code-share";
 const TAGS = [
@@ -74,6 +75,8 @@ async function req(method, body, qs) {
   if (!r.ok) throw new Error(d?.message || `Permintaan gagal (${r.status})`);
   return d;
 }
+
+export const getServerSideProps = requireAuth("/tools/code-share");
 
 export default function CodeSharePage() {
   const { data: session } = useSession();

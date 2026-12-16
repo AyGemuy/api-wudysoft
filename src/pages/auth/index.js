@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Seo from "@/components/Seo";
 import { Icons } from "@/components/Icons";
 import { PROVIDER_ICONS, PROVIDER_LABELS } from "@/components/ProviderIcons";
+import MathCheck from "@/components/MathCheck";
 import AuthHero, { AuthScene } from "@/components/AuthHero";
 import { sound } from "@/lib/interactiveEffects";
 import { safeNext } from "@/lib/safeNext";
@@ -39,6 +40,8 @@ export default function AuthPage() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [showPw, setShowPw] = useState(false);
+  const [cap, setCap] = useState({ token: "", answer: "" });
+  const [capKey, setCapKey] = useState(0);
   const [providers, setProviders] = useState([]);
   const [recovered, setRecovered] = useState(null);
   const [copiedPw, setCopiedPw] = useState(false);
@@ -51,7 +54,8 @@ export default function AuthPage() {
   useEffect(() => {
     if (!router.isReady) return;
     if (router.query.error) setErr(authErrorMessage(router.query.error));
-  }, [router.isReady, router.query.error]);
+    else if (router.query.member) setErr("Halaman ini hanya untuk akun terdaftar. Masuk atau daftar dulu.");
+  }, [router.isReady, router.query.error, router.query.member]);
 
   useEffect(() => {
     if (!router.isReady) return;
@@ -91,9 +95,10 @@ export default function AuthPage() {
   }, [email, password, confirm, isSignup]);
 
   const canSubmit = isForgot
-    ? EMAIL_RE.test(email.trim())
+    ? EMAIL_RE.test(email.trim()) && cap.answer.length > 0
     : EMAIL_RE.test(email.trim()) &&
       password.length > 0 &&
+      cap.answer.length > 0 &&
       (!isSignup || (!pwProblem(password) && confirm === password));
 
   const finish = (target) => goAfterLogin(target);
@@ -112,7 +117,7 @@ export default function AuthPage() {
         const resp = await fetch("/api/auth/forgot-password", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: email.trim() }),
+          body: JSON.stringify({ email: email.trim(), captchaToken: cap.token, captchaAnswer: cap.answer }),
         });
         const data = await resp.json().catch(() => ({}));
         if (!resp.ok || !data?.ok) {
@@ -139,10 +144,13 @@ export default function AuthPage() {
         callbackUrl: nextUrl,
         email: email.trim(),
         password,
+        captchaToken: cap.token,
+        captchaAnswer: cap.answer,
         ...(isSignup ? { name: name.trim() } : {}),
       });
       if (res?.error) {
         failed(authErrorMessage(res.error));
+        setCapKey((k) => k + 1);
         setBusy("");
         return;
       }
@@ -167,43 +175,31 @@ export default function AuthPage() {
     }
   };
 
-  const loginWithRecovered = async () => {
+  const loginWithRecovered = () => {
     if (!recovered?.email || !recovered?.password || busy) return;
     sound.playClick();
-    setBusy("autologin");
     setEmail(recovered.email);
     setPassword(recovered.password);
     setShowPw(true);
-    try {
-      const res = await signIn("credentials", {
-        redirect: false,
-        callbackUrl: nextUrl,
-        email: recovered.email,
-        password: recovered.password,
-      });
-      if (res?.error) {
-        failed(authErrorMessage(res.error));
-        setBusy("");
-        switchMode("signin");
-        return;
-      }
-      setInfo("Berhasil masuk. Mengalihkan…");
-      finish(nextUrl);
-    } catch {
-      failed("Gagal menghubungi server. Coba masuk lewat form login.");
-      setBusy("");
-      switchMode("signin");
-    }
+    switchMode("signin");
+    setInfo("Data terisi. Jawab soal verifikasi lalu tekan Masuk.");
   };
 
   const guest = async () => {
     if (busy) return;
+    if (!cap.answer) return failed("Jawab soal verifikasi matematika dulu.");
     sound.playClick();
     setBusy("guest");
     try {
-      const res = await signIn("guest", { redirect: false, callbackUrl: nextUrl });
+      const res = await signIn("guest", {
+        redirect: false,
+        callbackUrl: nextUrl,
+        captchaToken: cap.token,
+        captchaAnswer: cap.answer,
+      });
       if (res?.error) {
         failed(authErrorMessage(res.error));
+        setCapKey((k) => k + 1);
         setBusy("");
       } else finish(nextUrl);
     } catch {
@@ -454,6 +450,12 @@ export default function AuthPage() {
                 )}
               </AnimatePresence>
 
+              <MathCheck
+                onChange={setCap}
+                reload={capKey + (isForgot ? 1000 : isSignup ? 2000 : 0)}
+                disabled={!!busy}
+              />
+
               <button
                 type="submit"
                 className="btn primary full"
@@ -501,7 +503,7 @@ export default function AuthPage() {
                 </div>
                 {recovered.message && <p className="pw-result-note">{recovered.message}</p>}
                 <button type="button" className="btn primary full" disabled={!!busy} onClick={loginWithRecovered}>
-                  {busy === "autologin" ? "Masuk…" : "Masuk Otomatis dengan Password Ini"}{" "}
+                  {busy === "autologin" ? "Masuk…" : "Isi Form Masuk dengan Password Ini"}{" "}
                   <Icons.ArrowRight size={15} />
                 </button>
               </motion.div>

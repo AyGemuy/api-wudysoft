@@ -74,3 +74,9 @@ export default {
 - Author/pesan header diatur di `src/config/api.js` (`AUTHOR`, `MSG`).
 - Fungsi berulang ada di `src/utils/` (`time`, `hash`, `http`, `yt`, `form`, `mime`, `lazy`). Untuk `require` gunakan
   `lazy(() => require("paket"))`.
+
+## Auth, profil, dan halaman terlindungi
+
+- **Verifikasi matematika**: `GET /api/auth/captcha` → `{ q, token }`. Token HMAC (`JWT_SECRET`), kedaluwarsa 5 menit, sekali pakai. Wajib pada login, daftar, akses tamu (field `captchaToken`, `captchaAnswer`) dan lupa password. `POST /api/auth` (token API) tidak memakainya.
+- **Profil**: username unik (ganti tiap 14 hari), headline, lokasi, website, kata ganti, tanggal lahir, tautan (maks 6), banner, warna aksen, dan privasi. Profil publik: `/u/<username>` dan `GET /api/user/<username>`. Kolom ditambah lewat migrasi DB v2 (`wd_users`).
+- **Halaman wajib login**: daftar `PROTECTED` di `src/middleware.js` (+ guard `requireAuth` di `src/lib/guard.js`). Tulis ke posts/comments/code-share butuh sesi; nama penulis diambil dari sesi, bukan dari body.

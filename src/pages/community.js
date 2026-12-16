@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { MessageSquareText, Newspaper, Loader2 } from "lucide-react";
 import Seo from "@/components/Seo";
 import Tabs from "@/components/Tabs";
+import { requireAuth } from "@/lib/guard";
 
 const Loading = () => (
   <div className="glass" style={{ display: "grid", placeItems: "center", padding: 48, borderRadius: "var(--radius)" }}>
@@ -31,6 +32,8 @@ const SEO = {
 };
 
 /** Komunitas: buku tamu (komentar) dan posts dalam satu halaman bertab. */
+export const getServerSideProps = requireAuth("/community");
+
 export default function CommunityPage() {
   const router = useRouter();
   const tab = router.query.tab === "posts" ? "posts" : "komentar";

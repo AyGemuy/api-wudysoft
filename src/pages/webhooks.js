@@ -7,6 +7,7 @@ import { Reveal, TextReveal } from "@/components/motion/index";
 import Pagination from "@/components/Pagination";
 import { timeAgo, fmtDateTime, copyText } from "@/lib/timeAgo";
 import { toast, confirmToast } from "@/lib/toast";
+import { requireAuth } from "@/lib/guard";
 
 const STATUSES = [200, 201, 202, 204, 400, 401, 403, 404, 429, 500, 503];
 const M = { GET: "#2563eb", POST: "#16a34a", PUT: "#d97706", PATCH: "#7c3aed", DELETE: "#dc2626" };
@@ -22,6 +23,8 @@ async function api(method, url, body) {
   if (!r.ok) throw new Error(d.message || `Gagal (${r.status})`);
   return d;
 }
+
+export const getServerSideProps = requireAuth("/webhooks", { member: true });
 
 export default function WebhooksPage() {
   const [hooks, setHooks] = useState([]);

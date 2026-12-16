@@ -14,6 +14,9 @@ import { Reveal, CountUp } from "@/components/motion/index";
 import GithubCard from "@/components/GithubCard";
 import { CardDeco, CardHead, CardBody, CardFoot } from "@/components/Card";
 import { toast } from "@/lib/toast";
+import Customize from "@/components/profile/Customize";
+import { bannerCss, accentVars } from "@/lib/profileStyle";
+import { requireAuth } from "@/lib/guard";
 
 const STRENGTH_LABEL = ["Terlalu lemah", "Lemah", "Cukup", "Kuat", "Sangat kuat"];
 const fmtDate = (v) => (v ? new Date(v).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }) : "—");
@@ -244,6 +247,8 @@ function ProfilePanel() {
   const checks = [
     ["Nama", !!p.name],
     ["Bio", !!p.bio],
+    ["Username", !!p.username],
+    ["Headline", !!p.headline],
     ["Foto", !!p.image],
     ["Password", !!p.hasPassword],
     ["Email terverifikasi", !!p.emailVerified],
@@ -264,10 +269,14 @@ function ProfilePanel() {
 
   return (
     <>
-      <div className="pf-page">
+      <div className="pf-page" style={accentVars(p.accent)}>
         <Reveal as="section" variant="zoom" className="glass card kc pf-card pf-hero">
           <CardDeco />
           <CardHead Icon={Icons.User} title="Profil saya" subtitle={p.provider} badge={p.role} />
+          <div
+            aria-hidden
+            style={{ height: 72, margin: "0 0 4px", borderRadius: "var(--r-m, 14px)", background: bannerCss(p.banner) }}
+          />
           <CardBody>
             <div className="pf-hero-in">
               <div className="pf-avatar-wrap">
@@ -286,7 +295,11 @@ function ProfilePanel() {
               </div>
               <div className="pf-id">
                 <h2>{p.name}</h2>
-                <p className="pf-mail">{p.email}</p>
+                <p className="pf-mail">
+                  {p.username ? `@${p.username} · ` : ""}
+                  {p.email}
+                </p>
+                {p.headline && <p className="pf-bio">{p.headline}</p>}
                 {p.bio && <p className="pf-bio">{p.bio}</p>}
                 <div className="pf-badges">
                   <span className="badge ok">{p.provider}</span>
@@ -377,6 +390,14 @@ function ProfilePanel() {
           <CardFoot>
             <span>{dirty ? "Ada perubahan belum disimpan" : "Semua perubahan tersimpan"}</span>
           </CardFoot>
+        </Reveal>
+
+        <Reveal as="section" variant="blur" className="glass card kc pf-card">
+          <CardDeco />
+          <CardHead Icon={Icons.User} title="Kustomisasi profil" subtitle="Username, banner, aksen & privasi" />
+          <CardBody>
+            <Customize profile={p} busy={busy} onSave={(patch, ok) => save(patch, ok, "custom")} />
+          </CardBody>
         </Reveal>
 
         {pct < 100 && (
@@ -793,6 +814,8 @@ const TABS = [
 ];
 
 /** Satu halaman untuk profil akun + kontak/author. Tab kontak bersifat publik (tanpa login). */
+export const getServerSideProps = requireAuth("/profile", { member: true });
+
 export default function ProfilePage() {
   const router = useRouter();
   const tab = router.query.tab === "kontak" ? "kontak" : "profil";

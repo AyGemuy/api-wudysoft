@@ -1,3 +1,4 @@
+import * as cap from "@/lib/captcha";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
 import GithubProvider from "next-auth/providers/github";
@@ -61,10 +62,13 @@ function createAuthOptions({ actualOrigin = "", canonicalOrigin = "" } = {}) {
         credentials: {
           email: { label: "Email", type: "email" },
           password: { label: "Password", type: "password" },
+          captchaToken: { type: "text" },
+          captchaAnswer: { type: "text" },
         },
         async authorize(credentials, req) {
           try {
             throttle("login", req, 10);
+            cap.need(credentials?.captchaToken, credentials?.captchaAnswer);
             const ip = ipOf(req);
             const user = await usr.login({ email: credentials?.email, password: credentials?.password, ip });
             return { ...user, apiToken: usr.mint(user.id), isGuest: false };
@@ -81,10 +85,13 @@ function createAuthOptions({ actualOrigin = "", canonicalOrigin = "" } = {}) {
           name: { label: "Nama", type: "text" },
           email: { label: "Email", type: "email" },
           password: { label: "Password", type: "password" },
+          captchaToken: { type: "text" },
+          captchaAnswer: { type: "text" },
         },
         async authorize(credentials, req) {
           try {
             throttle("signup", req, 5, 10 * 60_000);
+            cap.need(credentials?.captchaToken, credentials?.captchaAnswer);
             const user = await usr.signup({
               name: credentials?.name,
               email: credentials?.email,
@@ -101,10 +108,15 @@ function createAuthOptions({ actualOrigin = "", canonicalOrigin = "" } = {}) {
       CredentialsProvider({
         id: "guest",
         name: "Tamu",
-        credentials: { name: { label: "Nama", type: "text" } },
+        credentials: {
+          name: { label: "Nama", type: "text" },
+          captchaToken: { type: "text" },
+          captchaAnswer: { type: "text" },
+        },
         async authorize(credentials, req) {
           try {
             throttle("guest", req, 15);
+            cap.need(credentials?.captchaToken, credentials?.captchaAnswer);
           } catch (err) {
             throw toClientError(err, "Terlalu banyak percobaan.");
           }

@@ -5,6 +5,7 @@ import * as cfg from "@/config/api";
  * GET /api/openapi                  → seluruh dokumen OpenAPI 3
  * GET /api/openapi?category=ai       → hanya satu kategori (jauh lebih kecil)
  * GET /api/openapi?categories=1      → daftar kategori + jumlah endpoint
+ * GET /api/openapi?index=1           → indeks ringkas semua path (untuk penjelajah folder di /docs)
  * Dibuat otomatis dari metadata route (tanpa file generate). Bisa diimpor ke Postman, Insomnia, atau Swagger UI.
  */
 export default {
@@ -47,6 +48,13 @@ export default {
     }
 
     res.setHeader("Cache-Control", "public, max-age=60");
+    if (req.query.index) {
+      // indeks ringkas untuk penjelajah /docs: [path, metode, kategori, nama]
+      const rows = oa.getEntries().map(function (e) {
+        return [e.path, e.methods, e.category, e.name || ""];
+      });
+      return res.status(200).json({ ok: true, count: rows.length, rows, servers });
+    }
     if (req.query.categories) return res.status(200).json({ ok: true, categories: oa.getCategories() });
     const category = typeof req.query.category === "string" ? req.query.category.toLowerCase() : undefined;
     const spec = oa.getSpec(category);

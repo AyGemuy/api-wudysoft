@@ -5,6 +5,7 @@ import { useSession, signIn } from "next-auth/react";
 import { motion, AnimatePresence } from "framer-motion";
 import Seo from "@/components/Seo";
 import { Zap, User, RefreshCw, ArrowRight, ArrowLeft } from "lucide-react";
+import MathCheck from "@/components/MathCheck";
 import AuthHero, { AuthScene } from "@/components/AuthHero";
 import { sound } from "@/lib/interactiveEffects";
 import { safeNext } from "@/lib/safeNext";
@@ -17,6 +18,8 @@ export default function GuestPage() {
   const { data: session, status } = useSession();
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
+  const [cap, setCap] = useState({ token: "", answer: "" });
+  const [capKey, setCapKey] = useState(0);
   const setError = (m) => {
     if (m) toast.err(m);
   };
@@ -34,6 +37,7 @@ export default function GuestPage() {
   // 2. Eksekusi Login Tamu via NextAuth
   const handleStartGuest = async (e) => {
     e?.preventDefault();
+    if (!cap.answer) return setError("Jawab soal verifikasi matematika dulu.");
     sound.playClick();
     setBusy(true);
     setError("");
@@ -45,6 +49,8 @@ export default function GuestPage() {
         redirect: false,
         callbackUrl: targetDestination,
         name: name.trim(),
+        captchaToken: cap.token,
+        captchaAnswer: cap.answer,
       });
 
       if (res?.error) {
@@ -54,6 +60,7 @@ export default function GuestPage() {
       goAfterLogin(targetDestination);
     } catch (err) {
       setError(err.message || "Terjadi gangguan jaringan");
+      setCapKey((k) => k + 1);
       setBusy(false);
     }
   };
@@ -95,6 +102,8 @@ export default function GuestPage() {
                   autoFocus
                 />
               </div>
+
+              <MathCheck onChange={setCap} reload={capKey} disabled={busy} />
 
               <motion.button
                 type="submit"

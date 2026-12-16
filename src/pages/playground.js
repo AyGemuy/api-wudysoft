@@ -10,7 +10,12 @@ export async function getServerSideProps(context) {
   } catch {}
 
   if (!session?.user) {
-    return { redirect: { destination: "/auth?next=%2Fplayground", permanent: false } };
+    return {
+      redirect: {
+        destination: `/auth?next=${encodeURIComponent(context.resolvedUrl || "/playground")}`,
+        permanent: false,
+      },
+    };
   }
   return { props: {} };
 }

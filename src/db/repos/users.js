@@ -2,8 +2,16 @@
 import * as d from "../client.js";
 
 const SAFE =
-  "id,email,name,image,bio,role,provider,email_verified,ip_address,last_login_at,failed_attempts,lock_until,created_at,updated_at";
+  "id,email,name,image,bio,username,username_changed_at,headline,location,website,pronouns,birthday,links,banner,accent,prefs,role,provider,email_verified,ip_address,last_login_at,failed_attempts,lock_until,created_at,updated_at";
 const SECRET = `${SAFE},password,password_vault`;
+
+function pj(v, fb) {
+  try {
+    return v ? JSON.parse(v) : fb;
+  } catch {
+    return fb;
+  }
+}
 
 function doc(r, provs) {
   return (
@@ -13,6 +21,17 @@ function doc(r, provs) {
       name: r.name ?? undefined,
       image: r.image ?? undefined,
       bio: r.bio ?? undefined,
+      username: r.username ?? undefined,
+      usernameChangedAt: r.username_changed_at ?? undefined,
+      headline: r.headline ?? undefined,
+      location: r.location ?? undefined,
+      website: r.website ?? undefined,
+      pronouns: r.pronouns ?? undefined,
+      birthday: r.birthday ?? undefined,
+      links: pj(r.links, []),
+      banner: pj(r.banner, null),
+      accent: r.accent ?? undefined,
+      prefs: pj(r.prefs, {}),
       role: r.role,
       provider: r.provider,
       providers: provs || [],
@@ -47,6 +66,9 @@ function byId(id, secret = false) {
 }
 function byEmail(email, secret = false) {
   return load("SELECT * FROM wd_users WHERE email = ?", [String(email)], secret);
+}
+function byUsername(name) {
+  return load("SELECT * FROM wd_users WHERE username = ? COLLATE NOCASE", [String(name)], false);
 }
 async function byProv(provider, providerId) {
   const l = await d.one("SELECT user_id FROM wd_user_providers WHERE provider = ? AND provider_id = ?", [
@@ -109,6 +131,17 @@ async function add(u) {
 const COL = {
   name: "name",
   bio: "bio",
+  username: "username",
+  usernameChangedAt: "username_changed_at",
+  headline: "headline",
+  location: "location",
+  website: "website",
+  pronouns: "pronouns",
+  birthday: "birthday",
+  links: "links",
+  banner: "banner",
+  accent: "accent",
+  prefs: "prefs",
   image: "image",
   avatarData: "avatar_data",
   password: "password",
@@ -128,7 +161,9 @@ async function upd(id, patch, addProv) {
   for (const [k, v] of Object.entries(patch)) {
     if (!COL[k] || v === undefined) continue;
     sets.push(`${COL[k]} = ?`);
-    args.push(v instanceof Date ? v.getTime() : typeof v === "boolean" ? +v : v);
+    args.push(
+      v instanceof Date ? v.getTime() : typeof v === "boolean" ? +v : v && typeof v === "object" ? JSON.stringify(v) : v
+    );
   }
   sets.push("updated_at = ?");
   args.push(d.now());
@@ -142,4 +177,4 @@ async function upd(id, patch, addProv) {
   return byId(id, true);
 }
 
-export { byId, byEmail, byProv, avatar, add, upd };
+export { byId, byEmail, byUsername, byProv, avatar, add, upd };

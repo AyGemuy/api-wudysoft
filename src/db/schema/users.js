@@ -29,4 +29,20 @@ const tables = [
 ];
 const purge = [];
 
-export { tables, purge };
+/** v2: profil lengkap + kustomisasi (username unik, banner, aksen, tautan, preferensi privasi). */
+const profileV2 = [
+  "ALTER TABLE wd_users ADD COLUMN username TEXT",
+  "ALTER TABLE wd_users ADD COLUMN username_changed_at INTEGER",
+  "ALTER TABLE wd_users ADD COLUMN headline TEXT",
+  "ALTER TABLE wd_users ADD COLUMN location TEXT",
+  "ALTER TABLE wd_users ADD COLUMN website TEXT",
+  "ALTER TABLE wd_users ADD COLUMN pronouns TEXT",
+  "ALTER TABLE wd_users ADD COLUMN birthday TEXT",
+  "ALTER TABLE wd_users ADD COLUMN links TEXT",
+  "ALTER TABLE wd_users ADD COLUMN banner TEXT",
+  "ALTER TABLE wd_users ADD COLUMN accent TEXT",
+  "ALTER TABLE wd_users ADD COLUMN prefs TEXT",
+  "CREATE UNIQUE INDEX IF NOT EXISTS wd_idx_users_username ON wd_users(username COLLATE NOCASE)",
+];
+
+export { tables, purge, profileV2 };

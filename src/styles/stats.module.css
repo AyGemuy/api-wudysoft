@@ -44,6 +44,19 @@
 .chartWrap { display: flex; flex-direction: column; gap: 6px; }
 .chart { width: 100%; height: 150px; display: block; }
 .grid { stroke: var(--border); stroke-dasharray: 3 5; }
+.waveBack, .waveFront { will-change: transform; }
+.waveBack { animation: wvA 9s linear infinite; }
+.waveFront { animation: wvB 6s linear infinite; }
+.waveFillB { fill: color-mix(in srgb, var(--a2) 28%, transparent); }
+.waveFillF { fill: color-mix(in srgb, var(--a1) 22%, transparent); }
+.surface { stroke: var(--a2); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--a2) 70%, transparent)); }
+.errWave { mix-blend-mode: normal; opacity: 0.9; }
+.crest { fill: var(--a2); filter: drop-shadow(0 0 6px var(--a2)); animation: crestPulse 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes wvA { from { transform: translateX(0); } to { transform: translateX(-150px); } }
+@keyframes wvB { from { transform: translateX(-100px); } to { transform: translateX(0); } }
+@keyframes crestPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.6); } }
+@media (prefers-reduced-motion: reduce) { .waveBack, .waveFront, .crest { animation: none; } }
+:global([data-anim='off']) .waveBack, :global([data-anim='off']) .waveFront, :global([data-anim='off']) .crest { animation: none; }
 .barOk { fill: color-mix(in srgb, var(--ok) 80%, transparent); }
 .barErr { fill: color-mix(in srgb, var(--err) 85%, transparent); }
 .latLine { stroke: var(--a2); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 4px var(--a2)); }

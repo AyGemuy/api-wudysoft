@@ -12,7 +12,7 @@ import * as usr from "@/lib/users";
  */
 export const config = { api: { bodyParser: { sizeLimit: "200kb" } } };
 
-const STATUS = { NOT_FOUND: 404, INVALID_CREDENTIALS: 403 };
+const STATUS = { NOT_FOUND: 404, INVALID_CREDENTIALS: 403, USERNAME_TAKEN: 409 };
 
 export default {
   name: "profile",
@@ -81,6 +81,16 @@ export default {
           image: b.image,
           avatarData: b.avatarData,
           removeAvatar: b.removeAvatar === true,
+          username: b.username,
+          headline: b.headline,
+          location: b.location,
+          website: b.website,
+          pronouns: b.pronouns,
+          birthday: b.birthday,
+          links: b.links,
+          banner: b.banner,
+          accent: b.accent,
+          prefs: b.prefs,
         });
         return res
           .status(200)

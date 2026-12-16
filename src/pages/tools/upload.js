@@ -21,6 +21,9 @@ import {
 } from "lucide-react";
 import { sound } from "@/lib/interactiveEffects";
 import { toast } from "@/lib/toast";
+import { requireAuth } from "@/lib/guard";
+
+export const getServerSideProps = requireAuth("/tools/upload", { member: true });
 
 export default function UploadPage() {
   const fileInputRef = useRef(null);

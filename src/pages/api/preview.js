@@ -118,7 +118,7 @@ export default {
 
     title = clip(title, 90);
     desc = clip(desc, 200);
-    const img = `${site.SITE_URL}/api/og?${new URLSearchParams({ title, desc, label, meta: pathname })}`;
+    const img = `${site.SITE_URL}/api/og?${new URLSearchParams({ title, desc, label, meta: pathname, cmd: pathname, seed: pathname, chips: "REST API,JSON,Playground,Docs" })}`;
     const full = `${title} · ${site.APP_NAME}`;
     const url = `${site.SITE_URL}${target}`;
 

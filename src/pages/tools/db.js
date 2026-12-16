@@ -6,6 +6,7 @@ import { PageHead, useToast, kit as s } from "@/components/PageKit";
 import { http, qs } from "@/lib/http";
 import { confirmToast } from "@/lib/toast";
 import { copyText, timeAgo } from "@/lib/timeAgo";
+import { requireAuth } from "@/lib/guard";
 
 const parse = (txt) => {
   try {
@@ -15,6 +16,8 @@ const parse = (txt) => {
     return { err: `JSON tidak valid: ${e.message}` };
   }
 };
+
+export const getServerSideProps = requireAuth("/tools/db", { member: true });
 
 export default function DataStorePage() {
   const [items, setItems] = useState([]);

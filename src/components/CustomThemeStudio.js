@@ -834,11 +834,7 @@ function TemplateGrid({ current, onPick }) {
       {TEMPLATES.map((tp) => {
         const pr = PRESETS.find((x) => x.id === tp.theme)?.colors || PRESETS[0].colors;
         const txt = pr.text || (isLight(pr.bg1) ? "#0f172a" : "#f8fafc");
-        const active =
-          current.theme === tp.v.theme &&
-          current.card === tp.v.card &&
-          current.radius === tp.v.radius &&
-          current.font === tp.v.font;
+        const active = current.templateId === tp.id;
         return (
           <button
             key={tp.id}

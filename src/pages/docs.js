@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { BookOpen, Gauge, Activity, Loader2 } from "lucide-react";
 import Seo from "@/components/Seo";
 import Tabs from "@/components/Tabs";
-import DocsPanel from "@/components/dev/DocsPanel";
+import DocsExplorer from "@/components/dev/DocsExplorer";
 
 const Loading = () => (
   <div className="glass" style={{ display: "grid", placeItems: "center", padding: 48, borderRadius: "var(--radius)" }}>
@@ -61,7 +61,7 @@ export default function DeveloperHub() {
       <div style={{ width: "min(1100px, 100%)", margin: "0 auto", display: "grid", gap: 14, justifyItems: "start" }}>
         <Tabs tabs={TABS} value={tab} onChange={pick} label="Developer" />
         <div role="tabpanel" key={tab} style={{ width: "100%" }}>
-          {tab === "docs" && <DocsPanel />}
+          {tab === "docs" && <DocsExplorer />}
           {tab === "status" && <StatusPanel />}
           {tab === "stats" && <StatsPanel />}
         </div>

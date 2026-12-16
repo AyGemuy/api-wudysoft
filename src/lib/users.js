@@ -130,11 +130,53 @@ function pubUser(doc) {
   };
 }
 
+const PREFS = { public: true, showEmail: false, showLinks: true, showBirthday: false, showJoined: true };
+const RESERVED = new Set(
+  "admin root api auth me u user users profile settings support help www about docs status null undefined wudysoft".split(
+    " "
+  )
+);
+const HEX = /^#[0-9a-f]{6}$/i;
+const USERNAME_COOLDOWN = 14 * 86400_000;
+
+/** Profil publik (hanya yang diizinkan prefs pemilik). */
+function pubProfile(doc) {
+  const pr = { ...PREFS, ...(doc.prefs || {}) };
+  return {
+    username: doc.username || "",
+    name: doc.name || doc.username || "User",
+    image: doc.image || null,
+    bio: doc.bio || "",
+    headline: doc.headline || "",
+    location: doc.location || "",
+    website: doc.website || "",
+    pronouns: doc.pronouns || "",
+    banner: doc.banner || null,
+    accent: doc.accent || "",
+    role: doc.role || "user",
+    links: pr.showLinks && Array.isArray(doc.links) ? doc.links : [],
+    email: pr.showEmail ? doc.email : undefined,
+    birthday: pr.showBirthday ? doc.birthday || "" : undefined,
+    joinedAt: pr.showJoined ? doc.createdAt : undefined,
+  };
+}
+
 /** Bentuk lengkap untuk halaman profil (tanpa data sensitif). */
 function prof(doc) {
   return {
     ...pubUser(doc),
     bio: doc.bio || "",
+    username: doc.username || "",
+    usernameChangedAt: doc.usernameChangedAt || null,
+    headline: doc.headline || "",
+    location: doc.location || "",
+    website: doc.website || "",
+    pronouns: doc.pronouns || "",
+    birthday: doc.birthday || "",
+    links: Array.isArray(doc.links) ? doc.links : [],
+    banner: doc.banner || null,
+    accent: doc.accent || "",
+    prefs: { ...PREFS, ...(doc.prefs || {}) },
     emailVerified: Boolean(doc.emailVerified),
     hasPassword: Boolean(doc.password),
     providers: (doc.providers || []).map((p) => ({ provider: p.provider, linkedAt: p.linkedAt })),
@@ -151,6 +193,100 @@ async function byId(id) {
 }
 
 /* ---------------- profil ---------------- */
+const line = (v, max) =>
+  String(v ?? "")
+    .replace(/[\u0000-\u001f\u007f<>]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, max);
+
+function okUrl(v, max = 200) {
+  const s = String(v || "").trim();
+  if (!s) return "";
+  if (s.length > max || !/^https:\/\//i.test(s))
+    throw new AuthErr("URL harus diawali https:// (maks " + max + " karakter)", "INVALID_URL");
+  try {
+    new URL(s);
+  } catch {
+    throw new AuthErr("URL tidak valid", "INVALID_URL");
+  }
+  return s;
+}
+
+/** Validasi field profil tambahan; hanya key yang dikirim yang diproses. */
+async function extra(doc, x) {
+  const set = {};
+  if (x.username !== undefined) {
+    const u = String(x.username || "")
+      .trim()
+      .toLowerCase();
+    if (u !== (doc.username || "")) {
+      if (u) {
+        if (!/^[a-z0-9_]{3,20}$/.test(u))
+          throw new AuthErr("Username 3–20 karakter: huruf kecil, angka, underscore", "INVALID_USERNAME");
+        if (RESERVED.has(u)) throw new AuthErr("Username tidak tersedia", "INVALID_USERNAME");
+        if (doc.username && Date.now() - (doc.usernameChangedAt || 0) < USERNAME_COOLDOWN)
+          throw new AuthErr("Username hanya bisa diganti tiap 14 hari", "USERNAME_COOLDOWN");
+        const taken = await users.byUsername(u);
+        if (taken && String(taken._id) !== String(doc._id))
+          throw new AuthErr("Username sudah dipakai", "USERNAME_TAKEN");
+      }
+      set.username = u || null;
+      set.usernameChangedAt = Date.now();
+    }
+  }
+  if (x.headline !== undefined) set.headline = line(x.headline, 80);
+  if (x.location !== undefined) set.location = line(x.location, 60);
+  if (x.pronouns !== undefined) set.pronouns = line(x.pronouns, 20);
+  if (x.website !== undefined) set.website = okUrl(x.website, 120);
+  if (x.birthday !== undefined) {
+    const b = String(x.birthday || "").trim();
+    if (b) {
+      const t = Date.parse(b + "T00:00:00Z");
+      if (
+        !/^\d{4}-\d{2}-\d{2}$/.test(b) ||
+        !Number.isFinite(t) ||
+        t > Date.now() ||
+        new Date(t).toISOString().slice(0, 10) !== b
+      )
+        throw new AuthErr("Tanggal lahir tidak valid", "INVALID_BIRTHDAY");
+    }
+    set.birthday = b;
+  }
+  if (x.links !== undefined) {
+    const arr = Array.isArray(x.links) ? x.links.slice(0, 6) : [];
+    set.links = arr
+      .map(function (l) {
+        return { label: line(l?.label, 24), url: okUrl(l?.url) };
+      })
+      .filter(function (l) {
+        return l.label && l.url;
+      });
+  }
+  if (x.accent !== undefined) {
+    const a = String(x.accent || "").trim();
+    if (a && !HEX.test(a)) throw new AuthErr("Warna aksen harus berformat #rrggbb", "INVALID_COLOR");
+    set.accent = a.toLowerCase();
+  }
+  if (x.banner !== undefined) {
+    const b = x.banner;
+    if (!b) set.banner = null;
+    else {
+      const kind = ["gradient", "solid", "image"].includes(b.kind) ? b.kind : "gradient";
+      const c1 = HEX.test(b.c1) ? b.c1 : "#7c5cff";
+      const c2 = HEX.test(b.c2) ? b.c2 : "#22d3ee";
+      const angle = Math.max(0, Math.min(360, parseInt(b.angle, 10) || 135));
+      set.banner = { kind, c1, c2, angle, ...(kind === "image" ? { url: okUrl(b.url) } : {}) };
+    }
+  }
+  if (x.prefs !== undefined) {
+    const out = {};
+    for (const k of Object.keys(PREFS)) if (x.prefs && k in x.prefs) out[k] = Boolean(x.prefs[k]);
+    set.prefs = { ...PREFS, ...(doc.prefs || {}), ...out };
+  }
+  return set;
+}
+
 function okImage(v) {
   const s = String(v || "").trim();
   if (!s) return "";
@@ -166,7 +302,7 @@ function okImage(v) {
 
 const AVATAR_MAX_BYTES = 60 * 1024;
 
-async function setProfile(id, { name, bio, image, avatarData, removeAvatar }) {
+async function setProfile(id, { name, bio, image, avatarData, removeAvatar, ...x }) {
   const doc = await byId(id);
   if (!doc) throw new AuthErr("Akun tidak ditemukan", "NOT_FOUND");
   const set = {};
@@ -180,6 +316,7 @@ async function setProfile(id, { name, bio, image, avatarData, removeAvatar }) {
       .replace(/[\u0000-\u001f\u007f<>]/g, " ")
       .trim()
       .slice(0, 160);
+  Object.assign(set, await extra(doc, x));
   if (avatarData) {
     const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(avatarData));
     if (!m) throw new AuthErr("Format foto tidak didukung (JPEG/PNG/WebP)", "INVALID_IMAGE");
@@ -435,6 +572,7 @@ export {
   mint,
   pubUser,
   prof,
+  pubProfile,
   byId,
   okImage,
   setProfile,

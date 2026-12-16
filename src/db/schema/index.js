@@ -26,7 +26,10 @@ const purge = parts.flatMap(function (p) {
  * Migrasi berurutan. Tambah entri baru (v: 2, 3, …) untuk perubahan skema berikutnya; jangan ubah yang lama.
  * Setiap `sql` harus idempoten agar aman bila terpotong di tengah jalan.
  */
-const migrations = [{ v: 1, name: "init", sql: ddl }];
+const migrations = [
+  { v: 1, name: "init", sql: ddl },
+  { v: 2, name: "profile", sql: users.profileV2 },
+];
 const VERSION = migrations[migrations.length - 1].v;
 
 const metaDdl = `CREATE TABLE IF NOT EXISTS ${META} (key TEXT PRIMARY KEY, value TEXT NOT NULL)`;

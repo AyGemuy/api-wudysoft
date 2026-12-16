@@ -1,4 +1,5 @@
 import * as $db from "@/db";
+import * as sess from "@/lib/session";
 import * as cmt from "@/db/repos/comments";
 export default {
   name: "comments",
@@ -11,6 +12,8 @@ export default {
   path: "/api/comments",
   async execute({ req, res }) {
     await $db.open();
+    const me = req.method === "GET" ? null : await sess.need(req, res);
+    if (req.method !== "GET" && !me) return;
     if (req.method === "GET") {
       try {
         const comments = await cmt.all();
@@ -25,7 +28,8 @@ export default {
         });
       }
     } else if (req.method === "POST") {
-      const { name, message, parentId } = req.body;
+      const { message, parentId } = req.body;
+      const name = me.name || me.email || "User";
       if (!name || !message) {
         return res.status(400).json({
           success: false,
