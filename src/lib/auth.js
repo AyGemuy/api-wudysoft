@@ -125,7 +125,9 @@ function createAuthOptions({ actualOrigin = "", canonicalOrigin = "" } = {}) {
           return {
             id,
             name: usr.tidy(credentials?.name, `Operative-${suffix}`),
-            email: null,
+            // Data acak khusus tamu. Domain .invalid dijamin tidak pernah dipakai email asli.
+            email: `guest-${crypto.randomBytes(6).toString("hex")}@guest.invalid`,
+            image: `https://api.dicebear.com/9.x/bottts-neutral/svg?seed=${crypto.randomBytes(8).toString("hex")}`,
             isGuest: true,
           };
         },
