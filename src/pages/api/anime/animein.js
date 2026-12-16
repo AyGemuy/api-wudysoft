@@ -1,550 +1,811 @@
-import axios from "axios";
-class AnimeIn {
+import http2 from "node:http2";
+import { URL, URLSearchParams } from "node:url";
+
+const DEFAULT_BASE = "https://alpha-api.animein.net";
+const DEFAULT_ASSET_BASE = "https://xyz-api.animein.net";
+const DEFAULT_UA =
+  "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
+
+const DEMO_ACCOUNT = {
+  username: "ujirvjm5u",
+  password: "Ujirvjm5u!9x",
+};
+
+const TLS_OPTIONS = {
+  ciphers:
+    "TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:ECDHE-RSA-AES128-SHA:ECDHE-RSA-AES256-SHA:AES128-GCM-SHA256:AES256-GCM-SHA384:AES128-SHA:AES256-SHA",
+  sigalgs:
+    "ecdsa_secp256r1_sha256:rsa_pss_rsae_sha256:rsa_pkcs1_sha256:ecdsa_secp384r1_sha384:rsa_pss_rsae_sha384:rsa_pkcs1_sha384:rsa_pss_rsae_sha512:rsa_pkcs1_sha512",
+  ecdhCurve: "X25519:P-256:P-384",
+  minVersion: "TLSv1.2",
+  maxVersion: "TLSv1.3",
+};
+
+const state = {
+  baseUrl: DEFAULT_BASE,
+  assetBase: DEFAULT_ASSET_BASE,
+  userAgent: DEFAULT_UA,
+  timeout: 20_000,
+  appId: "animein-apk",
+  packageName: "okeko.animein.stream",
+  client: null,
+  clientOrigin: "",
+  guestToken: "",
+  guestExpiresAt: 0,
+  guestRefreshAt: 0,
+  guestPromise: null,
+  accessToken: "",
+  refreshToken: "",
+  accessExpiresAt: 0,
+};
+
+class Animein {
   constructor() {
-    this.api = {
-      base: "https://xyz-api.animein.net",
-      image: "https://api.animein.net",
-      endpoint: {
-        home(include) {
-          return `/3/2/home/${include}`;
-        },
-        popular: "/3/2/home/popular",
-        explore: "/3/2/explore/data",
-        search: "/3/2/explore/movie",
-        fyp: "/data/home/fyp",
-        schedule: "/3/2/schedule/data",
-        details(id) {
-          return `/3/2/movie/detail/${id}`;
-        },
-        episodeList(id) {
-          return `/3/2/movie/episode/${id}`;
-        },
-        streams(id) {
-          return `/3/2/episode/streamnew/${id}`;
-        },
+    this.base = state.baseUrl;
+    this.ua = state.userAgent;
+  }
+
+  _snake(obj) {
+    if (obj === null || obj === undefined) return obj;
+    if (Array.isArray(obj)) {
+      return obj.map((item) => this._snake(item));
+    }
+    if (typeof obj === "object" && obj.constructor === Object) {
+      const result = {};
+      for (const key of Object.keys(obj)) {
+        const snakeKey = key
+          .replace(/([a-z])([A-Z])/g, "$1_$2")
+          .replace(/@/g, "at_")
+          .toLowerCase();
+        result[snakeKey] = this._snake(obj[key]);
+      }
+      return result;
+    }
+    return obj;
+  }
+
+  _getClient() {
+    const origin = new URL(state.baseUrl).origin;
+    if (state.client && !state.client.closed && !state.client.destroyed && state.clientOrigin === origin) {
+      return state.client;
+    }
+    if (state.client) {
+      try {
+        state.client.close();
+      } catch {}
+    }
+    const client = http2.connect(origin, TLS_OPTIONS);
+    client.on("error", () => {});
+    client.on("goaway", () => {
+      if (state.client === client) {
+        state.client = null;
+        state.clientOrigin = "";
+      }
+    });
+    client.on("close", () => {
+      if (state.client === client) {
+        state.client = null;
+        state.clientOrigin = "";
+      }
+    });
+    state.client = client;
+    state.clientOrigin = origin;
+    return client;
+  }
+
+  _buildPath(path, query) {
+    let out = path.startsWith("/") ? path : `/${path}`;
+    if (query && Object.keys(query).length) {
+      const params = new URLSearchParams();
+      for (const [key, value] of Object.entries(query)) {
+        if (value === undefined || value === null) continue;
+        params.append(key, String(value));
+      }
+      const serialized = params.toString();
+      if (serialized) out += (out.includes("?") ? "&" : "?") + serialized;
+    }
+    return out;
+  }
+
+  _headersFor({ json, form, guest, access, extra, retry }) {
+    const headers = {
+      ":method": "GET",
+      accept: "application/json",
+      "accept-language": "en-US,en;q=0.9",
+      "user-agent": state.userAgent,
+      "sec-ch-ua": '"Chromium";v="131", "Not_A Brand";v="24"',
+      "sec-ch-ua-mobile": "?1",
+      "sec-ch-ua-platform": '"Android"',
+      "cache-control": "no-cache",
+      "x-requested-with": "okeko.animein.stream",
+    };
+    if (retry) headers["x-retry"] = "1";
+    if (json !== undefined) headers["content-type"] = "application/json; charset=utf-8";
+    if (form !== undefined) headers["content-type"] = "application/x-www-form-urlencoded";
+    if (guest) headers["x-guest-token"] = guest;
+    if (access) headers.authorization = `Bearer ${access}`;
+    if (extra) Object.assign(headers, extra);
+    return headers;
+  }
+
+  async _transport(method, path, options = {}) {
+    const { query, json, form, guest, access, extra, retry, rawPath } = options;
+    const target = rawPath || this._buildPath(path, query);
+    const body =
+      json !== undefined
+        ? JSON.stringify(json)
+        : form !== undefined
+        ? new URLSearchParams(form).toString()
+        : undefined;
+    const headers = this._headersFor({ json, form, guest, access, extra, retry });
+    headers[":method"] = method.toUpperCase();
+    headers[":path"] = target;
+
+    const client = this._getClient();
+    return await new Promise((resolve, reject) => {
+      let settled = false;
+      let status = 0;
+      let responseHeaders = null;
+      const chunks = [];
+      const finish = (fn, value) => {
+        if (settled) return;
+        settled = true;
+        fn(value);
+      };
+
+      let stream;
+      try {
+        stream = client.request(headers);
+      } catch (error) {
+        finish(reject, new Error(`TRANSPORT_ERROR: ${error.message}`));
+        return;
+      }
+
+      stream.setTimeout(state.timeout, () => {
+        try {
+          stream.close(http2.constants.NGHTTP2_CANCEL);
+        } catch {}
+        finish(reject, new Error(`TIMEOUT: Request timeout after ${state.timeout} ms`));
+      });
+
+      stream.on("response", (incoming) => {
+        responseHeaders = incoming;
+        status = Number(incoming[":status"]) || 0;
+      });
+      stream.on("data", (chunk) => chunks.push(Buffer.from(chunk)));
+      stream.on("end", () => {
+        const text = Buffer.concat(chunks).toString("utf8");
+        let parsed = null;
+        try {
+          parsed = text ? JSON.parse(text) : null;
+        } catch {}
+        finish(resolve, { status, headers: responseHeaders, text, json: parsed });
+      });
+      stream.on("error", (error) => {
+        finish(reject, new Error(`TRANSPORT_ERROR: ${error.message}`));
+      });
+
+      if (body !== undefined) stream.end(body);
+      else stream.end();
+    });
+  }
+
+  _parseGuestTokens(payload) {
+    const tokens = payload?.data?.tokens;
+    if (!tokens || !tokens.guest_token) {
+      throw new Error("GUEST_AUTH_INVALID: Respons token tamu tidak valid");
+    }
+    const now = Date.now();
+    const expiresIn = Number(tokens.expires_in) || 600;
+    const refreshAfter = Number(tokens.refresh_after) || Math.max(1, expiresIn - 60);
+    state.guestToken = String(tokens.guest_token);
+    state.guestExpiresAt = Number(tokens.expires_at) ? Number(tokens.expires_at) * 1000 : now + expiresIn * 1000;
+    state.guestRefreshAt = now + refreshAfter * 1000;
+    return state.guestToken;
+  }
+
+  async _fetchGuestToken() {
+    console.log("[Animein] Mengambil guest token baru...");
+    const response = await this._transport("POST", "/auth/guest", {
+      json: {
+        app_id: state.appId,
+        package_name: state.packageName,
+        timestamp: Math.floor(Date.now() / 1000),
       },
-    };
-    this.headers = {
-      "user-agent": "NB Android/1.0.0",
-      connection: "Keep-Alive",
-      "accept-encoding": "gzip",
+    });
+    if (!response.json || response.json.error) {
+      const code = response.json?.code || "GUEST_AUTH_FAILED";
+      const message = response.json?.message || "Gagal mengambil token tamu";
+      throw new Error(`${code} [${response.status}]: ${message}`);
+    }
+    return this._parseGuestTokens(response.json);
+  }
+
+  async _ensureGuest(force = false) {
+    const now = Date.now();
+    if (!force && state.guestToken && now < state.guestRefreshAt) return state.guestToken;
+    if (state.guestPromise) return state.guestPromise;
+    state.guestPromise = (async () => {
+      try {
+        return await this._fetchGuestToken();
+      } finally {
+        state.guestPromise = null;
+      }
+    })();
+    return state.guestPromise;
+  }
+
+  _parseAccessTokens(payload) {
+    const tokens = payload?.data?.tokens || payload?.data;
+    if (!tokens || !tokens.access_token) {
+      throw new Error("AUTH_INVALID: Respons token akses tidak valid");
+    }
+    const now = Date.now();
+    const expiresIn = Number(tokens.expires_in) || 0;
+    state.accessToken = String(tokens.access_token);
+    if (tokens.refresh_token) state.refreshToken = String(tokens.refresh_token);
+    state.accessExpiresAt = Number(tokens.access_expires_at)
+      ? Number(tokens.access_expires_at) * 1000
+      : expiresIn
+      ? now + expiresIn * 1000
+      : 0;
+    return {
+      access_token: state.accessToken,
+      refresh_token: state.refreshToken,
+      expires_at: state.accessExpiresAt,
     };
   }
-  imgex(item) {
-    if (!item || typeof item !== "object") return item;
-    const clone = {
-      ...item,
-    };
-    const fields = ["image", "image_poster", "image_cover"];
-    fields.forEach(
-      function (field) {
-        if (clone[field] && !clone[field].startsWith("http")) {
-          clone[field] = `${this.api.image}${clone[field]}`;
+
+  _envelopeError(response, fallbackCode) {
+    const json = response.json;
+    if (!json || typeof json !== "object") {
+      const snippet = String(response.text || "").replace(/\s+/g, " ").slice(0, 180);
+      return new Error(`NON_JSON [${response.status}]: ${snippet}`);
+    }
+    const code = json.code || json.error_code || fallbackCode || "API_ERROR";
+    const message = json.message || json.error_message || json.msg || `HTTP ${response.status}`;
+    return new Error(`${code} [${response.status}]: ${message}`);
+  }
+
+  async _refreshAccess() {
+    if (!state.refreshToken) {
+      throw new Error("NO_REFRESH_TOKEN: Refresh token belum tersedia");
+    }
+    const response = await this._transport("POST", "/auth/refresh", {
+      json: { refresh_token: state.refreshToken },
+      guest: state.guestToken || undefined,
+    });
+    if (!response.json || response.json.error === true) {
+      state.accessToken = "";
+      state.refreshToken = "";
+      state.accessExpiresAt = 0;
+      throw this._envelopeError(response, "INVALID_REFRESH_TOKEN");
+    }
+    return this._parseAccessTokens(response.json);
+  }
+
+  async _req({ method = "GET", url, query, json, form, guest = true, access = false, headers } = {}) {
+    const needsGuest = guest !== false;
+    let guestTok = needsGuest ? await this._ensureGuest() : "";
+    let accessTok = access ? state.accessToken : "";
+    if (access && !accessTok) {
+      throw new Error("AUTH_REQUIRED [401]: Endpoint ini memerlukan login");
+    }
+
+    const send = (retry) =>
+      this._transport(method, url, {
+        query,
+        json,
+        form,
+        guest: guestTok,
+        access: accessTok,
+        extra: headers,
+        retry,
+      });
+
+    let response = await send(false);
+    if (response.status === 401 && response.json) {
+      const code = response.json.code;
+      if (needsGuest && (code === "GUEST_TOKEN_REQUIRED" || code === "INVALID_GUEST_TOKEN")) {
+        guestTok = await this._ensureGuest(true);
+        response = await send(true);
+      } else if (access && (code === "AUTH_REQUIRED" || code === "INVALID_ACCESS_TOKEN") && state.refreshToken) {
+        await this._refreshAccess();
+        accessTok = state.accessToken;
+        response = await send(true);
+      }
+    }
+
+    if (!response.json || response.json.error === true) {
+      throw this._envelopeError(response, access ? "AUTH_REQUIRED" : "API_ERROR");
+    }
+    return response.json;
+  }
+
+  async login({ username = "", email = "", username_or_email = "", password = "", device_name = "animein-node" } = {}) {
+    console.log("[Animein] Menjalankan 'login'...");
+    try {
+      const user = (username_or_email || username || email || "").trim();
+      const pass = String(password || "");
+      if (!user || !pass) {
+        throw new Error("Parameter 'username' dan 'password' wajib diisi.");
+      }
+      await this._ensureGuest();
+      const response = await this._transport("POST", "/auth/login", {
+        form: {
+          username_or_email: user,
+          password: pass,
+          device_name: String(device_name || "animein-node"),
+        },
+        guest: state.guestToken || undefined,
+      });
+      if (!response.json || response.json.error === true) {
+        throw this._envelopeError(response, "INVALID_CREDENTIALS");
+      }
+      const tokens = this._parseAccessTokens(response.json);
+      return {
+        status: true,
+        result: this._snake(tokens),
+      };
+    } catch (e) {
+      console.error("[Animein][ERR] login:", e.message);
+      return { status: false, result: e.message };
+    }
+  }
+
+  async home({ limit = 10, day = "RANDOM" } = {}) {
+    console.log("[Animein] Menjalankan 'home'...");
+    try {
+      const res = await this._req({ url: "/data/home/list", query: { limit, day } });
+      return { status: true, result: this._snake(res.data) };
+    } catch (e) {
+      console.error("[Animein][ERR] home:", e.message);
+      return { status: false, result: e.message };
+    }
+  }
+
+  async popular({ limit = 27, genre_in = "", genreIn = "" } = {}) {
+    return this._movieSection("/3/2/home/popular", { limit, genreIn: genre_in || genreIn });
+  }
+
+  async hot({ limit = 27, genre_in = "", genreIn = "" } = {}) {
+    return this._movieSection("/3/2/home/hot", { limit, genreIn: genre_in || genreIn });
+  }
+
+  async newReleases({ limit = 27, genre_in = "", genreIn = "" } = {}) {
+    return this._movieSection("/3/2/home/new", { limit, genreIn: genre_in || genreIn });
+  }
+
+  async random({ limit = 27, genre_in = "", genreIn = "" } = {}) {
+    return this._movieSection("/3/2/home/random", { limit, genreIn: genre_in || genreIn });
+  }
+
+  async _movieSection(path, { limit = 27, genreIn = "" } = {}) {
+    try {
+      const genre = Array.isArray(genreIn) ? genreIn.join(",") : genreIn;
+      const res = await this._req({ url: path, query: { limit, genre_in: genre } });
+      return { status: true, result: this._snake(res.data?.movie || []) };
+    } catch (e) {
+      console.error(`[Animein][ERR] ${path}:`, e.message);
+      return { status: false, result: e.message };
+    }
+  }
+
+  async latestEpisodes({ page = 1, limit = 10 } = {}) {
+    console.log("[Animein] Menjalankan 'latest'...");
+    try {
+      const res = await this._req({ url: "/data/home/list_new_episode", query: { page, limit } });
+      return { status: true, result: this._snake(res.data?.movie || []) };
+    } catch (e) {
+      console.error("[Animein][ERR] latest:", e.message);
+      return { status: false, result: e.message };
+    }
+  }
+
+  async trailers({ page = 1, limit = "" } = {}) {
+    console.log("[Animein] Menjalankan 'trailers'...");
+    try {
+      const query = { page };
+      if (limit !== "") query.limit = limit;
+      const res = await this._req({ url: "/data/trailer/list", query });
+      return { status: true, result: this._snake(res.data?.movie || []) };
+    } catch (e) {
+      console.error("[Animein][ERR] trailers:", e.message);
+      return { status: false, result: e.message };
+    }
+  }
+
+  async movies({
+    keyword = "",
+    q = "",
+    query = "",
+    search = "",
+    genre_in = "",
+    genreIn = "",
+    genre = "",
+    page = 1,
+    sort = "",
+    year = "",
+    studio = "",
+    type = "",
+    season = "",
+  } = {}) {
+    console.log("[Animein] Menjalankan 'movies/search'...");
+    try {
+      if (year) return this.byYear({ year, page, sort, season });
+      if (studio) return this.byStudio({ studio, page, sort });
+      if (type) return this.byType({ type, page, sort });
+
+      const kw = keyword || q || query || search || "";
+      const rawGenre = genre_in || genreIn || genre || "";
+      const g = Array.isArray(rawGenre) ? rawGenre.join(",") : rawGenre;
+
+      const res = await this._req({
+        url: "/3/2/explore/movie",
+        query: { keyword: kw, genre_in: g, page, sort },
+      });
+      return { status: true, result: this._snake(res.data?.movie || []) };
+    } catch (e) {
+      console.error("[Animein][ERR] movies:", e.message);
+      return { status: false, result: e.message };
+    }
+  }
+
+  async search(params = {}) {
+    return this.movies(params);
+  }
+
+  async byGenre({ id = "", genre_id = "", id_genre = "", genre = "", page = 1, sort = "" } = {}) {
+    console.log("[Animein] Menjalankan 'genre'...");
+    try {
+      const gid = id_genre || genre_id || id || genre;
+      if (!gid) throw new Error("Parameter 'id_genre' (atau 'id') wajib diisi.");
+      const res = await this._req({
+        url: "/3/2/explore/movie_genre",
+        query: { id_genre: gid, page, sort },
+      });
+      return { status: true, result: this._snake(res.data?.movie || []) };
+    } catch (e) {
+      console.error("[Animein][ERR] byGenre:", e.message);
+      return { status: false, result: e.message };
+    }
+  }
+
+  async byYear({ year = "", page = 1, sort = "", season = "" } = {}) {
+    console.log("[Animein] Menjalankan 'year'...");
+    try {
+      if (!year) throw new Error("Parameter 'year' wajib diisi.");
+      const res = await this._req({
+        url: "/3/2/explore/movie_year",
+        query: { year, season, page, sort },
+      });
+      return { status: true, result: this._snake(res.data?.movie || []) };
+    } catch (e) {
+      console.error("[Animein][ERR] byYear:", e.message);
+      return { status: false, result: e.message };
+    }
+  }
+
+  async byStudio({ studio = "", page = 1, sort = "" } = {}) {
+    console.log("[Animein] Menjalankan 'studio'...");
+    try {
+      if (!studio) throw new Error("Parameter 'studio' wajib diisi.");
+      const res = await this._req({
+        url: "/3/2/explore/movie_studio",
+        query: { studio, page, sort },
+      });
+      return { status: true, result: this._snake(res.data?.movie || []) };
+    } catch (e) {
+      console.error("[Animein][ERR] byStudio:", e.message);
+      return { status: false, result: e.message };
+    }
+  }
+
+  async byType({ type = "", page = 1, sort = "" } = {}) {
+    console.log("[Animein] Menjalankan 'type'...");
+    try {
+      if (!type) throw new Error("Parameter 'type' wajib diisi (SERIES, ONA, SPECIAL, OVA, MOVIE).");
+      const res = await this._req({
+        url: "/3/2/explore/movie_type",
+        query: { type, page, sort },
+      });
+      return { status: true, result: this._snake(res.data?.movie || []) };
+    } catch (e) {
+      console.error("[Animein][ERR] byType:", e.message);
+      return { status: false, result: e.message };
+    }
+  }
+
+  async movie({ id = "", movie_id = "" } = {}) {
+    console.log("[Animein] Menjalankan 'detail'...");
+    try {
+      const targetId = String(id || movie_id || "").trim();
+      if (!targetId) throw new Error("Parameter 'id' movie wajib diisi.");
+      const res = await this._req({ url: `/3/2/movie/detail/${encodeURIComponent(targetId)}` });
+      return { status: true, result: this._snake(res.data?.movie || null) };
+    } catch (e) {
+      console.error("[Animein][ERR] detail:", e.message);
+      return { status: false, result: e.message };
+    }
+  }
+
+  async episodes({ id = "", movie_id = "", page = 1, search = "", q = "" } = {}) {
+    console.log("[Animein] Menjalankan 'episodes'...");
+    try {
+      const targetId = String(id || movie_id || "").trim();
+      if (!targetId) throw new Error("Parameter 'id' movie wajib diisi.");
+      const res = await this._req({
+        url: `/3/2/movie/episode/${encodeURIComponent(targetId)}`,
+        query: { page, search: search || q },
+      });
+      return { status: true, result: this._snake(res.data?.episode || []) };
+    } catch (e) {
+      console.error("[Animein][ERR] episodes:", e.message);
+      return { status: false, result: e.message };
+    }
+  }
+
+  async stream({
+    id = "",
+    episode_id = "",
+    episodeId = "",
+    access_token = "",
+    token = "",
+    username = "",
+    password = "",
+  } = {}) {
+    console.log("[Animein] Menjalankan 'stream'...");
+    try {
+      const epId = String(episode_id || episodeId || id || "").trim();
+      if (!epId) throw new Error("Parameter 'id' (atau 'episode_id') wajib diisi.");
+
+      const customToken = (access_token || token || "").trim();
+      if (customToken) {
+        state.accessToken = customToken;
+      } else if (!state.accessToken) {
+        const user = (username || DEMO_ACCOUNT.username).trim();
+        const pass = password || DEMO_ACCOUNT.password;
+        const loginRes = await this.login({ username: user, password: pass });
+        if (!loginRes.status) {
+          throw new Error(`Auto-login gagal: ${loginRes.result}`);
         }
-      }.bind(this)
-    );
-    return clone;
-  }
-  async home({ include = "", day, limit, id_user = 0, key_client = "null" } = {}) {
-    try {
-      const isOpt = ["data", "hot", "new", "popular", "random"];
-      if (!include?.toString().trim()) {
-        console.error("Home error: Include parameter is required");
-        return {
-          success: false,
-          code: 400,
-          result: {
-            error: "Includenya kagak boleh kosong yak bree.. 🗿",
-          },
-        };
       }
-      if (!isOpt.includes(include.toLowerCase())) {
-        console.error(`Home error: Invalid include parameter: ${include}`);
-        return {
-          success: false,
-          code: 400,
-          result: {
-            error: "Include apaan njirr ini? kagak ada di list 😂 ganti2..",
-          },
-        };
-      }
-      if (!limit || isNaN(limit)) {
-        console.error("Home error: Limit parameter is required and must be a number");
-        return {
-          success: false,
-          code: 400,
-          result: {
-            error: "Limitnya kagak boleh kosong bree..",
-          },
-        };
-      }
-      if (include.toLowerCase() === "data" && !day?.toString().trim()) {
-        console.error("Home error: Day parameter is required for include=data");
-        return {
-          success: false,
-          code: 400,
-          result: {
-            error: "Harinya kudu diisi yak bree untuk include=data 🗿",
-          },
-        };
-      }
-      const params = {
-        limit: limit,
-        id_user: id_user,
-        key_client: key_client,
-      };
-      let url = "";
-      switch (include.toLowerCase()) {
-        case "data":
-          params.setup_fyp_flag = "Y";
-          params.day = day.toUpperCase();
-          url = `${this.api.base}${this.api.endpoint.home("data")}`;
-          break;
-        case "hot":
-        case "new":
-        case "random":
-          url = `${this.api.base}${this.api.endpoint.home(include.toLowerCase())}`;
-          break;
-        case "popular":
-          url = `${this.api.base}${this.api.endpoint.popular}`;
-          break;
-      }
-      console.log(`Making home request to: ${url}`);
-      const { data } = await axios.get(url, {
-        headers: this.headers,
-        params: params,
-        timeout: 1e4,
+
+      const res = await this._req({
+        url: `/3/2/episode/streamnew/${encodeURIComponent(epId)}`,
+        access: true,
       });
-      const keyx = ["popular", "random"].includes(include.toLowerCase())
-        ? {
-            movie: (data.data?.movie ?? []).map(
-              function (m) {
-                return this.imgex(m);
-              }.bind(this)
-            ),
-          }
-        : Array.isArray(data.data?.movie)
-          ? {
-              ...data.data,
-              movie: data.data.movie.map(
-                function (m) {
-                  return this.imgex(m);
-                }.bind(this)
-              ),
-            }
-          : (data.data ?? {});
-      console.log("Home request successful");
-      return {
-        success: true,
-        code: 200,
-        result: keyx,
-      };
-    } catch (error) {
-      console.error("Home request failed:", error.message);
-      return {
-        success: false,
-        code: error.response?.status || 500,
-        result: {
-          error: error.message,
-        },
-      };
+      return { status: true, result: this._snake(res.data || null) };
+    } catch (e) {
+      console.error("[Animein][ERR] stream:", e.message);
+      return { status: false, result: e.message };
     }
   }
-  async explore({ limit = 3 } = {}) {
+
+  async schedule({ day = "SENIN", page = 1 } = {}) {
+    console.log("[Animein] Menjalankan 'schedule'...");
     try {
-      if (!limit || isNaN(limit)) {
-        console.error("Explore error: Limit parameter is required");
-        return {
-          success: false,
-          code: 400,
-          result: {
-            error: "Limitnya kagak boleh kosong bree...",
-          },
-        };
-      }
-      console.log(`Making explore request with limit: ${limit}`);
-      const { data } = await axios.get(`${this.api.base}${this.api.endpoint.explore}`, {
-        headers: this.headers,
-        params: {
-          limit: limit,
-        },
-        timeout: 1e4,
+      const res = await this._req({
+        url: "/3/2/schedule/data",
+        query: { day: String(day || "SENIN").toUpperCase(), page },
       });
-      console.log("Explore request successful");
-      return {
-        success: true,
-        code: 200,
-        result: {
-          genre: data.data?.genre ?? [],
-          year: data.data?.year ?? [],
-          trailer: (data.data?.trailer ?? []).map(
-            function (t) {
-              return this.imgex(t);
-            }.bind(this)
-          ),
-        },
-      };
-    } catch (error) {
-      console.error("Explore request failed:", error.message);
-      return {
-        success: false,
-        code: error.response?.status || 500,
-        result: {
-          error: error.message,
-        },
-      };
+      return { status: true, result: this._snake(res.data?.movie || []) };
+    } catch (e) {
+      console.error("[Animein][ERR] schedule:", e.message);
+      return { status: false, result: e.message };
     }
   }
-  async search({ keyword = "", genre_in = "", sort = "views", page = 0 } = {}) {
+
+  async genres() {
+    console.log("[Animein] Menjalankan 'genres'...");
     try {
-      if (!keyword?.toString().trim()) {
-        console.error("Search error: Keyword parameter is required");
-        return {
-          success: false,
-          code: 400,
-          result: {
-            error: "Keyword pencariannya kagak boleh kosong bree... 🗿",
-          },
-        };
-      }
-      const params = {
-        keyword: keyword,
-        genre_in: genre_in,
-        sort: sort,
-        page: page,
-      };
-      console.log(`Making search request for keyword: ${keyword}`);
-      const { data } = await axios.get(`${this.api.base}${this.api.endpoint.search}`, {
-        headers: this.headers,
-        params: params,
-        timeout: 1e4,
-      });
-      console.log("Search request successful");
-      return {
-        success: true,
-        code: 200,
-        result: {
-          movie: (data.data?.movie ?? []).map(
-            function (m) {
-              return this.imgex(m);
-            }.bind(this)
-          ),
-        },
-      };
-    } catch (error) {
-      console.error("Search request failed:", error.message);
-      return {
-        success: false,
-        code: error.response?.status || 500,
-        result: {
-          error: error.message,
-        },
-      };
+      const res = await this._req({ url: "/3/2/explore/genre" });
+      return { status: true, result: this._snake(res.data?.genre || []) };
+    } catch (e) {
+      console.error("[Animein][ERR] genres:", e.message);
+      return { status: false, result: e.message };
     }
   }
-  async getFyp({ favorite = -1, id_fyp = "", id_user = 0, key_client = "null" } = {}) {
+
+  async years() {
+    console.log("[Animein] Menjalankan 'years'...");
     try {
-      console.log("Making FYP request");
-      const { data } = await axios.get(`${this.api.base}${this.api.endpoint.fyp}`, {
-        headers: this.headers,
-        params: {
-          favorite: favorite,
-          id_fyp: id_fyp,
-          id_user: id_user,
-          key_client: key_client,
-        },
-        timeout: 1e4,
-      });
-      const result = data.data ?? {};
-      if (Array.isArray(result.movie)) {
-        result.movie = result.movie.map(
-          function (m) {
-            return this.imgex(m);
-          }.bind(this)
-        );
-      }
-      console.log("FYP request successful");
-      return {
-        success: true,
-        code: 200,
-        result: result,
-      };
-    } catch (error) {
-      console.error("FYP request failed:", error.message);
-      return {
-        success: false,
-        code: error.response?.status || 500,
-        result: {
-          error: error.message,
-        },
-      };
+      const res = await this._req({ url: "/3/2/explore/year" });
+      return { status: true, result: this._snake(res.data?.year || []) };
+    } catch (e) {
+      console.error("[Animein][ERR] years:", e.message);
+      return { status: false, result: e.message };
     }
   }
-  async schedule({ day } = {}) {
+
+  async setup() {
+    console.log("[Animein] Menjalankan 'setup'...");
     try {
-      const isDays = ["MINGGU", "SENIN", "SELASA", "RABU", "KAMIS", "JUMAT", "SABTU"];
-      if (!day?.toString().trim()) {
-        console.error("Schedule error: Day parameter is required");
-        return {
-          success: false,
-          code: 400,
-          result: {
-            error: "Harinya kagak boleh kosong bree.. 🗿",
-          },
-        };
-      }
-      if (!isDays.includes(day.toUpperCase())) {
-        console.error(`Schedule error: Invalid day parameter: ${day}`);
-        return {
-          success: false,
-          code: 400,
-          result: {
-            error: "Hari apaan njirr? kagak ada di list 😂 ganti2..",
-          },
-        };
-      }
-      console.log(`Making schedule request for day: ${day}`);
-      const { data } = await axios.get(`${this.api.base}${this.api.endpoint.schedule}`, {
-        headers: this.headers,
-        params: {
-          day: day.toUpperCase(),
-        },
-        timeout: 1e4,
-      });
-      console.log("Schedule request successful");
-      return {
-        success: true,
-        code: 200,
-        result: {
-          movie: (data.data?.movie ?? []).map(
-            function (m) {
-              return this.imgex(m);
-            }.bind(this)
-          ),
-        },
-      };
-    } catch (error) {
-      console.error("Schedule request failed:", error.message);
-      return {
-        success: false,
-        code: error.response?.status || 500,
-        result: {
-          error: error.message,
-        },
-      };
+      const res = await this._req({ url: "/data/setup/data" });
+      return { status: true, result: this._snake(res.data) };
+    } catch (e) {
+      console.error("[Animein][ERR] setup:", e.message);
+      return { status: false, result: e.message };
     }
   }
-  async info({ input, id_user = 0, key_client = "null", page = 0, search = "" } = {}) {
+
+  async maintenance() {
+    console.log("[Animein] Menjalankan 'maintenance'...");
     try {
-      if (!input?.toString().trim()) {
-        console.error("Info error: Input parameter is required");
-        return {
-          success: false,
-          code: 400,
-          result: {
-            error: "ID kagak boleh kosong yak bree .. 😏",
-          },
-        };
+      const response = await this._transport("GET", "/maintenance", {});
+      if (!response.json) {
+        return { status: true, result: { maintenance: null, http_status: response.status } };
       }
-      const ids = input.toString().match(/\d+$/)?.[0] || input;
-      console.log(`Making info request for ID: ${ids}`);
-      const { data } = await axios.get(`${this.api.base}${this.api.endpoint.details(ids)}`, {
-        headers: this.headers,
-        params: {
-          id_user: id_user,
-          key_client: key_client,
-        },
-        timeout: 1e4,
-      });
-      const movie = this.imgex(data.data?.movie ?? {});
-      const episode_first = this.imgex(data.data?.episode ?? {});
-      const season = (data.data?.season ?? []).map(
-        function (m) {
-          return this.imgex(m);
-        }.bind(this)
-      );
-      let episodes = [];
-      if (movie.type === "SERIES") {
-        console.log(`Fetching episodes for series: ${ids}`);
-        const eps = await axios.get(`${this.api.base}${this.api.endpoint.episodeList(ids)}`, {
-          headers: this.headers,
-          params: {
-            id_user: id_user,
-            key_client: key_client,
-            page: page,
-            search: search,
-          },
-          timeout: 1e4,
-        });
-        episodes = (eps.data?.data?.episode ?? []).map(
-          function (e) {
-            return this.imgex(e);
-          }.bind(this)
-        );
-      }
-      console.log("Info request successful");
       return {
-        success: true,
-        code: 200,
-        result: {
-          type: movie.type || null,
-          movie: movie,
-          episode_first: episode_first,
-          episodes: episodes,
-          season: season,
-        },
+        status: true,
+        result: this._snake({
+          maintenance: response.json.error === true,
+          message: response.json.message,
+          data: response.json.data,
+          http_status: response.status,
+        }),
       };
-    } catch (error) {
-      console.error("Info request failed:", error.message);
-      return {
-        success: false,
-        code: error.response?.status || 500,
-        result: {
-          error: error.message,
-        },
-      };
-    }
-  }
-  async streams({ id } = {}) {
-    try {
-      if (!id?.toString().trim()) {
-        console.error("Streams error: ID parameter is required");
-        return {
-          success: false,
-          code: 400,
-          result: {
-            error: "ID episode kagak boleh kosong yak bree... 🖕🏻",
-          },
-        };
-      }
-      console.log(`Making streams request for episode ID: ${id}`);
-      const { data } = await axios.get(`${this.api.base}${this.api.endpoint.streams(id)}`, {
-        headers: this.headers,
-        timeout: 1e4,
-      });
-      console.log("Streams request successful");
-      return {
-        success: true,
-        code: 200,
-        result: {
-          episode: this.imgex(data.data?.episode ?? {}),
-          episode_next: this.imgex(data.data?.episode_next ?? null),
-          server: (data.data?.server ?? []).map(
-            function (s) {
-              return this.imgex(s);
-            }.bind(this)
-          ),
-        },
-      };
-    } catch (error) {
-      console.error("Streams request failed:", error.message);
-      return {
-        success: false,
-        code: error.response?.status || 500,
-        result: {
-          error: error.message,
-        },
-      };
+    } catch (e) {
+      console.error("[Animein][ERR] maintenance:", e.message);
+      return { status: false, result: e.message };
     }
   }
 }
+
 export default {
   name: "animein",
-  aliases: [],
-  description: "Animein (sumber: xyz-api.animein.net)",
+  aliases: ["animein_v5"],
+  description: "Animein API v5.2.3 (sumber: alpha-api.animein.net)",
   category: "anime",
-  example: "/api/anime/animein?action=home",
+  example: "/api/anime/animein?action=home&limit=10",
   required: ["action"],
-  optional: ["include", "day", "limit", "keyword", "input", "id"],
-  options: { action: ["home", "explore", "search", "getFyp", "schedule", "info", "streams"] },
+  options: {
+    action: [
+      "home",
+      "popular",
+      "hot",
+      "new",
+      "random",
+      "latest",
+      "trailers",
+      "search",
+      "movies",
+      "genre",
+      "year",
+      "studio",
+      "type",
+      "detail",
+      "episodes",
+      "stream",
+      "schedule",
+      "genres",
+      "years",
+      "setup",
+      "maintenance",
+      "login",
+    ],
+  },
   methods: ["GET", "POST"],
   path: "/api/anime/animein",
   async execute({ action, req, res, ...params }) {
+    const valid = [
+      "home",
+      "popular",
+      "hot",
+      "new",
+      "random",
+      "latest",
+      "trailers",
+      "search",
+      "movies",
+      "genre",
+      "year",
+      "studio",
+      "type",
+      "detail",
+      "episodes",
+      "stream",
+      "schedule",
+      "genres",
+      "years",
+      "setup",
+      "maintenance",
+      "login",
+    ];
     if (!action) {
       return res.status(400).json({
-        error: "Missing required field: action",
-        required: {
-          action: "home | explore | search | getFyp | schedule | info | streams",
-        },
+        status: false,
+        error: "Parameter 'action' wajib diisi.",
+        available_actions: valid,
       });
     }
-    const animeClient = new AnimeIn();
+
+    const api = new Animein();
     try {
-      let result;
+      let response;
       switch (action) {
         case "home":
-          if (!params.include) {
-            return res.status(400).json({
-              error: `Missing required field: include (required for ${action})`,
-            });
-          }
-          if (params.include === "data" && !params.day) {
-            return res.status(400).json({
-              error: `Missing required field: day (required for include=data in ${action})`,
-            });
-          }
-          if (!params.limit) {
-            return res.status(400).json({
-              error: `Missing required field: limit (required for ${action})`,
-            });
-          }
-          result = await animeClient.home(params);
+          response = await api.home(params);
           break;
-        case "explore":
-          if (!params.limit) {
-            return res.status(400).json({
-              error: `Missing required field: limit (required for ${action})`,
-            });
-          }
-          result = await animeClient.explore(params);
+        case "popular":
+          response = await api.popular(params);
+          break;
+        case "hot":
+          response = await api.hot(params);
+          break;
+        case "new":
+          response = await api.newReleases(params);
+          break;
+        case "random":
+          response = await api.random(params);
+          break;
+        case "latest":
+          response = await api.latestEpisodes(params);
+          break;
+        case "trailers":
+          response = await api.trailers(params);
           break;
         case "search":
-          if (!params.keyword) {
-            return res.status(400).json({
-              error: `Missing required field: keyword (required for ${action})`,
-            });
-          }
-          result = await animeClient.search(params);
+        case "movies":
+          response = await api.movies(params);
           break;
-        case "getFyp":
-          result = await animeClient.getFyp(params);
+        case "genre":
+          response = await api.byGenre(params);
+          break;
+        case "year":
+          response = await api.byYear(params);
+          break;
+        case "studio":
+          response = await api.byStudio(params);
+          break;
+        case "type":
+          response = await api.byType(params);
+          break;
+        case "detail":
+          response = await api.movie(params);
+          break;
+        case "episodes":
+          response = await api.episodes(params);
+          break;
+        case "stream":
+          response = await api.stream(params);
           break;
         case "schedule":
-          if (!params.day) {
-            return res.status(400).json({
-              error: `Missing required field: day (required for ${action})`,
-            });
-          }
-          result = await animeClient.schedule(params);
+          response = await api.schedule(params);
           break;
-        case "info":
-          if (!params.input) {
-            return res.status(400).json({
-              error: `Missing required field: input (required for ${action})`,
-            });
-          }
-          result = await animeClient.info(params);
+        case "genres":
+          response = await api.genres();
           break;
-        case "streams":
-          if (!params.id) {
-            return res.status(400).json({
-              error: `Missing required field: id (required for ${action})`,
-            });
-          }
-          result = await animeClient.streams(params);
+        case "years":
+          response = await api.years();
+          break;
+        case "setup":
+          response = await api.setup();
+          break;
+        case "maintenance":
+          response = await api.maintenance();
+          break;
+        case "login":
+          response = await api.login(params);
           break;
         default:
           return res.status(400).json({
-            error: `Invalid action: ${action}. Allowed: home | explore | search | getFyp | schedule | info | streams`,
+            status: false,
+            error: `Action tidak valid: ${action}`,
+            valid_actions: valid,
           });
       }
-      return res.status(result.code).json(result);
+
+      return res.status(200).json({
+        action,
+        ...response,
+      });
     } catch (error) {
-      console.error("API Error:", error);
+      console.error(`[FATAL ERROR] Gagal pada action '${action}':`, error);
       return res.status(500).json({
-        error: `Processing error: ${error.message}`,
-        success: false,
-        code: 500,
+        status: false,
+        message: "Terjadi kesalahan internal.",
+        error: error.message || "Unknown Error",
       });
     }
   },

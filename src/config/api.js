@@ -15,10 +15,10 @@ const api = {
   turso: {
     // Cadangan lokal (SQLite) bila Turso tak terjangkau; folder .data/ diabaikan git.
     fallback: process.env.DB_FALLBACK_FILE || "./.data/wudysoft.db",
-    url: process.env.TURSO_DATABASE_URL || "libsql://bot-aygemuy.aws-us-west-2.turso.io",
+    url: process.env.TURSO_DATABASE_URL || "libsql://api-aygemuy.aws-us-west-2.turso.io",
     token:
       process.env.TURSO_AUTH_TOKEN ||
-      "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTA3MTE2MjQsImlkIjoiMDFhMGVlYTItZmMwMS03YThjLWJkMzktNmRjYmEyNzRkZDNkIiwia2lkIjoielozRDc2NjBJb2dEMnFockswbWRIZ1ctdjBodVdwOUp5V0pJWEYxVkxyRSIsInJpZCI6Ijg0MTc2NzQxLWQ4NTYtNDdmYi05MjE4LWI4MDU2NGVkYzY5NyJ9.QIfB6KdJa7wW30dmFD9qV4zdeoo4CjARa_B7PJI_xwtH3mCfT3khxBFQpxZYRvK6iJZZYOkdcM5wzr0B-0XuCA",
+      "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTczOTk1NzgsImlkIjoiMDFhMjc4ZGUtN2QwMS03OWQ4LWIzZGQtZDhhNGRmOTIyYzRmIiwia2lkIjoielozRDc2NjBJb2dEMnFockswbWRIZ1ctdjBodVdwOUp5V0pJWEYxVkxyRSIsInJpZCI6IjY0N2NkZjg4LWMwNDMtNDMwYy05OGMyLWRjODcyMWNlM2JiNCJ9.t8rtr4pG9deRakKvGaRiYG71NwzNVRYxI7GccmkQSX1cFGNZfh2ZBTCHYmWkAKafyQW-ornZucDhystrh9oiBg",
   },
 
   // Domain & URL publik
