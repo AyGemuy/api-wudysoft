@@ -1,3 +1,4 @@
+import Banner from "@/components/Banner";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -243,6 +244,9 @@ export default function PastesPage() {
           </h1>
           <Reveal as="p" variant="blur" delay={0.15}>
             Buat, ubah, dan hapus paste. Setiap paste punya tautan singkat dengan preview link otomatis.
+          </Reveal>
+          <Reveal variant="blur" delay={0.2}>
+            <Banner name="chat" max={480} style={{ marginTop: 14 }} />
           </Reveal>
         </header>
 

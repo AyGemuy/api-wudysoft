@@ -130,9 +130,7 @@ export async function middleware(req) {
       return withSecurityHeaders(NextResponse.redirect(url), req);
     }
 
-    // Tamu yang butuh akun terdaftar (?member=1) harus tetap di /auth, kalau dilempar balik akan loop.
-    const needsMember = session?.isGuest && req.nextUrl.searchParams.has("member");
-    if (isAuthRoot(pathname) && session && !needsMember) {
+    if (isAuthRoot(pathname) && session) {
       const dest = safeNext(req.nextUrl.searchParams.get("next"), DEFAULT_AFTER_LOGIN);
       return withSecurityHeaders(NextResponse.redirect(new URL(dest, req.url)), req);
     }

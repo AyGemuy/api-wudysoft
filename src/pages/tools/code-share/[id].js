@@ -72,6 +72,9 @@ export default function CodeView({ item }) {
         label={`CODE · ${item.tag}`}
         meta={`oleh ${item.author} · ${lines} baris`}
         description={`${item.author} membagikan ${item.fileName} (${item.tag}, ${lines} baris): ${item.code}`}
+        code={item.code}
+        file={item.fileName}
+        chips={`${item.tag},${lines} baris,${item.author}`}
         type="article"
         publishedTime={item.createdAt}
         noindex

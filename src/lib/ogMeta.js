@@ -8,6 +8,9 @@ const PAGES = [
   ["/webhooks", "WEBHOOKS · EVENT", ["Hook", "Event", "Retry", "Log"], "/api/hooks"],
   ["/profile", "AKUN · PROFIL", ["Profil", "Token API", "Sesi", "Privasi"], "/api/profile"],
   ["/u/", "PROFIL · PUBLIK", ["Profil", "Tautan", "Bio", "Banner"], "/api/user"],
+  ["/auth/guest", "AKUN · AKSES TAMU", ["Tamu", "Tanpa daftar", "Chat", "Cepat"], "/api/auth/guest"],
+  ["/auth/oauth", "AKUN · OAUTH", ["Google", "GitHub", "Aman", "Cepat"], "/api/auth/providers"],
+  ["/auth/signup", "AKUN · DAFTAR", ["Daftar", "Verifikasi", "Aman", "Gratis"], "/api/auth/signup"],
   ["/auth", "AKUN · MASUK", ["Masuk", "Daftar", "OAuth", "Tamu"], "/api/auth/captcha"],
   ["/tools/compiler", "TOOLS · COMPILER", ["Compiler", "Runtime", "Output", "Bahasa"], "/api/tools/run"],
   ["/tools/beautify", "TOOLS · BEAUTIFY", ["Format", "Minify", "JS", "CSS"], "/api/tools/beautify"],
@@ -24,13 +27,14 @@ function ogExtra(path = "/") {
   const hit = PAGES.find(([k]) =>
     k === "/" ? p === "/" : p === k || p.startsWith(k.endsWith("/") ? k : `${k}/`) || p === k
   );
+  const segs = p.split("/").filter(Boolean).slice(0, 3);
   const [, label, chips, cmd] = hit || [
     "",
-    "WUDYSOFT",
+    segs.length ? segs.join(" · ").toUpperCase() : "WUDYSOFT",
     ["REST API", "Tools", "Realtime", "Open source"],
-    "/api/health",
+    segs.length ? `/api/${segs.join("/")}` : "/api/health",
   ];
-  return { label, chips: chips.join(","), cmd, seed: p, known: Boolean(hit) };
+  return { label, chips: chips.join(","), cmd, seed: p, known: Boolean(hit) || segs.length > 0 };
 }
 
 export { ogExtra };

@@ -158,7 +158,10 @@ export default function NotFound() {
     <>
       <Seo
         title="404 — Halaman tidak ditemukan"
-        label="404"
+        path={router.asPath.split("?")[0].split("#")[0] || "/"}
+        label="404 · TIDAK DITEMUKAN"
+        status={404}
+        chips="Beranda,Docs,Playground,Status"
         description="Halaman yang Anda cari tidak ada atau sudah dipindahkan."
         noindex
       />

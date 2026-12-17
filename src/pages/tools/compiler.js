@@ -1,3 +1,4 @@
+import Banner from "@/components/Banner";
 import { useEffect, useState } from "react";
 import Seo from "@/components/Seo";
 import { Reveal } from "@/components/motion/index";
@@ -45,6 +46,9 @@ export default function CompilerPage() {
               </p>
             </div>
           </header>
+        </Reveal>
+        <Reveal delay={0.04}>
+          <Banner name="compiler" max={420} />
         </Reveal>
         <Reveal delay={0.08}>
           <div className="cp-card">

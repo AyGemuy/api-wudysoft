@@ -88,11 +88,11 @@ const ASK = [
 const REPLY = ["Mantap!", "Siap, lanjut!", "Oke, jalan.", "Keren banget."];
 
 let fontP;
-async function grab(w) {
+async function grab(w, fam = "inter") {
   const c = new AbortController();
   const t = setTimeout(() => c.abort(), 2500);
   try {
-    const r = await fetch(`https://cdn.jsdelivr.net/fontsource/fonts/inter@5.0.8/latin-${w}-normal.woff`, {
+    const r = await fetch(`https://cdn.jsdelivr.net/fontsource/fonts/${fam}@5.0.8/latin-${w}-normal.woff`, {
       signal: c.signal,
     });
     return r.ok ? await r.arrayBuffer() : null;
@@ -104,15 +104,33 @@ async function grab(w) {
 }
 /** Inter 400 + 800 (cache per instance); gagal → font bawaan. */
 function loadFonts() {
-  fontP ||= Promise.all([grab(400), grab(800)]).then(function ([r, b]) {
+  fontP ||= Promise.all([grab(400), grab(800), grab(400, "jetbrains-mono")]).then(function ([r, b, m]) {
     return r && b
       ? [
           { name: "Inter", data: r, weight: 400, style: "normal" },
           { name: "Inter", data: b, weight: 800, style: "normal" },
+          ...(m ? [{ name: "Mono", data: m, weight: 400, style: "normal" }] : []),
         ]
       : null;
   });
   return fontP;
+}
+
+const TOK =
+  /(\/\/.*|#.*|\/\*.*?\*\/)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`[^`]*`)|\b(const|let|var|function|return|if|else|elif|for|while|import|from|export|default|class|def|async|await|new|try|catch|true|false|null|None|self|this|print|echo|fn|pub|use|func|package|public|static|void|int)\b|(\b\d+(?:\.\d+)?\b)/g;
+
+/** Satu baris kode → potongan berwarna [{ t, c }]. */
+function tokens(line, P) {
+  const out = [];
+  let last = 0;
+  line.replace(TOK, function (m, com, str, kw, num, idx) {
+    if (idx > last) out.push({ t: line.slice(last, idx), c: "#cbd5e1" });
+    out.push({ t: m, c: com ? "#64748b" : str ? "#86efac" : kw ? "#c4b5fd" : "#fdba74" });
+    last = idx + m.length;
+    return m;
+  });
+  if (last < line.length) out.push({ t: line.slice(last), c: "#cbd5e1" });
+  return out.length ? out : [{ t: " ", c: "#cbd5e1" }];
 }
 
 export default async function handler(req) {
@@ -129,12 +147,33 @@ export default async function handler(req) {
     .filter(Boolean)
     .slice(0, 4);
   const cmd = clip(q.get("cmd") || "/api/health", 30);
+  const codeRaw = q.get("code");
+  const codeLines = codeRaw
+    ? codeRaw
+        .replace(/\t/g, "  ")
+        .split(/\r?\n/)
+        .slice(0, 12)
+        .map((l) => (l.length > 38 ? `${l.slice(0, 37)}…` : l))
+    : null;
+  const file = clip(q.get("file") || q.get("meta") || "snippet", 28);
+  const mono = bold && bold.length > 2 ? "Mono, monospace" : "monospace";
   const ms = 18 + Math.floor(r() * 60);
   const reqs = r() < 0.5 ? `${(0.4 + r() * 2.2).toFixed(1)}k` : `${Math.floor(80 + r() * 880)}`;
   const bars = Array.from({ length: 7 }, () => 28 + Math.floor(r() * 72));
-  const json = JSONS[Math.floor(r() * JSONS.length)];
-  const ask = ASK[Math.floor(r() * ASK.length)];
-  const reply = REPLY[Math.floor(r() * REPLY.length)];
+  const status = Math.max(200, Math.min(599, parseInt(q.get("status"), 10) || 200));
+  const bad = status >= 400;
+  const STATUS_TXT = {
+    401: "Unauthorized",
+    403: "Forbidden",
+    404: "Not Found",
+    429: "Too Many Requests",
+    500: "Server Error",
+  };
+  const json = bad
+    ? `{ "ok": false, "error": "${status === 404 ? "not_found" : "error"}" }`
+    : JSONS[Math.floor(r() * JSONS.length)];
+  const ask = bad ? "Endpoint-nya mana ya?" : ASK[Math.floor(r() * ASK.length)];
+  const reply = bad ? "Coba cek /docs." : REPLY[Math.floor(r() * REPLY.length)];
   const big =
     title.length <= 8 ? 100 : title.length <= 14 ? 72 : title.length <= 26 ? 58 : title.length <= 44 ? 48 : 40;
   const grad = `linear-gradient(90deg, ${P.a}, ${P.b})`;
@@ -204,7 +243,7 @@ export default async function handler(req) {
             color: P.sub,
           }}
         >
-          <div style={{ display: "flex", width: 12, height: 12, borderRadius: 9999, background: "#10b981" }} />
+          <div style={{ display: "flex", width: 12, height: 12, borderRadius: 9999, background: bad ? "#ef4444" : "#10b981" }} />
           {label}
         </div>
 
@@ -269,103 +308,150 @@ export default async function handler(req) {
         </div>
       </div>
 
-      {/* kanan: terminal */}
-      <div
-        style={{
-          ...card,
-          left: 650,
-          top: 66,
-          width: 490,
-          height: 206,
-          padding: "22px 28px",
-          transform: "rotate(3deg)",
-        }}
-      >
-        <div style={{ display: "flex", gap: 10 }}>
-          {["#ff5f57", "#febc2e", "#28c840"].map((c) => (
-            <div key={c} style={{ display: "flex", width: 15, height: 15, borderRadius: 9999, background: c }} />
-          ))}
-        </div>
-        <div style={{ display: "flex", marginTop: 24, fontSize: 25, color: P.text }}>
-          <span style={{ color: P.blue, marginRight: 10 }}>$</span> curl {cmd}
-        </div>
-        <div style={{ display: "flex", marginTop: 8, fontSize: 25, color: "#10b981" }}>
-          200 OK <span style={{ color: P.sub, marginLeft: 10 }}>· {ms} ms</span>
-        </div>
-        <div style={{ display: "flex", marginTop: 8, fontSize: 24, color: P.b }}>{json}</div>
-      </div>
-
-      {/* kartu statistik */}
-      <div
-        style={{
-          ...card,
-          left: 640,
-          top: 312,
-          width: 248,
-          height: 232,
-          padding: "26px 24px",
-          transform: "rotate(-2deg)",
-        }}
-      >
-        <div style={{ display: "flex", fontSize: 18, letterSpacing: 3, color: P.muted }}>REQUEST / DETIK</div>
+      {/* kanan: kartu kode (halaman paste / code share) */}
+      {codeLines ? (
         <div
           style={{
-            display: "flex",
-            fontSize: 56,
-            fontWeight: 800,
-            color: "transparent",
-            backgroundImage: grad,
-            backgroundClip: "text",
-            WebkitBackgroundClip: "text",
-            marginTop: 6,
+            ...card,
+            left: 640,
+            top: 52,
+            width: 520,
+            height: 526,
+            padding: "22px 26px",
+            transform: "rotate(2deg)",
+            background: "#0f172a",
+            border: "2px solid rgba(148,163,184,0.25)",
           }}
         >
-          {reqs}
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            {["#ff5f57", "#febc2e", "#28c840"].map((c) => (
+              <div key={c} style={{ display: "flex", width: 15, height: 15, borderRadius: 9999, background: c }} />
+            ))}
+            <div style={{ display: "flex", marginLeft: 14, fontSize: 20, color: "#94a3b8" }}>{file}</div>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", marginTop: 20 }}>
+            {codeLines.map((l, i) => (
+              <div
+                key={i}
+                style={{ display: "flex", fontFamily: mono, fontSize: 21, lineHeight: 1.55, whiteSpace: "pre" }}
+              >
+                <div style={{ display: "flex", flexShrink: 0, width: 44, color: "#475569" }}>{i + 1}</div>
+                <div style={{ display: "flex" }}>
+                  {tokens(l, P).map((k, j) => (
+                    <span key={j} style={{ color: k.c, whiteSpace: "pre" }}>
+                      {k.t}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
-        <div style={{ display: "flex", alignItems: "flex-end", gap: 9, height: 84, marginTop: "auto" }}>
-          {bars.map((h, i) => (
+      ) : (
+        <>
+          <div
+            style={{
+              ...card,
+              left: 650,
+              top: 66,
+              width: 490,
+              height: 206,
+              padding: "22px 28px",
+              transform: "rotate(3deg)",
+            }}
+          >
+            <div style={{ display: "flex", gap: 10 }}>
+              {["#ff5f57", "#febc2e", "#28c840"].map((c) => (
+                <div key={c} style={{ display: "flex", width: 15, height: 15, borderRadius: 9999, background: c }} />
+              ))}
+            </div>
+            <div style={{ display: "flex", marginTop: 24, fontSize: 25, color: P.text }}>
+              <span style={{ color: P.blue, marginRight: 10 }}>$</span> curl {cmd}
+            </div>
+            <div style={{ display: "flex", marginTop: 8, fontSize: 25, color: bad ? "#ef4444" : "#10b981" }}>
+              {status} {bad ? STATUS_TXT[status] || "Error" : "OK"}{" "}
+              <span style={{ color: P.sub, marginLeft: 10 }}>· {ms} ms</span>
+            </div>
+            <div style={{ display: "flex", marginTop: 8, fontSize: 24, color: P.b }}>{json}</div>
+          </div>
+
+          {/* kartu statistik */}
+          <div
+            style={{
+              ...card,
+              left: 640,
+              top: 312,
+              width: 248,
+              height: 232,
+              padding: "26px 24px",
+              transform: "rotate(-2deg)",
+            }}
+          >
+            <div style={{ display: "flex", fontSize: 18, letterSpacing: 3, color: P.muted }}>REQUEST / DETIK</div>
             <div
-              key={i}
               style={{
                 display: "flex",
-                flex: 1,
-                height: `${h}%`,
-                borderRadius: 7,
-                background: `linear-gradient(180deg, ${P.b}, ${P.blue})`,
+                fontSize: 56,
+                fontWeight: 800,
+                color: "transparent",
+                backgroundImage: grad,
+                backgroundClip: "text",
+                WebkitBackgroundClip: "text",
+                marginTop: 6,
               }}
-            />
-          ))}
-        </div>
-      </div>
+            >
+              {reqs}
+            </div>
+            <div style={{ display: "flex", alignItems: "flex-end", gap: 9, height: 84, marginTop: "auto" }}>
+              {bars.map((h, i) => (
+                <div
+                  key={i}
+                  style={{
+                    display: "flex",
+                    flex: 1,
+                    height: `${h}%`,
+                    borderRadius: 7,
+                    background: `linear-gradient(180deg, ${P.b}, ${P.blue})`,
+                  }}
+                />
+              ))}
+            </div>
+          </div>
 
-      {/* kartu chat */}
-      <div
-        style={{
-          ...card,
-          left: 906,
-          top: 304,
-          width: 248,
-          height: 240,
-          padding: "22px 20px",
-          transform: "rotate(2deg)",
-          gap: 12,
-        }}
-      >
-        <div
-          style={bubble(P.dark ? "rgba(255,255,255,0.14)" : "#e5e9f2", P.text, {
-            alignSelf: "flex-start",
-            maxWidth: 200,
-          })}
-        >
-          {ask}
-        </div>
-        <div style={bubble(`linear-gradient(90deg, ${P.a}, ${P.b})`, "#fff", { alignSelf: "flex-end" })}>
-          Online · {ms} ms
-        </div>
-        <div style={bubble(P.dark ? "rgba(255,255,255,0.14)" : "#e5e9f2", P.text, { alignSelf: "flex-start" })}>
-          {reply}
-        </div>
-      </div>
+          {/* kartu chat */}
+          <div
+            style={{
+              ...card,
+              left: 906,
+              top: 304,
+              width: 248,
+              height: 240,
+              padding: "22px 20px",
+              transform: "rotate(2deg)",
+              gap: 12,
+            }}
+          >
+            <div
+              style={bubble(P.dark ? "rgba(255,255,255,0.14)" : "#e5e9f2", P.text, {
+                alignSelf: "flex-start",
+                maxWidth: 200,
+              })}
+            >
+              {ask}
+            </div>
+            <div
+              style={bubble(bad ? "#ef4444" : `linear-gradient(90deg, ${P.a}, ${P.b})`, "#fff", {
+                alignSelf: "flex-end",
+              })}
+            >
+              {bad ? `Error · ${status}` : `Online · ${ms} ms`}
+            </div>
+            <div style={bubble(P.dark ? "rgba(255,255,255,0.14)" : "#e5e9f2", P.text, { alignSelf: "flex-start" })}>
+              {reply}
+            </div>
+          </div>
+        </>
+      )}
     </div>,
     {
       width: 1200,

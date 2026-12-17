@@ -38,6 +38,10 @@ function Seo({
   breadcrumbs,
   jsonLd,
   theme,
+  code,
+  file,
+  chips,
+  status,
 }) {
   const bare = title.replace(new RegExp(`\\s*[·—|-]\\s*${NAME}$`), "");
   const full = title.includes(NAME) ? title : `${title} · ${NAME}`;
@@ -48,8 +52,13 @@ function Seo({
   if (!img) {
     const q = new URLSearchParams({ title: clip(bare, 90), desc: clip(desc, 180) });
     const ex = ogExtra(path);
-    q.set("label", ex.known ? ex.label : label || ex.label);
-    q.set("chips", ex.chips);
+    q.set("label", ex.known && !status ? ex.label : label || ex.label);
+    q.set("chips", chips || ex.chips);
+    if (status) q.set("status", String(status));
+    if (code) {
+      q.set("code", String(code).slice(0, 700));
+      q.set("file", file || "snippet");
+    }
     q.set("cmd", ex.cmd);
     q.set("seed", ex.seed);
     if (meta) q.set("meta", meta);

@@ -1862,8 +1862,6 @@ const DEFAULT_CONFIG = {
   fontMono: "jetbrains",
   fontScale: 100,
   soundEnabled: true,
-  // Template bawaan: Lumen Lengkung. Ditaruh paling akhir supaya menimpa nilai di atas.
-  ...TEMPLATES.find((x) => x.id === "lumen").v,
 };
 
 const STORAGE_KEY = "wudysoft_theme_config_v2";

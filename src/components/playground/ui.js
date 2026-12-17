@@ -1,3 +1,4 @@
+import Banner from "@/components/Banner";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
@@ -123,9 +124,10 @@ function Modal({ title, onClose, children, footer, wide }) {
   );
 }
 
-function Empty({ icon: Icon = Icons.Zap, title, children }) {
+function Empty({ icon: Icon = Icons.Zap, title, children, art }) {
   return (
     <div className={s.empty}>
+      {art ? <Banner name={art} max={420} style={{ marginBottom: 12 }} /> : null}
       <span className={s.emptyIco}>
         <Icon size={26} />
       </span>

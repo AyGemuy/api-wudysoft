@@ -499,7 +499,9 @@ function Playground() {
                 </div>
               </div>
             ) : (
-              <Empty title="Belum ada request">Pilih endpoint dari daftar.</Empty>
+              <Empty title="Belum ada request" art="playground">
+                Pilih endpoint dari daftar.
+              </Empty>
             )}
           </div>
         </div>

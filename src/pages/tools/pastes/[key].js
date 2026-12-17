@@ -52,6 +52,9 @@ export default function PasteView({ paste: p }) {
         label={`PASTE · ${p.syntax}`}
         meta={`${lines} baris · ${p.key}`}
         description={p.content}
+        code={p.content}
+        file={`${p.title || p.key}.${p.syntax}`}
+        chips={`${p.syntax},${lines} baris,${p.key}`}
         type="article"
         publishedTime={p.createdAt}
         noindex

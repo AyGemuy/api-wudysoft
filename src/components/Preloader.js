@@ -106,7 +106,6 @@ function Preloader() {
   useEffect(() => {
     let showTimer;
     let hideTimer;
-    let stallTimer;
     let shownAt = 0;
 
     const samePage = (url) => url.split("?")[0].split("#")[0] === Router.asPath.split("?")[0].split("#")[0];
@@ -114,10 +113,6 @@ function Preloader() {
     const start = (url) => {
       if (samePage(url)) return;
       clearTimeout(hideTimer);
-      clearTimeout(showTimer);
-      clearTimeout(stallTimer);
-      // Pengaman: navigasi yang macet > 10 detik dilanjutkan dengan muat ulang penuh.
-      stallTimer = setTimeout(() => window.location.assign(url), 10000);
       clearInterval(trickle.current);
       setBar({ active: true, pct: 12 });
       trickle.current = setInterval(() => setBar((b) => ({ ...b, pct: b.pct + (88 - b.pct) * 0.12 })), 160);
@@ -128,7 +123,6 @@ function Preloader() {
     };
 
     const end = () => {
-      clearTimeout(stallTimer);
       clearTimeout(showTimer);
       clearInterval(trickle.current);
       setBar({ active: true, pct: 100 });
@@ -150,7 +144,6 @@ function Preloader() {
       Router.events.off("routeChangeError", end);
       clearTimeout(showTimer);
       clearTimeout(hideTimer);
-      clearTimeout(stallTimer);
       clearInterval(trickle.current);
     };
   }, []);
