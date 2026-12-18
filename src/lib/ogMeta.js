@@ -7,7 +7,7 @@ const PAGES = [
   ["/games", "GAME · ARENA", ["Ludo", "Skor", "Arena", "Online"], "/api/game"],
   ["/webhooks", "WEBHOOKS · EVENT", ["Hook", "Event", "Retry", "Log"], "/api/hooks"],
   ["/profile", "AKUN · PROFIL", ["Profil", "Token API", "Sesi", "Privasi"], "/api/profile"],
-  ["/u/", "PROFIL · PUBLIK", ["Profil", "Tautan", "Bio", "Banner"], "/api/user"],
+  ["/user/", "PROFIL · PUBLIK", ["Profil", "Tautan", "Bio", "Banner"], "/api/user"],
   ["/auth/guest", "AKUN · AKSES TAMU", ["Tamu", "Tanpa daftar", "Chat", "Cepat"], "/api/auth/guest"],
   ["/auth/oauth", "AKUN · OAUTH", ["Google", "GitHub", "Aman", "Cepat"], "/api/auth/providers"],
   ["/auth/signup", "AKUN · DAFTAR", ["Daftar", "Verifikasi", "Aman", "Gratis"], "/api/auth/signup"],

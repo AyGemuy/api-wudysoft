@@ -3,7 +3,7 @@ import Link from "next/link";
 import { BANNERS, bannerCss, accentVars } from "@/lib/profileStyle";
 
 const PREF_LABELS = [
-  ["public", "Profil publik (bisa dibuka lewat /u/username)"],
+  ["public", "Profil publik (bisa dibuka lewat /user/username)"],
   ["showEmail", "Tampilkan email"],
   ["showLinks", "Tampilkan tautan"],
   ["showBirthday", "Tampilkan tanggal lahir"],
@@ -306,7 +306,7 @@ function Customize({ profile, busy, onSave }) {
           {busy === "custom" ? "Menyimpan…" : "Simpan kustomisasi"}
         </button>
         {profile.username && profile.prefs?.public !== false && (
-          <Link className="btn ghost" href={`/u/${profile.username}`} target="_blank">
+          <Link className="btn ghost" href={`/user/${profile.username}`} target="_blank">
             Lihat profil publik ↗
           </Link>
         )}

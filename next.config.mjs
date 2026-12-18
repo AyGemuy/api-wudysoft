@@ -191,6 +191,7 @@ const nextConfig = {
         destination: "/games?g=:slug",
         permanent: true,
       },
+      { source: "/u/:username", destination: "/user/:username", permanent: true },
       { source: "/status", destination: "/docs?tab=status", permanent: true },
       { source: "/stats", destination: "/docs?tab=stats", permanent: true },
       { source: "/comments", destination: "/community", permanent: true },
