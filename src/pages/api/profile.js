@@ -37,8 +37,8 @@ export default {
           profile: {
             id: u.id,
             name: u.name,
-            email: null,
-            image: null,
+            email: u.email || null,
+            image: u.image || null,
             role: "guest",
             provider: "guest",
             isGuest: true,

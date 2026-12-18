@@ -21,6 +21,8 @@ const PUBLIC_EXCEPTIONS = [
   (p, q) => p === "/profile" && q.get("tab") === "kontak",
   (p) => /^\/tools\/(code-share|pastes)\/[^/]+$/.test(p), // tautan bagikan tetap publik
 ];
+/** Khusus akun terdaftar: tamu dialihkan langsung ke form masuk/daftar (sinkron dengan requireAuth(..., { member: true })). */
+const MEMBER_ONLY = ["/webhooks", "/tools/db", "/tools/upload"];
 const DEFAULT_AFTER_LOGIN = "/";
 
 // Endpoint internal / polling / aset publik yang tidak perlu dibatasi oleh global middleware limit
@@ -37,6 +39,7 @@ const isHttps = (req) =>
 
 const isProtected = (p, q = new URLSearchParams()) =>
   PROTECTED.some((b) => p === b || p.startsWith(`${b}/`)) && !PUBLIC_EXCEPTIONS.some((f) => f(p, q));
+const isMemberOnly = (p) => MEMBER_ONLY.some((b) => p === b || p.startsWith(`${b}/`));
 const isAuthRoot = (p) => p === "/auth" || p === "/auth/";
 
 async function readSession(req) {
@@ -130,7 +133,18 @@ export async function middleware(req) {
       return withSecurityHeaders(NextResponse.redirect(url), req);
     }
 
-    if (isAuthRoot(pathname) && session) {
+    // Tamu yang butuh akun terdaftar (?member=1) harus tetap di /auth, kalau dilempar balik akan loop.
+    const needsMember = session?.isGuest && req.nextUrl.searchParams.has("member");
+    if (isMemberOnly(pathname) && session?.isGuest) {
+      const url = req.nextUrl.clone();
+      url.pathname = "/auth";
+      url.search = "";
+      url.searchParams.set("next", safeNext(`${pathname}${search}`, DEFAULT_AFTER_LOGIN));
+      url.searchParams.set("member", "1");
+      return withSecurityHeaders(NextResponse.redirect(url), req);
+    }
+
+    if (isAuthRoot(pathname) && session && !needsMember) {
       const dest = safeNext(req.nextUrl.searchParams.get("next"), DEFAULT_AFTER_LOGIN);
       return withSecurityHeaders(NextResponse.redirect(new URL(dest, req.url)), req);
     }

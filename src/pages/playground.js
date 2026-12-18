@@ -1,15 +1,11 @@
 import Seo from "@/components/Seo";
 import Playground from "@/components/playground/Playground";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
+import { tokenFromHeaders } from "@/lib/authToken";
 
 export async function getServerSideProps(context) {
-  let session = null;
-  try {
-    session = await getServerSession(context.req, context.res, authOptions);
-  } catch {}
+  const user = await tokenFromHeaders(context.req.headers);
 
-  if (!session?.user) {
+  if (!user) {
     return {
       redirect: {
         destination: `/auth?next=${encodeURIComponent(context.resolvedUrl || "/playground")}`,

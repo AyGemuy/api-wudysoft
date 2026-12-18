@@ -29,7 +29,21 @@ const GAMES = [
     Comp: load(() => import("@/components/games/tebak-gambar")),
   },
 ];
+const GAME_DESC = {
+  tictactoe: "Tic-Tac-Toe klasik: kalahkan lawan dengan tiga tanda berurutan.",
+  chess: "Catur lengkap dengan papan interaktif dan langkah legal.",
+  blackjack: "Blackjack melawan bandar: capai 21 tanpa lewat.",
+  akinator: "Akinator: pikirkan sebuah karakter dan biarkan ia menebaknya.",
+  ludo: "Ludo seru untuk beberapa pemain: kocok dadu dan antar semua pion ke rumah.",
+  "tebak-gambar": "Tebak Gambar: tebak jawaban dari petunjuk gambar secepat mungkin.",
+};
 const TABS = GAMES.map(({ id, label, Icon }) => ({ id, label, Icon }));
+
+// SSR agar <Seo> memakai tab/game yang diminta pada HTML awal (crawler tidak menjalankan JS).
+export async function getServerSideProps({ res }) {
+  res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
+  return { props: {} };
+}
 
 export default function GamesPage() {
   const router = useRouter();
@@ -49,10 +63,11 @@ export default function GamesPage() {
   return (
     <>
       <Seo
-        title={`Arena Game · ${active.label}`}
-        path="/games"
-        label="GAMES"
-        description="Mainkan Tic-Tac-Toe, Catur, Blackjack, Akinator, Ludo, dan Tebak Gambar langsung di browser — semua dalam satu halaman."
+        title={`Main ${active.label} online · Arena Game`}
+        path={active.id === GAMES[0].id ? "/games" : `/games?g=${active.id}`}
+        label={`GAMES · ${active.label.toUpperCase()}`}
+        chips={`${active.label},Online,Gratis,Browser`}
+        description={`${GAME_DESC[active.id]} Mainkan langsung di browser, tanpa instal. Tersedia juga Tic-Tac-Toe, Catur, Blackjack, Akinator, Ludo, dan Tebak Gambar.`}
       />
       <div className={s.page}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>

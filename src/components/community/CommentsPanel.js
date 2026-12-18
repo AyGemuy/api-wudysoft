@@ -1,3 +1,4 @@
+import { useView, ViewToggle, usePaged } from "@/components/ViewTools";
 import { useCallback, useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { MessageSquareText, Send, Reply, Pencil, Trash2, X } from "lucide-react";
@@ -78,6 +79,9 @@ function CommentsPage() {
     }
   };
 
+  const [view, setView] = useView("comments");
+  const paged = usePaged(items, "komentar");
+
   return (
     <>
       {toast}
@@ -141,110 +145,114 @@ function CommentsPage() {
           ) : items.length === 0 ? (
             <p className={s.empty}>Belum ada komentar. Jadilah yang pertama!</p>
           ) : (
-            <ul className={s.list}>
-              {items.map((c) => (
-                <li key={c._id} className={s.item}>
-                  <div className={s.itemHead}>
-                    <b>{c.name}</b>
-                    <button
-                      type="button"
-                      className={s.link}
-                      onClick={() => setReply({ id: c._id, name: form.name, message: "" })}
-                    >
-                      <Reply size={13} /> Balas
-                    </button>
-                    {isAdmin && (
+            <>
+              <ViewToggle view={view} onView={setView} />
+              <ul className={`${s.list} wd-${view}`}>
+                {paged.shown.map((c) => (
+                  <li key={c._id} className={s.item}>
+                    <div className={s.itemHead}>
+                      <b>{c.name}</b>
                       <button
                         type="button"
                         className={s.link}
-                        onClick={() => setEdit({ id: c._id, message: c.message })}
-                        aria-label="Edit"
+                        onClick={() => setReply({ id: c._id, name: form.name, message: "" })}
                       >
-                        <Pencil size={13} />
+                        <Reply size={13} /> Balas
                       </button>
-                    )}
-                    {isAdmin && (
-                      <button
-                        type="button"
-                        className={`${s.link} ${s.danger}`}
-                        onClick={() => remove(c)}
-                        aria-label="Hapus"
-                      >
-                        <Trash2 size={13} />
-                      </button>
-                    )}
-                  </div>
-                  {edit?.id === c._id ? (
-                    <form className={s.form} onSubmit={saveEdit}>
-                      <textarea
-                        className="input"
-                        rows={3}
-                        maxLength={2000}
-                        required
-                        value={edit.message}
-                        onChange={(e) => setEdit({ ...edit, message: e.target.value })}
-                      />
-                      <div className={s.row}>
-                        <button className="btn primary" type="submit">
-                          Simpan
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          className={s.link}
+                          onClick={() => setEdit({ id: c._id, message: c.message })}
+                          aria-label="Edit"
+                        >
+                          <Pencil size={13} />
                         </button>
-                        <button className="btn" type="button" onClick={() => setEdit(null)}>
-                          <X size={14} /> Batal
+                      )}
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          className={`${s.link} ${s.danger}`}
+                          onClick={() => remove(c)}
+                          aria-label="Hapus"
+                        >
+                          <Trash2 size={13} />
                         </button>
-                      </div>
-                    </form>
-                  ) : (
-                    <p className={s.body}>{c.message}</p>
-                  )}
-                  <div className={s.meta}>
-                    <span>{timeAgo(c.createdAt || c.timestamp)}</span>
-                    {c.updatedAt && c.createdAt && c.updatedAt !== c.createdAt && <span>(diedit)</span>}
-                  </div>
-
-                  {c.replies?.length > 0 && (
-                    <div className={s.replies}>
-                      {c.replies.map((r, i) => (
-                        <div key={i}>
-                          <b style={{ fontSize: "0.84rem" }}>{r.name}</b>{" "}
-                          <span className={s.muted}>· {timeAgo(r.timestamp)}</span>
-                          <p className={s.body}>{r.message}</p>
-                        </div>
-                      ))}
+                      )}
                     </div>
-                  )}
+                    {edit?.id === c._id ? (
+                      <form className={s.form} onSubmit={saveEdit}>
+                        <textarea
+                          className="input"
+                          rows={3}
+                          maxLength={2000}
+                          required
+                          value={edit.message}
+                          onChange={(e) => setEdit({ ...edit, message: e.target.value })}
+                        />
+                        <div className={s.row}>
+                          <button className="btn primary" type="submit">
+                            Simpan
+                          </button>
+                          <button className="btn" type="button" onClick={() => setEdit(null)}>
+                            <X size={14} /> Batal
+                          </button>
+                        </div>
+                      </form>
+                    ) : (
+                      <p className={s.body}>{c.message}</p>
+                    )}
+                    <div className={s.meta}>
+                      <span>{timeAgo(c.createdAt || c.timestamp)}</span>
+                      {c.updatedAt && c.createdAt && c.updatedAt !== c.createdAt && <span>(diedit)</span>}
+                    </div>
 
-                  {reply?.id === c._id && (
-                    <form className={s.form} onSubmit={submitReply}>
-                      <input
-                        className="input"
-                        maxLength={64}
-                        required
-                        placeholder="Nama kamu"
-                        value={reply.name}
-                        onChange={(e) => setReply({ ...reply, name: e.target.value })}
-                      />
-                      <textarea
-                        className="input"
-                        rows={2}
-                        maxLength={2000}
-                        required
-                        placeholder="Tulis balasan…"
-                        value={reply.message}
-                        onChange={(e) => setReply({ ...reply, message: e.target.value })}
-                      />
-                      <div className={s.row}>
-                        <button className="btn primary" type="submit" disabled={busy}>
-                          Kirim balasan
-                        </button>
-                        <button className="btn" type="button" onClick={() => setReply(null)}>
-                          Batal
-                        </button>
+                    {c.replies?.length > 0 && (
+                      <div className={s.replies}>
+                        {c.replies.map((r, i) => (
+                          <div key={i}>
+                            <b style={{ fontSize: "0.84rem" }}>{r.name}</b>{" "}
+                            <span className={s.muted}>· {timeAgo(r.timestamp)}</span>
+                            <p className={s.body}>{r.message}</p>
+                          </div>
+                        ))}
                       </div>
-                    </form>
-                  )}
-                </li>
-              ))}
-            </ul>
+                    )}
+
+                    {reply?.id === c._id && (
+                      <form className={s.form} onSubmit={submitReply}>
+                        <input
+                          className="input"
+                          maxLength={64}
+                          required
+                          placeholder="Nama kamu"
+                          value={reply.name}
+                          onChange={(e) => setReply({ ...reply, name: e.target.value })}
+                        />
+                        <textarea
+                          className="input"
+                          rows={2}
+                          maxLength={2000}
+                          required
+                          placeholder="Tulis balasan…"
+                          value={reply.message}
+                          onChange={(e) => setReply({ ...reply, message: e.target.value })}
+                        />
+                        <div className={s.row}>
+                          <button className="btn primary" type="submit" disabled={busy}>
+                            Kirim balasan
+                          </button>
+                          <button className="btn" type="button" onClick={() => setReply(null)}>
+                            Batal
+                          </button>
+                        </div>
+                      </form>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              {paged.pager}
+            </>
           )}
         </Card>
       </div>

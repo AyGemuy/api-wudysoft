@@ -21,6 +21,7 @@ const clip = (s, n) => {
  *
  * Props: title, description, path, image (opsional, URL/path), label (badge di gambar),
  *        meta (baris kecil di gambar), noindex, type ('website' | 'article'), publishedTime, keywords,
+ *        modifiedTime (ISO, untuk konten yang pernah diubah),
  *        breadcrumbs ([{name, path}]), jsonLd (objek schema.org tambahan),
  *        theme (id preset tema untuk warna gambar preview; bawaan = tema default situs).
  */
@@ -34,6 +35,7 @@ function Seo({
   noindex = false,
   type = "website",
   publishedTime,
+  modifiedTime,
   keywords,
   breadcrumbs,
   jsonLd,
@@ -52,7 +54,7 @@ function Seo({
   if (!img) {
     const q = new URLSearchParams({ title: clip(bare, 90), desc: clip(desc, 180) });
     const ex = ogExtra(path);
-    q.set("label", ex.known && !status ? ex.label : label || ex.label);
+    q.set("label", label || ex.label);
     q.set("chips", chips || ex.chips);
     if (status) q.set("status", String(status));
     if (code) {
@@ -91,7 +93,7 @@ function Seo({
       image: img,
       inLanguage: "id-ID",
       isPartOf: { "@id": `${URL_}/#website` },
-      ...(publishedTime ? { datePublished: publishedTime, dateModified: publishedTime } : {}),
+      ...(publishedTime ? { datePublished: publishedTime, dateModified: modifiedTime || publishedTime } : {}),
       publisher: { "@id": `${URL_}/#org` },
     });
   }
@@ -160,6 +162,9 @@ function Seo({
       <meta key="og:image:alt" property="og:image:alt" content={full} />
       <meta key="og:locale" property="og:locale" content="id_ID" />
       {publishedTime && <meta key="article:published_time" property="article:published_time" content={publishedTime} />}
+      {(modifiedTime || publishedTime) && (
+        <meta key="og:updated_time" property="og:updated_time" content={modifiedTime || publishedTime} />
+      )}
 
       <meta key="twitter:card" name="twitter:card" content="summary_large_image" />
       <meta key="twitter:url" name="twitter:url" content={url} />
@@ -171,7 +176,6 @@ function Seo({
       <meta key="thumbnail" name="thumbnail" content={img} />
       <link key="image_src" rel="image_src" href={img} />
       <meta key="og:image:fallback" property="og:image" content={`${URL_}/og.jpg`} />
-      <meta key="og:updated_time" property="og:updated_time" content={new Date().toISOString().slice(0, 10)} />
       <meta key="twitter:domain" name="twitter:domain" content={URL_.replace(/^https?:\/\//, "")} />
       <meta key="twitter:label1" name="twitter:label1" content="Platform" />
       <meta key="twitter:data1" name="twitter:data1" content={NAME} />

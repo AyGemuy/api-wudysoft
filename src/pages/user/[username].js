@@ -19,7 +19,29 @@ function Public({ p }) {
   const age = p.joinedAt ? new Date(p.joinedAt).toLocaleDateString("id-ID", { dateStyle: "long" }) : "";
   return (
     <div className="pf-page" style={{ maxWidth: 720, margin: "0 auto", padding: "16px", ...accentVars(p.accent) }}>
-      <Seo title={`${p.name} (@${p.username})`} description={p.headline || p.bio || `Profil ${p.name}`} />
+      <Seo
+        title={`${p.name} (@${p.username})`}
+        description={
+          [p.headline, p.bio, p.location && `📍 ${p.location}`].filter(Boolean).join(" · ") || `Profil ${p.name}`
+        }
+        path={`/user/${p.username}`}
+        meta={[`@${p.username}`, p.pronouns, p.location].filter(Boolean).join(" · ")}
+        chips={[...(p.links || []).map((l) => l.label), p.website && "Website", p.role !== "user" && p.role]
+          .filter(Boolean)
+          .map((c) => String(c).replace(/,/g, " "))
+          .slice(0, 4)
+          .join(",")}
+        jsonLd={{
+          "@type": "ProfilePage",
+          mainEntity: {
+            "@type": "Person",
+            name: p.name,
+            alternateName: `@${p.username}`,
+            description: p.headline || p.bio || undefined,
+            sameAs: [...(p.links || []).map((l) => l.url), p.website].filter((u) => /^https?:\/\//.test(u || "")),
+          },
+        }}
+      />
       <section className="glass card kc pf-card" style={{ overflow: "hidden", padding: 0 }}>
         <div aria-hidden style={{ height: 130, background: bannerCss(p.banner) }} />
         <div style={{ padding: "0 20px 22px", display: "grid", gap: 10 }}>

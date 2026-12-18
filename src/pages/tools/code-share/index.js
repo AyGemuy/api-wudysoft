@@ -1,3 +1,4 @@
+import { useView, ViewToggle } from "@/components/ViewTools";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
@@ -79,6 +80,7 @@ async function req(method, body, qs) {
 export const getServerSideProps = requireAuth("/tools/code-share");
 
 export default function CodeSharePage() {
+  const [view, setView] = useView("code");
   const { data: session } = useSession();
   const me = session?.user && !session.user.isGuest ? session.user.name : session?.user?.name || "";
   const formRef = useRef(null);
@@ -396,7 +398,8 @@ export default function CodeSharePage() {
           </div>
         )}
 
-        <Stagger className="cs-list" cycle gap={0.06} amount={0.05}>
+        <ViewToggle view={view} onView={setView} />
+        <Stagger key={view} className={`cs-list wd-${view}`} cycle gap={0.06} amount={0.05}>
           {items.map((it, idx) => (
             <Item as="article" key={it._id} index={idx} layout className="glass card kc cs-item mo-lift">
               <CardDeco />
@@ -444,13 +447,9 @@ export default function CodeSharePage() {
                   <button className="btn" onClick={() => doCopy(it.code, "Kode disalin.")} aria-label="Salin kode">
                     <Copy size={14} />
                   </button>
-                  <button
-                    className="btn"
-                    onClick={() => doCopy(link(it._id), "Tautan disalin.")}
-                    aria-label="Salin tautan"
-                  >
+                  <a className="btn" href={link(it._id)} target="_blank" rel="noreferrer" aria-label="Buka tautan">
                     <ExternalLink size={14} />
-                  </button>
+                  </a>
                   {canDelete(it) &&
                     (confirmDel === it._id ? (
                       <>

@@ -40,6 +40,12 @@ const SEO = {
 };
 
 /** Pusat developer: dokumentasi, status layanan, dan statistik live dalam satu halaman bertab. */
+// SSR agar <Seo> memakai tab/game yang diminta pada HTML awal (crawler tidak menjalankan JS).
+export async function getServerSideProps({ res }) {
+  res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
+  return { props: {} };
+}
+
 export default function DeveloperHub() {
   const router = useRouter();
   const q = typeof router.query.tab === "string" ? router.query.tab : "docs";

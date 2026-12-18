@@ -1362,3 +1362,16 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-stopped { overflow: hidden; }
+
+/* Pilihan tampilan grid / list */
+.wd-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)) !important;
+  gap: 12px;
+  align-items: start;
+}
+.wd-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px;
+}

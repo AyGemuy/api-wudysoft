@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
 import { ChevronUp } from "lucide-react";
 import { ScrollProgress, useMotionOk } from "./index";
@@ -114,6 +115,9 @@ function GlobalEffects() {
     return () => document.removeEventListener("pointerdown", onDown);
   }, [ok]);
 
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
   useEffect(() => {
     let raf = 0;
     const onScroll = () => {
@@ -131,15 +135,20 @@ function GlobalEffects() {
   return (
     <>
       <ScrollProgress />
-      <button
-        type="button"
-        className={`mo-totop ${showTop ? "show" : ""}`}
-        aria-label="Kembali ke atas"
-        tabIndex={showTop ? 0 : -1}
-        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      >
-        <ChevronUp size={20} />
-      </button>
+      {/* Dipasang langsung di <body> supaya tidak tertutup footer (lepas dari lapisan <main>). */}
+      {mounted &&
+        createPortal(
+          <button
+            type="button"
+            className={`mo-totop ${showTop ? "show" : ""}`}
+            aria-label="Kembali ke atas"
+            tabIndex={showTop ? 0 : -1}
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          >
+            <ChevronUp size={20} />
+          </button>,
+          document.body
+        )}
     </>
   );
 }

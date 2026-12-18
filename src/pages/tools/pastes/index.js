@@ -1,3 +1,4 @@
+import { useView, ViewToggle } from "@/components/ViewTools";
 import Banner from "@/components/Banner";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -79,6 +80,7 @@ async function call(method, params) {
 export const getServerSideProps = requireAuth("/tools/pastes");
 
 export default function PastesPage() {
+  const [view, setView] = useView("paste");
   const router = useRouter();
   const formRef = useRef(null);
   const [list, setList] = useState([]);
@@ -409,7 +411,8 @@ export default function PastesPage() {
           </div>
         )}
 
-        <Stagger className="pp-grid" cycle gap={0.06} amount={0.05}>
+        <ViewToggle view={view} onView={setView} />
+        <Stagger key={view} className={`pp-grid wd-${view}`} cycle gap={0.06} amount={0.05}>
           {shown.map((p, idx) => (
             <Item as="article" key={p.key} index={idx} layout className="glass card kc pp-item mo-lift">
               <CardDeco />
@@ -438,13 +441,9 @@ export default function PastesPage() {
                 </div>
               </CardBody>
               <CardFoot className="pp-actions">
-                <button
-                  className="btn"
-                  onClick={() => doCopy(link(p.key), "Tautan disalin.")}
-                  aria-label="Salin tautan"
-                >
-                  <Copy size={14} />
-                </button>
+                <a className="btn" href={link(p.key)} target="_blank" rel="noreferrer" aria-label="Buka tautan">
+<ExternalLink size={14} />
+</a>
                 <a
                   className="btn"
                   href={`${API}?action=get&key=${encodeURIComponent(p.key)}&raw=true`}

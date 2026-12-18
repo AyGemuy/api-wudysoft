@@ -213,7 +213,7 @@ function ProfilePanel() {
             animate={{ opacity: 1, y: 0 }}
           >
             <div style={{ display: "flex", justifyContent: "center" }}>
-              <Avatar name={sUser.name} />
+              <Avatar name={sUser.name} src={sUser.image} />
             </div>
             <h3 style={{ marginTop: 10 }}>{sUser.name}</h3>
             <div className="badge" style={{ margin: "8px auto" }}>
@@ -814,7 +814,7 @@ const TABS = [
 ];
 
 /** Satu halaman untuk profil akun + kontak/author. Tab kontak bersifat publik (tanpa login). */
-export const getServerSideProps = requireAuth("/profile", { member: true });
+export const getServerSideProps = requireAuth("/profile", { open: ({ query }) => query.tab === "kontak" });
 
 export default function ProfilePage() {
   const router = useRouter();

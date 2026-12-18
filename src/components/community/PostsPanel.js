@@ -1,3 +1,4 @@
+import { useView, ViewToggle, usePaged } from "@/components/ViewTools";
 import { useCallback, useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { Newspaper, Plus, Pencil, Trash2, Search, X } from "lucide-react";
@@ -80,6 +81,9 @@ function PostsPage() {
       flash(er.message, "err");
     }
   };
+
+  const [view, setView] = useView("posts");
+  const paged = usePaged(posts, "post");
 
   return (
     <>
@@ -179,79 +183,83 @@ function PostsPage() {
           ) : posts.length === 0 ? (
             <p className={s.empty}>{search ? "Tidak ada post yang cocok." : "Belum ada post."}</p>
           ) : (
-            <ul className={s.list}>
-              {posts.map((p) => (
-                <li key={p._id} className={s.item}>
-                  <div className={s.itemHead}>
-                    {p.authorAvatar && (
-                      <img
-                        src={p.authorAvatar}
-                        alt=""
-                        width={28}
-                        height={28}
-                        style={{ borderRadius: "50%", objectFit: "cover" }}
-                        loading="lazy"
-                      />
-                    )}
-                    <b>{p.title}</b>
-                    {isAdmin && (
-                      <button
-                        type="button"
-                        className={s.link}
-                        onClick={() => setEdit({ id: p._id, title: p.title, content: p.content })}
-                        aria-label="Edit"
-                      >
-                        <Pencil size={13} />
-                      </button>
-                    )}
-                    {isAdmin && (
-                      <button
-                        type="button"
-                        className={`${s.link} ${s.danger}`}
-                        onClick={() => remove(p)}
-                        aria-label="Hapus"
-                      >
-                        <Trash2 size={13} />
-                      </button>
-                    )}
-                  </div>
-                  {edit?.id === p._id ? (
-                    <form className={s.form} onSubmit={saveEdit}>
-                      <input
-                        className="input"
-                        maxLength={200}
-                        required
-                        value={edit.title}
-                        onChange={(e) => setEdit({ ...edit, title: e.target.value })}
-                      />
-                      <textarea
-                        className="input"
-                        rows={5}
-                        maxLength={20000}
-                        required
-                        value={edit.content}
-                        onChange={(e) => setEdit({ ...edit, content: e.target.value })}
-                      />
-                      <div className={s.row}>
-                        <button className="btn primary" type="submit">
-                          Simpan
+            <>
+              <ViewToggle view={view} onView={setView} />
+              <ul className={`${s.list} wd-${view}`}>
+                {paged.shown.map((p) => (
+                  <li key={p._id} className={s.item}>
+                    <div className={s.itemHead}>
+                      {p.authorAvatar && (
+                        <img
+                          src={p.authorAvatar}
+                          alt=""
+                          width={28}
+                          height={28}
+                          style={{ borderRadius: "50%", objectFit: "cover" }}
+                          loading="lazy"
+                        />
+                      )}
+                      <b>{p.title}</b>
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          className={s.link}
+                          onClick={() => setEdit({ id: p._id, title: p.title, content: p.content })}
+                          aria-label="Edit"
+                        >
+                          <Pencil size={13} />
                         </button>
-                        <button className="btn" type="button" onClick={() => setEdit(null)}>
-                          <X size={14} /> Batal
+                      )}
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          className={`${s.link} ${s.danger}`}
+                          onClick={() => remove(p)}
+                          aria-label="Hapus"
+                        >
+                          <Trash2 size={13} />
                         </button>
-                      </div>
-                    </form>
-                  ) : (
-                    <p className={s.body}>{p.content}</p>
-                  )}
-                  <div className={s.meta}>
-                    <span>oleh {p.author}</span>
-                    <span>{timeAgo(p.createdAt)}</span>
-                    {p.updatedAt !== p.createdAt && <span>(diedit {timeAgo(p.updatedAt)})</span>}
-                  </div>
-                </li>
-              ))}
-            </ul>
+                      )}
+                    </div>
+                    {edit?.id === p._id ? (
+                      <form className={s.form} onSubmit={saveEdit}>
+                        <input
+                          className="input"
+                          maxLength={200}
+                          required
+                          value={edit.title}
+                          onChange={(e) => setEdit({ ...edit, title: e.target.value })}
+                        />
+                        <textarea
+                          className="input"
+                          rows={5}
+                          maxLength={20000}
+                          required
+                          value={edit.content}
+                          onChange={(e) => setEdit({ ...edit, content: e.target.value })}
+                        />
+                        <div className={s.row}>
+                          <button className="btn primary" type="submit">
+                            Simpan
+                          </button>
+                          <button className="btn" type="button" onClick={() => setEdit(null)}>
+                            <X size={14} /> Batal
+                          </button>
+                        </div>
+                      </form>
+                    ) : (
+                      <p className={s.body}>{p.content}</p>
+                    )}
+                    <div className={s.meta}>
+                      <span>oleh {p.author}</span>
+                      <span>{timeAgo(p.createdAt)}</span>
+                      {p.updatedAt !== p.createdAt && <span>(diedit {timeAgo(p.updatedAt)})</span>}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              {paged.pager}
+            </>
           )}
         </Card>
       </div>
