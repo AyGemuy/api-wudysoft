@@ -5,6 +5,8 @@ const SPOTUBEDL_BASE = "https://spotubedl.com";
 const SPOTUBEDL_UA =
   "Mozilla/5.0 (Linux; Android 14; SM-S911B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Mobile Safari/537.36";
 const SPOTSAVER_BASE = "https://spotsaver.net";
+const SPOTSAVER_UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
 const VALID_TYPES = ["track", "album", "artist", "playlist"];
 
 const textEncoder = new TextEncoder();
@@ -221,6 +223,13 @@ class SpotifyPlay {
   constructor() {
     this.spotubeBase = SPOTUBEDL_BASE;
     this.spotsaverBase = SPOTSAVER_BASE;
+    this.spotsaverHeaders = {
+      "User-Agent": SPOTSAVER_UA,
+      Referer: `${this.spotsaverBase}/en/spotify-track-downloader/`,
+      Origin: this.spotsaverBase,
+      Accept: "application/json, text/plain, */*",
+      "Accept-Language": "en-US,en;q=0.9,id;q=0.8",
+    };
     this.client = axios.create({
       timeout: 30_000,
       validateStatus: () => true,
@@ -1000,48 +1009,14 @@ class SpotifyPlay {
     );
   }
 
-  async _spotSaverHeaders(forceFresh = false) {
-    let cfMod = null;
-    try {
-      const m = await import("./cloudflare.cjs");
-      if (typeof m?.bypassCloudflare === "function") cfMod = m;
-    } catch {}
-
-    let cfSession = null;
-    if (cfMod) {
-      cfSession = await cfMod.bypassCloudflare(this.spotsaverBase, { forceFresh }).catch(() => null);
-    }
-
-    const headers = {
-      "User-Agent":
-        cfSession?.userAgent ||
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-      Referer: `${this.spotsaverBase}/en/spotify-track-downloader/`,
-      Origin: this.spotsaverBase,
-      Accept: "application/json, text/plain, */*",
-      "Accept-Language": "en-US,en;q=0.9,id;q=0.8",
-    };
-    if (cfSession?.cookieString) headers.Cookie = cfSession.cookieString;
-    return { headers, hasHelper: Boolean(cfMod) };
-  }
-
-  async _spotSaverReq(fn) {
-    let session = await this._spotSaverHeaders(false);
-    let res = await fn(session.headers);
-    if (this._isChallengePage(res.data, res.status) && session.hasHelper) {
-      session = await this._spotSaverHeaders(true);
-      res = await fn(session.headers);
-    }
-    return res;
-  }
-
   async download({ url = "", id = "", q = "", title = "", artist = "", duration = "" } = {}) {
     console.log("[SpotifyPlay] Menjalankan 'download' (SpotSaver)...");
     try {
       const raw = String(url || id || q || title || "").trim();
       if (!raw) throw new Error("Parameter 'url', 'id', atau 'title' wajib diisi.");
 
-      const spotifyId = this._extractSpotifyTrackId(url) || this._extractSpotifyTrackId(id) || this._extractSpotifyTrackId(raw);
+      const spotifyId =
+        this._extractSpotifyTrackId(url) || this._extractSpotifyTrackId(id) || this._extractSpotifyTrackId(raw);
       const spotifyUrl = spotifyId
         ? `https://open.spotify.com/track/${spotifyId}`
         : /^https?:\/\//i.test(raw)
@@ -1052,9 +1027,10 @@ class SpotifyPlay {
       let spotifyInfo = null;
       if (spotifyId || spotifyUrl) {
         const qp = spotifyUrl ? `url=${encodeURIComponent(spotifyUrl)}` : `id=${encodeURIComponent(spotifyId)}`;
-        const sRes = await this._spotSaverReq((headers) =>
-          this.client.get(`${this.spotsaverBase}/api/spotify/?${qp}`, { headers, timeout: 20_000 })
-        );
+        const sRes = await this.client.get(`${this.spotsaverBase}/api/spotify/?${qp}`, {
+          headers: this.spotsaverHeaders,
+          timeout: 20_000,
+        });
         if (this._isChallengePage(sRes.data, sRes.status)) {
           throw new Error(`Terhalang challenge Cloudflare SpotSaver (${sRes.status}).`);
         }
@@ -1072,7 +1048,9 @@ class SpotifyPlay {
       const artistForLookup =
         (typeof src.artist === "string" && src.artist) ||
         (typeof src.artists === "string" && src.artists) ||
-        (Array.isArray(src.artists) ? src.artists.map((a) => (typeof a === "string" ? a : a?.name)).filter(Boolean).join(", ") : "") ||
+        (Array.isArray(src.artists)
+          ? src.artists.map((a) => (typeof a === "string" ? a : a?.name)).filter(Boolean).join(", ")
+          : "") ||
         artist ||
         split.artist ||
         "";
@@ -1083,12 +1061,10 @@ class SpotifyPlay {
 
       let idInfo = null;
       if (titleForLookup) {
-        const idRes = await this._spotSaverReq((headers) =>
-          this.client.post(
-            `${this.spotsaverBase}/api/get-id/`,
-            { title: titleForLookup, artist: artistForLookup, duration: durationForLookup },
-            { headers: { ...headers, "Content-Type": "application/json" }, timeout: 20_000 }
-          )
+        const idRes = await this.client.post(
+          `${this.spotsaverBase}/api/get-id/`,
+          { title: titleForLookup, artist: artistForLookup, duration: durationForLookup },
+          { headers: { ...this.spotsaverHeaders, "Content-Type": "application/json" }, timeout: 20_000 }
         );
         if (this._isChallengePage(idRes.data, idRes.status)) {
           throw new Error(`Terhalang challenge Cloudflare saat /api/get-id/ (${idRes.status}).`);
@@ -1116,19 +1092,17 @@ class SpotifyPlay {
 
       if (!videoId) throw new Error("Video ID yang valid tidak ditemukan dari SpotSaver /api/get-id/.");
 
-      const dlRes = await this._spotSaverReq((headers) =>
-        this.client.post(
-          `${this.spotsaverBase}/api/download/`,
-          {
-            videoId,
-            candidateIds,
-            format: "mp3",
-            title: titleForLookup,
-            artist: artistForLookup,
-            url: spotifyUrl || undefined,
-          },
-          { headers: { ...headers, "Content-Type": "application/json" }, timeout: 25_000 }
-        )
+      const dlRes = await this.client.post(
+        `${this.spotsaverBase}/api/download/`,
+        {
+          videoId,
+          candidateIds,
+          format: "mp3",
+          title: titleForLookup,
+          artist: artistForLookup,
+          url: spotifyUrl || undefined,
+        },
+        { headers: { ...this.spotsaverHeaders, "Content-Type": "application/json" }, timeout: 25_000 }
       );
 
       if (this._isChallengePage(dlRes.data, dlRes.status) || dlRes.status >= 400) {
