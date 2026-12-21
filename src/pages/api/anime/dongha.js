@@ -965,7 +965,7 @@ class Dongha {
 
 export default {
   name: "dongha",
-  aliases: ["dongha_id"],
+  aliases: ["/api/anime/dongha_id"],
   description: "Dongha v1.7.6 Gateway API (sumber: gateway.dongha.id)",
   category: "anime",
   example: "/api/anime/dongha?action=home&limit=10",

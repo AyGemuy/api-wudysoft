@@ -11,13 +11,11 @@ const api = {
   PASSWORD: "wudysoft",
 
   // Database Turso (libSQL): semua data akun, profil, chat, game, dan log live-stats disimpan di sini.
-  // Boleh ditimpa lewat environment variable TURSO_DATABASE_URL / TURSO_AUTH_TOKEN bila ada.
   turso: {
     // Cadangan lokal (SQLite) bila Turso tak terjangkau; folder .data/ diabaikan git.
-    fallback: process.env.DB_FALLBACK_FILE || "./.data/wudysoft.db",
-    url: process.env.TURSO_DATABASE_URL || "libsql://api-aygemuy.aws-us-west-2.turso.io",
+    fallback: "./.data/wudysoft.db",
+    url: "libsql://api-aygemuy.aws-us-west-2.turso.io",
     token:
-      process.env.TURSO_AUTH_TOKEN ||
       "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTczOTk1NzgsImlkIjoiMDFhMjc4ZGUtN2QwMS03OWQ4LWIzZGQtZDhhNGRmOTIyYzRmIiwia2lkIjoielozRDc2NjBJb2dEMnFockswbWRIZ1ctdjBodVdwOUp5V0pJWEYxVkxyRSIsInJpZCI6IjY0N2NkZjg4LWMwNDMtNDMwYy05OGMyLWRjODcyMWNlM2JiNCJ9.t8rtr4pG9deRakKvGaRiYG71NwzNVRYxI7GccmkQSX1cFGNZfh2ZBTCHYmWkAKafyQW-ornZucDhystrh9oiBg",
   },
 
@@ -25,8 +23,8 @@ const api = {
   // Identitas yang dikirim di header SEMUA respons API (X-Author, X-Msg). Ubah di sini.
   AUTHOR: "Wudysoft",
   MSG: "Gunakan dengan bijak. Dokumentasi: https://wudysoft.my.id/docs",
-  // Level log proses API: debug | info | warn | error | silent (env LOG_LEVEL menimpa)
-  LOG_LEVEL: process.env.LOG_LEVEL || "info",
+  // Level log proses API: debug | info | warn | error | silent
+  LOG_LEVEL: "info",
 
   DOMAIN_URL: site.DOMAIN_URL,
   DOMAIN_KOYEB: "wudysoft.koyeb.app",
@@ -64,6 +62,16 @@ const api = {
   SONIVA_KEY: "tn15hejzwk27li3xmk7zslbypzc6a2zx8ihvalpc2js700938k7a4g9b9i0dgc9f",
   SUNOAPI_KEY: "977ca7b8be925e1bf426e5290c3c7fbc",
   // Kunci RapidAPI bersama (gptbest, geoip, youtube, instagram, download all)
+  // Kunci & pengaturan provider pihak ketiga (dulu dibaca dari env, kini hardcoded di sini).
+  DASHSCOPE_KEY: "sk-96c1f551a94245ccaa0a7ada790e851a",
+  FGSI_KEY: "",
+  TERABOX_COOKIE: "",
+  YOTOMP3_BASE_URL: "https://yotomp3.com",
+  YOTOMP3_DELAY_MS: 3000,
+  MAGICAIO_DEVICE_ID: "",
+  MWT_CUSTOM_ID: "mwt-stalker-guest-default-01",
+  CRASHOFCARS_CUSTOM_ID: "",
+  APP_VERSION: "2.0.0",
   RAPIDAPI_KEY: "0647bc5201msh84a9358b48d00eep163485jsne7ecf062e49f",
 };
 
@@ -87,6 +95,15 @@ const {
   SONIVA_KEY,
   SUNOAPI_KEY,
   RAPIDAPI_KEY,
+  DASHSCOPE_KEY,
+  FGSI_KEY,
+  TERABOX_COOKIE,
+  YOTOMP3_BASE_URL,
+  YOTOMP3_DELAY_MS,
+  MAGICAIO_DEVICE_ID,
+  MWT_CUSTOM_ID,
+  CRASHOFCARS_CUSTOM_ID,
+  APP_VERSION,
   AUTHOR,
   MSG,
   LOG_LEVEL,
@@ -112,6 +129,15 @@ export {
   SONIVA_KEY,
   SUNOAPI_KEY,
   RAPIDAPI_KEY,
+  DASHSCOPE_KEY,
+  FGSI_KEY,
+  TERABOX_COOKIE,
+  YOTOMP3_BASE_URL,
+  YOTOMP3_DELAY_MS,
+  MAGICAIO_DEVICE_ID,
+  MWT_CUSTOM_ID,
+  CRASHOFCARS_CUSTOM_ID,
+  APP_VERSION,
   AUTHOR,
   MSG,
   LOG_LEVEL,

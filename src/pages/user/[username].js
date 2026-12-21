@@ -16,30 +16,39 @@ export async function getServerSideProps({ params, res }) {
 }
 
 function Public({ p }) {
+  const host = (u) => {
+    try {
+      return new URL(u).host.replace(/^www\./, "");
+    } catch {
+      return "";
+    }
+  };
+  const chips = [
+    p.location,
+    p.pronouns,
+    p.role && p.role !== "user" ? p.role : "",
+    p.links?.[0]?.label || host(p.website),
+    p.joinedAt ? `Sejak ${new Date(p.joinedAt).toLocaleDateString("id-ID", { month: "short", year: "numeric" })}` : "",
+  ]
+    .filter(Boolean)
+    .slice(0, 4)
+    .join(",");
   const age = p.joinedAt ? new Date(p.joinedAt).toLocaleDateString("id-ID", { dateStyle: "long" }) : "";
   return (
     <div className="pf-page" style={{ maxWidth: 720, margin: "0 auto", padding: "16px", ...accentVars(p.accent) }}>
       <Seo
         title={`${p.name} (@${p.username})`}
-        description={
-          [p.headline, p.bio, p.location && `📍 ${p.location}`].filter(Boolean).join(" · ") || `Profil ${p.name}`
-        }
+        description={p.headline || p.bio || `Profil ${p.name} di Wudysoft`}
         path={`/user/${p.username}`}
-        meta={[`@${p.username}`, p.pronouns, p.location].filter(Boolean).join(" · ")}
-        chips={[...(p.links || []).map((l) => l.label), p.website && "Website", p.role !== "user" && p.role]
-          .filter(Boolean)
-          .map((c) => String(c).replace(/,/g, " "))
-          .slice(0, 4)
-          .join(",")}
-        jsonLd={{
-          "@type": "ProfilePage",
-          mainEntity: {
-            "@type": "Person",
-            name: p.name,
-            alternateName: `@${p.username}`,
-            description: p.headline || p.bio || undefined,
-            sameAs: [...(p.links || []).map((l) => l.url), p.website].filter((u) => /^https?:\/\//.test(u || "")),
-          },
+        label={`PROFIL · @${p.username}`.toUpperCase()}
+        chips={chips}
+        og={{
+          cmd: `/api/user/${p.username}`,
+          json: `{ "ok": true, "user": "${p.username}" }`,
+          ini: (p.name || p.username || "U").trim()[0],
+          c1: p.banner?.c1 || p.accent,
+          c2: p.banner?.kind === "gradient" ? p.banner?.c2 : p.accent || p.banner?.c1,
+          seed: `/user/${p.username}`,
         }}
       />
       <section className="glass card kc pf-card" style={{ overflow: "hidden", padding: 0 }}>

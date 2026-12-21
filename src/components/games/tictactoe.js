@@ -6,7 +6,7 @@ import { PageHead, useToast, kit as s } from "@/components/PageKit";
 import { http, qs } from "@/lib/http";
 import { copyText } from "@/lib/timeAgo";
 
-const api = (params) => http("GET", `/api/game/tictactoe?${qs(params)}`);
+const api = (params) => http("GET", `/api/game/tic-tac-toe?${qs(params)}`);
 
 function TicTacToePage() {
   const router = useRouter();

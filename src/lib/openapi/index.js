@@ -42,7 +42,7 @@ function getSpec(category) {
         category,
         author: cfg.AUTHOR,
         msg: cfg.MSG,
-        version: process.env.npm_package_version || "2.0.0",
+        version: cfg.APP_VERSION,
       })
     );
   return specs.get(key);

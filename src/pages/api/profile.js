@@ -1,6 +1,9 @@
+import { guestAvatar } from "@/lib/avatar";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import * as rl from "@/lib/rateLimit";
+import * as db from "@/db";
+import * as guests from "@/db/repos/guests";
 import * as usr from "@/lib/users";
 
 /**
@@ -31,25 +34,37 @@ export default {
     const u = session.user;
 
     if (u.isGuest) {
-      if (req.method === "GET") {
-        return res.status(200).json({
-          ok: true,
-          profile: {
-            id: u.id,
-            name: u.name,
-            email: u.email || null,
-            image: u.image || null,
-            role: "guest",
-            provider: "guest",
-            isGuest: true,
-            providers: [],
-            bio: "",
-          },
-        });
+      try {
+        await db.open();
+        const base = {
+          id: u.id,
+          name: u.name,
+          email: null,
+          image: guestAvatar(u.id),
+          role: "guest",
+          provider: "guest",
+          isGuest: true,
+          providers: [],
+          username: "",
+          prefs: { public: false },
+        };
+        if (req.method === "GET") {
+          const g = await guests.get(u.id);
+          return res.status(200).json({ ok: true, profile: { ...base, bio: "", links: [], ...g } });
+        }
+        if (req.method === "PATCH") {
+          const fields = await usr.guestFields(req.body || {});
+          const g = { ...(await guests.get(u.id)), ...fields };
+          await guests.set(u.id, g);
+          return res
+            .status(200)
+            .json({ ok: true, message: "Profil tamu disimpan", profile: { ...base, bio: "", links: [], ...g } });
+        }
+      } catch (e) {
+        const st = e?.code === "INVALID_URL" || e?.code === "INVALID_COLOR" ? 400 : 500;
+        return res.status(st).json({ ok: false, message: e?.message || "Gagal menyimpan profil tamu" });
       }
-      return res
-        .status(403)
-        .json({ ok: false, message: "Akun tamu tidak bisa mengubah profil. Daftar akun untuk menyimpan data." });
+      return res.status(405).json({ ok: false, message: "Method not allowed" });
     }
 
     try {

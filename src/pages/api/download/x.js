@@ -1497,10 +1497,10 @@ class XClient {
 
 export default {
   name: "x",
-  aliases: ["twitter", "fxtwitter", "x_stalker"],
+  aliases: ["/api/downloader/fxtwitter","/api/downloader/twitter","/api/downloader/x","/api/downloader/x_stalker"],
   description: "X (Twitter) Stalker, Post Detail, Trends & All-Media Downloader (fxtwitter / vxtwitter / x.com)",
-  category: "downloader",
-  example: "/api/downloader/x?action=stalk&q=NASA",
+  category: "download",
+  example: "/api/download/x?action=stalk&q=NASA",
   required: ["action"],
   options: {
     action: [
@@ -1531,7 +1531,7 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/downloader/x",
+  path: "/api/download/x",
   async execute({ action, req, res, ...params }) {
     const valid = [
       "stalk",

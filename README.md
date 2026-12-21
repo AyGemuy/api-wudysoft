@@ -21,7 +21,7 @@ Alias `@` = `src/`. Proyek ESM penuh (`"type": "module"`).
 ## Database
 
 - Konfigurasi di `src/config/api.js` → `turso: { url, token, fallback }`
-  (bisa ditimpa env `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `DB_FALLBACK_FILE`).
+  (hardcoded; tidak membaca env / .env).
 - Tabel dibuat otomatis (idempoten) saat `db.open()` pertama kali — tanpa migrasi manual.
 - **Aman untuk database bersama:** semua tabel & indeks berawalan `wd_` (`wd_users`, `wd_api_logs`, …) dan versi skema
   dicatat di `wd_meta`. API ini tidak pernah membaca/mengubah/menghapus tabel lain di database yang sama.

@@ -683,7 +683,7 @@ class Bilibili {
 
 export default {
   name: "bilibili",
-  aliases: ["bstation", "bilitv"],
+  aliases: ["/api/anime/bilitv","/api/anime/bstation"],
   description: "Bilibili International / Bstation API (sumber: api.bilibili.tv)",
   category: "anime",
   example: "/api/anime/bilibili?action=search&q=naruto&page_size=10",

@@ -21,8 +21,9 @@ const PUBLIC_EXCEPTIONS = [
   (p, q) => p === "/profile" && q.get("tab") === "kontak",
   (p) => /^\/tools\/(code-share|pastes)\/[^/]+$/.test(p), // tautan bagikan tetap publik
 ];
-/** Khusus akun terdaftar: tamu dialihkan langsung ke form masuk/daftar (sinkron dengan requireAuth(..., { member: true })). */
+/** Hanya akun member (bukan tamu). Tamu diarahkan ke /auth?member=1 (tanpa loop, form tetap tampil). */
 const MEMBER_ONLY = ["/webhooks", "/tools/db", "/tools/upload"];
+const isMemberOnly = (p) => MEMBER_ONLY.some((b) => p === b || p.startsWith(`${b}/`));
 const DEFAULT_AFTER_LOGIN = "/";
 
 // Endpoint internal / polling / aset publik yang tidak perlu dibatasi oleh global middleware limit
@@ -39,7 +40,6 @@ const isHttps = (req) =>
 
 const isProtected = (p, q = new URLSearchParams()) =>
   PROTECTED.some((b) => p === b || p.startsWith(`${b}/`)) && !PUBLIC_EXCEPTIONS.some((f) => f(p, q));
-const isMemberOnly = (p) => MEMBER_ONLY.some((b) => p === b || p.startsWith(`${b}/`));
 const isAuthRoot = (p) => p === "/auth" || p === "/auth/";
 
 async function readSession(req) {
@@ -133,9 +133,7 @@ export async function middleware(req) {
       return withSecurityHeaders(NextResponse.redirect(url), req);
     }
 
-    // Tamu yang butuh akun terdaftar (?member=1) harus tetap di /auth, kalau dilempar balik akan loop.
-    const needsMember = session?.isGuest && req.nextUrl.searchParams.has("member");
-    if (isMemberOnly(pathname) && session?.isGuest) {
+    if (session && session.isGuest && isMemberOnly(pathname)) {
       const url = req.nextUrl.clone();
       url.pathname = "/auth";
       url.search = "";
@@ -144,8 +142,13 @@ export async function middleware(req) {
       return withSecurityHeaders(NextResponse.redirect(url), req);
     }
 
-    if (isAuthRoot(pathname) && session && !needsMember) {
-      const dest = safeNext(req.nextUrl.searchParams.get("next"), DEFAULT_AFTER_LOGIN);
+    if (isAuthRoot(pathname) && session) {
+      // Tamu yang ditolak halaman khusus member harus tetap bisa melihat form login (hindari loop).
+      if (session.isGuest && req.nextUrl.searchParams.get("member"))
+        return withSecurityHeaders(NextResponse.next(), req);
+      let dest = safeNext(req.nextUrl.searchParams.get("next"), DEFAULT_AFTER_LOGIN);
+      // Tamu tidak boleh dilempar kembali ke halaman khusus member.
+      if (session.isGuest && isMemberOnly(new URL(dest, "http://x").pathname)) dest = DEFAULT_AFTER_LOGIN;
       return withSecurityHeaders(NextResponse.redirect(new URL(dest, req.url)), req);
     }
   }

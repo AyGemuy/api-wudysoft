@@ -171,15 +171,15 @@ class BStation {
 }
 export default {
   name: "bilibili",
-  aliases: [],
+  aliases: ["/api/download/bilibili"],
   description: "Bilibili (sumber: bilibili.tv)",
   category: "download",
-  example: "/api/download/bilibili?action=download",
+  example: "/api/download/bilibili/v3?action=download",
   required: ["action"],
   optional: ["url", "query", "quality"],
   options: { action: ["download", "search", "getVideo"] },
   methods: ["GET", "POST"],
-  path: "/api/download/bilibili",
+  path: "/api/download/bilibili/v3",
   async execute({ url, action, query, quality, req, res }) {
     if (!action) {
       return res.status(400).json({

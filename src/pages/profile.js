@@ -201,38 +201,97 @@ function ProfilePanel() {
 
   /* ------------ tamu ------------ */
   if (sUser.isGuest) {
+    const g = profile || { ...sUser, links: [], prefs: {} };
     return (
       <>
         <div
-          className="center"
-          style={{ flexDirection: "column", alignItems: "center", gap: 18, justifyContent: "flex-start" }}
+          className="pf-page"
+          style={{ ...accentVars(g.accent), width: "min(760px, 100%)", margin: "0 auto", display: "grid", gap: 16 }}
         >
-          <motion.div
-            className="glass auth-card text-center"
+          <motion.section
+            className="glass card kc pf-card"
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
+            style={{ overflow: "hidden", padding: 0 }}
           >
-            <div style={{ display: "flex", justifyContent: "center" }}>
-              <Avatar name={sUser.name} src={sUser.image} />
+            <div aria-hidden style={{ height: 120, background: bannerCss(g.banner) }} />
+            <div style={{ padding: "0 20px 20px", display: "grid", gap: 8 }}>
+              <div
+                style={{
+                  marginTop: -40,
+                  width: "fit-content",
+                  borderRadius: "50%",
+                  border: "4px solid var(--surface)",
+                }}
+              >
+                <Avatar src={sUser.image} name={sUser.name} />
+              </div>
+              <h2 style={{ margin: 0 }}>
+                {sUser.name} {g.pronouns && <small style={{ opacity: 0.6, fontWeight: 400 }}>({g.pronouns})</small>}
+              </h2>
+              <div className="badge" style={{ width: "fit-content" }}>
+                SESI TAMU
+              </div>
+              {g.headline && <p style={{ margin: 0, fontWeight: 600 }}>{g.headline}</p>}
+              {g.bio && <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{g.bio}</p>}
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, fontSize: ".9rem" }}>
+                {g.location && <span className="badge">📍 {g.location}</span>}
+                {g.website && (
+                  <a className="badge" href={g.website} target="_blank" rel="noopener noreferrer nofollow">
+                    Website ↗
+                  </a>
+                )}
+                {(g.links || []).map((l) => (
+                  <a key={l.url} className="badge" href={l.url} target="_blank" rel="noopener noreferrer nofollow">
+                    {l.label} ↗
+                  </a>
+                ))}
+              </div>
             </div>
-            <h3 style={{ marginTop: 10 }}>{sUser.name}</h3>
-            <div className="badge" style={{ margin: "8px auto" }}>
-              SESI TAMU
-            </div>
-            <p style={{ fontSize: "0.82rem" }}>
-              Sesi tamu bersifat sementara dan tidak tersimpan di database. Daftar akun agar profil, foto, dan token API
-              tersimpan permanen.
-            </p>
-            <div style={{ display: "grid", gap: 10, marginTop: 16 }}>
-              <button className="btn primary full" onClick={() => logout("/auth?mode=signup&next=%2Fprofile")}>
-                Buat akun
-              </button>
-              <button className="btn full" style={{ color: "var(--err)" }} onClick={() => logout("/auth")}>
-                <Icons.LogOut size={16} /> Keluar
-              </button>
-            </div>
-          </motion.div>
-          <div style={{ width: "min(680px, 100%)" }}>
+          </motion.section>
+
+          <motion.section
+            className="glass card kc pf-card"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.06 }}
+          >
+            <CardHead
+              Icon={Icons.User}
+              title="Kustomisasi profil tamu"
+              subtitle="Banner, aksen, bio & tautan (tersimpan 30 hari)"
+            />
+            <CardBody>
+              {profile ? (
+                <Customize guest profile={g} busy={busy} onSave={(patch, ok) => save(patch, ok, "custom")} />
+              ) : (
+                <p className="hint">{loadErr || "Memuat…"}</p>
+              )}
+            </CardBody>
+          </motion.section>
+
+          <motion.section
+            className="glass card kc pf-card"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+          >
+            <CardBody>
+              <p style={{ fontSize: "0.85rem", marginTop: 0 }}>
+                Sesi tamu bersifat sementara. Daftar akun untuk username publik (/user/nama), foto profil, token API,
+                dan privasi lengkap.
+              </p>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+                <button className="btn primary" onClick={() => logout("/auth?mode=signup&next=%2Fprofile")}>
+                  Buat akun
+                </button>
+                <button className="btn" style={{ color: "var(--err)" }} onClick={() => logout("/auth")}>
+                  <Icons.LogOut size={16} /> Keluar
+                </button>
+              </div>
+            </CardBody>
+          </motion.section>
+          <div style={{ width: "100%" }}>
             <GithubCard variant="up" />
           </div>
         </div>
@@ -814,7 +873,7 @@ const TABS = [
 ];
 
 /** Satu halaman untuk profil akun + kontak/author. Tab kontak bersifat publik (tanpa login). */
-export const getServerSideProps = requireAuth("/profile", { open: ({ query }) => query.tab === "kontak" });
+export const getServerSideProps = requireAuth("/profile");
 
 export default function ProfilePage() {
   const router = useRouter();

@@ -77,7 +77,6 @@ export default function CodeView({ item }) {
         chips={`${item.tag},${lines} baris,${item.author}`}
         type="article"
         publishedTime={item.createdAt}
-        keywords={[item.tag, item.fileName, "code share"].filter(Boolean)}
         noindex
       />
       <div className="cv-page">

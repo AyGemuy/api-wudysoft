@@ -161,6 +161,24 @@ function pubProfile(doc) {
   };
 }
 
+/** Validasi field profil untuk sesi tamu (tanpa username, privasi, dan tanggal lahir). */
+async function guestFields(x) {
+  const e = await extra(
+    {},
+    {
+      headline: x.headline,
+      location: x.location,
+      pronouns: x.pronouns,
+      website: x.website,
+      links: x.links,
+      banner: x.banner,
+      accent: x.accent,
+    }
+  );
+  if (x.bio !== undefined) e.bio = line(x.bio, 280);
+  return e;
+}
+
 /** Bentuk lengkap untuk halaman profil (tanpa data sensitif). */
 function prof(doc) {
   return {
@@ -573,6 +591,7 @@ export {
   pubUser,
   prof,
   pubProfile,
+  guestFields,
   byId,
   okImage,
   setProfile,

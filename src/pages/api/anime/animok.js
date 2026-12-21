@@ -1160,7 +1160,7 @@ class Animok {
 
 export default {
   name: "animok",
-  aliases: ["animok_v3", "dashbursanime"],
+  aliases: ["/api/anime/animok_v3","/api/anime/dashbursanime"],
   description: "Animok Anime & Donghua API v3 (sumber: go.dashbursanime.my.id)",
   category: "anime",
   example: "/api/anime/animok?action=search&q=naruto&page=1",

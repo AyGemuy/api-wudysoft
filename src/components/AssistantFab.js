@@ -31,7 +31,7 @@ const CFG_KEY = "wudysoft_assistant_cfg";
 const ACTIONS = ["chat", "generate", "init"];
 const DEFAULT_CFG = {
   endpoint: "/api/ai/loqal",
-  imgEndpoint: "/api/ai/imgeditor",
+  imgEndpoint: "/api/ai/img-editor",
   method: "POST",
   action: "chat",
   extra: "",

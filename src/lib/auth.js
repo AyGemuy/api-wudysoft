@@ -1,3 +1,4 @@
+import { guestAvatar } from "@/lib/avatar";
 import * as cap from "@/lib/captcha";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
@@ -125,9 +126,7 @@ function createAuthOptions({ actualOrigin = "", canonicalOrigin = "" } = {}) {
           return {
             id,
             name: usr.tidy(credentials?.name, `Operative-${suffix}`),
-            // Data acak khusus tamu. Domain .invalid dijamin tidak pernah dipakai email asli.
-            email: `guest-${crypto.randomBytes(6).toString("hex")}@guest.invalid`,
-            image: `https://api.dicebear.com/9.x/bottts-neutral/svg?seed=${crypto.randomBytes(8).toString("hex")}`,
+            email: null,
             isGuest: true,
           };
         },
@@ -234,7 +233,7 @@ function createAuthOptions({ actualOrigin = "", canonicalOrigin = "" } = {}) {
           session.user.id = token.id;
           session.user.email = token.email ?? null;
           session.user.name = token.name;
-          session.user.image = token.picture || null;
+          session.user.image = token.picture || (token.isGuest ? guestAvatar(token.id || token.name) : null);
           session.user.role = token.role || "user";
           session.user.isGuest = Boolean(token.isGuest);
           session.user.isNewSignIn = Boolean(token.isNewSignIn);

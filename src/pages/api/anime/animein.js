@@ -654,7 +654,7 @@ class Animein {
 
 export default {
   name: "animein",
-  aliases: ["animein_v5"],
+  aliases: ["/api/anime/animein_v5"],
   description: "Animein API v5.2.3 (sumber: alpha-api.animein.net)",
   category: "anime",
   example: "/api/anime/animein?action=home&limit=10",

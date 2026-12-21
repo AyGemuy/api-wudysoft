@@ -50,7 +50,6 @@ export default function AuthPage() {
   const mode = router.query.mode === "signup" ? "signup" : router.query.mode === "forgot" ? "forgot" : "signin";
   const isSignup = mode === "signup";
   const isForgot = mode === "forgot";
-  const needsMember = Boolean(session?.user?.isGuest && router.query.member);
 
   useEffect(() => {
     if (!router.isReady) return;
@@ -60,8 +59,11 @@ export default function AuthPage() {
 
   useEffect(() => {
     if (!router.isReady) return;
-    if (status === "authenticated" && session?.user && !needsMember) hardGo(nextUrl);
-  }, [router.isReady, status, session, nextUrl, needsMember]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (status !== "authenticated" || !session?.user) return;
+    // tamu yang ditolak halaman khusus akun terdaftar tidak boleh dilempar balik (itu yang membuat loop)
+    if (session.user.isGuest && router.query.member) return;
+    hardGo(nextUrl);
+  }, [router.isReady, status, session, nextUrl, router.query.member]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     getProviders()
@@ -225,7 +227,7 @@ export default function AuthPage() {
     );
   }
 
-  if (session?.user && !needsMember) {
+  if (session?.user && !(session.user.isGuest && router.query.member)) {
     return (
       <>
         <Seo title="Sesi Aktif" path="/auth" label="AKUN" description="Anda sudah masuk ke Wudysoft." noindex />

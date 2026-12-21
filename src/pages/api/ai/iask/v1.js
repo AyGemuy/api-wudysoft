@@ -2,7 +2,7 @@ import { iask } from "@/utils/iask";
 
 export default {
   name: "iask-v1",
-  aliases: [],
+  aliases: ["/api/ai/iask/v2"],
   description: "Iask V1 (sumber: iask.ai)",
   category: "ai",
   example: "/api/ai/iask/v1?query=halo",

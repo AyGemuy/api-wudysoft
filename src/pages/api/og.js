@@ -137,6 +137,10 @@ export default async function handler(req) {
   const bold = await loadFonts();
   const q = new URL(req.url).searchParams;
   const P = palette(q.get("theme"));
+  const hx = (v) => (/^#?[0-9a-f]{6}$/i.test(v || "") ? `#${String(v).replace("#", "")}` : null);
+  const c1 = hx(q.get("c1")),
+    c2 = hx(q.get("c2")) || c1;
+  if (c1) Object.assign(P, { a: c1, b: c2, blue: c1, violet: c2 });
   const r = rng(`${q.get("seed") || ""}|${q.get("title") || ""}`);
   const title = clip(q.get("title") || "Wudysoft", 80);
   const desc = clip(q.get("desc") || "API, Tools & Developer Platform", 110);
@@ -169,9 +173,13 @@ export default async function handler(req) {
     429: "Too Many Requests",
     500: "Server Error",
   };
-  const json = bad
-    ? `{ "ok": false, "error": "${status === 404 ? "not_found" : "error"}" }`
-    : JSONS[Math.floor(r() * JSONS.length)];
+  const jsonOver = q.get("json") ? clip(q.get("json"), 44) : "";
+  const ini = clip(q.get("ini") || "W", 1).toUpperCase() || "W";
+  const json = jsonOver
+    ? jsonOver
+    : bad
+      ? `{ "ok": false, "error": "${status === 404 ? "not_found" : "error"}" }`
+      : JSONS[Math.floor(r() * JSONS.length)];
   const ask = bad ? "Endpoint-nya mana ya?" : ASK[Math.floor(r() * ASK.length)];
   const reply = bad ? "Coba cek /docs." : REPLY[Math.floor(r() * REPLY.length)];
   const big =
@@ -243,7 +251,15 @@ export default async function handler(req) {
             color: P.sub,
           }}
         >
-          <div style={{ display: "flex", width: 12, height: 12, borderRadius: 9999, background: bad ? "#ef4444" : "#10b981" }} />
+          <div
+            style={{
+              display: "flex",
+              width: 12,
+              height: 12,
+              borderRadius: 9999,
+              background: bad ? "#ef4444" : "#10b981",
+            }}
+          />
           {label}
         </div>
 
@@ -263,7 +279,7 @@ export default async function handler(req) {
               fontWeight: 800,
             }}
           >
-            W
+            {ini}
           </div>
           <div
             style={{

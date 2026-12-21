@@ -1,3 +1,4 @@
+import * as cfg from "@/config/api";
 import http from "http";
 import https from "https";
 import crypto from "crypto";
@@ -107,7 +108,7 @@ class TeraboxClient {
         this.pendingProtect = d.pendingProtect;
       }
     }
-    const envCookie = process.env.TERABOX_COOKIE;
+    const envCookie = cfg.TERABOX_COOKIE;
     if (envCookie) this.addCkHdr(envCookie);
     if (cookieParam) this.addCkHdr(cookieParam);
   }

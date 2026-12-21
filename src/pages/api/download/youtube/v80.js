@@ -1,10 +1,10 @@
+import * as cfg from "@/config/api";
 import axios from "axios";
 
-const DEFAULT_BASE = process.env.YOTOMP3_BASE_URL || "https://yotomp3.com";
+const DEFAULT_BASE = cfg.YOTOMP3_BASE_URL;
 const DEFAULT_UA =
-  process.env.YOTOMP3_USER_AGENT ||
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36";
-const DEFAULT_DELAY_MS = Number(process.env.DELAY_MS || 3000);
+const DEFAULT_DELAY_MS = Number(cfg.YOTOMP3_DELAY_MS);
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -212,16 +212,16 @@ class YotoMp3 {
 
 export default {
   name: "yotomp3",
-  aliases: ["ytmp3_v2", "yt2mp3"],
+  aliases: ["/api/downloader/yotomp3","/api/downloader/yt2mp3","/api/downloader/ytmp3_v2"],
   description: "YouTube to MP3 192kbps + Cover Art (sumber: yotomp3.com)",
-  category: "downloader",
-  example: "/api/downloader/yotomp3?action=convert&url=https://youtu.be/dQw4w9WgXcQ",
+  category: "download",
+  example: "/api/download/youtube/v80?action=convert&url=https://youtu.be/dQw4w9WgXcQ",
   required: ["url"],
   options: {
     action: ["convert", "info"],
   },
   methods: ["GET", "POST"],
-  path: "/api/downloader/yotomp3",
+  path: "/api/download/youtube/v80",
   async execute({ action = "convert", req, res, ...params }) {
     const valid = ["convert", "info"];
     const api = new YotoMp3({

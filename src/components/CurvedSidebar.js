@@ -614,7 +614,7 @@ function CurvedSidebar({ open, onClose, user, pathname, onSearch, onTheme, onLog
                 </div>
               </div>
               <div className="sb-spacer" aria-hidden="true">
-                <small>Wudysoft · v{process.env.NEXT_PUBLIC_APP_VERSION || "1.0"}</small>
+                <small>Wudysoft · v{"2.0"}</small>
               </div>
             </div>
 

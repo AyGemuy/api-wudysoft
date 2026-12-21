@@ -801,7 +801,7 @@ class Shazam {
 
 export default {
   name: "shazam",
-  aliases: ["music_id", "recognize"],
+  aliases: ["/api/tools/music_id","/api/tools/recognize"],
   description: "Shazam Audio Recognition & Music Lookup API (sumber: shazam.com / itunes.apple.com)",
   category: "tools",
   example: "/api/tools/shazam?action=search&q=believer",

@@ -1,6 +1,7 @@
+import * as cfg from "@/config/api";
 class Move2LinkBypasser {
   constructor() {
-    this.defaultApiKey = process.env.FGSI_API_KEY || "";
+    this.defaultApiKey = cfg.FGSI_KEY || "";
     this.fgsiApiBase = "https://fgsi.dpdns.org";
     this.m2lApiBase = "https://m2l-api.siendu.com/api/v1";
     this.csrfToken = "f62i45iojk53j53kjqnfa";
@@ -103,7 +104,7 @@ class Move2LinkBypasser {
         status: false,
         result: {
           shortlink: targetUrl.trim(),
-          error: "Parameter 'apikey' (atau env FGSI_API_KEY) wajib diisi.",
+          error: "Parameter 'apikey' (atau FGSI_KEY di config/api.js) wajib diisi.",
           execution_time_ms: Date.now() - startTime,
         },
       };

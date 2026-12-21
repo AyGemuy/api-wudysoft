@@ -260,7 +260,7 @@ class EmailQu {
 
 export default {
   name: "v44",
-  aliases: ["emailqu"],
+  aliases: ["/api/mails/emailqu"],
   description: "V44 (sumber: emailqu.com)",
   category: "mails",
   example: "/api/mails/v44?action=domains",

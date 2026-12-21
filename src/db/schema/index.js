@@ -29,6 +29,7 @@ const purge = parts.flatMap(function (p) {
 const migrations = [
   { v: 1, name: "init", sql: ddl },
   { v: 2, name: "profile", sql: users.profileV2 },
+  { v: 3, name: "guest-profiles", sql: users.guestV3 },
 ];
 const VERSION = migrations[migrations.length - 1].v;
 

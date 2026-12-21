@@ -13,6 +13,7 @@ const PREF_LABELS = [
 function pick(p) {
   return {
     username: p.username || "",
+    bio: p.bio || "",
     headline: p.headline || "",
     location: p.location || "",
     website: p.website || "",
@@ -26,7 +27,7 @@ function pick(p) {
 }
 
 /** Kartu kustomisasi profil: identitas, tautan, banner, aksen, privasi + pratinjau langsung. */
-function Customize({ profile, busy, onSave }) {
+function Customize({ profile, busy, onSave, guest = false }) {
   const [f, setF] = useState(() => pick(profile));
   useEffect(() => setF(pick(profile)), [profile]);
   const set = (k, v) => setF((o) => ({ ...o, [k]: v }));
@@ -62,20 +63,37 @@ function Customize({ profile, busy, onSave }) {
       </div>
 
       <div style={grid}>
-        <div style={row}>
-          <label className="lbl" htmlFor="cz-user">
-            Username
-          </label>
-          <input
-            id="cz-user"
-            className="input"
-            maxLength={20}
-            value={f.username}
-            autoCapitalize="none"
-            onChange={(e) => set("username", e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))}
-            placeholder="huruf kecil, angka, _"
-          />
-        </div>
+        {guest && (
+          <div style={{ ...row, gridColumn: "1 / -1" }}>
+            <label className="lbl" htmlFor="cz-bio">
+              Bio
+            </label>
+            <textarea
+              id="cz-bio"
+              className="input"
+              rows={3}
+              maxLength={280}
+              value={f.bio}
+              onChange={(e) => set("bio", e.target.value)}
+            />
+          </div>
+        )}
+        {!guest && (
+          <div style={row}>
+            <label className="lbl" htmlFor="cz-user">
+              Username
+            </label>
+            <input
+              id="cz-user"
+              className="input"
+              maxLength={20}
+              value={f.username}
+              autoCapitalize="none"
+              onChange={(e) => set("username", e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))}
+              placeholder="huruf kecil, angka, _"
+            />
+          </div>
+        )}
         <div style={row}>
           <label className="lbl" htmlFor="cz-head">
             Headline
@@ -128,19 +146,21 @@ function Customize({ profile, busy, onSave }) {
             placeholder="https://"
           />
         </div>
-        <div style={row}>
-          <label className="lbl" htmlFor="cz-bd">
-            Tanggal lahir
-          </label>
-          <input
-            id="cz-bd"
-            className="input"
-            type="date"
-            value={f.birthday}
-            max={new Date().toISOString().slice(0, 10)}
-            onChange={(e) => set("birthday", e.target.value)}
-          />
-        </div>
+        {!guest && (
+          <div style={row}>
+            <label className="lbl" htmlFor="cz-bd">
+              Tanggal lahir
+            </label>
+            <input
+              id="cz-bd"
+              className="input"
+              type="date"
+              value={f.birthday}
+              max={new Date().toISOString().slice(0, 10)}
+              onChange={(e) => set("birthday", e.target.value)}
+            />
+          </div>
+        )}
       </div>
 
       <div style={row}>
@@ -287,25 +307,27 @@ function Customize({ profile, busy, onSave }) {
         )}
       </div>
 
-      <div style={row}>
-        <span className="lbl">Privasi</span>
-        {PREF_LABELS.map(([k, label]) => (
-          <label key={k} style={{ display: "flex", gap: 10, alignItems: "center", cursor: "pointer" }}>
-            <input
-              type="checkbox"
-              checked={!!f.prefs[k]}
-              onChange={(e) => set("prefs", { ...f.prefs, [k]: e.target.checked })}
-            />
-            <span>{label}</span>
-          </label>
-        ))}
-      </div>
+      {!guest && (
+        <div style={row}>
+          <span className="lbl">Privasi</span>
+          {PREF_LABELS.map(([k, label]) => (
+            <label key={k} style={{ display: "flex", gap: 10, alignItems: "center", cursor: "pointer" }}>
+              <input
+                type="checkbox"
+                checked={!!f.prefs[k]}
+                onChange={(e) => set("prefs", { ...f.prefs, [k]: e.target.checked })}
+              />
+              <span>{label}</span>
+            </label>
+          ))}
+        </div>
+      )}
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
         <button className="btn primary" type="submit" disabled={!dirty || busy === "custom"}>
           {busy === "custom" ? "Menyimpan…" : "Simpan kustomisasi"}
         </button>
-        {profile.username && profile.prefs?.public !== false && (
+        {!guest && profile.username && profile.prefs?.public !== false && (
           <Link className="btn ghost" href={`/user/${profile.username}`} target="_blank">
             Lihat profil publik ↗
           </Link>

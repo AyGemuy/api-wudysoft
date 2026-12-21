@@ -57,8 +57,6 @@ export default function PasteView({ paste: p }) {
         chips={`${p.syntax},${lines} baris,${p.key}`}
         type="article"
         publishedTime={p.createdAt}
-        modifiedTime={p.updatedAt}
-        keywords={[p.syntax, "paste", p.title].filter(Boolean)}
         noindex
       />
       <div className="pv-page">

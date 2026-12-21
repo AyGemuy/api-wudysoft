@@ -425,7 +425,7 @@ export default function RoomsPage() {
         title="Chat Rooms"
         description="Ruang obrolan realtime multi-channel: buat channel, kirim pesan, dan beri reaksi."
         path="/rooms"
-        label="CHAT · REALTIME"
+        label="CHAT"
       />
 
       <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>

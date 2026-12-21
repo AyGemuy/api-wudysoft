@@ -27,7 +27,7 @@ const tables = [
   )`,
   `CREATE INDEX IF NOT EXISTS wd_idx_user_providers_user ON wd_user_providers(user_id)`,
 ];
-const purge = [];
+const purge = ["DELETE FROM wd_guest_profiles WHERE updated_at < (strftime('%s','now') * 1000) - 2592000000"];
 
 /** v2: profil lengkap + kustomisasi (username unik, banner, aksen, tautan, preferensi privasi). */
 const profileV2 = [
@@ -45,4 +45,14 @@ const profileV2 = [
   "CREATE UNIQUE INDEX IF NOT EXISTS wd_idx_users_username ON wd_users(username COLLATE NOCASE)",
 ];
 
-export { tables, purge, profileV2 };
+/** v3: kustomisasi profil sesi tamu (kedaluwarsa 30 hari tanpa aktivitas). */
+const guestV3 = [
+  `CREATE TABLE IF NOT EXISTS wd_guest_profiles (
+    id TEXT PRIMARY KEY,
+    data TEXT NOT NULL DEFAULT '{}',
+    updated_at INTEGER NOT NULL
+  )`,
+  "CREATE INDEX IF NOT EXISTS wd_idx_guest_profiles_upd ON wd_guest_profiles(updated_at)",
+];
+
+export { tables, purge, profileV2, guestV3 };

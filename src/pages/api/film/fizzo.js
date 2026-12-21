@@ -416,16 +416,16 @@ class Fizzo {
 
 export default {
   name: "fizzo",
-  aliases: ["fizzo_novel", "tmtreader"],
+  aliases: ["/api/novel/fizzo","/api/novel/fizzo_novel","/api/novel/tmtreader"],
   description: "Fizzo Novel Reader & Downloader API (sumber: api.tmtreader.com)",
-  category: "novel",
-  example: "/api/novel/fizzo?action=search&q=nikah&count=10",
+  category: "film",
+  example: "/api/film/fizzo?action=search&q=nikah&count=10",
   required: ["action"],
   options: {
     action: ["home", "trending", "suggest", "search", "detail", "read", "read_items"],
   },
   methods: ["GET", "POST"],
-  path: "/api/novel/fizzo",
+  path: "/api/film/fizzo",
   async execute({ action, req, res, ...params }) {
     const valid = ["home", "trending", "suggest", "search", "detail", "read", "read_items"];
     if (!action) {
