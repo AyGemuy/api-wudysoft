@@ -889,14 +889,14 @@ export default {
               "getMoods",
             ],
             examples: {
-              home: "/api/ncs?action=home&page=1&limit=10",
-              search: "/api/ncs?action=search&q=Royalty&genre=6&limit=5",
-              detail: "/api/ncs?action=detail&slug=BUSSIN_R",
-              getDownloadInfo: "/api/ncs?action=getDownloadInfo&tid=track-id",
-              download: "/api/ncs?action=download&tid=track-id",
-              completeScraping: "/api/ncs?action=completeScraping&q=Mortals&genre=26&limit=10",
-              getGenres: "/api/ncs?action=getGenres",
-              getMoods: "/api/ncs?action=getMoods",
+              home: "/api/search/ncs?action=home&page=1&limit=10",
+              search: "/api/search/ncs?action=search&q=Royalty&genre=6&limit=5",
+              detail: "/api/search/ncs?action=detail&slug=BUSSIN_R",
+              getDownloadInfo: "/api/search/ncs?action=getDownloadInfo&tid=track-id",
+              download: "/api/search/ncs?action=download&tid=track-id",
+              completeScraping: "/api/search/ncs?action=completeScraping&q=Mortals&genre=26&limit=10",
+              getGenres: "/api/search/ncs?action=getGenres",
+              getMoods: "/api/search/ncs?action=getMoods",
             },
           });
       }

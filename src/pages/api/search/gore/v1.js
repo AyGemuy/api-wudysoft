@@ -225,9 +225,9 @@ export default {
         usage: {
           method: "GET / POST",
           examples: {
-            home: "/api/seegore?action=home&page=1",
-            search: "/api/seegore?action=search&query=car&page=1",
-            detail: "/api/seegore?action=detail&url=car-rolls-towards-a-woman-slowly",
+            home: "/api/search/gore/v1?action=home&page=1",
+            search: "/api/search/gore/v1?action=search&query=car&page=1",
+            detail: "/api/search/gore/v1?action=detail&url=car-rolls-towards-a-woman-slowly",
           },
         },
       });

@@ -530,9 +530,9 @@ export default {
         usage: {
           method: "GET / POST",
           examples: {
-            home: "/api/tuner?action=home&page=1",
-            search: "/api/tuner?action=search&query=delta+fm",
-            detail: "/api/tuner?action=detail&url=delta-fm-394854",
+            home: "/api/sound/mytuner-radio?action=home&page=1",
+            search: "/api/sound/mytuner-radio?action=search&query=delta+fm",
+            detail: "/api/sound/mytuner-radio?action=detail&url=delta-fm-394854",
           },
         },
       });
@@ -562,7 +562,7 @@ export default {
             return res.status(400).json({
               status: false,
               error: "Parameter 'query' wajib diisi untuk action 'search'.",
-              example: "/api/tuner?action=search&query=prambors",
+              example: "/api/sound/mytuner-radio?action=search&query=prambors",
             });
           }
           response = await api.search(options);
@@ -572,7 +572,7 @@ export default {
             return res.status(400).json({
               status: false,
               error: "Parameter 'url' wajib diisi (bisa berupa slug atau URL full) untuk action 'detail'.",
-              example: "/api/tuner?action=detail&url=delta-fm-394854",
+              example: "/api/sound/mytuner-radio?action=detail&url=delta-fm-394854",
             });
           }
           response = await api.detail(options);

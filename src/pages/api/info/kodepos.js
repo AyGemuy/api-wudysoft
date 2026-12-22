@@ -46,11 +46,11 @@ class Kodepos {
       if (kode === null && index === null && detail === null) {
         return {
           message: "Silakan masukkan kode pos terlebih dahulu",
-          usage: "/api/kodepos?kode=12345 // untuk mencari kode pos dengan detail lengkap semua hasil",
+          usage: "/api/info/kodepos?kode=12345 // untuk mencari kode pos dengan detail lengkap semua hasil",
           example: {
-            searchWithAllDetails: "/api/kodepos?kode=12345",
-            selectSpecificIndex: "/api/kodepos?kode=12345&index=1",
-            getSpecificDetail: "/api/kodepos?kode=12345&index=1&detail=1",
+            searchWithAllDetails: "/api/info/kodepos?kode=12345",
+            selectSpecificIndex: "/api/info/kodepos?kode=12345&index=1",
+            getSpecificDetail: "/api/info/kodepos?kode=12345&index=1&detail=1",
           },
         };
       }
@@ -69,8 +69,8 @@ class Kodepos {
         return {
           ...selectedResult,
           message: "Pilih detail untuk melihat informasi lengkap",
-          nextUsage: `/api/kodepos?kode=${kode}&index=${index}&detail=1`,
-          example: `/api/kodepos?kode=${kode}&index=${index}&detail=1`,
+          nextUsage: `/api/info/kodepos?kode=${kode}&index=${index}&detail=1`,
+          example: `/api/info/kodepos?kode=${kode}&index=${index}&detail=1`,
         };
       }
       if (kode !== null && index !== null && detail !== null) {

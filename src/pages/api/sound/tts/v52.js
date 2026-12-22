@@ -233,9 +233,9 @@ export default {
         usage: {
           method: "GET / POST",
           examples: {
-            tts: "/api/voice?action=create&text=Halo+dunia&voice=Donald+Trump",
-            v2v: "/api/voice?action=create&audio=https://example.com/audio.mp3&voice=Elon+Musk",
-            voice_list: "/api/voice?action=voice_list",
+            tts: "/api/sound/tts/v52?action=create&text=Halo+dunia&voice=Donald+Trump",
+            v2v: "/api/sound/tts/v52?action=create&audio=https://example.com/audio.mp3&voice=Elon+Musk",
+            voice_list: "/api/sound/tts/v52?action=voice_list",
           },
         },
       });

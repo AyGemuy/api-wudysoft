@@ -850,14 +850,14 @@ export default {
         usage: {
           method: "GET / POST",
           examples: {
-            profile: "/api/gemini?action=profile&authToken=TOKEN_OPSIONAL",
-            history: "/api/gemini?action=history&limit=10&page=1&filter=landscape&authToken=TOKEN_OPSIONAL",
-            status: "/api/gemini?action=status&id=ID_RIWAYAT&authToken=TOKEN_OPSIONAL",
-            delete: "/api/gemini?action=delete&id=ID_RIWAYAT&authToken=TOKEN_OPSIONAL",
-            redeem: "/api/gemini?action=redeem&code=KODE_GIFT_CARD&authToken=TOKEN_OPSIONAL",
-            report: "/api/gemini?action=report&uuid=UUID_RIWAYAT&reason=Alasan_Laporan&authToken=TOKEN_OPSIONAL",
+            profile: "/api/ai/genv?action=profile&authToken=TOKEN_OPSIONAL",
+            history: "/api/ai/genv?action=history&limit=10&page=1&filter=landscape&authToken=TOKEN_OPSIONAL",
+            status: "/api/ai/genv?action=status&id=ID_RIWAYAT&authToken=TOKEN_OPSIONAL",
+            delete: "/api/ai/genv?action=delete&id=ID_RIWAYAT&authToken=TOKEN_OPSIONAL",
+            redeem: "/api/ai/genv?action=redeem&code=KODE_GIFT_CARD&authToken=TOKEN_OPSIONAL",
+            report: "/api/ai/genv?action=report&uuid=UUID_RIWAYAT&reason=Alasan_Laporan&authToken=TOKEN_OPSIONAL",
             generate: {
-              endpoint: "/api/gemini?action=generate",
+              endpoint: "/api/ai/genv?action=generate",
               method: "POST",
               body: {
                 authToken: "TOKEN_OPSIONAL",

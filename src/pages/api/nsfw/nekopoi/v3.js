@@ -443,7 +443,7 @@ export default {
         available_actions: validActions,
         usage: {
           method: "GET / POST",
-          example: "/api/nekopoi?action=search&query=shoujo",
+          example: "/api/nsfw/nekopoi/v3?action=search&query=shoujo",
         },
       });
     }
@@ -466,7 +466,7 @@ export default {
             return res.status(400).json({
               status: false,
               error: "Parameter 'category' wajib diisi untuk action 'all'.",
-              example: "/api/nekopoi?action=all&category=2&page=1",
+              example: "/api/nsfw/nekopoi/v3?action=all&category=2&page=1",
             });
           }
           rawResponse = await api.all(params);
@@ -476,7 +476,7 @@ export default {
             return res.status(400).json({
               status: false,
               error: "Parameter 'letter' dan 'type' wajib diisi untuk action 'indeks'.",
-              example: "/api/nekopoi?action=indeks&letter=0-9&type=hentai&page=1",
+              example: "/api/nsfw/nekopoi/v3?action=indeks&letter=0-9&type=hentai&page=1",
             });
           }
           rawResponse = await api.indeks(params);
@@ -486,7 +486,7 @@ export default {
             return res.status(400).json({
               status: false,
               error: "Parameter 'genre' wajib diisi untuk action 'genre'.",
-              example: "/api/nekopoi?action=genre&genre=big_oppai",
+              example: "/api/nsfw/nekopoi/v3?action=genre&genre=big_oppai",
             });
           }
           rawResponse = await api.genre(params);
@@ -496,7 +496,7 @@ export default {
             return res.status(400).json({
               status: false,
               error: "Parameter 'query' wajib diisi untuk action 'search'.",
-              example: "/api/nekopoi?action=search&query=shoujo&page=1",
+              example: "/api/nsfw/nekopoi/v3?action=search&query=shoujo&page=1",
             });
           }
           rawResponse = await api.search(params);
@@ -506,7 +506,7 @@ export default {
             return res.status(400).json({
               status: false,
               error: "Parameter 'id' wajib diisi untuk action 'detail'.",
-              example: "/api/nekopoi?action=detail&id=36302",
+              example: "/api/nsfw/nekopoi/v3?action=detail&id=36302",
             });
           }
           rawResponse = await api.detail(params);
@@ -516,7 +516,7 @@ export default {
             return res.status(400).json({
               status: false,
               error: "Parameter 'id' wajib diisi untuk action 'series'.",
-              example: "/api/nekopoi?action=series&id=36299",
+              example: "/api/nsfw/nekopoi/v3?action=series&id=36299",
             });
           }
           rawResponse = await api.series(params);

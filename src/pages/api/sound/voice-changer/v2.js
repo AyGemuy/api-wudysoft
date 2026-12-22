@@ -503,7 +503,7 @@ export default {
         usage: {
           method: "GET / POST",
           examples: {
-            list: "/api/voice-changer?action=list&page=1",
+            list: "/api/sound/voice-changer/v2?action=list&page=1",
             generate: {
               method: "POST",
               payload: {

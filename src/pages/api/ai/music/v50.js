@@ -526,7 +526,7 @@ export default {
         available_actions: validActions,
         usage: {
           method: "GET / POST",
-          example: "/api/somio?action=create&prompt=Happy acoustic pop",
+          example: "/api/ai/music/v50?action=create&prompt=Happy acoustic pop",
         },
       });
     }

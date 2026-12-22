@@ -533,24 +533,24 @@ export default {
         usage: {
           method: "GET / POST",
           examples: {
-            ts_lyrics: "/api/soundfy?action=ts_lyrics&taskId=task_123&audioId=audio_456",
-            music_info: "/api/soundfy?action=music_info&taskId=task_123",
+            ts_lyrics: "/api/ai/video/v54?action=ts_lyrics&taskId=task_123&audioId=audio_456",
+            music_info: "/api/ai/video/v54?action=music_info&taskId=task_123",
             gen_music:
-              "/api/soundfy?action=gen_music (POST body: { title, lyric, style: ['Pop'], instrumental: false })",
-            lyric_info: "/api/soundfy?action=lyric_info&taskId=task_123",
-            gen_lyrics: "/api/soundfy?action=gen_lyrics&prompt=Lagu tentang cinta dan senja",
-            v_val_info: "/api/soundfy?action=v_val_info&taskId=task_123",
+              "/api/ai/video/v54?action=gen_music (POST body: { title, lyric, style: ['Pop'], instrumental: false })",
+            lyric_info: "/api/ai/video/v54?action=lyric_info&taskId=task_123",
+            gen_lyrics: "/api/ai/video/v54?action=gen_lyrics&prompt=Lagu tentang cinta dan senja",
+            v_val_info: "/api/ai/video/v54?action=v_val_info&taskId=task_123",
             v_validate:
-              "/api/soundfy?action=v_validate (POST body: { voiceUrl: 'https://...', vocalStartS: 0, vocalEndS: 30, language: 'id' })",
-            v_rec_info: "/api/soundfy?action=v_rec_info&taskId=task_123",
-            v_check: "/api/soundfy?action=v_check&taskId=task_123",
+              "/api/ai/video/v54?action=v_validate (POST body: { voiceUrl: 'https://...', vocalStartS: 0, vocalEndS: 30, language: 'id' })",
+            v_rec_info: "/api/ai/video/v54?action=v_rec_info&taskId=task_123",
+            v_check: "/api/ai/video/v54?action=v_check&taskId=task_123",
             up_cover:
-              "/api/soundfy?action=up_cover (POST body: { uploadUrl: 'https://...', audioId: 'audio_456', prompt: 'Cover pop' })",
+              "/api/ai/video/v54?action=up_cover (POST body: { uploadUrl: 'https://...', audioId: 'audio_456', prompt: 'Cover pop' })",
             v_gen:
-              "/api/soundfy?action=v_gen (POST body: { taskId: 'task_123', verifyUrl: 'https://...', voiceName: 'MyVoice' })",
-            vid_info: "/api/soundfy?action=vid_info&taskId=task_123",
-            to_vid: "/api/soundfy?action=to_vid&taskId=task_123&audioId=audio_456",
-            gen_persona: "/api/soundfy?action=gen_persona&taskId=task_123&audioId=audio_456&name=SingerX",
+              "/api/ai/video/v54?action=v_gen (POST body: { taskId: 'task_123', verifyUrl: 'https://...', voiceName: 'MyVoice' })",
+            vid_info: "/api/ai/video/v54?action=vid_info&taskId=task_123",
+            to_vid: "/api/ai/video/v54?action=to_vid&taskId=task_123&audioId=audio_456",
+            gen_persona: "/api/ai/video/v54?action=gen_persona&taskId=task_123&audioId=audio_456&name=SingerX",
           },
         },
       });

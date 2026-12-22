@@ -496,7 +496,7 @@ export default {
         available_actions: validActions,
         usage: {
           method: "GET / POST",
-          example: "/api/xhopen?action=search&keyword=coco",
+          example: "/api/nsfw/xhopen?action=search&keyword=coco",
         },
       });
     }

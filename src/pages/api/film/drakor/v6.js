@@ -236,7 +236,7 @@ export default {
         user_actions: ["user_login", "user_register", "get_user"],
       };
       return res.status(400).json({
-        error: "Parameter 'action' wajib diisi. Contoh: /api/drakorfix?action=list_drakor",
+        error: "Parameter 'action' wajib diisi. Contoh: /api/film/drakor/v6?action=list_drakor",
         available_actions: availableActions,
       });
     }

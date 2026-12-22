@@ -236,8 +236,8 @@ export default {
         usage: {
           method: "GET / POST",
           examples: {
-            create: "/api/webtoapk?action=create&url=https://s.id&name=SidApp",
-            status: "/api/webtoapk?action=status&id=6a648f8ae3985_1784975242",
+            create: "/api/tools/web2app/v6?action=create&url=https://s.id&name=SidApp",
+            status: "/api/tools/web2app/v6?action=status&id=6a648f8ae3985_1784975242",
           },
         },
       });

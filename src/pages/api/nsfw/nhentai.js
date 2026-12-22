@@ -351,7 +351,7 @@ export default {
         available_actions: validActions,
         usage: {
           method: "GET / POST",
-          example: "/api/nhentai?action=search&query=english",
+          example: "/api/nsfw/nhentai?action=search&query=english",
         },
       });
     }

@@ -110,7 +110,7 @@ export default {
       const { input, index = 1, page = 1 } = req.method === "GET" ? req.query : req.body;
       if (!input) {
         return res.status(400).json({
-          error: "❌ Please provide a search query.\n\nUsage: /api/picjoke?input=<query>&index=<index>&page=<page>",
+          error: "❌ Please provide a search query.\n\nUsage: /api/maker/picjoke?input=<query>&index=<index>&page=<page>",
         });
       }
       const searchResults = await new PicJoke().search(input, parseInt(page, 10));
@@ -121,7 +121,7 @@ export default {
             .map(function (result, i) {
               return `*${i + 1}.* ${new PicJoke().clnTitle(new PicJoke().getTitle(result.link))}`;
             })
-            .join("\n")}\n\nUsage: /api/picjoke?input=<query>&index=<index>&page=<page>`,
+            .join("\n")}\n\nUsage: /api/maker/picjoke?input=<query>&index=<index>&page=<page>`,
         });
       }
       const selectedResult = searchResults[effectIndex - 1];

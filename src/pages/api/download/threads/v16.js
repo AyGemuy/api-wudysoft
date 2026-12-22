@@ -326,14 +326,14 @@ export default {
   name: "threads",
   aliases: ["threads_meta", "barcelona"],
   description: "Threads Profile Stalker, Search & Media Downloader API (sumber: threads.com)",
-  category: "downloader",
-  example: "/api/downloader/threads?action=stalk&q=instagram",
+  category: "download",
+  example: "/api/download/threads/v16?action=stalk&q=instagram",
   required: ["action"],
   options: {
     action: ["stalk", "search", "post", "download"],
   },
   methods: ["GET", "POST"],
-  path: "/api/downloader/threads",
+  path: "/api/download/threads/v16",
   async execute({ action, req, res, ...params }) {
     const valid = ["stalk", "search", "post", "download"];
     if (!action) {

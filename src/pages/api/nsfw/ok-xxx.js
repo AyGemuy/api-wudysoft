@@ -792,7 +792,7 @@ export default {
         available_actions: validActions,
         usage: {
           method: "GET / POST",
-          example: "/api/okxxx?action=detail&url=776554",
+          example: "/api/nsfw/ok-xxx?action=detail&url=776554",
         },
       });
     }

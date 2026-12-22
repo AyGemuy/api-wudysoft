@@ -499,7 +499,7 @@ export default {
   aliases: ["otakudesuku", "otaku"],
   description: "Otakudesu Anime Catalog, Schedule, Detail & Stream API (sumber: otakudesuku.com)",
   category: "anime",
-  example: "/api/anime/otakudesu?action=search&q=rakudai",
+  example: "/api/anime/otaku-desu/v3?action=search&q=rakudai",
   required: ["action"],
   options: {
     action: [
@@ -525,7 +525,7 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/anime/otakudesu",
+  path: "/api/anime/otaku-desu/v3",
   async execute({ action, req, res, ...params }) {
     const valid = [
       "home",

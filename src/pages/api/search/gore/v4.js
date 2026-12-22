@@ -229,10 +229,10 @@ export default {
         usage: {
           method: "GET / POST",
           examples: {
-            home: "/api/alivegore?action=home&page=1",
-            search: "/api/alivegore?action=search&query=landslide&page=1",
+            home: "/api/search/gore/v4?action=home&page=1",
+            search: "/api/search/gore/v4?action=search&query=landslide&page=1",
             detail:
-              "/api/alivegore?action=detail&url=wtf/13602-video-a-completely-naked-dude-attacked-the-security-guards-of-a-residential-building-colombia.html",
+              "/api/search/gore/v4?action=detail&url=wtf/13602-video-a-completely-naked-dude-attacked-the-security-guards-of-a-residential-building-colombia.html",
           },
         },
       });

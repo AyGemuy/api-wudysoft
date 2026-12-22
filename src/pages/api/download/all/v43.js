@@ -402,8 +402,8 @@ export default {
   name: "snapwc",
   aliases: ["snapwc_dl"],
   description: "SnapWC Multi-Platform Video, Audio, Image & Subtitle Downloader API (sumber: snapwc.com)",
-  category: "downloader",
-  example: "/api/downloader/snapwc?action=parse&url=https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+  category: "download",
+  example: "/api/download/all/v43?action=parse&url=https://www.youtube.com/watch?v=aqz-KE-bpKQ",
   required: ["action"],
   options: {
     action: [
@@ -420,7 +420,7 @@ export default {
     ],
   },
   methods: ["GET", "POST"],
-  path: "/api/downloader/snapwc",
+  path: "/api/download/all/v43",
   async execute({ action, req, res, ...params }) {
     const valid = [
       "parse",

@@ -1732,17 +1732,17 @@ export default {
         usage: {
           method: "GET / POST",
           examples: {
-            profile: "/api/pixa?action=profile&state=BASE64_STATE_OPIONAL",
-            credits: "/api/pixa?action=credits&state=BASE64_STATE_OPTIONAL",
-            models: "/api/pixa?action=models",
-            modes: "/api/pixa?action=modes",
-            visuals: "/api/pixa?action=visuals&page=1&page_size=10&category=all",
-            conv: "/api/pixa?action=conv",
-            templates: "/api/pixa?action=templates&category=trending&page=1",
-            ugc: "/api/pixa?action=ugc&category=seed_cat_7&page=1&shuffle=false",
-            resume: "/api/pixa?action=resume&conversation_id=334991869662687232",
+            profile: "/api/ai/pixa-ai?action=profile&state=BASE64_STATE_OPIONAL",
+            credits: "/api/ai/pixa-ai?action=credits&state=BASE64_STATE_OPTIONAL",
+            models: "/api/ai/pixa-ai?action=models",
+            modes: "/api/ai/pixa-ai?action=modes",
+            visuals: "/api/ai/pixa-ai?action=visuals&page=1&page_size=10&category=all",
+            conv: "/api/ai/pixa-ai?action=conv",
+            templates: "/api/ai/pixa-ai?action=templates&category=trending&page=1",
+            ugc: "/api/ai/pixa-ai?action=ugc&category=seed_cat_7&page=1&shuffle=false",
+            resume: "/api/ai/pixa-ai?action=resume&conversation_id=334991869662687232",
             generate: {
-              endpoint: "/api/pixa?action=generate",
+              endpoint: "/api/ai/pixa-ai?action=generate",
               method: "POST",
               body: {
                 prompt: "kucing terbang memakai topi",

@@ -251,9 +251,9 @@ export default {
         usage: {
           method: "GET / POST",
           examples: {
-            home: "/api/xgore?action=home&page=1",
-            search: "/api/xgore?action=search&query=indonesia&page=1",
-            detail: "/api/xgore?action=detail&url=elderly-indonesian-man-ends-his-days-by-lying-on-railway-tracks",
+            home: "/api/search/gore/v2?action=home&page=1",
+            search: "/api/search/gore/v2?action=search&query=indonesia&page=1",
+            detail: "/api/search/gore/v2?action=detail&url=elderly-indonesian-man-ends-his-days-by-lying-on-railway-tracks",
           },
         },
       });

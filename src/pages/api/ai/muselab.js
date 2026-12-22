@@ -932,18 +932,18 @@ export default {
         usage: {
           method: "GET / POST",
           examples: {
-            generate: "/api/muselab?action=generate&prompt=add+hat&image=https://example.com/img.jpg",
+            generate: "/api/ai/muselab?action=generate&prompt=add+hat&image=https://example.com/img.jpg",
             image_to_image:
-              "/api/muselab?action=image_to_image&prompt=add+cute+cat+hat&image=https://example.com/img.jpg",
+              "/api/ai/muselab?action=image_to_image&prompt=add+cute+cat+hat&image=https://example.com/img.jpg",
             image_to_video:
-              "/api/muselab?action=image_to_video&prompt=flying+in+the+sky&image=https://example.com/img.jpg&duration=4&resolution=540p&add_audio=1",
+              "/api/ai/muselab?action=image_to_video&prompt=flying+in+the+sky&image=https://example.com/img.jpg&duration=4&resolution=540p&add_audio=1",
             template_to_image:
-              "/api/muselab?action=template_to_image&unique_id=AIG_N1231_Sunny_Boy&image=https://example.com/img.jpg",
-            claim: "/api/muselab?action=claim&code_type=all&state=YOUR_STATE_BASE64",
-            status: "/api/muselab?action=status&task_id=boogui2i2edfe9dd-xxxx&state=YOUR_STATE_BASE64",
-            templates: "/api/muselab?action=templates&pageIndex=1&pageSize=20",
-            template_detail: "/api/muselab?action=template_detail&uniqueId=AIG_N1231_Sunny_Boy",
-            profile: "/api/muselab?action=profile&state=YOUR_STATE_BASE64",
+              "/api/ai/muselab?action=template_to_image&unique_id=AIG_N1231_Sunny_Boy&image=https://example.com/img.jpg",
+            claim: "/api/ai/muselab?action=claim&code_type=all&state=YOUR_STATE_BASE64",
+            status: "/api/ai/muselab?action=status&task_id=boogui2i2edfe9dd-xxxx&state=YOUR_STATE_BASE64",
+            templates: "/api/ai/muselab?action=templates&pageIndex=1&pageSize=20",
+            template_detail: "/api/ai/muselab?action=template_detail&uniqueId=AIG_N1231_Sunny_Boy",
+            profile: "/api/ai/muselab?action=profile&state=YOUR_STATE_BASE64",
           },
         },
       });

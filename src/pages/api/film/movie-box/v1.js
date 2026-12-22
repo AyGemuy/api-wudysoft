@@ -488,21 +488,21 @@ export default {
         usage: {
           method: "GET / POST",
           examples: {
-            home: "/api/wefeed?action=home&host=themoviebox.xyz",
-            search_subj: "/api/wefeed?action=search_subj&keyword=Safa",
-            tabs: "/api/wefeed?action=tabs",
-            everyone_search: "/api/wefeed?action=everyone_search",
-            trending: "/api/wefeed?action=trending&page=1&per_page=18",
-            detail_rec: "/api/wefeed?action=detail_rec&subject_id=5256667397997610368",
+            home: "/api/film/movie-box/v1?action=home&host=themoviebox.xyz",
+            search_subj: "/api/film/movie-box/v1?action=search_subj&keyword=Safa",
+            tabs: "/api/film/movie-box/v1?action=tabs",
+            everyone_search: "/api/film/movie-box/v1?action=everyone_search",
+            trending: "/api/film/movie-box/v1?action=trending&page=1&per_page=18",
+            detail_rec: "/api/film/movie-box/v1?action=detail_rec&subject_id=5256667397997610368",
             detail:
-              "/api/wefeed?action=detail&detail_path=naam-e-wafa-video-song-creature-3d-farhan-saeed-tulsi-kumar-bipasha-basu-4SmqUnJAjg6",
-            play: "/api/wefeed?action=play&subject_id=5256667397997610368&detail_path=naam-e-wafa-video-song-creature-3d-farhan-saeed-tulsi-kumar-bipasha-basu-4SmqUnJAjg6",
+              "/api/film/movie-box/v1?action=detail&detail_path=naam-e-wafa-video-song-creature-3d-farhan-saeed-tulsi-kumar-bipasha-basu-4SmqUnJAjg6",
+            play: "/api/film/movie-box/v1?action=play&subject_id=5256667397997610368&detail_path=naam-e-wafa-video-song-creature-3d-farhan-saeed-tulsi-kumar-bipasha-basu-4SmqUnJAjg6",
             caption:
-              "/api/wefeed?action=caption&id=3094939576859852896&subject_id=5256667397997610368&detail_path=naam-e-wafa-video-song-creature-3d-farhan-saeed-tulsi-kumar-bipasha-basu-4SmqUnJAjg6",
+              "/api/film/movie-box/v1?action=caption&id=3094939576859852896&subject_id=5256667397997610368&detail_path=naam-e-wafa-video-song-creature-3d-farhan-saeed-tulsi-kumar-bipasha-basu-4SmqUnJAjg6",
             download:
-              "/api/wefeed?action=download&subject_id=5256667397997610368&detail_path=naam-e-wafa-video-song-creature-3d-farhan-saeed-tulsi-kumar-bipasha-basu-4SmqUnJAjg6",
-            tab_op: "/api/wefeed?action=tab_op&tab_id=ONEROOM_MOVIE",
-            ranking: "/api/wefeed?action=ranking&id=872031290915189720",
+              "/api/film/movie-box/v1?action=download&subject_id=5256667397997610368&detail_path=naam-e-wafa-video-song-creature-3d-farhan-saeed-tulsi-kumar-bipasha-basu-4SmqUnJAjg6",
+            tab_op: "/api/film/movie-box/v1?action=tab_op&tab_id=ONEROOM_MOVIE",
+            ranking: "/api/film/movie-box/v1?action=ranking&id=872031290915189720",
           },
         },
       });

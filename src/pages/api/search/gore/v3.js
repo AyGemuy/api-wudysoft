@@ -285,9 +285,9 @@ export default {
         usage: {
           method: "GET / POST",
           examples: {
-            home: "/api/gorecenter?action=home&page=1",
-            search: "/api/gorecenter?action=search&query=collision&page=1",
-            detail: "/api/gorecenter?action=detail&url=indian-man-dies-in-head-on-collision-with-suv",
+            home: "/api/search/gore/v3?action=home&page=1",
+            search: "/api/search/gore/v3?action=search&query=collision&page=1",
+            detail: "/api/search/gore/v3?action=detail&url=indian-man-dies-in-head-on-collision-with-suv",
           },
         },
       });
